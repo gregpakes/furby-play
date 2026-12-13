@@ -1,7 +1,8 @@
 import { mapMarkup } from './village-view.js';
 import { petArt } from './art.js';
 import { favouritePal, gardenFriends, need, wish } from './progress.js';
-import { assignment, familiarPlaces, places } from './village.js';
+import { assignment, familiarPlaces, places, sources, specialty } from './village.js';
+import { friendTraits } from './traits.js';
 
 const moves = [
   ['catch','Lift Furby','Play catch'],
@@ -81,7 +82,15 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
   let idleTimer, replyTimer, invitationTimer, holder=active, lastPosition=-1;
   let busyUntil=0, disposed=false;
   const name = i=>pets[i].name;
-  function think() {
+  function think(move) {
+    // Also show a just-earned signature on the turn that unlocked it.
+    if (move) {
+      const [signature]=friendTraits(pets[active]);
+      if (signature.earned && signature.id===move) {
+        if (move==='catch') ball.classList.add('starBall');
+        sparkle(move==='dance'?'🎶':move==='hug'?'💞':'✨',active);
+      }
+    }
     for (const i of present) {
       const pal=pals[i];
       const request=need(pets[i]);
@@ -109,6 +118,7 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
     for (const a of animations) a.cancel();
     animations.length=0;
     effect.textContent='';
+    ball.classList.remove('starBall');
     bubble.classList.remove('question');
     lawn.classList.remove('hugging');
   }
@@ -152,7 +162,7 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
   const observer = new ResizeObserver(place);
   observer.observe(lawn);
   place();
-  function toss(from,to) {
+  function toss(from,to,caption) {
     ball.hidden=false;
     const a=atHand(from), b=atHand(to);
     holder=to;
@@ -167,23 +177,34 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
     if (!reduced.matches) animations.push(ball.animate(arc,{duration:880,easing:'linear'}));
     pose(from,jump,380);
     pose(to,jump,430,700);
-    bubble.textContent=from===to?'Up it goes!':name(from)+' to '+name(to)+'!';
-    reply(name(to)+' caught it!',870);
+    bubble.textContent=caption || (from===to?'Up it goes!':name(from)+' to '+name(to)+'!');
+    if (!caption) reply(name(to)+' caught it!',870);
   }
-  function dance(lead,style,participants) {
+  function dance(lead,style,participants,caption) {
     ball.hidden=true;
     style=pets[style].kind%6;
     const frames=['none',...rhythms[style],style===5?'rotate(360deg)':'none'];
     const poses=frames.map(transform=>({transform,transformOrigin:style===5?'center':'center 88%'}));
     participants.forEach((i,j)=>animate(pals[i].querySelector('svg'),poses,1060,j*250));
-    bubble.textContent=name(lead)+'’s '+styles[style]+'!';
-    if (participants.length>1) reply(participants.length===2?name(participants[1])+' copies the move!':'Everyone joins in!',800);
-    sparkle('♫');
+    bubble.textContent=caption || name(lead)+'’s '+styles[style]+'!';
+    if (!caption && participants.length>1) reply(participants.length===2?name(participants[1])+' copies the move!':'Everyone joins in!',800);
+    sparkle('♫',caption ? lead : undefined);
   }
-  function sparkle(symbol) {
+  function sparkle(symbol,from,to=from) {
+    // Centre a personal reaction on its owner, even in a two-row village.
+    const above=i=>{
+      if (i===undefined) return '';
+      const {x,y}=centre(i);
+      return `translate(${x-lawn.clientWidth/2}px,${y-pals[i].offsetHeight/2}px) `;
+    };
+    const start=above(from), end=above(to);
     effect.textContent=symbol;
-    animate(effect,[{opacity:0,transform:'translateY(40%) scale(.5)'},{opacity:1,offset:.35},
-      {opacity:1,offset:.75},{opacity:0,transform:'translateY(-60%) scale(1.25)'}],1800);
+    animate(effect,[
+      {opacity:0,transform:start+'translateY(40%) scale(.5)'},
+      {opacity:1,transform:start+'translateY(-20%)',offset:.25},
+      {opacity:1,transform:end+'translateY(-40%)',offset:.75},
+      {opacity:0,transform:end+'translateY(-60%) scale(1.25)'}
+    ],1800);
   }
   function hug(lead,group) {
     ball.hidden=true;
@@ -203,13 +224,14 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
   }
   // Move the whole hit target with the friend. Stay in the clearing so
   // an invitation never covers a landmark or takes a friend off the map.
-  function walk(i,id) {
+  function walk(i,id,visitor) {
     const pal=pals[i];
     const {x,y}=centre(i);
     const width=lawn.clientWidth, height=lawn.clientHeight;
     const target=id && map.querySelector('[data-place='+id+']');
-    const tx=target ? target.offsetLeft-lawn.offsetLeft : (x>width/2 ? 0 : width);
-    const ty=target ? target.offsetTop-lawn.offsetTop : (y>height/2 ? 0 : height);
+    const {x:tx,y:ty}=visitor || (target ?
+      {x:target.offsetLeft-lawn.offsetLeft,y:target.offsetTop-lawn.offsetTop} :
+      {x:x>width/2 ? 0 : width,y:y>height/2 ? 0 : height});
     const room=n===1 ? .2 : n===2 ? .1 : .055;
     const dx=Math.sign(tx-x)*Math.min(Math.abs(tx-x),width*room);
     const dy=Math.sign(ty-y)*Math.min(Math.abs(ty-y),height*(n<4 ? .095 : .045));
@@ -247,6 +269,42 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
     bubble.replaceChildren(button);
     schedule();
   }
+  // Only use the garden's visual effects here. No player turns, trip
+  // assignments, care, rewards or toy requests come from a trait.
+  function actOnTrait(lead) {
+    const traits=friendTraits(pets[lead]);
+    const has=id=>traits.some(t=>t.id===id && t.earned);
+    const free=i=>!assignment(state.village,i);
+    const poorly=present.find(i=>pets[i].sick && free(i));
+    if (has('caring') && poorly!==undefined) {
+      walk(lead,null,centre(poorly));
+      pose(poorly,['none','rotate(-8deg)','none'],900,1200);
+      sparkle('💝',lead,poorly);
+      bubble.textContent=name(lead)+' visits '+name(poorly)+'!';
+      return true;
+    }
+    const spot=sources[specialty(pets[lead])];
+    if (has('explorer') && !state.village.trips[spot] && pick(3)===2) {
+      walk(lead,spot);
+      sparkle('🧭',lead);
+      bubble.textContent=name(lead)+' explores the '+places[spot].name+'!';
+      return true;
+    }
+    const [move]=traits;
+    if (!move.earned || pick(3)===2) return false;
+    const pals=present.filter(i=>i!==lead && free(i) && !need(pets[i]));
+    if (move.id==='catch') {
+      ball.classList.add('starBall');
+      toss(lead,pals.length ? pals[pick(pals.length)] : lead,name(lead)+'’s star throw!');
+      sparkle('✨',lead);
+    } else if (move.id==='dance') {
+      dance(lead,lead,[lead,...pals],name(lead)+' starts a dance party!');
+    } else {
+      hug(lead,[lead,...pals]);
+      bubble.textContent=name(lead)+' wants a big hug!';
+    }
+    return true;
+  }
   function idle() {
     if (!root.isConnected || document.hidden || document.querySelector('dialog[open]') || reduced.matches) return;
     if (map.classList.contains('handling')) return schedule();
@@ -255,11 +313,15 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
     lastPosition=n===1?0:lastPosition<0?pick(n):(lastPosition+1+pick(n-1))%n;
     const lead=present[lastPosition];
     if (need(pets[lead])) return ask(lead);
+    const busy=assignment(state.village,lead);
+    if (!busy && actOnTrait(lead)) {
+      invitationTimer=setTimeout(()=>{bubble.textContent=hint() || initial;},4600);
+      return schedule();
+    }
     if (!declined.has(pets[lead])) {
       const familiar=familiarPlaces(state,lead);
       if (familiar.length) return offer(lead,familiar[pick(familiar.length)]);
     }
-    const busy=assignment(state.village,lead);
     if (n===1 && busy) {
       bubble.textContent=hint() || initial;
       return schedule();

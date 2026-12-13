@@ -40,8 +40,11 @@ const integer = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;
 
 const gardenMoves = ['catch','hug','dance'];
 
+export const signatureMove = kind => ['catch','hug','catch','dance','dance','dance'][kind%6];
+export const friendshipLevel = p => 1+Math.floor(p.hugs/5);
+
 export function favouriteMove(p,index) {
-  const preferred = ['catch','hug','catch','dance','dance','dance'][index%6];
+  const preferred = signatureMove(index);
   return gardenMoves.reduce((best,move)=>p.moves[move]>p.moves[best]?move:best,preferred);
 }
 

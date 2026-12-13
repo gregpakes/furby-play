@@ -5,8 +5,9 @@ import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
 import { cafe } from './furby.js';
-import { friends, starCount, nextStar, games, worldKey, load, save, refresh, refreshDay, hatch, careFor, playTogether, gardenFriends, toggleVisit, meters, chores, need, wish } from './progress.js';
+import { friends, starCount, nextStar, games, worldKey, load, save, refresh, refreshDay, hatch, careFor, playTogether, gardenFriends, toggleVisit, meters, chores, need, wish, friendshipLevel } from './progress.js';
 import { petArt } from './art.js';
+import { friendTraits, watchTraits } from './traits.js';
 import { gardenMarkup, gardenView, bondText } from './garden.js';
 import { clubs, startGame } from './games.js';
 import { enableSound, previewChime } from './sound.js';
@@ -29,7 +30,7 @@ const rewards = [
   ['💎','Frost · Diamond',s => s.play.eggs[2]>0],
   ...wordStickers.map(([count,icon,title])=>[icon,title,s=>mastered(s.furbish)>=count])
 ];
-const traits = ['What’s in that egg?', 'Five more minutes…', 'Let’s go diving!', 'Hee hee!', 'Let’s dance!', 'Tickle attack!'];
+const sayings = ['What’s in that egg?', 'Five more minutes…', 'Let’s go diving!', 'Hee hee!', 'Let’s dance!', 'Tickle attack!'];
 const acts = {
   food:['🍎','Feed','Yum!','snack'],
   clean:['🫧','Wash','Squeaky clean!','shower'],
@@ -37,9 +38,22 @@ const acts = {
   energy:['🌙','Nap','Sweet dreams…','lullaby']
 };
 
+function traitCard(p,solo) {
+  const traits=friendTraits(p,solo);
+  const earned=traits.filter(t=>t.earned);
+  const next=traits.find(t=>!t.earned);
+  return `<summary><span>Traits · ${earned.length}/${traits.length}</span>
+      <span class="badges">${earned.map(t=>`<span>${t.icon} ${t.name}</span>`).join('')}</span>
+      ${next?`<small>${next.hint}</small>`:''}
+    </summary>
+    ${traits.map(t=>`<p><strong>${t.earned?t.icon:'🔒'} ${t.name}</strong>${t.earned?t.effect:t.hint}</p>`).join('')}`;
+}
+
 export function world(connection, light, navigate) {
   const root = el('world');
   let state = load();
+  let discoveries=watchTraits(state);
+  let newsTimer;
   const toy = connection.toy;
   let tab = 'home';
   let game, room, garden, valley, reactions, pausedPlace, dailyTimer;
@@ -55,16 +69,43 @@ export function world(connection, light, navigate) {
   root.innerHTML = `<div class="worldTabs"><nav class="subnav" aria-label="Furby World">${Object.entries(tabs).map(([id,title]) =>
     `<button data-tab="${id}">${title}</button>`).join('')}
     </nav><h2 id="gamesTitle" hidden></h2><button data-page="games" hidden>‹ All games</button><b id="stars"></b></div>
-    <div id="island"></div><p id="saveWarning" role="status" hidden>Progress lasts for this visit only. Safari couldn’t save it.</p>
+    <div id="island"></div>
+    <div id="traitNews" role="status" aria-atomic="true"></div>
+    <p id="saveWarning" role="status" hidden>Progress lasts for this visit only. Safari couldn’t save it.</p>
     ${villageHelp()}`;
   const island = el('island');
   const help = el('villageHelp');
   const queueBackup = backups(() => state, restored => {
     state = restored;
+    discoveries=watchTraits(state);
     residents=gardenFriends(state);
     if (!root.hidden) show(tab==='games' ? 'games' : 'home','Welcome back!');
   });
+  function clearNews() {
+    clearTimeout(newsTimer);
+    el('traitNews').replaceChildren();
+  }
+  function announce(found) {
+    clearNews();
+    const groups=new Map();
+    for (const {pet,trait} of found) {
+      if (!groups.has(trait.id)) groups.set(trait.id,{trait,names:[]});
+      groups.get(trait.id).names.push(pet.name);
+    }
+    for (const {trait,names} of groups.values()) {
+      const line=document.createElement('button');
+      line.type='button';
+      line.title='Dismiss this notice';
+      line.innerHTML=`<span aria-hidden="true">${trait.icon}</span><strong></strong><small>${trait.effect}</small><span aria-hidden="true">×</span>`;
+      line.querySelector('strong').textContent=names.join(', ')+' unlocked '+trait.name+'!';
+      line.onclick=()=>line.remove();
+      el('traitNews').append(line);
+    }
+    newsTimer=setTimeout(clearNews,6000);
+  }
   function store() {
+    const found=discoveries();
+    if (found.length) announce(found);
     el('saveWarning').hidden = save(state);
     if (el('saveWarning').hidden) queueBackup();
     el('stars').textContent = '⭐ ' + state.stars;
@@ -152,7 +193,7 @@ export function world(connection, light, navigate) {
     panel.innerHTML = `
         <div class="personality"><div class="portrait">${petArt(p.kind)}</div>
         <div class="friendTitle"><h2></h2><small>${friends[p.kind][1]}</small></div>
-        ${snacks ? '<button data-back>‹ Back</button>' : `<b>💗 Level ${1+Math.floor(p.hugs/5)}</b>`}</div>
+        ${snacks ? '<button data-back>‹ Back</button>' : `<b>💗 Level ${friendshipLevel(p)}</b>`}</div>
         ${snacks ? `<p>Favourite food · ${cafe[favourite].label}</p>` :
           `<div class="meters">${Object.entries(meters).map(([k,label]) =>
             `<label>${label}<progress max="100" value="${p[k]}">${p[k]}%</progress></label>`).join('')}</div>`}
@@ -216,10 +257,10 @@ export function world(connection, light, navigate) {
       island.querySelectorAll('.meters progress').forEach((bar,i)=>{
         bar.value = friend()[Object.keys(meters)[i]];
       });
-      island.querySelector('.personality b').textContent = '💗 Level '+(1+Math.floor(friend().hugs/5));
+      island.querySelector('.personality b').textContent = '💗 Level '+friendshipLevel(friend());
     }
     if (!snacks) highlightCare(island.querySelector('.nursery'));
-    garden.think();
+    garden.think(move);
     valley.guide();
     updateBond();
     ignoreMotionUntil = performance.now()+1900;
@@ -244,7 +285,7 @@ export function world(connection, light, navigate) {
             ${petArt(kind,!p)}<b></b><small>${p ? f[1]+' · '+cafe[f[2]].icon : ready ? 'Ready!' : f[3]+' ★'}</small>
             ${p?`<small>Scout ${rank(p)} · +1 ${supplyIcon(specialty(p))}${p.sick?' · Poorly':''}</small>`:''}
           </button>
-          ${p ? '<button data-visit="'+i+'"></button>' : ''}
+          ${p ? '<button data-visit="'+i+'"></button><details class="traits"></details>' : ''}
         </div>`;
       }).join('')}</div>`;
     island.querySelectorAll('.friends b').forEach((b,i) => {
@@ -277,6 +318,13 @@ export function world(connection, light, navigate) {
       visit.disabled = !p.away && count===1;
       visit.textContent = p.away ? 'Bring in' : visit.disabled ? 'In the village' : 'Send away';
       visit.setAttribute('aria-label',visit.textContent+' · '+p.name);
+      // The map's Group hug button reads Hug when a friend plays alone.
+      const traits=button.parentElement.querySelector('.traits');
+      const solo=count===1 && !p.away;
+      if (traits.dataset.solo!==String(solo)) {
+        traits.dataset.solo=String(solo);
+        traits.innerHTML=traitCard(p,solo);
+      }
     });
     if (resetName) el('nickname').value = friend().name;
   }
@@ -300,6 +348,7 @@ export function world(connection, light, navigate) {
       <p class="tip">Complete today’s three tasks for 2 bonus stars. Each task also earns a star.</p>`;
   }
   function show(next, text = '') {
+    clearNews();
     help.close();
     pausedPlace=null;
     const switching=next!==tab && next!=='games' && tab!=='games';
@@ -423,7 +472,7 @@ export function world(connection, light, navigate) {
         state.active=chosen;
         store();
       }
-      message=need(friend()) ? wish(friend()) : traits[friend().kind%6];
+      message=need(friend()) ? wish(friend()) : sayings[friend().kind%6];
       home();
       if (!need(friend())) say(message);
       valley.reveal();
@@ -458,7 +507,7 @@ export function world(connection, light, navigate) {
       store();
       home();
       valley.reveal();
-      say(request === 'Let’s play!' ? traits[friend().kind%6] : request);
+      say(request === 'Let’s play!' ? sayings[friend().kind%6] : request);
     }
   });
 
@@ -493,6 +542,7 @@ export function world(connection, light, navigate) {
   }
 
   function pause() {
+    clearNews();
     if (valley) pausedPlace=valley.selected;
     leaveScene();
     if (room) {
@@ -539,6 +589,7 @@ export function world(connection, light, navigate) {
   window.addEventListener('storage',event => {
     if (event.key !== worldKey) return;
     state = load();
+    discoveries=watchTraits(state);
     residents=gardenFriends(state);
     if (!root.hidden && !game) show(tab);
   });

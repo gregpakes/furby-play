@@ -367,6 +367,9 @@ test('a full village and a pending trip survive encrypted backup and recovery',a
   expect(state.village.levels.dance).toBe(3);
   expect(state.garden.bonds['0-23']).toBe(9999);
   expect(state.garden.learned[20]).toBe(1<<23);
+  await expect(page.locator('#traitNews')).toBeEmpty();
+  await page.locator('.worldTabs [data-tab=friends]').tap();
+  await expect(page.locator('.traits summary').filter({hasText:'Explorer'})).toHaveCount(24);
 });
 
 test('an older tab cannot replace a migrated village or re-link an unpaired backup',async({page,context})=>{
