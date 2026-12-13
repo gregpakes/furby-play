@@ -6,7 +6,7 @@ A touch-friendly Bluetooth remote for a 2016 Furby Connect. Choose from eight an
 
 ## Use it on an iPad
 
-1. Open the deployed HTTPS address in a regular Safari tab on iPadOS 18 or later. Bookmark the address so you return to the same site.
+1. Open [furby-play.com](https://furby-play.com/) in a regular Safari tab on iPadOS 18 or later. Bookmark the address so you return to the same site.
 2. Install [beacio](https://apps.apple.com/gb/app/beacio/id6761301368). In Settings → Apps → Safari → Extensions, enable beacio and grant it access to the site. Reload the tab. Safari needs a Web Bluetooth extension for this.
 3. Turn on Bluetooth, wake Furby and keep it nearby. Close any other app using the toy.
 4. Tap **Connect Furby**. Approve Bluetooth access and select **Furby**. Once the indicator says **Connected**, tap **Blue** to check the antenna and **Say hi** to check speech.
@@ -29,6 +29,8 @@ To check persistence on real hardware, close the tab while connected, reopen the
 ## Deploy on Cloudflare Workers
 
 This is an [assets-only Worker](https://developers.cloudflare.com/workers/static-assets/). Wrangler publishes only the files in `public/`. There is no application backend, account system or analytics. The hosting service delivers the page. Bluetooth commands and the saved device ID stay on the tablet.
+
+This repository targets the custom domain `furby-play.com`. For a separate deployment, change the domain in `wrangler.jsonc` to one you own, or remove `routes` and set `workers_dev` to `true` for a workers.dev address.
 
 Use Node.js 22.21 or later and npm. Run the following from the repository root.
 
