@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, muteSpeakers } from './fixtures.js';
 
 async function open(page) {
   page.on('dialog',dialog=>dialog.accept());
@@ -64,6 +64,7 @@ test('offline changes retry, and a conflicting tablet cannot replace newer progr
   const code = await enable(page);
   const second = await browser.newPage({hasTouch:true,baseURL:new URL(page.url()).origin});
   try {
+    await muteSpeakers(second.context());
     await open(second);
     await recover(second,code);
     await second.locator('#closeSaves').tap();

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 async function mockBluetooth(page) {
   await page.addInitScript(() => {
@@ -534,6 +534,19 @@ test('private storage failure leaves care playable and tells the family', async 
   await expect(page.locator('#saveWarning')).toBeVisible();
 });
 
+test('live Web Audio reaches a silent output during browser tests', async ({page}) => {
+  await page.goto('/');
+  const gain = await page.evaluate(async () => {
+    const ctx = new AudioContext();
+    try {
+      return ctx.destination.gain?.value;
+    } finally {
+      await ctx.close();
+    }
+  });
+  expect(gain).toBe(0);
+});
+
 test('Web Audio renders eight audible and distinct fundamentals in replay order',async ({page})=>{
   await page.goto('/');
   // Use the browser's real oscillator and gain implementations without a speaker.
@@ -663,6 +676,7 @@ test('native piano media plays on tap and replay, with Furby vocals by default',
   await page.locator('#replay').tap();
   await expect.poll(()=>page.evaluate(()=>players[2]?.currentTime)).toBeGreaterThan(1.75);
   await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).length),{timeout:6500}).toBe(4);
+  expect(await page.evaluate(()=>players.every(player=>player.muted))).toBe(true);
   const voice = await page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
   expect(voice).toEqual([[71,0,0,0],[71,0,0,4],[71,0,0,0],[71,0,0,4]]);
   await expect(page.locator('#audioHelp')).toBeHidden();
