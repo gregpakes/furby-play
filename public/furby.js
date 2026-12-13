@@ -265,20 +265,35 @@ export class Furby {
       return this.#write([0x13,0,33,0,0,index],signal);
     }
   }
-  respond(part, signal) {
+  respond(part, signal, onSend) {
     const session = this.#session;
     if (!session?.writer || !responses[part]) return;
     session.counts ??= {};
     const index = session.counts[part] ?? 0;
     session.counts[part] = (index + 1) % responses[part].length;
-    return this.#write([0x13, 0, ...responses[part][index]], signal);
+    return this.#write([0x13, 0, ...responses[part][index]], signal, onSend);
   }
-  // A short SequenceEnded notification can belong to an earlier action.
-  // Never shorten the vocal gap. A continuing sequence can extend it.
-  async note(index, signal) {
+  // A stopped performance may still have a note in the toy's speaker.
+  get vocalDelay() {
+    return Math.max(0,(this.#session?.vocalUntil || 0)-performance.now());
+  }
+  note(index, signal, onSend) {
+    if (!Number.isInteger(index) || index < 0 || index > 7) return;
+    return this.#perform(start=>this.#write([0x13,0,71,0,0,index],signal,start),signal,onSend);
+  }
+  musicBreak(move, signal, onSend) {
+    if (move!=='danceMove' && move!=='beatbox') return;
+    return this.#perform(start=>this.respond(move,signal,start),signal,onSend);
+  }
+  // Notes and movement breaks share the same sequence notifications. A late
+  // SequenceEnded from an earlier action must never shorten the minimum gap.
+  async #perform(send,signal,onSend) {
     const session = this.#session;
-    if (!session?.writer || !Number.isInteger(index) || index < 0 || index > 7) return;
-    await this.#write([0x13, 0, 71, 0, 0, index], signal);
+    if (!session?.writer || signal.aborted) return;
+    await send(()=>{
+      session.vocalUntil = performance.now()+vocalInterval;
+      onSend?.();
+    });
     if (session !== this.#session || signal.aborted) return;
     await new Promise(resolve => {
       const start = performance.now();
@@ -294,7 +309,9 @@ export class Furby {
         const elapsed = performance.now() - start;
         const remaining = status === 0x0e ? Math.max(vocalInterval - elapsed,300) : 3500 - elapsed;
         clearTimeout(timer);
-        timer = setTimeout(finish, Math.min(remaining,3500 - elapsed));
+        const delay = Math.min(remaining,3500 - elapsed);
+        session.vocalUntil = performance.now()+delay;
+        timer = setTimeout(finish, delay);
       };
       signal.addEventListener('abort', finish, {once:true});
     });

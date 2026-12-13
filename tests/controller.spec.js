@@ -1433,3 +1433,134 @@ test('conversation preference survives reload and a wobble cannot accept a dance
   expect((await getWorld(page)).pets[0].moves.dance).toBe(6);
   expect(await spoken(page)).toEqual([[40,0,0,1],[17,3,0,1],[17,2,0,4]]);
 });
+
+test('sing-along sends repeated pitches, lights, beatbox and dance in order with iPad music muted',async ({page})=>{
+  await page.clock.install();
+  await page.addInitScript(()=>{
+    window.AudioContext = window.Audio = class { constructor(){ window.heardTablet=true; } };
+  });
+  await mockBluetooth(page);
+  await page.locator('[data-mode=songs]').tap();
+  await page.locator('#songList button').last().tap();
+  await page.locator('#accompany').uncheck();
+  const play=page.locator('#perform');
+  await play.tap();
+  await page.clock.runFor(120);
+  await expect(page.locator('#songCue')).toHaveText('Do');
+  await page.locator('.key').nth(1).tap();
+  await expect(page.locator('#songBeats .hit')).toHaveCount(0);
+  await page.locator('.key').first().tap();
+  await page.evaluate(()=>report([33,0,64,0,1]));
+  await page.clock.runFor(1850);
+  await expect(page.locator('.key.pressed')).toHaveText('Sol');
+  await page.evaluate(()=>report([33,0,64,0,1]));
+  await expect(page.locator('#songBeats .hit')).toHaveCount(1);
+  await page.evaluate(()=>{report([33,0,0,0,1]);report([33,0,64,0,1]);});
+  await expect(page.locator('#songBeats .hit')).toHaveCount(2);
+  await page.clock.runFor(5600);
+  await expect(page.locator('#songCue')).toHaveText('Beatbox!');
+  await page.clock.runFor(9300);
+  await expect(play).toHaveText('Play again');
+  await expect(page.locator('#songHint')).toContainText('2 of 9');
+  const pitch=i=>[71,0,0,i];
+  expect(await spoken(page)).toEqual([pitch(0),pitch(4),pitch(7),pitch(7),[18,0,1,5],
+    pitch(5),pitch(2),pitch(7),[18,0,0,1]]);
+  expect(await page.evaluate(()=>calls.writes.filter(b=>b[0]===20))).toHaveLength(9);
+  expect(await page.evaluate(()=>!!window.heardTablet)).toBe(false);
+  await play.tap();
+  await page.clock.runFor(120);
+  await play.tap();
+  await page.clock.runFor(4000);
+  expect((await spoken(page)).slice(9)).toEqual([pitch(0)]);
+  await page.evaluate(()=>report([33,0,1,0,1]));
+  await page.clock.runFor(100);
+  expect(await spoken(page)).toHaveLength(11);
+  await page.reload();
+  await page.locator('[data-mode=songs]').tap();
+  await expect(page.locator('#accompany')).not.toBeChecked();
+});
+
+test('sing-along preview cuts tablet playback on mute and preserves the piano tune',async ({page})=>{
+  await page.clock.install();
+  await page.addInitScript(()=>{
+    window.AudioContext=class {constructor(){throw Error('media only');}};
+    window.players=[];
+    window.Audio=class {
+      async play(){players.push(this);this.onplaying();}
+      pause(){this.paused=true;}
+    };
+  });
+  await page.goto('/');
+  await page.locator('[data-mode=piano]').tap();
+  await page.locator('#singAlong').uncheck();
+  await page.locator('.key').nth(2).tap();
+  await page.locator('.key').last().tap();
+  await page.locator('[data-mode=songs]').tap();
+  await expect(page.locator('#songNote')).toContainText('Preview');
+  const active=()=>page.evaluate(()=>players.slice(2).filter(a=>!a.paused).length);
+  await page.locator('.key').last().tap();
+  expect(await active()).toBe(1);
+  await page.locator('#perform').tap();
+  await page.locator('.key').first().tap();
+  expect(await active()).toBe(2);
+  await page.locator('#accompany').uncheck();
+  await page.clock.runFor(2000);
+  expect(await active()).toBe(0);
+  await page.locator('#accompany').check();
+  await page.clock.runFor(1800);
+  expect(await active()).toBe(1);
+  await page.locator('[data-mode=piano]').tap();
+  await page.clock.runFor(5000);
+  expect(await active()).toBe(0);
+  await expect(page.locator('#melody')).toHaveText('Mi · Do↑');
+  await expect(page.locator('#singAlong')).not.toBeChecked();
+});
+
+test('sing-along waits for the active sequence and cancels stale restarts',async ({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('[data-mode=songs]').tap();
+  const play=page.locator('#perform');
+  await play.tap();
+  await page.clock.runFor(100);
+  await page.evaluate(()=>report([32,12]));
+  await page.clock.runFor(2000);
+  expect(await spoken(page)).toEqual([[71,0,0,0]]);
+  await page.evaluate(()=>report([32,14]));
+  await page.clock.runFor(420);
+  await expect(page.locator('#songBeats .played')).toHaveCount(2);
+  await page.evaluate(()=>{
+    const button=document.getElementById('perform');
+    button.click();button.click();button.click();button.click();
+  });
+  await page.clock.runFor(700);
+  expect(await spoken(page)).toHaveLength(2);
+  await page.locator('#songList button').nth(1).tap();
+  await play.tap();
+  await page.clock.runFor(1100);
+  expect(await spoken(page)).toEqual([[71,0,0,0],[71,0,0,0],[71,0,0,2]]);
+  await play.tap();
+  await page.clock.runFor(6000);
+  expect(await spoken(page)).toHaveLength(3);
+});
+
+for (const exit of ['world','background','disconnect']) {
+  test('sing-along cancels the upcoming dance and notes on '+exit,async ({page})=>{
+    await page.clock.install();
+    await mockBluetooth(page);
+    await page.locator('[data-mode=songs]').tap();
+    await page.locator('#perform').tap();
+    await page.clock.runFor(11400);
+    expect(await spoken(page)).toHaveLength(7);
+    if (exit==='world') await page.locator('#worldToggle').tap();
+    if (exit==='background') await page.evaluate(()=>{
+      Object.defineProperty(document,'hidden',{value:true});
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    if (exit==='disconnect') await page.evaluate(()=>toy.gatt.disconnect());
+    await page.clock.runFor(6000);
+    expect(await spoken(page)).toHaveLength(7);
+    await expect(page.locator('#perform')).toHaveText('Play song');
+    await expect(page.locator('.key.pressed')).toHaveCount(0);
+  });
+}

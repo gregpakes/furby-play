@@ -1,11 +1,12 @@
+import { songPlayer } from './songs.js';
 import { conversations } from './conversations.js';
 import { world } from './world.js';
 import { enableSound, pianoSound } from './sound.js';
 import { actions, cafe, care, vocalInterval } from './furby.js';
 
 const el = id => document.getElementById(id);
-const lists = { play: actions, cafe, care, vocalInterval };
-const greetings = { play: 'Hi there!', cafe: 'Feed me!', care: 'Hug me!', piano: 'La la la!', game: 'Ready?' };
+const lists = { play: actions, cafe, care };
+const greetings = { play: 'Hi there!', cafe: 'Feed me!', care: 'Hug me!', piano: 'La la la!', songs:'Sing with me!', game: 'Ready?' };
 const notes = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Ti', 'Do'];
 const targets = {
   head: ['👋', 'Head', 'Pat my head'],
@@ -77,15 +78,20 @@ export function activities(connection, light, tones) {
 
   // Only Furby's voice is single-note. Keep the tablet responsive even while
   // the toy is catching up, including repeated taps on the same key.
+  function queueVoice(perform) {
+    waiting.push(perform);
+    showWaiting();
+    singNext();
+  }
+
   async function singNext() {
     if (singing || !waiting.length) return;
     const run = new AbortController();
     singing = run;
     while (waiting.length && !run.signal.aborted) {
-      const index = waiting.shift();
+      const perform = waiting.shift();
       showWaiting();
-      light(index,run.signal);
-      await toy.note(index,run.signal);
+      await perform(run.signal);
     }
     if (singing === run) singing = undefined;
   }
@@ -105,12 +111,14 @@ export function activities(connection, light, tones) {
 
   function stopMusic() {
     stopSinging();
+    songs.stop();
     if (playback) {
       clearTimeout(playback.timer);
       playback.cancel();
     }
     finishReplay();
   }
+  const songs = songPlayer(connection,light,notes,tones,queueVoice,stopMusic);
   el('stopSinging').onclick = stopMusic;
 
   function sound(index) {
@@ -119,9 +127,10 @@ export function activities(connection, light, tones) {
     key.classList.add('pressed');
     words.textContent = notes[index] + '!';
     if (sing.checked && connection.state === 'connected') {
-      waiting.push(index);
-      showWaiting();
-      singNext();
+      queueVoice(signal=>{
+        light(index,signal);
+        return toy.note(index,signal);
+      });
     } else light(index);
   }
 
@@ -132,6 +141,7 @@ export function activities(connection, light, tones) {
     key.textContent = note;
     key.setAttribute('aria-label', i === 7 ? 'High Do' : note);
     function strike() {
+      if (mode==='songs') return songs.join(i);
       if (playback) stopMusic();
       pianoSound([i]);
       tune.push(i);
@@ -183,6 +193,10 @@ export function activities(connection, light, tones) {
     }
     if (chat.touch(pressed)) return;
     if (island.touch(pressed,touchWords,side)) return;
+    if (mode==='songs' && songs.playing) {
+      if (pressed.includes('antenna')) songs.join();
+      return;
+    }
     const part = pressed.find(p => touchWords[p]);
     if (!part) return;
     if (mode === 'game' && round < challenge.length && targets[part]) {
@@ -271,7 +285,10 @@ export function activities(connection, light, tones) {
   function sync() {
     if (document.hidden) return pause();
     const connected = connection.state === 'connected';
-    if (!connected) stopSinging();
+    if (mode==='songs') {
+      if (songs.playing && songs.connected!==connected) stopMusic();
+      songs.sync();
+    } else if (!connected) stopSinging();
     listen(connected);
     island.sync();
     chat.sync();
@@ -286,7 +303,11 @@ export function activities(connection, light, tones) {
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
     words.textContent = greetings[mode];
     el('actions').hidden = el('shuffle').hidden = !lists[mode];
-    el('piano').hidden = mode !== 'piano';
+    el('piano').hidden = mode !== 'piano' && mode !== 'songs';
+    el('songs').hidden = mode !== 'songs';
+    el('remote').querySelector('.scene').hidden = mode === 'songs';
+    el('piano').querySelector('.tune').hidden = mode === 'songs';
+    if (mode==='songs') songs.sync();
     el('game').hidden = mode !== 'game';
     if (lists[mode]) {
       el('actions').replaceChildren(...Object.entries(lists[mode]).map(([name, item]) =>

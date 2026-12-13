@@ -8,6 +8,10 @@ The [FurBLE example](https://github.com/pdjstone/furby-web-bluetooth/blob/master
 
 The [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md) labels action 71 as eight scale notes. One real toy says the same syllable at different pitches. The keyboard sends pitched vocal commands by default. The vocal queue listens for GeneralPlus SequenceEnded (20 0e) after a note and enforces a minimum 1.8-second interval. A playing report extends the wait to a maximum of 3.5 seconds. Bluetooth writes, keepalives and physical sensor notifications continue during the wait. Test timing on the physical toy. The browser plays a locally generated WAV for each tap or tune, with Web Audio as a fallback.
 
+Songs shares the piano queue. Each cue sends an antenna colour and one vocal command (input 71) or a built-in dance or beatbox command (input 18). The screen and accompaniment start when the command reaches the Bluetooth writer. The iPad plays the shorter notes within a cue. Joining in adds no extra commands to the queue.
+
+To check on the toy, turn off **iPad music** and play **Twinkle Twinkle**. Listen for two low notes, two higher notes, two higher still and a step back down, then watch for a dance. Stop and immediately restart during a note. The next song should wait briefly and start at the beginning. Try **Rainbow Hop** to check the high notes, beatbox break and final dance. Wiggle the antenna, release it and check that each cue earns at most one gold dot.
+
 For Dance Party and Fishing, input 24 supplies spoken prompts for the tail, tummy, sides and mouth. Connected Dance Party uses inputs 17 and 18 for its invitation, dance breaks and song. The specifics of the silent dance movements are uncertain. The game rules are original and use public command descriptions. Verify the actual phrases, movements and timing on the toy.
 
 ## Inside Furby

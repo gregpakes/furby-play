@@ -12,6 +12,7 @@
   <link rel="icon" href="paw.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="activities.css">
+  <link rel="stylesheet" href="songs.css">
   <link rel="stylesheet" href="world.css">
   <link rel="stylesheet" href="care.css">
   <script type="module" src="app.js"></script>
@@ -103,6 +104,7 @@
         <nav aria-label="Choose an activity">
           <button data-mode="play" aria-pressed="true">Play</button>
           <button data-mode="piano" aria-pressed="false">Piano</button>
+          <button data-mode="songs" aria-pressed="false">Songs</button>
           <button data-mode="cafe" aria-pressed="false">Café</button>
           <button data-mode="care" aria-pressed="false">Care</button>
           <button data-mode="game" aria-pressed="false">Furby says</button>
@@ -112,6 +114,24 @@
         <button id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l11-11 3 3L6 23zm8-8 3 3M5 3v6M2 6h6M19 1v6m-3-3h6M20 16v4m-2-2h4"/></svg>Surprise me</button>
       </div>
       <div id="actions"></div>
+      <section id="songs" aria-label="Sing along" hidden>
+        <div id="songList" role="group" aria-label="Choose a song"></div>
+        <div class="stage">
+          <div class="spotlight" aria-hidden="true"></div>
+          <div class="performer" aria-hidden="true"></div>
+          <div class="songCentre">
+            <div id="songCue" role="status"></div>
+            <div id="songHint"></div>
+            <div id="songBeats" aria-hidden="true"></div>
+          </div>
+          <div class="performer" aria-hidden="true"></div>
+        </div>
+        <div class="songControls">
+          <button id="perform">Play song</button>
+          <label class="sing"><input id="accompany" type="checkbox" checked> iPad music</label>
+          <small id="songNote"></small>
+        </div>
+      </section>
       <div id="piano" hidden>
         <div id="keys" role="group" aria-label="Rainbow piano"></div>
         <div class="tune">

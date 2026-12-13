@@ -84,6 +84,7 @@ Vocabulary references include the [original Furbish dictionary](https://manuals.
 | --- | --- |
 | Play | Say hello, tickle, sing, munch, meow or hiccup. |
 | Piano | Play the eight keys. **Play back** repeats your last eight notes and **Clear** starts a new tune. The tablet plays every note, including during Bluetooth play. The antenna follows the note Furby is singing. **Furby sings along** is on by default. Fast taps play immediately on the tablet and wait their turn on the toy. Tap **Stop** beside the waiting count to cancel the remaining vocals and keep the tune. Uncheck it to play the tablet sound alone at a faster pace. Some toys sing “Do” at every pitch. |
+| Songs | Pick a song, tap **Play song** and join in with the lit key or an antenna wiggle. Turn off **iPad music** to hear Furby alone. |
 | Café | Pick one of six snacks and listen for a crunch, a slurp or even a pizza rap. |
 | Care | Give Furby a pretend shower, brush its teeth, visit the toilet, cuddle, sing a lullaby or yawn. These buttons play built-in reactions. They do not change saved care levels or put the toy to sleep. |
 | Furby says | Match five prompts by touching the toy's head, tummy, side or antenna. You can always tap the picture buttons instead. |
@@ -97,6 +98,16 @@ The new activities and physical reactions need testing with a real toy. Tap **Co
 Tap **How to connect** for a guide that changes with the connection state. Once paired, tap **Connected** and use **Turn antenna blue** to test the toy.
 
 Read [how the original Android activities worked](docs/original-activities.md) and [ideas for Furby Play](docs/feature-ideas.md).
+
+### Sing along with Furby
+
+Open **Remote → Songs**. Try **Twinkle Twinkle** for repeated notes, **Hot Cross Buns** for a beatbox break or **Rainbow Hop** for both beatboxing and dancing. Furby sings the lead pitch and the iPad fills in faster notes. Some toys sing “Do” at every pitch.
+
+Tap the highlighted key or gently wiggle the antenna once per cue. Let go before the next beat. During a dance or beatbox break, any key counts. Gold dots show where you joined in. Tap **Play again** for another go. The piano keeps your own tune when you switch activities.
+
+**Stop** cancels the remaining notes and movements. Furby can finish the sound or movement already in progress. Switching songs, leaving the activity, hiding the page or disconnecting also stops the performance. The **iPad music** setting stays in this browser.
+
+![Rainbow Hop with the Sol key highlighted](docs/songs.png)
 
 ## Use it on an iPad
 

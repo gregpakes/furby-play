@@ -1,0 +1,75 @@
+/* Sing-along song picker and stage */
+#songList {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 19px}
+#songList button {padding:10px 6px;min-height:64px;border-radius:22px;gap:10px;background:#fff;
+  box-shadow:0 4px #e5d9fa;font-size:clamp(18px,2.3vw,26px);border:3px solid transparent}
+#songList button[aria-pressed=true] {background:#fff0ba;border-color:#ffc13a;box-shadow:0 4px #f3ad32}
+#songList span {font-size:1.4em}
+.stage {position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:27% 46% 27%;align-items:center;
+  min-height:clamp(190px,29vh,310px);border-radius:32px;color:white;box-shadow:0 5px #c496ef;
+  background:radial-gradient(ellipse at center bottom,#de76dd 2%,transparent 72%),
+    linear-gradient(175deg,#48208a,#8550db 71%,#ad5edc)}
+.stage::before,.stage::after {content:'';position:absolute;inset:0;z-index:-1}
+.stage::before {mask-image:linear-gradient(to right,black 18%,transparent 28% 72%,black 82%);
+  background:radial-gradient(circle,#fff9 1.6px,transparent 2px) 10px 12px/61px 48px,
+  radial-gradient(circle,#ffeb95 2px,transparent 3px) 50px 5px/137px 81px}
+.stage::after {top:76%;border-radius:50% 50% 0 0/45% 45% 0 0;background:linear-gradient(#8c4bcf,#46278e);border-top:4px solid #fa9beb}
+.spotlight,.spotlight::after {position:absolute;inset:0;z-index:-1;pointer-events:none}
+.spotlight {background:linear-gradient(105deg,transparent 9%,#fff7aa77 9.2%,#fff5bd26 28%,transparent 28.2%)}
+.spotlight::after {content:'';background:linear-gradient(-105deg,transparent 9%,#a1faff77 9.2%,#9afef62b 28%,transparent 28.2%)}
+.performer {height:clamp(130px,22vh,250px);display:grid;place-items:end center;position:relative;align-self:end;margin-bottom:6%}
+.performer::before {content:'';position:absolute;bottom:2%;width:80%;height:22%;border-radius:50%;background:#ffc9f580}
+.performer svg {width:85%;height:100%;position:absolute;left:7.5%;bottom:0;transform-origin:center 82%}
+.songCentre {text-align:center;z-index:1}
+#songCue {font:600 clamp(36px,5.4vw,68px)/1 Fredoka,sans-serif;letter-spacing:-.025em;text-shadow:0 4px #491694}
+#songHint {font:850 clamp(16px,1.9vw,21px)/1.25 Nunito;display:grid;place-items:center;min-height:2.5em;margin:10px auto}
+#songBeats {display:flex;gap:clamp(5px,.8vw,12px);justify-content:center;align-items:center;margin:14px auto 4px}
+#songBeats span {width:clamp(12px,1.65vw,21px);aspect-ratio:1;border-radius:50%;background:#ffffff52;box-shadow:0 2px #4c269754}
+#songBeats .played {background:var(--tone)}
+#songBeats .now {outline:3px solid white;outline-offset:2px}
+#songBeats .hit {background:#fff5a7}
+.stage.joined #songHint {color:#fff39e}
+.stage.joined .performer::after {content:'✦';position:absolute;left:9%;top:4%;font-size:clamp(24px,5vw,55px);color:#ffeb70;animation:singPop .5s ease-out}
+.stage[data-beat=left] .performer svg,.stage[data-beat=danceMove] .performer svg {animation:singLeft .9s ease-in-out 2}
+.stage[data-beat=right] .performer svg,.stage[data-beat=beatbox] .performer svg {animation:singRight .9s ease-in-out 2}
+.stage[data-beat=danceMove] .performer svg,.stage[data-beat=beatbox] .performer svg {animation-duration:.45s;animation-iteration-count:4}
+@keyframes singLeft {40%{transform:translateY(-8%) rotate(-10deg)}75%{transform:scale(1.08,.94)}}
+@keyframes singRight {40%{transform:translateY(-8%) rotate(10deg)}75%{transform:scale(1.08,.94)}}
+@keyframes singPop {from{transform:scale(.2) rotate(-30deg)}to{transform:scale(1)}}
+.songControls {display:flex;align-items:center;justify-content:center;gap:22px;margin:22px 0 16px}
+#perform {min-width:150px;min-height:50px;gap:9px;padding:8px 20px;background:var(--violet);color:white;border-radius:32px;box-shadow:0 4px #5125b1}
+#perform::before {content:'';border:8px solid transparent;border-left:13px solid white;border-right:none}
+#perform.stopping {background:#d32f67;box-shadow:0 4px #9e2152}
+#perform.stopping::before {border:0;border-radius:3px;width:15px;height:15px;background:white}
+#songNote {font-size:15px;color:#695984}
+#songs:not([hidden]) + #piano .key.pressed {outline:4px solid #48278e;box-shadow:inset 0 -8px #38125933,0 0 0 8px #fdd86a}
+@media(min-width:741px) and (max-width:1100px) {
+ #remote #switcher nav button {padding:0 clamp(6px,1vw,12px);font-size:18px}
+}
+@media(min-width:741px) and (max-width:890px) {
+ #remote #switcher nav button {padding-inline:6px;font-size:16px}
+ #remote #switcher {flex-wrap:wrap}
+}
+@media(max-width:740px){
+ #songList {gap:7px;margin-bottom:15px}
+ #songList button {flex-direction:column;gap:4px;font-size:16px;padding:6px 2px;border-radius:18px}
+ .stage {min-height:190px;grid-template-columns:21% 58% 21%;border-radius:24px}
+ .stage::after {top:79%}
+ .performer{height:110px}
+ .performer svg {width:110%;left:-5%;height:auto;bottom:4%}
+ #songCue {font-size:clamp(25px,6vw,35px)}
+ #songHint {font-size:15px;min-height:3.75em}
+ #songBeats {gap:3px}
+ #songBeats span {width:clamp(8px,2vw,12px)}
+ .songControls {flex-wrap:wrap;gap:6px 14px;margin:16px auto 12px}
+ .songControls .sing {flex-basis:auto}
+ #perform {min-width:124px;padding:8px 13px;font-size:19px}
+ #songNote {width:100%;font-size:14px;text-align:center}
+ #songs:not([hidden]) + #piano .key {height:85px}
+}
+@media(max-width:400px){
+ #remote #switcher nav button{font-size:14px;padding:0 2px}
+ #songList button {font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ .stage[data-beat] .performer svg,.stage.joined .performer::after{animation:none}
+}
