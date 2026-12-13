@@ -3,14 +3,18 @@ import { test, expect } from '@playwright/test';
 async function open(page) {
   page.on('dialog',dialog=>dialog.accept());
   await page.goto('/#world');
-  await page.locator('#backups summary').tap();
 }
 async function enable(page) {
+  await page.locator('#saveButton').tap();
   await page.locator('#enableBackup').tap();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
-  return page.locator('#recoveryCode').textContent();
+  const code = await page.locator('#recoveryCode').textContent();
+  await page.locator('#closeSaves').tap();
+  await expect(page.locator('#recoveryCode')).toBeEmpty();
+  return code;
 }
 async function recover(page,code) {
+  await page.locator('#saveButton').tap();
   await page.locator('#recovery').fill(code);
   await page.locator('#recover button').tap();
   await page.locator('#choices button').first().tap();
@@ -37,7 +41,6 @@ test('opt-in encrypted cloud save restores after all local data is cleared',asyn
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   await page.evaluate(()=>localStorage.clear());
   await page.reload();
-  await page.locator('#backups:not([open]) summary').tap();
   await expect(page.locator('#stars')).toContainText('0');
   await recover(page,code);
   await expect(page.locator('.name')).toContainText('Moonflower');
@@ -62,6 +65,7 @@ test('offline changes retry, and a conflicting tablet cannot replace newer progr
   try {
     await open(second);
     await recover(second,code);
+    await second.locator('#closeSaves').tap();
     await context.setOffline(true);
     await page.locator('.careButtons [data-care=clean]').tap();
     await expect(page.locator('#cloudState')).toHaveText('Sync pending');
@@ -72,6 +76,7 @@ test('offline changes retry, and a conflicting tablet cannot replace newer progr
     await context.setOffline(false);
     await expect(page.locator('#cloudState')).toHaveText('Review saves');
     await expect(page.locator('#stars')).toContainText('1');
+    await page.locator('#saveButton').tap();
     await page.locator('#choices button').first().tap();
     await expect(page.locator('.name')).toContainText('Sprout');
     await page.locator('#erase').tap();
@@ -85,14 +90,17 @@ test('offline changes retry, and a conflicting tablet cannot replace newer progr
 test('a local file restores without a cloud account, bad files leave progress alone', async({page})=>{
   await open(page);
   await page.locator('.careButtons [data-care=clean]').tap();
+  await page.locator('#saveButton').tap();
   const wait = page.waitForEvent('download');
   await page.locator('#exportSave').tap();
   const file = await (await wait).path();
   await page.locator('#importSave').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
   await expect(page.locator('#saveFeedback')).toContainText('supported');
+  await page.locator('#closeSaves').tap();
   await page.locator('.careButtons [data-care=food]').tap();
   await page.locator('[data-snack=apple]').tap();
   await expect(page.locator('#stars')).toContainText('2');
+  await page.locator('#saveButton').tap();
   await page.locator('#importSave').setInputFiles(file);
   await page.locator('#choices button').first().tap();
   await expect(page.locator('#stars')).toContainText('1');

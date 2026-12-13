@@ -15,10 +15,10 @@ button:focus-visible,a:focus-visible{outline:4px solid #4521a9;outline-offset:4p
 button:active{transform:translateY(3px) scale(.97)}
 button svg{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 #connect,#forget{background:var(--violet);box-shadow:0 4px #5323bc;color:white;gap:8px;border-radius:40px;min-height:50px;padding:0 23px;font-size:1.15rem}
-#help,#close{border:2px solid #e8def8;color:#7046bc;border-radius:30px;height:48px}
+#help,#close,#closeSaves{border:2px solid #e8def8;color:#7046bc;border-radius:30px;height:48px}
 #help{gap:7px;font-size:17px;padding:0 14px;white-space:nowrap}
 #help span{background:#efe6ff;border-radius:50%;width:24px;line-height:24px;font-size:19px}
-#close{width:44px;height:44px;flex-shrink:0;font-size:1.6rem}
+#close,#closeSaves{width:44px;height:44px;flex-shrink:0;font-size:1.6rem}
 #status{gap:8px;color:#766989;font-size:16px}
 #status:before{content:"";width:11px;height:11px;background:#b7adc7;border-radius:50%}
 #status.live:before{background:#13bb86}

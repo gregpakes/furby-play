@@ -17,7 +17,7 @@ Progress saves automatically in the current browser profile on the tablet. Clear
 
 ### Save & restore
 
-Open **Furby World → Save & restore** above the activity tabs. The default is local only.
+Tap **Save & restore** beside the activity tabs at the top of Furby World. The default is local only.
 
 1. On the device with your progress, choose **Enable cloud saves**. The existing world is backed up too.
 2. Copy the recovery code somewhere private outside Safari. Anyone who has it can access, replace or delete the cloud save. There is no account or password reset.
@@ -47,7 +47,7 @@ The new activities and physical reactions need testing with a real toy. Tap **Co
 
 Tap **How to connect** for a guide that changes with the connection state. Once paired, tap **Connected** and use **Turn antenna blue** to test the toy.
 
-See [feature ideas and notes from the Android app](docs/feature-ideas.md) for possible next steps.
+Read [how the original Android activities worked](docs/original-activities.md) and [ideas for Furby Play](docs/feature-ideas.md).
 
 ## Use it on an iPad
 

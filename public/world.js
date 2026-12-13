@@ -34,10 +34,13 @@ export function world(connection, light, switchView) {
   const canHatch = () => state.stars >= friends[state.pets.length]?.[3];
 
   root.innerHTML = `<nav class="worldTabs" aria-label="Furby World">${Object.entries(tabs).map(([id,title]) =>
-    `<button data-tab="${id}">${title}</button>`).join('')}<b id="stars"></b></nav>
+    `<button data-tab="${id}">${title}</button>`).join('')}
+    <button id="saveButton" aria-controls="backups" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2zm2 0v6h9V3M7 21v-8h10v8"/></svg>Save &amp; restore
+    </button><b id="stars"></b></nav>
     <div id="island"></div><p id="saveWarning" role="status" hidden>Progress lasts for this visit only. Safari couldn’t save it.</p>`;
   const island = el('island');
-  const queueBackup = backups(root, () => state, restored => {
+  const queueBackup = backups(() => state, restored => {
     state = restored;
     show('home','Welcome back!');
   });
@@ -122,14 +125,13 @@ export function world(connection, light, switchView) {
     message = text;
     refresh(state);
     el('stars').textContent = '⭐ ' + state.stars;
-    for (const button of root.querySelectorAll('.worldTabs button')) {
+    for (const button of root.querySelectorAll('.worldTabs [data-tab]')) {
       button.setAttribute('aria-pressed',String(button.dataset.tab === tab));
     }
     ({home, games:menu, friends:collection, stickers})[tab]();
   }
 
   function play(id) {
-    enableSound();
     show('games');
     const startCount = state.pets.length;
     game = startGame(island,id,state.active,light,connection,() => {
@@ -159,7 +161,7 @@ export function world(connection, light, switchView) {
     if (earned) message += ' +' + earned + ' ★';
     if (!touched) toy.play(snack || acts[action][3]);
     light({food:1,clean:5,joy:0,energy:7}[action]);
-    music(favourite ? [0,4,7] : [2,5],.14);
+    if (action !== 'food') music([2,5],.14);
     snacks = false;
     home();
   }
@@ -171,6 +173,7 @@ export function world(connection, light, switchView) {
     void buddy.offsetWidth;
     buddy.classList.add('bounce');
   }
+  root.addEventListener('click', enableSound, true);
   root.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
@@ -233,15 +236,20 @@ export function world(connection, light, switchView) {
   }
   function sync() {
     if (root.hidden) return;
-    if (document.hidden || document.querySelector('dialog').open) pause();
+    if (document.hidden || document.querySelector('dialog[open]')) pause();
     else if (game && game.connected !== (connection.state === 'connected')) play(game.id);
     else if (tab === 'games' && island.querySelector('.clubs')) menu();
     else if (tab === 'home') { refresh(state); home(); }
   }
+  el('saveButton').onclick = () => {
+    pause();
+    el('backups').showModal();
+    el('backups').querySelector('.saveBody').scrollTop = 0;
+  };
   function route() {
     const open = location.hash === '#world';
     root.hidden = !open;
-    if (!open) el('backups').open = false;
+    if (!open) el('backups').close();
     el('remote').hidden = open;
     const toggle = el('worldToggle');
     toggle.setAttribute('aria-expanded',String(open));
@@ -250,7 +258,10 @@ export function world(connection, light, switchView) {
     show('home');
     window.scrollTo(0,0);
   }
-  el('worldToggle').onclick = () => { location.hash = root.hidden ? 'world' : ''; };
+  el('worldToggle').onclick = () => {
+    if (root.hidden) enableSound();
+    location.hash = root.hidden ? 'world' : '';
+  };
   window.addEventListener('storage',event => {
     if (event.key !== worldKey) return;
     state = load();

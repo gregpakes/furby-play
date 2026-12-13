@@ -108,6 +108,7 @@
 .sing input { width:22px; height:22px; accent-color:var(--violet); margin:0 }
 .key { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
 #audioHelp { text-align:center; color:#8e3817 }
+#retrySound { display:inline-flex; border-radius:24px; background:var(--violet); color:white; min-height:44px; padding:8px 16px; font-size:18px }
 @media(max-width:900px){.tune{flex-wrap:wrap} #melody{flex-basis:100%}}
 @media(max-width:480px){.sing{flex-basis:100%;justify-content:center}}
 #stopSinging { min-height:44px; padding:8px 16px; background:#eee5ff; color:#5b28b6; border-radius:28px; font-size:17px }

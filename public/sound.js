@@ -10,27 +10,45 @@ function audio() {
     const Context = window.AudioContext || window.webkitAudioContext;
     context = new Context();
   }
-  if (context.state !== 'running') context.resume().catch(warn);
+  if (context.state !== 'running') context.resume().catch(() => {});
   return context;
 }
 
-// A touch can start before iPadOS grants user activation. Retry after
-// touch-up and when entering an activity via a user gesture.
+// A Bluetooth event or timer isn't a tap. Start the clock while the
+// player is still interacting with the page, before any delayed cues.
 export function enableSound() {
-  try { audio(); } catch { warn(); }
+  try { audio(); } catch { /* Media playback can still work. */ }
 }
 
-function warn() {
-  document.getElementById('audioHelp').hidden = false;
+let latest = 0;
+function result(id, playing) {
+  if (id === latest) document.getElementById('audioHelp').hidden = playing;
 }
+
+document.getElementById('retrySound').onclick = () => {
+  if (context && context.state !== 'running') {
+    context.close?.()?.catch(() => {});
+    context = undefined;
+  }
+  enableSound();
+  pianoSound([0,4,7], .16);
+};
 
 // Short hammer attack, sustained fundamental and faster-decaying overtones.
 export function music(notes, spacing = .48) {
+  const id = ++latest;
+  return synth(notes, spacing, id, () => media(notes, spacing, id, () => result(id,false)));
+}
+
+function synth(notes, spacing, id, fallback) {
   const voices = [];
+  let output;
   try {
     const ctx = audio();
+    // Use the media player immediately if resume() is blocked or still pending.
+    if (ctx.state !== 'running') return fallback() || (() => {});
     const start = ctx.currentTime + .012;
-    const output = ctx.createGain();
+    output = ctx.createGain();
     output.connect(ctx.destination);
     const partials = [[1,.14,1.15],[2.001,.068,.62],[3.004,.032,.38],[4.009,.016,.21]];
     notes.forEach((n, i) => {
@@ -49,19 +67,26 @@ export function music(notes, spacing = .48) {
         voices.push(tone);
       }
     });
-    setTimeout(() => {
-      document.getElementById('audioHelp').hidden = ctx.state === 'running';
-      if (ctx.state !== 'running') output.disconnect();
+    let stopMedia;
+    const check = setTimeout(() => {
+      // An interrupted Safari clock can also stay frozen while reporting running.
+      if (ctx.currentTime > start) result(id,true);
+      else {
+        output.disconnect?.();
+        if (!document.hidden && id === latest) stopMedia = fallback();
+      }
     }, 450);
     return () => {
+      clearTimeout(check);
+      stopMedia?.();
       const now = ctx.currentTime;
       output.gain.setValueAtTime(1, now);
       output.gain.linearRampToValueAtTime(0, now + .02);
       for (const tone of voices) tone.stop(now + .025);
     };
   } catch {
-    warn();
-    return () => {};
+    output?.disconnect?.();
+    return fallback() || (() => {});
   }
 }
 
@@ -116,26 +141,31 @@ export function pianoWave(notes, spacing) {
 }
 
 export function pianoSound(notes, spacing = .48) {
-  let player, url, stopped = false, fallback;
+  const id = ++latest;
+  return media(notes, spacing, id, () => synth(notes, spacing, id, () => result(id,false)));
+}
+
+function media(notes, spacing, id, fallback) {
+  let player, url, stopped = false, stopFallback;
   function release() {
     if (url) URL.revokeObjectURL(url);
     url = null;
   }
   function backup() {
     release();
-    if (!stopped && !fallback) fallback = music(notes,spacing);
+    if (!stopped) stopFallback = fallback();
   }
   try {
     url = URL.createObjectURL(new Blob([pianoWave(notes,spacing)],{type:'audio/wav'}));
     player = new Audio(url);
     player.onended = release;
-    player.onplaying = () => { document.getElementById('audioHelp').hidden = true; };
+    player.onplaying = () => { if (!stopped) result(id,true); };
     player.play().catch(backup);
   } catch { backup(); }
   return () => {
     stopped = true;
     player?.pause();
     release();
-    fallback?.();
+    stopFallback?.();
   };
 }

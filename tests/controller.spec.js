@@ -125,7 +125,7 @@ test('preview works without Bluetooth and provides iPad setup help', async ({pag
   await page.locator('#tickle').tap();
   await expect(page.locator('#words')).toHaveText('Hee hee!');
   await page.locator('#connect').tap();
-  await expect(page.locator('dialog')).toContainText('beacio');
+  await expect(page.locator('#connectGuide')).toContainText('beacio');
   await page.locator('#close').tap();
   for (const [width, height] of [[768,1024], [1024,768], [390,844], [320,640]]) {
     await page.setViewportSize({width, height});
@@ -198,7 +198,7 @@ test('the connected guide tests the real antenna command and returns to play', a
   await page.getByRole('button',{name:'Connected',exact:true}).tap();
   await expect(page.locator('#firstPair')).toBeHidden();
   await page.getByRole('button', {name:'Turn antenna blue'}).tap();
-  await expect(page.locator('dialog')).toBeHidden();
+  await expect(page.locator('#connectGuide')).toBeHidden();
   await expect(page.getByRole('button', {name:'Blue'})).toHaveAttribute('aria-pressed','true');
   await expect.poll(() => page.evaluate(() => calls.writes)).toContainEqual([20,0,0,255]);
 });
@@ -755,15 +755,94 @@ test('an active voice extends the gap and replay respects the current note',asyn
   expect(await count()).toBe(2);
 });
 
-test('save controls come first in World and connection help returns after disconnect',async ({page})=>{
+test('save button shares the World tabs row and connection help returns after disconnect',async ({page})=>{
   await mockBluetooth(page);
   await expect(page.locator('#help')).toBeHidden();
   await page.locator('#worldToggle').tap();
-  await expect(page.locator('#world > :first-child')).toHaveId('backups');
-  await expect(page.locator('#backups summary')).toBeInViewport();
+  const save = page.getByRole('button',{name:'Save & restore'});
+  await expect(save).toBeInViewport();
+  const box = await save.boundingBox();
+  expect(box.width).toBeLessThan(210);
+  expect(box.y).toBe((await page.locator('.worldTabs [data-tab=home]').boundingBox()).y);
+  await expect(page.locator('#backups')).toBeHidden();
+  await save.tap();
+  await expect(page.getByRole('dialog',{name:'Save & restore'})).toBeVisible();
+  await page.locator('#closeSaves').tap();
+  await expect(page.locator('#backups')).toBeHidden();
   await page.locator('#connect').tap();
   await expect(page.getByRole('button',{name:'How to connect'})).toBeVisible();
   await page.locator('#connect').tap();
   await expect(page.locator('#status')).toHaveText('Connected');
   await expect(page.locator('#help')).toBeHidden();
+});
+
+test('World uses media when the audio clock is interrupted, including delayed game sounds', async ({page}) => {
+  await page.addInitScript(() => {
+    window.AudioContext = class {
+      state = 'interrupted';
+      resume() { return Promise.reject(new Error('Interrupted')); }
+    };
+    const Native = window.Audio;
+    window.playedMedia = [];
+    window.Audio = function(url) {
+      const player = new Native(url);
+      player.addEventListener('playing', () => playedMedia.push(player));
+      return player;
+    };
+  });
+  await page.goto('/');
+  await page.locator('#worldToggle').tap();
+  await page.locator('.careButtons [data-care=clean]').tap();
+  await expect.poll(()=>page.evaluate(()=>playedMedia[0]?.currentTime || 0)).toBeGreaterThan(0);
+  await page.locator('[data-tab=games]').first().tap();
+  await page.locator('[data-club=dance]').tap();
+  await expect.poll(()=>page.evaluate(()=>playedMedia[1]?.currentTime || 0)).toBeGreaterThan(0);
+  await expect(page.locator('#audioHelp')).toBeHidden();
+});
+
+test('a tap restarts World audio after both routes fail and keeps progress intact', async ({page}) => {
+  await page.addInitScript(() => {
+    let attempts = 0;
+    window.AudioContext = class {
+      state = 'suspended';
+      resume() { return new Promise(()=>{}); }
+    };
+    window.Audio = class {
+      async play() {
+        if (++attempts === 1) throw Error('Blocked');
+        this.onplaying();
+      }
+      pause() {}
+    };
+  });
+  await page.goto('/#world');
+  await page.locator('.careButtons [data-care=clean]').tap();
+  await expect(page.locator('#audioHelp')).toBeVisible();
+  await page.getByRole('button',{name:'Play sound'}).tap();
+  await expect(page.locator('#audioHelp')).toBeHidden();
+  await expect(page.locator('#stars')).toContainText('1');
+});
+
+test('feeding in World leaves eating sounds to Furby for both snacks and tongue presses', async ({page}) => {
+  await page.addInitScript(() => {
+    window.tabletSounds = 0;
+    window.AudioContext = class {
+      state = 'running';
+      createGain() { window.tabletSounds++; throw Error('Unexpected tone'); }
+    };
+    window.Audio = class {
+      async play() { window.tabletSounds++; }
+    };
+  });
+  await mockBluetooth(page);
+  await page.locator('#worldToggle').tap();
+  await page.locator('.careButtons [data-care=food]').tap();
+  await page.locator('[data-snack=apple]').tap();
+  await expect(page.locator('.bubble')).toContainText('My favourite!');
+  const reactions = () => page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
+  await expect.poll(reactions).toContainEqual([14,0,0,1]);
+  await page.evaluate(()=>report([33,0,0x20]));
+  await expect.poll(reactions).toContainEqual([14,0,0,0]);
+  expect(await page.evaluate(()=>tabletSounds)).toBe(0);
+  await expect(page.locator('#audioHelp')).toBeHidden();
 });

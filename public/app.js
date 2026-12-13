@@ -3,7 +3,7 @@ import { colours } from './furby.js';
 import { Connection, bluetoothAPI } from './connection.js';
 
 const el = id => document.getElementById(id);
-const dialog = document.querySelector('dialog');
+const dialog = el('connectGuide');
 const connection = new Connection(render);
 const words = el('words');
 const support = el('support');

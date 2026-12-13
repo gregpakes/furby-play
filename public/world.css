@@ -144,7 +144,7 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
   .nursery{gap:12px}
   .gardenFoot{bottom:12px}
 }
-@media(max-width:395px){header h1{font-size:22px}.worldTabs button{font-size:15px;padding:5px 7px}#stars{margin:auto}.careButtons.snacks button{font-size:15px}}
+@media(max-width:395px){header h1{font-size:22px}.worldTabs button{font-size:15px;padding:5px 7px}.careButtons.snacks button{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.buddy svg,.victory svg,.fish,.bite .float{animation:none}.dancer,.flying .pilot{transition:none}}
 
 #connect { white-space:nowrap }
@@ -197,10 +197,18 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 }
 .fall.glide { animation-duration:5s }
 
-#backups { margin:0 auto 16px; text-align:left; border:2px solid #e8dcf8; border-radius:22px; background:white; color:#584378 }
-#backups summary { padding:11px 18px; font:600 19px Fredoka,sans-serif; color:#5322a9 }
-#cloudState { margin-left:12px; font:800 15px Nunito; color:#276551 }
-.saveBody { padding:0 20px 20px; max-width:800px; margin:auto; font-size:16px }
+#saveButton { gap:7px; background:#eee5ff; color:#5322a9; white-space:nowrap }
+@media(min-width:741px){
+  #saveButton { margin-left:auto }
+  #stars { margin-left:0 }
+}
+@media(min-width:741px) and (max-width:850px){
+  .worldTabs { gap:8px }
+  .worldTabs button { padding:8px 11px }
+}
+#backups { text-align:left; color:#584378 }
+#cloudState { font:800 15px Nunito; color:#276551 }
+.saveBody { padding:0 22px 20px; overflow:auto; overscroll-behavior:contain }
 .saveBody p { margin:12px 0 }
 .saveBody button,.fileLabel,#backups input { border-radius:18px; font:600 17px Fredoka,sans-serif; padding:10px 16px; min-height:44px }
 .saveBody button,.fileLabel { background:#eee5ff; color:#5322a9; cursor:pointer }
@@ -217,4 +225,4 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 .fileLabel:focus-within { outline:3px solid var(--violet) }
 .saveBody button:disabled { opacity:.6; cursor:wait }
 #saveFeedback { color:#764714 }
-@media(max-width:500px){#cloudState{display:block;margin:4px 0 0 18px}.saveBody{padding:0 12px 14px}}
+@media(max-width:500px){.saveBody{padding:0 12px 14px}}

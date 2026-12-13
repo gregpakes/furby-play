@@ -51,11 +51,15 @@ function readLink() {
   try { return JSON.parse(localStorage.getItem(linkKey)); } catch { return null; }
 }
 
-export function backups(root, current, apply) {
-  root.insertAdjacentHTML('afterbegin',`
-    <details id="backups">
-      <summary>Save &amp; restore <span id="cloudState" role="status"></span></summary>
+export function backups(current, apply) {
+  document.body.insertAdjacentHTML('beforeend',`
+    <dialog id="backups" aria-labelledby="saveTitle">
+      <div class="guide-head">
+        <h2 id="saveTitle">Save &amp; restore</h2>
+        <button id="closeSaves" aria-label="Close save settings" autofocus>×</button>
+      </div>
       <div class="saveBody">
+        <div id="cloudState" role="status"></div>
         <p id="cloudInfo">For parents · Keep this world safe if Safari data is cleared. Cloud saves encrypt pet names and progress on this device before sending them to Cloudflare. Bluetooth details stay here.</p>
         <div id="unlinked">
           <button id="enableBackup">Enable cloud saves</button>
@@ -84,7 +88,7 @@ export function backups(root, current, apply) {
           <button id="erase">Delete cloud copies</button>
         </div>
       </div>
-    </details>`);
+    </dialog>`);
   let timer, busy = false, conflict = false;
   const status = text => { $('cloudState').textContent = text; };
   const say = text => { $('saveFeedback').textContent = text; };
@@ -128,7 +132,7 @@ export function backups(root, current, apply) {
   async function run(fn) {
     if (busy) return;
     busy = true;
-    const panel = $('backups');
+    const panel = $('backups').querySelector('.saveBody');
     panel.querySelectorAll('button,input').forEach(b=>b.disabled=true);
     say('');
     try { await fn(); }
@@ -275,11 +279,10 @@ export function backups(root, current, apply) {
       say('Restoring this file stops cloud sync on this device and keeps existing cloud copies.');
     });
   };
-  $('backups').ontoggle = () => {
-    if (!$('backups').open) {
-      $('recovery').value = '';
-      if (!$('secret').hidden) reveal();
-    }
+  $('closeSaves').onclick = () => $('backups').close();
+  $('backups').onclose = () => {
+    $('recovery').value = '';
+    if (!$('secret').hidden) reveal();
   };
   window.addEventListener('storage',e=>{
     if (e.key === linkKey || e.key === null) {

@@ -174,8 +174,9 @@ export function activities(connection, light, tones) {
 
   function onTouch(pressed, side) {
     if (document.hidden || connection.state !== 'connected') return;
+    if (el('backups').open) return;
     const lastTouch = el('lastTouch');
-    if (document.querySelector('dialog').open) {
+    if (document.querySelector('dialog[open]')) {
       lastTouch.textContent = 'Detected ' + pressed.map(p => p === 'heldTail' ? 'held tail' : p).join(' + ');
       return;
     }
@@ -229,7 +230,7 @@ export function activities(connection, light, tones) {
 
   function answer(pressed) {
     if (mode !== 'game' || advance || round === challenge.length ||
-        document.hidden || document.querySelector('dialog').open) return;
+        document.hidden || document.querySelector('dialog[open]')) return;
     if (!pressed.includes(challenge[round])) {
       words.textContent = 'Try again!';
       return;
@@ -269,7 +270,7 @@ export function activities(connection, light, tones) {
     if (!connected) stopSinging();
     listen(connected);
     island.sync();
-    if (document.querySelector('dialog').open) stopMusic();
+    if (document.querySelector('dialog[open]')) stopMusic();
   }
 
   function choose(next) {
