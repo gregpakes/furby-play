@@ -148,7 +148,7 @@ The latest feeding challenge, toilet stage, waiting eggs, shell cracks and colle
 
 Progress saves automatically in the current browser profile on the tablet. Clearing website data removes this local copy and any saved recovery code. Progress is separate from Bluetooth permission and does not change the toy’s saved state.
 
-When you first open the Village update, it copies your existing world and cloud link. Reload older tabs before playing again. Changes made in those tabs after the upgrade stay separate. Existing recovery codes and downloaded files still work in the updated app. Once it uploads a new save, older versions of the app can no longer overwrite or delete that backup.
+When you first open the Care bag update, it copies your latest world and moves its cloud link to save version 3. Reload older tabs before playing again. Changes made in those tabs after the upgrade stay separate. Existing recovery codes and downloaded files still work in the updated app. Once it uploads a new save, older versions of the app can no longer overwrite or delete that backup.
 
 Tap **Settings → Save & restore**. The default is local only.
 

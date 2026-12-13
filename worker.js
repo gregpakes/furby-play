@@ -73,13 +73,14 @@ async function backup(request, env) {
       typeof entry === 'string' ? entry : entry.data);
     return result(200,{revision:row.revision,snapshots});
   }
-  const version = request.headers.get('X-Furby-Save-Version') ?? '1';
-  if (version !== '1' && version !== '2') return result(400);
+  const format = request.headers.get('X-Furby-Save-Version') ?? '1';
+  if (!['1','2','3'].includes(format)) return result(400);
+  const version = Number(format);
   // Legacy entries are ciphertext strings. New entries tag the format
   // outside the ciphertext, so D1 can reject a downgrade in the same atomic
   // statement as the revision check, including for an old tab with a fresh GET.
   const canChange = `id=? AND revision=? AND
-    (?='2' OR json_type(snapshots,'$[#-1]')='text')`;
+    COALESCE(json_extract(snapshots,'$[#-1].version'),1) <= ?`;
   const match = request.headers.get('If-Match');
   if (!/^(0|[1-9][0-9]{0,12})$/.test(match)) return result(400);
   const revision = Number(match);
@@ -90,13 +91,13 @@ async function backup(request, env) {
   }
   if (request.method !== 'PUT') return result(405);
   const length = Number(request.headers.get('Content-Length'));
-  if (!length || length > (version === '1' ? 4096 : 24576)) return result(413);
+  if (!length || length > (version === 1 ? 4096 : 24576)) return result(413);
   const snapshot = await request.text();
   if (!/^[A-Za-z0-9+/]{60,24576}={0,2}$/.test(snapshot)) return result(400);
 
   // Compare and replace in one statement. Old tabs and offline devices
   // cannot overwrite a more recent save or recreate a deleted one.
-  const entry = JSON.stringify(version === '1' ? snapshot : {version:2,data:snapshot});
+  const entry = JSON.stringify(version === 1 ? snapshot : {version,data:snapshot});
   const statement = revision === 0
     ? db.prepare('INSERT INTO saves VALUES (?,1,json_array(json(?))) ON CONFLICT DO NOTHING RETURNING revision')
       .bind(id,entry)
