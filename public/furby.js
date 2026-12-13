@@ -36,12 +36,25 @@ export const care = {
   sleepy:  { icon: '💤', label: 'Yawn', words: 'Zzz…', code: [12, 2, 0, 2] }
 };
 
+// A connected toy reports physical inputs to the controller. Each line lists
+// alternate built-in responses to rotate through on successive presses.
+const responses = {
+  mouth:  [[14,0,0,0], [15,0,1,0], [14,0,0,3], [56,3,1,0]],
+  tail:   [[7,0,0,0], [7,0,0,1], [7,0,0,4]],
+  head:   [[1,0,0,0], [1,2,1,2], [1,3,0,8]],
+  tummy:  [[2,0,0,2], [2,0,0,6], [2,0,0,0]],
+  side:   [[3,0,0,0], [4,0,0,3]],
+  antenna:[[6,3,0,0], [6,3,0,1]]
+};
 const reactions = { ...actions, ...cafe, ...care };
 
 export function touches(data) {
   if (!data || data.byteLength < 3 || data.getUint8(0) !== 0x21) return null;
   const flags = data.getUint8(2);
   const active = [];
+  // Prioritise the two switches over incidental contact while holding Furby.
+  if (flags & 0x20) active.push('mouth');
+  if (flags & 0x10) active.push('tail');
   if (flags & 1) active.push('head');
   if (flags & 2) active.push('tummy');
   if (flags & 12) active.push('side');
@@ -121,6 +134,14 @@ export class Furby {
 
   colour(name) { return this.#write([0x14, ...colours[name]]); }
   play(name) { return this.#write([0x13, 0, ...reactions[name].code]); }
+  respond(part) {
+    const session = this.#session;
+    if (!session?.writer || !responses[part]) return;
+    session.counts ??= {};
+    const index = session.counts[part] ?? 0;
+    session.counts[part] = (index + 1) % responses[part].length;
+    return this.#write([0x13, 0, ...responses[part][index]]);
+  }
   note(index) {
     if (Number.isInteger(index) && index >= 0 && index < 8) {
       return this.#write([0x13, 0, 71, 0, 0, index]);

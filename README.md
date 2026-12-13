@@ -10,7 +10,9 @@ A touch-friendly Bluetooth remote for a 2016 Furby Connect. Choose an antenna co
 | Care | Give Furby a pretend shower, brush its teeth, visit the toilet, cuddle, sing a lullaby or yawn. These buttons play built-in reactions. They do not change saved care levels or put the toy to sleep. |
 | Furby says | Match five prompts by touching the toy's head, tummy, side or antenna. You can always tap the picture buttons instead. |
 
-The piano, food and care commands and sensor game need testing with a real toy. In Preview, the picture and speech bubble respond to the buttons without a Bluetooth connection. The piano and game also work on screen.
+While connected, gently pull the tail or press the tongue with a finger. The speech bubble should say **Toot!** or **Nom nom!** and the page asks Furby to play a matching reaction. Release before trying again. Pet the head, tickle the tummy or side, or wiggle the antenna for other reactions. During Furby says, these four gestures answer the prompts.
+
+The new activities and physical reactions need testing with a real toy. In Preview, the picture and speech bubble respond to the buttons without a Bluetooth connection. The piano and game also work on screen.
 
 ![Furby Play in landscape preview mode](docs/preview.png)
 
@@ -42,7 +44,7 @@ If the toy sleeps or moves out of range, the open page retries at intervals of 1
 
 To check persistence on real hardware, close the tab while connected, reopen the bookmark and check that the same toy connects without a picker. Repeat with the toy asleep, then wake it. If Bluetooth access is missing, check extension and Bluetooth permissions and avoid Private Browsing.
 
-The piano keeps the last eight notes in memory until you clear them or reload the page. Furby says requests live sensor updates only during play. No touch history is saved.
+The piano keeps the last eight notes in memory until you clear them or reload the page. The page requests live sensor updates while it is visible and connected. No touch history is saved.
 
 ## Deploy on Cloudflare Workers
 

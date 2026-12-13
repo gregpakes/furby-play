@@ -19,7 +19,7 @@ The Furby Connect World 2.2.2 APK (build 46846) contains the Unity runtime and c
 
 - The Unity library contains references to `DanceAction`, `LevelUpBehaviour`, `FurblingMemory`, `FurblingTraitModel` and animation learning. These suggest ways to make original characters remember skills and preferences.
 - References to `DailyQuests`, completed quests, timed tasks and saved rewards support the idea of small, repeatable challenges. They do not tell us the original rules.
-- The Android Bluetooth client includes device discovery, queued writes and characteristic notifications. The expansion metadata names head, tummy, side and antenna inputs. Furby Play listens for new presses during Furby says and ignores repeated reports of a held input.
+- The Android Bluetooth client includes device discovery, queued writes and characteristic notifications. The expansion metadata names head, tummy, side and antenna inputs as well as tail and mouth switches. Furby Play listens throughout visible, connected play. It uses the [FurBLE sensor mapping](https://github.com/pdjstone/furby-web-bluetooth/blob/master/furble.js) for tail pulls and tongue presses and ignores repeated reports of a held input.
 - The package includes movie playback and Zappar code scanning components. Their presence alone does not recover original media or prove what each code unlocked. None of the ideas above needs the original downloads, a camera or a firmware update.
 
 ## Where the toy commands come from

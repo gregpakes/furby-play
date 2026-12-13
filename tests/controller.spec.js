@@ -74,7 +74,7 @@ test('reopens with the right toy and no picker, even with identical names', asyn
   expect(await page.evaluate(() => calls.connects)).toEqual(['our-toy']);
   await page.getByRole('button', {name:'Blue'}).tap();
   await page.getByRole('button', {name:'Say hi'}).tap();
-  await expect.poll(() => page.evaluate(() => calls.writes.slice(0, 2)))
+  await expect.poll(() => page.evaluate(() => calls.writes.filter(b => b[0] !== 32).slice(0, 2)))
     .toEqual([[20,0,0,255], [19,0,39,3,1,1]]);
 });
 
@@ -275,7 +275,7 @@ test('café and care use distinct built-in reactions and preserve the original c
   ]);
 });
 
-test('Furby says scores new sensor presses, ignores held touches and stops at five', async ({page}) => {
+test('Furby says scores new sensor presses and returns to physical play after five', async ({page}) => {
   await mockBluetooth(page);
   await page.locator('[data-mode=game]').tap();
   await expect.poll(() => page.evaluate(() => calls.writes)).toContainEqual([32,13]);
@@ -299,11 +299,13 @@ test('Furby says scores new sensor presses, ignores held touches and stops at fi
     await expect(page.locator('#score')).toHaveText((turn+1)+' / 5');
   }
   await expect(page.locator('#prompt')).toHaveText('Five stars!');
-  await expect.poll(() => page.evaluate(() => calls.writes)).toContainEqual([32,14]);
+  await page.evaluate(() => {report([33,0,0]);report([33,0,16]);});
+  await expect(page.locator('#words')).toHaveText('Toot!');
+  await expect(page.locator('#score')).toHaveText('5 / 5');
   await page.locator('#again').tap();
   await expect(page.locator('#score')).toHaveText('0 / 5');
   await page.locator('[data-mode=play]').tap();
-  await expect.poll(() => page.evaluate(() => calls.writes.filter(b=>b[0]===32 && b[1]!==6))).toEqual([[32,13],[32,14],[32,13],[32,14]]);
+  await expect.poll(() => page.evaluate(() => calls.writes.filter(b=>b[0]===32 && b[1]!==6))).toEqual([[32,13]]);
 });
 
 test('a child can play on screen and try again after a miss', async ({page}) => {
@@ -316,4 +318,51 @@ test('a child can play on screen and try again after a miss', async ({page}) => 
   await expect(page.locator('#score')).toHaveText('0 / 5');
   await page.locator('#'+ids.find(id => prompt.includes(id))).tap();
   await expect(page.locator('#score')).toHaveText('1 / 5');
+});
+
+test('tail and mouth respond once per physical press in normal play and other activities', async ({page}) => {
+  await mockBluetooth(page);
+  await expect.poll(() => page.evaluate(() => calls.writes)).toContainEqual([32,13]);
+  const press = mask => page.evaluate(m => {report([33,0,0]);report([33,0,m]);report([33,0,m]);}, mask);
+  await press(0x10);
+  await expect(page.locator('#words')).toHaveText('Toot!');
+  await press(0x20);
+  await expect(page.locator('#words')).toHaveText('Nom nom!');
+  await page.locator('[data-mode=cafe]').tap();
+  await press(0x22);
+  await page.locator('[data-mode=game]').tap();
+  await press(0x10);
+  await expect(page.locator('#score')).toHaveText('0 / 5');
+  await page.locator('[data-mode=care]').tap();
+  await press(0x01);
+  await press(0x02);
+  await press(0x08);
+  await press(0x80);
+  await expect.poll(() => page.evaluate(() => calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)))).toEqual([
+    [7,0,0,0],[14,0,0,0],[15,0,1,0],[7,0,0,1],[1,0,0,0],[2,0,0,2],[3,0,0,0],[6,3,0,0]
+  ]);
+});
+
+test('touches pause when hidden and work again on return and after reconnect', async ({page}) => {
+  await mockBluetooth(page);
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', {configurable:true, value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+    report([33,0,16]);
+  });
+  await expect(page.locator('#words')).toHaveText('Ready!');
+  await page.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+    report([33,0,32]);
+  });
+  await expect(page.locator('#words')).toHaveText('Nom nom!');
+  await expect.poll(() => page.evaluate(() => calls.writes.filter(b=>b[0]===32 && b[1]!==6))).toEqual([[32,13],[32,14],[32,13]]);
+  await page.locator('#connect').tap();
+  await page.evaluate(() => report([33,0,16]));
+  await expect(page.locator('#words')).toHaveText('Nom nom!');
+  await page.locator('#connect').tap();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await page.evaluate(() => report([33,0,16]));
+  await expect(page.locator('#words')).toHaveText('Toot!');
 });

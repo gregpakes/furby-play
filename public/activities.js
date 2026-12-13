@@ -10,6 +10,10 @@ const targets = {
   side: ['🤗', 'Side', 'Tickle my side'],
   antenna: ['💡', 'Antenna', 'Wiggle my antenna']
 };
+const touchWords = {
+  mouth: 'Nom nom!', tail: 'Toot!', head: 'Purrr!',
+  tummy: 'Hee hee!', side: 'Tickles!', antenna: 'Whee!'
+};
 
 function tile(name, icon, label, tap) {
   const button = document.createElement('button');
@@ -135,12 +139,27 @@ export function activities(connection, light, tones) {
       : 'Tap the matching button below.';
   }
 
+  function onTouch(pressed) {
+    if (document.hidden || connection.state !== 'connected') return;
+    const part = pressed[0];
+    if (mode === 'game' && round < challenge.length && targets[part]) {
+      answer(pressed);
+      return;
+    }
+    stopMusic();
+    words.textContent = touchWords[part];
+    toy.respond(part);
+  }
+
   function listen(enabled) {
-    if (enabled && !sensors) sensors = toy.watchTouches(answer);
+    if (enabled && !sensors) sensors = toy.watchTouches(onTouch);
     if (!enabled && sensors) {
       toy.watchTouches(null);
       sensors = false;
     }
+    el('touchHelp').textContent = sensors
+      ? 'Gently pull the tail or press the tongue with a finger. Look for “Toot!” or “Nom nom!” in the speech bubble. Release before trying again.'
+      : 'This connection can’t read touches. Try reconnecting, or tap Disconnect to play with Furby on its own.';
     hint();
   }
 
@@ -179,7 +198,6 @@ export function activities(connection, light, tones) {
     el('score').textContent = round + ' / 5';
     light((round + 2) % tones.length);
     if (round === challenge.length) {
-      listen(false);
       el('prompt').textContent = 'Five stars!';
       el('hint').textContent = 'You got them all!';
       words.textContent = 'Woohoo!';
@@ -203,15 +221,15 @@ export function activities(connection, light, tones) {
   }
 
   function sync() {
-    if (document.hidden || document.querySelector('dialog').open) return pause();
+    if (document.hidden) return pause();
     const connected = connection.state === 'connected';
-    if (round < challenge.length && mode === 'game') listen(connected);
-    if (mode === 'piano' && !connected) stopMusic();
+    listen(connected);
+    if (document.querySelector('dialog').open || !connected) stopMusic();
   }
 
   function choose(next) {
     if (mode === next) return;
-    pause();
+    stopMusic();
     clearTimeout(advance);
     mode = next;
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
