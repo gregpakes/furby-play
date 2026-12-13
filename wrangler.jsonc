@@ -1,11 +1,16 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "furby-play",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
     { "pattern": "furby-play.com", "custom_domain": true }
   ],
-  "assets": { "directory": "./public" }
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/"]
+  }
 }

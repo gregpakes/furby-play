@@ -28,7 +28,7 @@ To check persistence on real hardware, close the tab while connected, reopen the
 
 ## Deploy on Cloudflare Workers
 
-This is an [assets-only Worker](https://developers.cloudflare.com/workers/static-assets/). Wrangler publishes only the files in `public/`. There is no application backend, account system or analytics. The hosting service delivers the page. Bluetooth commands and the saved device ID stay on the tablet.
+This [Worker with static assets](https://developers.cloudflare.com/workers/static-assets/) redirects HTTP visits to the home page to HTTPS so Web Bluetooth can run. Wrangler serves the site files from `public/`. There is no account system or application analytics. Bluetooth commands and the saved device ID stay on the tablet.
 
 This repository targets the custom domain `furby-play.com`. For a separate deployment, change the domain in `wrangler.jsonc` to one you own, or remove `routes` and set `workers_dev` to `true` for a workers.dev address.
 
