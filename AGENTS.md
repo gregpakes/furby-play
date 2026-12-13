@@ -1,15 +1,27 @@
 # Working on Furby Play
 
-## Pull requests
+## Start from main
 
-- Use a pull request for every change, including documentation and fixes. Start a short-lived branch from the latest `origin/main`. If the checkout contains other work, use a separate Git worktree.
-- Keep each PR focused. Review the diff and stage only your changes. Never commit or push directly to `main`.
-- Push the branch and open a PR against `main`. Summarise the change, checks run, any migrations and any checks that still need a physical Furby. Return the PR link and follow up on failing checks.
-- Leave merging to the maintainer unless they explicitly ask you to merge.
+- Use a pull request for every change, including fixes and documentation. Never commit or push directly to `main`.
+- Run `git fetch origin main` and start a short-lived branch from `origin/main`. If the checkout contains other work, use a separate worktree. For example, a bath fix could start with `git worktree add --no-track -b codex/bath-fix ../Furby-bath-fix origin/main`.
+- Keep unrelated edits intact. Review the diff and stage only the files or hunks that belong to the task.
 
-## Verification and deployment
+## Verify and open the PR
 
-- Use Node.js 22.21 or later and `npm ci`. Install browsers with `npx playwright install --only-shell chromium webkit`. Run `npm run check` and `npm test` before requesting review.
-- GitHub Actions checks pull requests. Cloudflare Workers Builds deploys from `main` after merge. Check the build in Cloudflare if a release fails. Do not run `npm run deploy` or apply remote D1 migrations from a workstation.
-- Use local D1 for development. Make migrations compatible with the running Worker because production migrations run before publication.
-- Manage deployment credentials in Cloudflare. Keep them out of GitHub Actions, files, logs and PRs.
+- Use Node.js 22.21 or later. In a fresh checkout, run `npm ci` and `npx playwright install --only-shell chromium webkit`.
+- Run `npm run check` for the Wrangler dry run and `npm test` for the Node and Playwright suites. Use local D1 for development. The browser tests simulate Bluetooth, so report any behaviour that still needs checking on a physical Furby.
+- Push the branch and open a focused PR against `main`. Include the change, verification results, any migrations and any remaining hardware checks. Share the PR link.
+- Monitor [PR checks](.github/workflows/checks.yml) through completion. Investigate failures, push fixes to the same branch and verify the new run. Leave the merge to the maintainer unless they explicitly ask you to merge.
+
+## Verify the release after merge
+
+- When the maintainer reports a merge, get the merge commit with `gh pr view <number> --json mergeCommit --jq .mergeCommit.oid` using the merged PR number.
+- GitHub Actions runs PR checks only. Cloudflare Workers Builds automatically deploys `main`. In **Workers & Pages → furby-play → Deployments**, match the build to the merge commit and wait for the build to finish. Confirm the resulting version is serving production traffic.
+- Check [furby-play.com](https://furby-play.com/) and verify the changed behaviour where possible. Report what went live, what you tested and any remaining uncertainty.
+- If a build fails, inspect the Cloudflare logs and report the cause. Use a PR for fixes or a code revert. Applied D1 migrations remain in place.
+
+## Production safeguards
+
+- Keep deployment credentials in Cloudflare and out of GitHub Actions, files, logs and PRs.
+- Do not add a GitHub deployment job, run `npm run deploy` from a workstation or apply remote D1 migrations manually.
+- Cloudflare applies pending migrations to `SAVES` before publishing the Worker and assets. Keep schema changes compatible with the running version. See [production setup](README.md#production-setup) for the exact commands.
