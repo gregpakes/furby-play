@@ -54,6 +54,8 @@ Tap **Settings → Save & restore**. The default is local only.
 4. On a fresh device, enter the code and choose **Find backup**. Review the stars, date and friend count before restoring. The app keeps up to five cloud versions per code. If devices disagree, choose which world to keep. The app does not merge scores.
 5. **Stop syncing here** removes the local link. **Delete cloud copies** removes the active cloud record, leaving local progress intact. A device can link one world at a time.
 
+Local progress saves immediately. Cloud saves group changes until a three-second pause, or about 15 seconds during continuous play. **Sync now** and hiding the tab both try to upload pending changes immediately. After a successful sync, returning to an unchanged tab within a minute skips the automatic cloud check. Use **Sync now** to check for changes on another device sooner.
+
 **Download save** and **Open save file** also work without cloud saves. The JSON file contains pet names and progress in plain text. Keep it private. Importing a file unlinks the previous cloud save on this device.
 
 The browser generates a random 128-bit recovery code and derives separate keys for access and AES-GCM encryption. The Worker stores a hash of the access token, a revision number and encrypted snapshots in D1. The recovery code, Bluetooth identifiers and raw touch reports are excluded from uploads. The Worker checks revisions before writes, limits requests and rejects oversized snapshots.
@@ -202,6 +204,8 @@ The piano keeps the last eight notes in memory until you clear them or reload th
 ### How connection counts work
 
 After a successful Bluetooth connection, the browser reports two opaque keys to `/api/connected`. A random seed stored only in this browser generates one key for the profile and a separate key for each Furby it connects to. The report excludes the seed, Bluetooth ID, toy name, touch reports and save data. The browser skips reporting if Global Privacy Control or Do Not Track is on, or if local storage is unavailable. A failed report can retry on the next connection.
+
+The browser remembers the last eight successfully reported pairing keys to avoid repeat requests when switching toys. D1 still ignores duplicates if a key falls out of this list.
 
 - **Connected browser profiles** counts each reporting profile once, even if it connects several toys.
 - **Furby pairings** counts each distinct toy within a reporting profile once. Reconnecting, including after sleep, adds nothing while the ID and profile stay the same.

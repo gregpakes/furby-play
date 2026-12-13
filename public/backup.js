@@ -1,6 +1,10 @@
 import { worldKey, restore, save } from './progress.js';
 
 const linkKey = 'furby.backup.v1';
+const quietPeriod = 3000;
+const maxWait = 15000;
+const checkInterval = 60000;
+class MissingBackup extends Error {}
 const enc = new TextEncoder();
 const bytes = n => crypto.getRandomValues(new Uint8Array(n));
 const hex = array => Array.from(array,b => b.toString(16).padStart(2,'0')).join('');
@@ -21,7 +25,7 @@ async function profile(code) {
       const res = await fetch('/api/save', {method, headers,body,cache:'no-store',
         keepalive:true, signal:AbortSignal.timeout(12000)});
       if (res.status === 409) throw Error('Another save exists. Review cloud versions before continuing.');
-      if (res.status === 404) throw Error('No backup found. Check the recovery code.');
+      if (res.status === 404) throw new MissingBackup('No backup found. Check the recovery code.');
       if (!res.ok) throw Error('Cloud unavailable. Your local progress is unchanged.');
       return res.json();
     },
@@ -89,7 +93,7 @@ export function backups(current, apply) {
         </div>
       </div>
     </dialog>`);
-  let timer, busy = false, conflict = false;
+  let timer, deadline, nextCheck = 0, busy = false, conflict = false;
   const status = text => { $('cloudState').textContent = text; };
   const say = text => { $('saveFeedback').textContent = text; };
   const local = () => localStorage.getItem(worldKey);
@@ -111,22 +115,49 @@ export function backups(current, apply) {
   }
   function link(code,revision,base) {
     localStorage.setItem(linkKey,JSON.stringify({code,revision,base}));
+    nextCheck = Date.now() + checkInterval;
     conflict = false;
   }
-  function unpair() {
+  function cancelScheduled() {
     clearTimeout(timer);
+    deadline = undefined;
+  }
+  function unpair() {
+    cancelScheduled();
     localStorage.removeItem(linkKey);
     $('choices').hidden = true;
     conflict = false;
     controls();
   }
-  function schedule(delay = 1000) {
+  // Local progress is already saved. Group nearby changes, but still take
+  // periodic snapshots during continuous play.
+  function queueBackup() {
+    if (!readLink() || conflict) return;
+    const now = Date.now();
+    deadline ??= now + maxWait;
+    schedule(Math.min(quietPeriod, deadline - now));
+  }
+  function resume() {
+    const ref = readLink();
+    if (!ref) return;
+    const unchanged = ref.base === local();
+    if (unchanged && Date.now() < nextCheck) return;
+    schedule(100, unchanged);
+  }
+  function synced(value) {
+    nextCheck = Date.now() + checkInterval;
+    if (local() !== value) return queueBackup();
+    // A resume event may have queued another check while the request ran.
+    cancelScheduled();
+    status('Cloud saved');
+  }
+  function schedule(delay, checkCloud = false) {
     if (!readLink() || conflict) return;
     status('Sync pending');
     clearTimeout(timer);
     timer = setTimeout(() => {
-      if (busy) schedule(500);
-      else run(sync);
+      if (busy) schedule(500, checkCloud);
+      else run(() => sync(checkCloud));
     },delay);
   }
   async function run(fn) {
@@ -139,7 +170,7 @@ export function backups(current, apply) {
     catch (e) {
       if (readLink()) {
         status(conflict ? 'Review saves' : 'Sync pending');
-        if (!conflict) schedule(60000);
+        if (!conflict && !(e instanceof MissingBackup)) schedule(checkInterval, true);
       }
       say(e.name === 'Error' ? e.message : 'Couldn’t complete that step. Check your connection and Safari storage.');
     } finally {
@@ -147,21 +178,20 @@ export function backups(current, apply) {
       panel.querySelectorAll('button,input').forEach(b=>b.disabled=false);
     }
   }
-  async function sync() {
+  async function sync(checkCloud = true) {
+    cancelScheduled();
     const ref = readLink();
     if (!ref || conflict) return;
     const value = local();
     if (!value) return;
+    // A local change may have been undone or uploaded by another tab.
+    if (!checkCloud && value === ref.base) return status('Cloud saved');
     status('Syncing…');
     const api = await profile(ref.code);
     if (value === ref.base) {
       const cloud = await api.request('GET');
       if (readLink()?.code !== ref.code) return;
-      if (cloud.revision === ref.revision) {
-        if (local() === value) status('Cloud saved');
-        else schedule();
-        return;
-      }
+      if (cloud.revision === ref.revision) return synced(value);
       // A second device has moved on. Never replace a child's game in progress.
       conflict = true;
       status('Review saves');
@@ -184,8 +214,7 @@ export function backups(current, apply) {
     const latest = readLink();
     if (latest?.code !== ref.code || latest.revision > revision) return;
     link(ref.code,revision,value);
-    if (local() !== value) schedule();
-    else status('Cloud saved');
+    synced(value);
   }
   async function versions(code,existing) {
     const api = await profile(code);
@@ -211,7 +240,7 @@ export function backups(current, apply) {
         choices.hidden = true;
         controls();
         say('Restored. Your Bluetooth settings are unchanged.');
-        if (code && i > 0) schedule();
+        if (code && i > 0) schedule(0);
       });
       choices.append(btn);
     }
@@ -286,20 +315,21 @@ export function backups(current, apply) {
   };
   window.addEventListener('storage',e=>{
     if (e.key === linkKey || e.key === null) {
+      nextCheck = 0;
       conflict = false;
       $('choices').hidden = true;
       controls();
     }
   });
-  window.addEventListener('online',()=>schedule(50));
+  window.addEventListener('online',resume);
   document.addEventListener('visibilitychange',()=>{
-    if (!document.hidden) schedule(100);
+    if (!document.hidden) resume();
     else if (readLink() && !conflict && !busy) {
-      clearTimeout(timer);
-      run(async()=>{ if (local() !== readLink()?.base) await sync(); });
+      if (deadline !== undefined || local() !== readLink()?.base) run(() => sync(false));
+      else cancelScheduled();
     }
   });
   controls();
-  schedule(100);
-  return () => schedule();
+  resume();
+  return queueBackup;
 }
