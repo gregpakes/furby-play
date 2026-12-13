@@ -482,6 +482,18 @@ export function world(connection, light, navigate) {
     message = text;
     garden?.say(text);
   }
+  // The club guide may reappear above the bag after care. Catch a second
+  // tap at the same spot before a different button (including a trip link)
+  // can handle it. Keyboard clicks and taps elsewhere stay independent.
+  let lastSupplyTap;
+  root.addEventListener('click', event => {
+    if (!lastSupplyTap || !event.detail) return;
+    const {time,x,y}=lastSupplyTap;
+    if (event.timeStamp-time<350 && Math.hypot(event.clientX-x,event.clientY-y)<24) {
+      event.preventDefault();
+      event.stopPropagation();
+    } else lastSupplyTap=null;
+  }, true);
   root.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
@@ -504,6 +516,8 @@ export function world(connection, light, navigate) {
     } else if (d.use) {
       const result=useSupply(state,d.use);
       if (!result) return;
+      const top=button.getBoundingClientRect().top;
+      if (event.detail) lastSupplyTap={time:event.timeStamp,x:event.clientX,y:event.clientY};
       store();
       const {need,voice}=supplies[d.use];
       if (need==='food') previewChime(connection,'feed');
@@ -517,6 +531,9 @@ export function world(connection, light, navigate) {
       const feedback=bag.querySelector('[data-use='+d.use+'] small');
       feedback.textContent=result.taste.reply;
       feedback.classList.add('reply');
+      // Keep the used row under the pointer even when the guide changes height.
+      const shift=feedback.parentElement.getBoundingClientRect().top-top;
+      if (shift && event.detail) window.scrollBy({top:shift,behavior:'instant'});
     } else if (d.tab==='games') navigate('games');
     else if (d.tab) {
       if (tab==='games') navigate('world');
