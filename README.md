@@ -85,6 +85,22 @@ Finishing a bath counts towards **Wash a friend** once per day, just like the qu
 
 The latest feeding challenge, toilet stage, waiting eggs, shell cracks and collections are part of the world save. Reopening a partly cleared screen starts that wipe step again.
 
+### Save & restore
+
+Progress saves automatically in the current browser profile on the tablet. Clearing website data removes this local copy and any saved recovery code. Progress is separate from Bluetooth permission and does not change the toy’s saved state.
+
+Tap **Settings → Save & restore**. The default is local only.
+
+1. On the device with your progress, choose **Enable cloud saves**. The existing world is backed up too.
+2. Copy the recovery code somewhere private outside Safari. Anyone who has it can access, replace or delete the cloud save. There is no account or password reset.
+3. Check for **Cloud saved** before clearing website data. **Sync pending** means the latest change may only be on the tablet. Reopen the page when online or choose **Sync now**.
+4. On a fresh device, enter the code and choose **Find backup**. Review the stars, date and friend count before restoring. The app keeps up to five cloud versions per code. If devices disagree, choose which world to keep. The app does not merge scores.
+5. **Stop syncing here** removes the local link. **Delete cloud copies** removes the active cloud record, leaving local progress intact. A device can link one world at a time.
+
+**Download save** and **Open save file** also work without cloud saves. The JSON file contains pet names and progress in plain text. Keep it private. Importing a file unlinks the previous cloud save on this device.
+
+The browser generates a random 128-bit recovery code and derives separate keys for access and AES-GCM encryption. The Worker stores a hash of the access token, a revision number and encrypted snapshots in D1. The recovery code, Bluetooth identifiers and raw touch reports are excluded from uploads. The Worker checks revisions before writes, limits requests and rejects oversized snapshots.
+
 ## Games
 
 Open **Games** from the main navigation. Each win in the four games below earns two stars for your World. Your first win in each game also unlocks a sticker.
@@ -162,6 +178,8 @@ Vocabulary references include the [original Furbish dictionary](https://manuals.
 
 Tap the gear beside the connection button. Choose **How to connect** for setup help. Once paired, this becomes **Connection & conversations**. You can also tap **Connected** to open it directly. Try **Turn antenna blue** or touch the toy to see which input the app detects. Close the guide to resume play.
 
+Choose [Save & restore](#save--restore) to back up your World or [Inside Furby](#inside-furby) to check the content stored on the toy.
+
 ![Settings with a connected toy, showing connection help, Save & restore and Inside Furby](docs/settings.png)
 
 ### Let Furby start conversations
@@ -178,22 +196,6 @@ Furby greets once per page session, including when you first enable the switch. 
 | Dance | Wiggle the antenna once Furby has asked. |
 
 You can also tap the yellow speech bubble. In the garden, answering counts as the usual activity for the selected friend. Remote answers play the reaction only. Suggestions take account of hunger, happiness, energy and the activities you play together. Each friend’s counts for catch, cuddles and dancing are included in the world save. An ignored prompt never awards stars or changes the friend’s needs.
-
-### Save & restore
-
-Progress saves automatically in the current browser profile on the tablet. Clearing website data removes this local copy and any saved recovery code. Progress is separate from Bluetooth permission and does not change the toy’s saved state.
-
-Tap **Settings → Save & restore**. The default is local only.
-
-1. On the device with your progress, choose **Enable cloud saves**. The existing world is backed up too.
-2. Copy the recovery code somewhere private outside Safari. Anyone who has it can access, replace or delete the cloud save. There is no account or password reset.
-3. Check for **Cloud saved** before clearing website data. **Sync pending** means the latest change may only be on the tablet. Reopen the page when online or choose **Sync now**.
-4. On a fresh device, enter the code and choose **Find backup**. Review the stars, date and friend count before restoring. The app keeps up to five cloud versions per code. If devices disagree, choose which world to keep. The app does not merge scores.
-5. **Stop syncing here** removes the local link. **Delete cloud copies** removes the active cloud record, leaving local progress intact. A device can link one world at a time.
-
-**Download save** and **Open save file** also work without cloud saves. The JSON file contains pet names and progress in plain text. Keep it private. Importing a file unlinks the previous cloud save on this device.
-
-The browser generates a random 128-bit recovery code and derives separate keys for access and AES-GCM encryption. The Worker stores a hash of the access token, a revision number and encrypted snapshots in D1. The recovery code, Bluetooth identifiers and raw touch reports are excluded from uploads. The Worker checks revisions before writes, limits requests and rejects oversized snapshots.
 
 ### Inside Furby
 
