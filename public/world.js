@@ -5,7 +5,7 @@ import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
 import { cafe } from './furby.js';
-import { friends, starCount, nextStar, games, worldKey, load, save, refresh, hatch, careFor, playTogether, gardenFriends, toggleVisit, meters, chores, wish } from './progress.js';
+import { friends, starCount, nextStar, games, worldKey, load, save, refresh, refreshDay, hatch, careFor, playTogether, gardenFriends, toggleVisit, meters, chores, wish } from './progress.js';
 import { petArt } from './art.js';
 import { gardenMarkup, gardenView, bondText } from './garden.js';
 import { clubs, startGame } from './games.js';
@@ -42,7 +42,7 @@ export function world(connection, light, navigate) {
   let state = load();
   const toy = connection.toy;
   let tab = 'home';
-  let game, room, garden, valley, reactions, pausedPlace;
+  let game, room, garden, valley, reactions, pausedPlace, dailyTimer;
   const announced = new WeakSet();
   let ignoreMotionUntil = 0;
   let message = '';
@@ -104,6 +104,7 @@ export function world(connection, light, navigate) {
     });
   }
   function leaveScene() {
+    clearTimeout(dailyTimer);
     reactions?.abort();
     valley?.stop();
     valley=null;
@@ -124,6 +125,7 @@ export function world(connection, light, navigate) {
     island.querySelector('.hatching').innerHTML = eggButton();
     garden?.dispose();
     garden=gardenView(island.querySelector('.garden'),state,message || wish(p),snacks || exploring);
+    updateDaily();
     if (exploring) return;
     const next = p.bath ? ['bath','🫧 Finish bath'] :
       state.play.pending ? ['cannon','🍉 Finish snack'] :
@@ -154,11 +156,25 @@ export function world(connection, light, navigate) {
         <div class="palInfo" hidden></div>
         <p class="mapHint">Tap a place or drag a friend there to help.</p>`;
     panel.querySelector('h2').textContent=snacks?'Snack time':p.name;
-    island.querySelector('.daily').innerHTML = `<b>${state.today.length === 3 ? '🌈 All done!' : 'Today’s list'}</b>
+    updateBond();
+  }
+  function updateDaily() {
+    const now=Date.now();
+    refreshDay(state,now);
+    // Only a non-empty list needs a wake-up. Midnight never writes a save.
+    clearTimeout(dailyTimer);
+    if (state.today.length) {
+      const midnight=new Date(now).setHours(24,0,0,0);
+      dailyTimer=setTimeout(updateDaily,midnight-now);
+    }
+    const daily=island.querySelector('.daily');
+    const completed=state.today.join(',');
+    if (daily.dataset.completed===completed) return;
+    daily.dataset.completed=completed;
+    daily.innerHTML = `<b>${state.today.length === 3 ? '🌈 All done!' : 'Today’s list'}</b>
         ${Object.entries(chores).map(([id,label]) =>
           `<button class="${state.today.includes(id)?'done':''}" ${id==='game'?'data-tab="games"':'data-care="'+id+'"'}>
           ${state.today.includes(id) ? '✓' : '○'} ${label}</button>`).join('')}`;
-    updateBond();
   }
   function updateBond() {
     const info = island.querySelector('.palInfo');
@@ -174,6 +190,7 @@ export function world(connection, light, navigate) {
     if (!turn) return;
     playTogether(state,move,turn.lead,turn.partner);
     store();
+    updateDaily();
     if (!snacks) {
       island.querySelectorAll('.meters progress').forEach((bar,i)=>{
         bar.value = friend()[Object.keys(meters)[i]];
@@ -428,7 +445,7 @@ export function world(connection, light, navigate) {
         island.querySelector('.bubble').textContent = styled;
       } else tend('joy',null,{touched:true,styled});
     }
-    else if (garden && !valley.selected && !snacks && !parts.includes('mouth') && !parts.includes('tail') &&
+    else if (garden && !snacks && !parts.includes('mouth') && !parts.includes('tail') &&
       (parts.includes('head') || parts.includes('antenna') || parts.includes('lift'))) {
       if (parts.includes('head')) join('hug');
       else if (parts.includes('antenna')) join('dance');
@@ -481,6 +498,7 @@ export function world(connection, light, navigate) {
       if (connected!==!!toy.readsTouches) leaveScene();
       refresh(state);
       if (!valley || !selected) home();
+      else updateDaily();
       if (selected && !valley.selected) valley.select(selected);
     }
   }

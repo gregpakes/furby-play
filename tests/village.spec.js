@@ -41,6 +41,29 @@ test('a gathering trip unlocks a club, a win can still be played and a scout can
   await expect(page.locator('#primary [aria-current=page]')).toHaveText('Games');
 });
 
+test('the daily list resets at midnight while a landmark stays open',async({page})=>{
+  await page.clock.install({time:new Date(2026,11,13,23,59,40)});
+  await page.goto('/#world');
+  await page.evaluate(()=>localStorage.setItem('furby.world.v2',JSON.stringify({
+    day:new Date().toDateString(),today:['food','clean','game']
+  })));
+  await page.reload();
+  await page.locator('[data-place=tree]').tap();
+  await page.locator('[data-task=send]').tap();
+  const daily=page.locator('.daily');
+  await expect(daily).toContainText('All done!');
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
+  const before=await saved();
+  await page.clock.fastForward(21000);
+  await expect(daily).toContainText('Today’s list');
+  await expect(daily.locator('.done')).toHaveCount(0);
+  expect(await saved()).toEqual(before);
+  await page.locator('[data-task=collect]').tap();
+  await expect(page.locator('[data-stock=fruit] b')).toHaveText('2');
+  await expect(daily.locator('.done')).toHaveCount(0);
+  expect((await saved()).today).toEqual([]);
+});
+
 test('phone village supports parallel helpers and never renders a nickname as markup',async({page})=>{
   await page.setViewportSize({width:320,height:640});
   await page.emulateMedia({reducedMotion:'reduce'});

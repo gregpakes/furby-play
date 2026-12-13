@@ -123,12 +123,16 @@ export function save(state) {
   catch { return false; }
 }
 
-export function refresh(state, now = Date.now()) {
+export function refreshDay(state, now) {
   const day = new Date(now).toDateString();
   if (state.day !== day) {
     state.day = day;
     state.today = [];
   }
+}
+
+export function refresh(state, now = Date.now()) {
+  refreshDay(state,now);
   // Absences never cost a pet or stars. A long rest restores energy.
   for (const p of state.pets) {
     const hours = Math.floor((now - p.updated) / 3600000);
