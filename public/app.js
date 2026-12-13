@@ -1,6 +1,4 @@
-import { cinema } from './cinema.js';
 import { theatre } from './theatre.js';
-import { dictionary } from './dictionary.js';
 import { activities } from './activities.js';
 import { colours } from './furby.js';
 import { Connection, bluetoothAPI } from './connection.js';
@@ -22,9 +20,10 @@ function render(state, remembered) {
   const live = state === 'connected';
   const waiting = connection.busy;
   el('status').classList.toggle('live', live);
+  el('status').classList.toggle('busy', waiting);
   el('status').replaceChildren(live ? deviceInfo : waiting ?
     (remembered ? 'Reconnecting…' : 'Connecting…') : 'Preview');
-  el('help').hidden = live;
+  el('help').textContent = live ? 'Connection & conversations' : 'How to connect';
   if (live && dialog.open) dialog.close();
   el('connect').querySelector('span').textContent = live ? 'Disconnect' : waiting ? 'Cancel' :
     remembered && state !== 'permission' ? 'Reconnect' : 'Connect Furby';
@@ -40,9 +39,7 @@ function render(state, remembered) {
   el('notice').textContent = note || '';
   if (dialog.open) updateHelp();
   playArea.sync();
-  syncDictionary();
   syncTheatre();
-  syncCinema();
   if (live) {
     words.textContent = 'Ready!';
     if (selected) connection.toy.colour(selected);
@@ -129,7 +126,7 @@ el('help').onclick = help;
 el('testLight').onclick = () => {
   if (connection.state !== 'connected') return;
   dialog.close();
-  if (!el('world').hidden) location.hash = '';
+  playArea.navigate('remote');
   el('palette').querySelector('[aria-label="Blue"]').click();
 };
 el('close').onclick = () => dialog.close();
@@ -163,9 +160,16 @@ palette.forEach((name, i) => {
 });
 
 const playArea = activities(connection, light, tones, ()=>connection.toy.colour(selected || palette[0]));
-const syncCinema = cinema(connection,playArea.sync);
 const syncTheatre = theatre(connection,playArea.sync);
-const syncDictionary = dictionary(connection,playArea.sync,playArea.vocabulary);
+const settings = el('settings');
+el('settingsButton').onclick = () => {
+  settings.showModal();
+  playArea.sync();
+};
+settings.addEventListener('click', event => {
+  if (event.target.closest('button')) settings.close();
+}, true);
+settings.addEventListener('close', playArea.sync);
 dialog.addEventListener('close', playArea.sync);
 document.addEventListener('visibilitychange', playArea.sync);
 window.addEventListener('pagehide', playArea.pause);

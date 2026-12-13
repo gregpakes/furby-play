@@ -20,7 +20,14 @@ export function enableSound() {
   try { audio(); } catch { /* Media playback can still work. */ }
 }
 
+// A key tap can still be ringing after a new activity is selected.
+const active = new Set();
 let latest = 0;
+export function silence() {
+  latest++;
+  for (const stop of active) stop();
+  document.getElementById('audioHelp').hidden = true;
+}
 function result(id, playing) {
   if (id === latest) document.getElementById('audioHelp').hidden = playing;
 }
@@ -76,14 +83,19 @@ function synth(notes, spacing, id, fallback) {
         if (!document.hidden && id === latest) stopMedia = fallback();
       }
     }, 450);
-    return () => {
+    function stop() {
+      if (!active.delete(stop)) return;
       clearTimeout(check);
       stopMedia?.();
       const now = ctx.currentTime;
       output.gain.setValueAtTime(1, now);
       output.gain.linearRampToValueAtTime(0, now + .02);
       for (const tone of voices) tone.stop(now + .025);
-    };
+    }
+    active.add(stop);
+    // The fundamental of the final note rings the longest.
+    voices.at(-partials.length).onended = () => active.delete(stop);
+    return stop;
   } catch {
     output?.disconnect?.();
     return fallback() || (() => {});
@@ -147,7 +159,14 @@ export function pianoSound(notes, spacing = .48) {
 
 function media(notes, spacing, id, fallback) {
   let player, url, stopped = false, stopFallback;
+  function stop() {
+    stopped = true;
+    player?.pause();
+    release();
+    stopFallback?.();
+  }
   function release() {
+    active.delete(stop);
     if (url) URL.revokeObjectURL(url);
     url = null;
   }
@@ -158,14 +177,10 @@ function media(notes, spacing, id, fallback) {
   try {
     url = URL.createObjectURL(new Blob([pianoWave(notes,spacing)],{type:'audio/wav'}));
     player = new Audio(url);
+    active.add(stop);
     player.onended = release;
     player.onplaying = () => { if (!stopped) result(id,true); };
     player.play().catch(backup);
   } catch { backup(); }
-  return () => {
-    stopped = true;
-    player?.pause();
-    release();
-    stopFallback?.();
-  };
+  return stop;
 }
