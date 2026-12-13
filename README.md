@@ -58,8 +58,8 @@ Open **World → Village**. Choose Pip under **My helper**, tap the **Orchard** 
 
 ![Mochi has soap ready to collect at the Dew flowers. Fishing and Flying are open.](docs/village.png)
 
-- **Orchard**, **Dew flowers** and **Crystals** provide fruit, soap and medicine. Different friends can visit different places at the same time. Each helper can take one trip at a time and still play with you in the Garden.
-- **Fishing**, **Flying**, **Diving** and **Dance** each have three levels. Repair and upgrade them with supplies to earn more per trip. The four games are always available, including while a friend is out. Each win also earns one supply.
+- **Orchard**, **Dew flowers** and **Crystals** provide fruit, soap and medicine. Different friends can visit different places at the same time. The portrait shows who is on the selected trip. Choose **Next helper** to send someone else to another destination. Each helper can take one trip at a time and still play with you in the Garden.
+- **Fishing**, **Flying**, **Diving** and **Dance** each have three levels. Each upgrade changes the building and earns more per trip. Select a club to see exactly what supplies you still need. Tap a hint to visit the right place. The four games are always available, including while a friend is out. Each win also earns one supply.
 - **Scout** shows a friend’s skill. The icon marks their speciality. They bring back one extra item on trips for that supply. Gathering takes 10 seconds and a club trip takes 30 seconds. At three and eight completed trips, that friend gets two seconds faster.
 - **Collect gifts** when you return. The trip finishes even if you close the app. Nothing goes into the bag until you collect it. Tap the green collection button in the Garden to jump to a finished trip.
 - **Feast** and **Scrub** in the Garden spend one fruit or soap to fill a bar. **Feed** and **Wash** are always free. Club trips make friends hungry and dirty. A friend who finishes a club trip with cleanliness at 25 or less needs medicine before their next club trip. Tap **Find medicine** to visit Crystals, then **Heal** in the Garden. Poorly friends can still gather supplies.
@@ -84,7 +84,7 @@ In the Garden, **Today’s list** gives one star each for giving a snack, washin
 
 ![Melon loaded in the Food Cannon](docs/cannon.png)
 
-**Food Cannon**, **Toilet**, **Egg nest** and **Cleaning station** are in **World → Care**. The Garden also suggests a next step based on your progress. Use the tabs to leave an activity. There is no countdown. When available, **Hear again** repeats the toy’s prompt. **Show button** lets you help if a sensor misses a move. Care activities leave the sound to Furby.
+**Food Cannon**, **Toilet**, **Egg nest** and **Cleaning station** are in **World → Care**. The Garden also suggests a next step based on your progress. Use the tabs to leave an activity. There is no countdown. When available, **Hear again** repeats the toy’s prompt. **Show button** lets you help if a sensor misses a move. In Preview, short chimes mark feeding, hatching, collecting gifts and improving clubs. When connected, Furby makes the sounds instead.
 
 1. **Food Cannon** — Tap or drag a snack, then tap Launch or pull the launch button down. Shake Furby gently for fizzy pop, pull the tail for beans or chilli, or tickle the tummy for juice. For melon, press the tongue with a finger and wipe the splats. Wipe steam away for soup. Clear the frost and pat the head for ice cream. Only virtual food goes in the cannon.
 2. **Toilet** — Feed Furby first. Lift Furby above the toilet picture, keeping the toy off the glass. You can also tap the tummy, either side or the picture to see which surprise appears. Wiggle the antenna or tap Flush. Each flush earns an egg. The seven cannon foods unlock different surprises. Using **Feed** in the Garden gives a rainbow.

@@ -11,10 +11,10 @@ test('a gathering trip unlocks a club, a win can still be played and a scout can
   await expect(page.locator('[data-task=collect]')).toBeDisabled();
   await page.clock.fastForward(11000);
   await tap('[data-task=collect]');
-  await expect(page.locator('.stock')).toContainText('🍎 2');
+  await expect(page.locator('[data-stock=fruit] b')).toHaveText('2');
   await tap('[data-place=fishing]');
   await tap('[data-task=build]');
-  await expect(page.locator('.stock')).toContainText('🍎 1');
+  await expect(page.locator('[data-stock=fruit] b')).toHaveText('1');
   for (let trip=0;trip<2;trip++) {
     await tap('[data-task=send]');
     await page.clock.fastForward(31000);
@@ -49,19 +49,137 @@ test('phone village supports parallel helpers and never renders a nickname as ma
   await page.evaluate(()=>localStorage.setItem('furby.world.v2',JSON.stringify({stars:3,pets:[{name:'<img src=foo>'},{}]})));
   await page.reload();
   await page.locator('[data-tab=village]').tap();
-  await expect(page.locator('.talent')).toContainText('<img src=foo>');
+  await expect(page.locator('.helper option:checked')).toHaveText('<img src=foo>');
   await expect(page.locator('.outpost img')).toHaveCount(0);
   await page.locator('[data-task=send]').tap();
-  await page.locator('.helper select').selectOption('1');
+  await expect(page.locator('.talent b')).toHaveText('<img src=foo>');
+  await expect(page.locator('.outpost img')).toHaveCount(0);
+  await page.getByLabel('Next helper').selectOption('1');
+  await expect(page.locator('.talent b')).toHaveText('<img src=foo>');
   await page.locator('[data-place=bloom]').tap();
   await page.locator('[data-task=send]').tap();
   await page.clock.fastForward(12000);
   await expect(page.locator('.valley .ready')).toHaveCount(2);
   await page.locator('[data-task=collect]').tap();
+  await expect(page.locator('.gift')).toHaveCount(0);
   await page.locator('[data-place=tree]').tap();
+  await expect(page.locator('.talent b')).toHaveText('<img src=foo>');
+  await expect(page.getByLabel('Next helper')).toHaveValue('1');
   await page.locator('[data-task=collect]').tap();
-  await expect(page.locator('.stock')).toContainText('🫧 2');
+  await expect(page.locator('[data-stock=soap] b')).toHaveText('2');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.locator('.toNest').tap();
   await expect(page.locator('.careRoom.eggs')).toBeVisible();
+});
+
+test('phone and tablet map actions stay visible above navigation',async({page})=>{
+  await page.goto('/#world');
+  for (const [width,height] of [[320,640],[375,667],[390,844],[768,1024],[1024,768]]) {
+    await page.setViewportSize({width,height});
+    await page.reload();
+    await page.evaluate(()=>document.fonts.ready);
+    await page.locator('[data-tab=village]').tap();
+    const visible=async selector=>{
+      const action=page.locator(selector);
+      await expect(action).toBeInViewport({ratio:1});
+      const bar=await page.locator('#primary').boundingBox();
+      const rect=await action.boundingBox();
+      if (width<=740) expect(rect.y+rect.height).toBeLessThanOrEqual(bar.y);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    };
+    await visible('[data-task=send]');
+    await page.locator('[data-place=dance]').tap();
+    await visible('[data-task=build]');
+    await visible('[data-play-trip=dance]');
+  }
+});
+
+test('upgrade hints use the chosen club, remaining amounts and the right supply source',async({page})=>{
+  await page.goto('/#world');
+  await page.evaluate(()=>localStorage.setItem('furby.world.v2',JSON.stringify({
+    village:{bag:{fruit:6,soap:4,medicine:1},levels:{dance:2,fishing:1}}
+  })));
+  await page.reload();
+  const tap=selector=>page.locator(selector).tap();
+  await tap('[data-tab=village]');
+  await tap('[data-place=dance]');
+  await expect(page.locator('[data-task=build]')).toBeDisabled();
+  await expect(page.locator('.guidepost button')).toHaveText(['2 more soap · Dew flowers ›','5 more medicine · Crystals ›']);
+  await tap('.guidepost [data-go=gems]');
+  await expect(page.locator('.guidepost')).toContainText('Upgrade Dance');
+  await expect(page.locator('[data-place=gems]')).toHaveAttribute('aria-pressed','true');
+  await tap('[data-place=fishing]');
+  const picture=()=>page.locator('[data-place=fishing]>svg').innerHTML();
+  const before=await picture();
+  await tap('[data-task=build]');
+  await expect(page.locator('.tripTitle')).toContainText('Lv 2');
+  expect(await picture()).not.toEqual(before);
+  await expect(page.locator('.guidepost [data-go=tree]')).toContainText('3 more fruit');
+  await expect(page.locator('[data-stock=fruit] b')).toHaveText('3');
+});
+
+test('the countdown leaves other helpers alone and collection celebrates once',async({page})=>{
+  await page.clock.install();
+  await page.goto('/#world');
+  await page.locator('[data-tab=village]').tap();
+  await page.locator('[data-task=send]').tap();
+  await page.evaluate(()=>{
+    window.changes=0;
+    const observer=new MutationObserver(records=>changes+=records.length);
+    observer.observe(document.querySelector('[data-place=bloom]'),{childList:true,subtree:true,attributes:true});
+    const animate=Element.prototype.animate;
+    window.flights=0;
+    Element.prototype.animate=function(...args){
+      if(this.matches('.gift')) flights++;
+      return animate.apply(this,args);
+    };
+  });
+  await page.locator('.helper select').focus();
+  await page.clock.fastForward(11000);
+  await expect(page.locator('.helper select')).toBeFocused();
+  expect(await page.evaluate(()=>changes)).toBe(0);
+  await page.locator('[data-task=collect]').tap();
+  expect(await page.evaluate(()=>flights)).toBe(1);
+  await expect(page.locator('.stock .gift')).toHaveCount(0);
+  await expect(page.locator('[data-stock=fruit] b')).toHaveText('2');
+});
+
+test('Preview chimes follow deliberate actions and stay quiet when the trip timer finishes',async({page})=>{
+  await page.clock.install();
+  await page.addInitScript(()=>{
+    window.tones=[];
+    const start=OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start=function(...args){
+      tones.push(this.frequency.value);
+      return start.apply(this,args);
+    };
+  });
+  await page.goto('/#world');
+  const tap=selector=>page.locator(selector).tap();
+  // Hold the effect deadline still while the native audio thread wakes up.
+  await page.clock.pauseAt(new Date(Date.now()+1000));
+  const count=()=>page.evaluate(()=>tones.length);
+  await tap('.careButtons [data-care=food]');
+  await tap('[data-snack=apple]');
+  await expect.poll(count).toBeGreaterThan(0);
+  const fed=await count();
+  await tap('[data-tab=village]');
+  await tap('[data-task=send]');
+  await page.clock.fastForward(11000);
+  expect(await count()).toBe(fed);
+  await tap('[data-task=collect]');
+  const collected=await count();
+  expect(collected).toBeGreaterThan(fed);
+  await tap('[data-place=fishing]');
+  await tap('[data-task=build]');
+  const built=await count();
+  expect(built).toBeGreaterThan(collected);
+  await tap('.worldTabs [data-tab=home]');
+  await tap('[data-room=toilet]');
+  await tap('[data-do=help]');
+  await tap('[data-do=flush]');
+  await tap('[data-room=eggs]');
+  await tap('[data-do=help]');
+  for (let i=0;i<3;i++) await tap('[data-do=crack]');
+  expect(await count()).toBeGreaterThan(built);
 });

@@ -289,3 +289,19 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
   .daily b {grid-column:1/-1;text-align:center;font-size:19px}
   #island .daily button {font-size:14px;padding:8px 4px}
 }
+
+/* Animate the eyes separately so gestures can still move the whole friend. */
+@media(prefers-reduced-motion:no-preference){
+  .buddy .eyes,.portrait .eyes,.walkers .eyes {
+    transform-box:fill-box; transform-origin:center; animation:glance 7s ease-in-out infinite;
+  }
+  :is(.buddy,.walkers div):nth-child(2n) .eyes {animation-delay:-3s; animation-duration:8.5s}
+  :is(.buddy,.walkers div):nth-child(3n) .eyes {animation-delay:-5s; animation-duration:6s}
+  .buddy.greet svg {animation:bounce .48s ease-out, breathe 3.2s .48s ease-in-out infinite}
+}
+@keyframes glance {
+  0%,22%,25%,68%,71%,100% {transform:none}
+  23.5%,69.5% {transform:scaleY(.07)}
+  38%,47% {transform:translateX(4px)}
+  80%,88% {transform:translateX(-4px)}
+}

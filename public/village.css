@@ -20,7 +20,7 @@
 .valley .ready small {background:#17604f; color:white; outline:2px solid white}
 .valley .working small {background:#54418f; color:white}
 .valley i {position:absolute; width:48%; bottom:15%; left:-6%; transform-origin:50% 85%}
-.valley i svg,.helper svg,.walkers svg {width:100%; height:auto; fill:initial; stroke:none; display:block}
+.valley i svg,.portrait svg,.walkers svg {width:100%; height:auto; fill:initial; stroke:none; display:block}
 .walkers {position:absolute; inset:0; pointer-events:none}
 .walkers div {position:absolute; width:11%; top:39%; left:42%; --dx:50%; --dy:80%}
 .walkers div:nth-child(4) {top:29%;left:57%;--dx:-64%;--dy:34%}
@@ -38,11 +38,23 @@
 .stock,.helper,.bag {display:flex; align-items:center; justify-content:space-evenly; gap:6px}
 .stock {background:#fff1c9; padding:9px; border-radius:20px; font:600 19px Fredoka}
 .helper {text-align:left; margin:10px auto}
-.helper div {width:28%; max-width:88px}
+.portrait {width:22%; max-width:66px}
+.helper .talent {min-width:0; flex:1.15; font-size:14px}
+.talent b,.talent span {display:block}
+.talent b {overflow-wrap:anywhere; font-size:17px; color:var(--ink)}
+.tripTitle {display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 10px}
+.tripTitle span {white-space:nowrap; color:#563197}
+#island svg.supply {width:1.32em; height:1.32em; flex:none; stroke:none; fill:none; stroke-width:2; vertical-align:middle}
+.stock span {display:flex; gap:5px; align-items:center; position:relative}
+.stock b {font-weight:600; font-variant-numeric:tabular-nums}
+#island .stock .gift {position:absolute; width:36px; height:36px; left:calc(50% - 18px); top:calc(50% - 18px); pointer-events:none; z-index:4}
+#island .outpost button,#island .bag button {gap:4px; flex-wrap:wrap}
+#island .bag button {min-width:0}
+#island .outpost select:focus-visible {outline:3px solid #7135de; outline-offset:2px}
 .helper label {flex:1; min-width:0; font-size:14px; color:#735793}
-.helper select {display:block; width:100%; border-radius:16px; font:600 20px Fredoka; padding:6px; min-height:44px; color:var(--ink); background:#f5edff; border:0}
+.helper select {display:block; width:100%; border-radius:16px; font:600 17px Fredoka; padding:6px; height:44px; color:var(--ink); background:#f5edff; border:0}
 .destination {display:grid; gap:10px}
-.destination h2 {font-size:27px}
+.destination h2 {font-size:23px}
 .outpost p {margin:0; overflow-wrap:anywhere; font-size:16px}
 .outpost .talent {color:#70548b}
 .outpost .news:not(:empty) {margin-top:14px; color:#14614b}
@@ -53,18 +65,19 @@
 #island .bag button {font-size:16px; padding:6px 10px; flex:1; background:#ccf8df; box-shadow:0 4px #8ed8b4}
 #island .bag .urgent {background:#ffe2ed; color:#a12b5c; box-shadow:0 4px #ffabc5}
 #island .tripLink {background:#d8f6ec; box-shadow:0 4px #9cd8c7; color:#236050; font-size:17px}
-@media(max-width:820px){
-  .village {grid-template-columns:1fr}
-  .outpost {padding:10px 14px}
-  .helper div {width:60px}
+@media(max-width:740px){
+  .village {grid-template-columns:100%; gap:12px}
+  .portrait {width:52px}
+  .stock {padding:4px; font-size:17px}
+  .valley {width:min(100%,540px); justify-self:center}
+  .outpost {padding:7px 10px}
   .helper {margin:6px auto}
   .destination {gap:7px}
-  .destination h2 {font-size:23px}
 }
 @media(max-width:540px){
   .worldTabs .subnav {flex:1; justify-content:space-evenly; padding:2px}
   .worldTabs .subnav button {font-size:clamp(12px,3.45vw,16px); padding-inline:3px}
-  .valley {aspect-ratio:1.14; border-radius:20px}
+  .valley {aspect-ratio:1.32; border-radius:20px}
   .valley button span {padding:3px 6px}
 }
 .guidepost {margin-top:16px; background:#edf8e1; color:#246448; padding:10px; border-radius:18px; font-size:15px}
@@ -76,5 +89,19 @@
 .walkers div:nth-child(5) {top:69%;left:30%;--dx:36%;--dy:-96%}
 .walkers div:nth-child(6) {top:69%;left:58%;--dx:20%;--dy:-83%}
 @media(max-width:740px){
-  .outpost button,.outpost select {scroll-margin-bottom:90px}
+  .outpost button,.outpost select {scroll-margin-bottom:6px}
+  .destination h2 {font-size:21px}
+  .outpost .news:not(:empty) {margin-top:10px}
+  .guidepost {margin-top:10px}
+}
+@media(min-width:741px) and (max-width:920px){
+  .village {grid-template-columns:minmax(0,1fr) 286px; gap:10px}
+  .valley {aspect-ratio:1.14}
+  .outpost {padding:10px}
+}
+@media(max-width:360px){
+  .stock {font-size:15px}
+  .helper .talent {font-size:13px}
+  .portrait {width:44px}
+  #island .outpost button {font-size:16px}
 }

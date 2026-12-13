@@ -49,7 +49,43 @@ const drawings = {
     ${[80,139].map(x=>`<circle cx="${x}" cy="84" r="22" fill="#59c4ef" stroke="#465882" stroke-width="7"/><circle cx="${x-6}" cy="78" r="7" fill="white"/>`).join('')}
     <path d="M19 120H87M114 122H175" stroke="#efffff" stroke-width="7"/>`
 };
-export function landmark(id) {
+// Upgrades are part of the building silhouette, independent of the level badge.
+const upgrades = {
+  fishing: [
+    '<path d="M33 67L61 32H115L142 66Z" fill="#30bec4" stroke="#2767a5"/><path d="M45 59H129M56 44H117" stroke="#91fff6" stroke-width="7"/>',
+    '<path d="M65 30V4L97 13L65 23" fill="#ffdb45" stroke="#b57225"/><circle cx="112" cy="94" r="18" stroke="#ffad34" fill="none" stroke-width="8"/>'
+  ],
+  flying: [
+    '<path d="M41 73Q111 109 168 70L157 90Q109 111 52 91Z" fill="#54deec" stroke="#2276ab"/>',
+    '<path d="M106 17L115 36L138 39L120 55L126 77L106 66L86 77L91 54L74 39L97 36Z" fill="#ffda48" stroke="#b67324"/>'
+  ],
+  diving: [
+    '<path d="M51 64L63 30L83 56M153 58L174 31L178 69" fill="#ff8359" stroke="#b44937"/>',
+    '<path d="M38 88H17L6 72V115L22 101H42M184 98L197 111V77L184 87" fill="#44d7f1" stroke="#336ab4"/><path d="M98 39L81 12L103 22L119 5L124 36Z" fill="#ffcb31" stroke="#ce7727"/>'
+  ],
+  dance: [
+    '<path d="M43 78L67 79L54 102L65 120L42 120ZM157 78L133 79L146 102L135 120L158 120Z" fill="#f53e84" stroke="#a13973"/>',
+    '<path d="M25 65V11L56 20L25 34M175 65V11L144 20L175 34" fill="#64ebec" stroke="#4573bc"/><circle cx="100" cy="62" r="14" fill="#ffdf5c" stroke="#dd792f"/>'
+  ]
+};
+export function landmark(id,level) {
   return `<svg viewBox="0 0 200 140" aria-hidden="true" stroke-linejoin="round" stroke-width="4">
-    <ellipse cx="100" cy="121" rx="85" ry="12" fill="#277565" opacity=".28"/>${drawings[id]}</svg>`;
+    <ellipse cx="100" cy="121" rx="85" ry="12" fill="#277565" opacity=".28"/>${drawings[id]}
+    ${level>1 ? upgrades[id].slice(0,level-1).join('') : ''}</svg>`;
+}
+
+// The same silhouettes mark supplies on the map, in the bag and on friend cards.
+const icons = {
+  fruit:`<path d="M20 15Q22 9 17 5" fill="none" stroke="#80424a" stroke-width="3"/>
+    <path d="M20 12Q21 2 33 4Q32 13 20 12" fill="#69d975" stroke="#23895e"/>
+    <path d="M20 14C3 5 1 27 12 35Q15 38 20 35Q26 38 30 34C40 21 34 6 20 14Z" fill="#ff546b" stroke="#b62854"/>
+    <path d="M11 22Q11 18 15 18" fill="none" stroke="#fff5d6" stroke-width="4"/>`,
+  soap:`<g stroke="#3078bd"><circle cx="15" cy="24" r="12" fill="#65d7ff"/><circle cx="26" cy="11" r="8" fill="#a5eeff"/>
+    <circle cx="31" cy="29" r="6" fill="#c2b5ff"/></g>
+    <path d="M9 23Q9 19 13 18M23 10L25 8M29 28L30 27" fill="none" stroke="white" stroke-width="3.5"/>`,
+  medicine:`<path d="M20 35C-14 12 12 -2 20 12C28 -2 54 12 20 35Z" fill="#ff76af" stroke="#b13178"/>
+    <path d="M15 19H25M20 14V24" stroke="white" stroke-width="4.5"/>`
+};
+export function supplyIcon(item) {
+  return `<svg class="supply" viewBox="0 0 40 40" role="img" aria-label="${item}" stroke-linecap="round" stroke-linejoin="round">${icons[item]}</svg>`;
 }

@@ -24,10 +24,10 @@ export function petArt(index, egg = false) {
     <path d="M35 112Q41 81 66 86L90 92L114 86Q139 81 145 112C152 159 28 159 35 112" fill="#fff8df"/>
     ${index<6?'':`<path d="M90 49L95 59L106 61L98 69L100 80L90 75L80 80L82 69L74 61L85 59Z" fill="#fff9ce" stroke="${shade}" stroke-width="3"/>`}
     <path d="M51 66Q58 58 69 57" stroke="white" stroke-width="7" opacity=".55" fill="none" stroke-linecap="round"/>
-    <g fill="#402654"><ellipse cx="64" cy="99" rx="9" ry="12"/><ellipse cx="116" cy="99" rx="9" ry="12"/>
-    <path d="M79 109Q90 113 101 109Q101 125 90 125Q79 125 79 109"/></g>
+    <g class="eyes" fill="#402654"><ellipse cx="64" cy="99" rx="9" ry="12"/><ellipse cx="116" cy="99" rx="9" ry="12"/>
+    <g fill="white"><circle cx="61" cy="95" r="3.5"/><circle cx="113" cy="95" r="3.5"/></g></g>
+    <path fill="#402654" d="M79 109Q90 113 101 109Q101 125 90 125Q79 125 79 109"/>
     <path d="M83 119Q90 113 97 119Q90 129 83 119" fill="#f58091"/>
-    <g fill="white"><circle cx="61" cy="95" r="3.5"/><circle cx="113" cy="95" r="3.5"/></g>
     <g fill="#ff9f9d"><ellipse cx="47" cy="114" rx="9" ry="5"/><ellipse cx="133" cy="114" rx="9" ry="5"/></g>`;
   return `<svg viewBox="0 0 180 178" aria-hidden="true" stroke-linejoin="round"><ellipse cx="90" cy="155" rx="72" ry="12" fill="#204869" opacity=".16"/>${body}</svg>`;
 }

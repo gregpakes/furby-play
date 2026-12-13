@@ -1,7 +1,7 @@
 // A trip has one helper and one destination. Completion is derived from the
 // clock, so going offline needs no background writes or catch-up timer.
 export const supplies = {
-  fruit:['🍎','Fruit'], soap:['🫧','Soap'], medicine:['💗','Medicine']
+  fruit:'Fruit', soap:'Soap', medicine:'Medicine'
 };
 export const places = {
   tree:   {name:'Orchard', item:'fruit', action:'Pick fruit'},
