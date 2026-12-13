@@ -2,7 +2,34 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { friendTraits, watchTraits } from '../public/traits.js';
 import { send, gather } from '../public/village.js';
-import { favouritePal, playTogether, gardenFriends, toggleVisit, careFor, hatch, restore, refresh, wish } from '../public/progress.js';
+import { favouritePal, playTogether, gardenFriends, toggleVisit, careFor, hatch, restore, refresh, wish,
+  families, familyCount, nextFamily, careStep } from '../public/progress.js';
+
+test('nest hints follow all six trios and reunions leave every family complete',()=>{
+  const s=restore({play:{ready:21}});
+  const counts=state=>families.map(f=>familyCount(state,f));
+  assert.equal(new Set(families.map(f=>f.icon)).size,6);
+  for (let i=0;i<21;i++) {
+    const family=nextFamily(s.play);
+    assert.equal(family,families[Math.floor(i/3)%6]);
+    careStep(s,'lay');
+    for (let tap=0;tap<3;tap++) careStep(s,'crack');
+    const p=s.pets[s.active];
+    assert.equal(p.kind,6+i%18);
+    p.name='Twins';
+    assert.equal(familyCount(s,family),i<18?i%3+1:3);
+    assert.deepEqual(counts(restore(s)),counts(s));
+  }
+  assert.deepEqual(counts(s),[3,3,3,3,3,3]);
+  assert.equal(s.pets.length,19);
+});
+
+test('older egg counts credit resting friends even when a trio is missing its middle member',()=>{
+  const s=restore({play:{eggs:[2,1,2]}});
+  assert.deepEqual(gardenFriends(s),[0]);
+  assert.deepEqual(families.map(f=>familyCount(s,f)),[3,2,0,0,0,0]);
+  assert.deepEqual(restore(s).pets,s.pets);
+});
 
 test('daily tasks award once, then reset by local day, games remain repeatable',()=>{
   const s = restore();

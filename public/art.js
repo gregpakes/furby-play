@@ -1,4 +1,4 @@
-import { friends } from './progress.js';
+import { friends, families } from './progress.js';
 
 // All drawings use fixed palettes and shapes. Player names stay in text nodes.
 export const crests = [
@@ -10,16 +10,28 @@ export const crests = [
   '<path d="M65 55Q48 36 59 20L78 30L92 6L106 33L129 19L119 57Z"/>'
 ];
 // Each trio of nest friends has a shared silhouette and a tier colour.
-for (let i=6;i<friends.length;i++) crests.push(crests[Math.floor((i-6)/3)]);
+for (const [row,family] of families.entries()) {
+  for (const kind of family.kinds) crests[kind]=crests[row];
+}
+
+function outline(index) {
+  return `${crests[index]}
+    <ellipse cx="57" cy="148" rx="25" ry="13"/><ellipse cx="123" cy="148" rx="25" ry="13"/>
+    <path d="M90 40C40 40 28 66 22 99Q9 154 90 151Q171 154 158 99C152 66 140 40 90 40Z"/>`;
+}
+
+export function silhouette(index) {
+  return `<svg viewBox="0 0 180 178" aria-hidden="true" fill="currentColor">${outline(index)}
+    <text x="90" y="125" fill="white" text-anchor="middle" font-size="85">?</text></svg>`;
+}
+
 export function petArt(index, egg = false) {
   const [, , , , colour, shade] = friends[index];
   const body = egg ? `<path d="M90 15C39 15 5 153 90 153S141 15 90 15" fill="${colour}" stroke="${shade}" stroke-width="5"/>
     <path d="M39 94L60 78L90 94L117 78L141 94" stroke="#fff8dc" stroke-width="10" fill="none"/>
     <g fill="white"><circle cx="81" cy="49" r="10"/><circle cx="68" cy="119" r="7"/><circle cx="110" cy="113" r="11"/></g>` :
   `<g stroke="${shade}" stroke-width="4" fill="${colour}">
-    ${crests[index]}
-    <ellipse cx="57" cy="148" rx="25" ry="13"/><ellipse cx="123" cy="148" rx="25" ry="13"/>
-    <path d="M90 40C40 40 28 66 22 99Q9 154 90 151Q171 154 158 99C152 66 140 40 90 40Z"/>
+    ${outline(index)}
     </g>
     <path d="M35 112Q41 81 66 86L90 92L114 86Q139 81 145 112C152 159 28 159 35 112" fill="#fff8df"/>
     ${index<6?'':`<path d="M90 49L95 59L106 61L98 69L100 80L90 75L80 80L82 69L74 61L85 59Z" fill="#fff9ce" stroke="${shade}" stroke-width="3"/>`}

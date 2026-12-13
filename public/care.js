@@ -1,7 +1,7 @@
 import { previewChime } from './sound.js';
 import { startBath } from './bath.js';
 import { petArt } from './art.js';
-import { careStep, recipes, treasures, nextEgg } from './progress.js';
+import { careStep, recipes, treasures, nextEgg, nextFamily, familyCount } from './progress.js';
 
 const titles = {cannon:'Food Cannon', toilet:'Toilet', eggs:'Egg nest', bath:'Cleaning station'};
 const colours = [['#e1edff','#8295ce'],['#ffe27a','#d58428'],['#92ffff','#399bdb']];
@@ -43,7 +43,8 @@ export function startCare(root, id, state, connection, light, store, welcome) {
   const lifetime = new AbortController();
   const {signal} = lifetime;
   let food = p.pending, phase = '', expected, repeat, timer, earn = 0;
-  let tier = nextEgg(p);
+  const tier = nextEgg(p);
+  const family = nextFamily(p);
   let assist = !toy.readsTouches;
   let ignoreShakeUntil = 0;
   const find = selector => root.querySelector(selector);
@@ -222,7 +223,9 @@ export function startCare(root, id, state, connection, light, store, welcome) {
     const next=p.ready ? link('eggs','Next egg') : link('cannon','Play again');
     if (state.pets.length>count) {
       phase='hatched';
-      return welcome({label:treasures[tier]+' sticker · +'+earn+' ★',next});
+      const complete=familyCount(state,family)===family.kinds.length;
+      const label=treasures[tier]+(p.eggs[tier]===1?' sticker':'')+' · +'+earn+' ★';
+      return welcome({label,next,family:complete?family:null});
     }
     scene('hatched',baby.name+' hatched! +'+earn+' ★',
       `<div class="baby">${petArt(baby.kind)}</div><div class="basket">${icon('nest')}</div>`+sparkles(),

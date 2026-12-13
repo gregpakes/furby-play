@@ -87,6 +87,8 @@ export function startPetting(root,p,comfort,{host,reward}) {
     <div class="petHeader"><h2 id="petTitle"></h2>
       <button data-tab="home">${hello?'Skip':'Back'}</button>
     </div>
+    ${reward?.family?`<div class="familyPrize" role="status"><span>${reward.family.icon}</span>
+      <div><strong>${reward.family.name} complete!</strong>See your reward in Stickers.</div></div>`:''}
     <div class="petMeadow">
       <div class="petGreeting" role="status">${hello?petArt(host.kind):''}<b></b></div>
       <button class="petTarget" type="button" aria-describedby="petHint">${petArt(p.kind)}<span aria-hidden="true"></span></button>
