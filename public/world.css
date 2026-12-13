@@ -200,7 +200,7 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 
 #saveButton { gap:7px; background:#eee5ff; color:#5322a9; white-space:nowrap }
 @media(min-width:741px){
-  #saveButton { margin-left:auto }
+  #saveButton { margin-left:0 }
   #stars { margin-left:0 }
 }
 @media(min-width:741px) and (max-width:850px){

@@ -206,6 +206,11 @@ export class Furby {
 
   colour(name, signal) { return this.#write([0x14, ...colours[name]], signal); }
   play(name) { return this.#write([0x13, 0, ...reactions[name].code]); }
+  sayName(index, signal) {
+    if (Number.isInteger(index) && index >= 0 && index < 129) {
+      return this.#write([0x13,0,33,0,0,index],signal);
+    }
+  }
   respond(part, signal) {
     const session = this.#session;
     if (!session?.writer || !responses[part]) return;

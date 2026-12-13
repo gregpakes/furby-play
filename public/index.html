@@ -106,6 +106,7 @@
           <button data-mode="care" aria-pressed="false">Care</button>
           <button data-mode="game" aria-pressed="false">Furby says</button>
         </nav>
+        <button data-dictionary aria-haspopup="dialog" aria-controls="dictionary">Dictionary</button>
         <button id="stopSinging" hidden>Stop singing</button>
         <button id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l11-11 3 3L6 23zm8-8 3 3M5 3v6M2 6h6M19 1v6m-3-3h6M20 16v4m-2-2h4"/></svg>Surprise me</button>
       </div>
@@ -134,6 +135,18 @@
     </div>
   </main>
   <footer>Unofficial fan project for Furby Connect. Independent of Hasbro.</footer>
+  <dialog id="dictionary" aria-labelledby="bookTitle">
+    <div class="guide-head"><h2 id="bookTitle">Furbish dictionary</h2>
+      <button data-close aria-label="Close dictionary" autofocus>×</button></div>
+    <input type="search" aria-label="Search in Furbish or English" placeholder="Try noo-lah or friend" spellcheck="false" autocomplete="off" autocorrect="off">
+    <div class="bookFilters" role="group" aria-label="Show entries">
+      <button data-filter="All">All</button><button data-filter="Words">Words</button>
+      <button data-filter="Phrases">Phrases</button><button data-filter="Names">Names</button>
+    </div>
+    <small></small>
+    <div role="status"></div>
+    <ul aria-label="Furbish and English"></ul>
+  </dialog>
   <dialog id="connectGuide" aria-labelledby="title">
     <div class="guide-head">
       <h2 id="title">Connect your Furby</h2>

@@ -174,7 +174,7 @@ export function activities(connection, light, tones) {
 
   function onTouch(pressed, side) {
     if (document.hidden || connection.state !== 'connected') return;
-    if (el('backups').open) return;
+    if (el('backups').open || el('dictionary').open) return;
     const lastTouch = el('lastTouch');
     if (document.querySelector('dialog[open]')) {
       lastTouch.textContent = 'Detected ' + pressed.map(p => p === 'heldTail' ? 'held tail' : p).join(' + ');

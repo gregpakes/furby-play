@@ -1035,3 +1035,35 @@ for (const method of ['lift','tummy','picture']) test('no squeeze needed for toi
   await expect(page.locator('[data-do=crack]')).toBeVisible();
   await expect(page.locator('.careCall')).toContainText('0/3');
 });
+
+test('dictionary works without Bluetooth and speaks only the requested name on the connected toy',async({page})=>{
+  await mockBluetooth(page);
+  const book=page.getByRole('dialog',{name:'Furbish dictionary'});
+  const field=book.getByRole('searchbox');
+  await page.getByRole('button',{name:'Dictionary'}).tap();
+  await field.fill('noo lah');
+  await expect(book.getByText('Friend',{exact:true})).toBeVisible();
+  await field.fill('ahbay');
+  await book.getByRole('button',{name:'Hear Ah-Bay on Furby'}).tap();
+  await expect.poll(()=>page.evaluate(()=>calls.writes)).toContainEqual([19,0,33,0,0,0]);
+  await field.fill('Tay-Tah');
+  await expect(book.getByText('Fire Weasel')).toBeVisible();
+  await expect(book.locator('[data-recording]')).toHaveCount(0);
+  await book.getByRole('button',{name:'Close dictionary'}).tap();
+  await expect(book).toBeHidden();
+  await page.locator('#worldToggle').tap();
+  await page.locator('.worldTabs [data-dictionary]').tap();
+  await page.evaluate(()=>report([33,0,32]));
+  await expect(page.locator('#stars')).toContainText('0');
+  await field.fill('extra sprinkles');
+  await book.getByRole('button',{name:'Hear Way-Toh on Furby'}).tap();
+  await expect.poll(()=>page.evaluate(()=>calls.writes)).toContainEqual([19,0,33,0,0,128]);
+  await book.getByRole('button',{name:'Close dictionary'}).tap();
+  await page.locator('#connect').tap();
+  await page.locator('.worldTabs [data-dictionary]').tap();
+  await expect(book.getByText('Way-Toh')).toBeVisible();
+  await expect(book.locator('[data-recording]')).toHaveCount(0);
+  await field.fill('');
+  await book.getByRole('button',{name:'Names'}).tap();
+  await expect(book.locator('li')).toHaveCount(130);
+});

@@ -117,3 +117,43 @@
   #switcher:has([data-mode=piano][aria-pressed=true]) { min-height:108px; align-content:flex-start }
   #stopSinging { margin-left:auto }
 }
+
+#switcher [data-dictionary],.worldTabs [data-dictionary] {
+  margin-left:auto; color:#5322a9; background:#efe7ff; border-radius:30px;
+  box-shadow:0 4px #e1d1f8; padding:10px 17px; font-size:clamp(17px,1.8vw,21px); min-height:46px
+}
+#dictionary {height:min(88dvh,700px); padding:0 clamp(12px,3vw,22px) 10px; text-align:left}
+#dictionary .guide-head {padding:14px 0 10px}
+#dictionary button {background:#f1eaff; color:#582aaa; border-radius:22px; min-height:44px; padding:6px 14px; font-size:17px}
+#dictionary [data-close] {width:44px; font-size:26px}
+#dictionary input {font:800 18px Nunito; width:100%; border:2px solid #dfd0ff; color:inherit; background:white; padding:10px 16px; border-radius:18px; flex-shrink:0}
+.bookFilters {display:flex; gap:6px; margin:12px 0 8px}
+#dictionary [data-filter] {flex:auto; padding:6px 3px}
+#dictionary [aria-pressed=true] {color:white; background:var(--violet)}
+#dictionary small {font-size:14px; color:#665682}
+#dictionary [role=status] {color:#6c38b7; font-size:15px; margin:6px 0}
+#dictionary ul {margin:0; padding:0; overflow:auto; overscroll-behavior:contain; border-top:2px solid #f1eaff}
+#dictionary li {display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #eee7fa; gap:12px; padding:9px 6px}
+#dictionary li strong {display:block; font:600 21px Fredoka,sans-serif}
+#dictionary li span {color:#685776}
+#dictionary em {font:800 14px Nunito; color:#7656a3}
+@media(min-width:741px) and (max-width:960px){
+  #switcher,#world .worldTabs {gap:6px}
+  #switcher nav button {padding:0 8px}
+  #switcher [data-dictionary],#switcher #shuffle,#world .worldTabs button {padding:8px 10px; font-size:16px; white-space:nowrap}
+  #switcher #stopSinging {margin:0; padding:6px; font-size:15px}
+  #world #stars {padding:8px}
+}
+@media(max-width:740px){
+  #switcher [data-dictionary],#world .worldTabs [data-dictionary] {margin:0; font-size:15px; padding:7px 10px}
+  #switcher {gap:6px}
+  #switcher #shuffle {padding-inline:9px}
+  #world #saveButton {font-size:15px; padding:7px}
+  #world #saveButton svg {display:none}
+  #switcher #stopSinging {font-size:14px; padding-inline:8px}
+}
+@media(max-height:500px) {
+  #dictionary .guide-head {padding:3px 0}
+  .bookFilters {margin:4px 0}
+  #dictionary small {display:none}
+}

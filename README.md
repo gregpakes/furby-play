@@ -41,6 +41,14 @@ Tap **Save & restore** beside the activity tabs at the top of Furby World. The d
 
 The browser generates a random 128-bit recovery code and derives separate keys for access and AES-GCM encryption. The Worker stores a hash of the access token, a revision number and encrypted snapshots in D1. The recovery code, Bluetooth identifiers and raw touch reports are excluded from uploads. The Worker checks revisions before writes, limits requests and rejects oversized snapshots.
 
+## Furbish dictionary
+
+Open **Dictionary** in the Remote or Furby World. Search in either language, with or without spaces or hyphens. Try “friend”, “noo lah” or “I love you”. The Words and Phrases sections span several generations of Furby. The Names section lists 130 names and meanings from the 2016 Connect app. A name can mean something different from a spoken word.
+
+Connect a toy to use **Hear** next to a name. This requests a built-in recording and leaves the toy’s name unchanged. The [community action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md) documents 129 recordings under input 33. Tay-Tah has no documented recording. Pronunciation and available clips may vary by toy. The dictionary works locally and does not use a microphone.
+
+Vocabulary references include the [original Furbish dictionary](https://manuals.plus/m/0fc7f54f098358c67cc1266dcf9978740fc54b766eb9b8b752e9fdba97fb5cc0), the [Connect guide](https://manuals.plus/m/71d697055cf29a5e993499f43ba21c7720ad1e86b15c200cbabe2824bb7a85dd) and the [Furbish language reference](https://official-furby.fandom.com/wiki/Furbish_(language)).
+
 ## Remote
 
 | Activity | What to try |
@@ -124,4 +132,4 @@ The test suite runs a protocol test and browser tests against a local Worker. Lo
 
 The controller uses community documentation from [bluefluff](https://github.com/Jeija/bluefluff/tree/master/doc), including the [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md), and the [FurBLE](https://github.com/pdjstone/furby-web-bluetooth) example. It sends built-in actions, antenna colours and a keepalive. It has no firmware or content upload feature.
 
-Fredoka and Nunito are bundled with their SIL Open Font Licences in `public/fonts/`. This is an unofficial project independent of Hasbro. It includes no Furby Connect World APK or game data.
+Fredoka and Nunito are bundled with their SIL Open Font Licences in `public/fonts/`. This is an unofficial project independent of Hasbro. The original APK, expansion archives, images and audio are excluded from the repository.

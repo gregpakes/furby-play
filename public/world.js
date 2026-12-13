@@ -40,6 +40,7 @@ export function world(connection, light, switchView) {
 
   root.innerHTML = `<nav class="worldTabs" aria-label="Furby World">${Object.entries(tabs).map(([id,title]) =>
     `<button data-tab="${id}">${title}</button>`).join('')}
+    <button data-dictionary aria-haspopup="dialog" aria-controls="dictionary">Dictionary</button>
     <button id="saveButton" aria-controls="backups" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2zm2 0v6h9V3M7 21v-8h10v8"/></svg>Save &amp; restore
     </button><b id="stars"></b></nav>
