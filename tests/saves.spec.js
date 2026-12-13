@@ -370,6 +370,11 @@ test('a full village and a pending trip survive encrypted backup and recovery',a
   await expect(page.locator('#traitNews')).toBeEmpty();
   await page.locator('.worldTabs [data-tab=friends]').tap();
   await expect(page.locator('.traits summary').filter({hasText:'Explorer'})).toHaveCount(24);
+  await expect(page.locator('.family.complete')).toHaveCount(6);
+  await expect(page.locator('.familyAlbum')).toContainText('Friend 23');
+  await expect(page.locator('.nestHint')).toHaveCount(0);
+  await page.locator('.worldTabs [data-tab=stickers]').tap();
+  await expect(page.locator('.earned').filter({hasText:'family'})).toHaveCount(6);
 });
 
 test('an older tab cannot replace a migrated village or re-link an unpaired backup',async({page,context})=>{

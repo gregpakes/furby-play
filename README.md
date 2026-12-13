@@ -80,6 +80,10 @@ After you collect two gifts from the same spot with the same friend, they may of
 
 Open **World → Friends** to see who’s in the village. Pip starts there. Five more friends unlock at 3, 8, 15, 24 and 35 total stars. Tap a ready egg to hatch it. The [Egg nest](#care) adds 18 other friends, bringing the collection to 24. Existing hatchling stickers unlock their friends automatically. Tap **Bring in** to invite them to the village.
 
+**Nest families** groups the 18 hatchlings into six trios. Each silhouette shows which egg colour to look for. Follow the hint above the families to earn an egg in **Care** or finish a waiting egg in the **Egg nest**. Tap **Nest families** to fold the album away and reach the friend cards.
+
+Collect all three friends in a family to earn its sticker in **World → Stickers**. Resting friends and earlier hatches count too. A reunion brings supplies and keeps your sticker.
+
 - **Send away** gives a friend a break. If you send away the selected friend, another takes their place. At least one friend stays in the village.
 - **Bring in** returns a friend with their progress intact. When six friends are already playing, a new arrival gives another friend a break. Only friends in the village join group play and the [Movie Theatre](#movie-theatre) audience.
 - To rename a friend, bring them in, tap their portrait, edit **Pet name** and choose **Save & play**. You can also tap the name beside the egg in the village to open this screen.

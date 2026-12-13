@@ -360,6 +360,65 @@ async function visitVillage(page,state) {
   await page.reload();
 }
 
+for (const width of [320,768]) test('nest families show resting friends and locked silhouettes at '+width+'px',async({page})=>{
+  await page.setViewportSize({width,height:width===320?640:1024});
+  const name='W'.repeat(18);
+  await visitVillage(page,{stars:3,play:{eggs:[1,1,0]},pets:[{},{kind:6,name,away:true},{kind:1},{kind:7}]});
+  await page.locator('.worldTabs [data-tab=friends]').tap();
+  const first=page.locator('.family').first();
+  await expect(page.locator('.pageTitle h2')).toHaveText('My friends · 4/24');
+  await expect(page.locator('.family')).toHaveCount(6);
+  await expect(first.locator('h3')).toContainText('Little Sprouts 2/3');
+  await expect(first.locator('[data-member="1"]')).toContainText(name+'Resting');
+  await expect(first.locator('.missing')).toContainText('Diamond');
+  await expect(page.locator('.missing svg')).toHaveCount(16);
+  await expect(page.locator('.nestHint')).toContainText('Diamond · Little Sprouts');
+  await expect(page.locator('.nestHint button')).toContainText('Go to Care');
+  await page.locator('[data-visit="1"]').tap();
+  await expect(first.locator('[data-member="1"]')).toContainText(name+'In village');
+  await expect(page.locator('#gardenCount')).toHaveText('4 in the village');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  expect(await page.locator('.trio>div').evaluateAll(cards=>cards.every(c=>c.scrollWidth<=c.clientWidth))).toBe(true);
+  await page.locator('.nestHint button').tap();
+  await expect(page.locator('.stations')).toBeVisible();
+});
+
+test('a final crack celebrates one sticker and advances the hint after rename and reload',async({page})=>{
+  await visitVillage(page,{play:{eggs:[1,1,0],ready:1,cracks:2}});
+  const tap=selector=>page.locator(selector).tap();
+  const stickers=page.locator('.earned').filter({hasText:'Little Sprouts family'});
+  await tap('.worldTabs [data-tab=stickers]');
+  await expect(stickers).toHaveCount(0);
+  await tap('.worldTabs [data-tab=friends]');
+  await tap('.nestHint [data-room=eggs]');
+  await tap('[data-do=crack]');
+  await expect(page.locator('.familyPrize')).toContainText('Little Sprouts complete!');
+  await expect(page.locator('.familyPrize')).toContainText('Stickers');
+  await tap('.worldTabs [data-tab=stickers]');
+  await expect(stickers).toHaveCount(1);
+  await tap('.worldTabs [data-tab=friends]');
+  await page.locator('#nickname').fill('<b>Snowdrop</b>');
+  await tap('#naming button');
+  await page.reload();
+  await tap('.worldTabs [data-tab=friends]');
+  await expect(page.locator('.family.complete h3')).toContainText('Little Sprouts 3/3');
+  await expect(page.locator('.family.complete [data-member] b')).toHaveText(['Pebble','Honey','<b>Snowdrop</b>']);
+  await expect(page.locator('.nestHint')).toContainText('Silver · Cloud Hoppers');
+  await tap('.worldTabs [data-tab=stickers]');
+  await expect(stickers).toHaveCount(1);
+});
+
+test('reunion eggs give supplies without another family celebration',async({page})=>{
+  await visitVillage(page,{play:{eggs:[6,6,6],ready:1,cracks:2}});
+  await page.locator('.worldTabs [data-tab=care]').tap();
+  await page.locator('[data-room=eggs]').tap();
+  await page.locator('[data-do=crack]').tap();
+  await expect(page.locator('.careFoot')).toContainText('Reunion gift · +2 supplies');
+  await expect(page.locator('.familyPrize')).toHaveCount(0);
+  await page.locator('.worldTabs [data-tab=stickers]').tap();
+  await expect(page.locator('.earned').filter({hasText:'family'})).toHaveCount(6);
+});
+
 test('How to play stays available for a full village without changing progress or selection',async({page})=>{
   await visitVillage(page,{stars:35,pets:[{food:10},{},{},{},{},{}],
     village:{levels:{fishing:1,flying:2,diving:3,dance:1}}});

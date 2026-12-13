@@ -1,7 +1,7 @@
 import { previewChime } from './sound.js';
 import { startBath } from './bath.js';
 import { petArt } from './art.js';
-import { careStep, recipes, treasures, nextEgg } from './progress.js';
+import { careStep, recipes, treasures, nextEgg, nextFamily, familyCount } from './progress.js';
 
 const titles = {cannon:'Food Cannon', toilet:'Toilet', eggs:'Egg nest', bath:'Cleaning station'};
 const colours = [['#e1edff','#8295ce'],['#ffe27a','#d58428'],['#92ffff','#399bdb']];
@@ -43,7 +43,10 @@ export function startCare(root, id, state, connection, light, store) {
   const lifetime = new AbortController();
   const {signal} = lifetime;
   let food = p.pending, phase = '', expected, repeat, timer, earn = 0;
-  let tier = nextEgg(p);
+  // Opening another egg starts a fresh room. Remember who was here before this hatch.
+  const tier = nextEgg(p);
+  const family = nextFamily(p);
+  const before = state.pets.length;
   let assist = !toy.readsTouches;
   let ignoreShakeUntil = 0;
   const find = selector => root.querySelector(selector);
@@ -217,11 +220,19 @@ export function startCare(root, id, state, connection, light, store) {
     speak(['silverEgg','goldEgg','diamondEgg'][tier]);
     light(4,signal);
     const baby = state.pets[state.active];
+    const reunion=state.pets.length===before;
+    const complete=!reunion && familyCount(state,family)===family.kinds.length;
+    const reward=reunion ? 'Reunion gift · +2 supplies' : p.eggs[tier]===1 ? 'Sticker collected' : family.name;
     previewChime(connection,'hatch');
     scene('hatched',baby.name+' hatched! +'+earn+' ★',
       `<div class="baby">${petArt(baby.kind)}</div><div class="basket">${icon('nest')}</div>`+sparkles(),
       '<button data-tab="home">Play together</button>'+(p.ready ? link('eggs','Next egg') : link('cannon','Play again')),
-      `${treasures[tier]} · Joined the village! ${p.eggs[tier]>6?'Reunion gift · +2 supplies':'Sticker collected'}`);
+      `${treasures[tier]} · Joined the village! ${complete?'':reward}`);
+    if (complete) {
+      options.insertAdjacentHTML('afterbegin',`<div class="familyPrize" role="status"><span>${family.icon}</span>
+        <div><strong>${family.name} complete!</strong>See your reward in Stickers.</div></div>`);
+      options.querySelector('.familyPrize').scrollIntoView({block:'nearest'});
+    }
   }
   function touch(parts) {
     if (signal.aborted) return;

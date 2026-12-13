@@ -46,6 +46,24 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 #island .daily .done { background:#c0f6d7; color:#246745; box-shadow:0 4px #9cd9b6 }
 .friends,.stamps,.clubs { display:grid; grid-template-columns:repeat(4,1fr); gap:17px }
 .friends { grid-template-columns:repeat(3,1fr) }
+.familyAlbum {margin:0;border:0;background:#eee6ff;border-radius:24px;padding:0 12px 12px}
+.familyAlbum summary {font:600 22px Fredoka;padding:14px 0 2px}
+.familyAlbum[open] summary {padding-bottom:10px}
+.nestHint,.familyPrize {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;
+  padding:10px 12px;border-radius:18px;background:#ffedb6;color:#674216;font-size:16px}
+.nestHint strong,.familyPrize strong {display:block;font:600 19px Fredoka}
+#island .nestHint button {background:var(--violet);color:white;box-shadow:0 3px #5122af}
+.families {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.family {background:white;border-radius:18px;padding:10px 6px}
+.family h3 {display:flex;align-items:center;gap:6px;margin:0 5px 8px;font:600 19px Fredoka}
+.family h3 span {margin-left:auto;background:#eee6ff;padding:3px 10px;border-radius:18px;font-size:16px}
+.family.complete {background:#fff8df;box-shadow:inset 0 0 0 3px #ffd25e}
+.family.complete h3 span {background:#ffdf86}
+.family.complete small {display:block;color:#835010;margin-top:6px}
+.trio {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-size:14px;color:#644b82}
+.trio svg {display:block;margin:auto;width:min(100%,76px)}
+.trio b {display:block;font:600 17px Fredoka;color:var(--ink);overflow-wrap:anywhere}
+.missing svg {color:#9384b9}
 .friendCard { display:flex; position:relative; min-width:0; container-type:inline-size; --portrait:clamp(68px,min(12vh,46cqw),138px) }
 .friendCard>button:first-child { flex:1 }
 #island .friends button,.stamps>div,#island .clubs button { flex-direction:column; border-radius:24px; gap:4px; min-width:0; padding:14px 6px; overflow-wrap:anywhere }
