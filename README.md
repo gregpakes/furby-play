@@ -168,11 +168,13 @@ Use the video controls to pause or rewind. If Safari waits for a second tap, pre
 
 **All 35 clips** shows each video once across 11 English packs. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. Tapping a picture downloads that video (about 4–14 MB) directly from the [Furby-ReConnect archive](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN). An internet connection is required.
 
-You can watch all 35 clips in **Video only** mode. With Furby connected, wait for the reaction check. If the active pack is [supported](docs/bluetooth.md#movie-theatre), a **♪** marks the clips Furby can react to, even when you browse a different pack. A verified, active copy of the restored English TU011010 pack also works.
+You can watch all 35 clips in **Video only** mode. With Furby connected, **♪** marks installed packs and the clips Furby can join. You can pick a clip during the check. Playback waits for the result.
 
-Choosing a pack only filters the videos. To inspect or restore content on the toy, open **Settings → [Inside Furby](#inside-furby)**. Movie Theatre never installs, restores or activates packs.
+Browsing only filters the videos. When you play a marked clip, the theatre keeps the current pack if it matches. Otherwise it automatically activates a verified copy on Furby before starting the video. The selected pack stays active afterwards. For shared clips, the theatre prefers the pack you’re browsing if the active one doesn’t match. An unmarked clip plays without reactions. Movie Theatre never downloads a pack to the toy.
 
-If a clip fails to load, tap its poster to retry. Changing clips, leaving the theatre or switching apps stops playback and cancels pending downloads and reactions. A reaction that has already started on the toy may finish.
+To add reactions, open **Settings → Inside Furby → [Movie pack library](#movie-pack-library)**. If the motions change but the sound stays the same after a switch, restart Furby and reconnect.
+
+If Furby reconnects during a movie, the theatre checks the pack again and resumes at the next matching cue. If a clip fails to load, tap its poster to retry. Changing clips, leaving the theatre or switching apps stops playback and cancels pending downloads and reactions. A reaction that has already started on the toy may finish.
 
 ## Furbish dictionary
 
@@ -226,6 +228,16 @@ Connect the toy and open **Settings → Inside Furby**. Open **Stored packs** to
 If the active pack matches the English catalogue, use the numbered buttons to test individual movie reactions on the toy. Let each reaction finish before tapping the next. The iPad stays quiet in this panel. For video playback, open [Movie Theatre](#movie-theatre). Some toys have no downloads left.
 
 Checking is read-only. No pack information goes to cloud saves. See [how the check and restore work](docs/bluetooth.md#inside-furby).
+
+#### Movie pack library
+
+Connect Furby and open **Settings → Inside Furby → Movie pack library**. Each of the [11 English packs](docs/bluetooth.md#movie-theatre) has five movies. The library shows their titles, file size, status and free slots. You can download any of the 11 individually. Furby has eight slots large enough for the bigger packs and six smaller slots. Only TU022140 fits a small slot, so you can store at most nine different movie packs at once. Other files and incomplete copies also take up slots.
+
+1. Pick **Download** beside a pack. Review the titles and the change to the active pack. Use fresh batteries and keep Furby close.
+2. Choose **Download & activate**. Leave Safari open and the iPad awake for several minutes. The app checks the file from GitHub, sends a new copy to Furby and verifies it before activation. Existing files stay on the toy.
+3. Once the pack is active, try a numbered reaction or a **♪** clip in Movie Theatre. Use **Activate** to switch to a stored pack without downloading it again.
+
+A cancelled transfer can leave a partial file. Check again before retrying. The app cannot erase packs or reclaim occupied slots. If Furby reports uncertain storage, reconnect and check again.
 
 #### Restore the English TU011010 pack
 
@@ -319,8 +331,8 @@ The test suite runs Node tests and exercises the local Worker in Chromium and We
 
 Read [how the original Android activities worked](docs/original-activities.md) and [ideas for Furby Play](docs/feature-ideas.md).
 
-Thank you to **[Furby-ReConnect](https://github.com/Furby-ReConnect)** for preserving the **[Furby Connect World CDN](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN)**. Their archive supplies the Movie Theatre videos, the catalogues that tell us when Furby reacts and the English TU011010 file used by **Inside Furby** for optional restores.
+Thank you to **[Furby-ReConnect](https://github.com/Furby-ReConnect)** for preserving the **[Furby Connect World CDN](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN)**. Their archive supplies the Movie Theatre videos, the catalogues that tell us when Furby reacts and the 11 English movie packs available in **Inside Furby**.
 
-The controller uses community documentation from [bluefluff](https://github.com/Jeija/bluefluff/tree/master/doc), including the [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md), and the [FurBLE](https://github.com/pdjstone/furby-web-bluetooth) example. It sends built-in actions, antenna colours, a keepalive, sensor controls, pack queries and selected reactions. The optional restore supports only TU011010. It cannot install firmware or arbitrary files.
+The controller uses community documentation from [bluefluff](https://github.com/Jeija/bluefluff/tree/master/doc), including the [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md), and the [FurBLE](https://github.com/pdjstone/furby-web-bluetooth) example. It sends built-in actions, antenna colours, a keepalive, sensor controls, pack queries and selected reactions. Pack transfers are limited to the 11 verified English movie packs. It cannot install firmware or arbitrary files.
 
 Fredoka and Nunito are bundled with their SIL Open Font Licences in `public/fonts/`. This is an unofficial project independent of Hasbro. The original APK, expansion archives, images and audio are excluded from the repository.

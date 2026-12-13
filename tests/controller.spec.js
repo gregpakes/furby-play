@@ -2157,6 +2157,186 @@ test('switching Entertainment tabs cancels songs, pending movies and playback',a
   await expect(page.locator('#perform')).toHaveText('Play song');
 });
 
+// Two complete packs, one saved under a generated name.
+async function movieInventory(page,active=1) {
+  await page.clock.runFor(100);
+  await sendPackReply(page,[114,0,0,0,3,0,0,0,active]);
+  await sendPackReply(page,[115,0,...new TextEncoder().encode('TU010950'),12,93,100,204,167,3,94]);
+  await sendPackReply(page,[115,1,...new TextEncoder().encode('TU985678'),12,229,236,199,100,22,238]);
+}
+
+test('movie pack library shows space, checks downloads and confirms stored switches',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.clock.install();
+  await mockBluetooth(page);
+  let downloads=0;
+  await page.route('https://raw.githubusercontent.com/**/tu022140.dlc',route=>{
+    downloads++;
+    return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},body:'bad pack'});
+  });
+  await page.locator('#settingsButton').tap();
+  await page.locator('#inside').tap();
+  await movieInventory(page);
+  const browse=page.locator('#browsePacks');
+  await browse.tap();
+  await expect(page.locator('#packList article')).toHaveCount(11);
+  await expect(page.locator('#packSpace')).toContainText('12 of 14');
+  await expect(page.locator('[data-pack=TU010950]')).toContainText('Active');
+  await expect(page.locator('[data-pack=TU011010]')).toContainText('Stored');
+  await expect(page.locator('[data-pack=TU022140]')).toContainText('485,406 bytes');
+  await expect(page.locator('[data-pack=TU022140]')).toContainText('Gorilla');
+  const download=page.getByRole('button',{name:'Download TU022140'});
+  await download.tap();
+  await expect(page.locator('#restorePlan')).toContainText('TU010950 stays stored');
+  await page.locator('#cancelPlan').tap();
+  expect(downloads).toBe(0);
+  await page.getByRole('button',{name:'Activate TU011010'}).tap();
+  const writes=()=>page.evaluate(()=>calls.writes.filter(b=>![32,114,115].includes(b[0])));
+  expect(await writes()).toEqual([]);
+  await page.locator('#startRestore').tap();
+  await movieInventory(page);
+  await sendPackReply(page,[220,0]);
+  await sendPackReply(page,[220,0]);
+  await page.clock.runFor(700);
+  await movieInventory(page,2);
+  await expect(page.locator('#theatre [role=status]')).toContainText('TU011010 is verified and active');
+  expect(await writes()).toEqual([[96,1],[97]]);
+  await browse.tap();
+  await download.tap();
+  await page.locator('#startRestore').tap();
+  await expect(page.locator('#theatre [role=status]')).toContainText('wrong size');
+  expect(downloads).toBe(1);
+  expect(await writes()).toEqual([[96,1],[97]]);
+});
+
+test('Movie Theatre keeps shared tracks, then switches stored packs before the opening cue',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await mockMovies(page);
+  await page.locator('#primary [data-page=entertainment]').tap();
+  await page.locator('[data-mode=cinema]').tap();
+  await movieInventory(page);
+  await page.locator('.filmShelf select').selectOption('TU011010');
+  const writes=()=>page.evaluate(()=>calls.writes.filter(b=>![32,114,115].includes(b[0])));
+  await expect(page.locator('.withToy')).toHaveCount(3);
+  await page.getByRole('button',{name:'Play Cake by the Ocean with Furby'}).tap();
+  await page.locator('video').evaluate(v=>{v.currentTime=.49;});
+  await page.clock.runFor(100);
+  expect(await writes()).toEqual([[19,0,75,0,4,3]]);
+  await page.locator('#cinema [data-close]').tap();
+  await page.getByRole('button',{name:/Play Just Like Fire with Furby/}).tap();
+  await expect(page.locator('.loadingFilm')).toContainText('Switching Furby');
+  await movieInventory(page);
+  await expect(page.locator('video')).toHaveCount(0);
+  expect((await writes()).at(-1)).toEqual([96,1]);
+  await sendPackReply(page,[220,0]);
+  await sendPackReply(page,[220,0]);
+  await page.clock.runFor(700);
+  await expect(page.locator('video')).toHaveCount(0);
+  await movieInventory(page,2);
+  await expect(page.locator('video')).toBeVisible();
+  expect(await writes()).toEqual([[19,0,75,0,4,3],[96,1],[97],[19,0,75,0,2,3]]);
+  await page.locator('#cinema [data-close]').tap();
+  await page.locator('.filmShelf select').selectOption('TU010950');
+  await page.locator('[data-film=dogsteals]').tap();
+  await expect(page.locator('.loadingFilm')).toContainText('Switching Furby');
+  await movieInventory(page,2);
+  expect((await writes()).at(-1)).toEqual([96,0]);
+  await sendPackReply(page,[220,0]);
+  await sendPackReply(page,[220,0]);
+  await page.clock.runFor(700);
+  await movieInventory(page,1);
+  await page.locator('video').evaluate(v=>{v.currentTime=.46;});
+  await page.clock.runFor(100);
+  expect((await writes()).slice(-3)).toEqual([[96,0],[97],[19,0,75,0,0,2]]);
+});
+
+test('Movie Theatre cancels a pending switch and refuses a changed inventory',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await mockMovies(page);
+  await page.locator('#primary [data-page=entertainment]').tap();
+  await page.locator('[data-mode=cinema]').tap();
+  await movieInventory(page);
+  await page.locator('.filmShelf select').selectOption('TU011010');
+  const film=page.locator('[data-film=justlikefire]');
+  await film.tap();
+  await expect(page.locator('.loadingFilm')).toContainText('Switching Furby');
+  await page.clock.runFor(100);
+  await page.locator('#cinema [data-close]').tap();
+  await movieInventory(page);
+  await expect(film).toHaveClass(/switchPack/);
+  await film.tap();
+  await expect(page.locator('.loadingFilm')).toContainText('Switching Furby');
+  await page.clock.runFor(100);
+  await sendPackReply(page,packSummary);
+  await sendPackReply(page,packSlot);
+  await expect(page.locator('video')).toHaveCount(0);
+  await expect(page.locator('.movieError')).toContainText('switch packs');
+  expect(await page.evaluate(()=>calls.writes.filter(b=>![32,114,115].includes(b[0])))).toEqual([]);
+});
+
+test('Movie Theatre keeps the opening reaction when the download beats the pack check',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await mockMovies(page);
+  await page.locator('#primary [data-page=entertainment]').tap();
+  await page.getByRole('button',{name:'Movie Theatre'}).tap();
+  await page.clock.runFor(100);
+  await page.getByRole('button',{name:'Play Just Like Fire'}).tap();
+  await page.clock.runFor(100);
+  expect(await page.evaluate(()=>moviesRequested.length)).toBe(1);
+  const reactions=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19));
+  expect(await reactions()).toEqual([]);
+  await sendPackReply(page,[114,0,0,0,64,0,0,0,64]);
+  await sendPackReply(page,[115,6,...new TextEncoder().encode('TU011010'),12,229,236,199,100,22,238]);
+  await expect(page.locator('#cinema video')).toBeVisible();
+  expect(await reactions()).toEqual([[19,0,75,0,2,3]]);
+});
+
+test('Movie Theatre can cancel during a scan and falls back to video if Furby never replies',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await mockMovies(page);
+  await page.locator('#primary [data-page=entertainment]').tap();
+  await page.getByRole('button',{name:'Movie Theatre'}).tap();
+  await page.clock.runFor(100);
+  await page.getByRole('button',{name:'Play Just Like Fire'}).tap();
+  await expect(page.locator('.loadingFilm')).toContainText('Checking');
+  await page.getByRole('button',{name:'Back to clips'}).tap();
+  await page.getByRole('button',{name:'Play Grandma Drummer'}).tap();
+  await expect(page.locator('.loadingFilm')).toContainText('Checking');
+  await page.clock.runFor(3100);
+  await expect(page.locator('#cinema video')).toHaveAttribute('aria-label','Grandma Drummer');
+  await expect(page.locator('.movieMode')).toContainText('Video only');
+  expect(await page.evaluate(()=>calls.writes.filter(b=>b[0]===19))).toEqual([]);
+});
+
+test('a reconnected Furby joins the current movie at the next cue after a fresh scan',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await mockMovies(page);
+  await page.locator('#primary [data-page=entertainment]').tap();
+  await page.getByRole('button',{name:'Movie Theatre'}).tap();
+  await page.clock.runFor(100);
+  await sendPackReply(page,[114,0,0,0,64,0,0,0,64]);
+  await sendPackReply(page,[115,6,...new TextEncoder().encode('TU011010'),12,229,236,199,100,22,238]);
+  await page.getByRole('button',{name:'Play Cake by the Ocean with Furby'}).tap();
+  await page.evaluate(()=>toy.gatt.disconnect());
+  await page.locator('video').evaluate(v=>{v.currentTime=0.6;});
+  await page.clock.runFor(1200);
+  await expect(page.locator('.movieMode')).toContainText('Checking');
+  await sendPackReply(page,packSummary);
+  await sendPackReply(page,[115,12,...new TextEncoder().encode('TU010950'),12,93,100,204,167,3,94]);
+  const reactions=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19));
+  await page.locator('video').evaluate(v=>{v.currentTime=16.34;});
+  await page.clock.runFor(100);
+  expect(await reactions()).toEqual([]);
+  await page.locator('video').evaluate(v=>{v.currentTime=16.59;});
+  await page.clock.runFor(100);
+  expect(await reactions()).toEqual([[19,0,75,0,4,4]]);
+});
+
 test('Movie Theatre follows a restored TU011010 and cancels on pause, seek and clip change',async({page})=>{
   await page.clock.install();
   await mockBluetooth(page);
@@ -2224,6 +2404,7 @@ test('Movie Theatre never triggers a different active pack or changes stored dat
   await expect(page.locator('.filmShelf select')).toHaveValue('TU022140');
   await page.locator('.filmShelf select').selectOption('TU011010');
   await expect(page.locator('.withToy')).toHaveCount(0);
+  await expect(page.locator('.movieMode')).toContainText('Video only · Choose TU022140');
   await page.getByRole('button',{name:'Play Grandma Drummer'}).tap();
   await page.locator('video').evaluate(v=>{v.currentTime=1.08;});
   await page.clock.runFor(100);

@@ -253,12 +253,21 @@
     </div>
     <div class="guide-body">
       <p role="status"></p>
-      <div id="packClips"></div>
-      <details hidden>
-        <summary>Stored packs</summary>
-        <ul></ul>
-      </details>
-      <section id="packRestore" aria-label="Restore TU011010" hidden>
+      <div id="packBrowser">
+        <button id="browsePacks" aria-controls="packLibrary" aria-expanded="false" hidden>Movie pack library</button>
+        <section id="packLibrary" aria-label="Movie pack library" hidden>
+          <p id="packSpace"></p>
+          <div id="packList"></div>
+        </section>
+        <div id="packInfo">
+          <div id="packClips"></div>
+          <details hidden>
+            <summary>Stored packs</summary>
+            <ul></ul>
+          </details>
+        </div>
+      </div>
+      <section id="packRestore" aria-label="Movie pack setup" hidden>
         <button id="offerRestore" aria-controls="restorePlan" aria-expanded="false">Restore complete pack</button>
         <div id="restorePlan" hidden>
           <h3>Restore TU011010?</h3>
