@@ -1,3 +1,4 @@
+import { examples } from './furbish.js';
 import { inspectPacks, reactionFor } from './packs.js';
 
 // Furby Connect (2016) GeneralPlus protocol, documented by Jeija/bluefluff.
@@ -6,6 +7,19 @@ const writeId = 'dab91383-b5a1-e29c-b041-bcd562613bde';
 const listenId = 'dab91382-b5a1-e29c-b041-bcd562613bde';
 
 export const vocalInterval = 1800;
+
+export function waitForCue(ms,signal) {
+  if (signal.aborted || ms<=0) return;
+  return new Promise(resolve=>{
+    const timer = setTimeout(done,ms);
+    function done() {
+      clearTimeout(timer);
+      signal.removeEventListener('abort',done);
+      resolve();
+    }
+    signal.addEventListener('abort',done,{once:true});
+  });
+}
 
 export const actions = {
   hello:  { icon: '👋', label: 'Say hi', words: 'Hey, hey!', code: [39, 3, 1, 1] },
@@ -262,8 +276,18 @@ export class Furby {
   play(name) { return this.#write([0x13, 0, ...reactions[name].code]); }
   sayName(index, signal) {
     if (Number.isInteger(index) && index >= 0 && index < 129) {
-      return this.#write([0x13,0,33,0,0,index],signal);
+      return this.#speak([33,0,0,index],signal,vocalInterval);
     }
+  }
+  sayWord(term, signal) {
+    const example = examples.find(e=>e.term===term);
+    if (example) return this.#speak(example.code,signal,2600);
+  }
+  praise(signal) {
+    return this.#speak([39,1,9,0],signal,2000);
+  }
+  #speak(code,signal,interval) {
+    return this.#perform(start=>this.#write([0x13,0,...code],signal,start),signal,null,interval);
   }
   respond(part, signal, onSend) {
     const session = this.#session;
@@ -285,19 +309,19 @@ export class Furby {
     if (move!=='danceMove' && move!=='beatbox') return;
     return this.#perform(start=>this.respond(move,signal,start),signal,onSend);
   }
-  // Notes and movement breaks share the same sequence notifications. A late
+  // Music and spoken lines share the same sequence notifications. A late
   // SequenceEnded from an earlier action must never shorten the minimum gap.
-  async #perform(send,signal,onSend) {
+  async #perform(send,signal,onSend,interval=vocalInterval) {
     const session = this.#session;
     if (!session?.writer || signal.aborted) return;
     await send(()=>{
-      session.vocalUntil = performance.now()+vocalInterval;
+      session.vocalUntil = performance.now()+interval;
       onSend?.();
     });
     if (session !== this.#session || signal.aborted) return;
     await new Promise(resolve => {
       const start = performance.now();
-      let timer = setTimeout(finish, vocalInterval);
+      let timer = setTimeout(finish, interval);
       function finish() {
         clearTimeout(timer);
         session.noteStatus = undefined;
@@ -307,7 +331,7 @@ export class Furby {
       session.noteStatus = status => {
         if (![0x07,0x0c,0x0e].includes(status)) return;
         const elapsed = performance.now() - start;
-        const remaining = status === 0x0e ? Math.max(vocalInterval - elapsed,300) : 3500 - elapsed;
+        const remaining = status === 0x0e ? Math.max(interval - elapsed,300) : 3500 - elapsed;
         clearTimeout(timer);
         const delay = Math.min(remaining,3500 - elapsed);
         session.vocalUntil = performance.now()+delay;

@@ -74,6 +74,14 @@ The check reads pack details only when requested. Closing the window or losing t
 
 Open **Dictionary** in the Remote or Furby World. Search in either language, with or without spaces or hyphens. Try “friend”, “noo lah” or “I love you”. The Words and Phrases sections span several generations of Furby. The Names section lists 130 names and meanings from the 2016 Connect app. A name can mean something different from a spoken word.
 
+With Furby connected, tap **Hear example** beside one of 12 words. Look below the meaning for a hint about where the word occurs in the recording. **Noo-lah** comes at the end of a greeting. The [documented examples](docs/bluetooth.md#spoken-furbish) still need a listening check on a real toy.
+
+Choose **Practice** to hear a clue and pick one of three English meanings. Use **Replay** to listen again or **Show word** to read along. Without a connection the game shows the word automatically. Try again after a miss. A correct answer earns a spoken reaction from a connected Furby.
+
+Get a word right twice to master it. Look for the **First word**, **Wise owl** and **Furbish expert** stickers in Furby World after mastering 1, 6 and 12 words. The dictionary marks your progress beside each word. Your scores stay in the app and travel with Furby World file exports and optional encrypted cloud saves. Practising leaves the toy’s vocabulary unchanged.
+
+![Furbish practice with a spoken clue and three choices](docs/practice.png)
+
 Connect a toy to use **Hear** next to a name. This requests a built-in recording and leaves the toy’s name unchanged. The [community action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md) documents 129 recordings under input 33. Tay-Tah has no documented recording. Pronunciation and available clips may vary by toy. The dictionary works locally and does not use a microphone.
 
 Vocabulary references include the [original Furbish dictionary](https://manuals.plus/m/0fc7f54f098358c67cc1266dcf9978740fc54b766eb9b8b752e9fdba97fb5cc0), the [Connect guide](https://manuals.plus/m/71d697055cf29a5e993499f43ba21c7720ad1e86b15c200cbabe2824bb7a85dd) and the [Furbish language reference](https://official-furby.fandom.com/wiki/Furbish_(language)).

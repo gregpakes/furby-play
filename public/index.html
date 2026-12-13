@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="activities.css">
   <link rel="stylesheet" href="songs.css">
+  <link rel="stylesheet" href="practice.css">
   <link rel="stylesheet" href="world.css">
   <link rel="stylesheet" href="care.css">
   <script type="module" src="app.js"></script>
@@ -181,10 +182,27 @@
     <div class="bookFilters" role="group" aria-label="Show entries">
       <button data-filter="All">All</button><button data-filter="Words">Words</button>
       <button data-filter="Phrases">Phrases</button><button data-filter="Names">Names</button>
+      <button data-filter="Practice">Practice</button>
     </div>
     <small></small>
-    <div role="status"></div>
+    <div role="status" id="bookStatus"></div>
     <ul aria-label="Furbish and English"></ul>
+    <section id="practice" aria-label="Furbish practice" hidden>
+      <div class="wordProgress"><strong id="mastered"></strong><div id="wordDots" aria-hidden="true"></div></div>
+      <div class="wordStage">
+        <div id="wordBuddy" aria-hidden="true"></div>
+        <div class="wordBubble"><strong id="clue" aria-live="polite"></strong><span id="clueHint"></span></div>
+      </div>
+      <div class="wordTools">
+        <button id="repeatWord">Replay</button><button id="revealWord">Show word</button>
+      </div>
+      <h3>What does it mean?</h3>
+      <div id="meanings"></div>
+      <div id="wordResult" role="status"></div>
+      <button id="nextWord" hidden>Next word →</button>
+      <p id="wordGoal"></p>
+      <p id="wordWarning" hidden>Practice lasts for this visit only. Safari couldn’t save it.</p>
+    </section>
   </dialog>
   <dialog id="connectGuide" aria-labelledby="title">
     <div class="guide-head">

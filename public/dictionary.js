@@ -1,3 +1,7 @@
+import { waitForCue } from './furby.js';
+import { examples } from './furbish.js';
+import { practice } from './practice.js';
+
 // The 2016 Connect name picker uses two syllables. Name meanings are
 // independent of conversational Furbish, even where the spelling overlaps.
 const endings = ['Bay','Boh','Boo','Dah','Doh','Doo','Kah','Koh','Tah','Toh'];
@@ -49,7 +53,8 @@ const compact = value => value.toLowerCase().replace(/[^a-z0-9]/g,'');
 let voice = 0;
 const entries = Object.entries({Words:words,Phrases:phrases,Names:names}).flatMap(([group,list]) =>
   list.map(([term,english,other=''])=>({
-    term, english, group, keys:[term,english,other].map(compact),
+    term, english, group, example:group==='Words' && examples.find(e=>e.term===term),
+    keys:[term,english,other].map(compact),
     // Input 33 skips Tay-Tah. Later recordings continue without a gap.
     recording:group==='Names' && term!=='Tay-Tah' ? voice++ : null
   })));
@@ -62,45 +67,107 @@ export function lookup(query, group='All') {
   return found.sort((a,b)=>score(a)-score(b));
 }
 
-export function dictionary(connection, sync) {
+export function dictionary(connection, sync, vocabulary) {
   const book = document.getElementById('dictionary');
   const field = book.querySelector('input');
   const results = book.querySelector('ul');
-  const feedback = book.querySelector('[role=status]');
+  const feedback = book.querySelector('#bookStatus');
+  const note = book.querySelector('small');
+  const game = book.querySelector('#practice');
   const filters = book.querySelectorAll('[data-filter]');
-  let group = 'All', online, lifetime;
+  const toy = connection.toy;
+  let group = 'All', online, lifetime = new AbortController();
+  let pending = Promise.resolve(), busy = false;
+  const quiz = practice(vocabulary,new Map(words),term=>
+    speak(signal=>term ? toy.sayWord(term,signal) : toy.praise(signal)));
+
+  function lock(value) {
+    busy = value;
+    for (const button of book.querySelectorAll('[data-recording],[data-example],#repeatWord,#nextWord')) {
+      button.disabled = value;
+    }
+  }
+  function cancel() {
+    lifetime.abort();
+    lifetime = new AbortController();
+    pending = Promise.resolve();
+    lock(false);
+  }
+  // Answers can arrive mid-clue. Queue the praise behind it, and honour the
+  // previous recording's remaining time even after a quick close/reopen.
+  function speak(send) {
+    if (!online || !book.open || document.hidden) return;
+    const {signal} = lifetime;
+    lock(true);
+    const job = pending = pending.then(async()=>{
+      await waitForCue(toy.vocalDelay,signal);
+      if (!signal.aborted && book.open && !document.hidden) await send(signal);
+    });
+    job.finally(()=>{if (pending===job) lock(false);});
+  }
+
   function display() {
-    online = connection.state==='connected';
+    for (const b of filters) b.setAttribute('aria-pressed',String(b.dataset.filter===group));
+    const learning = group==='Practice';
+    field.hidden = results.hidden = feedback.hidden = note.hidden = learning;
+    game.hidden = !learning;
+    if (learning) return quiz.start(online);
     const rows = lookup(field.value,group);
     feedback.textContent = rows.length ? rows.length+' '+(rows.length===1?'match':'matches') : 'No matches. Try a shorter sound or an English word.';
-    for (const b of filters) b.setAttribute('aria-pressed',String(b.dataset.filter===group));
-    book.querySelector('small').textContent = group==='Names'
+    note.textContent = group==='Names'
       ? online ? 'Hear a name on Furby. His name stays the same.' : 'Connect Furby to hear names.'
-      : 'Furbish varies between toys. Name meanings are separate.';
+      : online ? 'Listen for the word in Furby’s line. Name meanings are separate.' : 'Connect Furby to hear examples, or practise with text.';
     // Only the static glossary is used as markup. Search text stays in the input.
-    results.innerHTML = rows.map(row =>
-      `<li><div><strong>${row.term}</strong><span>${row.english}</span></div>
-        ${online && row.recording!==null ? `<button data-recording="${row.recording}" aria-label="Hear ${row.term} on Furby">Hear</button>` :
-          `<em>${row.group==='Names'?'Name':row.group==='Phrases'?'Phrase':'Word'}</em>`}</li>`).join('');
+    results.innerHTML = rows.map(row=>{
+      const example = row.example;
+      const label = row.group==='Names'?'Name':row.group==='Phrases'?'Phrase':'Word';
+      const detail = example ? '<div class="where">'+example.hint+'</div>' : '';
+      const score = example && vocabulary.scores[row.term];
+      const mark = score ? '<div class="wordMark">'+(score===2?'✓ Mastered':'1 of 2 correct')+'</div>' : '';
+      const control = online && row.recording!==null
+        ? `<button data-recording="${row.recording}" aria-label="Hear ${row.term} on Furby">Hear</button>`
+        : online && example ? `<button data-example="${row.term}" aria-label="Hear example for ${row.term}">Hear example</button>` : '<em>'+label+'</em>';
+      return `<li><div><strong>${row.term}</strong><span>${row.english}</span>${online?detail:''}${mark}</div>${control}</li>`;
+    }).join('');
+    lock(busy);
     results.scrollTop = 0;
   }
   field.oninput = display;
-  for (const b of filters) b.onclick = () => {group=b.dataset.filter;display();};
+  for (const b of filters) b.onclick = ()=>{
+    if (group===b.dataset.filter) return;
+    cancel();
+    group=b.dataset.filter;
+    display();
+  };
   results.onclick = event=>{
-    const button = event.target.closest('[data-recording]');
-    if (!button || !online) return;
-    connection.toy.sayName(Number(button.dataset.recording),lifetime.signal);
+    const button = event.target.closest('[data-recording],[data-example]');
+    if (!button || busy || !online) return;
+    const {example,recording} = button.dataset;
+    speak(signal=>example ? toy.sayWord(example,signal) : toy.sayName(Number(recording),signal));
     feedback.textContent = button.getAttribute('aria-label');
   };
   book.querySelector('[data-close]').onclick = ()=>book.close();
-  book.onclose = ()=>{lifetime.abort();sync();};
+  book.onclose = ()=>{
+    cancel();
+    if (group==='Practice') group='All';
+    sync();
+  };
   for (const btn of document.querySelectorAll('[data-dictionary]')) {
     btn.onclick = ()=>{
-      lifetime = new AbortController();
+      online = connection.state==='connected';
       book.showModal();
       sync();
       display();
     };
   }
-  return ()=>{if(book.open && online!==(connection.state==='connected'))display();};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) cancel();});
+  window.addEventListener('pagehide',cancel);
+  window.addEventListener('hashchange',()=>book.close());
+  return ()=>{
+    if (!book.open || online===(connection.state==='connected')) return;
+    cancel();
+    online = connection.state==='connected';
+    if (group==='Practice') quiz.sync(online);
+    else display();
+  };
 }

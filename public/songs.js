@@ -1,5 +1,5 @@
 import { petArt } from './art.js';
-import { vocalInterval } from './furby.js';
+import { vocalInterval, waitForCue } from './furby.js';
 import { enableSound, music, pianoSound } from './sound.js';
 
 // One phrase per turn. Furby leads on the first pitch and the tablet fills
@@ -15,18 +15,6 @@ const songs = [
 const breaks = {danceMove:'Dance!', beatbox:'Beatbox!'};
 const soundKey = 'furby.songMusic';
 const el = id=>document.getElementById(id);
-
-function wait(ms,signal) {
-  return new Promise(resolve=>{
-    const timer = setTimeout(done,ms);
-    function done() {
-      clearTimeout(timer);
-      signal.removeEventListener('abort',done);
-      resolve();
-    }
-    signal.addEventListener('abort',done,{once:true});
-  });
-}
 
 export function songPlayer(connection,light,notes,tones,enqueue,stopMusic) {
   const toy = connection.toy;
@@ -116,7 +104,7 @@ export function songPlayer(connection,light,notes,tones,enqueue,stopMusic) {
     button.classList.add('stopping');
     cue.textContent = 'Ready…';
     hint.textContent = 'Listen for the first note.';
-    if (run.connected && toy.vocalDelay) await wait(toy.vocalDelay,signal);
+    if (run.connected && toy.vocalDelay) await waitForCue(toy.vocalDelay,signal);
     for (const [i,step] of selected.score.entries()) {
       if (signal.aborted) return;
       const start = ()=>showBeat(i,step);
@@ -124,7 +112,7 @@ export function songPlayer(connection,light,notes,tones,enqueue,stopMusic) {
       light(note?step[0]:step==='danceMove'?7:5,signal);
       if (!run.connected) {
         start();
-        await wait(vocalInterval,signal);
+        await waitForCue(vocalInterval,signal);
       } else if (note) await toy.note(step[0],signal,start);
       else await toy.musicBreak(step,signal,start);
     }

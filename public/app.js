@@ -162,7 +162,7 @@ palette.forEach((name, i) => {
 
 const playArea = activities(connection, light, tones);
 const syncTheatre = theatre(connection,playArea.sync);
-const syncDictionary = dictionary(connection,playArea.sync);
+const syncDictionary = dictionary(connection,playArea.sync,playArea.vocabulary);
 dialog.addEventListener('close', playArea.sync);
 document.addEventListener('visibilitychange', playArea.sync);
 window.addEventListener('pagehide', playArea.pause);

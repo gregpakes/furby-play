@@ -1564,3 +1564,85 @@ for (const exit of ['world','background','disconnect']) {
     await expect(page.locator('.key.pressed')).toHaveCount(0);
   });
 }
+
+test('Furbish examples play the requested line, not the name, and wait for the speaker',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('#remote [data-dictionary]').tap();
+  const book=page.locator('#dictionary');
+  await expect(book.locator('[data-example]')).toHaveCount(12);
+  await book.getByRole('searchbox').fill('ah tah');
+  const example=book.locator('[data-example="Ah-tah"]');
+  await expect(book.getByText('The word said twice')).toBeVisible();
+  await example.tap();
+  await page.clock.runFor(100);
+  await expect(example).toBeDisabled();
+  const name=book.locator('[data-recording="8"]');
+  await expect(name).toBeDisabled();
+  expect(await spoken(page)).toEqual([[15,0,2,2]]);
+  await page.evaluate(()=>report([32,12]));
+  await page.clock.runFor(2700);
+  await expect(name).toBeDisabled();
+  await page.evaluate(()=>report([32,14]));
+  await page.clock.runFor(420);
+  await name.tap();
+  await page.clock.runFor(100);
+  expect(await spoken(page)).toEqual([[15,0,2,2],[33,0,0,8]]);
+  await book.getByRole('searchbox').fill('I love you');
+  await expect(book.locator('[data-example],[data-recording]')).toHaveCount(0);
+});
+
+test('Furbish practice replays, lets you retry and queues one praise after the clue',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('#remote [data-dictionary]').tap();
+  await page.locator('[data-filter=Practice]').tap();
+  await page.clock.runFor(100);
+  const clue=[39,3,1,5];
+  expect(await spoken(page)).toEqual([clue]);
+  await expect(page.locator('#clue')).toHaveText('Listen…');
+  await page.locator('#revealWord').tap();
+  await expect(page.locator('#clue')).toHaveText('Noo-lah');
+  await page.locator('#meanings button').filter({hasNotText:'Friend'}).first().tap();
+  await expect(page.locator('#wordResult')).toContainText('Try again');
+  await expect(page.locator('#wordDots .seen')).toHaveCount(0);
+  await page.clock.runFor(2700);
+  await page.locator('#repeatWord').tap();
+  await page.clock.runFor(100);
+  await page.getByRole('button',{name:'Friend',exact:true}).tap();
+  await page.clock.runFor(1200);
+  await expect(page.locator('#nextWord')).toBeDisabled();
+  expect(await spoken(page)).toEqual([clue,clue]);
+  await page.clock.runFor(1600);
+  expect(await spoken(page)).toEqual([clue,clue,[39,1,9,0]]);
+  await page.clock.runFor(2200);
+  await page.locator('#nextWord').tap();
+  await expect(page.locator('#clue')).toHaveText('May-may');
+  await page.clock.runFor(100);
+  expect(await spoken(page)).toEqual([clue,clue,[39,1,9,0],[1,3,0,11]]);
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v1']).furbish)).toEqual({'Noo-lah':1});
+});
+
+for(const exit of ['close','hidden','disconnect']) {
+  test('Furbish practice drops pending praise on '+exit,async({page})=>{
+    await page.clock.install();
+    await mockBluetooth(page);
+    await page.locator('#remote [data-dictionary]').tap();
+    await page.locator('[data-filter=Practice]').tap();
+    await page.clock.runFor(100);
+    await page.getByRole('button',{name:'Friend',exact:true}).tap();
+    if (exit==='close') await page.locator('#dictionary [data-close]').tap();
+    if (exit==='hidden') await page.evaluate(()=>{
+      Object.defineProperty(document,'hidden',{value:true});
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    if (exit==='disconnect') {
+      await page.evaluate(()=>{ window.asleep=true; toy.gatt.disconnect(); });
+      await page.locator('#nextWord').tap();
+      await expect(page.locator('#clue')).toHaveText('May-may');
+      await expect(page.locator('#repeatWord')).toBeHidden();
+    }
+    await page.clock.runFor(6000);
+    expect(await spoken(page)).toEqual([[39,3,1,5]]);
+  });
+}

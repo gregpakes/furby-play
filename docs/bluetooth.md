@@ -84,3 +84,24 @@ Controls require a complete scan and exactly one active, filled slot with a matc
 - `Physical_Play`, `SclInteractionBetweenFriends`, `Social_Cloud`, `Furbling_Learn_from_Furby`, `Furby_Learning`
 - `Misc`, `Antenna_Sounds`, `NewContent`, `Food_Cannon`, `SleepMask`
 - `AntennaButton`
+
+## Spoken Furbish
+
+The dictionary uses built-in reactions from the [bluefluff action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md). These are community transcriptions. The four command fields below are decimal, following the usual `13 00` prefix in hex. Name previews stay on input 33 even when the name and word have the same spelling.
+
+| Word | Meaning | Input, index, subindex, specific | Listen for |
+| --- | --- | --- | --- |
+| Noo-lah | Friend | 39, 3, 1, 5 | End of a greeting |
+| May-may | Love | 1, 3, 0, 11 | After a hum |
+| Noo-loo | Happy | 6, 3, 0, 6 | Repeated |
+| Ah-tah | Food | 15, 0, 2, 2 | Repeated in a line about eating |
+| Loo-lay | Play | 24, 0, 0, 1 | Before the English translation |
+| Ee-tay | Yes | 1, 0, 0, 6 | End of an exclamation |
+| Boo-noo-loo | Sad | 9, 1, 1, 1 | Beginning of the line |
+| Dah-no-lah | Party | 9, 3, 0, 3 | After a cheer |
+| Ah-may | Pet | 1, 0, 0, 0 | Beginning of the line |
+| Doo-moh | Please | 25, 0, 0, 3 | Before a request for a scratch |
+| May-lah | Hug | 5, 3, 0, 1 | After the word for big |
+| Oo-nye | You | 3, 3, 0, 7 | After a giggle |
+
+On a connected 2016 toy, use **Dictionary → Words** to play each example. Check that the target is audible at the indicated point. In **Practice**, try **Replay**, answer during the clue and listen for praise (39, 1, 9, 0) after it finishes. A wrong answer should let you retry quietly. Closing the dictionary during a clue should cancel pending praise. The browser tests verify command order with simulated Bluetooth. The clips and timing still need confirmation by ear.

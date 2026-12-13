@@ -1,3 +1,4 @@
+import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
 import { cafe } from './furby.js';
 import { friends, games, worldKey, load, save, refresh, hatch, careFor, playTogether, meters, chores, wish } from './progress.js';
@@ -18,7 +19,8 @@ const rewards = [
   ['🫧','All 7 surprises',s => s.play.found.length===7],
   ['🩶','Pebble · Silver',s => s.play.eggs[0]>0],
   ['🍯','Honey · Gold',s => s.play.eggs[1]>0],
-  ['💎','Frost · Diamond',s => s.play.eggs[2]>0]
+  ['💎','Frost · Diamond',s => s.play.eggs[2]>0],
+  ...wordStickers.map(([count,icon,title])=>[icon,title,s=>mastered(s.furbish)>=count])
 ];
 const traits = ['What’s in that egg?', 'Five more minutes…', 'Let’s go diving!', 'Hee hee!', 'Let’s dance!', 'Tickle attack!'];
 const acts = {
@@ -315,6 +317,7 @@ export function world(connection, light, switchView) {
       if (room.connected !== (connection.state === 'connected')) visit(room.id);
     }
     else if (game && game.connected !== (connection.state === 'connected')) play(game.id);
+    else if (tab === 'stickers') stickers();
     else if (tab === 'games' && island.querySelector('.clubs')) menu();
     else if (tab === 'home') { refresh(state); home(); }
   }
@@ -353,7 +356,17 @@ export function world(connection, light, switchView) {
       tend('food',null,true,reply);
     } else join(kind,answer);
   }
-  return {touch, pause, sync, friend, accept,
+  const vocabulary = {
+    get scores(){ return state.furbish; },
+    get saved(){ return el('saveWarning').hidden; },
+    correct(term) {
+      const count = state.furbish[term] || 0;
+      if (count===2) return;
+      state.furbish[term] = count+1;
+      store();
+    }
+  };
+  return {touch, pause, sync, friend, accept, vocabulary,
     get visible(){ return !root.hidden; },
     get garden(){ return snacks ? null : garden; },
     get index(){ return state.active; },

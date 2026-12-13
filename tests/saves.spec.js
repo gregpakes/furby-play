@@ -158,3 +158,47 @@ test('an unfinished bath survives cloud recovery and can be finished without a t
   await expect(page.locator('#stars')).toContainText('1');
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
 });
+
+test('Furbish practice earns a sticker and survives reload, file import and cloud recovery',async({page})=>{
+  await open(page);
+  const code = await enable(page);
+  await page.locator('.worldTabs [data-tab=stickers]').tap();
+  await page.locator('.worldTabs [data-dictionary]').tap();
+  await expect(page.locator('[data-example]')).toHaveCount(0);
+  await page.locator('[data-filter=Practice]').tap();
+  await expect(page.locator('#repeatWord')).toBeHidden();
+  for(const [term,answer] of [['Noo-lah','Friend'],['May-may','Love'],['Noo-loo','Happy'],['Noo-lah','Friend']]){
+    await expect(page.locator('#clue')).toHaveText(term);
+    await page.locator('#meanings').getByRole('button',{name:answer,exact:true}).tap();
+    if (await page.locator('#wordDots .known').count()===0) await page.locator('#nextWord').tap();
+  }
+  await expect(page.locator('#wordResult')).toContainText('New sticker');
+  await expect(page.locator('#mastered')).toHaveText('1 of 12 mastered');
+  await page.locator('#dictionary [data-close]').tap();
+  await expect(page.locator('.earned')).toContainText('First word');
+  const scores = ()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v1'])?.furbish);
+  const expected = {'Noo-lah':2,'May-may':1,'Noo-loo':1};
+  await page.locator('#saveButton').tap();
+  await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
+  const downloading=page.waitForEvent('download');
+  await page.locator('#exportSave').tap();
+  const file=await (await downloading).path();
+  await page.reload();
+  expect(await scores()).toEqual(expected);
+  await page.evaluate(()=>localStorage.clear());
+  await page.reload();
+  await page.locator('#saveButton').tap();
+  await page.locator('#importSave').setInputFiles(file);
+  await page.locator('#choices button').first().tap();
+  expect(await scores()).toEqual(expected);
+  await page.evaluate(()=>localStorage.clear());
+  await page.reload();
+  await recover(page,code);
+  expect(await scores()).toEqual(expected);
+  await page.locator('#closeSaves').tap();
+  await page.locator('.worldTabs [data-tab=stickers]').tap();
+  await expect(page.locator('.earned')).toContainText('First word');
+  await page.locator('.worldTabs [data-dictionary]').tap();
+  await expect(page.locator('#dictionary li').filter({hasText:'Noo-lah'}).first()).toContainText('✓ Mastered');
+  await expect(page.locator('#dictionary li').filter({hasText:'May-may'}).first()).toContainText('1 of 2 correct');
+});
