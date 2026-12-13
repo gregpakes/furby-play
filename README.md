@@ -17,7 +17,7 @@ Progress saves automatically in the current browser profile on the tablet. Clear
 
 ### Save & restore
 
-Open **Furby World → Save & restore** below the game. The default is local only.
+Open **Furby World → Save & restore** above the activity tabs. The default is local only.
 
 1. On the device with your progress, choose **Enable cloud saves**. The existing world is backed up too.
 2. Copy the recovery code somewhere private outside Safari. Anyone who has it can access, replace or delete the cloud save. There is no account or password reset.
@@ -41,11 +41,11 @@ The browser generates a random 128-bit recovery code and derives separate keys f
 
 While connected, gently pull the tail or press the tongue with a finger. The speech bubble should say **Toot!** or **Nom nom!** and the page asks Furby to play a matching reaction. Release before trying again. Pet the head, tickle the tummy or side, or wiggle the antenna for other reactions. During Furby says, these four gestures answer the prompts.
 
-The new activities and physical reactions need testing with a real toy. In **How to connect**, look for the detected input while tilting or touching Furby. Close the guide to resume reactions. In Preview, the picture and speech bubble respond to the buttons without a Bluetooth connection. The piano and game also work on screen.
+The new activities and physical reactions need testing with a real toy. Tap **Connected** and look for the detected input while tilting or touching Furby. Close the guide to resume reactions. In Preview, the picture and speech bubble respond to the buttons without a Bluetooth connection. The piano and game also work on screen.
 
 ![Furby Play in landscape preview mode](docs/preview.png)
 
-Tap **How to connect** for a guide that changes with the connection state. Once paired, use **Turn antenna blue** to test the toy.
+Tap **How to connect** for a guide that changes with the connection state. Once paired, tap **Connected** and use **Turn antenna blue** to test the toy.
 
 See [feature ideas and notes from the Android app](docs/feature-ideas.md) for possible next steps.
 
@@ -68,7 +68,7 @@ The page saves the browser's site-specific device ID in local storage after a su
 If the toy sleeps or moves out of range, the open page retries at intervals of 1, 2, 4, 8 and then 12 seconds. Wake the toy and bring the page back to the foreground. iPadOS can suspend background pages.
 
 - **Disconnect** pauses automatic retries until you tap **Reconnect**.
-- **How to connect → Forget this Furby** removes the saved choice and asks the browser to forget the device if supported.
+- **Connected → Forget this Furby** removes the saved choice and asks the browser to forget the device if supported.
 - Clearing site data, revoking permissions, changing the site address or using a browser without saved-device support may require choosing the toy again.
 
 To check persistence on real hardware, close the tab while connected, reopen the bookmark and check that the same toy connects without a picker. Repeat with the toy asleep, then wake it. If Bluetooth access is missing, check extension and Bluetooth permissions and avoid Private Browsing.

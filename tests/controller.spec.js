@@ -101,7 +101,7 @@ test('manual disconnect persists, reconnect reuses permission, forget clears the
   await page.getByText('Reconnect', {exact:true}).tap();
   await expect(page.locator('#status')).toHaveText('Connected');
   expect(await page.evaluate(() => calls.picks)).toBe(0);
-  await page.locator('#help').tap();
+  await page.getByRole('button',{name:'Connected',exact:true}).tap();
   await page.locator('#forget').tap();
   await page.reload();
   await expect(page.locator('#status')).toHaveText('Preview');
@@ -195,7 +195,7 @@ test('the guide describes the iPad permissions and bookmark before pairing', asy
 
 test('the connected guide tests the real antenna command and returns to play', async ({page}) => {
   await mockBluetooth(page);
-  await page.locator('#help').tap();
+  await page.getByRole('button',{name:'Connected',exact:true}).tap();
   await expect(page.locator('#firstPair')).toBeHidden();
   await page.getByRole('button', {name:'Turn antenna blue'}).tap();
   await expect(page.locator('dialog')).toBeHidden();
@@ -573,7 +573,7 @@ test('Web Audio renders eight audible and distinct fundamentals in replay order'
 
 test('help shows the incoming tilt and tail signals without playing reactions',async ({page})=>{
   await mockBluetooth(page);
-  await page.locator('#help').tap();
+  await page.getByRole('button',{name:'Connected',exact:true}).tap();
   await page.evaluate(()=>report([33,0,0,0,64]));
   await expect(page.locator('#lastTouch')).toHaveText('Detected left');
   await page.evaluate(()=>report([33,0,16]));
@@ -753,4 +753,17 @@ test('an active voice extends the gap and replay respects the current note',asyn
   await page.evaluate(()=>report([32,14]));
   await page.clock.runFor(400);
   expect(await count()).toBe(2);
+});
+
+test('save controls come first in World and connection help returns after disconnect',async ({page})=>{
+  await mockBluetooth(page);
+  await expect(page.locator('#help')).toBeHidden();
+  await page.locator('#worldToggle').tap();
+  await expect(page.locator('#world > :first-child')).toHaveId('backups');
+  await expect(page.locator('#backups summary')).toBeInViewport();
+  await page.locator('#connect').tap();
+  await expect(page.getByRole('button',{name:'How to connect'})).toBeVisible();
+  await page.locator('#connect').tap();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await expect(page.locator('#help')).toBeHidden();
 });

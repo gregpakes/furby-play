@@ -52,7 +52,7 @@ function readLink() {
 }
 
 export function backups(root, current, apply) {
-  root.insertAdjacentHTML('beforeend',`
+  root.insertAdjacentHTML('afterbegin',`
     <details id="backups">
       <summary>Save &amp; restore <span id="cloudState" role="status"></span></summary>
       <div class="saveBody">

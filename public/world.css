@@ -123,6 +123,7 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
   #worldToggle{grid-area:2 / 1;justify-self:start;min-height:42px}
   #status{grid-area:3 / 1 / 4 / 3;justify-self:center}
   #help{grid-area:2 / 2}
+  #status.live{grid-area:2 / 2;justify-self:end}
   .habitat{grid-template-columns:1fr}
   .garden{min-height:300px}
   .worldTabs{gap:5px;flex-wrap:wrap;justify-content:center}
@@ -196,8 +197,8 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 }
 .fall.glide { animation-duration:5s }
 
-#backups { margin:24px auto 0; text-align:left; border:2px solid #e8dcf8; border-radius:22px; background:white; color:#584378 }
-#backups summary { padding:14px 20px; font:600 19px Fredoka,sans-serif; color:#5322a9 }
+#backups { margin:0 auto 16px; text-align:left; border:2px solid #e8dcf8; border-radius:22px; background:white; color:#584378 }
+#backups summary { padding:11px 18px; font:600 19px Fredoka,sans-serif; color:#5322a9 }
 #cloudState { margin-left:12px; font:800 15px Nunito; color:#276551 }
 .saveBody { padding:0 20px 20px; max-width:800px; margin:auto; font-size:16px }
 .saveBody p { margin:12px 0 }

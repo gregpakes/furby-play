@@ -22,6 +22,8 @@ button svg{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:2
 #status{gap:8px;color:#766989;font-size:16px}
 #status:before{content:"";width:11px;height:11px;background:#b7adc7;border-radius:50%}
 #status.live:before{background:#13bb86}
+#status button{background:transparent;font:inherit;min-height:44px;padding:0;gap:7px;color:#286951}
+#status button::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 #notice{margin:0 0 16px;text-align:center}
 .scene{border-radius:38px;display:flex;justify-content:space-evenly;align-items:center;background:#a0e9ff url(meadow.svg) center/100% 100% no-repeat;box-shadow:0 5px #3bc897;overflow:hidden;height:clamp(315px,min(40vw,49vh),450px)}
 .friend{position:relative;width:51%;height:100%}

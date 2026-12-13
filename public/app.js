@@ -10,13 +10,19 @@ const support = el('support');
 const tones = ['#ff5598', '#ff5157', '#ff9337', '#ffcf27', '#55d667', '#14cfcb', '#368aff', '#9a5aff'];
 const palette = Object.keys(colours);
 let selected;
+const deviceInfo = document.createElement('button');
+deviceInfo.textContent = 'Connected';
+deviceInfo.setAttribute('aria-haspopup','dialog');
+deviceInfo.onclick = help;
 
 function render(state, remembered) {
   const live = state === 'connected';
   const waiting = connection.busy;
   el('status').classList.toggle('live', live);
-  el('status').textContent = live ? 'Connected' : waiting ?
-    (remembered ? 'Reconnecting…' : 'Connecting…') : 'Preview';
+  el('status').replaceChildren(live ? deviceInfo : waiting ?
+    (remembered ? 'Reconnecting…' : 'Connecting…') : 'Preview');
+  el('help').hidden = live;
+  if (live && dialog.open) dialog.close();
   el('connect').querySelector('span').textContent = live ? 'Disconnect' : waiting ? 'Cancel' :
     remembered && state !== 'permission' ? 'Reconnect' : 'Connect Furby';
   el('forget').hidden = !remembered;
