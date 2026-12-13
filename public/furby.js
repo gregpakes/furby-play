@@ -50,6 +50,21 @@ const responses = {
   shake: [[9,0,0,0]],
   rock: [[12,0,0,0]],
   dance: [[18,0,1,2]],
+  // Built-in requests and responses from inputs 6, 17, 18, 24 and 39.
+  invite: [[17,3,0,1]],
+  askTail: [[24,1,0,0]],
+  askBelly: [[24,0,0,4]],
+  askSqueeze: [[24,1,4,1]],
+  askFood: [[24,1,1,0]],
+  eatCatch: [[24,1,1,2], [14,0,0,0]],
+  danceMove: [[18,0,0,1], [18,0,0,2], [18,0,0,3]],
+  beatbox: [[18,0,1,5]],
+  cheer: [[18,0,1,4]],
+  giggle: [[18,0,1,6]],
+  encore: [[17,2,0,4]],
+  plane: [[6,3,0,5]],
+  look: [[39,0,0,0]],
+  treasure: [[39,0,4,1]],
   hungry: [[23,0,0,3]],
   poorly: [[22,0,0,2]]
 };
@@ -154,21 +169,22 @@ export class Furby {
     }
   }
 
-  colour(name) { return this.#write([0x14, ...colours[name]]); }
+  colour(name, signal) { return this.#write([0x14, ...colours[name]], signal); }
   play(name) { return this.#write([0x13, 0, ...reactions[name].code]); }
-  respond(part) {
+  respond(part, signal) {
     const session = this.#session;
     if (!session?.writer || !responses[part]) return;
     session.counts ??= {};
     const index = session.counts[part] ?? 0;
     session.counts[part] = (index + 1) % responses[part].length;
-    return this.#write([0x13, 0, ...responses[part][index]]);
+    return this.#write([0x13, 0, ...responses[part][index]], signal);
   }
   note(index) {
     if (Number.isInteger(index) && index >= 0 && index < 8) {
       return this.#write([0x13, 0, 71, 0, 0, index]);
     }
   }
+  get readsTouches() { return !!this.#session?.onTouch; }
   watchTouches(onTouch) {
     const session = this.#session;
     if (!session?.listener || !session.writer) return false;
@@ -180,12 +196,12 @@ export class Furby {
   }
   disconnect() { this.#end(this.#session, 'preview'); }
 
-  #write(bytes) {
+  #write(bytes, signal) {
     const session = this.#session;
     if (!session?.writer) return;
     // BLE allows one GATT operation at a time. Discard stale taps on disconnect.
     session.queue = session.queue.then(async () => {
-      if (session !== this.#session) return;
+      if (session !== this.#session || signal?.aborted) return;
       const writer = session.writer;
       const send = writer.properties?.writeWithoutResponse && writer.writeValueWithoutResponse
         ? writer.writeValueWithoutResponse

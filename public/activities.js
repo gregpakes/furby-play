@@ -1,5 +1,5 @@
 import { world } from './world.js';
-import { enableSound, music } from './sound.js';
+import { enableSound, pianoSound } from './sound.js';
 import { actions, cafe, care } from './furby.js';
 
 const el = id => document.getElementById(id);
@@ -94,18 +94,14 @@ export function activities(connection, light, tones) {
     key.setAttribute('aria-label', i === 7 ? 'High Do' : note);
     function strike() {
       stopMusic();
-      music([i]);
+      pianoSound([i]);
       tune.push(i);
       if (tune.length > 8) tune.shift();
       sound(i);
       showTune();
     }
-    key.onpointerup = enableSound;
-    key.onpointerdown = event => {
-      if (event.button === 0) strike();
-    };
-    // Keyboard, VoiceOver and programmatic clicks have no pointer press.
-    key.onclick = event => { if (!event.detail || !window.PointerEvent) strike(); };
+    // The trusted click includes touch-up, when Safari allows media playback.
+    key.onclick = strike;
     el('keys').append(key);
   });
   el('clear').onclick = () => {
@@ -117,7 +113,7 @@ export function activities(connection, light, tones) {
   el('replay').onclick = () => {
     if (playback) return stopMusic();
     const interval = sing.checked && connection.state === 'connected' ? 1.25 : .48;
-    playback = {cancel: music(tune, interval)};
+    playback = {cancel: pianoSound([...tune], interval)};
     let next = 0;
     el('replay').textContent = 'Stop';
     function step() {
@@ -231,9 +227,9 @@ export function activities(connection, light, tones) {
 
   function sync() {
     if (document.hidden) return pause();
-    island.sync();
     const connected = connection.state === 'connected';
     listen(connected);
+    island.sync();
     if (document.querySelector('dialog').open) stopMusic();
   }
 

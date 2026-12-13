@@ -183,3 +183,14 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 #lastTouch:not(:empty) { background:#e4faf1; border-radius:16px; color:#155f49; padding:12px 14px }
 #island .diving button {background:#16407d75}
 #island .diving button[aria-pressed=true] { background:#006387; }
+#hands { display:flex; align-items:center; justify-content:center; gap:16px; margin:16px auto 0; color:#255e50; flex-wrap:wrap }
+#island #assist,#island #repeatCue { background:#ede1ff; color:#6031ab; font-size:17px }
+#hands:not([hidden]) ~ .tip { margin-top:12px }
+.groove .dancer { animation:groove .5s ease-in-out 4; transform-origin:50% 90% }
+@keyframes groove { 25%{transform:rotate(-13deg) translateY(-6%)} 75%{transform:rotate(13deg) translateY(-6%)} }
+@media(prefers-reduced-motion:reduce){.groove .dancer{animation:none}}
+@media(max-width:560px){
+  #hands { gap:8px }
+  #heard { width:100% }
+  #island #assist,#island #repeatCue { font-size:16px; padding:8px 12px }
+}

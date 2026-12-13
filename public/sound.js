@@ -64,3 +64,78 @@ export function music(notes, spacing = .48) {
     return () => {};
   }
 }
+
+// Safari can report a running Web Audio clock while its output is silent.
+// Use the media player for piano taps, and render a whole replay as one WAV.
+// All samples are generated locally. Nothing is fetched or recorded.
+const rate = 22050;
+const samples = new Map();
+function sample(note) {
+  if (samples.has(note)) return samples.get(note);
+  const wave = new Float32Array(rate);
+  for (let j = 0; j < wave.length; j++) {
+    const t = j/rate;
+    const phase = 2*Math.PI*frequencies[note]*t;
+    wave[j] = Math.min(1,t*180,(1-t)*25) * (
+      .38*Math.sin(phase)*Math.exp(-4.8*t) +
+      .18*Math.sin(phase*2.001)*Math.exp(-8*t) +
+      .08*Math.sin(phase*3.004)*Math.exp(-13*t) +
+      .04*Math.sin(phase*4.009)*Math.exp(-20*t));
+  }
+  samples.set(note,wave);
+  return wave;
+}
+
+export function pianoWave(notes, spacing) {
+  const size = Math.round((notes.length-1)*spacing*rate) + rate;
+  const mix = new Float32Array(size);
+  notes.forEach((n,i) => {
+    const offset = Math.round(i*spacing*rate);
+    const wave = sample(n);
+    for (let j=0;j<wave.length;j++) mix[offset+j] += wave[j];
+  });
+  const buffer = new ArrayBuffer(44 + size*2);
+  const view = new DataView(buffer);
+  function label(at,text) {
+    for (let i=0;i<text.length;i++) view.setUint8(at+i,text.charCodeAt(i));
+  }
+  label(0,'RIFF');
+  view.setUint32(4,buffer.byteLength-8,true);
+  label(8,'WAVEfmt ');
+  view.setUint32(16,16,true);
+  view.setUint16(20,1,true);
+  view.setUint16(22,1,true);
+  view.setUint32(24,rate,true);
+  view.setUint32(28,rate*2,true);
+  view.setUint16(32,2,true);
+  view.setUint16(34,16,true);
+  label(36,'data');
+  view.setUint32(40,size*2,true);
+  for (let i=0;i<mix.length;i++) view.setInt16(44+i*2,mix[i]*32767,true);
+  return buffer;
+}
+
+export function pianoSound(notes, spacing = .48) {
+  let player, url, stopped = false, fallback;
+  function release() {
+    if (url) URL.revokeObjectURL(url);
+    url = null;
+  }
+  function backup() {
+    release();
+    if (!stopped && !fallback) fallback = music(notes,spacing);
+  }
+  try {
+    url = URL.createObjectURL(new Blob([pianoWave(notes,spacing)],{type:'audio/wav'}));
+    player = new Audio(url);
+    player.onended = release;
+    player.onplaying = () => { document.getElementById('audioHelp').hidden = true; };
+    player.play().catch(backup);
+  } catch { backup(); }
+  return () => {
+    stopped = true;
+    player?.pause();
+    release();
+    fallback?.();
+  };
+}

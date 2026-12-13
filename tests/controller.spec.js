@@ -221,7 +221,7 @@ test('piano pairs each light with a note and stops replay on leaving the keyboar
   await page.clock.install();
   await mockBluetooth(page);
   await page.getByRole('button', {name:'Piano', exact:true}).tap();
-  await page.locator('#singAlong').check();
+  await expect(page.locator('#singAlong')).toBeChecked();
   await page.getByRole('button', {name:'Do', exact:true}).tap();
   await page.getByRole('button', {name:'High Do'}).tap();
   await expect(page.locator('#melody')).toHaveText('Do · Do↑');
@@ -237,8 +237,9 @@ test('piano pairs each light with a note and stops replay on leaving the keyboar
   await expect(page.locator('#replay')).toBeDisabled();
 });
 
-for (const connected of [false,true]) test('piano schedules all eight pitches on the audio clock, connected = '+connected, async ({page}) => {
+for (const connected of [false,true]) test('Web Audio fallback schedules all eight pitches if the media player fails, connected = '+connected, async ({page}) => {
   await page.addInitScript(() => {
+    window.Audio = class { play() { throw Error('No media output'); } pause() {} };
     window.played = []; window.times = [];
     window.AudioContext = class {
       currentTime = 0;
@@ -254,6 +255,7 @@ for (const connected of [false,true]) test('piano schedules all eight pitches on
   if (connected) await mockBluetooth(page);
   else await page.goto('/');
   await page.locator('[data-mode=piano]').tap();
+  if (connected) await page.locator('#singAlong').uncheck();
   for (const key of [7,0,1,2,3,4,5,6,7]) await page.locator('.key').nth(key).tap();
   await expect(page.locator('#melody')).toHaveText('Do · Re · Mi · Fa · Sol · La · Ti · Do↑');
   const scale = [261.63,293.66,329.63,349.23,392,440,493.88,523.25];
@@ -405,14 +407,20 @@ test('fishing by tail, stars, hatch and sticker persist together', async ({page}
   await page.locator('.worldTabs [data-tab=games]').tap();
   await page.locator('[data-club=fishing]').tap();
   for(let i=0;i<3;i++){
-    for(let t=0;t<30 && await page.locator('#call').textContent()!=='Reel now!';t++){
-      await page.clock.runFor(300);
-    }
-    await expect(page.locator('#call')).toHaveText('Reel now!');
+    await page.clock.runFor(6000);
+    await expect(page.locator('#call')).toHaveText('Pull my tail!');
+    await expect(page.locator('#controls')).toBeHidden();
     await page.evaluate(()=>{report([33,0,0]);report([33,0,16]);report([33,0,16]);report([33,0,0]);});
+    await expect(page.locator('#call')).toContainText('Press my tongue');
+    await page.clock.runFor(300);
+    await page.evaluate(()=>{report([33,0,32]);report([33,0,0]);});
+    await page.clock.runFor(2200);
     if (i<2) await expect(page.locator('#points')).toHaveText((i+1)+' / 3');
   }
   await expect(page.locator('.victory')).toBeVisible();
+  const verbs = await page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
+  expect(verbs).toEqual([[39,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],
+    [24,1,0,0],[24,1,1,0],[14,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],[18,0,1,4]]);
   await page.locator('[data-hatch]').tap();
   await expect(page.locator('.name')).toContainText('Mochi');
   await page.reload();
@@ -555,4 +563,75 @@ test('the selected pet and its name stay current across two tabs',async ({page,c
   await other.locator('.careButtons [data-care=clean]').tap();
   await expect(page.locator('#stars')).toContainText('1');
   await expect(page.locator('.name')).toContainText('Jelly');
+});
+
+test('connected Dance Party calls each move through Furby, dances and sings after physical play',async ({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('#worldToggle').tap();
+  await page.locator('.worldTabs [data-tab=games]').tap();
+  await page.locator('[data-club=dance]').tap();
+  const calls = () => page.evaluate(()=>window.calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
+  await page.clock.runFor(2600);
+  expect((await calls())[0]).toEqual([17,3,0,1]);
+  const instructions = {
+    'Rub my tummy!':[2,[24,0,0,4]],
+    'Pull my tail!':[16,[24,1,0,0]],
+    'Squeeze my sides!':[4,[24,1,4,1]]
+  };
+  for(let i=0;i<3;i++) {
+    const prompt = await page.locator('#call').textContent();
+    const [mask,command] = instructions[prompt];
+    expect((await calls()).at(-1)).toEqual(command);
+    await expect(page.locator('#controls')).toBeHidden();
+    await page.evaluate(m=>{report([33,0,1]);report([33,0,0]);report([33,0,m]);report([33,0,m]);report([33,0,0]);},mask);
+    await page.clock.runFor(250);
+    expect((await calls()).at(-1)).toEqual([18,0,0,i+1]);
+    await page.clock.runFor(3900);
+  }
+  await expect(page.locator('.victory')).toBeVisible();
+  expect((await calls()).at(-1)).toEqual([17,2,0,4]);
+});
+
+test('game follows Bluetooth pairing, keeps assistance optional and cancels future cues',async ({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('#worldToggle').tap();
+  await page.locator('.worldTabs [data-tab=games]').tap();
+  await page.locator('[data-club=fishing]').tap();
+  await page.clock.runFor(3200);
+  await page.locator('#assist').tap();
+  await page.locator('[data-input=tail]').tap();
+  await expect(page.locator('#call')).toContainText('Press my tongue');
+  await page.locator('#connect').tap();
+  await expect(page.locator('#hands')).toBeHidden();
+  await page.locator('#connect').tap();
+  await expect(page.locator('#hands')).toBeVisible();
+  await page.clock.runFor(300);
+  await page.locator('[data-exit]').tap();
+  const count = () => page.evaluate(()=>calls.writes.filter(b=>b[0]===19).length);
+  const before = await count();
+  await page.clock.runFor(5000);
+  expect(await count()).toBe(before);
+});
+
+test('native piano media plays on tap and replay, with Furby vocals by default', async ({page})=>{
+  await page.addInitScript(()=>{
+    const Native = window.Audio;
+    window.players = [];
+    window.Audio = function(url) {
+      const audio = new Native(url);
+      players.push(audio);
+      return audio;
+    };
+  });
+  await mockBluetooth(page);
+  await page.locator('[data-mode=piano]').tap();
+  for (const key of [0,4]) await page.locator('.key').nth(key).tap();
+  await expect.poll(()=>page.evaluate(()=>players.length===2 && players.every(a=>a.currentTime>0))).toBe(true);
+  await page.locator('#replay').tap();
+  await expect.poll(()=>page.evaluate(()=>players[2]?.currentTime)).toBeGreaterThan(1.25);
+  const voice = await page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
+  expect(voice).toEqual([[71,0,0,0],[71,0,0,4],[71,0,0,0],[71,0,0,4]]);
+  await expect(page.locator('#audioHelp')).toBeHidden();
 });

@@ -13,8 +13,23 @@ const steps = ['Pat head','Tickle tummy','Wiggle antenna'];
 
 // Each game owns its timers. Navigation, backgrounding and the help sheet
 // cancel them so no hidden game can send a command or award a second win.
-export function startGame(root, game, active, light, complete) {
+export function startGame(root, game, active, setLight, connection, complete) {
   const [name, , hint] = clubs[game];
+  const connected = connection.state === 'connected';
+  const lifetime = new AbortController();
+  const light = i => setLight(i, lifetime.signal);
+  const react = action => {
+    if (connected) connection.toy.respond(action, lifetime.signal);
+  };
+  const directions = {
+    fishing:'Pull Furby’s tail when the light turns green. Then press its tongue with a finger to feed it.',
+    flying:'Tilt Furby towards the star. Green means you’re lined up. Return upright before the next tilt.',
+    diving:'Tilt Furby to search. When its antenna glows green, pat its head to dive!',
+    dance:'Listen to Furby. Rub its tummy, squeeze its sides or pull its tail when it asks.'
+  };
+  let assisted = !connected || !connection.toy.readsTouches;
+  let expected;
+  let repeat;
   const goal = {fishing:3,flying:4,diving:3,dance:3}[game];
   let score = 0;
   let closed = false;
@@ -31,6 +46,7 @@ export function startGame(root, game, active, light, complete) {
   }
   function stop() {
     closed = true;
+    lifetime.abort();
     timers.forEach(clearTimeout);
     timers.clear();
     cancelTune?.();
@@ -38,11 +54,31 @@ export function startGame(root, game, active, light, complete) {
   }
   root.innerHTML = `<div class="gamebar"><button data-exit>‹ Games</button><h2>${name}</h2><b id="points"></b></div>
     <div class="board ${game}"><div id="call" role="status"></div><div id="stage"></div></div>
-    <div id="controls"></div><p class="tip">${hint}</p>`;
+    <div id="hands" hidden><span id="heard" role="status"></span><button id="repeatCue" hidden>Hear again</button><button id="assist"></button></div>
+    <div id="controls"></div><p class="tip">${connected ? directions[game] : hint}</p>`;
   const find = id => root.querySelector('#'+id);
   const stage = find('stage');
   const call = text => { find('call').textContent = text; };
   const controls = find('controls');
+  function inputMode() {
+    controls.hidden = !assisted;
+    stage.inert = !assisted;
+    find('hands').hidden = !connected;
+    find('assist').hidden = !connection.toy.readsTouches;
+    find('assist').textContent = assisted ? 'Use Furby only' : 'Show buttons';
+    find('heard').textContent = !connection.toy.readsTouches ? 'No sensor link. Use the buttons.' :
+      assisted ? 'Furby + buttons' : 'Playing with Furby';
+  }
+  // Replay the current spoken request without changing the score.
+  function request(part,voice) {
+    expected = part;
+    repeat = voice;
+    find('repeatCue').hidden = !voice;
+    if (voice) react(voice);
+  }
+  find('repeatCue').onclick = () => { if (repeat) react(repeat); };
+  find('assist').onclick = () => { assisted = !assisted; inputMode(); };
+  inputMode();
   const points = () => { find('points').textContent = score + ' / ' + goal; };
   points();
   function collect() {
@@ -59,10 +95,49 @@ export function startGame(root, game, active, light, complete) {
   }
   root.onclick = event => {
     const button = event.target.closest('[data-input]');
-    if (button) input(button.dataset.input);
+    if (button && assisted) input(button.dataset.input);
   };
 
-  if (game === 'fishing') {
+  if (connected && game === 'fishing') {
+    stage.innerHTML = '<div class="float"></div><div class="fish">🐠</div><div class="waves"></div>';
+    controls.innerHTML = '<button data-input="tail">Reel!</button><button data-input="mouth">Feed</button>';
+    let phase;
+    function cast() {
+      phase = 'waiting';
+      stage.classList.remove('caught');
+      call('Listen for a bite…');
+      light(6);
+      later(() => {
+        phase = 'tail';
+        stage.classList.add('bite');
+        call('Pull my tail!');
+        light(4);
+        request('tail','askTail');
+        music([4]);
+      },2200 + pick(700));
+    }
+    input = part => {
+      if (phase === 'tail' && part === 'tail') {
+        phase = 'mouth';
+        stage.classList.replace('bite','caught');
+        call('Feed me! Press my tongue');
+        light(2);
+        request('mouth','askFood');
+        music([4,6],.14);
+      } else if (phase === 'mouth' && part === 'mouth') {
+        phase = 'eating';
+        call('Nom nom!');
+        request();
+        react('eatCatch');
+        light(0);
+        later(() => { if (!collect()) cast(); },1900);
+      } else if (phase === 'waiting' && part === 'tail') call('Release, then wait for green!');
+    };
+    react('look');
+    cast();
+  }
+
+  if (!connected && game === 'fishing') {
     stage.innerHTML = '<div class="float">🔴</div><div class="fish">🐠</div><div class="waves"></div>';
     controls.innerHTML = '<button data-input="tail">Reel!</button>';
     let biting = false;
@@ -99,6 +174,7 @@ export function startGame(root, game, active, light, complete) {
 
   if (game === 'flying') {
     stage.innerHTML = `<div class="pilot">${petArt(active)}</div><div class="fall">⭐</div>`;
+    react('plane');
     const pilot = stage.firstElementChild;
     const star = stage.lastElementChild;
     let lane = 1;
@@ -115,9 +191,11 @@ export function startGame(root, game, active, light, complete) {
       else if (['0','1','2'].includes(part)) lane = Number(part);
       else return;
       steer();
+      if (connected && !star.hidden) light(lane === target ? 4 : [0,3,6][target]);
     };
     function drop() {
-      target = (target + 1 + pick(2))%3;
+      target = (lane + 1 + pick(2))%3;
+      if (connected) light([0,3,6][target]);
       star.style.left = (target+.5)*100/3+'%';
       star.hidden = false;
       call('Catch the star!');
@@ -126,7 +204,11 @@ export function startGame(root, game, active, light, complete) {
         if (lane === target) {
           call('Star caught!');
           if (collect()) return;
-        } else call('Try the next star!');
+          react('cheer');
+        } else {
+          call('Try the next star!');
+          react('giggle');
+        }
         later(drop,750);
       },3200);
     }
@@ -142,6 +224,7 @@ export function startGame(root, game, active, light, complete) {
     const opened = new Set();
     let showing = true;
     function paint() {
+      if (connected && !showing) light(pearls.has(lane) && !opened.has(lane) ? 4 : 6);
       stage.innerHTML = Array.from({length:6},(_,i) => {
         const seen = showing || opened.has(i);
         const item = seen && pearls.has(i) ? '🫧' : opened.has(i) ? '🪸' : '🐚';
@@ -152,7 +235,7 @@ export function startGame(root, game, active, light, complete) {
       showing = true;
       paint();
       call('Remember the bubbles!');
-      later(() => { showing = false; paint(); call('Where were they?'); },3200);
+      later(() => { showing = false; paint(); call(connected ? 'Find the green light!' : 'Where were they?'); },3200);
     }
     input = part => {
       if (showing) return;
@@ -165,8 +248,10 @@ export function startGame(root, game, active, light, complete) {
         opened.add(lane);
         if (pearls.has(lane)) {
           if (collect()) return;
+          react('treasure');
           call('Bubble found!');
         } else {
+          react('giggle');
           call('Just coral. Have another peek!');
           showing = true;
           later(reveal,900);
@@ -174,10 +259,52 @@ export function startGame(root, game, active, light, complete) {
       }
       paint();
     };
+    react('look');
     reveal();
   }
 
-  if (game === 'dance') {
+  if (connected && game === 'dance') {
+    // Furby calls the moves aloud. No screen or memorised colour key is needed.
+    const moves = [
+      ['tummy','Rub my tummy!', 'askBelly', 0],
+      ['side','Squeeze my sides!', 'askSqueeze', 3],
+      ['tail','Pull my tail!', 'askTail', 6]
+    ];
+    stage.innerHTML = `<div class="dancer">${petArt(active)}</div>`;
+    controls.innerHTML = moves.map(([part,label]) =>
+      `<button data-input="${part}">${label}</button>`).join('');
+    const order = [0,1,2];
+    function ask() {
+      const i = order.splice(pick(order.length),1)[0];
+      const [part,label,voice,colour] = moves[i];
+      call(label);
+      light(colour);
+      request(part,voice);
+      stage.classList.add('move'+i);
+    }
+    input = part => {
+      if (!expected || part !== expected) return;
+      request();
+      call('Dance break!');
+      stage.classList.remove('move0','move1','move2');
+      stage.classList.add('groove');
+      react('danceMove');
+      light(4);
+      cancelTune = music([0,2,4,2,0,4,5,7],.25);
+      later(() => {
+        stage.classList.remove('groove');
+        if (collect()) return;
+        react(score === 1 ? 'beatbox' : 'cheer');
+        later(ask,2000);
+      },2000);
+    };
+    call('Furby leads the dance!');
+    light(7);
+    react('invite');
+    later(ask,2450);
+  }
+
+  if (!connected && game === 'dance') {
     const moves = [pick(3)];
     let next = 0;
     let watching;
@@ -224,9 +351,16 @@ export function startGame(root, game, active, light, complete) {
     };
     extend();
   }
-  return {stop, touch(parts) {
-    if (closed) return;
-    const part = parts.find(p => (game === 'flying' || game === 'diving') && ['left','right'].includes(p));
-    input(part || parts[0]);
+  return {stop, connected, touch(parts) {
+    if (closed || !connected) return;
+    const steering = game === 'flying' || game === 'diving';
+    const direction = parts.find(p => p === 'left' || p === 'right');
+    const part = parts.includes(expected) ? expected :
+      steering && direction ? direction : parts.find(p => !['left','right','heldTail'].includes(p));
+    if (!part) return;
+    const label = {mouth:'Tongue', side:'Sides', tummy:'Tummy', tail:'Tail', head:'Head',
+      left:'Left', right:'Right', antenna:'Antenna'}[part];
+    if (label) find('heard').textContent = '✓ ' + label + ' detected';
+    input(part);
   }};
 }

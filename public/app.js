@@ -127,13 +127,13 @@ el('forget').onclick = () => {
   words.textContent = 'Hi there!';
 };
 
-function light(index) {
+function light(index, signal) {
   selected = palette[index];
   document.documentElement.style.setProperty('--led', tones[index]);
   for (const button of el('palette').children) {
     button.setAttribute('aria-pressed', String(button.getAttribute('aria-label') === selected));
   }
-  connection.toy.colour(selected);
+  connection.toy.colour(selected, signal);
 }
 
 palette.forEach((name, i) => {

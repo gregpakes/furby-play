@@ -100,7 +100,7 @@ export function world(connection, light, switchView) {
     island.innerHTML = `<div class="pageTitle"><h2>Pick a game</h2><b>Earn 2 ★ per win</b></div>
       <div class="clubs">${games.map(id => `<button data-club="${id}" class="${id}">
         <span>${clubs[id][1]}</span>${clubs[id][0]}<small>${state.wins[id]} won</small></button>`).join('')}</div>
-      <p class="tip">Play with the buttons or connect Furby to use its sensors.</p>`;
+      <p class="tip">${connection.state === 'connected' ? 'Furby leads! Follow the voice and lights. Tap Show buttons for help.' : 'Screen preview · Connect Furby to hear the calls and play with the toy.'}</p>`;
   }
   function stickers() {
     island.innerHTML = `<div class="pageTitle"><h2>Stickers · ${rewards.filter(r=>r[2](state)).length}/8</h2>${eggButton()}</div>
@@ -126,13 +126,13 @@ export function world(connection, light, switchView) {
     enableSound();
     show('games');
     const startCount = state.pets.length;
-    game = startGame(island,id,state.active,light,() => {
+    game = startGame(island,id,state.active,light,connection,() => {
       game = null;
       const points = careFor(state,id);
       store();
       music([0,2,4,7],.15);
       light(3);
-      toy.respond('dance');
+      toy.respond({dance:'encore',fishing:'cheer',flying:'dance',diving:'treasure'}[id]);
       island.innerHTML = `<div class="victory" role="status">${petArt(state.active)}<h2>You did it! +${points} ★</h2>
         <p>${state.wins[id]===1 ? 'New sticker! '+clubs[id][1] : 'Games won here · '+state.wins[id]}</p>
         <div><button data-club="${id}">Play again</button>${startCount < friends.length ? eggButton() : '<button data-tab="home">Home</button>'}</div></div>`;
@@ -228,6 +228,8 @@ export function world(connection, light, switchView) {
   function sync() {
     if (root.hidden) return;
     if (document.hidden || document.querySelector('dialog').open) pause();
+    else if (game && game.connected !== (connection.state === 'connected')) play(game.id);
+    else if (tab === 'games' && island.querySelector('.clubs')) menu();
     else if (tab === 'home') { refresh(state); home(); }
   }
   function route() {
