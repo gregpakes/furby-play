@@ -160,7 +160,7 @@ palette.forEach((name, i) => {
   el('palette').append(button);
 });
 
-const playArea = activities(connection, light, tones);
+const playArea = activities(connection, light, tones, ()=>connection.toy.colour(selected || palette[0]));
 const syncTheatre = theatre(connection,playArea.sync);
 const syncDictionary = dictionary(connection,playArea.sync,playArea.vocabulary);
 dialog.addEventListener('close', playArea.sync);

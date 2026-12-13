@@ -23,7 +23,7 @@ export function suggestion(pet,index,previous) {
   return choices.find(kind=>kind!==previous);
 }
 
-export function conversations(connection,island,mode) {
+export function conversations(connection,island,mode,personality) {
   const toggle = document.getElementById('chatty');
   const words = document.getElementById('words');
   let timer, speech, clearBubble, pending;
@@ -66,9 +66,10 @@ export function conversations(connection,island,mode) {
     let voice, duration;
     if (!greeted) {
       greeted = true;
-      voice = 'greet';
+      const greeting = personality.greet(speech.signal);
+      if (!greeting) voice = 'greet';
       duration = 4200;
-      clearBubble = display(document.createTextNode('Hi, friend!'));
+      clearBubble = display(document.createTextNode(greeting || 'Hi, friend!'));
     } else {
       const pet = island.friend();
       const kind = suggestion(pet,island.index,previous.get(pet));
@@ -87,7 +88,7 @@ export function conversations(connection,island,mode) {
       unanswered++;
     }
     quietMotionUntil = now+motionGuard;
-    connection.toy.respond(voice,speech.signal);
+    if (voice) connection.toy.respond(voice,speech.signal);
     timer = setTimeout(()=>{ stop(); schedule(); },duration);
   }
 

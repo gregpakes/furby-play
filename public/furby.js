@@ -1,3 +1,4 @@
+import { findStyle } from './styles.js';
 import { examples } from './furbish.js';
 import { inspectPacks, reactionFor } from './packs.js';
 
@@ -274,6 +275,14 @@ export class Furby {
 
   colour(name, signal) { return this.#write([0x14, ...colours[name]], signal); }
   play(name) { return this.#write([0x13, 0, ...reactions[name].code]); }
+  personality(id,cue,signal) {
+    const style = findStyle(id);
+    if (style.id==='default') return this.#speak(actions.hello.code,signal,2000);
+    if (cue==='head' || cue==='tummy') return this.#speak(style[cue][1],signal,1900);
+    if (cue!=='greeting' && cue!==0 && cue!==1) return;
+    const clip = cue==='greeting' ? style.greeting : style.secrets[cue];
+    if (clip) return this.#speak([74,0,style.group,clip[1]],signal,3200);
+  }
   sayName(index, signal) {
     if (Number.isInteger(index) && index >= 0 && index < 129) {
       return this.#speak([33,0,0,index],signal,vocalInterval);

@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="activities.css">
   <link rel="stylesheet" href="songs.css">
   <link rel="stylesheet" href="practice.css">
+  <link rel="stylesheet" href="personalities.css">
   <link rel="stylesheet" href="world.css">
   <link rel="stylesheet" href="care.css">
   <script type="module" src="app.js"></script>
@@ -98,6 +99,7 @@
       <div class="lights">
         <h2>Antenna light</h2>
         <div id="palette" role="group" aria-label="Antenna colours"></div>
+        <button data-style-picker aria-haspopup="dialog" aria-controls="personalities">🎭 Personality</button>
       </div>
     </section>
     <section aria-label="Activities">
@@ -173,6 +175,20 @@
         <small>Checking leaves Furby’s stored packs unchanged.</small>
         <button id="checkPacks">Check again</button>
       </div>
+    </div>
+  </dialog>
+  <dialog id="personalities" aria-labelledby="styleTitle">
+    <div class="guide-head"><h2 id="styleTitle">Personality</h2>
+      <button id="closeStyles" aria-label="Close personalities" autofocus>×</button></div>
+    <div class="guide-body">
+      <div id="styleChoices" role="group" aria-label="Choose a personality"></div>
+      <div id="styleSample">
+        <span id="styleIcon" aria-hidden="true"></span>
+        <div><strong id="styleGreeting"></strong><div id="styleDescription"></div></div>
+      </div>
+      <p id="styleHint"></p>
+      <div class="styleActions"><button id="previewStyle">Preview</button><button id="applyStyle"></button></div>
+      <p id="styleStatus" role="status"></p>
     </div>
   </dialog>
   <dialog id="dictionary" aria-labelledby="bookTitle">

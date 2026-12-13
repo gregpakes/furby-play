@@ -202,3 +202,32 @@ test('Furbish practice earns a sticker and survives reload, file import and clou
   await expect(page.locator('#dictionary li').filter({hasText:'Noo-lah'}).first()).toContainText('✓ Mastered');
   await expect(page.locator('#dictionary li').filter({hasText:'May-may'}).first()).toContainText('1 of 2 correct');
 });
+
+test('personality choice and earlier surprises survive a file import and cloud restore',async({page})=>{
+  await open(page);
+  await page.locator('#saveButton').tap();
+  const state={stars:0,pets:[{}],style:{id:'cat',found:['dj-0','cat-1']}};
+  await page.locator('#importSave').setInputFiles({name:'styles.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify({version:1,time:Date.now(),state}))});
+  await page.locator('#choices button').first().tap();
+  await page.locator('#closeSaves').tap();
+  const picker=page.locator('#world [data-style-picker]');
+  await expect(picker).toContainText('Cat');
+  const code=await enable(page);
+  await picker.tap();
+  await expect(page.locator('#previewStyle')).toBeHidden();
+  await page.locator('[data-style=dj]').tap();
+  await expect(page.locator('#styleHint')).toContainText('Sleepy beats');
+  await page.locator('#applyStyle').tap();
+  await page.locator('#saveButton').tap();
+  await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
+  await page.evaluate(()=>localStorage.clear());
+  await page.reload();
+  await recover(page,code);
+  await page.locator('#closeSaves').tap();
+  await expect(picker).toContainText('DJ');
+  await page.locator('#worldToggle').tap();
+  await expect(page.locator('#remote [data-style-picker]')).toContainText('Tap the tummy twice');
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v1']).style))
+    .toEqual({id:'dj',found:['dj-0','cat-1']});
+});

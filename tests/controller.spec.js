@@ -1646,3 +1646,130 @@ for(const exit of ['close','hidden','disconnect']) {
     expect(await spoken(page)).toEqual([[39,3,1,5]]);
   });
 }
+
+async function selectStyle(page,id,area='#remote') {
+  await page.locator(area+' [data-style-picker]').tap();
+  await page.locator('[data-style="'+id+'"]').tap();
+  await page.locator('#applyStyle').tap();
+  await expect(page.locator('#personalities')).toBeHidden();
+}
+const styleTouch=(page,flag)=>page.evaluate(value=>{
+  report([33,0,value,0,1]);report([33,0,0,0,1]);
+},flag);
+
+test('personality previews are temporary, only the latest plays, and Default restores ordinary play',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('#remote [data-style-picker]').tap();
+  await expect(page.locator('#styleChoices button')).toHaveCount(7);
+  await page.locator('[data-style=pirate]').tap();
+  await page.locator('#previewStyle').tap();
+  await page.clock.runFor(110);
+  expect(await spoken(page)).toEqual([[74,0,3,2]]);
+  await page.locator('[data-style=cat]').tap();
+  await page.locator('#previewStyle').tap();
+  await page.locator('[data-style=popstar]').tap();
+  await page.locator('#previewStyle').tap();
+  await page.clock.runFor(3300);
+  expect(await spoken(page)).toEqual([[74,0,3,2],[74,0,4,2]]);
+  await page.locator('#closeStyles').tap();
+  await expect(page.locator('#remote [data-style-picker]')).toContainText('Personality');
+  expect(await getWorld(page)).toBeNull();
+  await selectStyle(page,'dj');
+  await page.clock.runFor(5000);
+  expect(await spoken(page)).toHaveLength(2);
+  await page.locator('#hello').tap();
+  await page.clock.runFor(130);
+  await styleTouch(page,1);
+  await selectStyle(page,'default');
+  await page.clock.runFor(4200);
+  await page.locator('#hello').tap();
+  await styleTouch(page,1);
+  await page.clock.runFor(200);
+  expect((await spoken(page)).slice(2)).toEqual([[74,0,0,0],[39,3,1,1],[1,0,0,0]]);
+  expect((await getWorld(page)).style.id).toBe('default');
+  expect(await page.evaluate(()=>calls.writes.every(b=>[19,20,32].includes(b[0])))).toBe(true);
+});
+
+test('personality discoveries require fresh touches, stay saved and keep garden progress',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await selectStyle(page,'cat');
+  await page.clock.runFor(50000);
+  expect(await spoken(page)).toEqual([]);
+  await page.evaluate(()=>{report([33,0,1,0,1]);report([33,0,1,0,1]);report([33,0,0,0,1]);});
+  await page.clock.runFor(220);
+  expect((await getWorld(page)).style.found).toEqual([]);
+  expect(await spoken(page)).toEqual([[1,3,0,12]]);
+  await styleTouch(page,2);
+  await page.clock.runFor(2100);
+  expect(await spoken(page)).toEqual([[1,3,0,12],[74,0,5,1]]);
+  await expect(page.locator('#remote [data-style-picker]')).toContainText('Tap the head twice');
+  await page.reload();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await page.locator('#worldToggle').tap();
+  await expect(page.locator('#world [data-style-picker]')).toContainText('Tap the head twice');
+  await styleTouch(page,1);
+  await page.clock.runFor(900);
+  await styleTouch(page,1);
+  await page.clock.runFor(2400);
+  expect(await spoken(page)).toEqual([[1,3,0,12],[74,0,5,2]]);
+  const saved=await getWorld(page);
+  expect(saved.style).toEqual({id:'cat',found:['cat-0','cat-1']});
+  expect(saved.pets[0].moves.hug).toBe(2);
+  await expect(page.locator('#world [data-style-picker]')).toContainText('Both surprises found');
+  await selectStyle(page,'default','#world');
+  expect((await getWorld(page)).style.found).toEqual(['cat-0','cat-1']);
+});
+
+test('personality cancels queued clips across reconnect, games, piano and backgrounding',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await selectStyle(page,'ninja');
+  await page.locator('#hello').tap();
+  await page.clock.runFor(120);
+  await styleTouch(page,1);
+  await page.evaluate(()=>toy.gatt.disconnect());
+  await page.clock.runFor(5400);
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await styleTouch(page,2);
+  await page.clock.runFor(200);
+  expect(await spoken(page)).toEqual([[74,0,2,0],[18,0,1,8]]);
+  await styleTouch(page,1);
+  await page.locator('[data-mode=piano]').tap();
+  await page.locator('.key').first().tap();
+  await styleTouch(page,1);
+  await page.clock.runFor(4400);
+  expect((await spoken(page)).slice(2)).toEqual([[71,0,0,0]]);
+  await page.locator('[data-mode=game]').tap();
+  await styleTouch(page,1);
+  await styleTouch(page,2);
+  await page.clock.runFor(3000);
+  expect(await spoken(page)).toHaveLength(3);
+  await page.locator('[data-mode=play]').tap();
+  await page.locator('#hello').tap();
+  await page.clock.runFor(120);
+  await styleTouch(page,1);
+  await page.evaluate(()=>{
+    Object.defineProperty(document,'hidden',{value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.runFor(5200);
+  expect((await spoken(page)).slice(3)).toEqual([[74,0,2,0]]);
+});
+
+test('personalities use the optional greeting without changing a conversation request',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await selectStyle(page,'princess');
+  await page.locator('#status button').tap();
+  await page.locator('#chatty').check();
+  await page.locator('#close').tap();
+  await page.clock.runFor(2400);
+  expect(await spoken(page)).toEqual([[74,0,1,0]]);
+  await page.clock.runFor(50000);
+  await expect(page.locator('.invitation')).toContainText('Catch?');
+  await styleTouch(page,2);
+  await page.clock.runFor(200);
+  expect((await spoken(page)).slice(1)).toEqual([[39,4,3,0],[39,4,6,3]]);
+});

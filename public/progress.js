@@ -1,3 +1,4 @@
+import { restoreStyle } from './styles.js';
 import { restoreWords } from './furbish.js';
 
 // Save game progress locally. Optional backups encrypt this state only, without sensor reports.
@@ -46,7 +47,7 @@ export function restore(data, now = Date.now()) {
   }
   const wins = Object.fromEntries(games.map(g => [g,integer(data?.wins?.[g])]));
   const today = Object.keys(chores).filter(k => Array.isArray(data?.today) && data.today.includes(k));
-  const state = {stars, pets, wins, today, furbish:restoreWords(data?.furbish), play:restorePlay(data?.play), garden:restoreGarden(data?.garden,pets.length), day:data?.day, days:integer(data?.days),
+  const state = {stars, pets, wins, today, style:restoreStyle(data?.style), furbish:restoreWords(data?.furbish), play:restorePlay(data?.play), garden:restoreGarden(data?.garden,pets.length), day:data?.day, days:integer(data?.days),
     active:Math.min(pets.length-1,integer(data?.active))};
   refresh(state,now);
   return state;

@@ -1,3 +1,4 @@
+import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
 import { cafe } from './furby.js';
@@ -87,6 +88,7 @@ export function world(connection, light, switchView) {
         <div class="careButtons ${snacks ? 'snacks' : ''}">${buttons}</div>
         <div class="gardenFoot"><button data-tab="friends" class="name"></button>${eggButton()}</div>
         <div class="palInfo" hidden></div>
+        ${snacks?'':'<button data-style-picker aria-haspopup="dialog" aria-controls="personalities">'+styleLabel(state.style)+'</button>'}
       </div></div>
       ${stations(state.play,friend())}
       <div class="daily"><b>${state.today.length === 3 ? '🌈 All done!' : 'Today’s list'}</b>
@@ -103,7 +105,7 @@ export function world(connection, light, switchView) {
     if (info.hidden) return;
     info.textContent = bondText(state,state.active) || 'Play together to make friends!';
   }
-  function join(move,answer) {
+  function join(move,answer,styled) {
     if (!garden) return;
     const turn = garden.play(move);
     if (!turn) return;
@@ -117,6 +119,7 @@ export function world(connection, light, switchView) {
     }
     updateBond();
     ignoreMotionUntil = performance.now()+1900;
+    if (styled) return;
     light({catch:3,dance:7,hug:0}[move]);
     toy.respond(answer || {catch:'catchBall',dance:'danceMove',hug:'head'}[move]);
   }
@@ -209,7 +212,7 @@ export function world(connection, light, switchView) {
     game.id = id;
   }
 
-  function tend(action, snack, touched = false, reply) {
+  function tend(action, snack, {touched=false,reply,styled}={}) {
     if (action === 'food' && !snack && !touched) {
       snacks = true;
       message = 'Pick a treat!';
@@ -218,10 +221,10 @@ export function world(connection, light, switchView) {
     const earned = careFor(state,action,snack);
     store();
     const favourite = snack === friends[state.active][2];
-    message = reply || (favourite ? 'My favourite!' : acts[action][2]);
+    message = styled || reply || (favourite ? 'My favourite!' : acts[action][2]);
     if (earned) message += ' +' + earned + ' ★';
     if (!touched) toy.play(snack || acts[action][3]);
-    light({food:1,clean:5,joy:0,energy:7}[action]);
+    if (!styled) light({food:1,clean:5,joy:0,energy:7}[action]);
     snacks = false;
     home();
   }
@@ -271,10 +274,17 @@ export function world(connection, light, switchView) {
     }
   });
 
-  function touch(parts, words, side) {
+  function touch(parts, words, side, styled) {
     if (root.hidden) return false;
     if (room) room.touch(parts);
     else if (game) game.touch(parts,side);
+    else if (styled) {
+      // Keep the normal garden progress, with a single response from the toy.
+      if (parts.includes('head')) {
+        join('hug',null,styled);
+        island.querySelector('.bubble').textContent = styled;
+      } else tend('joy',null,{touched:true,styled});
+    }
     else if (garden && !snacks && !parts.includes('mouth') && !parts.includes('tail') &&
       (parts.includes('head') || parts.includes('antenna') || parts.includes('lift'))) {
       if (parts.includes('head')) join('hug');
@@ -285,9 +295,9 @@ export function world(connection, light, switchView) {
       const part = parts[0];
       toy.respond(part);
       if (tab === 'home') {
-        if (part === 'mouth') tend('food',null,true);
-        else if (part === 'rock') tend('energy',null,true);
-        else if (['head','side','tummy'].includes(part)) tend('joy',null,true);
+        if (part === 'mouth') tend('food',null,{touched:true});
+        else if (part === 'rock') tend('energy',null,{touched:true});
+        else if (['head','side','tummy'].includes(part)) tend('joy',null,{touched:true});
         else say(words[part]);
       }
     }
@@ -353,7 +363,7 @@ export function world(connection, light, switchView) {
     if (!garden || snacks) return;
     if (kind==='food') {
       toy.respond(answer);
-      tend('food',null,true,reply);
+      tend('food',null,{touched:true,reply});
     } else join(kind,answer);
   }
   const vocabulary = {
@@ -366,7 +376,15 @@ export function world(connection, light, switchView) {
       store();
     }
   };
-  return {touch, pause, sync, friend, accept, vocabulary,
+  function setStyle(id,secret) {
+    state.style.id = id;
+    if (secret!==undefined && !state.style.found.includes(secret)) state.style.found.push(secret);
+    store();
+    const button = island.querySelector('[data-style-picker]');
+    if (button) button.textContent = styleLabel(state.style);
+  }
+  return {touch, pause, sync, friend, accept, vocabulary, setStyle,
+    get style(){ return state.style; },
     get visible(){ return !root.hidden; },
     get garden(){ return snacks ? null : garden; },
     get index(){ return state.active; },

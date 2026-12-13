@@ -47,6 +47,16 @@ Tap **Save & restore** beside the activity tabs at the top of Furby World. The d
 
 The browser generates a random 128-bit recovery code and derives separate keys for access and AES-GCM encryption. The Worker stores a hash of the access token, a revision number and encrypted snapshots in D1. The recovery code, Bluetooth identifiers and raw touch reports are excluded from uploads. The Worker checks revisions before writes, limits requests and rejects oversized snapshots.
 
+## Choose a personality
+
+Open **Remote → Play → Personality** under the antenna colours, or use the same button in **Furby World → Home**. Pick **DJ**, **Princess**, **Ninja**, **Pirate**, **Cat** or **Popstar**. Tap **Preview** to hear a built-in dream and see the antenna colour on a connected toy. Tap **Choose** to save it. Closing the picker leaves your choice unchanged.
+
+Try **Say hi** in Play, then pat Furby’s head. Release it and tap the tummy within six seconds to find a surprise. The personality button gives a hint for the next one. Each personality has two surprises. You can repeat them, and **Default** restores the usual reactions while keeping your discoveries. Your choice and discoveries are part of Furby World saves.
+
+These styles use existing recordings and lights. Some clips include a yawn or a snore. The labels on screen describe the reaction and may differ from the words you hear. Automatic greetings follow **Let Furby start conversations**. The piano, game prompts and care activities keep their original controls. Switching cancels queued reactions. A sound already playing on Furby can finish.
+
+![Personality picker with Pirate ready to preview](docs/personalities.png)
+
 ## Let Furby start conversations
 
 Tap **Connected** at the top of the screen, turn on **Let Furby start conversations**, then close the panel. The switch starts off and is remembered in this browser. Turn it off in the same place to cancel pending invitations. It leaves manual controls and the garden’s silent animations available.

@@ -1,3 +1,4 @@
+import { personalities } from './personalities.js';
 import { songPlayer } from './songs.js';
 import { conversations } from './conversations.js';
 import { world } from './world.js';
@@ -32,7 +33,7 @@ function tile(name, icon, label, tap) {
   return button;
 }
 
-export function activities(connection, light, tones) {
+export function activities(connection, light, tones, restoreLight) {
   const toy = connection.toy;
   const words = el('words');
   let mode;
@@ -50,8 +51,9 @@ export function activities(connection, light, tones) {
   const buttons = document.querySelectorAll('[data-mode]');
 
   function react(name) {
-    words.textContent = lists[mode][name].words;
-    toy.play(name);
+    const greeting = name==='hello' && personality.greet();
+    words.textContent = greeting || lists[mode][name].words;
+    if (!greeting) toy.play(name);
     clearTimeout(highlight);
     el('actions').querySelector('.picked')?.classList.remove('picked');
     const button = el(name);
@@ -185,14 +187,20 @@ export function activities(connection, light, tones) {
 
   function onTouch(pressed, side) {
     if (document.hidden || connection.state !== 'connected') return;
-    if (el('backups').open || el('dictionary').open) return;
+    if (el('backups').open || el('dictionary').open || el('personalities').open) return;
     const lastTouch = el('lastTouch');
     if (document.querySelector('dialog[open]')) {
       lastTouch.textContent = 'Detected ' + pressed.map(p => p === 'heldTail' ? 'held tail' : p).join(' + ');
       return;
     }
     if (chat.touch(pressed)) return;
-    if (island.touch(pressed,touchWords,side)) return;
+    const freePlay = island.visible ? island.garden : mode==='play';
+    const styled = freePlay && personality.touch(pressed);
+    if (island.touch(pressed,touchWords,side,styled)) return;
+    if (styled) {
+      words.textContent = styled;
+      return;
+    }
     if (mode==='songs' && songs.playing) {
       if (pressed.includes('antenna')) songs.join();
       return;
@@ -273,9 +281,11 @@ export function activities(connection, light, tones) {
   el('again').onclick = startGame;
 
   const island = world(connection,light,stopMusic);
-  const chat = conversations(connection,island,()=>mode);
+  const personality = personalities(connection,island,light,restoreLight,sync);
+  const chat = conversations(connection,island,()=>mode,personality);
 
   function pause() {
+    personality.stop();
     chat.stop();
     island.pause();
     stopMusic();
@@ -291,6 +301,7 @@ export function activities(connection, light, tones) {
     } else if (!connected) stopSinging();
     listen(connected);
     island.sync();
+    personality.sync();
     chat.sync();
     if (document.querySelector('dialog[open]')) stopMusic();
   }
@@ -305,6 +316,7 @@ export function activities(connection, light, tones) {
     el('actions').hidden = el('shuffle').hidden = !lists[mode];
     el('piano').hidden = mode !== 'piano' && mode !== 'songs';
     el('songs').hidden = mode !== 'songs';
+    el('remote').querySelector('[data-style-picker]').hidden = mode!=='play';
     el('remote').querySelector('.scene').hidden = mode === 'songs';
     el('piano').querySelector('.tune').hidden = mode === 'songs';
     if (mode==='songs') songs.sync();

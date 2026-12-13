@@ -105,3 +105,18 @@ The dictionary uses built-in reactions from the [bluefluff action list](https://
 | Oo-nye | You | 3, 3, 0, 7 | After a giggle |
 
 On a connected 2016 toy, use **Dictionary → Words** to play each example. Check that the target is audible at the indicated point. In **Practice**, try **Replay**, answer during the clue and listen for praise (39, 1, 9, 0) after it finishes. A wrong answer should let you retry quietly. Closing the dictionary during a clue should cancel pending praise. The browser tests verify command order with simulated Bluetooth. The clips and timing still need confirmation by ear.
+
+## Personalities
+
+Use [Personality Dreams in the community action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md#74---personality-dreams) for greetings and discoveries. The four decimal action fields are 74, 0, group and clip. Pat and tummy reactions use shorter built-in actions. All use the regular playback command (`13 00` in hex) and antenna colours use `14`. Selecting a personality writes only to the world save. The feature never requests or modifies packs, firmware or the toy's stored settings.
+
+| Style | Group | Greeting clip | Head then tummy | Second combination | Second clip |
+| --- | --- | --- | --- | --- | --- |
+| DJ | 0 | 0 | 1 | Tummy twice | 2 |
+| Princess | 1 | 0 | 1 | Head twice | 2 |
+| Ninja | 2 | 0 | 1 | Tummy then head | 2 |
+| Pirate | 3 | 2 | 0 | Tummy twice | 1 |
+| Cat | 5 | 0 | 1 | Head twice | 2 |
+| Popstar | 4 | 2 | 0 | Tummy then head | 1 |
+
+On a real toy, preview each greeting and compare its light with the picker. Try each combination with separate taps within 6.5 seconds, releasing each sensor before repeating it. Try a quick switch while a recording is playing, then disconnect and reconnect. Check that no old reaction starts after the switch. With conversations off, reconnecting should be quiet. The simulated Bluetooth tests check command order. The recordings and timing need confirmation on hardware.
