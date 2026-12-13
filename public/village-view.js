@@ -307,10 +307,19 @@ function dragFriends(map,signal,drop) {
   map.addEventListener('pointerup',e=>{
     if (!drag || drag.pointer!==e.pointerId) return;
     move(e);
-    const {target,pal}=drag;
+    const {target,pal,ghost}=drag;
     cancel();
     if (target) drop(Number(pal.dataset.pal),target.dataset.place);
+    else if (!ghost && e.pointerType==='touch') {
+      // A drop can scroll the panel into view. Handle the next tap on the
+      // captured friend, without relying on a delayed compatibility click.
+      suppressClick=true;
+      pal.click();
+    }
   },{signal});
+  map.addEventListener('touchend',e=>{
+    if (e.cancelable && e.target.closest('.buddy')) e.preventDefault();
+  },{signal,passive:false});
   function interrupted(e) {
     if (drag?.pointer===e.pointerId) cancel();
   }

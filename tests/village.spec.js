@@ -278,6 +278,7 @@ test('a phone drag can be cancelled or completed, and tapping brings care into v
   if (session) await touch('touchEnd');
   else await page.mouse.up();
   await expect(page.locator('[data-task=collect]')).toBeVisible();
+  await expect(page.locator('[data-task=collect]')).toBeInViewport({ratio:1});
   await page.locator('.buddy').tap();
   await expect(page.locator('.nursery')).toBeVisible();
   const controls=await page.locator('.careButtons').boundingBox();
@@ -285,4 +286,6 @@ test('a phone drag can be cancelled or completed, and tapping brings care into v
   const state=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
   expect(state.village.trips.tree.helper).toBe(0);
   expect(state.pets[0].hugs).toBe(0);
+  await page.locator('.buddy').tap();
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']).pets[0].hugs)).toBe(1);
 });
