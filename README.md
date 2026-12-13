@@ -58,7 +58,17 @@ Already have fruit? The guide skips to the repair. Tap another closed club to se
 
 #### What does my friend need?
 
-Tap a friend or their request to see which care button lights up. Choose **Feed**, **Wash**, **Hug** or **Nap**. If a friend needs medicine, choose **Find medicine** to visit the Crystals or **Heal** if you already have some. Tap the selected friend again to pet them. The bars show fullness, happiness, cleanliness and energy. **Feed** shows their favourite snack. With Furby connected, a tongue press also feeds the selected friend.
+Tap a friend or their request to see which care button lights up. Choose **Feed**, **Wash**, **Hug** or **Nap**. Tap the selected friend again to pet them. The bars show fullness, happiness, cleanliness and energy. **Feed** shows their favourite snack. With Furby connected, a tongue press also feeds the selected friend.
+
+**Feed** and **Wash** are always free. Open the **Care bag** to see how many supplies you have and how your friend feels about each one. Tap a place name to gather more. Tap an item to use one. If a friend asks for something you don’t have, the other item in the same row works too.
+
+| Need | Where to go | What to gather |
+| --- | --- | --- |
+| Fullness | Orchard | Fruit or juice |
+| Cleanliness | Dew flowers | Soap or shampoo |
+| Health | Crystals | Medicine for sneezes or balm for itchy fur |
+
+Food and cleaning supplies fill the whole bar and count towards today’s list. A favourite gives the biggest happiness boost. Even a strongly disliked item still meets the need.
 
 ![Pip wants a snack and Fin needs a nap. Feed is highlighted for Pip.](docs/village.png)
 
@@ -70,11 +80,11 @@ Drag a friend to a gathering spot to start a trip. You can also tap the spot, ch
 
 After you collect two gifts from the same spot with the same friend, they may offer to go back while you watch the village. Tap the offer to send them or **Not now** to quiet their offers until you reload. Trips never start on their own. With reduced motion on, you can still use the guide and start trips by hand.
 
-- **Orchard**, **Dew flowers** and **Crystals** provide fruit, soap and medicine. Different friends can visit different places at the same time. The portrait shows who is on the selected trip. Choose **Next helper** to send someone else to another destination. Each helper can take one trip at a time and still play with you. Tap any friend to return to care and play without interrupting a trip.
+- Tap a gathering spot to choose a supply. Dragging a friend or accepting their offer gathers the usual club material (fruit, soap or medicine). Different friends can visit different places at the same time. The portrait shows who is on the selected trip. Choose **Next helper** to send someone else to another destination. Each helper can take one trip at a time and still play with you. Tap any friend to return to care and play without interrupting a trip.
 - **Fishing**, **Flying**, **Diving** and **Dance** each have three levels. Each upgrade changes the building and earns more per trip. Select a club to see exactly what supplies you still need. Tap a hint to visit the right place. The four games are always available, including while a friend is out. Each win also earns one supply.
 - **Scout** shows a friend’s skill. The icon marks their speciality. They bring back one extra item on trips for that supply. Gathering takes 10 seconds and a club trip takes 30 seconds. At three and eight completed trips, that friend gets two seconds faster.
 - **Collect gifts** when you return. The trip finishes even if you close the app. Nothing goes into the bag until you collect it. Tap the green collection button in the village to jump to a finished trip.
-- **Feast** and **Scrub** in the village spend one fruit or soap to fill a bar. **Feed** and **Wash** are always free. Club trips make friends hungry and dirty. A friend who finishes a club trip with cleanliness at 25 or less needs medicine before their next club trip. Tap **Find medicine** to visit Crystals, then **Heal** in the village. Poorly friends can still gather supplies.
+- Club trips make friends hungry and dirty. A friend who finishes a club trip with cleanliness at 25 or less feels poorly. They can still gather supplies. Visit **Crystals** and bring back medicine or balm. Give them either treatment from the **Care bag** before their next club trip.
 
 ### Friends
 
@@ -89,8 +99,8 @@ The cards show favourite playmates and dances learned. Your save remembers which
 Each card shows a hint for the next discovery. Tap **Traits** to see all three. You can unlock them in any order, and earlier play counts.
 
 - Select the friend, tap **Save & play**, then use the move in their hint three times under the village map. Pip becomes a **Ball star** who throws a sparkling ball. Mochi becomes a **Cuddle bug** who invites friends for a group hug. Sunny becomes a **Music lover** who starts dance parties.
-- Look after a friend until they reach level 2. A **Caring** friend visits a poorly pal. The pal still needs medicine.
-- Collect three trip gifts with the same helper to reach Scout 2. An **Explorer** points out where to find their favourite supply.
+- Look after a friend until they reach level 2. A **Caring** friend visits a poorly pal. The pal still needs treatment.
+- Collect three trip gifts with the same helper to reach Scout 2. An **Explorer** points out where to find their Scout speciality.
 
 Friends keep their traits when you rename them, send them away or restore a save. Their reactions in the village cost nothing and give no rewards. The toy keeps the personality you chose for it.
 

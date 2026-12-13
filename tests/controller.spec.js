@@ -2668,3 +2668,22 @@ test('a second discovery opens its own destination while the first gift waits',a
   await tap('.tripLink');
   await expect(page.locator('[data-place=tree]')).toHaveAttribute('aria-pressed','true');
 });
+
+test('connected care plays one matching prompt per supply and accepts a different treatment',async({page})=>{
+  await mockBluetooth(page);
+  await page.evaluate(()=>{
+    localStorage.setItem('furby.world.v2',JSON.stringify({pets:[{sick:true}],
+      village:{bag:{juice:2,shampoo:2,balm:2}}}));
+    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v2'}));
+  });
+  await page.locator('#primary [data-page=world]').tap();
+  await expect(page.locator('.bubble')).toHaveText('Medicine, please!');
+  await expect(page.locator('.requested')).toHaveAttribute('data-use','balm');
+  for (const item of ['juice','shampoo','balm']) await page.locator('[data-use='+item+']').tap();
+  await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2))))
+    .toEqual([[56,3,13,0],[56,1,1,0],[72,10,6,0]]);
+  const s=await getWorld(page);
+  expect(s.village.bag).toMatchObject({juice:1,shampoo:1,balm:1});
+  expect(s.pets[0].sick).toBe(false);
+  expect(s.today).toEqual(['food','clean']);
+});

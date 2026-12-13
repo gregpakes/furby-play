@@ -480,3 +480,18 @@ test('a legacy encrypted save upgrades in place and rejects old writes and delet
   await page.locator('#erase').tap();
   await expect(page.locator('#cloudState')).toHaveText('Local only');
 });
+
+test('an older save file keeps the original supplies and an unfinished trip',async({page})=>{
+  await open(page);
+  await page.locator('#settingsButton').tap();
+  await page.locator('#saveButton').tap();
+  const state={stars:0,pets:[{}],village:{bag:{fruit:8,soap:4,medicine:2},trips:{tree:{helper:0,end:1}}}};
+  await page.locator('#importSave').setInputFiles({name:'old-bag.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify({version:1,time:Date.now(),state}))});
+  await page.locator('#choices button').first().tap();
+  await page.locator('#closeSaves').tap();
+  await page.locator('[data-place=tree]').tap();
+  await page.locator('[data-task=collect]').tap();
+  const saved=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
+  expect(saved.village.bag).toEqual({fruit:10,soap:4,medicine:2,juice:0,shampoo:0,balm:0});
+});

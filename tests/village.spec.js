@@ -557,3 +557,50 @@ test('a friend’s next hint, discovery and badge follow them through a visit an
   await expect(card.locator('p').first()).toContainText('Throws a sparkling ball.');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test('a poorly friend can find balm with an empty bag and still use free care on a phone',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await visitVillage(page,{stars:3,pets:[{},{sick:true}],active:1});
+  await expect(page.locator('.bubble')).toHaveText('Balm, please!');
+  const bag=page.locator('.bag');
+  await expect(bag.locator('[data-use]')).toHaveCount(6);
+  await expect(bag.locator('[data-use]:enabled')).toHaveCount(0);
+  await expect(bag.locator('[data-go]')).toHaveText(['Orchard ›','Dew flowers ›','Find balm · Crystals ›']);
+  await expect(bag).toContainText('Itchy fur · Try balm. Medicine works too.');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  await bag.locator('[data-find]').tap();
+  await expect(page.locator('.destination button').first()).toContainText('Gather balm');
+  await page.locator('[data-task=extra]').tap();
+  await page.reload();
+  await page.clock.fastForward(11000);
+  await page.locator('[data-place=gems]').tap();
+  await page.locator('[data-task=collect]').tap();
+  await expect(page.locator('[data-stock=balm] b')).toHaveText('1');
+  await page.locator('.guidepost [data-resume]').tap();
+  await expect(page.locator('.requested')).toHaveAttribute('data-use','balm');
+  await page.locator('[data-use=balm]').tap();
+  await expect(page.locator('.bubble')).toHaveText('All better!');
+  await expect(page.locator('.daily .done')).toHaveCount(0);
+  await page.locator('.careButtons [data-care=food]').tap();
+  await page.locator('[data-snack=cake]').tap();
+  await page.locator('.careButtons [data-care=clean]').tap();
+  await expect(page.locator('.daily .done')).toHaveCount(2);
+  const s=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
+  expect(s.pets[1].sick).toBe(false);
+  expect(s.village.bag.balm).toBe(0);
+});
+
+test('another food meets the request without spending the preferred item or paying twice',async({page})=>{
+  await visitVillage(page,{pets:[{food:12}],village:{bag:{fruit:1,juice:2}}});
+  await expect(page.locator('.bubble')).toHaveText('Fruit, please!');
+  await expect(page.locator('[data-use=fruit]')).toContainText('Favourite');
+  const juice=page.locator('[data-use=juice]');
+  await juice.dblclick();
+  await expect(juice).toBeDisabled();
+  await expect(juice).toContainText('I like that!');
+  await expect(page.locator('.bubble')).toHaveText('I like that! +1 ★');
+  const s=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
+  expect(s.village.bag).toMatchObject({fruit:1,juice:1});
+  expect(s.pets[0]).toMatchObject({food:100,hugs:1});
+  expect(s.today).toEqual(['food']);
+});
