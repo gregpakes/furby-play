@@ -5,14 +5,14 @@
 #worldToggle { background:#ffe38e; box-shadow:0 4px #f3b94f; white-space:nowrap; margin-right:auto }
 header h1{margin-right:0}
 #world { --purple:#6730cc; text-align:center }
-.worldTabs,.pageTitle,.gardenFoot,.personality,.daily,.gamebar,#naming,#controls,.victory>div {
+.worldTabs,.pageTitle,.gardenFoot,.personality,.daily,#naming,#controls,.victory>div {
   display:flex; align-items:center; justify-content:space-between; gap:12px;
 }
 .worldTabs { justify-content:flex-start; margin-bottom:21px }
 .worldTabs button[aria-pressed=true],#island #controls button[aria-pressed=true],#island #controls .lit {
   background:var(--violet); color:white; box-shadow:0 4px #5228b8;
 }
-#stars,.gamebar b,.pageTitle>b,.personality b { margin-left:auto; background:#ffeaa9; padding:9px 17px; border-radius:25px; white-space:nowrap }
+#stars,#points,.pageTitle>b,.personality b { margin-left:auto; background:#ffeaa9; padding:9px 17px; border-radius:25px; white-space:nowrap }
 .habitat { display:grid; grid-template-columns:1.5fr 1fr; gap:18px }
 .garden,.nursery,.board,.victory { border-radius:32px; overflow:hidden; position:relative; box-shadow:0 5px #d9c8f4 }
 .garden { background:#c7f1e3 url(garden.svg) center/cover; min-height:365px; box-shadow:0 5px #57c592 }
@@ -47,7 +47,7 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 #island .careButtons button:nth-child(4n){background:#ebe0ff;box-shadow:0 4px #d0b3f6}
 .careButtons span { font-size:clamp(30px,3.7vw,44px) }
 .nursery p { margin:0 }
-.daily,.pageTitle,.gamebar,#naming { background:#f1e8ff; padding:13px 20px; margin:22px 0 16px; border-radius:25px }
+.daily,.pageTitle,#naming { background:#f1e8ff; padding:13px 20px; margin:22px 0 16px; border-radius:25px }
 .daily b,#naming label { font:600 22px Fredoka; text-align:left }
 #island .daily button { font-size:18px; color:#6c3fb7 }
 #island .daily .done { background:#c0f6d7; color:#246745; box-shadow:0 4px #9cd9b6 }
@@ -74,7 +74,8 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 .dance { --scene:radial-gradient(ellipse at top,#ff98ce,#9654da 70%,#6734b0); --text:white }
 .tip { margin:18px auto 10px; max-width:680px; color:#67517f }
 .board { background:var(--scene); height:clamp(270px,43vh,440px) }
-#call { position:absolute; z-index:2; top:14px; left:50%; transform:translateX(-50%); width:max-content; max-width:95%; border-radius:28px; background:white; font:600 clamp(18px,2.5vw,28px) Fredoka; padding:9px 18px }
+#points { position:absolute; top:14px; right:14px; z-index:2; padding:8px 14px }
+#call { position:absolute; z-index:2; top:14px; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 190px); border-radius:28px; background:white; font:600 clamp(18px,2.5vw,28px) Fredoka; padding:9px 18px }
 #stage { position:absolute; inset:65px 0 0 }
 #controls,.victory>div { margin-top:18px; justify-content:center }
 #island #controls button { font-size:clamp(17px,2.5vw,25px); min-height:55px; flex:1; max-width:240px; background:#ffdf86; box-shadow:0 4px #edb154 }
@@ -128,15 +129,15 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
   .garden{min-height:300px}
   .worldTabs{gap:5px;flex-wrap:wrap;justify-content:center}
   .worldTabs button,#island .pageTitle button{padding:6px 10px;font-size:16px}
-  #stars,.pageTitle>b,.gamebar b{font-size:15px;padding:8px;margin:0}
-  .daily,.pageTitle,.gamebar{padding:10px;gap:7px;flex-wrap:wrap}
+  #stars,.pageTitle>b,#points{font-size:15px;padding:8px;margin:0}
+  .daily,.pageTitle{padding:10px;gap:7px;flex-wrap:wrap}
   .daily b{width:100%;text-align:center}
   .daily button{flex:auto}
   .friends,.clubs,.stamps{grid-template-columns:repeat(2,1fr);gap:14px}
   #island .clubs button{min-height:155px;gap:6px}
-  .pageTitle h2,.gamebar h2{font-size:22px}
+  .pageTitle h2{font-size:22px}
   #controls{gap:6px}
-  #island #controls button,#island .gamebar button{padding:8px}
+  #island #controls button{padding:8px}
   #island .egg svg{width:29px;height:31px}
   .victory>div{flex-wrap:wrap}
   .bubble{font-size:18px}
@@ -226,3 +227,8 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 .saveBody button:disabled { opacity:.6; cursor:wait }
 #saveFeedback { color:#764714 }
 @media(max-width:500px){.saveBody{padding:0 12px 14px}}
+
+@media(max-width:740px) {
+  #call {left:12px; transform:none; max-width:calc(100% - 88px); padding:7px 12px; font-size:17px}
+  #points {right:10px; padding:7px 10px}
+}

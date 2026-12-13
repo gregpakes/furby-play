@@ -45,6 +45,7 @@ test('opt-in encrypted cloud save restores after all local data is cleared',asyn
   await recover(page,code);
   await expect(page.locator('.name')).toContainText('Moonflower');
   await expect(page.locator('#stars')).toContainText('2');
+  await expect(page.locator('[data-room=toilet]')).toContainText('Time to go!');
   await page.locator('#versions').tap();
   await expect(page.locator('#choices button')).toHaveCount(2);
   await page.locator('#choices button').last().tap();

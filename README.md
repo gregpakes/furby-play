@@ -11,7 +11,19 @@ Open [Furby World](https://furby-play.com/#world) in Safari. Connect Furby for p
 - **Home** starts with Pip. Tap your friend to see how they feel, offer a favourite food, wash them, have a hug or take a nap. A tongue press feeds your friend. Petting counts as a hug. Tap the name to change it.
 - **Games** awards two stars per win. In Fishing, wait for Furby to ask for a tail pull, then press its tongue with a finger to feed it the catch. In Dance Party, follow Furby’s spoken requests for a tummy rub, a squeeze or a tail pull. Use **Hear again** to repeat either game’s prompt. In Flying start upright, then hold a tilt for a quarter of a second and straighten up between steps. Tapping the left or right side also steers. Green locks the star in place. Steering pauses during take-off and celebrations. In Diving tilt between shells and pat the head when the antenna turns green. Leaving a game or opening help stops that round.
 - **Friends** has six original pets. The five eggs open at 3, 8, 15, 24 and 35 total stars. Choose a pet, edit its name if you like and tap **Save & play**. Each has its own needs, favourite food and friendship level.
-- **Stickers** shows eight goals. Give a snack, wash a friend and win a game for one extra star each per local day. Completing all three earns two more stars. The first win of the day earns enough for your first egg.
+- **Stickers** shows twelve goals. Give a snack, wash a friend and win a game for one extra star each per local day. Completing all three earns two more stars. The first win of the day earns enough for your first friend egg.
+
+### Play with the toy
+
+![Melon loaded in the Food Cannon](docs/cannon.png)
+
+**Food Cannon**, **Toilet** and **Egg nest** appear on Home and Games. Use the tabs to leave an activity. There is no countdown. **Hear again** repeats the toy’s prompt. **Show button** lets you help if a sensor misses a move. Care activities leave the sound to Furby.
+
+1. **Food Cannon** — Tap or drag a snack, then tap Launch or pull the launch button down. Shake Furby gently for fizzy pop, pull the tail for beans or chilli, or tickle the tummy for juice. For melon, press the tongue with a finger and wipe the splats. Wipe steam away for soup. Clear the frost and pat the head for ice cream. Only virtual food goes in the cannon.
+2. **Toilet** — Feed Furby first. Hold the toy over the picture, squeeze the sides and see which surprise appears. Wiggle the antenna or tap Flush. Each flush earns an egg. The seven cannon foods unlock different surprises. Quick Feed also works and gives a rainbow.
+3. **Egg nest** — Squeeze the sides to lay an egg, then pat the head three times or tap the shell. Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Collect Pebble, Honey and Frost in Stickers. These hatchlings are separate from the six friends you can name and care for.
+
+The latest feeding challenge, toilet stage, waiting eggs, shell cracks and collections are part of the world save. Reopening a partly cleared screen starts that wipe step again.
 
 Progress saves automatically in the current browser profile on the tablet. Clearing website data removes this local copy and any saved recovery code. Progress is separate from Bluetooth permission and does not change the toy’s saved state.
 

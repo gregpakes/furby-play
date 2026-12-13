@@ -34,7 +34,7 @@ export function restore(data, now = Date.now()) {
   }
   const wins = Object.fromEntries(games.map(g => [g,integer(data?.wins?.[g])]));
   const today = Object.keys(chores).filter(k => Array.isArray(data?.today) && data.today.includes(k));
-  const state = {stars, pets, wins, today, day:data?.day, days:integer(data?.days),
+  const state = {stars, pets, wins, today, play:restorePlay(data?.play), day:data?.day, days:integer(data?.days),
     active:Math.min(pets.length-1,integer(data?.active))};
   refresh(state,now);
   return state;
@@ -75,6 +75,7 @@ export function hatch(state) {
 export function careFor(state, action, snack) {
   refresh(state);
   const p = state.pets[state.active];
+  if (action === 'food' && !state.play.meal) state.play.meal = 'snack';
   const game = games.includes(action);
   const favourite = snack === friends[state.active][2];
   const task = game ? 'game' : action;
@@ -110,4 +111,65 @@ export function wish(p) {
   if (p.food <= 35) return 'Snack, please!';
   if (p.joy <= 35) return 'Can I have a hug?';
   return p.hugs > 9 ? 'Best friends!' : 'Let’s play!';
+}
+
+// One shared belly and nest for the physical toy, regardless of the selected friend.
+export const recipes = {
+  fizz: ['🥤','Fizzy pop',['shake'],'Buuurp!','🫧','Bubble bath'],
+  melon: ['🍉','Melon',['mouth','wipe'],'Splat!','🍓','Berry swirl'],
+  iceCream: ['🍦','Ice cream',['wipe','head'],'All better!','❄️','Snowflake'],
+  beans: ['🫘','Beans',['tail'],'Poooot!','💨','Whoosh'],
+  chilli: ['🌶️','Chilli',['tail'],'Fire out!','🔥','Fireball'],
+  soup: ['🍜','Hot soup',['wipe'],'Steam gone!','☁️','Fluffy cloud'],
+  juice: ['🧃','Juice',['tummy'],'Splooosh!','🌊','Tidal wave']
+};
+export const treasures = ['Silver','Gold','Diamond'];
+
+function restorePlay(data) {
+  const dish = key => typeof key === 'string' && Object.hasOwn(recipes,key);
+  const meal = dish(data?.meal) || data?.meal === 'snack' ? data.meal : '';
+  const pending = dish(data?.pending) ? data.pending : '';
+  const ready = Math.min(999999,integer(data?.ready));
+  return {
+    pending, step:pending ? Math.min(integer(data.step),recipes[pending][2].length-1) : 0,
+    meal, flush:!!meal && data?.flush === true,
+    ready, cracks:ready && Number.isInteger(data?.cracks) ? Math.min(2,Math.max(-1,data.cracks)) : -1,
+    eggs:treasures.map((_,i)=>Math.min(999999,integer(data?.eggs?.[i]))),
+    found:Object.keys(recipes).filter(k=>Array.isArray(data?.found) && data.found.includes(k))
+  };
+}
+
+export function nextEgg(play) {
+  return play.eggs.reduce((a,b)=>a+b,0) % treasures.length;
+}
+
+export function careStep(state, action) {
+  const p = state.play;
+  const before = state.stars;
+  if (p.pending && recipes[p.pending][2][p.step] === action) {
+    if (++p.step === recipes[p.pending][2].length) {
+      careFor(state,'food',p.pending);
+      if (!p.flush) p.meal = p.pending;
+      p.pending = '';
+      p.step = 0;
+      state.stars++;
+    }
+  } else if (action === 'squeeze' && p.meal && !p.flush) {
+    p.flush = true;
+  } else if (action === 'flush' && p.flush) {
+    if (p.meal !== 'snack' && !p.found.includes(p.meal)) p.found.push(p.meal);
+    p.flush = false;
+    p.meal = '';
+    p.ready++;
+    state.stars++;
+  } else if (action === 'lay' && p.ready && p.cracks < 0) {
+    p.cracks = 0;
+  } else if (action === 'crack' && p.ready && p.cracks >= 0 && ++p.cracks === 3) {
+    const tier = nextEgg(p);
+    state.stars += tier + 1;
+    p.eggs[tier]++;
+    p.cracks = -1;
+    p.ready--;
+  }
+  return state.stars - before;
 }

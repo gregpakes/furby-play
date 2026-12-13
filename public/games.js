@@ -53,8 +53,8 @@ export function startGame(root, game, active, setLight, connection, complete) {
     cancelTune?.();
     root.onclick = null;
   }
-  root.innerHTML = `<div class="gamebar"><button data-exit>‹ Games</button><h2>${name}</h2><b id="points"></b></div>
-    <div class="board ${game}"><div id="call" role="status"></div><div id="stage"></div></div>
+  root.innerHTML = `<div class="board ${game}" role="group" aria-label="${name}">
+      <div id="call" role="status"></div><b id="points"></b><div id="stage"></div></div>
     <div id="hands" hidden><span id="heard" role="status"></span><button id="repeatCue" hidden>Hear again</button><button id="assist"></button></div>
     <div id="controls"></div><p class="tip">${connected ? directions[game] : hint}</p>`;
   const find = id => root.querySelector('#'+id);

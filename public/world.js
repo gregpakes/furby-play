@@ -3,7 +3,8 @@ import { cafe } from './furby.js';
 import { friends, games, worldKey, load, save, refresh, hatch, careFor, meters, chores, wish } from './progress.js';
 import { petArt } from './art.js';
 import { clubs, startGame } from './games.js';
-import { enableSound, music } from './sound.js';
+import { enableSound } from './sound.js';
+import { stations, startCare } from './care.js';
 
 const el = id => document.getElementById(id);
 const tabs = {home:'Home', games:'Games', friends:'Friends', stickers:'Stickers'};
@@ -12,7 +13,11 @@ const rewards = [
   ['🌈','Finish a daily list',s => s.days > 0],
   ['🐣','Hatch a friend',s => s.pets.length > 1],
   ['💞','Reach friendship 3',s => s.pets.some(p=>p.hugs >= 10)],
-  ['👑','Collect all six',s => s.pets.length === friends.length]
+  ['👑','Collect all six',s => s.pets.length === friends.length],
+  ['🫧','All 7 surprises',s => s.play.found.length===7],
+  ['🩶','Pebble · Silver',s => s.play.eggs[0]>0],
+  ['🍯','Honey · Gold',s => s.play.eggs[1]>0],
+  ['💎','Frost · Diamond',s => s.play.eggs[2]>0]
 ];
 const traits = ['What’s in that egg?', 'Five more minutes…', 'Let’s go diving!', 'Hee hee!', 'Let’s dance!', 'Tickle attack!'];
 const acts = {
@@ -27,7 +32,7 @@ export function world(connection, light, switchView) {
   let state = load();
   const toy = connection.toy;
   let tab = 'home';
-  let game;
+  let game, room;
   let message = '';
   let snacks = false;
   const friend = () => state.pets[state.active];
@@ -75,6 +80,7 @@ export function world(connection, light, switchView) {
             `<label>${label}<progress max="100" value="${p[k]}">${p[k]}%</progress></label>`).join('')}</div>`}
         <div class="careButtons ${snacks ? 'snacks' : ''}">${buttons}</div>
       </div></div>
+      ${stations(state.play)}
       <div class="daily"><b>${state.today.length === 3 ? '🌈 All done!' : 'Today’s list'}</b>
         ${Object.entries(chores).map(([id,label]) =>
           `<button class="${state.today.includes(id)?'done':''}" ${id==='game'?'data-tab="games"':'data-care="'+id+'"'}>
@@ -109,15 +115,18 @@ export function world(connection, light, switchView) {
     island.innerHTML = `<div class="pageTitle"><h2>Pick a game</h2><b>Earn 2 ★ per win</b></div>
       <div class="clubs">${games.map(id => `<button data-club="${id}" class="${id}">
         <span>${clubs[id][1]}</span>${clubs[id][0]}<small>${state.wins[id]} won</small></button>`).join('')}</div>
+      ${stations(state.play)}
       <p class="tip">${connection.state === 'connected' ? 'Furby leads! Follow the voice and lights. Tap Show buttons for help.' : 'Screen preview · Connect Furby to hear the calls and play with the toy.'}</p>`;
   }
   function stickers() {
-    island.innerHTML = `<div class="pageTitle"><h2>Stickers · ${rewards.filter(r=>r[2](state)).length}/8</h2>${eggButton()}</div>
+    island.innerHTML = `<div class="pageTitle"><h2>Stickers · ${rewards.filter(r=>r[2](state)).length}/${rewards.length}</h2>${eggButton()}</div>
       <div class="stamps">${rewards.map(([icon,title,has]) =>
         `<div class="${has(state)?'earned':''}"><span>${icon}</span>${title}<small>${has(state)?'✓ Collected':'To unlock'}</small></div>`).join('')}</div>
       <p class="tip">Complete today’s three tasks for 2 bonus stars. Each task also earns a star.</p>`;
   }
   function show(next, text = '') {
+    room?.stop();
+    room = null;
     game?.stop();
     game = null;
     snacks = false;
@@ -131,14 +140,20 @@ export function world(connection, light, switchView) {
     ({home, games:menu, friends:collection, stickers})[tab]();
   }
 
+  function visit(id) {
+    show(tab);
+    room = startCare(island,id,state,connection,light,store);
+    if (island.getBoundingClientRect().top < 0) island.scrollIntoView();
+  }
+
   function play(id) {
+    enableSound();
     show('games');
     const startCount = state.pets.length;
     game = startGame(island,id,state.active,light,connection,() => {
       game = null;
       const points = careFor(state,id);
       store();
-      music([0,2,4,7],.15);
       light(3);
       toy.respond({dance:'encore',fishing:'cheer',flying:'dance',diving:'treasure'}[id]);
       island.innerHTML = `<div class="victory" role="status">${petArt(state.active)}<h2>You did it! +${points} ★</h2>
@@ -161,7 +176,6 @@ export function world(connection, light, switchView) {
     if (earned) message += ' +' + earned + ' ★';
     if (!touched) toy.play(snack || acts[action][3]);
     light({food:1,clean:5,joy:0,energy:7}[action]);
-    if (action !== 'food') music([2,5],.14);
     snacks = false;
     home();
   }
@@ -173,13 +187,12 @@ export function world(connection, light, switchView) {
     void buddy.offsetWidth;
     buddy.classList.add('bounce');
   }
-  root.addEventListener('click', enableSound, true);
   root.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
     const d = button.dataset;
     if (d.tab) show(d.tab);
-    else if ('exit' in d) show('games');
+    else if (d.room) visit(d.room);
     else if (d.club) play(d.club);
     else if (d.care) tend(d.care);
     else if (d.snack) tend('food',d.snack);
@@ -190,7 +203,6 @@ export function world(connection, light, switchView) {
       show('friends');
     } else if ('hatch' in d && hatch(state)) {
       store();
-      music([0,2,4,5,7],.13);
       light(3);
       toy.play('hello');
       show('home','I just hatched!');
@@ -206,13 +218,13 @@ export function world(connection, light, switchView) {
       store();
       home();
       say(request === 'Let’s play!' ? traits[state.active] : request);
-      music([4,7],.12);
     }
   });
 
   function touch(parts, words, side) {
     if (root.hidden) return false;
-    if (game) game.touch(parts,side);
+    if (room) room.touch(parts);
+    else if (game) game.touch(parts,side);
     else if (words[parts[0]]) {
       const part = parts[0];
       toy.respond(part);
@@ -227,6 +239,13 @@ export function world(connection, light, switchView) {
   }
 
   function pause() {
+    if (room) {
+      const id = room.id;
+      room.stop();
+      room = null;
+      island.innerHTML = `<div class="victory"><h2>Paused</h2><div><button data-room="${id}">Continue</button><button data-tab="home">Home</button></div></div>`;
+      return;
+    }
     if (!game) return;
     const paused = game.id;
     game.stop();
@@ -237,6 +256,9 @@ export function world(connection, light, switchView) {
   function sync() {
     if (root.hidden) return;
     if (document.hidden || document.querySelector('dialog[open]')) pause();
+    else if (room) {
+      if (room.connected !== (connection.state === 'connected')) visit(room.id);
+    }
     else if (game && game.connected !== (connection.state === 'connected')) play(game.id);
     else if (tab === 'games' && island.querySelector('.clubs')) menu();
     else if (tab === 'home') { refresh(state); home(); }
@@ -259,7 +281,6 @@ export function world(connection, light, switchView) {
     window.scrollTo(0,0);
   }
   el('worldToggle').onclick = () => {
-    if (root.hidden) enableSound();
     location.hash = root.hidden ? 'world' : '';
   };
   window.addEventListener('storage',event => {

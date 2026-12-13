@@ -68,7 +68,17 @@ const responses = {
   look: [[39,0,0,0]],
   treasure: [[39,0,4,1]],
   hungry: [[23,0,0,3]],
-  poorly: [[22,0,0,2]]
+  poorly: [[22,0,0,2]],
+  // Built-in voice groups identified in 2.2.2's Furby interaction settings.
+  loaded: [[37,0,5,0]], munch: [[56,3,0,0]], slurp: [[56,3,0,4]],
+  shakePlease: [[65,0,5,0]], burp: [[16,0,2,0],[16,0,2,1]],
+  stuck: [[56,2,1,1]], spit: [[56,3,14,0]], wiped: [[34,0,0,2]],
+  cold: [[56,1,3,0]], patPlease: [[65,0,2,0]], better: [[72,10,6,0]],
+  steam: [[56,1,2,0]], spicy: [[56,3,11,0]], spray: [[39,1,3,0]],
+  squeezePlease: [[65,0,1,0]], toiletTime: [[56,0,1,0]], strain: [[56,2,0,0]],
+  finished: [[56,2,2,0]], flush: [[56,2,3,0]],
+  lay: [[42,0,4,0]], laid: [[42,1,0,0]], crack: [[39,0,3,0],[39,0,3,1]],
+  silverEgg: [[39,0,4,0]], goldEgg: [[39,3,7,0]], diamondEgg: [[39,3,8,0]]
 };
 const reactions = { ...actions, ...cafe, ...care };
 

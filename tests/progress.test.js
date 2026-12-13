@@ -31,3 +31,56 @@ test('unlock boundaries, switching, safe bounds and recovery',()=>{
   assert.match(wish(s.pets[5]),/bath/);
   assert.equal(s.pets.length,6);
 });
+
+test('all snack challenges, rewards, nest and old saves survive serialisation',async()=>{
+  const {recipes,careStep,nextEgg} = await import('../public/progress.js');
+  let s = restore({pets:[{name:'Comet'}],stars:6});
+  assert.equal(s.pets[0].name,'Comet');
+  assert.equal(careStep(s,'flush'),0);
+  assert.equal(careStep(s,'lay'),0);
+  assert.equal(s.play.cracks,-1);
+  for (const [i,key] of Object.keys(recipes).entries()) {
+    s.play.pending=key;
+    for(const action of recipes[key][2]){
+      s=restore(JSON.parse(JSON.stringify(s)));
+      careStep(s,action);
+    }
+    assert.equal(s.play.pending,'');
+    assert.equal(s.play.meal,key);
+    assert.equal(careStep(s,'flush'),0);
+    careStep(s,'squeeze');
+    assert.equal(careStep(s,'flush'),1);
+    assert.equal(careStep(s,'flush'),0);
+    assert.equal(nextEgg(s.play),i%3);
+    careStep(s,'lay');
+    assert.equal(careStep(s,'crack'),0);
+    assert.equal(careStep(s,'crack'),0);
+    s=restore(s);
+    assert.equal(careStep(s,'crack'),1+i%3);
+    assert.equal(careStep(s,'crack'),0);
+  }
+  assert.deepEqual(s.play.eggs,[3,2,2]);
+  assert.equal(s.play.found.length,7);
+  const bad=restore({play:{pending:'__proto__',meal:'bad',flush:true,cracks:44,eggs:[-1,{},'x']}});
+  assert.deepEqual(bad.play,restore().play);
+});
+
+test('additional care earns another egg without overwriting a cracked shell',async()=>{
+  const {careStep} = await import('../public/progress.js');
+  const s = restore();
+  for (let i=0;i<2;i++) {
+    careFor(s,'food','apple');
+    careStep(s,'squeeze');
+    careStep(s,'flush');
+    if (!i) {
+      careStep(s,'lay');
+      careStep(s,'crack');
+    }
+  }
+  assert.equal(s.play.ready,2);
+  assert.equal(s.play.cracks,1);
+  careStep(s,'crack');
+  careStep(s,'crack');
+  assert.equal(s.play.ready,1);
+  assert.equal(s.play.cracks,-1);
+});
