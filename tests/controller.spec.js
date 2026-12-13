@@ -1018,9 +1018,20 @@ for (const method of ['lift','tummy','picture']) test('no squeeze needed for toi
   else await page.evaluate(()=>report([33,0,2,0,1]));
   await tap('[data-do=flush]');
   await tap('[data-room=eggs]');
-  await page.evaluate(()=>{report([33,0,0,0,1]);report([33,0,0,64,1]);});
-  await expect(page.locator('[data-phase=lay]')).toBeVisible();
-  if (method==='tummy') await page.evaluate(()=>report([33,0,2,0,1]));
+  await expect(page.locator('.careCall')).toContainText('Lift Furby to lay');
+  if (method==='lift') {
+    // Still holding Furby from the toilet. Wait for a fresh pickup.
+    await page.evaluate(()=>report([33,0,0,64,1]));
+    await expect(page.locator('[data-phase=lay]')).toBeVisible();
+    await page.evaluate(()=>{
+      report([33,0,0,0,1]);
+      report([33,0,0,64,1]);
+      report([33,0,0,64,1]);
+      report([33,0,0,0,1]);
+      report([33,0,0,64,1]);
+    });
+  } else if (method==='tummy') await page.evaluate(()=>{report([33,0,0,0,1]);report([33,0,2,0,1]);});
   else await tap('button.basket');
   await expect(page.locator('[data-do=crack]')).toBeVisible();
+  await expect(page.locator('.careCall')).toContainText('0/3');
 });

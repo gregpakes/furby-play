@@ -190,8 +190,8 @@ export function startCare(root, id, state, connection, light, store) {
         p.meal?link('toilet'):link('cannon'),counts);
     } else if (!held) {
       const target = `<button class="basket" data-do="picture" aria-label="Tap nest">${icon('nest')}</button>`;
-      scene('lay',toy.readsTouches ? 'Tap Furby’s tummy or side!' : 'Tap the nest!',target,'',
-        (toy.readsTouches ? 'Or tap the nest to lay the egg.' : 'Help Furby lay an egg.')+counts);
+      scene('lay',toy.readsTouches ? 'Lift Furby to lay an egg!' : 'Tap the nest!',target,'',
+        (toy.readsTouches ? 'Or tap his tummy, either side or the nest.' : 'Help Furby lay an egg.')+counts);
       light(0,signal);
       speak('lay');
       prompt('side','squeezePlease',1700);
@@ -222,8 +222,7 @@ export function startCare(root, id, state, connection, light, store) {
     if (signal.aborted) return;
     if (phase==='flush' && parts.includes('antenna')) return flush();
     if (phase==='nest' && parts.includes('head')) return crack();
-    const helpSqueeze = expected==='side' && (parts.includes('tummy') ||
-      (phase==='squeeze' && parts.includes('lift')));
+    const helpSqueeze = expected==='side' && (parts.includes('tummy') || parts.includes('lift'));
     if (!expected || (!helpSqueeze && !parts.includes(expected))) return;
     if (expected==='shake' && performance.now()<ignoreShakeUntil) return;
     if (phase==='ask') finishStep(expected);
