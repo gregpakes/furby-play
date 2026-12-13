@@ -261,6 +261,14 @@ For a Home Screen shortcut, tap **Share → Add to Home Screen**. If you see **O
 
 The automated tests simulate Bluetooth. The [beacio developer documentation](https://beacio.com/docs) describes support for retrieving previously approved devices. Actual behaviour depends on the extension, permissions and toy firmware.
 
+### If Furby goes quiet or disconnects
+
+Tap **Connected → Connection diagnostics**. While reconnecting, use **Settings → How to connect → Connection diagnostics**. The panel shows how long ago the browser last sent a command successfully and received a message from Furby. A successful write alone doesn't confirm that the toy played a reaction.
+
+Tap **Copy log** before reloading to keep the last 60 events, newest first. The log includes local times, activities, failures and retries. It stays in this tab and excludes device IDs, names and raw Bluetooth messages. **Clear log** removes the entries. A browser disconnect doesn't tell us whether the toy lost power, fell asleep or went out of range. The [Bluetooth service list](https://github.com/Jeija/bluefluff/blob/master/doc/bluetooth.md) and [power report](https://github.com/Jeija/bluefluff/blob/master/doc/nordic.md) provide no verified battery percentage.
+
+An occasional rejected command can skip a reaction. Furby Play retries keepalives, light changes and sensor settings, but never repeats a missed reaction. It reconnects after three consecutive failed writes, a write stuck for eight seconds or a confirmed disconnect. Movie pack changes still stop on the first write failure to avoid sending duplicate data.
+
 ## What gets remembered
 
 The page saves the browser's site-specific device ID in local storage after a successful connection. On future visits it calls `navigator.bluetooth.getDevices()` and reconnects only to that ID. It never chooses a different toy just because it shares the name Furby.

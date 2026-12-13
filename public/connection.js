@@ -30,12 +30,16 @@ export class Connection {
   #retryMs = 1000;
   #paused = !!read(pausedKey);
   #render;
+  #report;
+  #activity;
   state = 'preview';
-  toy = new Furby((state, device) => this.#changed(state, device));
 
-  constructor(render) {
+  constructor(render, report = ()=>{}) {
     this.#render = render;
+    this.#report = message=>report(this.#activity, message);
+    this.toy = new Furby((state, device) => this.#changed(state, device), this.#report);
     document.addEventListener('visibilitychange', () => {
+      if (this.state==='connected' || this.busy) this.#report(document.hidden ? 'Page hidden' : 'Page visible');
       if (document.hidden) clearTimeout(this.#timer);
       else this.resume();
     });
@@ -45,8 +49,18 @@ export class Connection {
   get remembered() { return !!(this.#device || read(savedKey)); }
   get busy() { return ['restoring', 'choosing', 'connecting', 'retrying'].includes(this.state); }
 
+  setActivity(mode) {
+    if (this.state==='connected') this.#report('Switching to '+mode);
+    this.#activity = mode;
+  }
+
   #show(state) {
     this.state = state;
+    const message = {
+      connecting: 'Connecting', connected: 'Connected', permission: 'Permission needed',
+      blocked: 'Permission denied', cancelled: 'Picker cancelled', failed: 'Connection failed'
+    }[state];
+    if (message) this.#report(message);
     this.#render(state, this.remembered);
   }
 
@@ -60,6 +74,8 @@ export class Connection {
       this.#retryMs = 1000;
     }
     if ((state === 'lost' || state === 'failed') && this.remembered && !this.#paused) {
+      this.#report((state==='failed' ? 'Connection failed · ' : '')+
+        (document.hidden ? 'Retry when visible' : 'Retry in '+this.#retryMs/1000+'s'));
       this.#show('retrying');
       clearTimeout(this.#timer);
       if (!document.hidden) this.#timer = setTimeout(() => this.resume(), this.#retryMs);
@@ -74,7 +90,7 @@ export class Connection {
         ['choosing', 'connecting', 'restoring'].includes(this.state)) return;
     if (this.state === 'connected') {
       if (this.#device.gatt.connected === false) {
-        this.toy.disconnect();
+        this.toy.disconnect('Bluetooth disconnected while away');
       } else return;
     }
     clearTimeout(this.#timer);
