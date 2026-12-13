@@ -10,6 +10,14 @@ The [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.
 
 For Dance Party and Fishing, input 24 supplies spoken prompts for the tail, tummy, sides and mouth. Connected Dance Party uses inputs 17 and 18 for its invitation, dance breaks and song. The specifics of the silent dance movements are uncertain. The game rules are original and use public command descriptions. Verify the actual phrases, movements and timing on the toy.
 
+## Inside Furby
+
+The [FurBLE reader](https://github.com/pdjstone/furby-web-bluetooth/blob/master/furble.js) describes the GeneralPlus slot reports. On demand, the app sends `0x72` and looks at the filled and active masks at byte offsets 3 and 7. It requests each reported slot with `0x73` and the slot number, one at a time. The matching reply gives an eight-byte file ID, a three-byte size and a four-byte Adler-32 checksum. These fields start at offsets 2, 10 and 13 respectively. Integers are big-endian.
+
+The local [English index](../public/pack-index.js) comes from the [archived theatre catalogues](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/tree/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc). We checked the size and Adler-32 of 40 English files against their listings. TU011940 lacks a matching catalogue entry. TU011840 and TU012770 assign some of the same cues to different clips across releases, so neither offers playback. For the remaining 38 packs we kept only action numbers common to all versions of each clip. Labels are derived from video filenames.
+
+Controls require a complete scan and exactly one active, filled slot with a matching ID, byte count and checksum. A tap sends the standard specific action command for input 75, index 0, with a sub-index and specific from the matched clip. There is no timed autoplay. The original videos, audio, pack data and firmware stay outside this app. The Bluetooth reader and buttons have been tested with simulated reports. Actual audio and timing still need confirmation on hardware.
+
 ## Write methods (54)
 
 - `Packet`, `RSSIRequest`, `FirmwareVersionRequest`, `PowerChange`, `PowerReportRequest`

@@ -20,6 +20,7 @@
   <header>
     <h1><img src="paw.svg" alt="">Furby <span>Play</span></h1>
     <button id="worldToggle" aria-controls="world" aria-expanded="false">🌍 Furby World</button>
+    <button id="inside" aria-haspopup="dialog" aria-controls="theatre" aria-label="Inside Furby" hidden>Inside<span>&nbsp;Furby</span></button>
     <div id="status" role="status">Preview</div>
     <button id="connect">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l13 12-6 5V1l6 5L5 18"/></svg>
@@ -135,6 +136,24 @@
     </div>
   </main>
   <footer>Unofficial fan project for Furby Connect. Independent of Hasbro.</footer>
+  <dialog id="theatre" aria-labelledby="insideTitle">
+    <div class="guide-head">
+      <h2 id="insideTitle">What’s inside my Furby?</h2>
+      <button data-close aria-label="Close Inside Furby" autofocus>×</button>
+    </div>
+    <div class="guide-body">
+      <p role="status"></p>
+      <div id="packClips"></div>
+      <details hidden>
+        <summary>Stored packs</summary>
+        <ul></ul>
+      </details>
+      <div class="packFoot">
+        <small>Checking leaves Furby’s stored packs unchanged.</small>
+        <button id="checkPacks">Check again</button>
+      </div>
+    </div>
+  </dialog>
   <dialog id="dictionary" aria-labelledby="bookTitle">
     <div class="guide-head"><h2 id="bookTitle">Furbish dictionary</h2>
       <button data-close aria-label="Close dictionary" autofocus>×</button></div>

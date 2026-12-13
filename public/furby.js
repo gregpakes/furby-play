@@ -1,3 +1,5 @@
+import { inspectPacks, reactionFor } from './packs.js';
+
 // Furby Connect (2016) GeneralPlus protocol, documented by Jeija/bluefluff.
 const serviceId = 'dab91435-b5a1-e29c-b041-bcd562613bde';
 const writeId = 'dab91383-b5a1-e29c-b041-bcd562613bde';
@@ -156,6 +158,10 @@ export class Furby {
           session.read = event => {
             if (this.#session !== session) return;
             const data = event.target.value;
+            if (data?.byteLength && [0x72,0x73].includes(data.getUint8(0))) {
+              session.packReply?.(data);
+              return;
+            }
             if (data?.byteLength >= 2 && data.getUint8(0) === 0x20) {
               session.noteStatus?.(data.getUint8(1));
               return;
@@ -203,6 +209,46 @@ export class Furby {
         this.#end(session, error.name === 'NotFoundError' && !session.device ? 'cancelled' : 'failed');
       }
     }
+  }
+
+  async checkPacks(signal) {
+    const session = this.#session;
+    if (!session?.listener) return {message:'This connection can’t receive replies. Reconnect in Safari and try again.'};
+    if (!session.writer || signal.aborted || session.packReply) return;
+    session.playable = null;
+    // A single outstanding request. Ignore unrelated reports and stale slots.
+    const read = index => new Promise(resolve=>{
+      if (signal.aborted || session!==this.#session) return resolve(null);
+      const request = index===undefined ? [0x72] : [0x73,index];
+      const finish = data=>{
+        clearTimeout(timer);
+        signal.removeEventListener('abort',cancel);
+        session.packReply = null;
+        resolve(data);
+      };
+      const cancel = ()=>finish(null);
+      let timer;
+      signal.addEventListener('abort',cancel,{once:true});
+      session.packReply = data=>{
+        if (!data) return cancel();
+        if (timer===undefined || data.getUint8(0)!==request[0]) return;
+        if (index!==undefined && (data.byteLength<2 || data.getUint8(1)!==index)) return;
+        finish(data);
+      };
+      // Don't accept a reply or start its timeout while waiting behind another write.
+      this.#write(request,signal,()=>{ timer=setTimeout(cancel,3000); });
+    });
+    const result = await inspectPacks(read);
+    if (signal.aborted || session!==this.#session) return;
+    if (result.id) session.playable = {id:result.id,signal};
+    return result;
+  }
+
+  playReaction(clip,part,signal) {
+    const active = this.#session?.playable;
+    if (!active || active.signal!==signal || signal.aborted) return;
+    const bytes = reactionFor(active.id,clip,part);
+    if (bytes) return this.#write(bytes,signal);
   }
 
   colour(name, signal) { return this.#write([0x14, ...colours[name]], signal); }
@@ -260,7 +306,7 @@ export class Furby {
   }
   disconnect() { this.#end(this.#session, 'preview'); }
 
-  #write(bytes, signal) {
+  #write(bytes, signal, onSend) {
     const session = this.#session;
     if (!session?.writer) return;
     // BLE allows one GATT operation at a time. Discard stale taps on disconnect.
@@ -270,6 +316,7 @@ export class Furby {
       const send = writer.properties?.writeWithoutResponse && writer.writeValueWithoutResponse
         ? writer.writeValueWithoutResponse
         : writer.writeValueWithResponse || writer.writeValue;
+      onSend?.();
       await timed(send.call(writer, new Uint8Array(bytes)), 4000);
     }).catch(() => this.#end(session, 'lost'));
     return session.queue;
@@ -278,6 +325,7 @@ export class Furby {
   #end(session, state) {
     if (!session || this.#session !== session) return;
     this.#session = undefined;
+    session.packReply?.(null);
     clearInterval(session.timer);
     clearTimeout(session.tailTimer);
     session.listener?.removeEventListener('characteristicvaluechanged', session.read);

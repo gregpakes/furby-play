@@ -42,6 +42,14 @@ Tap **Save & restore** beside the activity tabs at the top of Furby World. The d
 
 The browser generates a random 128-bit recovery code and derives separate keys for access and AES-GCM encryption. The Worker stores a hash of the access token, a revision number and encrypted snapshots in D1. The recovery code, Bluetooth identifiers and raw touch reports are excluded from uploads. The Worker checks revisions before writes, limits requests and rejects oversized snapshots.
 
+## Inside Furby
+
+Connect the toy and tap **Inside Furby** at the top of Remote or Furby World. On narrow screens the button says **Inside**. Open **Stored packs** to see the IDs, which pack is active and any other recognised clip titles. Tap **Check again** to repeat the check.
+
+If the active pack matches the English catalogue, the numbered buttons ask the toy to play individual reactions from the original Movie Theater. Let each reaction finish before tapping the next. The iPad stays quiet. Full songs and videos are not included. Some toys have no downloads left.
+
+The check reads pack details only when requested. Closing the window or losing the connection clears the results. No pack information goes to cloud saves. The site cannot install, erase or activate packs. See [how the check works](docs/bluetooth.md#inside-furby).
+
 ## Furbish dictionary
 
 Open **Dictionary** in the Remote or Furby World. Search in either language, with or without spaces or hyphens. Try “friend”, “noo lah” or “I love you”. The Words and Phrases sections span several generations of Furby. The Names section lists 130 names and meanings from the 2016 Connect app. A name can mean something different from a spoken word.
@@ -131,6 +139,6 @@ The test suite runs a protocol test and browser tests against a local Worker. Lo
 
 ## Credits
 
-The controller uses community documentation from [bluefluff](https://github.com/Jeija/bluefluff/tree/master/doc), including the [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md), and the [FurBLE](https://github.com/pdjstone/furby-web-bluetooth) example. It sends built-in actions, antenna colours and a keepalive. It has no firmware or content upload feature.
+The controller uses community documentation from [bluefluff](https://github.com/Jeija/bluefluff/tree/master/doc), including the [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md), and the [FurBLE](https://github.com/pdjstone/furby-web-bluetooth) example. It sends built-in actions, antenna colours, a keepalive, sensor controls, pack queries and selected reactions. It has no firmware or content upload feature.
 
 Fredoka and Nunito are bundled with their SIL Open Font Licences in `public/fonts/`. This is an unofficial project independent of Hasbro. The original APK, expansion archives, images and audio are excluded from the repository.

@@ -1124,3 +1124,75 @@ test('idle friends play quietly without awarding progress or sending reactions',
   await expect(page.locator('.bubble')).toHaveText('Catch with me!');
   expect(await snapshot()).toEqual(before);
 });
+
+const packSlot = [115,12,...new TextEncoder().encode('TU022140'),7,104,30,131,238,15,213];
+const packSummary = [114,0,0,16,0,0,0,16,0];
+async function sendPackReply(page,data) {
+  await page.evaluate(bytes=>report(bytes),data);
+  await page.clock.runFor(80);
+}
+
+test('Inside Furby checks stored packs on request and only plays a chosen active reaction',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('#worldToggle').tap();
+  await expect(page.locator('.garden')).toBeVisible();
+  const writes=()=>page.evaluate(()=>calls.writes.filter(w=>w[0]!==32));
+  await page.clock.runFor(150);
+  expect(await writes()).toEqual([]);
+  await page.locator('#inside').tap();
+  await page.clock.runFor(80);
+  expect(await writes()).toEqual([[114]]);
+  await sendPackReply(page,[114,0,0,16,1,0,0,16,0]);
+  await sendPackReply(page,packSlot); // late reply for a different slot
+  await sendPackReply(page,[33,0,1,0,1]);
+  expect(await writes()).toEqual([[114],[115,0]]);
+  await sendPackReply(page,[115,0,...new TextEncoder().encode('TU022120'),6,237,46,253,175,180,232]);
+  await sendPackReply(page,packSlot);
+  await expect(page.locator('#packClips h3')).toHaveCount(5);
+  await page.locator('#theatre summary').tap();
+  await expect(page.locator('#theatre ul')).toContainText('TU022140 · Active');
+  await expect(page.locator('#theatre ul')).toContainText('Believer');
+  await expect(page.locator('#packClips')).not.toContainText('Believer');
+  const play=page.getByRole('button',{name:'Best Song, reaction 2'});
+  await play.tap();
+  await page.clock.runFor(90);
+  await expect(play).toBeDisabled();
+  expect(await writes()).toEqual([[114],[115,0],[115,12],[19,0,75,0,0,4]]);
+  await page.locator('#checkPacks').tap();
+  await expect(play).toHaveCount(0);
+  await sendPackReply(page,[114,0,0,0,0,0,0,0,0]);
+  await expect(page.locator('#theatre')).toContainText('No downloaded packs');
+  await page.locator('#theatre [data-close]').tap();
+  await expect(page.locator('.garden')).toBeVisible();
+});
+
+test('Inside Furby stops on timeout, close and disconnection without replaying stale results',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('#inside').tap();
+  await page.clock.runFor(3200);
+  await expect(page.locator('#theatre')).toContainText('No clear reply');
+  await page.locator('#checkPacks').tap();
+  await page.clock.runFor(100);
+  await sendPackReply(page,packSummary);
+  await page.locator('#theatre [data-close]').tap();
+  await sendPackReply(page,packSlot);
+  await page.locator('#inside').tap();
+  await page.clock.runFor(100);
+  await expect(page.locator('#packClips button')).toHaveCount(0);
+  await sendPackReply(page,packSummary);
+  await sendPackReply(page,packSlot);
+  await expect(page.locator('#packClips h3')).toHaveCount(5);
+  await page.evaluate(()=>toy.gatt.disconnect());
+  await expect(page.locator('#theatre')).toBeHidden();
+  await page.clock.runFor(2000);
+  await expect(page.locator('#inside')).toBeVisible();
+  await page.locator('#inside').tap();
+  await page.clock.runFor(100);
+  await sendPackReply(page,packSummary);
+  await sendPackReply(page,[...packSlot.slice(0,-1),0]);
+  await expect(page.locator('#theatre')).toContainText('don’t match');
+  await expect(page.locator('#packClips button')).toHaveCount(0);
+  expect(await page.evaluate(()=>calls.writes.every(w=>[32,114,115].includes(w[0])))).toBeTruthy();
+});
