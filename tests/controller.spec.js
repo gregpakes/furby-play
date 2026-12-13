@@ -1105,13 +1105,13 @@ test('dictionary works without Bluetooth and speaks only the requested name on t
   await expect(book.locator('li')).toHaveCount(130);
 });
 
-async function openGarden(page) {
+async function openGarden(page,pets=[{},{},{}]) {
   await page.clock.install();
   await mockBluetooth(page);
-  await page.evaluate(()=>{
-    localStorage.setItem('furby.world.v2',JSON.stringify({stars:8,pets:[{},{},{}]}));
+  await page.evaluate(pets=>{
+    localStorage.setItem('furby.world.v2',JSON.stringify({stars:8,pets}));
     window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v2'}));
-  });
+  },pets);
   await page.locator('#primary [data-page=world]').tap();
   await expect(page.locator('.buddy')).toHaveCount(3);
   return async function gesture(flag,motion=0) {
@@ -1212,13 +1212,15 @@ test('send friends away and bring them back without changing who gets care or pl
 
 test('idle friends play quietly without awarding progress or sending reactions',async({page})=>{
   await page.addInitScript(()=>{ Math.random=()=>0; });
-  await openGarden(page);
+  await openGarden(page,[{},{moves:{hug:3}},{}]);
   const snapshot=()=>page.evaluate(()=>[localStorage.getItem('furby.world.v2'),calls.writes.filter(w=>w[0]===19)]);
   const before=await snapshot();
   await page.clock.runFor(12200);
   await expect(page.locator('.bubble')).toHaveText('Mochi caught it!');
   await page.clock.runFor(2500);
   await expect(page.locator('.bubble')).toHaveText('Catch with me!');
+  await page.clock.runFor(8000);
+  await expect(page.locator('.bubble')).toHaveText('Mochi wants a big hug!');
   expect(await snapshot()).toEqual(before);
 });
 

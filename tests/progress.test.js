@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { friendTraits, watchTraits } from '../public/traits.js';
+import { send, gather } from '../public/village.js';
 import { favouritePal, playTogether, gardenFriends, toggleVisit, careFor, hatch, restore, refresh, wish } from '../public/progress.js';
 
 test('daily tasks award once, then reset by local day, games remain repeatable',()=>{
@@ -182,4 +184,63 @@ test('invitations use the selected friend’s needs and remember only the activi
   assert.equal(suggestion(mochi,1),'hug');
   mochi.food=25;
   assert.equal(suggestion(mochi,1),'food');
+});
+
+test('play, friendship and Scout traits unlock at their boundaries and only once',()=>{
+  const s=restore({pets:[{moves:{catch:2},hugs:3,trips:2}]});
+  const changes=watchTraits(s);
+  const pip=s.pets[0];
+  const traits=()=>friendTraits(pip).filter(t=>t.earned).map(t=>t.id);
+  assert.deepEqual(traits(),[]);
+  assert.match(friendTraits(pip)[0].hint,/once more/);
+  playTogether(s,'dance',0,0);
+  careFor(s,'clean');
+  assert.deepEqual(changes(),[]);
+  playTogether(s,'catch',0,0);
+  assert.deepEqual(changes().map(c=>c.trait.name),['Ball star']);
+  playTogether(s,'catch',0,0);
+  assert.deepEqual(changes(),[]);
+  careFor(s,'food','apple'); // Favourite food passes the boundary in one turn.
+  assert.deepEqual(changes().map(c=>c.trait.id),['caring']);
+  assert.ok(send(s,'tree'));
+  assert.deepEqual(changes(),[]);
+  const end=s.village.trips.tree.end;
+  gather(s,'tree',end);
+  assert.deepEqual(changes().map(c=>c.trait.id),['explorer']);
+  assert.equal(gather(s,'tree',end),null);
+  assert.deepEqual(changes(),[]);
+  assert.deepEqual(traits(),['catch','caring','explorer']);
+});
+
+test('existing discoveries follow each kind through renaming, visits and restore',()=>{
+  // A nest friend joined before the second star friend.
+  const s=restore({stars:3,play:{eggs:[1]},pets:[
+    {kind:0,trips:3},{kind:6,moves:{catch:3}},{kind:1,hugs:5,moves:{hug:3}}
+  ],style:{id:'pirate',found:[]}});
+  const changes=watchTraits(s);
+  assert.deepEqual(changes(),[]);
+  const earned=state=>state.pets.map(p=>friendTraits(p).filter(t=>t.earned).map(t=>t.name));
+  assert.deepEqual(earned(s),[['Explorer'],['Ball star'],['Cuddle bug','Caring']]);
+  s.pets[2].name='Pip';
+  toggleVisit(s,2);
+  assert.deepEqual(changes(),[]);
+  const back=restore(JSON.parse(JSON.stringify(s)));
+  toggleVisit(back,2);
+  assert.deepEqual(earned(back),earned(s));
+  assert.equal(back.style.id,'pirate');
+  assert.deepEqual(watchTraits(back)(),[]);
+});
+
+test('a group hug credits each participant and only the leader learns their play trait',()=>{
+  const s=restore({stars:8,active:1,pets:[
+    {hugs:4},{hugs:4,moves:{hug:2}},{hugs:4,away:true}
+  ]});
+  const changes=watchTraits(s);
+  playTogether(s,'hug',1,0);
+  assert.deepEqual(changes().map(({pet,trait})=>[pet.name,trait.name]),[
+    ['Pip','Caring'],['Mochi','Cuddle bug'],['Mochi','Caring']
+  ]);
+  assert.deepEqual(changes(),[]);
+  assert.equal(s.pets[2].hugs,4);
+  assert.equal(s.stars,8);
 });

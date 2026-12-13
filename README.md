@@ -86,7 +86,24 @@ Open **World → Friends** to see who’s in the village. Pip starts there. Five
 
 The cards show favourite playmates and dances learned. Your save remembers which friends are away. A pair becomes **Close pals** after five shared turns and **Best friends** after twelve.
 
-![Friends with Pip, Mochi and Fin in the village and Sunny ready to bring back](docs/friends.png)
+Each card shows a hint for the next discovery. Tap **Traits** to see all three. You can unlock them in any order, and earlier play counts.
+
+- Select the friend, tap **Save & play**, then use the move in their hint three times under the village map. Pip becomes a **Ball star** who throws a sparkling ball. Mochi becomes a **Cuddle bug** who invites friends for a group hug. Sunny becomes a **Music lover** who starts dance parties.
+- Look after a friend until they reach level 2. A **Caring** friend visits a poorly pal. The pal still needs medicine.
+- Collect three trip gifts with the same helper to reach Scout 2. An **Explorer** points out where to find their favourite supply.
+
+Friends keep their traits when you rename them, send them away or restore a save. Their reactions in the village cost nothing and give no rewards. The toy keeps the personality you chose for it.
+
+![Pip’s three traits, Mochi’s Cuddle bug badge and a hint to play catch once more with Fin](docs/friends.png)
+
+<details>
+<summary>See how Pip and Sunny react while Plum is poorly in Preview</summary>
+
+| Pip visits Plum | Sunny starts a dance |
+| --- | --- |
+| ![A heart travels from Pip to Plum](docs/caring.png) | ![Sunny and Pip dance while Plum rests](docs/music-lover.png) |
+
+</details>
 
 ### Stickers and daily stars
 

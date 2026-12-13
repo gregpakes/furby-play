@@ -423,3 +423,71 @@ test('offers pause during a drag, in dialogs, off the map and with reduced motio
   await expect(offer).toHaveCount(0);
   await expect(page.locator('[data-step]')).toBeEnabled();
 });
+
+test('Caring and Music lover react differently in the same village without changing progress',async({page})=>{
+  await visitVillage(page,{stars:24,pets:[
+    {hugs:5},{away:true},{away:true},{moves:{dance:3}},{sick:true}
+  ]});
+  const saved=()=>page.evaluate(()=>localStorage['furby.world.v2']);
+  const before=await saved();
+  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+400)));
+  await page.clock.runFor(10800);
+  await expect(page.locator('.bubble')).toHaveText('Pip visits Plum!');
+  await expect(page.locator('.gardenEffect')).toHaveText('💝');
+  await page.clock.runFor(11000);
+  await expect(page.locator('.bubble')).toHaveText('Sunny starts a dance party!');
+  await expect(page.locator('.gardenEffect')).toHaveText('♫');
+  await expect(page.locator('#traitNews')).toBeEmpty();
+  expect(await saved()).toBe(before);
+  await page.locator('[data-pal="4"]').tap();
+  await expect(page.locator('.requested')).toHaveText(/Find medicine/);
+});
+
+test('collecting a third trip gift unlocks Explorer for the helper who went',async({page})=>{
+  await visitVillage(page,{stars:3,pets:[{},{trips:2}],village:{trips:{tree:{helper:1,end:1}}}});
+  await page.locator('[data-place=tree]').tap();
+  await page.locator('[data-task=collect]').tap();
+  await expect(page.locator('#traitNews')).toContainText('Mochi unlocked Explorer!');
+  await expect(page.locator('#traitNews')).toContainText('Explores the Dew flowers for soap.');
+  await page.locator('.worldTabs [data-tab=friends]').tap();
+  await expect(page.locator('.badges').nth(0)).toBeEmpty();
+  await expect(page.locator('.badges').nth(1)).toContainText('Explorer');
+});
+
+test('a friend’s next hint, discovery and badge follow them through a visit and reload',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await visitVillage(page,{stars:3,pets:[{name:'<img src=x>',moves:{catch:2}},{}]});
+  const tap=selector=>page.locator(selector).tap();
+  const card=page.locator('.friendCard').first();
+  const news=page.locator('#traitNews');
+  await tap('.worldTabs [data-tab=friends]');
+  const mochi=page.locator('.friendCard').nth(1).locator('summary');
+  await expect(card.locator('summary')).toContainText('Play catch once more');
+  await expect(mochi).toContainText('Tap Group hug');
+  await tap('.worldTabs [data-tab=home]');
+  await tap('[data-move=catch]');
+  await expect(news).toContainText('<img src=x> unlocked Ball star!');
+  await expect(news).toContainText('Throws a sparkling ball.');
+  await expect(news.locator('img')).toHaveCount(0);
+  await expect(page.locator('.starBall')).toBeVisible();
+  await page.clock.fastForward(6500);
+  await tap('[data-move=catch]');
+  await expect(news).toBeEmpty();
+  await tap('.worldTabs [data-tab=friends]');
+  await tap('[data-visit="0"]');
+  await expect(card.locator('summary')).toContainText('Ball star');
+  await expect(mochi).toContainText('Tap Hug under the map');
+  await tap('[data-visit="0"]');
+  await expect(mochi).toContainText('Tap Group hug');
+  await tap('[data-friend="0"]');
+  await page.locator('#nickname').fill('Poppy');
+  await tap('#naming button');
+  await page.reload();
+  await expect(news).toBeEmpty();
+  await tap('.worldTabs [data-tab=friends]');
+  await expect(card.locator('b')).toHaveText('Poppy');
+  await expect(card.locator('summary')).toContainText('Reach level 2');
+  await card.locator('summary').tap();
+  await expect(card.locator('p').first()).toContainText('Throws a sparkling ball.');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
