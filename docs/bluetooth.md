@@ -22,7 +22,39 @@ The local [English index](../public/pack-index.js) comes from the [archived thea
 
 For a shorter file, Inside Furby shows the percentage of the catalogue size stored on the toy. A short file suggests an interrupted download. The [TU011010 entry in dlc16](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/blob/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/dlc16#L845-L850) lists 845,292 bytes with checksum `C76416EE`. The first 173,220 bytes of the archived file have checksum `B61BF6E3`. Reading stored details requires no download. Larger files and equal-sized files with a different checksum get separate explanations.
 
-Playback requires a complete scan and exactly one active, filled slot with a matching ID, byte count and checksum. A tap sends the standard specific action command for input 75, index 0, with a sub-index and specific from the matched clip. There is no timed autoplay. The site bundles no pack binaries, videos or firmware.
+Playback requires a complete scan and exactly one active, filled slot with a matching ID, byte count and checksum. A tap sends the standard specific action command for input 75, index 0, with a sub-index and specific from the matched clip. Inside Furby plays one reaction per tap. The site bundles no pack binaries, videos or firmware.
+
+### Movie Theatre
+
+Opening the theatre requests the same slot scan on a connected toy. Only a complete, verified active pack from the table below enables reactions. A verified restored TU011010 copy also works. Switching to another Bluetooth session clears this permission and requires a fresh scan. The dialog suppresses garden actions and conversation prompts. There are no transfers, pack activations or persistent changes to the toy in this activity.
+
+The [movie library](../public/movie-library.js) includes English packs with consistent cue timings and the same end marker across the [archived catalogues](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/tree/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc). The active pack determines the sub-index and timing for each file. For example, Cake by the Ocean starts with sub-index 1 at 0.23 seconds on TU011010 and sub-index 4 at 0.48 seconds on TU010950. The menu selection has no effect on this mapping.
+
+| Active pack | Clips in sub-index order |
+| --- | --- |
+| TU011010 | Grandma Drummer · Cake by the Ocean · Just Like Fire · Cat Plays Soccer Goalie · Party Rock |
+| TU010950 | Dog Steals · The Sign · I Know What You Did · Grandma Drummer · Cake by the Ocean |
+| TU010600 | Corgi Hop · Stay · Cheap Thrills · Dog Steals · The Sign |
+| TU011880 | Hanazuki · Call Me Maybe · The Sign · Birthday Cake · Gangnam Style |
+| TU011920 | Birthday Cake · Gangnam Style · Cake by the Ocean · Pirate Captain · Best Day of My Life |
+| TU012640 | Pirate Captain · Best Day of My Life · Party Rock · Dog Pancake · Ho Hey |
+| TU012700 | Dog Pancake · Ho Hey · Monster Mash · Ping Pong · No |
+| TU012720 | Ping Pong · No · Make Some Noise · Bulldog Cowboy · U Can’t Touch This |
+| TU012750 | Bulldog Cowboy · U Can’t Touch This · Jingle Bell Rock · Lumberjack · Down |
+| TU012760 | Lumberjack · Jingle Bell Rock · Best Time Ever · Corgi Hop · Still Into You |
+| TU022140 | Best Song · Gorilla · Cat Sing · Superfurb · Dog Hand |
+
+The [player](../public/cinema.js) requests only the selected MP4 from the pinned archive with SHA-256 integrity metadata and plays a local blob. The animation frame loop compares video time with the active pack’s cues. Pausing, seeking or leaving cancels pending reactions. Jumping ahead skips missed cues. The final catalogue entry for each video has time 99.9 and waits for completion. We interpret this as an end reaction and send it once on the media ended event. This interpretation and the audible timing still need a physical toy check.
+
+Example timings for TU011010 from [dlc16](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/blob/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/dlc16#L845)
+
+| Clip | Sub-index | Cue times in seconds | Specifics including end |
+| --- | ---: | --- | --- |
+| Grandma Drummer | 0 | 1.02, 10.97, 15.94, 21.18 | 2–6 |
+| Cake by the Ocean | 1 | 0.23, 16.33 | 3–5 |
+| Just Like Fire | 2 | 0, 11.85 | 3–5 |
+| Cat Plays Soccer Goalie | 3 | 1.44, 7.53, 13.83, 19.34 | 2–6 |
+| Party Rock | 4 | 0.53, 15.74 | 3–5 |
 
 ### TU011010 restore
 

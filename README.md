@@ -33,6 +33,20 @@ The latest feeding challenge, toilet stage, waiting eggs, shell cracks and colle
 
 Progress saves automatically in the current browser profile on the tablet. Clearing website data removes this local copy and any saved recovery code. Progress is separate from Bluetooth permission and does not change the toy’s saved state.
 
+### Movie Theatre
+
+In **Furby World → Home** or **Games**, tap the purple **Movie Theatre** ticket below the care activities. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The audience dances along while the video plays. Tap the orange back arrow to stop a clip or leave the room. The picker returns automatically after each clip. Use the video controls to pause or rewind. If Safari waits for a second tap, press Play on the video.
+
+![The Movie Theatre with three choices on the TV and six friends on the dance floor](docs/movie-theatre.png)
+
+**All 35 clips** shows each video once across 11 English packs. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. Tapping a picture downloads that video (about 4–14 MB) directly from the [Furby-ReConnect archive](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN). An internet connection is required.
+
+Connect Furby before opening the theatre. If it has a complete, active [supported pack](docs/bluetooth.md#movie-theatre), the theatre opens that pack and marks its clips with **♪**. The same mark follows those clips when you browse another pack. Other clips play in **Video only** mode. Without a toy you can watch all 35.
+
+Choosing a pack only filters the videos. The theatre never installs or activates packs. See [Inside Furby](#inside-furby) to check your toy.
+
+Changing clips, closing the theatre or switching apps stops playback. A reaction that has already started on the toy may finish.
+
 ### Save & restore
 
 Tap **Save & restore** beside the activity tabs at the top of Furby World. The default is local only.
@@ -78,7 +92,7 @@ Connect the toy and tap **Inside Furby** at the top of Remote or Furby World. On
 
 **Stored** means the toy has data for a pack. A smaller file may be an interrupted download. Inside Furby shows the size reported by the toy alongside the full size in the English catalogue. **Check again** reads the current details and cannot resume a download. The usual games and built-in reactions work independently of the theatre packs.
 
-If the active pack matches the English catalogue, the numbered buttons ask the toy to play individual reactions from the original Movie Theater. Let each reaction finish before tapping the next. The iPad stays quiet. Full songs and videos are not included. Some toys have no downloads left.
+If the active pack matches the English catalogue, the numbered buttons ask the toy to play individual reactions from the original Movie Theater. Let each reaction finish before tapping the next. The iPad stays quiet in this panel. For video playback, open [Movie Theatre](#movie-theatre). Some toys have no downloads left.
 
 Checking is read-only. No pack information goes to cloud saves. See [how the check and restore work](docs/bluetooth.md#inside-furby).
 
@@ -215,6 +229,8 @@ Run `npm run icons` after changing the mascot to regenerate the Home Screen PNGs
 The test suite runs a protocol test and browser tests against a local Worker. Localhost works for development. An ordinary HTTP address on a home network does not give an iPad the secure context required for Web Bluetooth.
 
 ## Credits
+
+Thank you to **[Furby-ReConnect](https://github.com/Furby-ReConnect)** for preserving the **[Furby Connect World CDN](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN)**. Their archive supplies the Movie Theatre videos, the catalogues that tell us when Furby reacts and the English TU011010 file used by **Inside Furby** for optional restores.
 
 The controller uses community documentation from [bluefluff](https://github.com/Jeija/bluefluff/tree/master/doc), including the [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md), and the [FurBLE](https://github.com/pdjstone/furby-web-bluetooth) example. It sends built-in actions, antenna colours, a keepalive, sensor controls, pack queries and selected reactions. The optional restore supports only TU011010. It cannot install firmware or arbitrary files.
 

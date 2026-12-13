@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; media-src 'self' blob:; connect-src 'self' https://raw.githubusercontent.com/Furby-ReConnect/Furby-Connect-World-CDN/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/tu011010.dlc; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; media-src 'self' blob:; connect-src 'self' https://raw.githubusercontent.com/Furby-ReConnect/Furby-Connect-World-CDN/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   Permissions-Policy: bluetooth=(self), camera=(), microphone=(), geolocation=()

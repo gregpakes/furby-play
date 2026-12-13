@@ -1,3 +1,4 @@
+import { cinema } from './cinema.js';
 import { theatre } from './theatre.js';
 import { dictionary } from './dictionary.js';
 import { activities } from './activities.js';
@@ -41,6 +42,7 @@ function render(state, remembered) {
   playArea.sync();
   syncDictionary();
   syncTheatre();
+  syncCinema();
   if (live) {
     words.textContent = 'Ready!';
     if (selected) connection.toy.colour(selected);
@@ -161,6 +163,7 @@ palette.forEach((name, i) => {
 });
 
 const playArea = activities(connection, light, tones, ()=>connection.toy.colour(selected || palette[0]));
+const syncCinema = cinema(connection,playArea.sync);
 const syncTheatre = theatre(connection,playArea.sync);
 const syncDictionary = dictionary(connection,playArea.sync,playArea.vocabulary);
 dialog.addEventListener('close', playArea.sync);
