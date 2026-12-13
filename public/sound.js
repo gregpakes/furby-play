@@ -2,7 +2,7 @@
 let context;
 const frequencies = [261.63,293.66,329.63,349.23,392,440,493.88,523.25];
 
-function audio() {
+function audioContext() {
   if (!context || context.state === 'closed') {
     try {
       if (navigator.audioSession) navigator.audioSession.type = 'playback';
@@ -10,8 +10,12 @@ function audio() {
     const Context = window.AudioContext || window.webkitAudioContext;
     context = new Context();
   }
-  if (context.state !== 'running') context.resume().catch(() => {});
   return context;
+}
+function audio() {
+  const ctx = audioContext();
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  return ctx;
 }
 
 // A Bluetooth event or timer isn't a tap. Start the clock while the
@@ -47,7 +51,23 @@ export function music(notes, spacing = .48) {
   return synth(notes, spacing, id, () => media(notes, spacing, id, () => result(id,false)));
 }
 
-function synth(notes, spacing, id, fallback) {
+// A short, soft confirmation for screen play. The connected toy supplies
+// its own reactions. Optional effects never interrupt play with a retry prompt.
+const chimes = {collect:[4,7], build:[0,4,7], feed:[2,4], hatch:[0,2,4,7]};
+export async function previewChime(connection,action) {
+  if (connection.state!=='preview' || document.hidden) return;
+  const id=latest;
+  const start=performance.now();
+  try {
+    const ctx=audioContext();
+    // WebKit often starts suspended on the first tap.
+    if (ctx.state!=='running') await ctx.resume();
+    if (id!==latest || performance.now()-start>250 || document.hidden || connection.state!=='preview') return;
+    synth(chimes[action],.085,id,()=>{},true);
+  } catch { /* The visual reward works even with audio blocked. */ }
+}
+
+function synth(notes, spacing, id, fallback, chime = false) {
   const voices = [];
   let output;
   try {
@@ -57,7 +77,7 @@ function synth(notes, spacing, id, fallback) {
     const start = ctx.currentTime + .012;
     output = ctx.createGain();
     output.connect(ctx.destination);
-    const partials = [[1,.14,1.15],[2.001,.068,.62],[3.004,.032,.38],[4.009,.016,.21]];
+    const partials = chime ? [[1,.055,.23],[2,.014,.115]] : [[1,.14,1.15],[2.001,.068,.62],[3.004,.032,.38],[4.009,.016,.21]];
     notes.forEach((n, i) => {
       const at = start + i * spacing;
       for (const [multiple, level, duration] of partials) {
@@ -75,7 +95,7 @@ function synth(notes, spacing, id, fallback) {
       }
     });
     let stopMedia;
-    const check = setTimeout(() => {
+    const check = chime ? undefined : setTimeout(() => {
       // An interrupted Safari clock can also stay frozen while reporting running.
       if (ctx.currentTime > start) result(id,true);
       else {

@@ -198,7 +198,11 @@ export function activities(connection, light, tones, restoreLight) {
     if (mode==='cinema' || mode==='furbish' || chat.touch(pressed)) return;
     const freePlay = island.visible ? island.garden : mode==='play';
     const styled = freePlay && personality.touch(pressed);
-    if (island.touch(pressed,touchWords,side,styled)) return;
+    if (island.touch(pressed,touchWords,side,styled)) {
+      // A gesture can leave a landmark without a click to restart conversations.
+      if (!freePlay && island.garden) chat.sync();
+      return;
+    }
     if (styled) {
       words.textContent = styled;
       return;

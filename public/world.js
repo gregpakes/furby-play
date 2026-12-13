@@ -1,18 +1,19 @@
+import { supplyIcon } from './landmarks.js';
 import { villageView } from './village-view.js';
 import { supplies, places, useSupply, rank, specialty } from './village.js';
 import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
 import { cafe } from './furby.js';
-import { friends, starCount, nextStar, games, worldKey, load, save, refresh, hatch, careFor, playTogether, gardenFriends, toggleVisit, meters, chores, wish } from './progress.js';
+import { friends, starCount, nextStar, games, worldKey, load, save, refresh, refreshDay, hatch, careFor, playTogether, gardenFriends, toggleVisit, meters, chores, wish } from './progress.js';
 import { petArt } from './art.js';
 import { gardenMarkup, gardenView, bondText } from './garden.js';
 import { clubs, startGame } from './games.js';
-import { enableSound } from './sound.js';
+import { enableSound, previewChime } from './sound.js';
 import { stations, startCare } from './care.js';
 
 const el = id => document.getElementById(id);
-const tabs = {home:'Garden', village:'Village', care:'Care', friends:'Friends', stickers:'Stickers'};
+const tabs = {home:'Village', care:'Care', friends:'Friends', stickers:'Stickers'};
 const rewards = [
   ...games.map(g => [clubs[g][1],clubs[g][0],s => s.wins[g] > 0]),
   ['🌈','Finish a daily list',s => s.days > 0],
@@ -41,7 +42,7 @@ export function world(connection, light, navigate) {
   let state = load();
   const toy = connection.toy;
   let tab = 'home';
-  let game, room, garden, valley, destination, readyTimer;
+  let game, room, garden, valley, reactions, pausedPlace, dailyTimer;
   const announced = new WeakSet();
   let ignoreMotionUntil = 0;
   let message = '';
@@ -69,7 +70,7 @@ export function world(connection, light, navigate) {
     return `<button class="egg" data-${canHatch() ? 'hatch' : 'tab="friends"'}>${petArt(count,true)}
       ${canHatch() ? 'Hatch an egg!' : (friends[count][3]-state.stars) + ' ★ to hatch'}</button>`;
   }
-  // In the Garden only the existing opt-in conversation clock may speak.
+  // While caring for a friend, only the existing opt-in conversation clock may speak.
   // Keep notices in memory so the timer never triggers a save or cloud sync.
   function discovery() {
     const ready=Object.entries(state.village.trips).find(([,t])=>t.end<=Date.now() && !announced.has(t));
@@ -78,40 +79,54 @@ export function world(connection, light, navigate) {
     announced.add(trip);
     return {place,text:state.pets[trip.helper].name+' found a gift!'};
   }
-  function updateTrips() {
-    clearTimeout(readyTimer);
-    const trips=Object.values(state.village.trips);
-    const now=Date.now();
-    const ready=trips.filter(t=>t.end<=now).length;
-    island.querySelector('.tripLink').textContent=(ready?ready+' ready · Collect':'Visit village')+' ›';
-    const next=Math.min(...trips.filter(t=>t.end>now).map(t=>t.end));
-    if (Number.isFinite(next)) readyTimer=setTimeout(updateTrips,next-now);
-  }
-  function village() {
-    const reactions = new AbortController();
-    const view = villageView(island,state,store,(voice,trip)=>{
+  function mount() {
+    island.innerHTML = `<div class="habitat">
+      ${gardenMarkup(state,toy.readsTouches)}
+      <div class="nursery"></div>
+      <section class="outpost" aria-label="Destination" hidden></section>
+      </div>
+      <div class="daily"></div>
+      <div class="gardenFoot"><button class="tripLink" data-explore hidden></button><button data-tab="friends" class="name"></button>
+        <div class="hatching"></div><button data-style-picker aria-haspopup="dialog" aria-controls="personalities">${styleLabel(state.style)}</button>
+      </div>`;
+    reactions = new AbortController();
+    valley = villageView(island,state,store,(voice,trip)=>{
       if (trip && !el('chatty').checked) return;
+      if (!trip) previewChime(connection,voice==='cheer'?'build':'collect');
       if (!document.hidden && !document.querySelector('dialog[open]') && connection.state==='connected') {
         if (trip) announced.add(trip);
         toy.respond(voice,reactions.signal);
       }
-    },destination);
-    valley={stop(){
-      destination=view.selected;
-      view.stop();
-      reactions.abort();
-    }};
+    },()=>{
+      snacks=false;
+      message='';
+      friendPanel(true);
+    });
   }
   function leaveScene() {
-    clearTimeout(readyTimer);
+    clearTimeout(dailyTimer);
+    reactions?.abort();
     valley?.stop();
     valley=null;
     garden?.dispose();
     garden = null;
   }
   function home() {
-    leaveScene();
+    if (!valley) mount();
+    else valley.select(null);
+    friendPanel(false);
+  }
+
+  function friendPanel(exploring) {
     const p = friend();
+    const panel=island.querySelector('.nursery');
+    panel.hidden=exploring;
+    island.querySelector('.name').textContent = p.name + ' ✎';
+    island.querySelector('.hatching').innerHTML = eggButton();
+    garden?.dispose();
+    garden=gardenView(island.querySelector('.garden'),state,message || wish(p),snacks || exploring);
+    updateDaily();
+    if (exploring) return;
     const next = p.bath ? ['bath','🫧 Finish bath'] :
       state.play.pending ? ['cannon','🍉 Finish snack'] :
       state.play.meal || state.play.flush ? ['toilet','🚽 Next up · Toilet'] :
@@ -123,10 +138,9 @@ export function world(connection, light, navigate) {
     const buttons = snacks ?
       Object.entries(cafe).map(([k,a]) => `<button data-snack="${k}"><span>${a.icon}</span>${a.label}</button>`).join('') :
       Object.entries(acts).map(([k,a]) => `<button data-care="${k}"><span>${a[0]}</span>${a[1]}</button>`).join('');
-    island.innerHTML = `<div class="habitat">
-      ${gardenMarkup(state,toy.readsTouches)}
-      <div class="nursery">
-        <div class="personality"><h2>${snacks ? 'Snack time' : friends[p.kind][1]}</h2>
+    panel.innerHTML = `
+        <div class="personality"><div class="portrait">${petArt(p.kind)}</div>
+        <div class="friendTitle"><h2></h2><small>${friends[p.kind][1]}</small></div>
         ${snacks ? '<button data-back>‹ Back</button>' : `<b>💗 Level ${1+Math.floor(p.hugs/5)}</b>`}</div>
         ${snacks ? `<p>Favourite food · ${cafe[favourite].label}</p>` :
           `<div class="meters">${Object.entries(meters).map(([k,label]) =>
@@ -136,22 +150,31 @@ export function world(connection, light, navigate) {
           const medicine=k==='medicine';
           const disabled=medicine?!p.sick:p[k==='fruit'?'food':'clean']===100;
           const label=medicine?(bag[k]?'Heal':'Find medicine'):k==='fruit'?'Feast':'Scrub';
-          return `<button ${bag[k]?'data-use="'+k+'"':'data-find'} ${disabled?'disabled':''} class="${medicine && p.sick?'urgent':''}">${supplies[k][0]} ${label} ${bag[k]||'›'}</button>`;
+          return `<button ${bag[k]?'data-use="'+k+'"':'data-find'} ${disabled?'disabled':''} class="${medicine && p.sick?'urgent':''}">${supplyIcon(k)} ${label} ${bag[k]||'›'}</button>`;
         }).join('')}</div>`:''}
         <button data-room="${next[0]}" class="nextCare">${next[1]} <span>›</span></button>
         <div class="palInfo" hidden></div>
-      </div></div>
-      <div class="daily"><b>${state.today.length === 3 ? '🌈 All done!' : 'Today’s list'}</b>
+        <p class="mapHint">Tap a place or drag a friend there to help.</p>`;
+    panel.querySelector('h2').textContent=snacks?'Snack time':p.name;
+    updateBond();
+  }
+  function updateDaily() {
+    const now=Date.now();
+    refreshDay(state,now);
+    // Only a non-empty list needs a wake-up. Midnight never writes a save.
+    clearTimeout(dailyTimer);
+    if (state.today.length) {
+      const midnight=new Date(now).setHours(24,0,0,0);
+      dailyTimer=setTimeout(updateDaily,midnight-now);
+    }
+    const daily=island.querySelector('.daily');
+    const completed=state.today.join(',');
+    if (daily.dataset.completed===completed) return;
+    daily.dataset.completed=completed;
+    daily.innerHTML = `<b>${state.today.length === 3 ? '🌈 All done!' : 'Today’s list'}</b>
         ${Object.entries(chores).map(([id,label]) =>
           `<button class="${state.today.includes(id)?'done':''}" ${id==='game'?'data-tab="games"':'data-care="'+id+'"'}>
-          ${state.today.includes(id) ? '✓' : '○'} ${label}</button>`).join('')}</div>
-      <div class="gardenFoot"><button class="tripLink" data-explore></button><button data-tab="friends" class="name"></button>${eggButton()}
-        <button data-style-picker aria-haspopup="dialog" aria-controls="personalities">${styleLabel(state.style)}</button>
-      </div>`;
-    updateTrips();
-    island.querySelector('.name').textContent = p.name + ' ✎';
-    updateBond();
-    garden = gardenView(island.querySelector('.garden'),state,message || wish(p),snacks);
+          ${state.today.includes(id) ? '✓' : '○'} ${label}</button>`).join('')}`;
   }
   function updateBond() {
     const info = island.querySelector('.palInfo');
@@ -162,10 +185,12 @@ export function world(connection, light, navigate) {
   }
   function join(move,answer,styled) {
     if (!garden) return;
+    if (valley.selected) home();
     const turn = garden.play(move);
     if (!turn) return;
     playTogether(state,move,turn.lead,turn.partner);
     store();
+    updateDaily();
     if (!snacks) {
       island.querySelectorAll('.meters progress').forEach((bar,i)=>{
         bar.value = friend()[Object.keys(meters)[i]];
@@ -193,7 +218,7 @@ export function world(connection, light, navigate) {
         return `<div class="friendCard">
           <button ${p ? 'data-friend="'+i+'"' : ready ? 'data-hatch' : 'disabled'}>
             ${petArt(kind,!p)}<b></b><small>${p ? f[1]+' · '+cafe[f[2]].icon : ready ? 'Ready!' : f[3]+' ★'}</small>
-            ${p?`<small>Scout ${rank(p)} · +1 ${supplies[specialty(p)][0]}${p.sick?' · Poorly':''}</small>`:''}
+            ${p?`<small>Scout ${rank(p)} · +1 ${supplyIcon(specialty(p))}${p.sick?' · Poorly':''}</small>`:''}
           </button>
           ${p ? '<button data-visit="'+i+'"></button>' : ''}
         </div>`;
@@ -219,14 +244,14 @@ export function world(connection, light, navigate) {
   }
   function updateCollection(resetName = true) {
     const count = gardenFriends(state).length;
-    el('gardenCount').textContent = count===1 ? 'Keep one friend in the garden' : count+' in the garden';
+    el('gardenCount').textContent = count===1 ? 'Keep one friend in the village' : count+' in the village';
     island.querySelectorAll('[data-friend]').forEach((button,i)=>{
       const p = state.pets[i];
       button.disabled = p.away;
       button.setAttribute('aria-pressed',String(i===state.active));
       const visit = button.nextElementSibling;
       visit.disabled = !p.away && count===1;
-      visit.textContent = p.away ? 'Bring in' : visit.disabled ? 'In the garden' : 'Send away';
+      visit.textContent = p.away ? 'Bring in' : visit.disabled ? 'In the village' : 'Send away';
       visit.setAttribute('aria-label',visit.textContent+' · '+p.name);
     });
     if (resetName) el('nickname').value = friend().name;
@@ -251,6 +276,8 @@ export function world(connection, light, navigate) {
       <p class="tip">Complete today’s three tasks for 2 bonus stars. Each task also earns a star.</p>`;
   }
   function show(next, text = '') {
+    pausedPlace=null;
+    const switching=next!==tab && next!=='games' && tab!=='games';
     leaveScene();
     room?.stop();
     room = null;
@@ -267,8 +294,11 @@ export function world(connection, light, navigate) {
     }
     root.querySelector('.worldTabs [data-page]').hidden = tab!=='games';
     el('gamesTitle').hidden = tab!=='games';
-    if (!root.hidden) ({home, village, care, games:menu, friends:collection, stickers})[tab]();
+    if (!root.hidden) ({home, care, games:menu, friends:collection, stickers})[tab]();
     else island.replaceChildren();
+    if (switching && !root.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      island.firstElementChild?.animate([{opacity:.55},{opacity:1}],{duration:180,easing:'ease-out'});
+    }
   }
 
   function visit(id) {
@@ -292,8 +322,8 @@ export function world(connection, light, navigate) {
       light(3);
       toy.respond({dance:'encore',fishing:'cheer',flying:'dance',diving:'treasure'}[id]);
       island.innerHTML = `<div class="victory" role="status">${petArt(friend().kind)}<h2>You did it! +${points} ★</h2>
-        <p>${state.wins[id]===1 ? 'New sticker! '+clubs[id][1] : 'Games won here · '+state.wins[id]} · +1 ${supplies[places[id].item][1]}</p>
-        <div><button data-club="${id}">Play again</button>${startCount < starCount ? eggButton() : '<button data-tab="home">Garden</button>'}</div></div>`;
+        <p>${state.wins[id]===1 ? 'New sticker! '+clubs[id][1] : 'Games won here · '+state.wins[id]} · +1 ${supplies[places[id].item]}</p>
+        <div><button data-club="${id}">Play again</button>${startCount < starCount ? eggButton() : '<button data-tab="home">Village</button>'}</div></div>`;
     });
     game.id = id;
   }
@@ -309,6 +339,7 @@ export function world(connection, light, navigate) {
     const favourite = snack === friends[friend().kind][2];
     message = styled || reply || (favourite ? 'My favourite!' : acts[action][2]);
     if (earned) message += ' +' + earned + ' ★';
+    if (!touched && action==='food') previewChime(connection,'feed');
     if (!touched) toy.play(snack || acts[action][3]);
     if (!styled) light({food:1,clean:5,joy:0,energy:7}[action]);
     snacks = false;
@@ -323,9 +354,14 @@ export function world(connection, light, navigate) {
     if (!button || button.disabled) return;
     const d = button.dataset;
     if ('explore' in d || 'find' in d) {
-      destination='find' in d ? 'gems' : d.explore;
-      show('village');
-      root.scrollIntoView({block:'nearest'});
+      const id='find' in d ? 'gems' : d.explore ||
+        Object.keys(state.village.trips).find(k=>state.village.trips[k].end<=Date.now());
+      if (id) valley.select(id);
+    } else if ('resume' in d) {
+      home();
+      valley.reveal();
+    } else if ('nest' in d) {
+      visit('eggs');
     } else if (d.playTrip) {
       navigate('games');
       play(d.playTrip);
@@ -336,26 +372,36 @@ export function world(connection, light, navigate) {
       const action=d.use==='fruit'?'food':'clean';
       if (!heal) careFor(state,action,action==='food'?friends[friend().kind][2]:null);
       store();
+      if (d.use==='fruit') previewChime(connection,'feed');
       toy.respond(heal?'better':'thanks');
-      show('home',heal?'All better!':action==='food'?'My favourite!':'Sparkling clean!');
+      message=heal?'All better!':action==='food'?'My favourite!':'Sparkling clean!';
+      home();
     } else if (d.tab==='games') navigate('games');
     else if (d.tab) {
       if (tab==='games') navigate('world');
-      show(d.tab);
+      if (d.tab==='home' && tab==='home') {
+        snacks=false;
+        message='';
+        home();
+      } else show(d.tab);
     }
     else if (d.room) visit(d.room);
     else if (d.club) play(d.club);
     else if (d.move) join(d.move);
-    else if (d.pal !== undefined && !('pet' in d)) {
-      state.active=Number(d.pal);
-      store();
+    else if (d.pal !== undefined && (!('pet' in d) || valley.selected || snacks)) {
+      snacks=false;
+      if (state.active!==Number(d.pal)) {
+        state.active=Number(d.pal);
+        store();
+      }
       message=friend().sick ? wish(friend()) : traits[friend().kind%6];
       home();
       say(message);
+      valley.reveal();
     }
     else if (d.care) tend(d.care);
     else if (d.snack) tend('food',d.snack);
-    else if ('back' in d) show('home');
+    else if ('back' in d) { snacks=false; message=''; home(); }
     else if ('friend' in d) {
       state.active = Number(d.friend);
       store();
@@ -370,6 +416,7 @@ export function world(connection, light, navigate) {
       light(3);
       toy.play('hello');
       if (tab==='games') navigate('world');
+      previewChime(connection,'hatch');
       show('home','I just hatched!');
       say(message);
     } else if ('pet' in d) {
@@ -382,6 +429,7 @@ export function world(connection, light, navigate) {
       careFor(state,'joy');
       store();
       home();
+      valley.reveal();
       say(request === 'Let’s play!' ? traits[friend().kind%6] : request);
     }
   });
@@ -406,7 +454,7 @@ export function world(connection, light, navigate) {
     else if (words[parts[0]]) {
       const part = parts[0];
       toy.respond(part);
-      if (tab === 'home') {
+      if (valley && !valley.selected) {
         if (part === 'mouth') tend('food',null,{touched:true});
         else if (part === 'rock') tend('energy',null,{touched:true});
         else if (['head','side','tummy'].includes(part)) tend('joy',null,{touched:true});
@@ -417,12 +465,13 @@ export function world(connection, light, navigate) {
   }
 
   function pause() {
+    if (valley) pausedPlace=valley.selected;
     leaveScene();
     if (room) {
       const id = room.id;
       room.stop();
       room = null;
-      island.innerHTML = `<div class="victory"><h2>Paused</h2><div><button data-room="${id}">Continue</button><button data-tab="home">Garden</button></div></div>`;
+      island.innerHTML = `<div class="victory"><h2>Paused</h2><div><button data-room="${id}">Continue</button><button data-tab="home">Village</button></div></div>`;
       return;
     }
     if (!game) return;
@@ -439,11 +488,19 @@ export function world(connection, light, navigate) {
       if (room.connected !== (connection.state === 'connected')) visit(room.id);
     }
     else if (game && game.connected !== (connection.state === 'connected')) play(game.id);
-    else if (tab === 'village' && !valley) village();
     else if (tab === 'stickers') stickers();
     else if (tab === 'care' && island.querySelector('.stations')) care();
     else if (tab === 'games' && island.querySelector('.clubs')) menu();
-    else if (tab === 'home') { refresh(state); home(); }
+    else if (tab === 'home') {
+      const selected=valley?.selected || pausedPlace;
+      pausedPlace=null;
+      const connected=!!island.querySelector('.gardenMoves small');
+      if (connected!==!!toy.readsTouches) leaveScene();
+      refresh(state);
+      if (!valley || !selected) home();
+      else updateDaily();
+      if (selected && !valley.selected) valley.select(selected);
+    }
   }
   el('backups').addEventListener('close',sync);
   el('saveButton').onclick = () => {
@@ -484,7 +541,7 @@ export function world(connection, light, navigate) {
     gardenFriends:()=>gardenFriends(state).map(i=>state.pets[i].kind),
     get style(){ return state.style; },
     get visible(){ return !root.hidden; },
-    get garden(){ return snacks ? null : garden; },
+    get garden(){ return snacks || valley?.selected ? null : garden; },
     get index(){ return friend().kind; },
     pose: direction => game?.pose?.(direction)};
 }

@@ -1113,17 +1113,17 @@ async function openGarden(page) {
   });
   await page.locator('#primary [data-page=world]').tap();
   await expect(page.locator('.buddy')).toHaveCount(3);
-}
-
-test('garden passes the ball, copies dances and shares hugs using real sensor packets',async({page})=>{
-  await openGarden(page);
-  async function gesture(flag,motion=0) {
+  return async function gesture(flag,motion=0) {
     await page.evaluate(([f,m])=>{
       report([33,0,0,0,1]);
       report([33,0,f,m,1]);
     },[flag,motion]);
     await page.clock.runFor(1100);
-  }
+  };
+}
+
+test('garden passes the ball, copies dances and shares hugs using real sensor packets',async({page})=>{
+  const gesture=await openGarden(page);
   const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v2')));
   await gesture(0,64);
   await expect(page.locator('.bubble')).toHaveText('Mochi caught it!');
@@ -1147,6 +1147,24 @@ test('garden passes the ball, copies dances and shares hugs using real sensor pa
   await page.reload();
   await expect(page.locator('.name')).toContainText('Mochi');
   await expect(page.locator('.palInfo')).toContainText('Pip ♡ 3');
+});
+
+test('Village gestures return to play from a landmark without interrupting the trip',async({page})=>{
+  const gesture=await openGarden(page);
+  const orchard=page.locator('[data-place=tree]');
+  await orchard.tap();
+  await page.locator('[data-task=send]').tap();
+  const {village}=await getWorld(page);
+  for (const [move,flag,motion] of [['catch',0,64],['dance',64,0],['hug',1,0]]) {
+    await orchard.tap();
+    await expect(page.locator('.outpost')).toBeVisible();
+    await gesture(flag,motion);
+    await expect(page.locator('.outpost')).toBeHidden();
+    expect((await getWorld(page)).pets[0].moves[move]).toBe(1);
+  }
+  const saved=await getWorld(page);
+  expect(saved.village).toEqual(village);
+  expect(saved.garden.bonds).toEqual({'0-1':3,'0-2':2});
 });
 
 test('send friends away and bring them back without changing who gets care or plays catch',async({page})=>{
@@ -2245,7 +2263,7 @@ test('village discoveries speak once with conversations on and keep quiet after 
   await talkingToy(page);
   const tap=selector=>page.locator(selector).tap();
   await tap('#primary [data-page=world]');
-  await tap('[data-tab=village]');
+  await tap('[data-place=tree]');
   await tap('[data-task=send]');
   const before=await getWorld(page);
   await page.clock.runFor(11500);
@@ -2258,7 +2276,8 @@ test('village discoveries speak once with conversations on and keep quiet after 
   await tap('.worldTabs [data-tab=friends]');
   await page.clock.runFor(15000);
   expect(await treasure()).toHaveLength(1);
-  await tap('[data-tab=village]');
+  await tap('.worldTabs [data-tab=home]');
+  await tap('[data-place=tree]');
   await expect(page.locator('[data-task=collect]')).toBeEnabled();
   await tap('[data-task=collect]');
   await tap('#status button');
@@ -2270,13 +2289,14 @@ test('village discoveries speak once with conversations on and keep quiet after 
   expect(await treasure()).toHaveLength(1);
 });
 
-test('a quiet Garden can announce a finished trip without collecting it',async({page})=>{
+test('returning to play by lifting Furby resumes opt-in trip announcements without collecting gifts',async({page})=>{
   await talkingToy(page);
   const tap=selector=>page.locator(selector).tap();
   await tap('#primary [data-page=world]');
-  await tap('[data-tab=village]');
+  await tap('[data-place=tree]');
   await tap('[data-task=send]');
-  await tap('.worldTabs [data-tab=home]');
+  await page.evaluate(()=>report([33,0,0,64,1]));
+  await expect(page.locator('.outpost')).toBeHidden();
   const before=await getWorld(page);
   await page.clock.runFor(46000);
   await expect(page.locator('.tripLink')).toContainText('1 ready');
@@ -2297,7 +2317,7 @@ test('a second discovery opens its own destination while the first gift waits',a
   });
   const tap=selector=>page.locator(selector).tap();
   await tap('#primary [data-page=world]');
-  await tap('[data-tab=village]');
+  await tap('[data-place=tree]');
   await tap('[data-task=send]');
   await page.locator('.helper select').selectOption('1');
   await tap('[data-place=bloom]');

@@ -1,3 +1,4 @@
+import { previewChime } from './sound.js';
 import { startBath } from './bath.js';
 import { petArt } from './art.js';
 import { careStep, recipes, treasures, nextEgg } from './progress.js';
@@ -142,6 +143,7 @@ export function startCare(root, id, state, connection, light, store) {
     speak(response);
     if (p.pending) return challenge(1500);
     light(4,signal);
+    previewChime(connection,'feed');
     scene('fed',recipes[food][3]+' +'+earn+' ★',buddy()+sparkles(),
       link('toilet',p.flush?'Time to flush':'Go to the toilet')+action('again','Another treat'),
       'A full tummy! Help Furby go to the toilet to earn an egg.');
@@ -215,10 +217,11 @@ export function startCare(root, id, state, connection, light, store) {
     speak(['silverEgg','goldEgg','diamondEgg'][tier]);
     light(4,signal);
     const baby = state.pets[state.active];
+    previewChime(connection,'hatch');
     scene('hatched',baby.name+' hatched! +'+earn+' ★',
       `<div class="baby">${petArt(baby.kind)}</div><div class="basket">${icon('nest')}</div>`+sparkles(),
       '<button data-tab="home">Play together</button>'+(p.ready ? link('eggs','Next egg') : link('cannon','Play again')),
-      `${treasures[tier]} · Joined the garden! ${p.eggs[tier]>6?'Reunion gift · +2 supplies':'Sticker collected'}`);
+      `${treasures[tier]} · Joined the village! ${p.eggs[tier]>6?'Reunion gift · +2 supplies':'Sticker collected'}`);
   }
   function touch(parts) {
     if (signal.aborted) return;

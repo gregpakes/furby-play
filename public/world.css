@@ -11,9 +11,9 @@
   background:var(--violet); color:white; box-shadow:0 4px #5228b8;
 }
 #stars,#points,.pageTitle>b,.personality b { margin-left:auto; background:#ffeaa9; padding:9px 17px; border-radius:25px; white-space:nowrap }
-.habitat { display:grid; grid-template-columns:1.5fr 1fr; gap:18px }
-.garden,.nursery,.board,.victory { border-radius:32px; overflow:hidden; position:relative; box-shadow:0 5px #d9c8f4 }
-.buddy svg,.pilot svg,.dancer svg,.victory svg,.friends svg,#island .egg svg { stroke:none; fill:initial; height:100%; width:100%; overflow:visible }
+.habitat {display:grid;grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);gap:16px;align-items:start}
+.nursery,.board,.victory { border-radius:32px; overflow:hidden; position:relative; box-shadow:0 5px #d9c8f4 }
+.buddy svg,.pilot svg,.dancer svg,.victory svg,.friends button>svg,#island .egg svg { stroke:none; fill:initial; height:100%; width:100%; overflow:visible }
 .buddy svg { animation:breathe 3.2s ease-in-out infinite; transform-origin:center 88% }
 @keyframes breathe{50%{transform:scale(1.03,.96) rotate(2deg)}}
 @keyframes bounce{35%{transform:translateY(-16%) rotate(8deg)}75%{transform:scale(1.12,.86)}}
@@ -53,14 +53,14 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 .friends small,.stamps small,.clubs small { font:800 15px Nunito }
 #island .friends button[aria-pressed=true] { outline:4px solid var(--violet); background:#f2eaff }
 #island .friends button:disabled { color:#766589; cursor:default; background:#f6f0ec; transform:none }
-#island .friends svg { height:var(--portrait) }
+#island .friends button>svg { height:var(--portrait) }
 #island .friends [data-friend] { justify-content:flex-start }
-#island .friends [data-friend] svg { align-self:flex-start; width:50% }
+#island .friends [data-friend]>svg { align-self:flex-start; width:50% }
 #island .friends [data-visit] {
   position:absolute; top:calc(14px + var(--portrait)/2); translate:0 -50%; right:5%; width:40%; min-height:44px;
   padding:4px; font-size:clamp(15px,1.6vw,17px); line-height:1.1; color:#593297; background:#eee5ff; box-shadow:0 3px #dacafa
 }
-#island .friends [data-friend]:disabled svg { opacity:.55 }
+#island .friends [data-friend]:disabled>svg { opacity:.55 }
 #island .friends [data-friend]:disabled + button { background:#bff5d7; color:#195c44; box-shadow:0 4px #88dcb5 }
 #island .friends [data-visit]:disabled { background:transparent; color:#674b8d; box-shadow:none }
 #naming { justify-content:center; flex-wrap:wrap }
@@ -107,7 +107,7 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 .move1 .dancer { transform:scale(.95,.77) translateY(15%) }
 .move2 .dancer { transform:rotate(25deg) }
 @media(max-width:960px){
-  .habitat{grid-template-columns:1.2fr 1fr;gap:12px}
+  .habitat{grid-template-columns:minmax(0,1fr) 300px;gap:12px}
   .daily{flex-wrap:wrap;gap:8px}
   #island .daily button{padding:9px;font-size:16px}
   .gardenFoot{gap:5px}
@@ -199,32 +199,30 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
   #points {right:10px; padding:7px 10px}
 }
 
-/* The lawn stays put when a child changes friends or opens the snack tray. */
-.garden {
-  position:relative; background:#c7f1e3 url(garden.svg) center/cover; box-shadow:0 5px #57c592;
-  min-height:408px; container-type:inline-size; isolation:isolate;
-}
-.garden:has(.playmates+.playmates) { min-height:462px }
+/* The play area sits inside the map. Its central clearing leaves each
+   landmark reachable, even with all six friends in view. */
+.garden {position:relative;container-type:inline-size;min-width:0;isolation:isolate;
+  background:#68cdfa;border-radius:28px;box-shadow:0 5px #57c592;padding-top:52px}
 .bubble {
-  position:absolute; z-index:2; top:4%; left:50%; transform:translateX(-50%) rotate(-2deg);
-  display:block; width:max-content; max-width:92%; overflow-wrap:anywhere; border-radius:28px;
-  background:white; font:600 clamp(17px,4.4cqw,25px) Fredoka; padding:9px 17px;
+  position:absolute; z-index:3; top:7px; left:50%; transform:translateX(-50%) rotate(-1deg);
+  width:max-content; max-width:94%; overflow-wrap:anywhere; border-radius:28px;
+  background:white; font:600 clamp(16px,3.8cqw,22px) Fredoka; padding:8px 16px;
   box-shadow:0 4px #396ba427; pointer-events:none
 }
 .bubble::after { content:''; position:absolute; bottom:-13px; left:50%; border:8px solid transparent; border-top:10px solid white }
-.lawn { position:absolute; inset:18% 2% 20%; display:flex; flex-direction:column; justify-content:center; gap:5px }
+.lawn {position:absolute;inset:28% 22% 28%;display:flex;flex-direction:column;justify-content:center;gap:3px;z-index:2;pointer-events:none}
 .playmates { position:relative; display:flex; min-height:0; flex:1; justify-content:space-evenly; align-items:center }
-#island .playmates .buddy { position:relative; display:flex; flex-direction:column; width:31%; height:100%; min-width:0;
+#island .playmates .buddy { position:relative; display:flex; flex-direction:column; width:32%; height:100%; min-width:0;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;
   background:none; box-shadow:none; padding:0; border-radius:20px; transition:none }
 #island .lawn[data-count="1"] .buddy { width:58% }
 #island .lawn[data-count="2"] .buddy { width:44% }
 #island .lawn[data-count="3"] .buddy:nth-child(2) { top:-7% }
 #island .lawn[data-count="3"] .buddy:not(:nth-child(2)) { top:6% }
 #island .playmates .buddy:hover { transform:none }
-.playmates .buddy svg { width:100%; height:auto; max-height:calc(100% - 28px); flex:none }
+.playmates .buddy svg { width:100%; height:auto; max-height:calc(100% - 24px); flex:none }
 .playmates .buddy span {
   display:block; border-radius:20px; color:#4b3476; background:white;
-  font:600 clamp(14px,3.3cqw,18px) Fredoka; padding:4px 10px; max-width:100%;
+  font:600 clamp(12px,3cqw,18px) Fredoka; padding:2px 6px; max-width:100%;
   white-space:nowrap; text-overflow:ellipsis; overflow:hidden; box-shadow:0 3px #43498020;
 }
 .playmates .buddy[aria-pressed=true] span { background:var(--violet); color:white; box-shadow:0 3px #5124af }
@@ -239,7 +237,7 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 .gardenEffect { opacity:0; position:absolute; top:1%; left:40%; width:20%; color:#dc3080;
   font:600 38px Fredoka; text-shadow:0 2px white; pointer-events:none; z-index:2 }
 .gardenMoves {
-  position:absolute; bottom:4%; left:3%; right:3%; display:grid;
+  position:relative; display:grid; padding:8px 10px 12px; background:#78d888;border-radius:0 0 28px 28px;
   grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px
 }
 #island .gardenMoves button { flex-direction:column; background:#fffcf4; border-radius:20px; padding:7px 2px; box-shadow:0 4px #27897477; color:#50288b; font-size:clamp(15px,3.5cqw,20px) }
@@ -256,8 +254,6 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
   #island .gardenFoot svg {width:28px;height:28px}
 }
 @media(max-width:740px){
-  .garden {min-height:285px}
-  .garden:has(.playmates+.playmates){min-height:365px}
   .gardenMoves{gap:4px}
   #island .gardenMoves button{border-radius:16px}
 }
@@ -288,4 +284,19 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
   .daily {display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
   .daily b {grid-column:1/-1;text-align:center;font-size:19px}
   #island .daily button {font-size:14px;padding:8px 4px}
+}
+
+/* Animate the eyes separately so gestures can still move the whole friend. */
+@media(prefers-reduced-motion:no-preference){
+  .buddy .eyes,.portrait .eyes {
+    transform-box:fill-box; transform-origin:center; animation:glance 7s ease-in-out infinite;
+  }
+  .buddy:nth-child(2n) .eyes {animation-delay:-3s; animation-duration:8.5s}
+  .buddy:nth-child(3n) .eyes {animation-delay:-5s; animation-duration:6s}
+}
+@keyframes glance {
+  0%,22%,25%,68%,71%,100% {transform:none}
+  23.5%,69.5% {transform:scaleY(.07)}
+  38%,47% {transform:translateX(4px)}
+  80%,88% {transform:translateX(-4px)}
 }
