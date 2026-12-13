@@ -349,6 +349,14 @@
         <p id="remember"></p>
       </div>
       <button id="retry">Reload page</button>
+      <details id="diagnostics">
+        <summary>Connection diagnostics</summary>
+        <p id="linkSummary"></p>
+        <p>Furby Connect has no verified battery percentage. This log stays in this tab until you clear it or reload. Newest events appear first.</p>
+        <textarea id="linkLog" readonly rows="7" aria-label="Recent Bluetooth events" placeholder="No connection events yet"></textarea>
+        <div><button id="copyLog">Copy log</button><button id="clearLog">Clear log</button></div>
+        <span id="logResult" role="status"></span>
+      </details>
       <details id="trouble">
         <summary>Can’t find or connect to Furby?</summary>
         <p><b>No Furby in the list?</b> Remove the sleep mask and move the antenna. Close any other tab or app using Furby, including on other devices. If the eyes stay dark, check the batteries.</p>

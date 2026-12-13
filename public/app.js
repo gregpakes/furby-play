@@ -2,10 +2,12 @@ import { theatre } from './theatre.js';
 import { activities } from './activities.js';
 import { colours } from './furby.js';
 import { Connection, bluetoothAPI } from './connection.js';
+import { diagnostics } from './diagnostics.js';
 
 const el = id => document.getElementById(id);
 const dialog = el('connectGuide');
-const connection = new Connection(render);
+const report = diagnostics(dialog, ()=>connection.toy.linkSummary);
+const connection = new Connection(render, report);
 const words = el('words');
 const support = el('support');
 const tones = ['#ff5598', '#ff5157', '#ff9337', '#ffcf27', '#55d667', '#14cfcb', '#368aff', '#9a5aff'];
@@ -24,7 +26,7 @@ function render(state, remembered) {
   el('status').replaceChildren(live ? deviceInfo : waiting ?
     (remembered ? 'Reconnecting…' : 'Connecting…') : 'Preview');
   el('help').textContent = live ? 'Connection & conversations' : 'How to connect';
-  if (live && dialog.open) dialog.close();
+  if (live && dialog.open && !el('diagnostics').open) dialog.close();
   el('connect').querySelector('span').textContent = live ? 'Disconnect' : waiting ? 'Cancel' :
     remembered && state !== 'permission' ? 'Reconnect' : 'Connect Furby';
   el('forget').hidden = !remembered;

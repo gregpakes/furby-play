@@ -40,6 +40,29 @@ test('serialises controls, using only built-in actions and antenna colours', asy
   } finally { remote.disconnect(); }
 });
 
+test('retries sensor setup and lights in order, dropping retries for cancelled lights',async t=>{
+  const writes=[], states=[];
+  const cancel = new AbortController();
+  const writer = {writeValue(data){
+    writes.push([...data]);
+    if (writes.length===5) cancel.abort();
+    if ([1,3,5].includes(writes.length)) throw Error('Busy');
+    return Promise.resolve();
+  }};
+  const listener = new EventTarget();
+  listener.startNotifications = async()=>{};
+  const service = {getCharacteristic:async id=>id.startsWith('dab91383')?writer:listener};
+  const device = new EventTarget();
+  device.gatt = {connect:async()=>({getPrimaryService:async()=>service}),disconnect(){}};
+  const toy = new Furby(state=>states.push(state));
+  t.after(()=>toy.disconnect());
+  await toy.connect(null,device);
+  toy.watchTouches(()=>{});
+  await Promise.all([toy.colour('Blue'),toy.colour('Red',cancel.signal),toy.play('hello')]);
+  assert.deepEqual(writes,[[32,13],[32,13],[20,0,0,255],[20,0,0,255],[20,255,0,0],[19,0,39,3,1,1]]);
+  assert.deepEqual(states,['connecting','connected']);
+});
+
 test('a pack check waits for the writer and ignores replies before dispatch',async()=>{
   const writes=[];
   const listener = new EventTarget();

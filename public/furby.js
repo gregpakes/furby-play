@@ -133,22 +133,49 @@ export function touches(data) {
   return active;
 }
 
-function timed(promise, ms) {
+class BluetoothTimeout extends Error {}
+
+function timed(promise, ms, halfway) {
   let timer;
+  const warning = halfway && setTimeout(halfway,ms/2);
   const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error('Bluetooth timed out')), ms);
+    timer = setTimeout(() => reject(new BluetoothTimeout('Bluetooth timed out')), ms);
   });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+  return Promise.race([promise, timeout]).finally(() => {
+    clearTimeout(timer);
+    clearTimeout(warning);
+  });
+}
+
+function commandName(bytes, file) {
+  if (file) return 'Pack data';
+  if (bytes[0]===0x20) return bytes[1]===6 ? 'Keepalive' : 'Sensor stream';
+  if (bytes[0]===0x14) return 'Light';
+  if (bytes[0]===0x13) return 'Reaction';
+  return bytes[0]===0x72 || bytes[0]===0x73 ? 'Pack check' : 'Pack change';
 }
 
 export class Furby {
   #session;
   #onState;
-  constructor(onState) { this.#onState = onState; }
+  #report;
+  constructor(onState, report = ()=>{}) {
+    this.#onState = onState;
+    this.#report = report;
+  }
+
+  get linkSummary() {
+    const session = this.#session;
+    if (!session?.writer) return '';
+    const now = performance.now();
+    const age = time => time===undefined ? 'none' : Math.floor((now-time)/1000)+'s ago';
+    return 'Last successful write '+age(session.written)+' · Last reply '+
+      (session.listener ? age(session.received) : 'unavailable');
+  }
 
   async connect(bluetooth, knownDevice) {
     if (this.#session) return;
-    const session = { queue: Promise.resolve() };
+    const session = { queue: Promise.resolve(), failures: 0 };
     this.#session = session;
     if (!knownDevice) this.#onState('choosing');
     try {
@@ -158,7 +185,7 @@ export class Furby {
       });
       if (this.#session !== session) return;
       session.device = device;
-      session.lost = () => this.#end(session, 'lost');
+      session.lost = () => this.#end(session, 'lost', 'Browser reported a Bluetooth disconnect');
       device.addEventListener('gattserverdisconnected', session.lost);
       this.#onState('connecting');
       const connect = device.gatt.connect();
@@ -182,6 +209,7 @@ export class Furby {
           session.read = event => {
             if (this.#session !== session) return;
             const data = event.target.value;
+            if (data?.byteLength) session.received = performance.now();
             if (data?.byteLength && [0x24,0xdc].includes(data.getUint8(0))) {
               session.transfer?.report?.(data);
               return;
@@ -229,7 +257,12 @@ export class Furby {
       if (this.#session !== session) return;
       session.service = service;
       session.writer = writer;
-      session.timer = setInterval(() => this.#write([0x20, 0x06]), 3500);
+      session.timer = setInterval(async () => {
+        if (this.#session!==session || session.pinging || session.transfer) return;
+        session.pinging = true;
+        await this.#write([0x20, 0x06]);
+        session.pinging = false;
+      }, 3500);
       this.#onState('connected', device);
     } catch (error) {
       if (['NotAllowedError', 'SecurityError'].includes(error.name)) {
@@ -337,7 +370,7 @@ export class Furby {
       // A partial stream has no safe retry offset. End this connection
       // before allowing ordinary commands, and never resume automatically.
       if (session!==this.#session) throw Error('Bluetooth disconnected. Check again when Furby reconnects.');
-      if (started) this.#end(session,'lost');
+      if (started) this.#end(session,'lost','Pack change interrupted');
       throw error;
     } finally {
       lifetime.removeEventListener('abort',cancel);
@@ -443,7 +476,7 @@ export class Furby {
     session.onPose = onPose;
     return true;
   }
-  disconnect() { this.#end(this.#session, 'preview'); }
+  disconnect(reason = 'Disconnected by player') { this.#end(this.#session, 'preview', reason); }
 
   #write(bytes, signal, onSend, transfer, target) {
     const session = this.#session;
@@ -456,13 +489,52 @@ export class Furby {
         ? writer.writeValueWithoutResponse
         : writer.writeValueWithResponse || writer.writeValue || writer.writeValueWithoutResponse;
       onSend?.();
-      await timed(send.call(writer, new Uint8Array(bytes)), 4000);
-    }).catch(() => this.#end(session, 'lost'));
+      const name = commandName(bytes,target);
+      // Repeat only idempotent commands. A rejected reaction may already
+      // have played, and a file chunk may already have been appended.
+      const sensors = bytes[0]===0x20 && bytes[1]!==6;
+      let attempts = 1;
+      if (!transfer && (bytes[0]===0x20 || bytes[0]===0x14)) attempts = sensors ? 3 : 2;
+      const deadline = transfer ? 4000 : 8000;
+      for (let attempt=0; attempt<attempts; attempt++) {
+        if (session!==this.#session || signal?.aborted) return;
+        if (attempt && sensors && !!session.onTouch!==(bytes[1]===0x0d)) return;
+        // A timer cannot cancel a GATT write. Hold the queue while the same
+        // operation gets another four seconds to settle before giving up.
+        let delayed = false;
+        const warn = transfer ? undefined : ()=>{
+          delayed = true;
+          if (session===this.#session) this.#report(name+' still pending after 4s');
+        };
+        try {
+          await timed(send.call(writer,new Uint8Array(bytes)),deadline,warn);
+        } catch (error) {
+          if (session!==this.#session) return;
+          if (error instanceof BluetoothTimeout)
+            return this.#end(session,'lost',name+' stalled for '+deadline/1000+'s');
+          if (transfer) return this.#end(session,'lost',name+' failed during pack change');
+          if (session.device.gatt.connected===false)
+            return this.#end(session,'lost',name+' failed with Bluetooth disconnected');
+          this.#report(name+' failed ('+(++session.failures)+'/3)');
+          if (session.failures>=3) return this.#end(session,'lost','Three consecutive write failures');
+          // Leave a brief gap before the next command, even if it is
+          // already waiting in the queue.
+          await new Promise(resolve=>setTimeout(resolve,250));
+          continue;
+        }
+        if (session!==this.#session) return;
+        session.written = performance.now();
+        if (delayed || session.failures) this.#report(name+' succeeded · Writes recovered');
+        session.failures = 0;
+        return;
+      }
+    }).catch(() => this.#end(session,'lost','Command queue error'));
     return session.queue;
   }
 
-  #end(session, state) {
+  #end(session, state, reason) {
     if (!session || this.#session !== session) return;
+    if (reason) this.#report([reason,this.linkSummary].filter(Boolean).join(' · '));
     this.#session = undefined;
     session.restoring?.abort();
     session.packReply?.(null);

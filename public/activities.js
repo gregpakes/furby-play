@@ -328,6 +328,7 @@ export function activities(connection, light, tones, restoreLight) {
     silence();
     clearTimeout(advance);
     mode = next;
+    connection.setActivity(mode);
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
     words.textContent = greetings[mode] || '';
     el('actions').hidden = el('shuffle').hidden = !lists[mode];
