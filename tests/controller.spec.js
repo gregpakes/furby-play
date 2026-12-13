@@ -1947,6 +1947,7 @@ test('privacy preferences skip reporting without blocking Bluetooth play', async
   expect(reports).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem('furby.countSeed'))).toBeNull();
 });
+
 // Give the real player a controllable media clock. No GitHub or codec
 // dependency in CI. Bluetooth still uses the normal notification and write path.
 async function mockMovies(page) {
@@ -1968,7 +1969,7 @@ async function mockMovies(page) {
   });
 }
 
-test('Movie Theatre previews all five clips on demand, retries and closes on navigation',async({page})=>{
+test('Movie Theatre previews clips on demand, retries and closes on navigation',async({page})=>{
   await page.setViewportSize({width:320,height:568});
   await page.goto('/#world');
   await mockMovies(page);
@@ -1976,7 +1977,9 @@ test('Movie Theatre previews all five clips on demand, retries and closes on nav
   await page.locator('[data-cinema]').tap();
   const panel=page.getByRole('dialog',{name:'Movie Theatre'});
   await expect(panel).toContainText('Video only');
-  await expect(panel.locator('.posters button')).toHaveCount(5);
+  await expect(panel.locator('.filmShelf option')).toHaveCount(12);
+  await expect(panel.locator('.filmShelf span')).toHaveText('1 / 12');
+  await expect(panel.locator('.posters button')).toHaveCount(3);
   expect(await page.evaluate(()=>moviesRequested)).toEqual([]);
   await page.evaluate(()=>{window.movieOffline=true;});
   await panel.getByRole('button',{name:'Play Grandma Drummer'}).tap();
@@ -1987,7 +1990,7 @@ test('Movie Theatre previews all five clips on demand, retries and closes on nav
     if (i) await panel.getByRole('button',{name:'Back to clips'}).tap();
     if (i===3) await panel.getByRole('button',{name:'More clips'}).tap();
     await expect(panel.locator('video')).toHaveCount(0);
-    await panel.locator('.posters button').nth(i).tap();
+    await panel.locator('.posters button').nth(i%3).tap();
     await expect(panel.locator('video[controls][playsinline]')).toBeVisible();
     const [url,integrity] = await page.evaluate(()=>moviesRequested.at(-1));
     expect(url.endsWith('/'+file+'.mp4')).toBe(true);
@@ -2062,11 +2065,40 @@ test('Movie Theatre never triggers a different active pack or changes stored dat
   await page.clock.runFor(100);
   await sendPackReply(page,packSummary);
   await sendPackReply(page,packSlot);
-  await expect(page.locator('.movieMode')).toContainText('Video only');
+  await expect(page.locator('.filmShelf select')).toHaveValue('TU022140');
+  await page.locator('.filmShelf select').selectOption('TU011010');
+  await expect(page.locator('.withToy')).toHaveCount(0);
   await page.getByRole('button',{name:'Play Grandma Drummer'}).tap();
   await page.locator('video').evaluate(v=>{v.currentTime=1.08;});
   await page.clock.runFor(100);
   await page.keyboard.press('Escape');
   await expect(page.locator('video')).toHaveCount(0);
   expect(await page.evaluate(()=>calls.writes.filter(b=>b[0]!==32))).toEqual([[114],[115,12]]);
+});
+
+
+test('browsing a different pack uses the active pack timing and sub-index for shared clips',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await mockMovies(page);
+  await page.locator('#worldToggle').tap();
+  await page.locator('[data-cinema]').tap();
+  await page.clock.runFor(100);
+  await sendPackReply(page,packSummary);
+  await sendPackReply(page,[115,12,...new TextEncoder().encode('TU010950'),12,93,100,204,167,3,94]);
+  const shelf=page.locator('.filmShelf select');
+  await expect(shelf).toHaveValue('TU010950');
+  await expect(page.getByRole('button',{name:'Play The Sign with Furby'})).toBeVisible();
+  await shelf.selectOption('TU011010');
+  await expect(page.locator('.withToy')).toHaveCount(2);
+  await page.getByRole('button',{name:'Play Cake by the Ocean with Furby'}).tap();
+  const at=async seconds=>{
+    await page.locator('video').evaluate((v,t)=>{v.currentTime=t;},seconds);
+    await page.clock.runFor(100);
+  };
+  const reactions=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19));
+  await at(.24);
+  expect(await reactions()).toEqual([]);
+  await at(.49);
+  expect(await reactions()).toEqual([[19,0,75,0,4,3]]);
 });

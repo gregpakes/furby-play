@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { movies, followMovie } from '../public/cinema.js';
+import { followMovie } from '../public/cinema.js';
+import { movies, programmes } from '../public/movie-library.js';
+import { packs } from '../public/pack-index.js';
+import { readFileSync } from 'node:fs';
 import { reactionFor } from '../public/packs.js';
 
 function mockFrames(t) {
@@ -15,26 +18,46 @@ function mockFrames(t) {
   return { step:()=>frame(), idle:()=>!frame };
 }
 
-test('each movie maps to its TU011010 reactions and a single closing cue', t=>{
-  const frame = mockFrames(t);
+test('35 media files have distinct artwork, integrity hashes and matching pack labels',()=>{
+  const posters = readFileSync(new URL('../public/posters.svg',import.meta.url),'utf8');
+  assert.equal(programmes.size,11);
+  assert.equal(movies.length,35);
+  assert.equal(new Set(movies.map(m=>m.hash)).size,35);
   for (const movie of movies) {
-    const sent = [];
-    const video = {currentTime:0};
-    const stop = followMovie(video,movie.cues,part=>{
-      sent.push(reactionFor('TU011010',movie.index,part));
-    });
-    video.onplaying();
-    for (const time of movie.cues) {
-      if (!time) continue;
-      video.currentTime = time;
-      frame.step();
+    assert.ok(posters.includes(`<symbol id="${movie.file}"`));
+    assert.equal(movie.file,movie.title.toLowerCase().replace(/[^a-z]/g,''));
+    assert.equal(Buffer.from(movie.hash,'base64').length,32);
+  }
+});
+
+test('every pack uses its own reaction numbers, timings and single closing cue',t=>{
+  const frame = mockFrames(t);
+  for (const [id,films] of programmes) {
+    const clips = packs.get(id).clips;
+    assert.equal(films.length,5);
+    for (const [index,movie] of films.entries()) {
+      const [title,sub,first,last] = clips[index];
+      const track = movie.tracks.get(id);
+      assert.equal(movie.title,title);
+      assert.equal(track.index,index);
+      const sent = [];
+      const video = {currentTime:0};
+      const stop = followMovie(video,track.cues,part=>{
+        sent.push(reactionFor(id,track.index,part));
+      });
+      video.onplaying();
+      for (const time of track.cues) {
+        if (!time) continue;
+        assert.ok(time>video.currentTime && time<movie.seconds);
+        video.currentTime = time;
+        frame.step();
+      }
+      video.onended();
+      video.onended();
+      assert.deepEqual(sent,Array.from({length:last-first+1},(_,i)=>[19,0,75,0,sub,first+i]),id+' '+title);
+      assert.ok(frame.idle());
+      stop();
     }
-    video.onended();
-    video.onended();
-    const parts = [0,3].includes(movie.index) ? [2,3,4,5,6] : [3,4,5];
-    assert.deepEqual(sent,parts.map(part=>[19,0,75,0,movie.index,part]),movie.title);
-    assert.ok(frame.idle());
-    stop();
   }
 });
 

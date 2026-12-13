@@ -57,4 +57,115 @@
     </g>
     <path fill="#fffcac" d="m40 14 6 17 17 6-17 6-6 17-6-17-17-6 17-6zm78 46 7 20 20 7-20 7-7 20-7-20-20-7 20-7Z"/>
   </symbol>
+  <symbol id="pawprint" viewBox="0 0 160 120">
+    <path fill="#fff6db" d="M38 88Q38 70 66 55Q80 47 94 55Q122 70 122 88T93 105Q80 100 67 105T38 88"/><circle cx="30" cy="50" r="13" fill="#fff6db"/><circle cx="60" cy="26" r="13" fill="#fff6db"/><circle cx="100" cy="26" r="13" fill="#fff6db"/><circle cx="130" cy="50" r="13" fill="#fff6db"/>
+  </symbol>
+  <symbol id="goldstar" viewBox="0 0 160 120">
+    <path fill="#ffe177" d="M80 4 99 38 140 45 110 74 118 114 80 95 42 114 50 74 20 45 61 38Z"/><path fill="#fff6db" d="M80 4 80 65 20 45 61 38Z"/><path fill="#ff9846" d="m80 65 38 49-38-19-38 19Z"/>
+  </symbol>
+  <symbol id="quaver" viewBox="0 0 160 120">
+    <path fill="#fff6db" d="M52 23 125 7V86Q90 118 80 90Q76 70 111 72V36L66 46V97Q40 122 23 105Q9 78 52 81Z"/>
+  </symbol>
+  <symbol id="heart" viewBox="0 0 160 120">
+    <path fill="#ff417e" d="M80 110Q-4 61 28 24Q52-4 80 25Q108-4 132 24Q164 61 80 110Z"/><circle cx="48" cy="34" r="9" fill="#ffc2c8"/>
+  </symbol>
+  <symbol id="vinyl" viewBox="0 0 160 120">
+    <circle cx="80" cy="60" r="54" fill="#332058"/><path fill="#6e539c" d="M80 60 33 36Q40 22 57 13Zm0 0 47 24Q120 98 103 107Z"/><circle cx="80" cy="60" r="25" fill="#ff417e"/><circle cx="80" cy="60" r="8" fill="#fff6db"/>
+  </symbol>
+  <symbol id="bark" viewBox="0 0 160 120">
+    <path fill="#ffb355" d="M31 70 27 6Q55 7 64 30H96Q105 7 133 6L129 70Q129 111 80 111T31 70"/><path fill="#fff6db" d="M80 27Q70 81 36 82Q72 138 124 82Q90 81 80 27"/><circle cx="57" cy="62" r="6" fill="#332058"/><circle cx="103" cy="62" r="6" fill="#332058"/><path fill="#332058" d="M67 75Q80 69 93 75Q86 96 80 90T67 75"/>
+  </symbol>
+  <symbol id="pancakes" viewBox="0 0 160 120">
+    <ellipse cx="80" cy="87" rx="65" ry="21" fill="#ffcf73" stroke="#cd6c34" stroke-width="5"/><ellipse cx="80" cy="67" rx="65" ry="21" fill="#ffcf73" stroke="#cd6c34" stroke-width="5"/><ellipse cx="80" cy="47" rx="65" ry="21" fill="#ffcf73" stroke="#cd6c34" stroke-width="5"/><path fill="#b55930" d="M30 44Q46 25 92 31Q141 42 117 57T90 80Q81 106 74 77T55 54Z"/><path fill="#fff6db" d="m60 34 28-10 17 14-32 10Z"/>
+  </symbol>
+  <symbol id="dogsteals" viewBox="0 0 160 120">
+    <use href="#bark" x="-8" y="0" width="151" height="113.25"/><path fill="#332058" d="M33 56Q80 48 127 56Q110 88 80 68Q50 88 33 56"/><circle cx="47" cy="63" r="3" fill="#fff6db"/><circle cx="97" cy="63" r="3" fill="#fff6db"/><use href="#goldstar" x="105" y="0" width="56" height="42"/>
+  </symbol>
+  <symbol id="thesign" viewBox="0 0 160 120">
+    <path fill="#985847" d="M69 15H89V117H69Z"/><path fill="#ffe177" d="M11 28H104V9L154 54 104 99V80H11Z"/><use href="#quaver" x="22" y="31" width="60" height="45"/>
+  </symbol>
+  <symbol id="iknowwhatyoudid" viewBox="0 0 160 120">
+    <circle cx="67" cy="48" r="44" fill="#fff6db"/><circle cx="67" cy="48" r="36" fill="#60fff0"/><path fill="#fff6db" d="M87 79 102 64 147 100 132 116Z"/><circle cx="67" cy="48" r="24" fill="#332058"/><circle cx="58" cy="40" r="8" fill="#fff6db"/>
+  </symbol>
+  <symbol id="corgihop" viewBox="0 0 160 120">
+    <use href="#bark" x="7" y="0" width="143" height="107.25"/><use href="#goldstar" x="105" y="0" width="56" height="42"/><use href="#goldstar" x="0" y="60" width="42" height="31.5"/>
+  </symbol>
+  <symbol id="stay" viewBox="0 0 160 120">
+    <use href="#heart" x="0" y="0" width="160" height="120"/><use href="#quaver" x="34" y="23" width="90" height="67.5"/>
+  </symbol>
+  <symbol id="cheapthrills" viewBox="0 0 160 120">
+    <use href="#vinyl" x="-5" y="6" width="141" height="105.75"/><use href="#goldstar" x="105" y="0" width="56" height="42"/><use href="#goldstar" x="9" y="7" width="47" height="35.25"/>
+  </symbol>
+  <symbol id="hanazuki" viewBox="0 0 160 120">
+    <circle cx="80" cy="29" r="26" fill="#ff8ab7"/><circle cx="113" cy="55" r="26" fill="#ff8ab7"/><circle cx="98" cy="89" r="26" fill="#ff8ab7"/><circle cx="62" cy="89" r="26" fill="#ff8ab7"/><circle cx="47" cy="55" r="26" fill="#ff8ab7"/><circle cx="80" cy="61" r="24" fill="#ffe067"/><circle cx="73" cy="54" r="7" fill="#fff6db"/><use href="#goldstar" x="105" y="0" width="56" height="42"/>
+  </symbol>
+  <symbol id="callmemaybe" viewBox="0 0 160 120">
+    <path fill="#60fff0" d="M41 10Q19 22 35 56T91 108Q124 124 140 89L104 67 89 82Q67 71 56 47L71 32Z"/><use href="#quaver" x="80" y="1" width="76" height="57"/>
+  </symbol>
+  <symbol id="birthdaycake" viewBox="0 0 160 120">
+    <path fill="#fff6db" d="M19 48H141V103H19Z"/><path fill="#ff417e" d="M19 72H141V86H19ZM50 29H59V49H50ZM76 29H85V49H76ZM102 29H111V49H102Z"/><circle cx="54" cy="18" r="8" fill="#ffd63e"/><circle cx="80" cy="18" r="8" fill="#ffd63e"/><circle cx="106" cy="18" r="8" fill="#ffd63e"/><use href="#heart" x="52" y="54" width="56" height="42"/>
+  </symbol>
+  <symbol id="gangnamstyle" viewBox="0 0 160 120">
+    <path fill="#332058" d="M8 35H152Q150 101 91 78L81 57 69 78Q10 101 8 35Z"/><path fill="#fff6db" d="M21 43H45L30 57ZM95 43H119L104 57Z"/><use href="#goldstar" x="105" y="0" width="56" height="42"/>
+  </symbol>
+  <symbol id="piratecaptain" viewBox="0 0 160 120">
+    <path fill="#332058" d="M11 60Q53 60 80 14Q107 60 149 60L139 93H21Z"/><path fill="#ff417e" d="M14 80H146L140 94H20Z"/><use href="#goldstar" x="50" y="31" width="60" height="45"/>
+  </symbol>
+  <symbol id="bestdayofmylife" viewBox="0 0 160 120">
+    <circle cx="80" cy="60" r="53" fill="#ffb946"/><circle cx="80" cy="60" r="42" fill="#ffed86"/><circle cx="64" cy="52" r="5" fill="#332058"/><circle cx="96" cy="52" r="5" fill="#332058"/><path fill="#332058" d="M58 70H102Q80 104 58 70"/><use href="#goldstar" x="105" y="0" width="56" height="42"/>
+  </symbol>
+  <symbol id="dogpancake" viewBox="0 0 160 120">
+    <use href="#bark" x="25" y="-4" width="110" height="82.5"/><use href="#pancakes" x="10" y="32" width="130" height="97.5"/>
+  </symbol>
+  <symbol id="hohey" viewBox="0 0 160 120">
+    <use href="#quaver" x="-9" y="18" width="120" height="90"/><use href="#quaver" x="63" y="1" width="94" height="70.5"/><use href="#goldstar" x="82" y="55" width="70" height="52.5"/>
+  </symbol>
+  <symbol id="monstermash" viewBox="0 0 160 120">
+    <path fill="#fff6db" d="M28 111V57Q26 8 80 8T132 57V111L106 94 80 111 54 94Z"/><circle cx="59" cy="54" r="9" fill="#332058"/><circle cx="101" cy="54" r="9" fill="#332058"/><circle cx="80" cy="77" r="9" fill="#ff417e"/>
+  </symbol>
+  <symbol id="pingpong" viewBox="0 0 160 120">
+    <path fill="#fff6db" d="M82 75 100 58 143 95 126 114Z"/><circle cx="66" cy="49" r="43" fill="#ff417e"/><circle cx="132" cy="27" r="19" fill="#fff6db"/>
+  </symbol>
+  <symbol id="no" viewBox="0 0 160 120">
+    <circle cx="80" cy="60" r="54" fill="#ff3e65"/><circle cx="80" cy="60" r="41" fill="#fff6db"/><path fill="#ff3e65" d="M40 31 52 20 120 89 108 100Z"/>
+  </symbol>
+  <symbol id="makesomenoise" viewBox="0 0 160 120">
+    <path fill="#fff6db" d="M26 49 68 44 121 13V95L68 74 58 112H37L42 76H26Z"/><path fill="#ff417e" d="M28 48 66 44V73H28Z"/><circle cx="137" cy="53" r="11" fill="#ffea5e"/>
+  </symbol>
+  <symbol id="bulldogcowboy" viewBox="0 0 160 120">
+    <use href="#bark" x="5" y="8" width="150" height="112.5"/><path fill="#9a503c" d="M9 22 43 37 54 3 80 11 106 3 117 37 151 22Q149 55 80 51T9 22"/><use href="#goldstar" x="51" y="3" width="58" height="43.5"/>
+  </symbol>
+  <symbol id="ucanttouchthis" viewBox="0 0 160 120">
+    <use href="#pawprint" x="0" y="0" width="160" height="120"/><use href="#heart" x="51" y="48" width="58" height="43.5"/>
+  </symbol>
+  <symbol id="jinglebellrock" viewBox="0 0 160 120">
+    <circle cx="80" cy="92" r="19" fill="#ff9154"/><path fill="#ffe177" d="M22 92Q42 78 42 48T80 14Q118 18 118 48T138 92Z"/><path fill="#ffb62c" d="M27 78H133L140 93H20Z"/><use href="#goldstar" x="105" y="0" width="56" height="42"/>
+  </symbol>
+  <symbol id="lumberjack" viewBox="0 0 160 120">
+    <path fill="#43e3aa" d="M80 4 125 55H103L146 101H14L57 55H35Z"/><path fill="#a24f3d" d="M68 94H92V119H68Z"/><path fill="#fff6db" d="M80 4 111 39 89 34 80 44 63 33 48 40Z"/>
+  </symbol>
+  <symbol id="down" viewBox="0 0 160 120">
+    <path fill="#60fff0" d="M55 6H105V57H142L80 116 18 57H55Z"/><use href="#quaver" x="48" y="18" width="64" height="48"/>
+  </symbol>
+  <symbol id="besttimeever" viewBox="0 0 160 120">
+    <circle cx="80" cy="60" r="54" fill="#ffdd65"/><circle cx="80" cy="60" r="43" fill="#fff6db"/><path fill="#332058" d="M75 24H85V55L109 72 102 83 75 65Z"/><use href="#goldstar" x="105" y="0" width="56" height="42"/>
+  </symbol>
+  <symbol id="stillintoyou" viewBox="0 0 160 120">
+    <use href="#heart" x="-7" y="4" width="138" height="103.5"/><use href="#heart" x="73" y="5" width="88" height="66"/><use href="#goldstar" x="105" y="0" width="56" height="42"/>
+  </symbol>
+  <symbol id="bestsong" viewBox="0 0 160 120">
+    <use href="#goldstar" x="0" y="0" width="160" height="120"/><use href="#quaver" x="39" y="24" width="82" height="61.5"/>
+  </symbol>
+  <symbol id="gorilla" viewBox="0 0 160 120">
+    <circle cx="35" cy="60" r="23" fill="#332058"/><circle cx="125" cy="60" r="23" fill="#332058"/><circle cx="80" cy="62" r="54" fill="#332058"/><circle cx="80" cy="79" r="34" fill="#9679b1"/><circle cx="60" cy="51" r="8" fill="#fff6db"/><circle cx="100" cy="51" r="8" fill="#fff6db"/><circle cx="72" cy="75" r="5" fill="#332058"/><circle cx="88" cy="75" r="5" fill="#332058"/>
+  </symbol>
+  <symbol id="catsing" viewBox="0 0 160 120">
+    <path fill="#fff6db" d="M30 62 33 8 65 30H95L127 8 130 62Q134 108 80 108T30 62"/><circle cx="59" cy="57" r="6" fill="#332058"/><circle cx="101" cy="57" r="6" fill="#332058"/><circle cx="80" cy="79" r="12" fill="#ff417e"/><use href="#quaver" x="102" y="38" width="65" height="48.75"/>
+  </symbol>
+  <symbol id="superfurb" viewBox="0 0 160 120">
+    <path fill="#ff417e" d="M80 115 12 44 43 9H117L148 44Z"/><use href="#goldstar" x="28" y="16" width="104" height="78"/>
+  </symbol>
+  <symbol id="doghand" viewBox="0 0 160 120">
+    <use href="#bark" x="-3" y="0" width="142" height="106.5"/><use href="#pawprint" x="78" y="40" width="84" height="63"/>
+  </symbol>
 </svg>

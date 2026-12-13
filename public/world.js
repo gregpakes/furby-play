@@ -1,3 +1,4 @@
+import { movies } from './movie-library.js';
 import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
@@ -13,7 +14,7 @@ const el = id => document.getElementById(id);
 const tabs = {home:'Home', games:'Games', friends:'Friends', stickers:'Stickers'};
 const movieButton = `<button class="movieTicket" data-cinema aria-haspopup="dialog" aria-controls="cinema">
   <svg aria-hidden="true"><use href="posters.svg#popcorn"/></svg>
-  Movie Theatre <span>5 clips</span><b aria-hidden="true">›</b></button>`;
+  Movie Theatre <span>${movies.length} clips</span><b aria-hidden="true">›</b></button>`;
 const rewards = [
   ...games.map(g => [clubs[g][1],clubs[g][0],s => s.wins[g] > 0]),
   ['🌈','Finish a daily list',s => s.days > 0],

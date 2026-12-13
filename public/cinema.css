@@ -50,7 +50,19 @@ body:has(#cinema[open]) {overflow:hidden}
   background:radial-gradient(ellipse at 40% -50%,#3259b1,#121858 64%,#05082c);
 }
 .bill::before {content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(112deg,transparent 15%,#b4dfff0b 16% 22%,transparent 23% 24%,#a9ffff09 25% 37%,transparent 38%)}
-.posters {display:flex; width:82%; justify-content:center; gap:5%; margin-top:6%}
+.filmShelf {position:absolute; top:4%; display:flex; align-items:center; gap:2cqw; font:600 clamp(11px,2.75cqw,22px) Fredoka}
+.filmShelf select {
+  max-width:65cqw; padding:.3em .6em; min-height:clamp(26px,7cqw,44px);
+  color:white; background:#152565; border:1px solid #74beff; border-radius:2em; font:inherit; cursor:pointer
+}
+.filmShelf select:focus-visible {outline:3px solid #fff385}
+.filmShelf span {color:#c6e7ff}
+.posters .withToy span::after {
+  content:'♪'; position:absolute; top:-7%; left:-7%; width:26%; aspect-ratio:1; border-radius:50%;
+  display:grid; place-items:center; color:#18405c; background:#b4ff75; border:.45cqw solid white;
+  font:900 clamp(12px,4.5cqw,36px)/1 Nunito; text-shadow:none
+}
+.posters {display:flex; width:82%; justify-content:center; gap:5%; margin-top:10%}
 .posters button {
   position:relative; background:none; flex:0 0 30%; padding:0; flex-direction:column; justify-content:flex-start;
   height:36cqw; color:white; font-size:clamp(12px,3cqw,26px); line-height:1.1;
@@ -65,9 +77,9 @@ body:has(#cinema[open]) {overflow:hidden}
 .posters button:hover span,.posters button:focus-visible span {box-shadow:inset 0 0 0 .7cqw #fff498,0 0 2cqw #8effff}
 .posters svg {width:100%; height:100%; stroke:none; filter:drop-shadow(0 .6cqw .3cqw #13103955)}
 .posters small {position:absolute; bottom:6%; right:6%; background:#0c124ebd; border-radius:20px; color:white; font:800 clamp(10px,2cqw,17px) Nunito; padding:.1em .5em}
-[data-film=grandmadrummer] {--sky:#fa77a0; --base:#882568}
-[data-film=cakebytheocean] {--sky:#5cebd5; --base:#006a98}
-[data-film=justlikefire] {--sky:#ffb257; --base:#af2755}
+:where(.posters button:nth-child(3n+1)),[data-film=grandmadrummer] {--sky:#fa77a0; --base:#882568}
+:where(.posters button:nth-child(3n+2)),[data-film=cakebytheocean] {--sky:#5cebd5; --base:#006a98}
+:where(.posters button:nth-child(3n)),[data-film=justlikefire] {--sky:#ffb257; --base:#af2755}
 [data-film=catplayssoccergoalie] {--sky:#a6e972; --base:#087971}
 [data-film=partyrock] {--sky:#ca8dff; --base:#5431bf}
 #cinema button:focus-visible {outline:3px solid #fff385; outline-offset:2px}
@@ -148,8 +160,8 @@ body:has(#cinema[open]) {overflow:hidden}
 }
 @media(max-width:480px) {
   .posters button {font-size:clamp(10px,3.5cqw,14px)}
-  .posters {margin-top:1%}
-  .movieError {font-size:10px}
+  .filmShelf {top:2%}
+  .movieError {font-size:10px; padding:0}
   .prevFilm,.nextFilm {min-height:44px}
 }
 @media(prefers-reduced-motion:reduce) {

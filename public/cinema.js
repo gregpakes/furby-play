@@ -1,21 +1,8 @@
 import { friends } from './progress.js';
 import { crests } from './art.js';
-import { original } from './packs.js';
-import { packs } from './pack-index.js';
+import { programmes, movies } from './movie-library.js';
 
 const archive = 'https://raw.githubusercontent.com/Furby-ReConnect/Furby-Connect-World-CDN/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/';
-// dlc16, TU011010, language 0. Cue order matches reactionFor(). The final
-// 99.9 marker falls outside every clip and is handled separately on ended.
-export const movies = [
-  ['grandmadrummer',31,[1.02,10.97,15.94,21.18],'vrPuAOGlySLniA7ZWgrZ04a7jrqYgg7tZcWISNqE7jY='],
-  ['cakebytheocean',32,[0.23,16.33],'Y4JhNzMIqiDoQ7SRdaPv9PSbgBaE46+c7hyeeIMTL0c='],
-  ['justlikefire',31,[0,11.85],'csVWhhdCxif94xydnZozncd6MpLIZvyL2oz75cvD4uQ='],
-  ['catplayssoccergoalie',25,[1.44,7.53,13.83,19.34],'axAdBy0YCqMu0zt8Z3iQluE9uLZJsdtWiaa+fHbRjAc='],
-  ['partyrock',32,[0.53,15.74],'P1/ONWMwhy+CTWAKyL1+e1ZkYDCYIuxMToUC2Apdlhc=']
-].map(([file,seconds,cues,hash],index)=>({
-  file,seconds,cues,hash,index,title:packs.get(original).clips[index][0]
-}));
-
 // Use media time so loading and buffering don't advance the performance.
 // Drop missed reactions rather than sending a burst after a seek or slow frame.
 export function followMovie(video, cues, react) {
@@ -112,7 +99,12 @@ export function cinema(connection,sync) {
   const back = find('[data-close]');
   const error = find('.movieError');
   const mode = find('.movieMode');
-  let scan, ready, download, video, stopFollowing, page=0, lastButton;
+  const shelf = find('.filmShelf select');
+  let scan, activePack, download, video, stopFollowing, page=0, lastButton;
+  let browsing = false;
+  shelf.add(new Option('All '+movies.length+' clips',''));
+  for (const [id,films] of programmes)
+    shelf.add(new Option(id+' · '+films[0].title,id));
   find('.audience').innerHTML = [2,1,0,3,5,4].map(spectator).join('');
   find('.danceFloor').innerHTML = floorTiles();
 
@@ -121,7 +113,7 @@ export function cinema(connection,sync) {
     back.setAttribute('aria-label','Close Movie Theatre');
     loading.hidden = true;
     bill.hidden = false;
-    if (dialog.open) lastButton?.focus({preventScroll:true});
+    if (dialog.open && lastButton?.isConnected) lastButton.focus({preventScroll:true});
   }
   function stop() {
     download?.abort();
@@ -142,22 +134,32 @@ export function cinema(connection,sync) {
   }
 
   function showPage(number) {
+    const list = programmes.get(shelf.value) || movies;
+    const pages = Math.ceil(list.length/3);
     page = number;
     error.hidden = true;
-    movies.forEach(({index})=>{ posters.children[index].hidden = Math.floor(index/3)!==page; });
     find('.prevFilm').disabled = page===0;
-    find('.nextFilm').disabled = page===Math.floor((movies.length-1)/3);
+    find('.nextFilm').disabled = page===pages-1;
+    find('.filmShelf span').textContent = (page+1)+' / '+pages;
+    posters.replaceChildren();
+    for (const movie of list.slice(page*3,page*3+3)) {
+      const button = document.createElement('button');
+      button.dataset.film = movie.file;
+      const joins = movie.tracks.has(activePack);
+      button.classList.toggle('withToy',joins);
+      button.setAttribute('aria-label','Play '+movie.title+(joins?' with Furby':''));
+      button.innerHTML = `<span><svg aria-hidden="true"><use href="posters.svg#${movie.file}"/></svg><small>0:${movie.seconds}</small></span>${movie.title}`;
+      button.onclick = ()=>play(movie,button);
+      posters.append(button);
+    }
   }
-  find('.nextFilm').onclick = ()=>showPage(page+1);
-  find('.prevFilm').onclick = ()=>showPage(page-1);
-  for (const movie of movies) {
-    const button = document.createElement('button');
-    button.dataset.film = movie.file;
-    button.setAttribute('aria-label','Play '+movie.title);
-    button.innerHTML = `<span><svg aria-hidden="true"><use href="posters.svg#${movie.file}"/></svg><small>0:${movie.seconds}</small></span>${movie.title}`;
-    button.onclick = ()=>play(movie,button);
-    posters.append(button);
+  function browse(number) {
+    browsing = true;
+    showPage(number);
   }
+  shelf.onchange = ()=>browse(0);
+  find('.nextFilm').onclick = ()=>browse(page+1);
+  find('.prevFilm').onclick = ()=>browse(page-1);
 
   function failed() {
     stop();
@@ -166,6 +168,7 @@ export function cinema(connection,sync) {
   }
   async function play(movie,button) {
     stop();
+    browsing = true;
     lastButton = button;
     dialog.classList.add('showing');
     bill.hidden = true;
@@ -197,10 +200,16 @@ export function cinema(connection,sync) {
     player.setAttribute('aria-label',movie.title);
     player.onerror = failed;
     player.src = URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
-    stopFollowing = followMovie(player,movie.cues,(part,pending)=>{
-      if (ready && dialog.open && !document.hidden)
-        return connection.toy.playReaction(movie.index,part,scan.signal,pending);
-    });
+    // Browsing another programme never changes the toy. Match the clip
+    // to the verified slot and keep that scan for the entire performance.
+    const track = movie.tracks.get(activePack);
+    if (track) {
+      const {signal} = scan;
+      stopFollowing = followMovie(player,track.cues,(part,pending)=>{
+        if (!signal.aborted && dialog.open && !document.hidden)
+          return connection.toy.playReaction(track.index,part,signal,pending);
+      });
+    }
     const dance = ()=>dialog.classList.add('dancing');
     const rest = ()=>dialog.classList.remove('dancing');
     player.addEventListener('playing',dance);
@@ -227,7 +236,12 @@ export function cinema(connection,sync) {
     if (connection.state!=='connected') {
       scan?.abort();
       scan = null;
-      ready = false;
+      if (activePack) {
+        activePack = null;
+        stopFollowing?.();
+        stopFollowing = null;
+        showPage(page);
+      }
       mode.textContent = 'Video only · Connect Furby to join in.';
       return;
     }
@@ -236,20 +250,27 @@ export function cinema(connection,sync) {
     mode.textContent = 'Checking Furby’s reactions…';
     const result = await connection.toy.checkPacks(signal);
     if (signal.aborted) return;
-    ready = result?.id===original;
-    mode.textContent = ready ? 'Furby is ready to join in!' :
-      'Video only · Check TU011010 in Inside Furby.';
+    if (!programmes.has(result?.id)) {
+      mode.textContent = 'Video only · Check stored packs in Inside Furby.';
+      return;
+    }
+    activePack = result.id;
+    mode.textContent = 'Furby is ready for clips marked ♪';
+    if (!browsing) shelf.value = activePack;
+    showPage(page);
   }
   function close() {
     scan?.abort();
     scan = null;
-    ready = false;
+    activePack = null;
     stop();
     dialog.close();
   }
   document.getElementById('world').addEventListener('click',event=>{
     if (!event.target.closest('[data-cinema]')) return;
     lastButton = null;
+    browsing = false;
+    shelf.value = '';
     showPage(0);
     dialog.showModal();
     sync();
