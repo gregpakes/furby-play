@@ -5,6 +5,7 @@ async function open(page) {
   await page.goto('/#world');
 }
 async function enable(page) {
+  await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
   await page.locator('#enableBackup').tap();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
@@ -14,6 +15,7 @@ async function enable(page) {
   return code;
 }
 async function recover(page,code) {
+  await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
   await page.locator('#recovery').fill(code);
   await page.locator('#recover button').tap();
@@ -45,7 +47,7 @@ test('opt-in encrypted cloud save restores after all local data is cleared',asyn
   await recover(page,code);
   await expect(page.locator('.name')).toContainText('Moonflower');
   await expect(page.locator('#stars')).toContainText('2');
-  await expect(page.locator('[data-room=toilet]')).toContainText('Time to go!');
+  await expect(page.locator('[data-room=toilet]')).toContainText('Next up · Toilet');
   await page.locator('#versions').tap();
   await expect(page.locator('#choices button')).toHaveCount(2);
   await page.locator('#choices button').last().tap();
@@ -78,6 +80,7 @@ test('offline changes retry, and a conflicting tablet cannot replace newer progr
     await context.setOffline(false);
     await expect(page.locator('#cloudState')).toHaveText('Review saves');
     await expect(page.locator('#stars')).toContainText('1');
+    await page.locator('#settingsButton').tap();
     await page.locator('#saveButton').tap();
     await page.locator('#choices button').first().tap();
     await expect(page.locator('.name')).toContainText('Sprout');
@@ -92,6 +95,7 @@ test('offline changes retry, and a conflicting tablet cannot replace newer progr
 test('a local file restores without a cloud account, bad files leave progress alone', async({page})=>{
   await open(page);
   await page.locator('.careButtons [data-care=clean]').tap();
+  await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
   const wait = page.waitForEvent('download');
   await page.locator('#exportSave').tap();
@@ -102,6 +106,7 @@ test('a local file restores without a cloud account, bad files leave progress al
   await page.locator('.careButtons [data-care=food]').tap();
   await page.locator('[data-snack=apple]').tap();
   await expect(page.locator('#stars')).toContainText('2');
+  await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
   await page.locator('#importSave').setInputFiles(file);
   await page.locator('#choices button').first().tap();
@@ -144,6 +149,7 @@ test('touch-only garden play survives encrypted recovery with friends and dances
 
 test('an unfinished bath survives cloud recovery and can be finished without a toy',async({page})=>{
   await open(page);
+  await page.locator('[data-tab=care]').tap();
   await page.locator('[data-room=bath]').tap();
   await page.locator('[data-drop=mild]').tap();
   await page.locator('[data-bath=shampoo]').tap();
@@ -152,6 +158,7 @@ test('an unfinished bath survives cloud recovery and can be finished without a t
   await page.reload();
   await recover(page,code);
   await page.locator('#closeSaves').tap();
+  await page.locator('[data-tab=care]').tap();
   await page.locator('[data-room=bath]').tap();
   await expect(page.locator('.bath')).toHaveAttribute('data-phase','brush');
   await page.locator('[data-bath=brush]').tap();
@@ -164,7 +171,7 @@ test('Furbish practice earns a sticker and survives reload, file import and clou
   await open(page);
   const code = await enable(page);
   await page.locator('.worldTabs [data-tab=stickers]').tap();
-  await page.locator('.worldTabs [data-dictionary]').tap();
+  await page.locator('[data-page=furbish]').tap();
   await expect(page.locator('[data-example]')).toHaveCount(0);
   await page.locator('[data-filter=Practice]').tap();
   await expect(page.locator('#repeatWord')).toBeHidden();
@@ -175,10 +182,12 @@ test('Furbish practice earns a sticker and survives reload, file import and clou
   }
   await expect(page.locator('#wordResult')).toContainText('New sticker');
   await expect(page.locator('#mastered')).toHaveText('1 of 12 mastered');
-  await page.locator('#dictionary [data-close]').tap();
+  await page.locator('#primary [data-page=world]').tap();
+  await page.locator('.worldTabs [data-tab=stickers]').tap();
   await expect(page.locator('.earned')).toContainText('First word');
   const scores = ()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v1'])?.furbish);
   const expected = {'Noo-lah':2,'May-may':1,'Noo-loo':1};
+  await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   const downloading=page.waitForEvent('download');
@@ -188,6 +197,7 @@ test('Furbish practice earns a sticker and survives reload, file import and clou
   expect(await scores()).toEqual(expected);
   await page.evaluate(()=>localStorage.clear());
   await page.reload();
+  await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
   await page.locator('#importSave').setInputFiles(file);
   await page.locator('#choices button').first().tap();
@@ -199,13 +209,14 @@ test('Furbish practice earns a sticker and survives reload, file import and clou
   await page.locator('#closeSaves').tap();
   await page.locator('.worldTabs [data-tab=stickers]').tap();
   await expect(page.locator('.earned')).toContainText('First word');
-  await page.locator('.worldTabs [data-dictionary]').tap();
+  await page.locator('[data-page=furbish]').tap();
   await expect(page.locator('#dictionary li').filter({hasText:'Noo-lah'}).first()).toContainText('✓ Mastered');
   await expect(page.locator('#dictionary li').filter({hasText:'May-may'}).first()).toContainText('1 of 2 correct');
 });
 
 test('personality choice and earlier surprises survive a file import and cloud restore',async({page})=>{
   await open(page);
+  await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
   const state={stars:0,pets:[{}],style:{id:'cat',found:['dj-0','cat-1']}};
   await page.locator('#importSave').setInputFiles({name:'styles.json',mimeType:'application/json',
@@ -220,6 +231,7 @@ test('personality choice and earlier surprises survive a file import and cloud r
   await page.locator('[data-style=dj]').tap();
   await expect(page.locator('#styleHint')).toContainText('Sleepy beats');
   await page.locator('#applyStyle').tap();
+  await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   await page.evaluate(()=>localStorage.clear());
@@ -227,7 +239,7 @@ test('personality choice and earlier surprises survive a file import and cloud r
   await recover(page,code);
   await page.locator('#closeSaves').tap();
   await expect(picker).toContainText('DJ');
-  await page.locator('#worldToggle').tap();
+  await page.locator('[data-page=remote]').tap();
   await expect(page.locator('#remote [data-style-picker]')).toContainText('Tap the tummy twice');
   expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v1']).style))
     .toEqual({id:'dj',found:['dj-0','cat-1']});

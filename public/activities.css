@@ -1,24 +1,6 @@
-#switcher { gap: 12px; margin: clamp(20px, 3.5vh, 38px) 0 18px }
-#switcher nav {
-  display: flex;
-  padding: 5px;
-  gap: 3px;
-  border-radius: 32px;
-  background: #efe7fc;
-}
-#switcher nav button {
-  background: transparent;
-  border-radius: 28px;
-  color: #594179;
-  font-size: clamp(17px, 1.85vw, 22px);
-  min-height: 44px;
-  padding: 0 clamp(10px, 1.65vw, 24px);
-}
-#switcher nav button[aria-pressed=true] {
-  background: var(--violet);
-  color: white;
-  box-shadow: 0 3px #5625bb;
-}
+#switcher {gap:8px;margin:0 0 16px}
+#actions {margin-top:22px}
+#backGames {color:#6235b6;background:#eee6ff;margin-bottom:16px;padding:10px 18px;border-radius:24px;font-size:19px}
 #actions .action, #targets .action { min-width: 0; padding-inline: 4px; text-align: center }
 .action:nth-child(1){--bg:#ffe79b;--shadow:#efc551}
 .action:nth-child(2){--bg:#ffd4ed;--shadow:#f3a3d0}
@@ -53,6 +35,7 @@
   transform: translateY(4px);
   box-shadow: inset 0 4px #31144e29;
 }
+.tune {justify-content:center}
 .tune, .challenge { display:flex; align-items:center; gap:12px; margin:16px 0 }
 .tune button, #again {
   border-radius: 24px;
@@ -63,8 +46,8 @@
   color: white;
 }
 .tune #clear { background:#eee5ff; color:#5b28b6 }
-.tune button:disabled { opacity:.46; cursor:default; transform:none }
-#melody { flex:1; font-size:clamp(16px,2vw,22px); color:#57398c }
+.tune button:disabled { opacity:.64; cursor:default; transform:none }
+#melody { font-size:clamp(16px,2vw,22px); color:#57398c }
 .challenge { background:white; padding:14px 22px; border-radius:22px; box-shadow:0 3px #e8def8 }
 .challenge h2 { font-size:clamp(22px,2.3vw,29px) }
 .challenge p { margin:3px 0 0; color:#66577f }
@@ -75,10 +58,6 @@
 #targets .action span { font-size:clamp(32px,3.6vw,46px) }
 
 @media (max-width: 740px) {
-  #switcher { flex-wrap:wrap; margin:18px 0 14px }
-  #switcher nav { width:100%; gap:1px; padding:4px }
-  #switcher nav button { font-size:clamp(14px,3.8vw,18px); padding:0 3px; flex:auto }
-  #shuffle { margin-left:auto; font-size:15px; padding:7px 14px; min-height:40px }
   #keys { grid-template-columns:repeat(4,1fr); gap:10px }
   .key { height:96px; padding-bottom:12px }
   .key::before { top:8px }
@@ -89,14 +68,26 @@
   .challenge p { font-size:15px }
   #score { margin:0; padding:5px 10px }
   .tune { padding:0; justify-content:center; text-align:center }
-  #melody { flex-basis:100% }
-  .scene { padding-bottom:12px; background-size:auto 73% }
-  .friend { height:clamp(162px,24vh,230px) }
-  .lights { padding:10px 12px }
-  #palette { gap:11px; max-width:240px; margin:10px auto 3px }
-  .swatch { max-width:44px }
-  .swatch[aria-pressed=true] { outline-offset:2px }
-  #switcher nav button:last-child { white-space:nowrap }
+  #switcher .subnav {flex:1;max-width:375px}
+  #switcher .subnav button {flex:auto;padding-inline:5px}
+  #shuffle {font-size:15px;gap:4px;padding:8px 10px;min-height:44px;white-space:nowrap}
+  .friend {height:clamp(144px,24vh,238px)}
+  .scene {padding:6px 9px 12px;background-size:auto 100%}
+  .lights {display:grid;grid-template-columns:1fr 1fr;align-items:center;width:100%;max-width:none;padding:6px 12px 9px;border-radius:20px}
+  .lights h2 {font-size:18px}
+  .lights:has([data-style-picker][hidden]) h2 {grid-column:1/-1}
+  #remote .lights [data-style-picker] {margin:0;font-size:15px;padding-inline:4px}
+  #palette {grid-area:2/1/3/3;grid-template-columns:repeat(8,1fr);width:100%;margin:7px auto 0;gap:6px;max-width:440px}
+  .swatch {max-width:48px;justify-self:center;padding:0}
+  .swatch[aria-pressed=true] {outline-offset:1px}
+  #actions {margin-top:16px;gap:12px 9px}
+  #actions .action {font-size:17px;min-height:88px;gap:2px}
+  #actions .action span {font-size:35px}
+}
+@media(max-width:390px){
+  #shuffle svg {display:none}
+  #switcher .subnav button {font-size:clamp(13px,3.8vw,15px);padding-inline:4px}
+  #shuffle {font-size:14px;padding:7px}
 }
 @media (max-height:800px) and (min-width:741px) {
   .scene { height:clamp(298px,44vh,352px) }
@@ -109,58 +100,48 @@
 .key { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
 #audioHelp { text-align:center; color:#8e3817 }
 #retrySound { display:inline-flex; border-radius:24px; background:var(--violet); color:white; min-height:44px; padding:8px 16px; font-size:18px }
-@media(max-width:900px){.tune{flex-wrap:wrap} #melody{flex-basis:100%}}
 @media(max-width:480px){.sing{flex-basis:100%;justify-content:center}}
-#stopSinging { min-height:44px; padding:8px 16px; background:#eee5ff; color:#5b28b6; border-radius:28px; font-size:17px }
-@media(max-width:740px) {
-  /* Reserve the row so a growing queue never moves keys under a finger. */
-  #switcher:has([data-mode=piano][aria-pressed=true]) { min-height:108px; align-content:flex-start }
-  #stopSinging { margin-left:auto }
+#entertainment .subnav,#dictionary .subnav {margin:0 auto 18px}
+#entertainment .subnav button,#dictionary .subnav button {min-width:110px}
+.pianoTop {display:flex;position:relative;isolation:isolate;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 28% 90%,#ffe8a3,transparent 40%),linear-gradient(115deg,#ffcbdf,#d8bfff 55%,#abeaff);
+  box-shadow:0 5px #c496ef;border-radius:30px;min-height:244px;padding:14px 6%;gap:5%;margin-bottom:24px}
+.pianoTop::before {content:'';position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(circle,#fff9 2px,transparent 3px) 10px 12px/61px 48px,
+    radial-gradient(circle,#fff 1.5px,transparent 2px) 6px 29px/117px 67px}
+.pianoFriend {width:36%;position:relative}
+.pianoFriend svg {display:block;width:100%;height:clamp(175px,28vh,290px);overflow:visible}
+.pianoFriend::before,.pianoFriend::after {position:absolute;color:#9e4ed3;content:'♫';font-size:clamp(30px,5vw,65px);top:0;transform:rotate(-15deg)}
+.pianoFriend::after {content:'♪';right:4%;top:7%;transform:rotate(20deg);color:#f03788}
+.recording {text-align:center;width:55%;padding:24px 12px;background:#fffaf1f2;border:4px solid white;border-radius:25px;box-shadow:0 5px #41236e24}
+.recording:has(#stopSinging:not([hidden])) {padding-block:8px}
+.recording h2 {font-size:clamp(27px,4vw,46px)}
+#melody {display:block;margin-top:9px}
+#stopSinging {margin:10px auto 0;min-height:44px;padding:8px 16px;background:#eee5ff;color:#5b28b6;border-radius:28px;font-size:17px}
+@media(max-width:740px){
+  .pianoTop {padding:10px;gap:3%;min-height:186px;margin-bottom:18px;border-radius:22px}
+  .recording {padding:9px 5px;width:59%;border-radius:18px}
+  .recording h2 {font-size:clamp(19px,5vw,26px)}
+  .pianoFriend svg {height:auto}
+  .pianoFriend::before,.pianoFriend::after {top:-22px;font-size:26px}
+  #melody {font-size:15px;margin-top:5px}
+  #stopSinging {padding:6px 9px;font-size:15px;margin-top:4px}
 }
-
-#switcher [data-dictionary],.worldTabs [data-dictionary] {
-  margin-left:auto; color:#5322a9; background:#efe7ff; border-radius:30px;
-  box-shadow:0 4px #e1d1f8; padding:10px 17px; font-size:clamp(17px,1.8vw,21px); min-height:46px
-}
-#dictionary {height:min(88dvh,700px); padding:0 clamp(12px,3vw,22px) 10px; text-align:left}
-#dictionary .guide-head {padding:14px 0 10px}
-#dictionary button {background:#f1eaff; color:#582aaa; border-radius:22px; min-height:44px; padding:6px 14px; font-size:17px}
-#dictionary [data-close] {width:44px; font-size:26px}
+#dictionary {max-width:760px;margin:auto}
+#dictionary :where(ul,.bookFilters,#practice) button {background:#f1eaff; color:#582aaa; border-radius:22px; min-height:44px; padding:6px 14px; font-size:17px}
 #dictionary input {font:800 18px Nunito; width:100%; border:2px solid #dfd0ff; color:inherit; background:white; padding:10px 16px; border-radius:18px; flex-shrink:0}
 .bookFilters {display:flex; gap:6px; margin:12px 0 8px}
-#dictionary [data-filter] {flex:auto; padding:6px 3px}
-#dictionary [aria-pressed=true] {color:white; background:var(--violet)}
+#dictionary .bookFilters [data-filter] {flex:auto; padding:6px 3px}
+#dictionary .bookFilters button[aria-pressed=true] {color:white; background:var(--violet)}
 #dictionary small {font-size:14px; color:#665682}
 #dictionary [role=status] {color:#6c38b7; font-size:15px; margin:6px 0}
-#dictionary ul {margin:0; padding:0; overflow:auto; overscroll-behavior:contain; border-top:2px solid #f1eaff}
+#dictionary ul {margin:0; background:white; border-radius:22px;padding:0 14px}
 #dictionary li {display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #eee7fa; gap:12px; padding:9px 6px}
 #dictionary li strong {display:block; font:600 21px Fredoka,sans-serif}
 #dictionary li span {color:#685776}
 #dictionary em {font:800 14px Nunito; color:#7656a3}
-@media(min-width:741px) and (max-width:960px){
-  #switcher,#world .worldTabs {gap:6px}
-  #switcher nav button {padding:0 8px}
-  #switcher [data-dictionary],#switcher #shuffle,#world .worldTabs button {padding:8px 10px; font-size:16px; white-space:nowrap}
-  #switcher #stopSinging {margin:0; padding:6px; font-size:15px}
-  #world #stars {padding:8px}
-}
-@media(max-width:740px){
-  #switcher [data-dictionary],#world .worldTabs [data-dictionary] {margin:0; font-size:15px; padding:7px 10px}
-  #switcher {gap:6px}
-  #switcher #shuffle {padding-inline:9px}
-  #world #saveButton {font-size:15px; padding:7px}
-  #world #saveButton svg {display:none}
-  #switcher #stopSinging {font-size:14px; padding-inline:8px}
-}
-@media(max-height:500px) {
-  #dictionary .guide-head {padding:3px 0}
-  .bookFilters {margin:4px 0}
-  #dictionary small {display:none}
-}
-
 /* Toy memory and individual reactions */
-#inside,#theatre button {background:#efe6ff;color:#572ca6;min-height:44px;border-radius:24px;padding:6px 14px;font-size:17px;white-space:nowrap}
-#inside {background:#d7f6fa;color:#155b70;box-shadow:0 3px #95dbe5}
+#theatre button {background:#efe6ff;color:#572ca6;min-height:44px;border-radius:24px;padding:6px 14px;font-size:17px;white-space:nowrap}
 #theatre .guide-head {flex-shrink:0}
 #theatre [data-close] {width:44px;font-size:26px;flex-shrink:0}
 #theatre [role=status] {margin:0 0 12px;padding:12px 15px;border-radius:17px;background:#def8f4;color:#145c58}
@@ -178,26 +159,14 @@
 #theatre small {display:block;color:#645a79;font-size:14px}
 .packFoot {display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:12px}
 #checkPacks:disabled {opacity:.6}
-@media(max-width:850px){#inside{padding-inline:10px;font-size:16px}}
-@media(max-width:740px){
-  header:has(#status.live){grid-template-columns:auto 1fr auto}
-  header:has(#status.live) h1 {grid-area:1 / 1 / 2 / 3}
-  header #status.live {grid-area:2 / 3}
-  header:has(#status.live) #connect {grid-area:1 / 3}
-  #inside {grid-area:2 / 2;justify-self:center}
-}
 @media(max-width:510px){
   #packClips>div {flex-wrap:wrap;gap:5px;padding:9px}
   #packClips h3 {width:100%}
   #packClips button {min-width:40px;flex:1;padding-inline:4px}
-  #inside span {display:none}
 }
 @media(max-width:390px){
   #theatre .packFoot {flex-direction:column;gap:6px;text-align:center}
   #theatre .guide-head {padding-block:8px}
-  header:has(#status.live){gap:6px;grid-template-columns:auto 1fr auto}
-  header:has(#status.live) #worldToggle {font-size:15px;padding-inline:7px}
-  #inside{font-size:15px;padding-inline:8px}
 }
 #packRestore{background:#f4eeff;border-radius:20px;padding:14px 16px;margin:14px 0;text-align:center}
 #packRestore h3,#packRestore p{margin:0 0 10px}

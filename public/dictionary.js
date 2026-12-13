@@ -67,7 +67,7 @@ export function lookup(query, group='All') {
   return found.sort((a,b)=>score(a)-score(b));
 }
 
-export function dictionary(connection, sync, vocabulary) {
+export function dictionary(connection, vocabulary) {
   const book = document.getElementById('dictionary');
   const field = book.querySelector('input');
   const results = book.querySelector('ul');
@@ -96,19 +96,22 @@ export function dictionary(connection, sync, vocabulary) {
   // Answers can arrive mid-clue. Queue the praise behind it, and honour the
   // previous recording's remaining time even after a quick close/reopen.
   function speak(send) {
-    if (!online || !book.open || document.hidden) return;
+    if (!online || book.hidden || document.hidden) return;
     const {signal} = lifetime;
     lock(true);
     const job = pending = pending.then(async()=>{
       await waitForCue(toy.vocalDelay,signal);
-      if (!signal.aborted && book.open && !document.hidden) await send(signal);
+      if (!signal.aborted && !book.hidden && !document.hidden) await send(signal);
     });
     job.finally(()=>{if (pending===job) lock(false);});
   }
 
+  book.querySelector('#browse').onclick = ()=>select('All');
   function display() {
     for (const b of filters) b.setAttribute('aria-pressed',String(b.dataset.filter===group));
     const learning = group==='Practice';
+    book.querySelector('#browse').setAttribute('aria-pressed',String(!learning));
+    book.querySelector('.bookFilters').hidden = learning;
     field.hidden = results.hidden = feedback.hidden = note.hidden = learning;
     game.hidden = !learning;
     if (learning) return quiz.start(online);
@@ -133,12 +136,13 @@ export function dictionary(connection, sync, vocabulary) {
     results.scrollTop = 0;
   }
   field.oninput = display;
-  for (const b of filters) b.onclick = ()=>{
-    if (group===b.dataset.filter) return;
+  function select(next) {
+    if (group===next) return;
     cancel();
-    group=b.dataset.filter;
+    group=next;
     display();
-  };
+  }
+  for (const b of filters) b.onclick = ()=>select(b.dataset.filter);
   results.onclick = event=>{
     const button = event.target.closest('[data-recording],[data-example]');
     if (!button || busy || !online) return;
@@ -146,28 +150,31 @@ export function dictionary(connection, sync, vocabulary) {
     speak(signal=>example ? toy.sayWord(example,signal) : toy.sayName(Number(recording),signal));
     feedback.textContent = button.getAttribute('aria-label');
   };
-  book.querySelector('[data-close]').onclick = ()=>book.close();
-  book.onclose = ()=>{
-    cancel();
-    if (group==='Practice') group='All';
-    sync();
-  };
-  for (const btn of document.querySelectorAll('[data-dictionary]')) {
-    btn.onclick = ()=>{
-      online = connection.state==='connected';
-      book.showModal();
-      sync();
-      display();
-    };
-  }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden) cancel();});
-  window.addEventListener('pagehide',cancel);
-  window.addEventListener('hashchange',()=>book.close());
-  return ()=>{
-    if (!book.open || online===(connection.state==='connected')) return;
-    cancel();
-    online = connection.state==='connected';
+  document.getElementById('backups').addEventListener('close',()=>{
+    if (book.hidden) return;
     if (group==='Practice') quiz.sync(online);
     else display();
+  });
+  return {
+    show(visible) {
+      cancel();
+      book.hidden = !visible;
+      if (!visible) {
+        if (group==='Practice') group='All';
+        return;
+      }
+      online = connection.state==='connected';
+      display();
+    },
+    cancel,
+    sync() {
+      if (book.hidden) return;
+      if (document.querySelector('dialog[open]')) cancel();
+      if (online===(connection.state==='connected')) return;
+      cancel();
+      online = connection.state==='connected';
+      if (group==='Practice') quiz.sync(online);
+      else display();
+    }
   };
 }

@@ -1,11 +1,11 @@
 .stations { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:21px }
-#island .stations button { padding:8px 5px; gap:6px; border-radius:24px; text-align:left; background:#ffe1ec; box-shadow:0 5px #ffb4d2; font-size:clamp(17px,2vw,22px) }
+#island .stations button { padding:8px 5px; gap:6px; border-radius:24px; text-align:center; flex-direction:column; min-height:170px; background:#ffe1ec; box-shadow:0 5px #ffb4d2; font-size:clamp(17px,2vw,22px) }
 #island .stations button:nth-child(2) { background:#cff5ff; box-shadow:0 5px #94ddef }
 #island .stations button:nth-child(3) { background:#e8dfff }
 #island .stations button:last-child { background:#d2fae8; box-shadow:0 5px #87dfc7 }
 .stations small { display:block; font:800 15px Nunito; color:#635278 }
-#island .stations img,#island .stations svg { flex-shrink:0; width:clamp(48px,6vw,76px); height:70px; stroke:none; fill:initial; filter:drop-shadow(0 3px #563c9419) }
-#island .stations [data-room=bath] img {width:clamp(61px,7vw,90px)}
+#island .stations img,#island .stations svg { flex-shrink:0; width:clamp(70px,8vw,92px); height:82px; stroke:none; fill:initial; filter:drop-shadow(0 3px #563c9419) }
+#island .stations [data-room=bath] img {width:clamp(84px,9vw,105px)}
 .careScene { position:relative; height:clamp(295px,45vh,440px); border-radius:32px; overflow:hidden; background:#96e1fd url(garden.svg) center/cover; box-shadow:0 5px #65c592 }
 .careCall { position:relative; z-index:1; top:5%; display:inline-block; border-radius:32px; max-width:94%; padding:10px 21px; background:white; font:600 clamp(20px,2.65vw,31px) Fredoka; box-shadow:0 5px #4c446527; pointer-events:none }
 .props { position:absolute; inset:23% 0 0; user-select:none; -webkit-user-select:none }
@@ -48,9 +48,7 @@
 @media(max-width:740px) {
  .stations {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 7px}
  #island .stations button {font-size:17px; gap:7px; padding:8px 2px; border-radius:17px}
- #island .stations [data-room=bath] img {width:66px}
  .stations small {font-size:13px}
- #island .stations img,#island .stations svg {height:50px}
  .careScene {height:clamp(245px,40vh,315px)}
  .props {top:28%}
  .launcher {left:2%;width:40%}
@@ -73,8 +71,6 @@
 
 @media(max-width:420px){
  #island .stations button {font-size:16px;gap:5px}
- #island .stations img,#island .stations svg {width:39px}
- #island .stations [data-room=bath] img {width:51px}
 }
 .bath .careScene {
  background:linear-gradient(transparent 78%,#c2f6ee 78% 81%,#86d8de 81%),

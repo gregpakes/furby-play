@@ -21,103 +21,126 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
+  <svg width="0" height="0" class="petArt" aria-hidden="true">
+    <defs>
+      <linearGradient id="coat" x2="0.22" y2="1">
+        <stop stop-color="#efccff"/><stop offset=".44" stop-color="#c494ff"/><stop offset="1" stop-color="#8958e2"/>
+      </linearGradient>
+      <linearGradient id="ear" x2=".25" y2="1">
+        <stop stop-color="#ff8dbc"/><stop offset="1" stop-color="#ffd5dc"/>
+      </linearGradient>
+      <radialGradient id="eye" cx=".5" cy=".8">
+        <stop stop-color="#60f5ec"/><stop offset="1" stop-color="#1880b7"/>
+      </radialGradient>
+      <linearGradient id="tummyGradient" x2="0" y2="1">
+        <stop stop-color="#fff9ed"/><stop offset=".85" stop-color="#ffdede"/><stop offset="1" stop-color="#fbb1cb"/>
+      </linearGradient>
+      <g id="wing">
+        <path d="M127 130Q85 58 18 58Q4 60 12 87Q19 115 35 132L21 131Q34 158 60 169L45 176Q68 197 111 186Z" fill="url(#coat)" stroke="#8554cc" stroke-width="5"/>
+        <path d="M111 148Q92 103 30 80Q41 122 68 139L54 139Q73 166 107 164Z" fill="url(#ear)" stroke="#ae6ace" stroke-width="4"/>
+        <path d="M28 69Q61 74 82 94" fill="none" stroke="#ffedff" stroke-width="6"/>
+      </g>
+      <g id="iris">
+        <path d="M79 184Q66 185 60 170M81 171Q72 168 70 156" stroke="#372248" stroke-width="8" fill="none"/>
+        <circle cx="134" cy="192" r="57" fill="#fff" stroke="#4f3278" stroke-width="6"/>
+        <circle cx="141" cy="193" r="43" fill="url(#eye)" stroke="#342452" stroke-width="5"/>
+        <circle cx="142" cy="188" r="33" fill="#292042"/>
+        <ellipse cx="128" cy="172" rx="13" ry="12" fill="white"/>
+        <circle cx="161" cy="196" r="6" fill="white"/>
+        <path d="M124 225l4 2m11 3h4m12-3 4-2" fill="none" stroke="#b1fff3" stroke-width="5"/>
+        <ellipse cx="99" cy="250" rx="19" ry="11" fill="#ff90b4"/>
+        <path d="M92 248l-2 4m11-4-2 4m11-4-2 4" stroke="#ffe2ee" stroke-width="3"/>
+      </g>
+      <g id="foot">
+        <path d="M179 345Q174 318 145 316Q108 315 98 340Q91 358 136 358Q181 359 179 345Z" fill="#ffb054" stroke="#ce6e45" stroke-width="4"/>
+        <path d="M111 341q2-6 10-9m2 22q-2-6 2-12m18 13q-2-7 1-12" stroke="#ea803c" stroke-width="4" fill="none"/>
+      </g>
+      <g id="singer" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="205" cy="342" rx="157" ry="17" fill="#278f8c" opacity=".29"/>
+        <path d="M201 103Q184 71 207 40" fill="none" stroke="#7940bc" stroke-width="18"/>
+        <path d="M199 101Q184 71 205 40" fill="none" stroke="#ce99f7" stroke-width="9"/>
+        <circle class="glow" cx="211" cy="32" r="31"/>
+        <circle cx="211" cy="32" r="23" class="bulb" stroke="white" stroke-width="5"/>
+        <ellipse cx="205" cy="24" rx="7" ry="5" fill="white" opacity=".9" transform="rotate(-35 205 24)"/>
+        <use href="#wing"/><use href="#wing" transform="translate(410) scale(-1 1)"/>
+        <path fill="url(#coat)" stroke="#8351c9" stroke-width="5" d="M164 91Q144 70 157 62Q181 66 194 83Q190 62 206 57Q230 58 225 88Q247 73 260 82L255 96Q334 119 344 213L360 238L344 237Q358 262 352 275L339 265Q350 300 326 320Q291 350 207 344Q114 351 80 319Q59 298 70 266L55 277Q52 263 66 239L50 242L66 213Q72 117 164 91Z"/>
+        <path d="M116 135q8-20 38-26l-3 9 33-11 21 16 25-14 28 10-2-9q26 8 36 26" fill="#e8bbff"/>
+        <path d="M172 90l-9-18m43 12q-1-10 1-14m-99 70 18-13m-39 17-9 17" stroke="#f5dcff" stroke-width="6" fill="none"/>
+        <path d="M112 311Q78 298 80 255L71 257Q78 210 126 188Q161 171 205 207Q258 161 307 208Q339 238 335 259L325 256Q330 302 297 314Q222 362 112 311" fill="url(#tummyGradient)"/>
+        <use href="#iris"/><use href="#iris" transform="translate(410) scale(-1 1)"/>
+        <path d="M177 227Q180 270 205 268Q231 269 233 227" fill="#682548" stroke="#7a3d45" stroke-width="4"/>
+        <path d="M190 256q15-18 30 0-14 18-30 0" fill="#ff7798"/>
+        <path d="M175 226Q176 205 205 205Q234 205 235 226Q236 237 205 241Q174 237 175 226" fill="#ffb63f" stroke="#be6637" stroke-width="4"/>
+        <path d="M185 220q10-10 22-8" fill="none" stroke="#ffec98" stroke-width="6"/>
+        <path d="M170 280l8 5 8-5m37 0 8 5 8-5m-44 17 10 6 10-6" stroke="#ef9fbd" stroke-width="5" fill="none"/>
+        <use href="#foot"/><use href="#foot" transform="translate(410) scale(-1 1)"/>
+      </g>
+    </defs>
+  </svg>
   <header>
     <h1><img src="paw.svg" alt="">Furby <span>Play</span></h1>
-    <button id="worldToggle" aria-controls="world" aria-expanded="false">🌍 Furby World</button>
-    <button id="inside" aria-haspopup="dialog" aria-controls="theatre" aria-label="Inside Furby" hidden>Inside<span>&nbsp;Furby</span></button>
     <div id="status" role="status">Preview</div>
     <button id="connect">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l13 12-6 5V1l6 5L5 18"/></svg>
       <span>Connect Furby</span>
     </button>
-    <button id="help" aria-label="How to connect" aria-haspopup="dialog"><span aria-hidden="true">?</span> How to connect</button>
+    <button id="settingsButton" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l1-2h4l1 2 2 1 2-.3 2 3.6-1.6 1.7v4l1.6 1.7-2 3.6-2-.3-2 1-1 2h-4l-1-2-2-1-2 .3-2-3.6L4.6 14v-4L3 8.3l2-3.6L7 5Z"/><circle cx="12" cy="12" r="3.4"/></svg>
+    </button>
   </header>
+  <nav id="primary" aria-label="Main">
+    <button data-page="remote" aria-label="Remote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6V3m-3 0h6M6 7h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4Zm0 7h4m-2-2v4m7-1h.1m2.9-3h.1"/></svg>Remote</button>
+    <button data-page="world" aria-label="World"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2Q3 12 12 22 21 12 12 2Z"/></svg>World</button>
+    <button data-page="games" aria-label="Games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h8q4 0 5 6l1 6q0 5-6 0l-1-1H9l-1 1q-6 5-6 0l1-6q1-6 5-6Zm-2 6h4M8 9v4m7-1h.1m2.9-2h.1"/></svg>Games</button>
+    <button data-page="entertainment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l12-3v12M9 10l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Zm12-2a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Z"/></svg><span>Entertainment</span><span>Media</span></button>
+    <button data-page="furbish" aria-label="Furbish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Furbish</button>
+  </nav>
   <main>
     <div id="notice" role="status" hidden></div>
     <p id="audioHelp" role="status" hidden>Audio couldn’t start. <button id="retrySound">Play sound</button></p>
     <section id="world" aria-label="Furby World" hidden></section>
     <div id="remote">
-    <section class="scene" aria-label="Furby and antenna controls">
-      <div class="friend">
-        <div id="words" aria-live="polite">Hi there!</div>
-        <svg class="pet" viewBox="0 0 410 365" aria-hidden="true">
-          <defs>
-            <linearGradient id="coat" x2="0.22" y2="1">
-              <stop stop-color="#efccff"/><stop offset=".44" stop-color="#c494ff"/><stop offset="1" stop-color="#8958e2"/>
-            </linearGradient>
-            <linearGradient id="ear" x2=".25" y2="1">
-              <stop stop-color="#ff8dbc"/><stop offset="1" stop-color="#ffd5dc"/>
-            </linearGradient>
-            <radialGradient id="eye" cx=".5" cy=".8">
-              <stop stop-color="#60f5ec"/><stop offset="1" stop-color="#1880b7"/>
-            </radialGradient>
-            <linearGradient id="tummyGradient" x2="0" y2="1">
-              <stop stop-color="#fff9ed"/><stop offset=".85" stop-color="#ffdede"/><stop offset="1" stop-color="#fbb1cb"/>
-            </linearGradient>
-            <g id="wing">
-              <path d="M127 130Q85 58 18 58Q4 60 12 87Q19 115 35 132L21 131Q34 158 60 169L45 176Q68 197 111 186Z" fill="url(#coat)" stroke="#8554cc" stroke-width="5"/>
-              <path d="M111 148Q92 103 30 80Q41 122 68 139L54 139Q73 166 107 164Z" fill="url(#ear)" stroke="#ae6ace" stroke-width="4"/>
-              <path d="M28 69Q61 74 82 94" fill="none" stroke="#ffedff" stroke-width="6"/>
-            </g>
-            <g id="iris">
-              <path d="M79 184Q66 185 60 170M81 171Q72 168 70 156" stroke="#372248" stroke-width="8" fill="none"/>
-              <circle cx="134" cy="192" r="57" fill="#fff" stroke="#4f3278" stroke-width="6"/>
-              <circle cx="141" cy="193" r="43" fill="url(#eye)" stroke="#342452" stroke-width="5"/>
-              <circle cx="142" cy="188" r="33" fill="#292042"/>
-              <ellipse cx="128" cy="172" rx="13" ry="12" fill="white"/>
-              <circle cx="161" cy="196" r="6" fill="white"/>
-              <path d="M124 225l4 2m11 3h4m12-3 4-2" fill="none" stroke="#b1fff3" stroke-width="5"/>
-              <ellipse cx="99" cy="250" rx="19" ry="11" fill="#ff90b4"/>
-              <path d="M92 248l-2 4m11-4-2 4m11-4-2 4" stroke="#ffe2ee" stroke-width="3"/>
-            </g>
-            <g id="foot">
-              <path d="M179 345Q174 318 145 316Q108 315 98 340Q91 358 136 358Q181 359 179 345Z" fill="#ffb054" stroke="#ce6e45" stroke-width="4"/>
-              <path d="M111 341q2-6 10-9m2 22q-2-6 2-12m18 13q-2-7 1-12" stroke="#ea803c" stroke-width="4" fill="none"/>
-            </g>
-          </defs>
-          <g stroke-linejoin="round" stroke-linecap="round">
-            <ellipse cx="205" cy="342" rx="157" ry="17" fill="#278f8c" opacity=".29"/>
-            <path d="M201 103Q184 71 207 40" fill="none" stroke="#7940bc" stroke-width="18"/>
-            <path d="M199 101Q184 71 205 40" fill="none" stroke="#ce99f7" stroke-width="9"/>
-            <circle class="glow" cx="211" cy="32" r="31"/>
-            <circle cx="211" cy="32" r="23" class="bulb" stroke="white" stroke-width="5"/>
-            <ellipse cx="205" cy="24" rx="7" ry="5" fill="white" opacity=".9" transform="rotate(-35 205 24)"/>
-            <use href="#wing"/><use href="#wing" transform="translate(410) scale(-1 1)"/>
-            <path fill="url(#coat)" stroke="#8351c9" stroke-width="5" d="M164 91Q144 70 157 62Q181 66 194 83Q190 62 206 57Q230 58 225 88Q247 73 260 82L255 96Q334 119 344 213L360 238L344 237Q358 262 352 275L339 265Q350 300 326 320Q291 350 207 344Q114 351 80 319Q59 298 70 266L55 277Q52 263 66 239L50 242L66 213Q72 117 164 91Z"/>
-            <path d="M116 135q8-20 38-26l-3 9 33-11 21 16 25-14 28 10-2-9q26 8 36 26" fill="#e8bbff"/>
-            <path d="M172 90l-9-18m43 12q-1-10 1-14m-99 70 18-13m-39 17-9 17" stroke="#f5dcff" stroke-width="6" fill="none"/>
-            <path d="M112 311Q78 298 80 255L71 257Q78 210 126 188Q161 171 205 207Q258 161 307 208Q339 238 335 259L325 256Q330 302 297 314Q222 362 112 311" fill="url(#tummyGradient)"/>
-            <use href="#iris"/><use href="#iris" transform="translate(410) scale(-1 1)"/>
-            <path d="M177 227Q180 270 205 268Q231 269 233 227" fill="#682548" stroke="#7a3d45" stroke-width="4"/>
-            <path d="M190 256q15-18 30 0-14 18-30 0" fill="#ff7798"/>
-            <path d="M175 226Q176 205 205 205Q234 205 235 226Q236 237 205 241Q174 237 175 226" fill="#ffb63f" stroke="#be6637" stroke-width="4"/>
-            <path d="M185 220q10-10 22-8" fill="none" stroke="#ffec98" stroke-width="6"/>
-            <path d="M170 280l8 5 8-5m37 0 8 5 8-5m-44 17 10 6 10-6" stroke="#ef9fbd" stroke-width="5" fill="none"/>
-            <use href="#foot"/><use href="#foot" transform="translate(410) scale(-1 1)"/>
-          </g>
-        </svg>
-      </div>
-      <div class="lights">
-        <h2>Antenna light</h2>
-        <div id="palette" role="group" aria-label="Antenna colours"></div>
-        <button data-style-picker aria-haspopup="dialog" aria-controls="personalities">🎭 Personality</button>
-      </div>
-    </section>
-    <section aria-label="Activities">
       <div class="row" id="switcher">
-        <nav aria-label="Choose an activity">
-          <button data-mode="play" aria-pressed="true">Play</button>
-          <button data-mode="piano" aria-pressed="false">Piano</button>
-          <button data-mode="songs" aria-pressed="false">Songs</button>
+        <nav class="subnav" aria-label="Remote controls">
+          <button data-mode="play" aria-pressed="true">Reactions</button>
           <button data-mode="cafe" aria-pressed="false">Café</button>
-          <button data-mode="care" aria-pressed="false">Care</button>
-          <button data-mode="game" aria-pressed="false">Furby says</button>
+          <button data-mode="care" aria-pressed="false">Routines</button>
         </nav>
-        <button data-dictionary aria-haspopup="dialog" aria-controls="dictionary">Dictionary</button>
-        <button id="stopSinging" hidden>Stop singing</button>
         <button id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l11-11 3 3L6 23zm8-8 3 3M5 3v6M2 6h6M19 1v6m-3-3h6M20 16v4m-2-2h4"/></svg>Surprise me</button>
       </div>
-      <div id="actions"></div>
+      <button id="backGames" data-page="games" hidden>‹ All games</button>
+      <section class="scene" aria-label="Furby and antenna controls">
+        <div class="friend">
+          <div id="words" aria-live="polite">Hi there!</div>
+          <svg class="pet" viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>
+        </div>
+        <div class="lights">
+          <h2>Antenna light</h2>
+          <div id="palette" role="group" aria-label="Antenna colours"></div>
+          <button data-style-picker aria-haspopup="dialog" aria-controls="personalities">🎭 Personality</button>
+        </div>
+      </section>
+      <section aria-label="Activities">
+        <div id="actions"></div>
+        <p class="remoteHint">These buttons make Furby react. <button data-page="world">Care for a friend in World ›</button></p>
+        <div id="game" hidden>
+          <div class="challenge">
+            <div>
+              <h2 id="prompt" aria-live="polite"></h2>
+              <p id="hint"></p>
+            </div>
+            <strong id="score"></strong>
+            <button id="again" hidden>Play again</button>
+          </div>
+          <div id="targets" role="group" aria-label="Touch choices"></div>
+        </div>
+      </section>
+    </div>
+    <section id="entertainment" aria-label="Entertainment" hidden>
+      <nav class="subnav" aria-label="Entertainment activities">
+        <button data-mode="piano">Piano</button>
+        <button data-mode="songs">Songs</button>
+      </nav>
       <section id="songs" aria-label="Sing along" hidden>
         <div id="songList" role="group" aria-label="Choose a song"></div>
         <div class="stage">
@@ -137,27 +160,52 @@
         </div>
       </section>
       <div id="piano" hidden>
+        <div class="pianoTop">
+          <div class="pianoFriend" aria-hidden="true"><svg viewBox="0 0 410 365"><use href="#singer"/></svg></div>
+          <div class="recording">
+            <h2>Rainbow piano</h2>
+            <span id="melody" aria-live="polite">Tap notes to make a tune</span>
+            <button id="stopSinging" hidden>Stop singing</button>
+          </div>
+        </div>
         <div id="keys" role="group" aria-label="Rainbow piano"></div>
         <div class="tune">
-          <span id="melody" aria-live="polite">Tap notes to make a tune</span>
           <label class="sing"><input type="checkbox" id="singAlong" checked> Furby sings along</label>
           <button id="replay" disabled>Play back</button>
           <button id="clear" disabled>Clear</button>
         </div>
       </div>
-      <div id="game" hidden>
-        <div class="challenge">
-          <div>
-            <h2 id="prompt" aria-live="polite"></h2>
-            <p id="hint"></p>
-          </div>
-          <strong id="score"></strong>
-          <button id="again" hidden>Play again</button>
-        </div>
-        <div id="targets" role="group" aria-label="Touch choices"></div>
-      </div>
     </section>
-    </div>
+    <section id="dictionary" aria-label="Furbish dictionary" hidden>
+      <nav class="subnav" aria-label="Furbish">
+        <button id="browse">Dictionary</button>
+        <button data-filter="Practice">Practice</button>
+      </nav>
+      <input type="search" aria-label="Search in Furbish or English" placeholder="Try noo-lah or friend" spellcheck="false" autocomplete="off" autocorrect="off">
+      <div class="bookFilters" role="group" aria-label="Show entries">
+        <button data-filter="All">All</button><button data-filter="Words">Words</button>
+        <button data-filter="Phrases">Phrases</button><button data-filter="Names">Names</button>
+      </div>
+      <small></small>
+      <div role="status" id="bookStatus"></div>
+      <ul aria-label="Furbish and English"></ul>
+      <section id="practice" aria-label="Furbish practice" hidden>
+        <div class="wordProgress"><strong id="mastered"></strong><div id="wordDots" aria-hidden="true"></div></div>
+        <div class="wordStage">
+          <div id="wordBuddy" aria-hidden="true"></div>
+          <div class="wordBubble"><strong id="clue" aria-live="polite"></strong><span id="clueHint"></span></div>
+        </div>
+        <div class="wordTools">
+          <button id="repeatWord">Replay</button><button id="revealWord">Show word</button>
+        </div>
+        <h3>What does it mean?</h3>
+        <div id="meanings"></div>
+        <div id="wordResult" role="status"></div>
+        <button id="nextWord" hidden>Next word →</button>
+        <p id="wordGoal"></p>
+        <p id="wordWarning" hidden>Practice lasts for this visit only. Safari couldn’t save it.</p>
+      </section>
+    </section>
   </main>
   <footer>Unofficial fan project for Furby Connect. Independent of Hasbro.</footer>
   <dialog id="cinema" aria-label="Movie Theatre">
@@ -184,6 +232,17 @@
       <p class="movieMode" role="status"></p>
     </div>
     <button aria-label="Close Movie Theatre" data-close><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M21 6 11 16 21 26"/></svg></button>
+  </dialog>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <div class="guide-head">
+      <h2 id="settingsTitle">Settings</h2>
+      <button data-close aria-label="Close settings">×</button>
+    </div>
+    <div class="guide-body">
+      <button id="help" aria-haspopup="dialog" aria-controls="connectGuide">How to connect</button>
+      <button id="saveButton" aria-controls="backups" aria-haspopup="dialog">Save &amp; restore</button>
+      <button id="inside" aria-haspopup="dialog" aria-controls="theatre" hidden>Inside Furby</button>
+    </div>
   </dialog>
   <dialog id="theatre" aria-labelledby="insideTitle">
     <div class="guide-head">
@@ -231,35 +290,6 @@
       <p id="styleStatus" role="status"></p>
     </div>
   </dialog>
-  <dialog id="dictionary" aria-labelledby="bookTitle">
-    <div class="guide-head"><h2 id="bookTitle">Furbish dictionary</h2>
-      <button data-close aria-label="Close dictionary" autofocus>×</button></div>
-    <input type="search" aria-label="Search in Furbish or English" placeholder="Try noo-lah or friend" spellcheck="false" autocomplete="off" autocorrect="off">
-    <div class="bookFilters" role="group" aria-label="Show entries">
-      <button data-filter="All">All</button><button data-filter="Words">Words</button>
-      <button data-filter="Phrases">Phrases</button><button data-filter="Names">Names</button>
-      <button data-filter="Practice">Practice</button>
-    </div>
-    <small></small>
-    <div role="status" id="bookStatus"></div>
-    <ul aria-label="Furbish and English"></ul>
-    <section id="practice" aria-label="Furbish practice" hidden>
-      <div class="wordProgress"><strong id="mastered"></strong><div id="wordDots" aria-hidden="true"></div></div>
-      <div class="wordStage">
-        <div id="wordBuddy" aria-hidden="true"></div>
-        <div class="wordBubble"><strong id="clue" aria-live="polite"></strong><span id="clueHint"></span></div>
-      </div>
-      <div class="wordTools">
-        <button id="repeatWord">Replay</button><button id="revealWord">Show word</button>
-      </div>
-      <h3>What does it mean?</h3>
-      <div id="meanings"></div>
-      <div id="wordResult" role="status"></div>
-      <button id="nextWord" hidden>Next word →</button>
-      <p id="wordGoal"></p>
-      <p id="wordWarning" hidden>Practice lasts for this visit only. Safari couldn’t save it.</p>
-    </section>
-  </dialog>
   <dialog id="connectGuide" aria-labelledby="title">
     <div class="guide-head">
       <h2 id="title">Connect your Furby</h2>
@@ -289,7 +319,7 @@
       <div id="pairing" hidden>
         <label class="chatSetting">
           <span><b>Let Furby start conversations</b>
-            <small>Furby can say hello and ask for a snack, a cuddle or a game during quiet moments in Play and the garden.</small>
+            <small>Furby can say hello and ask for a snack, a cuddle or a game during quiet moments in Reactions and the garden.</small>
             <small id="chatWarning" hidden>This choice only lasts until you reload.</small>
           </span>
           <input id="chatty" type="checkbox" role="switch" aria-label="Let Furby start conversations" autocomplete="off">

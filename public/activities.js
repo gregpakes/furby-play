@@ -1,8 +1,9 @@
+import { dictionary } from './dictionary.js';
 import { personalities } from './personalities.js';
 import { songPlayer } from './songs.js';
 import { conversations } from './conversations.js';
 import { world } from './world.js';
-import { enableSound, pianoSound } from './sound.js';
+import { pianoSound, silence } from './sound.js';
 import { actions, cafe, care, vocalInterval } from './furby.js';
 
 const el = id => document.getElementById(id);
@@ -140,7 +141,7 @@ export function activities(connection, light, tones, restoreLight) {
     const key = document.createElement('button');
     key.className = 'key';
     key.style.setProperty('--tone', tones[i]);
-    key.textContent = note;
+    key.textContent = i===7 ? 'Do↑' : note;
     key.setAttribute('aria-label', i === 7 ? 'High Do' : note);
     function strike() {
       if (mode==='songs') return songs.join(i);
@@ -187,13 +188,13 @@ export function activities(connection, light, tones, restoreLight) {
 
   function onTouch(pressed, side) {
     if (document.hidden || connection.state !== 'connected') return;
-    if (el('backups').open || el('dictionary').open || el('personalities').open) return;
+    if (el('backups').open || el('personalities').open) return;
     const lastTouch = el('lastTouch');
     if (document.querySelector('dialog[open]')) {
       lastTouch.textContent = 'Detected ' + pressed.map(p => p === 'heldTail' ? 'held tail' : p).join(' + ');
       return;
     }
-    if (chat.touch(pressed)) return;
+    if (mode==='furbish' || chat.touch(pressed)) return;
     const freePlay = island.visible ? island.garden : mode==='play';
     const styled = freePlay && personality.touch(pressed);
     if (island.touch(pressed,touchWords,side,styled)) return;
@@ -280,7 +281,8 @@ export function activities(connection, light, tones, restoreLight) {
   }
   el('again').onclick = startGame;
 
-  const island = world(connection,light,stopMusic);
+  const island = world(connection,light,navigate);
+  const book = dictionary(connection,island.vocabulary);
   const personality = personalities(connection,island,light,restoreLight,sync);
   const chat = conversations(connection,island,()=>mode,personality);
 
@@ -288,7 +290,9 @@ export function activities(connection, light, tones, restoreLight) {
     personality.stop();
     chat.stop();
     island.pause();
+    book.cancel();
     stopMusic();
+    silence();
     listen(false);
   }
 
@@ -301,23 +305,30 @@ export function activities(connection, light, tones, restoreLight) {
     } else if (!connected) stopSinging();
     listen(connected);
     island.sync();
+    book.sync();
     personality.sync();
     chat.sync();
-    if (document.querySelector('dialog[open]')) stopMusic();
+    if (document.querySelector('dialog[open]')) {
+      stopMusic();
+      silence();
+    }
   }
 
   function choose(next) {
     if (mode === next) return;
     stopMusic();
+    silence();
     clearTimeout(advance);
     mode = next;
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
-    words.textContent = greetings[mode];
+    words.textContent = greetings[mode] || '';
     el('actions').hidden = el('shuffle').hidden = !lists[mode];
     el('piano').hidden = mode !== 'piano' && mode !== 'songs';
     el('songs').hidden = mode !== 'songs';
     el('remote').querySelector('[data-style-picker]').hidden = mode!=='play';
-    el('remote').querySelector('.scene').hidden = mode === 'songs';
+    el('switcher').hidden = mode === 'game';
+    el('backGames').hidden = mode !== 'game';
+    el('piano').querySelector('.pianoTop').hidden = mode === 'songs';
     el('piano').querySelector('.tune').hidden = mode === 'songs';
     if (mode==='songs') songs.sync();
     el('game').hidden = mode !== 'game';
@@ -326,9 +337,47 @@ export function activities(connection, light, tones, restoreLight) {
         tile(name, item.icon, item.label, () => react(name))));
     }
     if (mode === 'game') startGame();
-    if (mode === 'piano') enableSound();
   }
-  for (const button of buttons) button.onclick = () => choose(button.dataset.mode);
-  choose('play');
-  return { sync, pause, stopMusic, vocabulary:island.vocabulary };
+
+  const pages = el('primary').querySelectorAll('[data-page]');
+  const defaults = {remote:'play',world:'world',games:'games',entertainment:'piano',furbish:'furbish'};
+  function route() {
+    const hash = location.hash.slice(1);
+    const page = Object.hasOwn(defaults,hash) ? hash : 'remote';
+    for (const button of pages) {
+      if (button.dataset.page===page) button.setAttribute('aria-current','page');
+      else button.removeAttribute('aria-current');
+    }
+    chat.stop();
+    personality.stop();
+    el('world').hidden = page!=='world' && page!=='games';
+    el('world').setAttribute('aria-label',page==='games' ? 'Games' : 'Furby World');
+    el('remote').hidden = page!=='remote';
+    el('entertainment').hidden = page!=='entertainment';
+    choose(defaults[page]);
+    island.show(page==='games' ? 'games' : 'home');
+    book.show(page==='furbish');
+    chat.sync();
+    window.scrollTo(0,0);
+  }
+  function navigate(page) {
+    const hash = page==='remote' ? '' : '#'+page;
+    if (location.hash!==hash) history.pushState(null,'',hash || location.pathname+location.search);
+    route();
+  }
+  document.addEventListener('click',event=>{
+    const button = event.target.closest('[data-page],[data-mode]');
+    if (!button) return;
+    const {page,mode} = button.dataset;
+    if (page) return navigate(page);
+    if (mode==='game') {
+      el('world').hidden = true;
+      el('remote').hidden = false;
+    }
+    choose(mode);
+    window.scrollTo(0,0);
+  });
+  window.addEventListener('hashchange',route);
+  route();
+  return {sync, pause, stopMusic, navigate};
 }

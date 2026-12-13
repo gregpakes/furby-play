@@ -11,7 +11,7 @@ import { enableSound } from './sound.js';
 import { stations, startCare } from './care.js';
 
 const el = id => document.getElementById(id);
-const tabs = {home:'Home', games:'Games', friends:'Friends', stickers:'Stickers'};
+const tabs = {home:'Garden', care:'Care', friends:'Friends', stickers:'Stickers'};
 const movieButton = `<button class="movieTicket" data-cinema aria-haspopup="dialog" aria-controls="cinema">
   <svg aria-hidden="true"><use href="posters.svg#popcorn"/></svg>
   Movie Theatre <span>${movies.length} clips</span><b aria-hidden="true">›</b></button>`;
@@ -35,7 +35,7 @@ const acts = {
   energy:['🌙','Nap','Sweet dreams…','lullaby']
 };
 
-export function world(connection, light, switchView) {
+export function world(connection, light, navigate) {
   const root = el('world');
   let state = load();
   const toy = connection.toy;
@@ -47,17 +47,14 @@ export function world(connection, light, switchView) {
   const friend = () => state.pets[state.active];
   const canHatch = () => state.stars >= friends[state.pets.length]?.[3];
 
-  root.innerHTML = `<nav class="worldTabs" aria-label="Furby World">${Object.entries(tabs).map(([id,title]) =>
+  root.innerHTML = `<div class="worldTabs"><nav class="subnav" aria-label="Furby World">${Object.entries(tabs).map(([id,title]) =>
     `<button data-tab="${id}">${title}</button>`).join('')}
-    <button data-dictionary aria-haspopup="dialog" aria-controls="dictionary">Dictionary</button>
-    <button id="saveButton" aria-controls="backups" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2zm2 0v6h9V3M7 21v-8h10v8"/></svg>Save &amp; restore
-    </button><b id="stars"></b></nav>
+    </nav><h2 id="gamesTitle" hidden></h2><button data-page="games" hidden>‹ All games</button><b id="stars"></b></div>
     <div id="island"></div><p id="saveWarning" role="status" hidden>Progress lasts for this visit only. Safari couldn’t save it.</p>`;
   const island = el('island');
   const queueBackup = backups(() => state, restored => {
     state = restored;
-    show('home','Welcome back!');
+    if (!root.hidden) show(tab==='games' ? 'games' : 'home','Welcome back!');
   });
   function store() {
     el('saveWarning').hidden = save(state);
@@ -77,6 +74,11 @@ export function world(connection, light, switchView) {
   function home() {
     leaveGarden();
     const p = friend();
+    const next = p.bath ? ['bath','🫧 Finish bath'] :
+      state.play.pending ? ['cannon','🍉 Finish snack'] :
+      state.play.meal || state.play.flush ? ['toilet','🚽 Next up · Toilet'] :
+      state.play.ready || state.play.cracks>=0 ? ['eggs','🥚 Next up · Egg nest'] :
+      ['cannon','🍉 Try the Food Cannon'];
     const favourite = friends[state.active][2];
     const buttons = snacks ?
       Object.entries(cafe).map(([k,a]) => `<button data-snack="${k}"><span>${a.icon}</span>${a.label}</button>`).join('') :
@@ -90,16 +92,17 @@ export function world(connection, light, switchView) {
           `<div class="meters">${Object.entries(meters).map(([k,label]) =>
             `<label>${label}<progress max="100" value="${p[k]}">${p[k]}%</progress></label>`).join('')}</div>`}
         <div class="careButtons ${snacks ? 'snacks' : ''}">${buttons}</div>
-        <div class="gardenFoot"><button data-tab="friends" class="name"></button>${eggButton()}</div>
+        <button data-room="${next[0]}" class="nextCare">${next[1]} <span>›</span></button>
         <div class="palInfo" hidden></div>
-        ${snacks?'':'<button data-style-picker aria-haspopup="dialog" aria-controls="personalities">'+styleLabel(state.style)+'</button>'}
       </div></div>
-      ${stations(state.play,friend())}
       ${movieButton}
       <div class="daily"><b>${state.today.length === 3 ? '🌈 All done!' : 'Today’s list'}</b>
         ${Object.entries(chores).map(([id,label]) =>
           `<button class="${state.today.includes(id)?'done':''}" ${id==='game'?'data-tab="games"':'data-care="'+id+'"'}>
-          ${state.today.includes(id) ? '✓' : '○'} ${label}</button>`).join('')}</div>`;
+          ${state.today.includes(id) ? '✓' : '○'} ${label}</button>`).join('')}</div>
+      <div class="gardenFoot"><button data-tab="friends" class="name"></button>${eggButton()}
+        <button data-style-picker aria-haspopup="dialog" aria-controls="personalities">${styleLabel(state.style)}</button>
+      </div>`;
     island.querySelector('.name').textContent = p.name + ' ✎';
     updateBond();
     garden = gardenView(island.querySelector('.garden'),state,message || wish(p),snacks);
@@ -160,11 +163,17 @@ export function world(connection, light, switchView) {
       show('home', 'That’s me!');
     };
   }
+  function care() {
+    island.innerHTML = `<h2></h2>${stations(state.play,friend())}
+      <p class="tip">Pick a treat, visit the toilet and hatch a collectible in the nest. Bath time is always open!</p>`;
+    island.querySelector('h2').textContent = 'Care for '+friend().name;
+  }
   function menu() {
-    island.innerHTML = `<div class="pageTitle"><h2>Pick a game</h2><b>Earn 2 ★ per win</b></div>
+    el('gamesTitle').textContent = 'Play with '+friend().name;
+    island.innerHTML = `
       <div class="clubs">${games.map(id => `<button data-club="${id}" class="${id}">
-        <span>${clubs[id][1]}</span>${clubs[id][0]}<small>${state.wins[id]} won</small></button>`).join('')}</div>
-      ${stations(state.play,friend())}
+        <span>${clubs[id][1]}</span>${clubs[id][0]}<small>+2 ★ per win · ${state.wins[id]} won</small></button>`).join('')}</div>
+      <button class="says" data-mode="game">👋 Furby says <small>5 rounds · Just for fun</small> ›</button>
       ${movieButton}
       <p class="tip">${connection.state === 'connected' ? 'Furby leads! Follow the voice and lights. Tap Show buttons for help.' : 'Screen preview · Connect Furby to hear the calls and play with the toy.'}</p>`;
   }
@@ -185,14 +194,18 @@ export function world(connection, light, switchView) {
     message = text;
     refresh(state);
     el('stars').textContent = '⭐ ' + state.stars;
+    root.querySelector('.subnav').hidden = tab==='games';
     for (const button of root.querySelectorAll('.worldTabs [data-tab]')) {
       button.setAttribute('aria-pressed',String(button.dataset.tab === tab));
     }
-    if (!root.hidden) ({home, games:menu, friends:collection, stickers})[tab]();
+    root.querySelector('.worldTabs [data-page]').hidden = tab!=='games';
+    el('gamesTitle').hidden = tab!=='games';
+    if (!root.hidden) ({home, care, games:menu, friends:collection, stickers})[tab]();
+    else island.replaceChildren();
   }
 
   function visit(id) {
-    leaveGarden();
+    if (tab!=='care') show('care');
     room?.stop();
     snacks = false;
     message = '';
@@ -213,7 +226,7 @@ export function world(connection, light, switchView) {
       toy.respond({dance:'encore',fishing:'cheer',flying:'dance',diving:'treasure'}[id]);
       island.innerHTML = `<div class="victory" role="status">${petArt(state.active)}<h2>You did it! +${points} ★</h2>
         <p>${state.wins[id]===1 ? 'New sticker! '+clubs[id][1] : 'Games won here · '+state.wins[id]}</p>
-        <div><button data-club="${id}">Play again</button>${startCount < friends.length ? eggButton() : '<button data-tab="home">Home</button>'}</div></div>`;
+        <div><button data-club="${id}">Play again</button>${startCount < friends.length ? eggButton() : '<button data-tab="home">Garden</button>'}</div></div>`;
     });
     game.id = id;
   }
@@ -242,7 +255,11 @@ export function world(connection, light, switchView) {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
     const d = button.dataset;
-    if (d.tab) show(d.tab);
+    if (d.tab==='games') navigate('games');
+    else if (d.tab) {
+      if (tab==='games') navigate('world');
+      show(d.tab);
+    }
     else if (d.room) visit(d.room);
     else if (d.club) play(d.club);
     else if (d.move) join(d.move);
@@ -264,6 +281,7 @@ export function world(connection, light, switchView) {
       store();
       light(3);
       toy.play('hello');
+      if (tab==='games') navigate('world');
       show('home','I just hatched!');
       say(message);
     } else if ('pet' in d) {
@@ -316,7 +334,7 @@ export function world(connection, light, switchView) {
       const id = room.id;
       room.stop();
       room = null;
-      island.innerHTML = `<div class="victory"><h2>Paused</h2><div><button data-room="${id}">Continue</button><button data-tab="home">Home</button></div></div>`;
+      island.innerHTML = `<div class="victory"><h2>Paused</h2><div><button data-room="${id}">Continue</button><button data-tab="home">Garden</button></div></div>`;
       return;
     }
     if (!game) return;
@@ -334,6 +352,7 @@ export function world(connection, light, switchView) {
     }
     else if (game && game.connected !== (connection.state === 'connected')) play(game.id);
     else if (tab === 'stickers') stickers();
+    else if (tab === 'care' && island.querySelector('.stations')) care();
     else if (tab === 'games' && island.querySelector('.clubs')) menu();
     else if (tab === 'home') { refresh(state); home(); }
   }
@@ -343,28 +362,11 @@ export function world(connection, light, switchView) {
     el('backups').showModal();
     el('backups').querySelector('.saveBody').scrollTop = 0;
   };
-  function route() {
-    const open = location.hash === '#world';
-    root.hidden = !open;
-    if (!open) el('backups').close();
-    el('remote').hidden = open;
-    const toggle = el('worldToggle');
-    toggle.setAttribute('aria-expanded',String(open));
-    toggle.textContent = open ? '‹ Remote' : '🌍 Furby World';
-    switchView();
-    show('home');
-    window.scrollTo(0,0);
-  }
-  el('worldToggle').onclick = () => {
-    location.hash = root.hidden ? 'world' : '';
-  };
   window.addEventListener('storage',event => {
     if (event.key !== worldKey) return;
     state = load();
     if (!root.hidden && !game) show(tab);
   });
-  window.addEventListener('hashchange',route);
-  if (location.hash === '#world') route();
   function accept(kind,answer,reply) {
     if (!garden || snacks) return;
     if (kind==='food') {
@@ -389,7 +391,7 @@ export function world(connection, light, switchView) {
     const button = island.querySelector('[data-style-picker]');
     if (button) button.textContent = styleLabel(state.style);
   }
-  return {touch, pause, sync, friend, accept, vocabulary, setStyle,
+  return {show, touch, pause, sync, friend, accept, vocabulary, setStyle,
     get style(){ return state.style; },
     get visible(){ return !root.hidden; },
     get garden(){ return snacks ? null : garden; },
