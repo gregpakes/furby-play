@@ -80,7 +80,17 @@ Connect the toy and tap **Inside Furby** at the top of Remote or Furby World. On
 
 If the active pack matches the English catalogue, the numbered buttons ask the toy to play individual reactions from the original Movie Theater. Let each reaction finish before tapping the next. The iPad stays quiet. Full songs and videos are not included. Some toys have no downloads left.
 
-The check reads pack details only when requested. Closing the window or losing the connection clears the results. No pack information goes to cloud saves. The site cannot install, erase or activate packs. See [how the check works](docs/bluetooth.md#inside-furby).
+Checking is read-only. No pack information goes to cloud saves. See [how the check and restore work](docs/bluetooth.md#inside-furby).
+
+### Restore the English TU011010 pack
+
+If Furby has a partial TU011010, no active pack and a free slot large enough, **Inside Furby** offers **Restore complete pack**. This experimental feature writes to Furby’s storage. Bluetooth tests use a simulated toy.
+
+1. Fit fresh batteries, connect in Safari and keep the iPad online. Allow several minutes.
+2. Tap **Restore complete pack** and read the warning. **Start restore** downloads the [archived pack](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/blob/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/tu011010.dlc) directly from GitHub, checks it against the partial file and sends a separate copy over Bluetooth.
+3. Keep Furby close and the tab visible with the screen awake. Wait for **verified and active** before trying a reaction. The original partial row can still appear under **Stored packs**.
+
+Stopping, switching apps or losing the connection may leave another partial file occupying a slot. Reconnect and tap **Check again**. If **Activate saved pack** appears, tap it and then **Activate pack** to use the complete copy without another transfer. The app cannot erase files or resume an interrupted transfer.
 
 ## Furbish dictionary
 
@@ -190,6 +200,6 @@ The test suite runs a protocol test and browser tests against a local Worker. Lo
 
 ## Credits
 
-The controller uses community documentation from [bluefluff](https://github.com/Jeija/bluefluff/tree/master/doc), including the [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md), and the [FurBLE](https://github.com/pdjstone/furby-web-bluetooth) example. It sends built-in actions, antenna colours, a keepalive, sensor controls, pack queries and selected reactions. It has no firmware or content upload feature.
+The controller uses community documentation from [bluefluff](https://github.com/Jeija/bluefluff/tree/master/doc), including the [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md), and the [FurBLE](https://github.com/pdjstone/furby-web-bluetooth) example. It sends built-in actions, antenna colours, a keepalive, sensor controls, pack queries and selected reactions. The optional restore supports only TU011010. It cannot install firmware or arbitrary files.
 
 Fredoka and Nunito are bundled with their SIL Open Font Licences in `public/fonts/`. This is an unofficial project independent of Hasbro. The original APK, expansion archives, images and audio are excluded from the repository.

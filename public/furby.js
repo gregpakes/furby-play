@@ -1,9 +1,11 @@
 import { findStyle } from './styles.js';
 import { examples } from './furbish.js';
+import { fetchPack, transferPack } from './pack-transfer.js';
 import { inspectPacks, reactionFor } from './packs.js';
 
 // Furby Connect (2016) GeneralPlus protocol, documented by Jeija/bluefluff.
 const serviceId = 'dab91435-b5a1-e29c-b041-bcd562613bde';
+const fileId = 'dab90758-b5a1-e29c-b041-bcd562613bde';
 const writeId = 'dab91383-b5a1-e29c-b041-bcd562613bde';
 const listenId = 'dab91382-b5a1-e29c-b041-bcd562613bde';
 
@@ -180,6 +182,10 @@ export class Furby {
           session.read = event => {
             if (this.#session !== session) return;
             const data = event.target.value;
+            if (data?.byteLength && [0x24,0xdc].includes(data.getUint8(0))) {
+              session.transfer?.report?.(data);
+              return;
+            }
             if (data?.byteLength && [0x72,0x73].includes(data.getUint8(0))) {
               session.packReply?.(data);
               return;
@@ -221,6 +227,7 @@ export class Furby {
         }
       } catch { /* Some Web Bluetooth bridges only support writes. */ }
       if (this.#session !== session) return;
+      session.service = service;
       session.writer = writer;
       session.timer = setInterval(() => this.#write([0x20, 0x06]), 3500);
       this.#onState('connected', device);
@@ -236,8 +243,16 @@ export class Furby {
   async checkPacks(signal) {
     const session = this.#session;
     if (!session?.listener) return {message:'This connection can’t receive replies. Reconnect in Safari and try again.'};
-    if (!session.writer || signal.aborted || session.packReply) return;
-    session.playable = null;
+    if (!session.writer || signal.aborted || session.packReply || session.restoring) return;
+    session.playable = session.offer = null;
+    const result = await this.#scan(session,signal);
+    if (signal.aborted || session!==this.#session) return;
+    if (result.id) session.playable = {id:result.id,signal};
+    if (result.restore) session.offer = {result,signal};
+    return result;
+  }
+
+  async #scan(session,signal,transfer) {
     // A single outstanding request. Ignore unrelated reports and stale slots.
     const read = index => new Promise(resolve=>{
       if (signal.aborted || session!==this.#session) return resolve(null);
@@ -258,12 +273,65 @@ export class Furby {
         finish(data);
       };
       // Don't accept a reply or start its timeout while waiting behind another write.
-      this.#write(request,signal,()=>{ timer=setTimeout(cancel,3000); });
+      const timeout = transfer ? 10000 : index===undefined ? 3000 : 7000;
+      this.#write(request,signal,()=>{ timer=setTimeout(cancel,timeout); },transfer);
     });
     const result = await inspectPacks(read);
-    if (signal.aborted || session!==this.#session) return;
-    if (result.id) session.playable = {id:result.id,signal};
+    // A notification can arrive before the corresponding GATT write resolves.
+    await session.queue;
     return result;
+  }
+
+  async restorePack(lifetime,progress) {
+    const session = this.#session;
+    if (!session?.offer || session.offer.signal!==lifetime || lifetime.aborted || session.restoring)
+      throw Error('Check the stored packs again before restoring.');
+    const initial = session.offer.result;
+    session.offer = session.playable = null;
+    const job = session.restoring = new AbortController();
+    const {signal} = job;
+    const cancel = ()=>job.abort();
+    lifetime.addEventListener('abort',cancel,{once:true});
+    let started=false;
+    try {
+      let bytes, file;
+      if (initial.restore.kind==='upload') {
+        progress('Downloading and checking TU011010…');
+        const partial = initial.slots.find(s=>s.index===initial.restore.index).pack;
+        bytes = await fetchPack(partial,signal);
+      }
+      if (signal.aborted) throw Error('Restore stopped.');
+      // Reserve the GATT queue only after the network step. Playback, sensor
+      // setup and idle keepalives must not interleave with the file stream.
+      const transfer = session.transfer = {signal};
+      await session.queue;
+      if (signal.aborted) throw Error('Restore stopped.');
+      if (bytes) {
+        try {
+          file = await timed(session.service.getCharacteristic(fileId),6000);
+          if (!file || file===session.writer || !(file.writeValue || file.writeValueWithResponse || file.writeValueWithoutResponse))
+            throw Error();
+        } catch {
+          throw Error('This Bluetooth connection can’t send pack files. Reconnect in Safari and try again.');
+        }
+      }
+      transfer.scan = ()=>this.#scan(session,signal,transfer);
+      transfer.command = data=>this.#write(data,signal,()=>{ started=true; },transfer);
+      transfer.chunk = data=>this.#write(data,signal,null,transfer,file);
+      const result = await transferPack(transfer,initial,bytes,progress);
+      if (signal.aborted || session!==this.#session) throw Error('Restore stopped.');
+      session.playable = {id:result.id,signal:lifetime};
+      return result;
+    } catch (error) {
+      // A partial stream has no safe retry offset. End this connection
+      // before allowing ordinary commands, and never resume automatically.
+      if (session!==this.#session) throw Error('Bluetooth disconnected. Check again when Furby reconnects.');
+      if (started) this.#end(session,'lost');
+      throw error;
+    } finally {
+      lifetime.removeEventListener('abort',cancel);
+      session.transfer = session.restoring = undefined;
+    }
   }
 
   playReaction(clip,part,signal) {
@@ -363,16 +431,16 @@ export class Furby {
   }
   disconnect() { this.#end(this.#session, 'preview'); }
 
-  #write(bytes, signal, onSend) {
+  #write(bytes, signal, onSend, transfer, target) {
     const session = this.#session;
-    if (!session?.writer) return;
+    if (!session?.writer || signal?.aborted || session.transfer!==transfer) return;
     // BLE allows one GATT operation at a time. Discard stale taps on disconnect.
     session.queue = session.queue.then(async () => {
       if (session !== this.#session || signal?.aborted) return;
-      const writer = session.writer;
+      const writer = target || session.writer;
       const send = writer.properties?.writeWithoutResponse && writer.writeValueWithoutResponse
         ? writer.writeValueWithoutResponse
-        : writer.writeValueWithResponse || writer.writeValue;
+        : writer.writeValueWithResponse || writer.writeValue || writer.writeValueWithoutResponse;
       onSend?.();
       await timed(send.call(writer, new Uint8Array(bytes)), 4000);
     }).catch(() => this.#end(session, 'lost'));
@@ -382,6 +450,7 @@ export class Furby {
   #end(session, state) {
     if (!session || this.#session !== session) return;
     this.#session = undefined;
+    session.restoring?.abort();
     session.packReply?.(null);
     clearInterval(session.timer);
     clearTimeout(session.tailTimer);

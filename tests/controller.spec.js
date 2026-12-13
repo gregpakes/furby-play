@@ -1798,3 +1798,58 @@ test('Inside Furby explains a partial TU011010 download and never plays or chang
   await expect(page.locator('#packClips h3')).toHaveCount(5);
   expect(await page.evaluate(()=>calls.writes.filter(w=>w[0]!==32))).toEqual([[114],[115,12],[114],[115,12]]);
 });
+
+test('Inside Furby waits for explicit restore and rejects a bad file before any storage write',async({page})=>{
+  let downloads=0;
+  await page.route('https://raw.githubusercontent.com/**/tu011010.dlc',route=>{
+    downloads++;
+    return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},body:'incorrect file'});
+  });
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('#inside').tap();
+  await page.clock.runFor(100);
+  await sendPackReply(page,[114,0,0,0,128,0,0,0,0]);
+  await sendPackReply(page,[115,7,...new TextEncoder().encode('TU011010'),2,164,164,182,27,246,227]);
+  await page.locator('#offerRestore').tap();
+  await expect(page.locator('#restorePlan')).toContainText('fresh batteries');
+  await page.locator('#cancelPlan').tap();
+  expect(downloads).toBe(0);
+  await page.locator('#offerRestore').tap();
+  await page.locator('#startRestore').tap();
+  await expect(page.locator('#theatre [role=status]')).toContainText('wrong size');
+  expect(downloads).toBe(1);
+  await expect(page.locator('#checkPacks')).toBeEnabled();
+  expect(await page.evaluate(()=>calls.writes.filter(b=>b[0]!==32))).toEqual([[114],[115,7]]);
+});
+
+test('a verified restored copy can be activated without downloading again and plays after rescan',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  const reportInventory=async active=>{
+    await page.clock.runFor(100);
+    await sendPackReply(page,[114,0,0,0,192,0,0,0,active?64:0]);
+    await sendPackReply(page,[115,6,...new TextEncoder().encode('TU985678'),12,229,236,199,100,22,238]);
+    await sendPackReply(page,[115,7,...new TextEncoder().encode('TU011010'),2,164,164,182,27,246,227]);
+  };
+  await page.locator('#inside').tap();
+  await reportInventory(false);
+  await expect(page.locator('#offerRestore')).toHaveText('Activate saved pack');
+  await page.locator('#offerRestore').tap();
+  await page.locator('#startRestore').tap();
+  await reportInventory(false);
+  const writes=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]!==32));
+  expect((await writes()).at(-1)).toEqual([96,6]);
+  await sendPackReply(page,[220,0]);
+  expect((await writes()).at(-1)).toEqual([97]);
+  await sendPackReply(page,[220,0]);
+  await page.clock.runFor(700);
+  await expect(page.locator('#packClips button')).toHaveCount(0);
+  await reportInventory(true);
+  await expect(page.locator('#theatre [role=status]')).toContainText('verified and active');
+  await expect(page.locator('#packClips h3')).toHaveCount(5);
+  await page.locator('#packClips button').first().tap();
+  await page.clock.runFor(90);
+  expect((await writes()).at(-1)).toEqual([19,0,75,0,0,2]);
+  expect((await writes()).every(b=>[114,115,96,97,19].includes(b[0]))).toBe(true);
+});

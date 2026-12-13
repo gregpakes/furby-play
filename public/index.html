@@ -171,6 +171,20 @@
         <summary>Stored packs</summary>
         <ul></ul>
       </details>
+      <section id="packRestore" aria-label="Restore TU011010" hidden>
+        <button id="offerRestore" aria-controls="restorePlan" aria-expanded="false">Restore complete pack</button>
+        <div id="restorePlan" hidden>
+          <h3>Restore TU011010?</h3>
+          <p id="restoreDescription"></p>
+          <p>Use fresh batteries. Keep Furby close, Safari open and the screen awake. An interruption can leave an extra partial copy.</p>
+          <div><button id="cancelPlan">Cancel</button><button id="startRestore">Start restore</button></div>
+        </div>
+        <div id="restoreProgress" hidden>
+          <progress aria-label="Pack transfer"></progress>
+          <div id="restoreAmount"></div>
+          <button id="stopRestore">Stop restore</button>
+        </div>
+      </section>
       <div class="packFoot">
         <small>Checking leaves Furby’s stored packs unchanged.</small>
         <button id="checkPacks">Check again</button>
