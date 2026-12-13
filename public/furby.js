@@ -101,6 +101,7 @@ export function touches(data) {
     // Motion bits inferred from Inputs_2 in the expansion metadata.
     if (data.getUint8(3) & 8) active.push('rock');
     if (data.getUint8(3) & 2) active.push('shake');
+    if (data.getUint8(3) & 0x40) active.push('lift');
   }
   return active;
 }
@@ -170,6 +171,12 @@ export class Furby {
               session.onPose?.(pose);
             }
             const pressed = current.filter(part => !session.held.includes(part));
+            // A child may already be holding one side when asked for a squeeze.
+            // Count a new contact on the opposite side, never a release or held report.
+            const sides = data.getUint8(2) & 12;
+            const added = sides & ~session.sides;
+            session.sides = sides;
+            if (added && !pressed.includes('side')) pressed.push('side');
             if (!current.includes('tail')) clearTimeout(session.tailTimer);
             if (pressed.includes('tail')) {
               session.tailTimer = setTimeout(() => {
@@ -178,8 +185,7 @@ export class Furby {
             }
             session.held = current;
             if (pressed.length) {
-              const sides = data.getUint8(2) & 12;
-              session.onTouch(pressed, sides === 4 ? 'right' : sides === 8 ? 'left' : null);
+              session.onTouch(pressed, added === 4 ? 'right' : added === 8 ? 'left' : null);
             }
           };
           listener.addEventListener('characteristicvaluechanged', session.read);
@@ -241,6 +247,7 @@ export class Furby {
     if (!!onTouch !== !!session.onTouch) this.#write([0x20, onTouch ? 0x0d : 0x0e]);
     clearTimeout(session.tailTimer);
     session.held = [];
+    session.sides = 0;
     session.onTouch = onTouch;
     session.onPose = onPose;
     return true;

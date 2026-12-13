@@ -20,8 +20,8 @@ Open [Furby World](https://furby-play.com/#world) in Safari. Connect Furby for p
 **Food Cannon**, **Toilet** and **Egg nest** appear on Home and Games. Use the tabs to leave an activity. There is no countdown. **Hear again** repeats the toy’s prompt. **Show button** lets you help if a sensor misses a move. Care activities leave the sound to Furby.
 
 1. **Food Cannon** — Tap or drag a snack, then tap Launch or pull the launch button down. Shake Furby gently for fizzy pop, pull the tail for beans or chilli, or tickle the tummy for juice. For melon, press the tongue with a finger and wipe the splats. Wipe steam away for soup. Clear the frost and pat the head for ice cream. Only virtual food goes in the cannon.
-2. **Toilet** — Feed Furby first. Hold the toy over the picture, squeeze the sides and see which surprise appears. Wiggle the antenna or tap Flush. Each flush earns an egg. The seven cannon foods unlock different surprises. Quick Feed also works and gives a rainbow.
-3. **Egg nest** — Squeeze the sides to lay an egg, then pat the head three times or tap the shell. Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Collect Pebble, Honey and Frost in Stickers. These hatchlings are separate from the six friends you can name and care for.
+2. **Toilet** — Feed Furby first. Lift Furby above the toilet picture, keeping the toy off the glass. You can also tap the tummy, either side or the picture to see which surprise appears. Wiggle the antenna or tap Flush. Each flush earns an egg. The seven cannon foods unlock different surprises. Quick Feed also works and gives a rainbow.
+3. **Egg nest** — Tap Furby’s tummy, either side or the nest to lay an egg, then pat the head three times or tap the shell. Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Collect Pebble, Honey and Frost in Stickers. These hatchlings are separate from the six friends you can name and care for.
 
 The latest feeding challenge, toilet stage, waiting eggs, shell cracks and collections are part of the world save. Reopening a partly cleared screen starts that wipe step again.
 

@@ -22,6 +22,8 @@ The times above apply to individual prompts. Some sequences repeat a prompt befo
 
 **Toilet.** Food affected what happened later. When Furby needed to go, the player held the toy over the on-screen toilet and squeezed its sides. The files contain different outcomes for fizzy, sweet, cold, messy and gassy foods, along with a reward prompt.
 
+The default toilet sequence starts with a hold-over-device event (26), then a spoken squeeze request and a squeeze event (19). The English prompt asks the player to hold Furby above the toilet. I found no instruction to rest the toy on the glass. The input list includes a pickup signal (`TiltPickedUp`, index 14 in the second group), but the configuration alone does not establish exactly how the original app detected the hold. Furby Play accepts lifting as a shortcut and also lets the player tap the tummy, either side or the picture.
+
 **Eggs.** Playing with the connected toy could earn Silver, Gold or Diamond eggs. The laying sequence includes a squeeze and a celebration. There was also an egg machine with a crank, timed nests and a hatching activity.
 
 **Learning and music.** A teaching sequence asks for three antenna wiggles within eight seconds and leads to a dance demonstration. The Movie Theater let Furby react to clips and sing along. Its prompts mention downloads, so the local files alone cannot establish which videos would play today.

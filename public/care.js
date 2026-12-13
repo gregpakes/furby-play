@@ -10,7 +10,7 @@ const cues = {
   tummy:['Tickle Furby’s tummy!', 'Tickle', 'askBelly', 'spray'],
   mouth:['Fruit stuck! Press Furby’s tongue.', 'Press tongue', 'stuck', 'spit'],
   head:['Brain freeze! Pat Furby’s head.', 'Pat head', 'patPlease', 'better'],
-  side:['Gently squeeze Furby’s sides!', 'Squeeze', 'squeezePlease', 'strain'],
+  side:['Lift Furby above the toilet!', 'Help Furby go', 'squeezePlease', 'strain'],
   tap:['Pat Furby’s head or tap the egg!', 'Tap egg', 'crack', 'crack']
 };
 const action = (key,label) => `<button class="doCare" data-do="${key}">${label}</button>`;
@@ -86,10 +86,10 @@ export function startCare(root, id, state, connection, light, store) {
     controls();
   }
   function controls() {
-    const label = cues[expected][1];
+    const label = phase==='lay' ? 'Lay egg' : cues[expected][1];
     options.innerHTML = (assist && expected !== 'tap' ? action('help',label) : '') +
       (repeat && connection.state==='connected' ? action('repeat','Hear again') : '') +
-      (toy.readsTouches && expected !== 'tap' ? `<button data-do="assist">${assist?'Use Furby only':'Show button'}</button>` : '') +
+      (toy.readsTouches && expected !== 'tap' && expected !== 'side' ? `<button data-do="assist">${assist?'Use Furby only':'Show button'}</button>` : '') +
       (phase === 'ask' ? '<button data-do="change">Change food</button>' : '');
   }
   const buddy = () => `<div class="guest">${petArt(state.active)}</div>`;
@@ -163,7 +163,9 @@ export function startCare(root, id, state, connection, light, store) {
         action('flush','Flush!'),'Tap Flush or wiggle Furby’s antenna.');
       light(5,signal);
     } else {
-      scene('squeeze',cues.side[0],seat,'','Hold Furby over the on-screen toilet, clear of the glass.');
+      const target = `<button class="seat" data-do="picture" aria-label="Tap toilet">${icon('potty')}</button>`;
+      scene('squeeze',toy.readsTouches ? cues.side[0] : 'Tap the toilet!',target,'',
+        toy.readsTouches ? 'Keep Furby off the glass. You can also tap his tummy, either side or the toilet picture.' : 'Tap the picture to help Furby go.');
       light(7,signal);
       speak('toiletTime');
       prompt('side','squeezePlease',1700);
@@ -187,7 +189,9 @@ export function startCare(root, id, state, connection, light, store) {
       scene('empty',p.meal?'One flush to go!':'Feed Furby, then flush!',nestArt,
         p.meal?link('toilet'):link('cannon'),counts);
     } else if (!held) {
-      scene('lay','Squeeze Furby to lay an egg!',nestArt,'',counts);
+      const target = `<button class="basket" data-do="picture" aria-label="Tap nest">${icon('nest')}</button>`;
+      scene('lay',toy.readsTouches ? 'Tap Furby’s tummy or side!' : 'Tap the nest!',target,'',
+        (toy.readsTouches ? 'Or tap the nest to lay the egg.' : 'Help Furby lay an egg.')+counts);
       light(0,signal);
       speak('lay');
       prompt('side','squeezePlease',1700);
@@ -218,7 +222,9 @@ export function startCare(root, id, state, connection, light, store) {
     if (signal.aborted) return;
     if (phase==='flush' && parts.includes('antenna')) return flush();
     if (phase==='nest' && parts.includes('head')) return crack();
-    if (!expected || !parts.includes(expected)) return;
+    const helpSqueeze = expected==='side' && (parts.includes('tummy') ||
+      (phase==='squeeze' && parts.includes('lift')));
+    if (!expected || (!helpSqueeze && !parts.includes(expected))) return;
     if (expected==='shake' && performance.now()<ignoreShakeUntil) return;
     if (phase==='ask') finishStep(expected);
     else if (phase==='squeeze') {
@@ -245,6 +251,7 @@ export function startCare(root, id, state, connection, light, store) {
         speak(repeat);
         break;
       case 'assist': assist = !assist; controls(); break;
+      case 'picture': touch(['side']); break;
       case 'help': ignoreShakeUntil = 0; touch([expected]); break;
       case 'launch': launch(); break;
       case 'again': pick(); break;

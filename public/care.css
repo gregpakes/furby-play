@@ -62,3 +62,8 @@
 }
 @media(prefers-reduced-motion:reduce){.careRoom * {animation:none!important}}
 #island .splat button:disabled {visibility:hidden}
+
+#island .props button:is(.seat,.basket) {
+  pointer-events:auto; padding:0; border:0; background:transparent; box-shadow:none;
+  filter:drop-shadow(0 0 8px #fff9);
+}

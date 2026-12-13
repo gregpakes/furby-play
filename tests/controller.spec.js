@@ -980,3 +980,47 @@ test('World activities use the existing navigation, and shake ignores the first 
   await tap('[data-tab=home]');
   await expect(page.locator('.garden')).toBeVisible();
 });
+
+test('holding one side still lets the opposite side help with the toilet and nest',async({page})=>{
+  await mockBluetooth(page);
+  const tap=selector=>page.locator(selector).tap();
+  const hold=mask=>page.evaluate(m=>report([33,0,m,0,1]),mask);
+  await tap('#worldToggle');
+  await expect(page.locator('.garden')).toBeVisible();
+  await hold(0x20);
+  await hold(4);
+  await tap('[data-room=toilet]');
+  await hold(4);
+  await expect(page.locator('[data-phase=squeeze]')).toBeVisible();
+  await hold(12);
+  await expect(page.locator('[data-phase=flush]')).toBeVisible();
+  await tap('[data-do=flush]');
+  await tap('[data-room=eggs]');
+  await hold(12);
+  await hold(8);
+  await expect(page.locator('[data-phase=lay]')).toBeVisible();
+  await hold(12);
+  await expect(page.locator('[data-phase=nest]')).toBeVisible();
+});
+
+for (const method of ['lift','tummy','picture']) test('no squeeze needed for toilet or egg via '+method,async({page})=>{
+  await mockBluetooth(page);
+  const tap=selector=>page.locator(selector).tap();
+  await tap('#worldToggle');
+  await expect(page.locator('.garden')).toBeVisible();
+  await page.evaluate(()=>{report([33,0,32]);report([33,0,0]);});
+  await tap('[data-room=toilet]');
+  await expect(page.locator('.careCall')).toContainText('above');
+  await page.evaluate(()=>{report([33,0,0,2,1]);report([33,0,0,0,1]);});
+  await expect(page.locator('[data-phase=squeeze]')).toBeVisible();
+  if (method==='picture') await tap('button.seat');
+  else if (method==='lift') await page.evaluate(()=>report([33,0,0,64,1]));
+  else await page.evaluate(()=>report([33,0,2,0,1]));
+  await tap('[data-do=flush]');
+  await tap('[data-room=eggs]');
+  await page.evaluate(()=>{report([33,0,0,0,1]);report([33,0,0,64,1]);});
+  await expect(page.locator('[data-phase=lay]')).toBeVisible();
+  if (method==='tummy') await page.evaluate(()=>report([33,0,2,0,1]));
+  else await tap('button.basket');
+  await expect(page.locator('[data-do=crack]')).toBeVisible();
+});
