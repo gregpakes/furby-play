@@ -5,11 +5,11 @@ import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
 import { cafe } from './furby.js';
-import { friends, starCount, nextStar, games, worldKey, load, save, refresh, refreshDay, hatch,
-  careFor, playTogether, gardenFriends, toggleVisit, meters, chores, need, wish, friendshipLevel,
-  useSupply, canUse, preference, requestedSupply } from './progress.js';
+import { friends, starCount, nextStar, families, familyCount, treasures, nextEgg, nextFamily,
+  games, worldKey, load, save, refresh, refreshDay, hatch, careFor, playTogether, gardenFriends,
+  toggleVisit, meters, chores, need, wish, friendshipLevel, useSupply, canUse, preference, requestedSupply } from './progress.js';
+import { petArt, silhouette } from './art.js';
 import { petReaction, pokeBreaks, startPetting } from './petting.js';
-import { petArt } from './art.js';
 import { friendTraits, watchTraits } from './traits.js';
 import { gardenMarkup, gardenView, bondText } from './garden.js';
 import { clubs, startGame } from './games.js';
@@ -31,6 +31,7 @@ const rewards = [
   ['🩶','Pebble · Silver',s => s.play.eggs[0]>0],
   ['🍯','Honey · Gold',s => s.play.eggs[1]>0],
   ['💎','Frost · Diamond',s => s.play.eggs[2]>0],
+  ...families.map(f=>[f.icon,f.name+' family',s=>familyCount(s,f)===f.kinds.length]),
   ...wordStickers.map(([count,icon,title])=>[icon,title,s=>mastered(s.furbish)>=count])
 ];
 const sayings = ['What’s in that egg?', 'Five more minutes…', 'Let’s go diving!', 'Hee hee!', 'Let’s dance!', 'Tickle attack!'];
@@ -63,6 +64,35 @@ function careBag(p,bag) {
   });
   return `<details class="bag" ${count || request?'open':''}>
     <summary>Care bag · ${count}</summary>${groups.join('')}</details>`;
+}
+
+function nestHint(play) {
+  const hint=play.ready ? (play.cracks>=0?'Finish cracking your egg.':'Lay your waiting egg.') :
+    play.egglets!==undefined ? 'Earn Egglets from games, trips or care. Use the Egg Machine in Care.' :
+    play.meal ? 'Visit the Toilet and flush to get an egg.' : 'Feed Furby, then flush at the Toilet.';
+  return `<div class="nestHint"><div><strong>Next egg · ${treasures[nextEgg(play)]} · ${nextFamily(play).name}</strong>
+    ${hint}</div>${play.ready?'<button data-room="eggs">Egg nest ›</button>':'<button data-tab="care">Go to Care ›</button>'}</div>`;
+}
+
+function familyAlbum(state) {
+  const complete=families.filter(f=>familyCount(state,f)===f.kinds.length).length;
+  return `<details class="familyAlbum" open>
+    <summary>Nest families · ${complete}/${families.length}</summary>
+    ${complete===families.length ? '<p>All six families together! Find their rewards in Stickers.</p>' : nestHint(state.play)}
+    <div class="families">${families.map(f=>{
+      const count=familyCount(state,f);
+      const done=count===f.kinds.length;
+      return `<section class="family${done?' complete':''}">
+        <h3>${f.icon} ${f.name} <span>${count}/${f.kinds.length}</span></h3>
+        <div class="trio">${f.kinds.map((kind,tier)=>{
+          const slot=state.pets.findIndex(p=>p.kind===kind);
+          return slot<0 ? `<div class="missing">${silhouette(kind)}<b>${treasures[tier]}</b>Not found</div>` :
+            `<div data-member="${slot}">${petArt(kind)}<b></b><span></span></div>`;
+        }).join('')}</div>
+        ${done?'<small>✓ Collected in Stickers</small>':''}
+      </section>`;
+    }).join('')}</div>
+  </details>`;
 }
 
 function traitCard(p,solo) {
@@ -161,7 +191,7 @@ export function world(connection, light, navigate) {
       <section class="outpost" aria-label="Destination" hidden></section>
       </div>
       <div class="daily"></div>
-      <div class="gardenFoot"><button class="tripLink" data-explore hidden></button><button data-tab="friends" class="name"></button>
+      <div class="gardenFoot"><button class="tripLink" data-explore hidden></button><button data-tab="friends" data-rename class="name"></button>
         <div class="hatching"></div><button data-style-picker aria-haspopup="dialog" aria-controls="personalities">${styleLabel(state.style)}</button>
       </div>`;
     reactions = new AbortController();
@@ -302,9 +332,10 @@ export function world(connection, light, navigate) {
     for (let i=nextStar(state);i<starCount;i++) kinds.push(i);
     island.innerHTML = `<div class="pageTitle"><h2>My friends · ${state.pets.length}/${friends.length}</h2>
       <span id="gardenCount" role="status"></span>${nextStar(state)<starCount ? eggButton() : ''}</div>
+      ${familyAlbum(state)}
       <form id="naming"><label for="nickname">Pet name</label><input id="nickname" maxlength="18" autocomplete="off" required>
         <button>Save &amp; play</button></form>
-      <p class="tip">The Egg nest has 18 friends to discover. Six can play together. Bringing another in gives one a rest.</p>
+      <p class="tip">Six friends can play together. Bringing another in gives one a rest.</p>
       <div class="friends">${kinds.map((kind,i) => {
         const f=friends[kind], p=state.pets[i];
         const ready = canHatch() && i === state.pets.length;
@@ -338,6 +369,11 @@ export function world(connection, light, navigate) {
   function updateCollection(resetName = true) {
     const count = gardenFriends(state).length;
     el('gardenCount').textContent = count===1 ? 'Keep one friend in the village' : count+' in the village';
+    island.querySelectorAll('[data-member]').forEach(member=>{
+      const p=state.pets[member.dataset.member];
+      member.querySelector('b').textContent=p.name;
+      member.querySelector('span').textContent=p.away?'Resting':'In village';
+    });
     island.querySelectorAll('[data-friend]').forEach((button,i)=>{
       const p = state.pets[i];
       button.disabled = p.away;
@@ -542,6 +578,14 @@ export function world(connection, light, navigate) {
         message='';
         home();
       } else show(d.tab);
+      if (d.tab==='friends') {
+        // Shortcuts at the foot of the village can leave the album scrolled halfway down.
+        root.querySelector('.worldTabs').scrollIntoView({block:'nearest'});
+        if ('rename' in d) {
+          island.querySelector('.familyAlbum').open=false;
+          el('naming').scrollIntoView({block:'nearest'});
+        }
+      }
     }
     else if ('petting' in d) openPetting();
     else if (d.room) visit(d.room);

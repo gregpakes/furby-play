@@ -14,20 +14,27 @@ export const friends = [
 // Slots in pets record arrival order. kind identifies the drawing and tastes
 // independently, so a nest hatch never consumes the next star unlock.
 export const starCount = friends.length;
-const families = [
-  ['Pebble','Honey','Frost'], ['Cloud','Buttercup','Lagoon'], ['Dusk','Maple','Mint'],
-  ['Misty','Marigold','Skye'], ['Moon','Saffron','Snow'], ['Ash','Peach','Splash']
-];
 const coats = [
   ['#cad7f3','#7486b1'],['#ffcf52','#dd8735'],['#91f5f5','#268cbd'],
   ['#d8c7fa','#937acb'],['#ffe599','#e69c42'],['#73e7cd','#269e99']
 ];
-for (const [row,names] of families.entries()) {
-  names.forEach((name,tier)=>{
+// Each row keeps its original save order, one kind per egg colour.
+export const families = [
+  ['Little Sprouts','🌱',['Pebble','Honey','Frost']],
+  ['Cloud Hoppers','☁️',['Cloud','Buttercup','Lagoon']],
+  ['Wild Whiskers','🐾',['Dusk','Maple','Mint']],
+  ['Royal Stars','🌟',['Misty','Marigold','Skye']],
+  ['Moon Moths','🦋',['Moon','Saffron','Snow']],
+  ['Fire Fuzzies','🔥',['Ash','Peach','Splash']]
+].map(([name,icon,members],row)=>{
+  const kinds=members.map((member,tier)=>{
     const base=friends[(row+tier*2)%starCount];
-    friends.push([name,base[1],base[2],null,...coats[tier+3*(row%2)]]);
+    return friends.push([member,base[1],base[2],null,...coats[tier+3*(row%2)]])-1;
   });
-}
+  return {name,icon,kinds};
+});
+// Stickers follow permanent kinds, including resting friends and older saves.
+export const familyCount = (state,family) => family.kinds.filter(kind=>state.pets.some(p=>p.kind===kind)).length;
 export const nextStar = state => state.pets.filter(p=>p.kind<starCount).length;
 export const games = ['fishing','flying','diving','dance'];
 export const chores = {food:'Give a snack', clean:'Wash a friend', game:'Win a game'};
@@ -337,6 +344,10 @@ export function nextEgg(play) {
   return play.eggs.reduce((a,b)=>a+b,0) % treasures.length;
 }
 
+export function nextFamily(play) {
+  return families[play.eggs[nextEgg(play)]%families.length];
+}
+
 export function careStep(state, action) {
   const p = state.play;
   const before = state.stars;
@@ -361,7 +372,7 @@ export function careStep(state, action) {
   } else if (action === 'crack' && p.ready && p.cracks >= 0 && ++p.cracks === 3) {
     const tier = nextEgg(p);
     state.stars += tier + 1;
-    const kind=starCount + (p.eggs[tier]%families.length)*3 + tier;
+    const kind=nextFamily(p).kinds[tier];
     p.eggs[tier]++;
     welcome(state,kind);
     p.cracks = -1;

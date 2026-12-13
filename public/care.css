@@ -41,6 +41,7 @@
 .tray button span { font-size:clamp(32px,4.5vw,52px) }
 .tray button[aria-pressed=true] { outline:4px solid #8548e1 }
 .careFoot { color:#655377; font-size:clamp(16px,1.85vw,20px); margin:14px auto }
+.eggs .careCall {overflow-wrap:anywhere}
 .eggCounts { gap:20px; margin-top:15px; flex-wrap:wrap }
 .eggCounts span { gap:6px; font-size:16px }
 .eggCounts svg { width:32px; height:38px }

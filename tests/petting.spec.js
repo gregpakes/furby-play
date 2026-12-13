@@ -171,6 +171,19 @@ test('a phone scroll or cancelled swipe on the hatchling leaves the save alone',
   expect(await saved(page)).toEqual(before);
 });
 
+test('the family sticker leaves room for the hatchling and touches in landscape',async({page})=>{
+  await page.setViewportSize({width:568,height:320});
+  await open(page,{play:{eggs:[1,1,0],ready:1,cracks:2}});
+  await page.locator('[data-nest]').tap();
+  await page.locator('[data-do=crack]').tap();
+  await expect(page.locator('.familyPrize')).toBeInViewport({ratio:1});
+  const nav=await page.locator('#primary').boundingBox();
+  for (const selector of ['.petTarget','.petMoves']) {
+    const box=await page.locator(selector).boundingBox();
+    expect(box.y+box.height).toBeLessThanOrEqual(nav.y);
+  }
+});
+
 test('the landscape welcome keeps every choice above the phone navigation',async({page})=>{
   await page.setViewportSize({width:667,height:375});
   await open(page,{play:{ready:1,cracks:2}});
