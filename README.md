@@ -46,7 +46,7 @@ These styles use existing recordings and lights. Some clips include a yawn or a 
 
 ### Village
 
-Open **World → Village**. Pip can help you open Fishing club. Follow the pictures above the map or explore in any order.
+Open **World → Village**. Tap **How to play** above the map for a picture guide, even after you’ve opened every club. To start with Pip, follow these steps or explore in any order.
 
 1. Tap **Pick fruit** to send Pip to the Orchard. The yellow arrow shows the place on the map.
 2. When Pip comes back, tap **Collect gifts** to put the fruit in your bag.
@@ -287,6 +287,14 @@ Stopping, switching apps or losing the connection may leave another partial file
 For a Home Screen shortcut, tap **Share → Add to Home Screen**. If you see **Open as Web App**, switch it off so the shortcut opens in Safari with the Bluetooth extension.
 
 The automated tests simulate Bluetooth. The [beacio developer documentation](https://beacio.com/docs) describes support for retrieving previously approved devices. Actual behaviour depends on the extension, permissions and toy firmware.
+
+### If Furby goes quiet or disconnects
+
+Tap **Connected → Connection diagnostics**. While reconnecting, use **Settings → How to connect → Connection diagnostics**. The panel shows how long ago the browser last sent a command successfully and received a message from Furby. A successful write alone doesn't confirm that the toy played a reaction.
+
+Tap **Copy log** before reloading to keep the last 60 events, newest first. The log includes local times, activities, failures and retries. It stays in this tab and excludes device IDs, names and raw Bluetooth messages. **Clear log** removes the entries. A browser disconnect doesn't tell us whether the toy lost power, fell asleep or went out of range. The [Bluetooth service list](https://github.com/Jeija/bluefluff/blob/master/doc/bluetooth.md) and [power report](https://github.com/Jeija/bluefluff/blob/master/doc/nordic.md) provide no verified battery percentage.
+
+An occasional rejected command can skip a reaction. Furby Play retries keepalives, light changes and sensor settings, but never repeats a missed reaction. It reconnects after three consecutive failed writes, a write stuck for eight seconds or a confirmed disconnect. Movie pack changes still stop on the first write failure to avoid sending duplicate data.
 
 ## What gets remembered
 

@@ -27,6 +27,46 @@ function guidepost(v,selected,club) {
   return heading+(goal===selected ? '<p>You have everything you need!</p>' : `<button data-go="${goal}">${hint} ›</button>`);
 }
 
+export function villageHelp() {
+  return `<dialog id="villageHelp" aria-labelledby="villageHelpTitle">
+    <form method="dialog" class="guide-head">
+      <h2 id="villageHelpTitle">How to play</h2>
+      <button aria-label="Close how to play">×</button>
+    </form>
+    <div class="guide-body" tabindex="0">
+      <section>${petArt(0)}
+        <div><h3>Look after a friend</h3>
+          Tap a friend who needs help. Look for the button with a purple ring.
+        </div>
+      </section>
+      <section>${landmark('tree')}
+        <div><h3>Pick fruit</h3>
+          Tap the <b>Orchard</b>, choose a helper and tap <b>Pick fruit</b>.
+          When you see <b>Ready!</b>, tap the Orchard and <b>Collect gifts</b>.
+          Collect twice with the same friend and they may ask to go again.
+        </div>
+      </section>
+      <section>${landmark('fishing')}
+        <div><h3>Open Fishing club</h3>
+          Tap <b>Fishing</b>, then <b>Repair</b> to spend one fruit. Now try <b>Play Fishing</b>!
+        </div>
+      </section>
+      <section>${landmark('flying',3)}
+        <div><h3>Upgrade a club</h3>
+          Tap an open club to see what you need. Get soap from <b>Dew flowers</b> and medicine from <b>Crystals</b>.
+          Tap <b>Upgrade</b> for bigger gifts, up to level 3.
+        </div>
+      </section>
+      <section>${petArt(1,true)}
+        <div><h3>Hatch a friend</h3>
+          Win games or collect club gifts to earn stars. When you have enough, tap <b>Hatch an egg!</b>
+          Got all six star friends? In <b>Care</b>, try the <b>Food Cannon</b>, then the <b>Toilet</b> and <b>Egg nest</b>.
+        </div>
+      </section>
+    </div>
+  </dialog>`;
+}
+
 export function mapMarkup(v) {
   return Object.entries(places).map(([id,{name}])=>
     `<button data-place="${id}">${landmark(id,v.levels[id])}<span>${name}</span><small></small></button>`).join('')+

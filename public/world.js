@@ -1,5 +1,5 @@
 import { supplyIcon } from './landmarks.js';
-import { villageView } from './village-view.js';
+import { villageHelp, villageView } from './village-view.js';
 import { supplies, places, useSupply, rank, specialty } from './village.js';
 import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
@@ -71,8 +71,10 @@ export function world(connection, light, navigate) {
     </nav><h2 id="gamesTitle" hidden></h2><button data-page="games" hidden>‹ All games</button><b id="stars"></b></div>
     <div id="island"></div>
     <div id="traitNews" role="status" aria-atomic="true"></div>
-    <p id="saveWarning" role="status" hidden>Progress lasts for this visit only. Safari couldn’t save it.</p>`;
+    <p id="saveWarning" role="status" hidden>Progress lasts for this visit only. Safari couldn’t save it.</p>
+    ${villageHelp()}`;
   const island = el('island');
+  const help = el('villageHelp');
   const queueBackup = backups(() => state, restored => {
     state = restored;
     discoveries=watchTraits(state);
@@ -347,6 +349,7 @@ export function world(connection, light, navigate) {
   }
   function show(next, text = '') {
     clearNews();
+    help.close();
     pausedPlace=null;
     const switching=next!==tab && next!=='games' && tab!=='games';
     leaveScene();
@@ -424,7 +427,10 @@ export function world(connection, light, navigate) {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
     const d = button.dataset;
-    if ('explore' in d || 'find' in d) {
+    if ('howToPlay' in d) {
+      help.showModal();
+      help.querySelector('.guide-body').scrollTop = 0;
+    } else if ('explore' in d || 'find' in d) {
       const id='find' in d ? 'gems' : d.explore ||
         Object.keys(state.village.trips).find(k=>state.village.trips[k].end<=Date.now());
       if (id) valley.select(id);

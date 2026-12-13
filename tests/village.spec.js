@@ -338,6 +338,16 @@ test('a first visit leads from the Orchard to playing Fishing using one button',
   await expect(page.locator('.route .done')).toHaveCount(3);
   await expect(step).toHaveText('Play Fishing');
   expect((await saved()).village.bag.fruit).toBe(1);
+  const help=page.getByRole('button',{name:'How to play',exact:true});
+  await expect(help).toBeInViewport({ratio:1});
+  await help.tap();
+  const guide=page.getByRole('dialog',{name:'How to play'});
+  await expect(guide).toContainText('Pick fruit');
+  await expect(guide).toContainText('Play Fishing');
+  await guide.getByText('Hatch a friend').scrollIntoViewIfNeeded();
+  await expect(guide.getByText('Hatch a friend')).toBeInViewport();
+  await guide.getByRole('button',{name:'Close how to play'}).tap();
+  await expect(step).toHaveText('Play Fishing');
   await step.tap();
   await expect(page.locator('.board.fishing')).toBeVisible();
 });
@@ -349,6 +359,30 @@ async function visitVillage(page,state) {
   await page.evaluate(s=>localStorage.setItem('furby.world.v2',JSON.stringify(s)),state);
   await page.reload();
 }
+
+test('How to play stays available for a full village without changing progress or selection',async({page})=>{
+  await visitVillage(page,{stars:35,pets:[{food:10},{},{},{},{},{}],
+    village:{levels:{fishing:1,flying:2,diving:3,dance:1}}});
+  const saved=()=>page.evaluate(()=>localStorage['furby.world.v2']);
+  const before=await saved();
+  const help=page.getByRole('button',{name:'How to play',exact:true});
+  const guide=page.getByRole('dialog',{name:'How to play'});
+  await expect(page.locator('.buddy')).toHaveCount(6);
+  await expect(page.locator('.trail')).toBeHidden();
+  await expect(page.locator('.requested')).toContainText('Feed');
+  await help.press('Enter');
+  await expect(guide).toContainText('Upgrade a club');
+  await expect(guide).toContainText('Egg nest');
+  await page.keyboard.press('Escape');
+  await expect(guide).toBeHidden();
+  await expect(help).toBeFocused();
+  await page.locator('[data-place=flying]').tap();
+  await help.tap();
+  await guide.getByRole('button',{name:'Close how to play'}).tap();
+  await expect(page.locator('[data-place=flying]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.destination')).toContainText('Upgrade');
+  expect(await saved()).toEqual(before);
+});
 
 test('an idle offer can be dismissed or accepted and never collects on its own',async({page})=>{
   await page.setViewportSize({width:320,height:640});

@@ -36,6 +36,7 @@ async function mockBluetooth(page) {
               return {
                 async writeValue(data) {
                   if (calls.busy || !device.gatt.connected) throw Error('Cannot write');
+                  if (window.beforeWrite) await window.beforeWrite([...data]);
                   calls.busy = true;
                   await new Promise(resolve => setTimeout(resolve, 15));
                   calls.writes.push([...data]);
@@ -76,6 +77,102 @@ test('reopens with the right toy and no picker, even with identical names', asyn
   await page.getByRole('button', {name:'Say hi'}).tap();
   await expect.poll(() => page.evaluate(() => calls.writes.filter(b => b[0] !== 32).slice(0, 2)))
     .toEqual([[20,0,0,255], [19,0,39,3,1,1]]);
+});
+
+test('connection diagnostics distinguish a missed reaction from a lost link across activities',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.clock.runFor(100);
+  await page.evaluate(()=>{
+    report([34,1,2]);
+    window.attempts=0;
+    window.beforeWrite=([command])=>{
+      if (command===19 && ++attempts===1) throw Error('private bridge details');
+    };
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:text=>window.copied=text}});
+  });
+  await page.locator('#hello').tap();
+  await page.locator('[data-mode=cafe]').tap();
+  await page.locator('#apple').tap();
+  await page.clock.runFor(500);
+  expect(await page.evaluate(()=>[attempts,calls.connects.length])).toEqual([2,1]);
+  expect(await page.evaluate(()=>calls.writes.filter(b=>b[0]===19))).toEqual([[19,0,14,0,0,1]]);
+  await page.locator('#status button').tap();
+  await page.locator('#diagnostics summary').tap();
+  const log=page.locator('#linkLog');
+  await expect(log).toHaveValue(/play · Reaction failed/);
+  await expect(log).toHaveValue(/play · Switching to cafe/);
+  await expect(log).toHaveValue(/cafe · Reaction succeeded/);
+  await expect(page.locator('#linkSummary')).toContainText(/Last reply \d+s ago/);
+  await page.evaluate(()=>toy.gatt.disconnect());
+  await expect(log).toHaveValue(/Browser reported a Bluetooth disconnect/);
+  await expect(log).toHaveValue(/Retry in 1s/);
+  await page.clock.runFor(1200);
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await expect(log).toBeVisible();
+  await page.locator('#copyLog').tap();
+  const copied=await page.evaluate(()=>window.copied);
+  expect(copied).toEqual(await log.inputValue());
+  expect(copied).not.toMatch(/our-toy|private bridge details|34,1,2/);
+  await page.locator('#clearLog').tap();
+  await expect(log).toHaveValue('');
+});
+
+test('a slow write holds the queue without overlap, a stuck write eventually reconnects',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.clock.runFor(100);
+  await page.evaluate(()=>{
+    window.sent=[];
+    window.beforeWrite=([command])=>{
+      sent.push(command);
+      if (command===19) return new Promise(resolve=>window.release=resolve);
+    };
+  });
+  await page.locator('#hello').tap();
+  await page.locator('[aria-label=Blue]').tap();
+  await page.clock.runFor(4500);
+  expect(await page.evaluate(()=>sent)).toEqual([19]);
+  await page.evaluate(()=>release());
+  await page.clock.runFor(100);
+  expect(await page.evaluate(()=>sent)).toEqual([19,20,32]);
+  await page.locator('#hello').tap();
+  await page.clock.runFor(8100);
+  await expect(page.locator('#status')).toHaveText('Reconnecting…');
+  await page.clock.runFor(1100);
+  await page.evaluate(()=>release());
+  await page.clock.runFor(100);
+  await expect(page.locator('#status')).toHaveText('Connected');
+  expect(await page.evaluate(()=>calls.connects.length)).toBe(2);
+  await page.locator('#status button').tap();
+  await page.locator('#diagnostics summary').tap();
+  await expect(page.locator('#linkLog')).toHaveValue(/Reaction stalled for 8s/);
+});
+
+test('a successful write resets the keepalive failure count before three consecutive failures',async({page})=>{
+  await page.clock.install({time:new Date('2026-01-01T12:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:01Z'));
+  await mockBluetooth(page);
+  await page.evaluate(()=>{
+    window.pings=0;
+    window.beforeWrite=([cmd,mode])=>{
+      if (cmd===32 && mode===6) {
+        window.pings++;
+        throw Error('Busy');
+      }
+    };
+  });
+  await page.clock.runFor(4100);
+  expect(await page.evaluate(()=>pings)).toBe(2);
+  await page.locator('#hello').tap();
+  await page.clock.runFor(3500);
+  expect(await page.evaluate(()=>calls.connects.length)).toBe(1);
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await page.clock.runFor(3000);
+  await expect(page.locator('#status')).toHaveText('Reconnecting…');
+  await page.clock.runFor(1300);
+  await expect(page.locator('#status')).toHaveText('Connected');
+  expect(await page.evaluate(()=>[calls.picks,calls.connects.length])).toEqual([1,2]);
 });
 
 test('retries after sleep and handles a missed disconnect when returning', async ({page}) => {
@@ -2192,6 +2289,30 @@ async function movieInventory(page,active=1) {
   await sendPackReply(page,[115,0,...new TextEncoder().encode('TU010950'),12,93,100,204,167,3,94]);
   await sendPackReply(page,[115,1,...new TextEncoder().encode('TU985678'),12,229,236,199,100,22,238]);
 }
+
+test('an ambiguous pack activation failure ends the session without repeating the command',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('#settingsButton').tap();
+  await page.locator('#inside').tap();
+  await movieInventory(page);
+  await page.locator('#browsePacks').tap();
+  await page.getByRole('button',{name:'Activate TU011010'}).tap();
+  await page.evaluate(()=>{
+    window.activationAttempts=[];
+    window.beforeWrite=([command])=>{
+      if (command===96 || command===97) {
+        activationAttempts.push(command);
+        throw Error('Lost acknowledgement');
+      }
+    };
+  });
+  await page.locator('#startRestore').tap();
+  await movieInventory(page);
+  await page.clock.runFor(500);
+  await expect(page.locator('#status')).toHaveText('Reconnecting…');
+  expect(await page.evaluate(()=>activationAttempts)).toEqual([96]);
+});
 
 test('movie pack library shows space, checks downloads and confirms stored switches',async({page})=>{
   await page.setViewportSize({width:320,height:568});
