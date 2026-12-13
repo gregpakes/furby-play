@@ -165,26 +165,26 @@ To check persistence on real hardware, close the tab while connected, reopen the
 
 The piano keeps the last eight notes in memory until you clear them or reload the page. The page requests live sensor updates while it is visible and connected. No raw touch history is saved. See the [Bluetooth command inventory and testing notes](docs/bluetooth.md).
 
-## Deploy on Cloudflare Workers
+## Pull requests and deployment
 
-This [Worker with static assets](https://developers.cloudflare.com/workers/static-assets/) redirects HTTP visits to the home page to HTTPS so Web Bluetooth can run. Wrangler serves the site files from `public/`. There is no account system or application analytics. Bluetooth commands and the saved device ID stay on the tablet.
+Create a branch from the latest `main` and open a pull request. The [Deploy workflow](.github/workflows/deploy.yml) runs a Wrangler dry run, Node tests and Playwright tests in Chromium and WebKit. PRs have no access to the production environment.
 
-This repository targets the custom domain `furby-play.com`. For a separate deployment, change the domain in `wrangler.jsonc` to one you own, or remove `routes` and set `workers_dev` to `true` for a workers.dev address.
+After merge, GitHub Actions checks the new `main` commit again. It applies pending D1 migrations to `SAVES`, publishes the Worker and `public/` assets, then checks the homepage at [furby-play.com](https://furby-play.com/). Keep migrations compatible with the previous Worker in case publication fails.
 
-Use Node.js 22.21 or later and npm. Run the following from the repository root.
+To retry a failed release, fix the cause and choose **Actions → Deploy → Run workflow** on `main`. Only the latest commit on `main` can deploy. To roll back code, revert the change through a PR. Applied migrations stay in place.
 
-```sh
-npm ci
-npm run check
-npx wrangler login
-# For a new deployment, create a D1 database and put its ID in the SAVES binding in wrangler.jsonc.
-npx wrangler d1 migrations apply SAVES --remote
-npm run deploy
-```
+### Production setup
 
-Open the HTTPS URL printed by Wrangler. Use a stable hostname for everyday play. A different preview hostname has its own permissions and storage.
+In **Settings → Environments → production**, allow deployments only from the `main` branch. Set both environment secrets before the first merge.
+
+- `CLOUDFLARE_ACCOUNT_ID` identifies the account that owns the Worker and D1 database.
+- `CLOUDFLARE_API_TOKEN` is a [dedicated deployment token](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/). Give it edit access to the `furby-play` Worker and D1, scoped to the project account. Changes to the custom domain also require [Workers Routes write access](https://developers.cloudflare.com/workers/authorization/workers/) for `furby-play.com`.
+
+The [Worker with static assets](https://developers.cloudflare.com/workers/static-assets/) redirects HTTP visits to HTTPS for Web Bluetooth. Keep the same hostname for everyday play. A different hostname has its own permissions and storage.
 
 ## Local development and tests
+
+Use Node.js 22.21 or later and npm.
 
 ```sh
 npm ci
