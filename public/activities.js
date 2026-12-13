@@ -1,3 +1,4 @@
+import { cinema } from './cinema.js';
 import { dictionary } from './dictionary.js';
 import { personalities } from './personalities.js';
 import { songPlayer } from './songs.js';
@@ -194,7 +195,7 @@ export function activities(connection, light, tones, restoreLight) {
       lastTouch.textContent = 'Detected ' + pressed.map(p => p === 'heldTail' ? 'held tail' : p).join(' + ');
       return;
     }
-    if (mode==='furbish' || chat.touch(pressed)) return;
+    if (mode==='cinema' || mode==='furbish' || chat.touch(pressed)) return;
     const freePlay = island.visible ? island.garden : mode==='play';
     const styled = freePlay && personality.touch(pressed);
     if (island.touch(pressed,touchWords,side,styled)) return;
@@ -281,6 +282,7 @@ export function activities(connection, light, tones, restoreLight) {
   }
   el('again').onclick = startGame;
 
+  const movies = cinema(connection);
   const island = world(connection,light,navigate);
   const book = dictionary(connection,island.vocabulary);
   const personality = personalities(connection,island,light,restoreLight,sync);
@@ -290,6 +292,7 @@ export function activities(connection, light, tones, restoreLight) {
     personality.stop();
     chat.stop();
     island.pause();
+    movies.pause();
     book.cancel();
     stopMusic();
     silence();
@@ -305,6 +308,7 @@ export function activities(connection, light, tones, restoreLight) {
     } else if (!connected) stopSinging();
     listen(connected);
     island.sync();
+    movies.sync();
     book.sync();
     personality.sync();
     chat.sync();
@@ -325,6 +329,7 @@ export function activities(connection, light, tones, restoreLight) {
     el('actions').hidden = el('shuffle').hidden = !lists[mode];
     el('piano').hidden = mode !== 'piano' && mode !== 'songs';
     el('songs').hidden = mode !== 'songs';
+    movies.show(mode==='cinema');
     el('remote').querySelector('[data-style-picker]').hidden = mode!=='play';
     el('switcher').hidden = mode === 'game';
     el('backGames').hidden = mode !== 'game';
@@ -376,6 +381,8 @@ export function activities(connection, light, tones, restoreLight) {
     }
     choose(mode);
     window.scrollTo(0,0);
+    // In landscape the persistent navigation can cover the player controls.
+    if (mode==='cinema') el('cinema').querySelector('.screen').scrollIntoView({block:'nearest'});
   });
   window.addEventListener('hashchange',route);
   route();

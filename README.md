@@ -7,7 +7,7 @@
 | **Remote** | Change the antenna light and try Reactions, Café or Routines. |
 | **World** | Visit the Garden, look after friends in Care and collect stickers. |
 | **Games** | Earn stars in four games or play five quick rounds of Furby says. |
-| **Entertainment** (**Media** on small screens) | Make a tune on the rainbow piano or join in with Songs. |
+| **Entertainment** (**Media** on small screens) | Make a tune on the rainbow piano, join in with Songs or watch clips in Movie Theatre. |
 | **Furbish** | Search the dictionary or practise with clues. |
 
 The gear opens **Settings** for connection help, saves and, when a toy is connected, **Inside Furby**.
@@ -42,20 +42,6 @@ Finishing a bath counts towards **Wash a friend** once per day, just like the qu
 The latest feeding challenge, toilet stage, waiting eggs, shell cracks and collections are part of the world save. Reopening a partly cleared screen starts that wipe step again.
 
 Progress saves automatically in the current browser profile on the tablet. Clearing website data removes this local copy and any saved recovery code. Progress is separate from Bluetooth permission and does not change the toy’s saved state.
-
-### Movie Theatre
-
-In **World → Garden** or **Games**, tap the purple **Movie Theatre** ticket. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The audience dances along while the video plays. Tap the orange back arrow to stop a clip or leave the room. The picker returns automatically after each clip. Use the video controls to pause or rewind. If Safari waits for a second tap, press Play on the video.
-
-![The Movie Theatre with three choices on the TV and six friends on the dance floor](docs/movie-theatre.png)
-
-**All 35 clips** shows each video once across 11 English packs. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. Tapping a picture downloads that video (about 4–14 MB) directly from the [Furby-ReConnect archive](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN). An internet connection is required.
-
-Connect Furby before opening the theatre. If it has a complete, active [supported pack](docs/bluetooth.md#movie-theatre), the theatre opens that pack and marks its clips with **♪**. The same mark follows those clips when you browse another pack. Other clips play in **Video only** mode. Without a toy you can watch all 35.
-
-Choosing a pack only filters the videos. The theatre never installs or activates packs. See [Inside Furby](#inside-furby) to check your toy.
-
-Changing clips, closing the theatre or switching apps stops playback. A reaction that has already started on the toy may finish.
 
 ### Save & restore
 
@@ -154,7 +140,7 @@ Read [how the original Android activities worked](docs/original-activities.md) a
 
 ## Entertainment
 
-On a phone, tap **Media**. Choose **Piano** to make a tune or **Songs** to sing along.
+On a phone, tap **Media**. Choose **Piano** to make a tune, **Songs** to sing along or **Movie Theatre** to watch clips with or without Furby.
 
 ### Rainbow piano
 
@@ -171,6 +157,20 @@ Tap the highlighted key or gently wiggle the antenna once per cue. Let go before
 **Stop** cancels the remaining notes and movements. Furby can finish the sound or movement already in progress. Switching songs, leaving the activity, hiding the page or disconnecting also stops the performance. The **iPad music** setting stays in this browser.
 
 ![Rainbow Hop with the Sol key highlighted](docs/songs.png)
+
+### Movie Theatre
+
+Open **Entertainment → Movie Theatre**. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The audience dances along while the video plays. Tap the orange back arrow to stop a clip and return to the posters. The picker returns automatically after each clip. Use the video controls to pause or rewind. If Safari waits for a second tap, press Play on the video.
+
+![The Movie Theatre with three choices on the TV and six friends on the dance floor](docs/movie-theatre.png)
+
+**All 35 clips** shows each video once across 11 English packs. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. Tapping a picture downloads that video (about 4–14 MB) directly from the [Furby-ReConnect archive](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN). An internet connection is required.
+
+Connect Furby before opening the theatre. If it has a complete, active [supported pack](docs/bluetooth.md#movie-theatre), the theatre opens that pack and marks its clips with **♪**. The same mark follows those clips when you browse another pack. Other clips play in **Video only** mode. Without a toy you can watch all 35.
+
+Choosing a pack only filters the videos. The theatre never installs or activates packs. See [Inside Furby](#inside-furby) to check your toy.
+
+Changing clips, leaving the theatre or switching apps stops playback. A reaction that has already started on the toy may finish.
 
 ## Use it on an iPad
 

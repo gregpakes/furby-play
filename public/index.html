@@ -140,6 +140,7 @@
       <nav class="subnav" aria-label="Entertainment activities">
         <button data-mode="piano">Piano</button>
         <button data-mode="songs">Songs</button>
+        <button data-mode="cinema" aria-controls="cinema"><svg aria-hidden="true"><use href="posters.svg#popcorn"/></svg>Movie Theatre</button>
       </nav>
       <section id="songs" aria-label="Sing along" hidden>
         <div id="songList" role="group" aria-label="Choose a song"></div>
@@ -175,6 +176,31 @@
           <button id="clear" disabled>Clear</button>
         </div>
       </div>
+      <section id="cinema" hidden aria-label="Movie Theatre">
+        <div class="cinemaBody">
+          <div class="danceFloor" aria-hidden="true"></div>
+          <div class="speaker left" aria-hidden="true"></div>
+          <div class="speaker right" aria-hidden="true"></div>
+          <div class="television">
+            <div class="screen">
+              <div class="bill">
+                <div class="filmShelf">
+                  <select aria-label="Choose a movie pack"></select>
+                  <span aria-live="polite"></span>
+                </div>
+                <button class="prevFilm" aria-label="Previous clips">‹</button>
+                <div class="posters" role="group" aria-label="Choose a clip"></div>
+                <button class="nextFilm" aria-label="More clips">›</button>
+                <p class="movieError" role="alert" hidden></p>
+              </div>
+              <div class="loadingFilm" role="status" hidden></div>
+            </div>
+          </div>
+          <div class="audience" aria-hidden="true"></div>
+          <p class="movieMode" role="status"></p>
+        </div>
+        <button aria-label="Back to clips" data-close hidden><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M21 6 11 16 21 26"/></svg></button>
+      </section>
     </section>
     <section id="dictionary" aria-label="Furbish dictionary" hidden>
       <nav class="subnav" aria-label="Furbish">
@@ -208,31 +234,6 @@
     </section>
   </main>
   <footer>Unofficial fan project for Furby Connect. Independent of Hasbro.</footer>
-  <dialog id="cinema" aria-label="Movie Theatre">
-    <div class="cinemaBody">
-      <div class="danceFloor" aria-hidden="true"></div>
-      <div class="speaker left" aria-hidden="true"></div>
-      <div class="speaker right" aria-hidden="true"></div>
-      <div class="television">
-        <div class="screen">
-          <div class="bill">
-            <div class="filmShelf">
-              <select aria-label="Choose a movie pack"></select>
-              <span aria-live="polite"></span>
-            </div>
-            <button class="prevFilm" aria-label="Previous clips">‹</button>
-            <div class="posters" role="group" aria-label="Choose a clip"></div>
-            <button class="nextFilm" aria-label="More clips">›</button>
-            <p class="movieError" role="alert" hidden></p>
-          </div>
-          <div class="loadingFilm" role="status" hidden></div>
-        </div>
-      </div>
-      <div class="audience" aria-hidden="true"></div>
-      <p class="movieMode" role="status"></p>
-    </div>
-    <button aria-label="Close Movie Theatre" data-close><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M21 6 11 16 21 26"/></svg></button>
-  </dialog>
   <dialog id="settings" aria-labelledby="settingsTitle">
     <div class="guide-head">
       <h2 id="settingsTitle">Settings</h2>

@@ -1,4 +1,3 @@
-import { movies } from './movie-library.js';
 import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
@@ -12,9 +11,6 @@ import { stations, startCare } from './care.js';
 
 const el = id => document.getElementById(id);
 const tabs = {home:'Garden', care:'Care', friends:'Friends', stickers:'Stickers'};
-const movieButton = `<button class="movieTicket" data-cinema aria-haspopup="dialog" aria-controls="cinema">
-  <svg aria-hidden="true"><use href="posters.svg#popcorn"/></svg>
-  Movie Theatre <span>${movies.length} clips</span><b aria-hidden="true">›</b></button>`;
 const rewards = [
   ...games.map(g => [clubs[g][1],clubs[g][0],s => s.wins[g] > 0]),
   ['🌈','Finish a daily list',s => s.days > 0],
@@ -95,7 +91,6 @@ export function world(connection, light, navigate) {
         <button data-room="${next[0]}" class="nextCare">${next[1]} <span>›</span></button>
         <div class="palInfo" hidden></div>
       </div></div>
-      ${movieButton}
       <div class="daily"><b>${state.today.length === 3 ? '🌈 All done!' : 'Today’s list'}</b>
         ${Object.entries(chores).map(([id,label]) =>
           `<button class="${state.today.includes(id)?'done':''}" ${id==='game'?'data-tab="games"':'data-care="'+id+'"'}>
@@ -174,7 +169,6 @@ export function world(connection, light, navigate) {
       <div class="clubs">${games.map(id => `<button data-club="${id}" class="${id}">
         <span>${clubs[id][1]}</span>${clubs[id][0]}<small>+2 ★ per win · ${state.wins[id]} won</small></button>`).join('')}</div>
       <button class="says" data-mode="game">👋 Furby says <small>5 rounds · Just for fun</small> ›</button>
-      ${movieButton}
       <p class="tip">${connection.state === 'connected' ? 'Furby leads! Follow the voice and lights. Tap Show buttons for help.' : 'Screen preview · Connect Furby to hear the calls and play with the toy.'}</p>`;
   }
   function stickers() {

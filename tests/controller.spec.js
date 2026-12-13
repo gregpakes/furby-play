@@ -2013,9 +2013,12 @@ test('Movie Theatre previews clips on demand, retries and closes on navigation',
   await page.setViewportSize({width:320,height:568});
   await page.goto('/#world');
   await mockMovies(page);
+  await expect(page.getByRole('button',{name:/Movie Theatre/})).toHaveCount(0);
   await page.locator('#primary [data-page=games]').tap();
-  await page.locator('[data-cinema]').tap();
-  const panel=page.getByRole('dialog',{name:'Movie Theatre'});
+  await expect(page.getByRole('button',{name:/Movie Theatre/})).toHaveCount(0);
+  await page.locator('#primary [data-page=entertainment]').tap();
+  await page.getByRole('button',{name:'Movie Theatre'}).tap();
+  const panel=page.getByRole('region',{name:'Movie Theatre'});
   await expect(panel).toContainText('Video only');
   await expect(panel.locator('.filmShelf option')).toHaveCount(12);
   await expect(panel.locator('.filmShelf span')).toHaveText('1 / 12');
@@ -2041,12 +2044,56 @@ test('Movie Theatre previews clips on demand, retries and closes on navigation',
   await expect(page.locator('video')).toHaveCount(0);
 });
 
+test('switching Entertainment tabs cancels songs, pending movies and playback',async({page})=>{
+  await page.goto('/#entertainment');
+  await mockMovies(page);
+  const cinema = page.getByRole('button',{name:'Movie Theatre'});
+  const clip = page.getByRole('button',{name:'Play Grandma Drummer'});
+  await page.locator('[data-mode=songs]').tap();
+  await page.locator('#perform').tap();
+  await expect(page.locator('#perform')).toHaveText('Stop');
+  await cinema.tap();
+  await expect(page.locator('#perform')).toHaveText('Play song');
+  await page.evaluate(()=>{
+    const fetchMovie = window.fetch;
+    window.fetch = (url,options)=>{
+      if (!String(url).endsWith('.mp4')) return fetchMovie(url,options);
+      window.fetch = fetchMovie;
+      window.pendingMovie = options.signal;
+      return new Promise((resolve,reject)=>options.signal.onabort=()=>reject(options.signal.reason));
+    };
+  });
+  await clip.tap();
+  await expect(page.locator('.loadingFilm')).toBeVisible();
+  await page.locator('[data-mode=piano]').tap();
+  expect(await page.evaluate(()=>pendingMovie.aborted)).toBe(true);
+  await cinema.tap();
+  await clip.tap();
+  const video = page.locator('#cinema video');
+  await expect(video).toBeVisible();
+  await page.evaluate(()=>{
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(video).toHaveCount(0);
+  await page.evaluate(()=>{
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(clip).toBeVisible();
+  await clip.tap();
+  await expect(video).toBeVisible();
+  await page.locator('[data-mode=songs]').tap();
+  await expect(video).toHaveCount(0);
+  await expect(page.locator('#perform')).toHaveText('Play song');
+});
+
 test('Movie Theatre follows a restored TU011010 and cancels on pause, seek and clip change',async({page})=>{
   await page.clock.install();
   await mockBluetooth(page);
   await mockMovies(page);
-  await page.locator('#primary [data-page=world]').tap();
-  await page.locator('[data-cinema]').tap();
+  await page.locator('#primary [data-page=entertainment]').tap();
+  await page.getByRole('button',{name:'Movie Theatre'}).tap();
   await page.clock.runFor(100);
   await sendPackReply(page,[114,0,0,0,64,0,0,0,64]);
   await sendPackReply(page,[115,6,...new TextEncoder().encode('TU985678'),12,229,236,199,100,22,238]);
@@ -2091,7 +2138,7 @@ test('Movie Theatre follows a restored TU011010 and cancels on pause, seek and c
   await page.locator('#cinema [data-close]').tap();
   await expect(player).toHaveCount(0);
   await expect(page.locator('.bill')).toBeVisible();
-  await page.getByRole('button',{name:'Close Movie Theatre'}).tap();
+  await page.locator('[data-mode=piano]').tap();
   await expect(page.locator('#cinema')).toBeHidden();
   expect(await reactions()).toHaveLength(4);
 });
@@ -2100,8 +2147,8 @@ test('Movie Theatre never triggers a different active pack or changes stored dat
   await page.clock.install();
   await mockBluetooth(page);
   await mockMovies(page);
-  await page.locator('#primary [data-page=world]').tap();
-  await page.locator('[data-cinema]').tap();
+  await page.locator('#primary [data-page=entertainment]').tap();
+  await page.getByRole('button',{name:'Movie Theatre'}).tap();
   await page.clock.runFor(100);
   await sendPackReply(page,packSummary);
   await sendPackReply(page,packSlot);
@@ -2121,8 +2168,8 @@ test('browsing a different pack uses the active pack timing and sub-index for sh
   await page.clock.install();
   await mockBluetooth(page);
   await mockMovies(page);
-  await page.locator('#primary [data-page=world]').tap();
-  await page.locator('[data-cinema]').tap();
+  await page.locator('#primary [data-page=entertainment]').tap();
+  await page.getByRole('button',{name:'Movie Theatre'}).tap();
   await page.clock.runFor(100);
   await sendPackReply(page,packSummary);
   await sendPackReply(page,[115,12,...new TextEncoder().encode('TU010950'),12,93,100,204,167,3,94]);

@@ -19,8 +19,30 @@ test('all five destinations fit on phones and tablets and stay in view while scr
     await expect(nav.locator('[aria-current=page]')).toHaveAccessibleName(labels[3]);
     await page.locator('[data-mode=songs]').tap();
     await expect(page.locator('#songs')).toBeVisible();
+    const activities = page.getByRole('navigation',{name:'Entertainment activities'});
+    expect(await activities.locator('button').allInnerTexts()).toEqual(['Piano','Songs','Movie Theatre']);
+    const cinema = activities.getByRole('button',{name:'Movie Theatre'});
+    await cinema.tap();
+    await expect(cinema).toHaveAttribute('aria-pressed','true');
+    await expect(cinema).toBeInViewport({ratio:1});
+    await expect(page.locator('#cinema .screen')).toBeInViewport({ratio:1});
+    await expect(page.locator('#piano')).toBeHidden();
+    await expect(page.locator('#songs')).toBeHidden();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await nav.getByRole('button',{name:'Furbish'}).tap();
+  }
+});
+
+test('the whole movie screen is reachable above the navigation on landscape phones',async({page})=>{
+  await page.goto('/#entertainment');
+  for (const [width,height] of [[568,320],[667,375],[844,390]]) {
+    await page.setViewportSize({width,height});
+    await page.locator('[data-mode=piano]').tap();
+    await page.locator('[data-mode=cinema]').tap();
+    const screen = await page.locator('#cinema .screen').boundingBox();
+    const nav = await page.locator('#primary').boundingBox();
+    expect(screen.y).toBeGreaterThanOrEqual(width>740 ? nav.y+nav.height : 0);
+    expect(screen.y+screen.height).toBeLessThanOrEqual(width>740 ? height+1 : nav.y);
   }
 });
 
