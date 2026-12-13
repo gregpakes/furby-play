@@ -1,15 +1,13 @@
-#worldToggle,.worldTabs button,#island button,#naming input {
+.worldTabs>button,#island button,#naming input {
   background:white; border-radius:28px; padding:10px 18px;
   min-height:46px; font-size:clamp(17px,1.8vw,21px); box-shadow:0 4px #e3d8fa;
 }
-#worldToggle { background:#ffe38e; box-shadow:0 4px #f3b94f; white-space:nowrap; margin-right:auto }
-header h1{margin-right:0}
 #world { --purple:#6730cc; text-align:center }
 .worldTabs,.pageTitle,.gardenFoot,.personality,.daily,#naming,#controls,.victory>div {
   display:flex; align-items:center; justify-content:space-between; gap:12px;
 }
-.worldTabs { justify-content:flex-start; margin-bottom:21px }
-.worldTabs button[aria-pressed=true],#island #controls button[aria-pressed=true],#island #controls .lit {
+.worldTabs { margin-bottom:18px }
+#island #controls button[aria-pressed=true],#island #controls .lit {
   background:var(--violet); color:white; box-shadow:0 4px #5228b8;
 }
 #stars,#points,.pageTitle>b,.personality b { margin-left:auto; background:#ffeaa9; padding:9px 17px; border-radius:25px; white-space:nowrap }
@@ -109,9 +107,6 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 .move1 .dancer { transform:scale(.95,.77) translateY(15%) }
 .move2 .dancer { transform:rotate(25deg) }
 @media(max-width:960px){
-  #worldToggle{padding:9px 13px;font-size:17px}
-  header{gap:9px}
-  #help span{display:none}
   .habitat{grid-template-columns:1.2fr 1fr;gap:12px}
   .daily{flex-wrap:wrap;gap:8px}
   #island .daily button{padding:9px;font-size:16px}
@@ -120,20 +115,10 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
   .personality b{padding:8px;font-size:15px}
   .careButtons{gap:6px}
 }
-@media(max-width:850px){
-  #status{font-size:14px}
-  header h1{font-size:27px}
-  #connect{font-size:17px;padding:0 12px}
-  #help{font-size:15px;padding:0 9px}
-}
 @media(max-width:740px){
-  #worldToggle{grid-area:2 / 1;justify-self:start;min-height:42px}
-  #status{grid-area:3 / 1 / 4 / 3;justify-self:center}
-  #help{grid-area:2 / 2}
-  #status.live{grid-area:2 / 2;justify-self:end}
   .habitat{grid-template-columns:1fr}
   .worldTabs{gap:5px;flex-wrap:wrap;justify-content:center}
-  .worldTabs button,#island .pageTitle button{padding:6px 10px;font-size:16px}
+  #island .pageTitle button{padding:6px 10px;font-size:16px}
   #stars,.pageTitle>b,#points{font-size:15px;padding:8px;margin:0}
   .daily,.pageTitle{padding:10px;gap:7px;flex-wrap:wrap}
   .daily b{width:100%;text-align:center}
@@ -148,22 +133,9 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
   .meters{gap:8px 15px}
   .nursery{gap:12px}
 }
-@media(max-width:395px){header h1{font-size:22px}.worldTabs button{font-size:15px;padding:5px 7px}.careButtons.snacks button{font-size:15px}}
+@media(max-width:395px){.careButtons.snacks button{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.buddy svg,.victory svg,.fish,.bite .float{animation:none}.dancer,.flying .pilot{transition:none}}
 
-#connect { white-space:nowrap }
-@media(min-width:851px) and (max-width:1100px){
-  header{gap:10px}
-  header h1{font-size:32px}
-  #help{padding:0 10px;font-size:16px}
-  #connect{font-size:18px;padding:0 14px}
-  #worldToggle{font-size:18px;padding:10px 14px}
-}
-@media(min-width:741px) and (max-width:805px){
-  #connect,#worldToggle{padding-inline:10px;font-size:16px}
-  header h1{font-size:25px}
-  header{gap:7px}
-}
 .board::before,.board::after {content:'';position:absolute;inset:0;pointer-events:none}
 .board.dance::before {
   background:repeating-linear-gradient(90deg,#e0beff99 0 3px,transparent 3px 9%),
@@ -201,15 +173,6 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 }
 .fall.glide { animation-duration:5s }
 
-#saveButton { gap:7px; background:#eee5ff; color:#5322a9; white-space:nowrap }
-@media(min-width:741px){
-  #saveButton { margin-left:0 }
-  #stars { margin-left:0 }
-}
-@media(min-width:741px) and (max-width:850px){
-  .worldTabs { gap:8px }
-  .worldTabs button { padding:8px 11px }
-}
 #backups { text-align:left; color:#584378 }
 #cloudState { font:800 15px Nunito; color:#276551 }
 .saveBody { padding:0 22px 20px; overflow:auto; overscroll-behavior:contain }
@@ -293,8 +256,8 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
   #island .gardenFoot svg {width:28px;height:28px}
 }
 @media(max-width:740px){
-  .garden {min-height:335px}
-  .garden:has(.playmates+.playmates){min-height:395px}
+  .garden {min-height:285px}
+  .garden:has(.playmates+.playmates){min-height:365px}
   .gardenMoves{gap:4px}
   #island .gardenMoves button{border-radius:16px}
 }
@@ -306,3 +269,23 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 .invitation::after {content:'›';display:grid;place-items:center;background:#7138e0;color:white;border-radius:50%;width:25px;height:25px;flex:none;font:600 23px/1 Fredoka}
 #words:has(.invitation){right:auto;left:2%;max-width:94%;white-space:normal;transform:rotate(-4deg)}
 @media(max-width:450px){#island .bubble .invitation,#words .invitation{font-size:16px;padding:6px 10px;gap:5px}}
+
+#island .nextCare {justify-content:space-between;background:#ffedb7;font-size:18px;box-shadow:0 4px #f6d985}
+#island .says {width:100%;margin:22px 0;gap:12px;font-size:22px;padding:16px}
+.says small {margin-left:auto;font:800 16px Nunito;color:#68577f}
+.worldTabs:has(+ #island .clubs) [data-page],.worldTabs:not(:has(+ #island .clubs)) #gamesTitle {display:none}
+#gamesTitle {overflow-wrap:anywhere;text-align:left}
+.clubs small {padding:5px 9px;font-size:14px}
+#island>h2 {overflow-wrap:anywhere}
+@media(max-width:740px){
+  #gamesTitle {font-size:23px;max-width:78%}
+  .worldTabs {justify-content:space-between;gap:3px}
+  .worldTabs .subnav button {font-size:clamp(13px,3.8vw,17px);padding-inline:clamp(4px,1.65vw,10px)}
+  #stars {font-size:14px;padding:7px}
+  #island .says {padding:13px;gap:6px;font-size:18px}
+  .says small {font-size:14px}
+  .nursery {padding:13px;gap:13px}
+  .daily {display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .daily b {grid-column:1/-1;text-align:center;font-size:19px}
+  #island .daily button {font-size:14px;padding:8px 4px}
+}

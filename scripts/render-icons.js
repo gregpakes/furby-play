@@ -17,6 +17,7 @@ try {
   await page.evaluate(() => {
     const pet = document.querySelector('svg.pet');
     pet.setAttribute('viewBox', '40 -13 330 330');
+    pet.prepend(document.querySelector('.petArt defs'));
     pet.querySelectorAll('use[href="#foot"]').forEach(foot => foot.remove());
     document.body.replaceChildren(pet);
   });

@@ -89,9 +89,9 @@ function spectator(index) {
     </svg><i>♫</i><i>♪</i></div>`;
 }
 
-export function cinema(connection,sync,gardenFriends) {
-  const dialog = document.getElementById('cinema');
-  const find = selector=>dialog.querySelector(selector);
+export function cinema(connection,gardenFriends) {
+  const room = document.getElementById('cinema');
+  const find = selector=>room.querySelector(selector);
   const posters = find('.posters');
   const screen = find('.screen');
   const bill = find('.bill');
@@ -108,11 +108,11 @@ export function cinema(connection,sync,gardenFriends) {
   find('.danceFloor').innerHTML = floorTiles();
 
   function menu() {
-    dialog.classList.remove('dancing','showing');
-    back.setAttribute('aria-label','Close Movie Theatre');
+    room.classList.remove('dancing','showing');
+    back.hidden = true;
     loading.hidden = true;
     bill.hidden = false;
-    if (dialog.open && lastButton?.isConnected) lastButton.focus({preventScroll:true});
+    if (!room.hidden && lastButton?.isConnected) lastButton.focus({preventScroll:true});
   }
   function stop() {
     download?.abort();
@@ -169,11 +169,11 @@ export function cinema(connection,sync,gardenFriends) {
     stop();
     browsing = true;
     lastButton = button;
-    dialog.classList.add('showing');
+    room.classList.add('showing');
     bill.hidden = true;
     loading.textContent = 'Loading '+movie.title+'…';
     loading.hidden = false;
-    back.setAttribute('aria-label','Back to clips');
+    back.hidden = false;
     back.focus({preventScroll:true});
     const task = download = new AbortController();
     const timeout = setTimeout(failed,60000);
@@ -193,7 +193,7 @@ export function cinema(connection,sync,gardenFriends) {
     } finally {
       clearTimeout(timeout);
     }
-    if (task.signal.aborted || !dialog.open) return;
+    if (task.signal.aborted || room.hidden) return;
     const player = video = document.createElement('video');
     player.controls = player.playsInline = true;
     player.setAttribute('aria-label',movie.title);
@@ -205,12 +205,12 @@ export function cinema(connection,sync,gardenFriends) {
     if (track) {
       const {signal} = scan;
       stopFollowing = followMovie(player,track.cues,(part,pending)=>{
-        if (!signal.aborted && dialog.open && !document.hidden)
+        if (!signal.aborted && !room.hidden && !document.hidden)
           return connection.toy.playReaction(track.index,part,signal,pending);
       });
     }
-    const dance = ()=>dialog.classList.add('dancing');
-    const rest = ()=>dialog.classList.remove('dancing');
+    const dance = ()=>room.classList.add('dancing');
+    const rest = ()=>room.classList.remove('dancing');
     player.addEventListener('playing',dance);
     for (const event of ['pause','waiting','seeking']) player.addEventListener(event,rest);
     player.addEventListener('ended',()=>{
@@ -230,8 +230,9 @@ export function cinema(connection,sync,gardenFriends) {
     }
   }
 
-  async function check() {
-    if (!dialog.open) return;
+  async function sync() {
+    if (room.hidden) return;
+    if (document.hidden || document.querySelector('dialog[open]')) return pause();
     if (connection.state!=='connected') {
       scan?.abort();
       scan = null;
@@ -258,31 +259,28 @@ export function cinema(connection,sync,gardenFriends) {
     if (!browsing) shelf.value = activePack;
     showPage(page);
   }
-  function close() {
+  function pause() {
+    lastButton = null;
     scan?.abort();
     scan = null;
     activePack = null;
     stop();
-    dialog.close();
+    if (!room.hidden) showPage(page);
   }
-  document.getElementById('world').addEventListener('click',event=>{
-    if (!event.target.closest('[data-cinema]')) return;
+  function show(visible) {
+    if (!visible && room.hidden) return;
+    room.hidden = !visible;
+    if (!visible) return pause();
     const present = gardenFriends();
     find('.audience').innerHTML = [2,1,0,3,5,4].filter(i=>present.includes(i)).map(spectator).join('');
-    lastButton = null;
     browsing = false;
     shelf.value = '';
     showPage(0);
-    dialog.showModal();
     sync();
-    check();
+  }
+  back.onclick = stop;
+  document.addEventListener('keydown',event=>{
+    if (event.key==='Escape' && !back.hidden && !document.querySelector('dialog[open]')) stop();
   });
-  back.onclick = ()=>bill.hidden ? stop() : close();
-  dialog.oncancel = event=>{ event.preventDefault(); back.click(); };
-  dialog.onclose = sync;
-  const leave = ()=>{ if (dialog.open) close(); };
-  window.addEventListener('hashchange',leave);
-  window.addEventListener('pagehide',leave);
-  document.addEventListener('visibilitychange',()=>{ if (document.hidden) leave(); });
-  return check;
+  return {show, sync, pause};
 }

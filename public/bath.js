@@ -110,7 +110,7 @@ export function startBath(root,state,connection,light,store) {
       call.textContent = pet.name+' is squeaky clean!'+(result.stars?' +'+result.stars+' ★':'');
       colour = 4;
       repeat = 'whistle';
-      buttons = '<button data-tab="home">Home</button><button data-room="bath">Wash again</button>';
+      buttons = '<button data-tab="home">Garden</button><button data-room="bath">Wash again</button>';
     } else if (phase==='shower') {
       const setting = drops.indexOf(pet.bath);
       const cold = setting<target;

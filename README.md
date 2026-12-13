@@ -1,6 +1,16 @@
 # Furby Play
 
-[Furby Play](https://furby-play.com/) is a touch-friendly Bluetooth remote and a collection of original activities for a 2016 Furby Connect. Use **Furby World** to visit your friends, or **Remote** to choose an antenna colour and activity.
+[Furby Play](https://furby-play.com/) is a touch-friendly Bluetooth remote and a collection of original activities for a 2016 Furby Connect. Use the five buttons across the top, or along the bottom on phones.
+
+| Open | What you can do |
+| --- | --- |
+| **Remote** | Change the antenna light and try Reactions, Café or Routines. |
+| **World** | Visit the Garden, look after friends in Care and collect stickers. |
+| **Games** | Earn stars in four games or play five quick rounds of Furby says. |
+| **Entertainment** (**Media** on small screens) | Make a tune on the rainbow piano, join in with Songs or watch clips in Movie Theatre. |
+| **Furbish** | Search the dictionary or practise with clues. |
+
+The gear opens **Settings** for connection help, saves and, when a toy is connected, **Inside Furby**.
 
 ## Furby World
 
@@ -8,18 +18,18 @@ Open [Furby World](https://furby-play.com/#world) in Safari. Connect Furby for p
 
 ![Pip, Mochi and Fin playing together in the garden](docs/world.png)
 
-- **Home** starts with Pip. Each friend you hatch joins the garden. Tap one to choose who gets a snack, a wash, a hug or a nap. Tap the selected friend again to pet them, or tap their name beside the egg to rename them. A tongue press feeds the selected friend.
+- **Garden** starts with Pip. Each friend you hatch joins the garden. Tap one to choose who gets a snack, a wash, a hug or a nap. Tap the selected friend again to pet them, or tap their name beside the egg to rename them. A tongue press feeds the selected friend.
 - **Play together** by lifting Furby to pass the ball, wiggling the antenna to teach everyone the selected friend’s dance, or patting the head for a group hug. The buttons also work without the toy. Friends sometimes start playing on their own. Only your turns trigger Furby and save progress. A pair becomes Close pals after five shared turns and Best friends after twelve. The Friends tab shows favourite playmates and dances learned.
-- **Games** awards two stars per win. In Fishing, wait for Furby to ask for a tail pull, then press its tongue with a finger to feed it the catch. In Dance Party, follow Furby’s spoken requests for a tummy rub, a squeeze or a tail pull. Use **Hear again** to repeat either game’s prompt. In Flying start upright, then hold a tilt for a quarter of a second and straighten up between steps. Tapping the left or right side also steers. Green locks the star in place. Steering pauses during take-off and celebrations. In Diving tilt between shells and pat the head when the antenna turns green. Leaving a game or opening help stops that round.
+- **Games** awards two stars per win in four activities. In Fishing, wait for Furby to ask for a tail pull, then press its tongue with a finger to feed it the catch. In Dance Party, follow Furby’s spoken requests for a tummy rub, a squeeze or a tail pull. Use **Hear again** to repeat either game’s prompt. In Flying start upright, then hold a tilt for a quarter of a second and straighten up between steps. Tapping the left or right side also steers. Green locks the star in place. Steering pauses during take-off and celebrations. In Diving tilt between shells and pat the head when the antenna turns green. Leaving a game or opening help stops that round.
 - **Friends** has six original pets. The five eggs open at 3, 8, 15, 24 and 35 total stars. Tap **Send away** beside a friend to give them a break or **Bring in** to invite them back. At least one friend stays in the garden. Only friends in the garden join group play and the Movie Theatre audience. Your choices and each friend’s progress are saved.
 - **Rename a friend** by choosing their picture in **Friends**, editing their name and tapping **Save & play**. If they’re away, bring them in first.
-- **Stickers** shows twelve goals. Give a snack, wash a friend and win a game for one extra star each per local day. Completing all three earns two more stars. The first win of the day earns enough for your first friend egg.
+- **Stickers** shows your goals. Give a snack, wash a friend and win a game for one extra star each per local day. Completing all three earns two more stars. The first win of the day earns enough for your first friend egg.
 
 ### Play with the toy
 
 ![Melon loaded in the Food Cannon](docs/cannon.png)
 
-**Food Cannon**, **Toilet**, **Egg nest** and **Cleaning station** appear on Home and Games. Use the tabs to leave an activity. There is no countdown. **Hear again** repeats the toy’s prompt. **Show button** lets you help if a sensor misses a move. Care activities leave the sound to Furby.
+**Food Cannon**, **Toilet**, **Egg nest** and **Cleaning station** are in **World → Care**. The Garden also suggests a next step based on your progress. Use the tabs to leave an activity. There is no countdown. **Hear again** repeats the toy’s prompt. **Show button** lets you help if a sensor misses a move. Care activities leave the sound to Furby.
 
 1. **Food Cannon** — Tap or drag a snack, then tap Launch or pull the launch button down. Shake Furby gently for fizzy pop, pull the tail for beans or chilli, or tickle the tummy for juice. For melon, press the tongue with a finger and wipe the splats. Wipe steam away for soup. Clear the frost and pat the head for ice cream. Only virtual food goes in the cannon.
 2. **Toilet** — Feed Furby first. Lift Furby above the toilet picture, keeping the toy off the glass. You can also tap the tummy, either side or the picture to see which surprise appears. Wiggle the antenna or tap Flush. Each flush earns an egg. The seven cannon foods unlock different surprises. Quick Feed also works and gives a rainbow.
@@ -28,29 +38,15 @@ Open [Furby World](https://furby-play.com/#world) in Safari. Connect Furby for p
 
 ![Pip with shampoo bubbles in the cleaning station](docs/bath.png)
 
-Finishing a bath counts towards **Wash a friend** once per day, just like the quick **Wash** button on Home. Each friend remembers their own bath step. Select that friend and open **Cleaning station** to continue.
+Finishing a bath counts towards **Wash a friend** once per day, just like the quick **Wash** button in the Garden. Each friend remembers their own bath step. Select that friend and open **Cleaning station** to continue.
 
 The latest feeding challenge, toilet stage, waiting eggs, shell cracks and collections are part of the world save. Reopening a partly cleared screen starts that wipe step again.
 
 Progress saves automatically in the current browser profile on the tablet. Clearing website data removes this local copy and any saved recovery code. Progress is separate from Bluetooth permission and does not change the toy’s saved state.
 
-### Movie Theatre
-
-In **Furby World → Home** or **Games**, tap the purple **Movie Theatre** ticket below the care activities. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The audience dances along while the video plays. Tap the orange back arrow to stop a clip or leave the room. The picker returns automatically after each clip. Use the video controls to pause or rewind. If Safari waits for a second tap, press Play on the video.
-
-![The Movie Theatre with three choices on the TV and six friends on the dance floor](docs/movie-theatre.png)
-
-**All 35 clips** shows each video once across 11 English packs. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. Tapping a picture downloads that video (about 4–14 MB) directly from the [Furby-ReConnect archive](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN). An internet connection is required.
-
-Connect Furby before opening the theatre. If it has a complete, active [supported pack](docs/bluetooth.md#movie-theatre), the theatre opens that pack and marks its clips with **♪**. The same mark follows those clips when you browse another pack. Other clips play in **Video only** mode. Without a toy you can watch all 35.
-
-Choosing a pack only filters the videos. The theatre never installs or activates packs. See [Inside Furby](#inside-furby) to check your toy.
-
-Changing clips, closing the theatre or switching apps stops playback. A reaction that has already started on the toy may finish.
-
 ### Save & restore
 
-Tap **Save & restore** beside the activity tabs at the top of Furby World. The default is local only.
+Tap **Settings → Save & restore**. The default is local only.
 
 1. On the device with your progress, choose **Enable cloud saves**. The existing world is backed up too.
 2. Copy the recovery code somewhere private outside Safari. Anyone who has it can access, replace or delete the cloud save. There is no account or password reset.
@@ -64,9 +60,9 @@ The browser generates a random 128-bit recovery code and derives separate keys f
 
 ## Choose a personality
 
-Open **Remote → Play → Personality** under the antenna colours, or use the same button in **Furby World → Home**. Pick **DJ**, **Princess**, **Ninja**, **Pirate**, **Cat** or **Popstar**. Tap **Preview** to hear a built-in dream and see the antenna colour on a connected toy. Tap **Choose** to save it. Closing the picker leaves your choice unchanged.
+Open **Remote → Reactions → Personality** under the antenna colours, or use the same button in **World → Garden**. Pick **DJ**, **Princess**, **Ninja**, **Pirate**, **Cat** or **Popstar**. Tap **Preview** to hear a built-in dream and see the antenna colour on a connected toy. Tap **Choose** to save it. Closing the picker leaves your choice unchanged.
 
-Try **Say hi** in Play, then pat Furby’s head. Release it and tap the tummy within six seconds to find a surprise. The personality button gives a hint for the next one. Each personality has two surprises. You can repeat them, and **Default** restores the usual reactions while keeping your discoveries. Your choice and discoveries are part of Furby World saves.
+Try **Say hi** in Reactions, then pat Furby’s head. Release it and tap the tummy within six seconds to find a surprise. The personality button gives a hint for the next one. Each personality has two surprises. You can repeat them, and **Default** restores the usual reactions while keeping your discoveries. Your choice and discoveries are part of Furby World saves.
 
 These styles use existing recordings and lights. Some clips include a yawn or a snore. The labels on screen describe the reaction and may differ from the words you hear. Automatic greetings follow **Let Furby start conversations**. The piano, game prompts and care activities keep their original controls. Switching cancels queued reactions. A sound already playing on Furby can finish.
 
@@ -76,7 +72,7 @@ These styles use existing recordings and lights. Some clips include a yawn or a 
 
 Tap **Connected** at the top of the screen, turn on **Let Furby start conversations**, then close the panel. The switch starts off and is remembered in this browser. Turn it off in the same place to cancel pending invitations. It leaves manual controls and the garden’s silent animations available.
 
-Furby greets once per page session, including when you first enable the switch. A Bluetooth retry keeps that session. Leave **Remote → Play** or **Furby World → Home** open for about a minute to hear the first request. Furby waits for 45 seconds of quiet, leaves at least 90 seconds between invitations and stops after two unanswered requests until you interact again. Other activities, open dialogs, hidden tabs and lost connections pause the feature.
+Furby greets once per page session, including when you first enable the switch. A Bluetooth retry keeps that session. Leave **Remote → Reactions** or **World → Garden** open for about a minute to hear the first request. Furby waits for 45 seconds of quiet, leaves at least 90 seconds between invitations and stops after two unanswered requests until you interact again. Other activities, open dialogs, hidden tabs and lost connections pause the feature.
 
 | Invitation | How to answer |
 | --- | --- |
@@ -89,7 +85,7 @@ You can also tap the yellow speech bubble. In the garden, answering counts as th
 
 ## Inside Furby
 
-Connect the toy and tap **Inside Furby** at the top of Remote or Furby World. On narrow screens the button says **Inside**. Open **Stored packs** to see the IDs, which pack is active and any other recognised clip titles. Tap **Check again** to repeat the check.
+Connect the toy and open **Settings → Inside Furby**. Open **Stored packs** to see the IDs, which pack is active and any other recognised clip titles. Tap **Check again** to repeat the check.
 
 **Stored** means the toy has data for a pack. A smaller file may be an interrupted download. Inside Furby shows the size reported by the toy alongside the full size in the English catalogue. **Check again** reads the current details and cannot resume a download. The usual games and built-in reactions work independently of the theatre packs.
 
@@ -109,7 +105,7 @@ Stopping, switching apps or losing the connection may leave another partial file
 
 ## Furbish dictionary
 
-Open **Dictionary** in the Remote or Furby World. Search in either language, with or without spaces or hyphens. Try “friend”, “noo lah” or “I love you”. The Words and Phrases sections span several generations of Furby. The Names section lists 130 names and meanings from the 2016 Connect app. A name can mean something different from a spoken word.
+Open **Furbish → Dictionary**. Search in either language, with or without spaces or hyphens. Try “friend”, “noo lah” or “I love you”. The Words and Phrases sections span several generations of Furby. The Names section lists 130 names and meanings from the 2016 Connect app. A name can mean something different from a spoken word.
 
 With Furby connected, tap **Hear example** beside one of 12 words. Look below the meaning for a hint about where the word occurs in the recording. **Noo-lah** comes at the end of a greeting. The [documented examples](docs/bluetooth.md#spoken-furbish) still need a listening check on a real toy.
 
@@ -117,7 +113,7 @@ Choose **Practice** to hear a clue and pick one of three English meanings. Use *
 
 Get a word right twice to master it. Look for the **First word**, **Wise owl** and **Furbish expert** stickers in Furby World after mastering 1, 6 and 12 words. The dictionary marks your progress beside each word. Your scores stay in the app and travel with Furby World file exports and optional encrypted cloud saves. Practising leaves the toy’s vocabulary unchanged.
 
-![Furbish practice with a spoken clue and three choices](docs/practice.png)
+![Furbish practice with a written clue and three choices](docs/practice.png)
 
 Connect a toy to use **Hear** next to a name. This requests a built-in recording and leaves the toy’s name unchanged. The [community action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md) documents 129 recordings under input 33. Tay-Tah has no documented recording. Pronunciation and available clips may vary by toy. The dictionary works locally and does not use a microphone.
 
@@ -127,12 +123,11 @@ Vocabulary references include the [original Furbish dictionary](https://manuals.
 
 | Activity | What to try |
 | --- | --- |
-| Play | Say hello, tickle, sing, munch, meow or hiccup. |
-| Piano | Play the eight keys. **Play back** repeats your last eight notes and **Clear** starts a new tune. The tablet plays every note, including during Bluetooth play. The antenna follows the note Furby is singing. **Furby sings along** is on by default. Fast taps play immediately on the tablet and wait their turn on the toy. Tap **Stop** beside the waiting count to cancel the remaining vocals and keep the tune. Uncheck it to play the tablet sound alone at a faster pace. Some toys sing “Do” at every pitch. |
-| Songs | Pick a song, tap **Play song** and join in with the lit key or an antenna wiggle. Turn off **iPad music** to hear Furby alone. |
+| Reactions | Say hello, tickle, sing, munch, meow or hiccup. |
 | Café | Pick one of six snacks and listen for a crunch, a slurp or even a pizza rap. |
-| Care | Give Furby a pretend shower, brush its teeth, visit the toilet, cuddle, sing a lullaby or yawn. These buttons play built-in reactions. They do not change saved care levels or put the toy to sleep. |
-| Furby says | Match five prompts by touching the toy's head, tummy, side or antenna. You can always tap the picture buttons instead. |
+| Routines | Give Furby a pretend shower, brush its teeth, visit the toilet, cuddle, sing a lullaby or yawn. These buttons play built-in reactions. They do not change saved care levels or put the toy to sleep. |
+
+**Games → Furby says** gives you five prompts. Match each one by touching the toy’s head, tummy, side or antenna, or use the picture buttons. This game is just for fun and awards no stars.
 
 While connected, gently pull the tail or press the tongue with a finger. The speech bubble should say **Toot!** or **Nom nom!** and the page asks Furby to play a matching reaction. Release before trying again. Pet the head, tickle the tummy or side, or wiggle the antenna for other reactions. During Furby says, these four gestures answer the prompts.
 
@@ -140,19 +135,43 @@ The new activities and physical reactions need testing with a real toy. Tap **Co
 
 ![Furby Play in landscape preview mode](docs/preview.png)
 
-Tap **How to connect** for a guide that changes with the connection state. Once paired, tap **Connected** and use **Turn antenna blue** to test the toy.
+Tap **Settings → How to connect** for a guide that changes with the connection state. Once paired, tap **Connected** and use **Turn antenna blue** to test the toy.
 
 Read [how the original Android activities worked](docs/original-activities.md) and [ideas for Furby Play](docs/feature-ideas.md).
 
+## Entertainment
+
+On a phone, tap **Media**. Choose **Piano** to make a tune, **Songs** to sing along or **Movie Theatre** to watch clips with or without Furby.
+
+### Rainbow piano
+
+Play the eight keys. **Play back** repeats your last eight notes and **Clear** starts a new tune. The tablet plays every note, including during Bluetooth play. The antenna follows the note Furby is singing. **Furby sings along** is on by default. Fast taps play immediately on the tablet and wait their turn on the toy. Tap **Stop** beside the waiting count to cancel the remaining vocals and keep the tune. Uncheck it to play the tablet sound alone at a faster pace. Some toys sing “Do” at every pitch.
+
+![A four-note tune on the rainbow piano](docs/piano.png)
+
 ### Sing along with Furby
 
-Open **Remote → Songs**. Try **Twinkle Twinkle** for repeated notes, **Hot Cross Buns** for a beatbox break or **Rainbow Hop** for both beatboxing and dancing. Furby sings the lead pitch and the iPad fills in faster notes. Some toys sing “Do” at every pitch.
+Open **Entertainment → Songs**. Try **Twinkle Twinkle** for repeated notes, **Hot Cross Buns** for a beatbox break or **Rainbow Hop** for both beatboxing and dancing. Furby sings the lead pitch and the iPad fills in faster notes. Turn off **iPad music** to hear Furby alone. Some toys sing “Do” at every pitch.
 
 Tap the highlighted key or gently wiggle the antenna once per cue. Let go before the next beat. During a dance or beatbox break, any key counts. Gold dots show where you joined in. Tap **Play again** for another go. The piano keeps your own tune when you switch activities.
 
 **Stop** cancels the remaining notes and movements. Furby can finish the sound or movement already in progress. Switching songs, leaving the activity, hiding the page or disconnecting also stops the performance. The **iPad music** setting stays in this browser.
 
 ![Rainbow Hop with the Sol key highlighted](docs/songs.png)
+
+### Movie Theatre
+
+Open **Entertainment → Movie Theatre**. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The audience dances along while the video plays. Tap the orange back arrow to stop a clip and return to the posters. The picker returns automatically after each clip. Use the video controls to pause or rewind. If Safari waits for a second tap, press Play on the video.
+
+![The Movie Theatre with three choices on the TV and six friends on the dance floor](docs/movie-theatre.png)
+
+**All 35 clips** shows each video once across 11 English packs. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. Tapping a picture downloads that video (about 4–14 MB) directly from the [Furby-ReConnect archive](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN). An internet connection is required.
+
+Connect Furby before opening the theatre. If it has a complete, active [supported pack](docs/bluetooth.md#movie-theatre), the theatre opens that pack and marks its clips with **♪**. The same mark follows those clips when you browse another pack. Other clips play in **Video only** mode. Without a toy you can watch all 35.
+
+Choosing a pack only filters the videos. The theatre never installs or activates packs. See [Inside Furby](#inside-furby) to check your toy.
+
+Changing clips, leaving the theatre or switching apps stops playback. A reaction that has already started on the toy may finish.
 
 ## Use it on an iPad
 

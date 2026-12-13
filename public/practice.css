@@ -2,8 +2,7 @@
 #dictionary [data-example]{background:#d9f7fb;color:#10576a;flex-shrink:0}
 #dictionary button:disabled{cursor:default}
 #dictionary :is([data-example],[data-recording],#repeatWord,#nextWord):disabled{opacity:.55}
-#dictionary [data-filter=Practice][aria-pressed=false]{background:#ffeb9e;color:#673e19}
-#practice{overflow:auto;overscroll-behavior:contain;text-align:center;padding:4px 4px 12px;line-height:1.3}
+#practice{text-align:center;padding:4px 4px 12px;line-height:1.3}
 .wordProgress{display:flex;align-items:center;justify-content:space-between;font-size:15px;color:#654393;gap:8px;margin:4px 0 14px}
 #wordDots{display:flex;gap:clamp(3px,1vw,7px)}
 #wordDots i{width:clamp(8px,2.5vw,14px);aspect-ratio:1;border-radius:50%;background:#eee7fa}
@@ -32,7 +31,7 @@
 #wordGoal,#wordWarning{margin:14px 0 0;font-size:15px;color:#715e88}
 @media(max-width:480px){
   #dictionary .bookFilters{gap:3px}
-  #dictionary [data-filter]{font-size:clamp(13px,3.8vw,16px);padding:4px 3px}
+  #dictionary .bookFilters [data-filter]{font-size:clamp(13px,3.8vw,16px);padding:4px 3px}
   #dictionary [data-example]{max-width:95px;font-size:16px;line-height:1.1}
   #dictionary li{padding-inline:0;gap:4px}
   .wordStage{padding:10px 6px;gap:7%}
@@ -52,7 +51,6 @@
 }
 #dictionary .wordMark{color:#086b56;font-size:14px;font-weight:900}
 @media(max-height:600px){
-  #dictionary .guide-head{padding:4px 0}
   .wordProgress{margin:0 0 6px;gap:4px;font-size:14px}
   .wordBubble{padding:9px 4px}
   #practice h3{margin-top:6px}
