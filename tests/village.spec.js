@@ -360,6 +360,29 @@ async function visitVillage(page,state) {
   await page.reload();
 }
 
+for (const [width,height] of [[320,568],[390,844]]) test('village shortcuts reveal the name form or the family album at '+width+'px',async({page})=>{
+  await page.setViewportSize({width,height});
+  await visitVillage(page,{active:1,pets:[{},{kind:6}],play:{eggs:[1,0,0]}});
+  const atFoot=async selector=>{
+    await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+    await page.locator('.gardenFoot '+selector).tap();
+  };
+  await atFoot('.name');
+  await expect(page.locator('#nickname')).toHaveValue('Pebble');
+  await expect(page.locator('#naming')).toBeInViewport({ratio:1});
+  const form=await page.locator('#naming').boundingBox();
+  expect(form.y+form.height).toBeLessThanOrEqual((await page.locator('#primary').boundingBox()).y);
+  await page.locator('#nickname').fill('Rocky');
+  await page.locator('#naming button').tap();
+  await expect(page.locator('.gardenFoot .name')).toContainText('Rocky');
+
+  await atFoot('.egg');
+  await expect(page.locator('.worldTabs')).toBeInViewport({ratio:1});
+  await expect(page.locator('.familyAlbum summary')).toBeInViewport({ratio:1});
+  await expect(page.locator('.nestHint')).toBeInViewport({ratio:1});
+  await expect(page.locator('.family').first()).toContainText('Rocky');
+});
+
 for (const width of [320,768]) test('nest families show resting friends and locked silhouettes at '+width+'px',async({page})=>{
   await page.setViewportSize({width,height:width===320?640:1024});
   const name='W'.repeat(18);

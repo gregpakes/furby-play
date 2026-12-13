@@ -163,7 +163,7 @@ export function world(connection, light, navigate) {
       <section class="outpost" aria-label="Destination" hidden></section>
       </div>
       <div class="daily"></div>
-      <div class="gardenFoot"><button class="tripLink" data-explore hidden></button><button data-tab="friends" class="name"></button>
+      <div class="gardenFoot"><button class="tripLink" data-explore hidden></button><button data-tab="friends" data-rename class="name"></button>
         <div class="hatching"></div><button data-style-picker aria-haspopup="dialog" aria-controls="personalities">${styleLabel(state.style)}</button>
       </div>`;
     reactions = new AbortController();
@@ -498,6 +498,14 @@ export function world(connection, light, navigate) {
         message='';
         home();
       } else show(d.tab);
+      if (d.tab==='friends') {
+        // Shortcuts at the foot of the village can leave the album scrolled halfway down.
+        root.querySelector('.worldTabs').scrollIntoView({block:'nearest'});
+        if ('rename' in d) {
+          island.querySelector('.familyAlbum').open=false;
+          el('naming').scrollIntoView({block:'nearest'});
+        }
+      }
     }
     else if (d.room) visit(d.room);
     else if (d.club) play(d.club);
