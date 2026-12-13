@@ -6,6 +6,11 @@
 - Run `git fetch origin main` and start a short-lived branch from `origin/main`. If the checkout contains other work, use a separate worktree. For example, a bath fix could start with `git worktree add --no-track -b codex/bath-fix ../Furby-bath-fix origin/main`.
 - Keep unrelated edits intact. Review the diff and stage only the files or hunks that belong to the task.
 
+## Keep What’s new current
+
+- When a PR adds a feature, changes how people play or fixes a problem players are likely to notice, update `public/whats-new.js` in the same PR. Skip internal changes, tests and documentation-only edits.
+- Put the newest changes first, reusing the date heading for the same day. In a sentence or two, tell players what changed and where to try it. Use the labels they see in the app.
+
 ## Verify and open the PR
 
 - Use Node.js 22.21 or later. In a fresh checkout, run `npm ci` and `npx playwright install --only-shell chromium webkit`.

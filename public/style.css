@@ -5,8 +5,9 @@
 body{margin:0 auto;width:min(92%,1110px);padding:clamp(14px,2.4vh,26px) 0 36px}
 header,.row,button,h1,#status{display:flex;align-items:center}
 header{gap:16px;margin-bottom:clamp(14px,2vh,22px)}
+.headerInfo{display:flex;align-items:center;flex:1;gap:inherit}
 h1,h2,button,#words{margin:0;font:600 1.3rem Fredoka,sans-serif}
-h1{font-size:clamp(29px,3.8vw,40px);letter-spacing:-1px;margin-right:auto;white-space:nowrap}
+h1{font-size:clamp(29px,3.8vw,40px);letter-spacing:-1px;white-space:nowrap}
 h1 img{width:1.12em;margin-right:.22em}
 h1 span{margin-left:.17em;color:var(--violet)}
 h2{font-size:clamp(28px,3vw,37px);letter-spacing:-.02em}
@@ -14,8 +15,9 @@ button{background:white;color:inherit;border:0;cursor:pointer;justify-content:ce
 button:focus-visible,a:focus-visible{outline:4px solid #4521a9;outline-offset:4px}
 button:active{transform:translateY(3px) scale(.97)}
 button svg{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#whatsNewButton{gap:7px;min-height:44px;margin-right:auto;padding:0 16px;border-radius:24px;white-space:nowrap;background:#ffe184;color:#592e78;box-shadow:0 3px #f5b84e;font-size:18px}
 #connect,#forget{background:var(--violet);box-shadow:0 4px #5323bc;color:white;gap:8px;border-radius:40px;min-height:50px;padding:0 23px;font-size:1.15rem}
-#settingsButton,#settings [data-close],#villageHelp button,#close,#closeSaves{border:2px solid #e8def8;color:#7046bc;border-radius:30px;width:44px;height:44px;flex-shrink:0;font-size:1.6rem}
+#settingsButton,#settings [data-close],#villageHelp button,#whatsNew button,#close,#closeSaves{border:2px solid #e8def8;color:#7046bc;border-radius:30px;width:44px;height:44px;flex-shrink:0;font-size:1.6rem}
 #status{gap:8px;color:#766989;font-size:16px}
 #status:before{content:"";width:11px;height:11px;background:#b7adc7;border-radius:50%}
 #status.live:before{background:#13bb86}
@@ -50,6 +52,13 @@ dialog::backdrop{background:#1e134690}
 .guide-body{padding:0 24px 22px;overflow:auto;overscroll-behavior:contain}
 dialog h2{font-size:clamp(23px,4vw,29px)}
 dialog h3{font:600 21px Fredoka,sans-serif}
+.illustratedGuide section{display:grid;grid-template-columns:clamp(48px,14vw,78px) 1fr;gap:12px;align-items:start;padding:12px 0}
+.illustratedGuide section+section{border-top:2px solid #f1ebff}
+.illustratedGuide section svg{width:100%;align-self:center}
+.illustratedGuide section :is(h3,h4){margin:0 0 4px;color:#6534c5;font:600 21px Fredoka,sans-serif}
+.illustratedGuide b{font-weight:900}
+#whatsNew h3{margin:12px 0 0;padding:7px 14px;border-radius:14px;background:#eee6ff;color:#5425ac;font-size:17px}
+#whatsNew h3:first-child{margin-top:0}
 a{color:#6534c5}
 #support{margin:0 0 18px;padding:12px 15px;background:#fff2ce;color:#704409;border-radius:16px}
 #support.available{background:#d9faeb;color:#145b4e}
@@ -83,6 +92,7 @@ footer{text-align:center;color:#766989;font-size:14px;font-weight:700;margin:30p
 }
 @media(max-width:840px){
   header{gap:10px}
+  #whatsNewButton{font-size:16px;padding:0 12px}
   #connect{padding:0 16px}
 }
 @media(max-width:740px){
@@ -155,10 +165,12 @@ html{scroll-padding-top:78px}
   .subnav{gap:0}
   .subnav button{padding:0 clamp(6px,2vw,14px);font-size:clamp(14px,4vw,18px)}
 }
+@media(max-width:680px){
+  header{flex-wrap:wrap;row-gap:12px}
+  h1{margin-right:auto}
+  .headerInfo{order:1;flex-basis:100%}
+}
 @media(max-width:540px){
-  header{flex-wrap:wrap;row-gap:0}
-  #status{display:none}
-  #status.live,#status.busy{display:flex;order:4;width:100%;justify-content:flex-end}
   h1{font-size:clamp(21px,6.3vw,28px)}
   #connect{padding-inline:11px}
 }

@@ -156,11 +156,6 @@
 #island [data-how-to-play] {min-height:44px;padding:6px 12px;font-size:clamp(15px,3.2cqw,18px);
   background:#fff2bb;color:#593477;box-shadow:0 3px #e7ac49}
 #villageHelp {text-align:left}
-#villageHelp section {display:grid;grid-template-columns:clamp(48px,14vw,78px) 1fr;gap:12px;align-items:start;padding:12px 0}
-#villageHelp section+section {border-top:2px solid #f1ebff}
-#villageHelp section svg {width:100%;align-self:center}
-#villageHelp h3 {margin:0 0 4px;color:#6534c5}
-#villageHelp b {font-weight:900}
 @container (max-width:440px){
   .sky:has(.question,.invitation) .bubble {grid-column:1/-1;grid-row:2}
   #island [data-how-to-play] {grid-column:2;padding-inline:9px}

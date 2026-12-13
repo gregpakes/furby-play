@@ -34,7 +34,7 @@ export function villageHelp() {
       <h2 id="villageHelpTitle">How to play</h2>
       <button aria-label="Close how to play">×</button>
     </form>
-    <div class="guide-body" tabindex="0">
+    <div class="guide-body illustratedGuide" tabindex="0">
       <section>${petArt(0)}
         <div><h3>Look after a friend</h3>
           Tap a friend who needs help. Look for the button with a purple ring.

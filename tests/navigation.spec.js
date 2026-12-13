@@ -1,5 +1,33 @@
 import { test, expect } from './fixtures.js';
 
+test('What’s new opens directly from the header and from Settings without leaving the current page',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/#furbish');
+  const shortcut = page.getByRole('banner').getByRole('button',{name:'What’s new'});
+  await expect(shortcut).toBeInViewport({ratio:1});
+  await shortcut.tap();
+  const news = page.getByRole('dialog',{name:'What’s new'});
+  const dates = news.locator('time');
+  await expect(dates.first()).toBeInViewport({ratio:1});
+  const days = await dates.evaluateAll(items=>items.map(item=>item.dateTime));
+  expect(days).toEqual([...new Set(days)].sort().reverse());
+  const entries = news.getByRole('heading',{level:4});
+  await expect(entries.first()).toBeInViewport({ratio:1});
+  await entries.last().scrollIntoViewIfNeeded();
+  await expect(entries.last()).toBeInViewport({ratio:1});
+  await news.getByRole('button',{name:'Close what’s new'}).tap();
+  await expect(news).toBeHidden();
+
+  await page.getByRole('button',{name:'Settings'}).tap();
+  const settings = page.getByRole('dialog',{name:'Settings'});
+  await settings.getByRole('button',{name:'What’s new'}).tap();
+  await expect(settings).toBeHidden();
+  await expect(dates.first()).toBeInViewport({ratio:1});
+  await page.keyboard.press('Escape');
+  await expect(news).toBeHidden();
+  await expect(page.locator('#primary [aria-current=page]')).toHaveAccessibleName('Furbish');
+});
+
 test('all five destinations fit on phones and tablets and stay in view while scrolling', async ({page})=>{
   await page.goto('/#furbish');
   const nav = page.getByRole('navigation',{name:'Main'});
