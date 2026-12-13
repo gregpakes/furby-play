@@ -165,6 +165,17 @@ To check persistence on real hardware, close the tab while connected, reopen the
 
 The piano keeps the last eight notes in memory until you clear them or reload the page. The page requests live sensor updates while it is visible and connected. No raw touch history is saved. See the [Bluetooth command inventory and testing notes](docs/bluetooth.md).
 
+### How connection counts work
+
+After a successful Bluetooth connection, the browser reports two opaque keys to `/api/connected`. A random seed stored only in this browser generates one key for the profile and a separate key for each Furby it connects to. The report excludes the seed, Bluetooth ID, toy name, touch reports and save data. The browser skips reporting if Global Privacy Control or Do Not Track is on, or if local storage is unavailable. A failed report can retry on the next connection.
+
+- **Connected browser profiles** counts each reporting profile once, even if it connects several toys.
+- **Furby pairings** counts each distinct toy within a reporting profile once. Reconnecting, including after sleep, adds nothing while the ID and profile stay the same.
+
+These are estimates from the start of reporting. Shared profiles can represent several people. Another browser, clearing site data or a changed Bluetooth ID can count the same toy again. Previews, failed attempts and earlier connections have no reports. The server cannot independently verify a Bluetooth connection.
+
+The Worker uses the IP address for rate limiting. D1 keeps the two sets of keys separately from saves without recording a link between them or a history of connections. Only totals go to the `furby_play_totals` Analytics Engine dataset. The Worker publishes after each new registration and daily at 03:17 UTC, so the dashboard can show lifetime totals even after older samples expire. The dashboard uses `index1 = 'lifetime'`, `double1` for profiles and `double2` for pairings.
+
 ## Pull requests and deployment
 
 Create a branch from the latest `main` and open a pull request. [PR checks](.github/workflows/checks.yml) run a Wrangler dry run, Node tests and Playwright tests in Chromium and WebKit. Wait for them to pass before merging.
@@ -183,7 +194,7 @@ In Cloudflare, open **Workers & Pages → furby-play → Settings → Builds**. 
 | Deploy command | `npx wrangler d1 migrations apply SAVES --remote && npx wrangler deploy` |
 | Build variable | `NODE_VERSION=22.21.1` |
 
-The Cloudflare build token needs permission to deploy the Worker and apply D1 migrations. GitHub Actions needs no Cloudflare credentials.
+The Cloudflare build token needs permission to deploy the Worker and apply D1 migrations. GitHub Actions needs no Cloudflare credentials. Analytics Engine creates the connection totals dataset on its first write. Grafana can show the totals after the first successful report or daily refresh.
 
 The [Worker with static assets](https://developers.cloudflare.com/workers/static-assets/) redirects HTTP visits to HTTPS for Web Bluetooth. Keep the same hostname for everyday play. A different hostname has its own permissions and storage.
 

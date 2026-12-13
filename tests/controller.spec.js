@@ -1877,3 +1877,59 @@ test('a verified restored copy can be activated without downloading again and pl
   expect((await writes()).at(-1)).toEqual([19,0,75,0,0,2]);
   expect((await writes()).every(b=>[114,115,96,97,19].includes(b[0]))).toBe(true);
 });
+
+test('counts only successful Bluetooth pairings and skips acknowledged reconnects', async ({page}) => {
+  const reports = [];
+  // The rest of the suite shares one IP and can exhaust the registration limit.
+  await page.route('**/api/connected', async route => {
+    reports.push(route.request().postDataJSON());
+    await route.fulfill({status:204});
+  });
+  await mockBluetooth(page);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('furby.counted'))).toBeTruthy();
+  expect(reports).toEqual([{browser:expect.stringMatching(/^[a-f0-9]{64}$/), pairing:expect.stringMatching(/^[a-f0-9]{64}$/)}]);
+  expect(reports[0].browser).not.toBe(reports[0].pairing);
+  await page.reload();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await page.getByRole('button',{name:'Connected',exact:true}).tap();
+  await page.locator('#forget').tap();
+  await page.evaluate(() => { toy.id = 'second toy'; });
+  await page.locator('#connect').tap();
+  await expect.poll(() => reports.length).toBe(2);
+  expect(reports[1].browser).toBe(reports[0].browser);
+  expect(reports[1].pairing).not.toBe(reports[0].pairing);
+});
+
+test('preview and failed connections send nothing and a missed report retries without blocking play', async ({page}) => {
+  const reports = [];
+  await page.route('**/api/connected', async route => {
+    reports.push(route.request().postDataJSON());
+    await route.fulfill({status:reports.length === 1 ? 503 : 204});
+  });
+  await mockBluetooth(page);
+  await expect.poll(() => reports.length).toBe(1);
+  await page.getByRole('button',{name:'Connected',exact:true}).tap();
+  await page.locator('#forget').tap();
+  await page.evaluate(() => { window.asleep = true; });
+  await page.locator('#connect').tap();
+  await expect(page.locator('#notice')).toContainText('couldn’t connect');
+  expect(reports).toHaveLength(1);
+  await page.evaluate(() => { window.asleep = false; });
+  await page.locator('#connect').tap();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await expect.poll(() => reports.length).toBe(2);
+  expect(reports[1]).toEqual(reports[0]);
+});
+
+test('privacy preferences skip reporting without blocking Bluetooth play', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', {value:true}));
+  const reports = [];
+  page.on('request', request => {
+    if (request.url().endsWith('/api/connected')) reports.push(request.url());
+  });
+  await mockBluetooth(page);
+  await page.getByRole('button',{name:'Blue'}).tap();
+  await expect.poll(() => page.evaluate(() => calls.writes.length)).toBeGreaterThan(0);
+  expect(reports).toEqual([]);
+  expect(await page.evaluate(() => localStorage.getItem('furby.countSeed'))).toBeNull();
+});
