@@ -80,8 +80,17 @@ export function gather(state,id,now=Date.now()) {
     p.food = Math.max(0,p.food-10);
     if (p.clean<=25) p.sick=true;
     state.stars++;
+  } else {
+    p.visits[id]=Math.min(2,(p.visits[id] || 0)+1);
   }
   return {item,amount};
+}
+
+// Only deliberate collections teach a routine. Offers never reserve a spot.
+export function familiarPlaces(state,i) {
+  const pet=state.pets[i], v=state.village;
+  if (pet.away || pet.sick || assignment(v,i)) return [];
+  return Object.keys(pet.visits).filter(id=>pet.visits[id]>=2 && !v.trips[id]);
 }
 
 export function useSupply(state,item) {
@@ -101,4 +110,25 @@ export function useSupply(state,item) {
   bag[item]--;
   p.joy=Math.min(100,p.joy+15);
   return true;
+}
+
+// Derive the next step from the bag and real trips, so a reload, a game
+// reward or spending fruit on a feast cannot leave a tutorial out of sync.
+export const sources = {fruit:'tree',soap:'bloom',medicine:'gems'};
+export function clubPlan(state,club,now=Date.now()) {
+  const {village:v,active}=state;
+  const closed=Object.keys(v.levels).filter(id=>!v.levels[id]);
+  const busy=assignment(v,active);
+  if (club && v.levels[club]) return;
+  const source=club || busy;
+  const goal=closed.includes(club) ? club :
+    closed.find(id=>source && sources[places[id].cost]===source) || closed[0];
+  if (!goal) return;
+  const bill=price(v,goal);
+  const missing=Object.keys(bill).filter(item=>v.bag[item]<bill[item]);
+  if (!missing.length) return {goal,id:goal,action:'build',bill};
+  const needed=missing.map(item=>sources[item]);
+  const id=needed.find(id=>v.trips[id]) || busy || needed[0];
+  if (!v.trips[id]) return {goal,id,action:'send'};
+  return {goal,id,action:v.trips[id].end>now?'wait':'collect'};
 }

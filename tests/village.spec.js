@@ -312,3 +312,114 @@ test('a phone drag can be cancelled or completed, and tapping brings care into v
   await page.locator('.buddy').tap();
   expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']).pets[0].hugs)).toBe(1);
 });
+
+test('a first visit leads from the Orchard to playing Fishing using one button',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.clock.install();
+  await page.goto('/#world');
+  const step=page.locator('[data-step]');
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
+  await expect(page.locator('.goal b')).toHaveText('Open Fishing club');
+  await expect(page.locator('.target')).toHaveAttribute('data-place','tree');
+  await expect(step).toHaveText('Pick fruit');
+  await expect(step).toBeInViewport({ratio:1});
+  await step.tap();
+  await expect(step).toBeDisabled();
+  await page.reload();
+  await page.clock.fastForward(11000);
+  await expect(step).toHaveText('Collect gifts');
+  expect((await saved()).village.bag.fruit).toBe(0);
+  await step.tap();
+  await expect(step).toContainText('Repair');
+  await expect(page.locator('.route .done')).toHaveCount(2);
+  await expect(page.locator('.target')).toHaveAttribute('data-place','fishing');
+  expect((await saved()).village.bag.fruit).toBe(2);
+  await step.tap();
+  await expect(page.locator('.route .done')).toHaveCount(3);
+  await expect(step).toHaveText('Play Fishing');
+  expect((await saved()).village.bag.fruit).toBe(1);
+  await step.tap();
+  await expect(page.locator('.board.fishing')).toBeVisible();
+});
+
+async function visitVillage(page,state) {
+  await page.clock.install();
+  await page.addInitScript(()=>{ Math.random=()=>0; });
+  await page.goto('/#world');
+  await page.evaluate(s=>localStorage.setItem('furby.world.v2',JSON.stringify(s)),state);
+  await page.reload();
+}
+
+test('an idle offer can be dismissed or accepted and never collects on its own',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  const name='M'.repeat(18);
+  await visitVillage(page,{stars:3,active:1,pets:[{name,visits:{tree:2},trips:2},{}]});
+  const offer=page.locator('[data-offer=tree]');
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
+  const before=await saved();
+  await page.clock.fastForward(11500);
+  await expect(offer).toContainText(name);
+  const later=page.getByRole('button',{name:'Not now'});
+  await expect(later).toBeInViewport({ratio:1});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await later.tap();
+  await page.clock.runFor(24000);
+  await expect(offer).toHaveCount(0);
+  expect(await saved()).toEqual(before);
+  await page.reload();
+  await page.clock.fastForward(11500);
+  await offer.tap();
+  await expect(page.locator('.talent b')).toHaveText(name);
+  const sent=await saved();
+  expect(sent.village.trips.tree.helper).toBe(0);
+  await page.locator('[data-resume]').tap();
+  await page.clock.runFor(25000);
+  await expect(offer).toHaveCount(0);
+  expect(await saved()).toEqual(sent);
+  await page.locator('[data-step]').tap();
+  expect((await saved()).village.bag.fruit).toBe(2);
+});
+
+test('friends show their own needs and greet returning residents',async({page})=>{
+  await visitVillage(page,{stars:24,pets:[{food:10},{clean:10},{energy:10},{sick:true},{away:true}]});
+  await expect(page.locator('.buddy em')).toHaveText(['🍎','🫧','💤','💊']);
+  await page.clock.fastForward(11500);
+  await page.locator('[data-choose="0"]').tap();
+  await expect(page.locator('.requested')).toHaveText(/Feed/);
+  for (const [i,label] of [[1,'Wash'],[2,'Nap'],[3,'Find medicine']]) {
+    await page.locator('[data-pal="'+i+'"]').tap();
+    await expect(page.locator('.requested')).toContainText(label);
+  }
+  await page.locator('.worldTabs [data-tab=friends]').tap();
+  await page.locator('[data-visit="4"]').tap();
+  await page.locator('.worldTabs [data-tab=home]').tap();
+  await expect(page.locator('.bubble')).toHaveText('Pip says hi to Plum!');
+  await page.clock.fastForward(4000);
+  await expect(page.locator('.bubble')).toHaveText('Medicine, please!');
+});
+
+test('offers pause during a drag, in dialogs, off the map and with reduced motion',async({page})=>{
+  await visitVillage(page,{pets:[{trips:2,visits:{tree:2}}]});
+  const offer=page.locator('[data-offer]');
+  const buddy=page.locator('.buddy');
+  await buddy.hover();
+  await page.mouse.down();
+  await page.mouse.move(120,300,{steps:5});
+  await page.clock.fastForward(12000);
+  await expect(page.locator('.carried')).toBeVisible();
+  await expect(offer).toHaveCount(0);
+  await page.mouse.move(0,0);
+  await page.mouse.up();
+  await page.locator('#settingsButton').tap();
+  await page.clock.fastForward(12000);
+  await expect(offer).toHaveCount(0);
+  await page.locator('#settings [data-close]').tap();
+  await page.locator('.worldTabs [data-tab=friends]').tap();
+  await page.clock.fastForward(12000);
+  await expect(offer).toHaveCount(0);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('.worldTabs [data-tab=home]').tap();
+  await page.clock.fastForward(12000);
+  await expect(offer).toHaveCount(0);
+  await expect(page.locator('[data-step]')).toBeEnabled();
+});

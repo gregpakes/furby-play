@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { restore, hatch, careStep, careFor, gardenFriends, playTogether, toggleVisit, wish, nextStar } from '../public/progress.js';
-import { build, send, gather, outing, rank, useSupply, specialty } from '../public/village.js';
+import { build, send, gather, outing, rank, useSupply, specialty, familiarPlaces, clubPlan } from '../public/village.js';
 
 function crack(state) {
   state.play.ready++;
@@ -116,4 +116,47 @@ test('restore bounds untrusted helpers, inventory, levels and timestamps',()=>{
     tree:{helper:0,end:1e12}, bloom:{helper:0,end:500}, gems:{helper:7,end:300}, diving:{helper:0,end:1}
   }}},100);
   assert.deepEqual(s.village,{bag:{medicine:9999,fruit:0,soap:0},levels:{dance:3,diving:0,flying:0,fishing:0},trips:{tree:{helper:0,end:60100}}});
+});
+
+test('club guidance follows the bag, an active trip and the chosen goal',()=>{
+  const s=restore();
+  const v=s.village;
+  assert.deepEqual(clubPlan(s),{goal:'fishing',id:'tree',action:'send'});
+  send(s,'tree',100);
+  assert.equal(clubPlan(s,null,101).action,'wait');
+  assert.equal(clubPlan(s,null,10100).action,'collect');
+  assert.equal(v.bag.fruit,0);
+  gather(s,'tree',10100);
+  assert.deepEqual(clubPlan(s),{goal:'fishing',id:'fishing',action:'build',bill:{fruit:1}});
+  build(v,'fishing');
+  assert.deepEqual(clubPlan(s),{goal:'flying',id:'bloom',action:'send'});
+  assert.equal(clubPlan(s,'fishing'),undefined);
+  assert.equal(clubPlan(s,'diving').id,'gems');
+  assert.equal(clubPlan(s,'dance').id,'bloom');
+  v.bag.soap=1;
+  assert.equal(clubPlan(s,'dance').id,'gems');
+  v.bag.medicine=1;
+  assert.equal(clubPlan(s,'dance').action,'build');
+  for (const club in v.levels) v.levels[club]=1;
+  assert.equal(clubPlan(s),undefined);
+});
+
+test('only collected gathering trips teach that friend a routine at that place',()=>{
+  const s=restore({stars:3,pets:[{trips:8},{}]});
+  for (const id of ['tree','bloom','tree']) {
+    assert.deepEqual(familiarPlaces(s,0),[]);
+    send(s,id);
+    assert.deepEqual(familiarPlaces(s,0),[]);
+    gather(s,id,s.village.trips[id].end);
+  }
+  const restored=restore(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual(familiarPlaces(restored,0),['tree']);
+  assert.deepEqual(familiarPlaces(restored,1),[]);
+  restored.active=1;
+  assert.ok(send(restored,'tree'));
+  assert.deepEqual(familiarPlaces(restored,0),[]);
+  toggleVisit(s,0);
+  assert.deepEqual(familiarPlaces(s,0),[]);
+  const invalid=restore({pets:[{visits:{tree:-2,bloom:1e8,gems:'2',fishing:2,other:8}}]});
+  assert.deepEqual(invalid.pets[0].visits,{bloom:2});
 });

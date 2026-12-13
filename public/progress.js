@@ -46,7 +46,7 @@ export function favouriteMove(p,index) {
 }
 
 function pet(index, now) {
-  return {kind:index, sick:false, trips:0, name:friends[index][0], away:false, food:55, joy:65, clean:50, energy:75, bath:'', hugs:0, updated:now,
+  return {kind:index, sick:false, trips:0, visits:{}, name:friends[index][0], away:false, food:55, joy:65, clean:50, energy:75, bath:'', hugs:0, updated:now,
     moves:{catch:0,hug:0,dance:0}};
 }
 
@@ -67,6 +67,10 @@ export function restore(data, now = Date.now()) {
       const p = pet(kind,now);
       p.sick = saved.sick===true;
       p.trips = Math.min(9999,integer(saved.trips));
+      for (const [id,place] of Object.entries(places)) {
+        const visits=integer(saved.visits?.[id]);
+        if (!place.cost && visits) p.visits[id]=Math.min(2,visits);
+      }
       p.away = saved.away === true;
       if (typeof saved.name === 'string' && saved.name.trim()) p.name = saved.name.trim().slice(0,18);
       for (const k of Object.keys(meters)) if (Number.isFinite(saved[k])) p[k] = clamp(saved[k]);
@@ -201,12 +205,19 @@ export function careFor(state, action, snack) {
   return earned;
 }
 
+export function need(p) {
+  if (p.sick) return 'medicine';
+  if (p.clean <= 25) return 'clean';
+  if (p.energy <= 25) return 'energy';
+  if (p.food <= 35) return 'food';
+  if (p.joy <= 35) return 'joy';
+}
+
+const wishes = {medicine:'Medicine, please!', clean:'Can I have a bath?', energy:'Time for a nap…',
+  food:'Snack, please!', joy:'Can I have a hug?'};
 export function wish(p) {
-  if (p.sick) return 'Medicine, please!';
-  if (p.clean <= 25) return 'Can I have a bath?';
-  if (p.energy <= 25) return 'Time for a nap…';
-  if (p.food <= 35) return 'Snack, please!';
-  if (p.joy <= 35) return 'Can I have a hug?';
+  const request=need(p);
+  if (request) return wishes[request];
   return p.hugs > 9 ? 'Best friends!' : 'Let’s play!';
 }
 

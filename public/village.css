@@ -90,7 +90,7 @@
 #island .tripLink {background:#d8f6ec; box-shadow:0 4px #9cd8c7; color:#236050; font-size:17px}
 @media(max-width:740px){
   .habitat {grid-template-columns:100%; gap:14px}
-  .garden {width:min(100%,540px);justify-self:center;padding-top:46px}
+  .garden {width:min(100%,540px);justify-self:center}
   .portrait {width:52px}
   .stock {padding:4px; font-size:17px}
   .outpost {padding:7px 10px}
@@ -140,4 +140,69 @@
   .personality .portrait {width:46px}
   .personality {gap:6px}
   #island .careButtons button {font-size:16px;padding:8px 2px}
+}
+
+/* The same three pictures lead from the gathering spot to the club. */
+.sky {position:relative;min-height:51px;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:6px 4px}
+.trail {margin:9px 9px 0;border-radius:21px;background:#fffbee;box-shadow:0 4px #399dd544;
+  padding:9px 10px;display:flex;align-items:center;justify-content:space-evenly;gap:8px}
+.route {display:flex;align-items:center;justify-content:space-between;position:relative;flex:1;max-width:280px}
+.route::before {content:"";position:absolute;inset:50% 10% auto;border-top:4px dotted #b6a6cf}
+.route span {position:relative;display:grid;place-items:center;width:29%;aspect-ratio:1;border-radius:50%;
+  background:white;box-shadow:inset 0 0 0 2px #e1d8f0}
+.route span.current {box-shadow:0 0 0 3px #ffb52d;background:#fff2a6}
+.route span.done {background:#d4f9d7;box-shadow:inset 0 0 0 2px #56c69c}
+.route .done::after {content:"✓";position:absolute;bottom:-4px;right:-2px;color:white;background:#188063;
+  font:bold 14px/19px Nunito;width:19px;border-radius:50%}
+.route svg {width:100%;stroke:none;fill:initial}
+#island .route svg.supply {width:66%;height:66%}
+.goal {display:grid;gap:4px;min-width:42%;font:600 clamp(16px,4cqw,22px)/1.1 Fredoka}
+#island .goal button {font-size:clamp(16px,4cqw,22px);padding:5px 10px;min-height:44px;gap:4px;
+  background:var(--violet);color:white;box-shadow:0 4px #4c1c9b}
+#island .goal button:disabled {background:#eae3f7;color:#593d80;box-shadow:none;cursor:default;transform:none}
+#island .goal button:enabled::after {content:"›";font-size:1.35em;line-height:1;margin-left:4px}
+#island .valley>.target {background:#fff6acb8;outline:3px solid #ffcc34;border-radius:42%}
+.valley .target span {color:#5a3616;background:#ffe26a;box-shadow:0 3px #eaa331}
+.valley .target::after {content:"";position:absolute;left:96%;top:36%;width:clamp(22px,6cqw,36px);aspect-ratio:1;
+  background:#ffcb25;clip-path:polygon(0 50%,55% 0,55% 28%,100% 28%,100% 72%,55% 72%,55% 100%)}
+.valley :is([data-place=gems],[data-place=dance],[data-place=diving]).target::after {left:auto;right:96%;rotate:180deg}
+@media(prefers-reduced-motion:no-preference){
+  .target::after {animation:point 1s ease-in-out infinite alternate}
+}
+@keyframes point {to {transform:translateX(18%)}}
+
+.playmates .buddy em:not(:empty) {position:absolute;top:1%;right:-3%;padding:3px 5px;background:white;
+  box-shadow:0 2px 3px #503b7544;border-radius:50%;font:normal clamp(15px,4cqw,25px)/1.3 sans-serif;pointer-events:none}
+.buddy em:not(:empty)::after {content:"";position:absolute;bottom:-5px;left:18%;background:white;border-radius:50%;width:6px;height:6px}
+#island .nursery .requested {outline:3px solid #7d41dc;outline-offset:2px}
+.sky .question {display:flex;gap:4px;pointer-events:auto;transform:none;padding:3px}
+#island .question button {min-width:0;font:inherit;font-size:clamp(15px,3.5cqw,19px);background:var(--violet);color:white;
+  box-shadow:none;min-height:44px;padding:5px 12px;overflow-wrap:anywhere}
+#island .question button+button {background:#f1e8ff;color:#563197;flex:none}
+.valley.handling .buddy svg,body:has(dialog[open]) .garden *,body:has(dialog[open]) .target::after {animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+  .playmates .buddy svg {animation:none}
+}
+#island .route span:has(svg+svg) {display:flex}
+#island .route span:has(svg+svg) svg {width:50%}
+.garden:has(.trail:not([hidden])) .closed:not(.target) small {display:none}
+#island .habitat:has(.trail[data-action=build]:not([hidden]),.trail[data-action=play]:not([hidden])) [data-task=send] {
+  background:#eee6ff;color:#563197;box-shadow:0 4px #e3d8fa
+}
+@container (max-width:400px){
+  .trail {padding:8px;gap:10px}
+  .goal {min-width:46%;font-size:15px}
+  #island .goal button {padding:4px 7px;font-size:15px}
+  .sky {min-height:44px}
+  .route .done::after {width:14px;font-size:11px;line-height:14px}
+  #island .goal button:has(svg+svg) {gap:2px;padding-inline:4px}
+  #island .goal button:has(svg+svg) svg {width:1em}
+  #island .goal button:has(svg+svg)::after {display:none}
+}
+@media(min-width:921px) and (max-height:800px){
+  .valley {aspect-ratio:1.5}
+  .route {max-width:235px}
+  .goal {font-size:19px}
+  .trail {padding:6px 8px 9px}
+  .sky {min-height:46px;padding-block:4px}
 }

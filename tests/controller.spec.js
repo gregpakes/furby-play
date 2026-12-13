@@ -433,6 +433,7 @@ test('fishing by tail, stars, hatch and sticker persist together', async ({page}
   expect(verbs).toEqual([[39,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],
     [24,1,0,0],[24,1,1,0],[14,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],[18,0,1,4]]);
   await page.locator('[data-hatch]').tap();
+  await expect(page.locator('.bubble')).toHaveText('Pip says hi to Mochi!');
   await expect(page.locator('.name')).toContainText('Mochi');
   await page.reload();
   await expect(page.locator('.name')).toContainText('Mochi');
@@ -1218,6 +1219,31 @@ test('idle friends play quietly without awarding progress or sending reactions',
   await expect(page.locator('.bubble')).toHaveText('Mochi caught it!');
   await page.clock.runFor(2500);
   await expect(page.locator('.bubble')).toHaveText('Catch with me!');
+  expect(await snapshot()).toEqual(before);
+});
+
+test('an idle trip offer stays silent and pauses while the page is hidden',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.evaluate(()=>{
+    localStorage.setItem('furby.world.v2',JSON.stringify({pets:[{trips:2,visits:{tree:2}}]}));
+    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v2'}));
+  });
+  await page.locator('#primary [data-page=world]').tap();
+  const snapshot=()=>page.evaluate(()=>[localStorage['furby.world.v2'],calls.writes.filter(w=>w[0]===19)]);
+  const before=await snapshot();
+  await page.evaluate(()=>{
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.runFor(20000);
+  await expect(page.locator('[data-offer]')).toHaveCount(0);
+  await page.evaluate(()=>{
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.runFor(18000);
+  await expect(page.locator('[data-offer=tree]')).toBeVisible();
   expect(await snapshot()).toEqual(before);
 });
 

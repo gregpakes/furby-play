@@ -202,11 +202,11 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 /* The play area sits inside the map. Its central clearing leaves each
    landmark reachable, even with all six friends in view. */
 .garden {position:relative;container-type:inline-size;min-width:0;isolation:isolate;
-  background:#68cdfa;border-radius:28px;box-shadow:0 5px #57c592;padding-top:52px}
+  background:#68cdfa;border-radius:28px;box-shadow:0 5px #57c592}
 .bubble {
-  position:absolute; z-index:3; top:7px; left:50%; transform:translateX(-50%) rotate(-1deg);
-  width:max-content; max-width:94%; overflow-wrap:anywhere; border-radius:28px;
-  background:white; font:600 clamp(16px,3.8cqw,22px) Fredoka; padding:8px 16px;
+  position:relative; z-index:3; transform:rotate(-1deg);
+  width:max-content; max-width:100%; overflow-wrap:anywhere; border-radius:28px;
+  background:white; font:600 clamp(16px,3.8cqw,22px) Fredoka; padding:6px 12px;
   box-shadow:0 4px #396ba427; pointer-events:none
 }
 .bubble::after { content:''; position:absolute; bottom:-13px; left:50%; border:8px solid transparent; border-top:10px solid white }

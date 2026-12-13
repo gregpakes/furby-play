@@ -46,19 +46,29 @@ These styles use existing recordings and lights. Some clips include a yawn or a 
 
 ### Village
 
-Open **World → Village**. Friends play in the clearing between the clubs. Tap a friend to bring up their care controls, or tap a landmark for trips and upgrades. Both use the same map.
+Open **World → Village**. Pip can help you open Fishing club. Follow the pictures above the map or explore in any order.
 
-Start with Pip. Tap a friend to select them, then choose **Feed**, **Wash**, **Hug** or **Nap**. Tap the selected friend again to pet them. The bars show fullness, happiness, cleanliness and energy. **Feed** shows their favourite snack. With Furby connected, a tongue press also feeds the selected friend.
+1. Tap **Pick fruit** to send Pip to the Orchard. The yellow arrow shows the place on the map.
+2. When Pip comes back, tap **Collect gifts** to put the fruit in your bag.
+3. Tap **Repair** to spend one fruit and open Fishing club. Now try **Play Fishing**. Your first win of the day earns enough stars to hatch Mochi.
 
-![Pip, Mochi and Fin playing together in the village](docs/world.png)
+Already have fruit? The guide skips to the repair. Tap another closed club to see what it needs.
 
-Tap **Play catch**, **Dance** or **Group hug**. With a toy, lift Furby to pass the ball, wiggle the antenna to teach the group the selected friend’s dance or pat the head for a hug. Friends sometimes play on their own. When friends play on their own, they stay quiet and leave progress unchanged.
+![The guide shows Pip’s first trip from the Orchard to Fishing club](docs/world.png)
+
+#### What does my friend need?
+
+Tap a friend or their request to see which care button lights up. Choose **Feed**, **Wash**, **Hug** or **Nap**. If a friend needs medicine, choose **Find medicine** to visit the Crystals or **Heal** if you already have some. Tap the selected friend again to pet them. The bars show fullness, happiness, cleanliness and energy. **Feed** shows their favourite snack. With Furby connected, a tongue press also feeds the selected friend.
+
+![Pip wants a snack and Fin needs a nap. Feed is highlighted for Pip.](docs/village.png)
+
+Tap **Play catch**, **Dance** or **Group hug**. With a toy, lift Furby to pass the ball, wiggle the antenna to teach the group the selected friend’s dance or pat the head for a hug. Friends wander around, greet arrivals and play with nearby friends. These little moments stay quiet and leave progress unchanged.
 
 #### Trips and clubs
 
-Drag Pip to the **Orchard** to start picking fruit. You can also tap the **Orchard**, choose Pip under **My helper** and tap **Pick fruit**. When **Ready!** appears, tap **Collect gifts**. Tap **Fishing** and spend one fruit to repair the club. Now Pip can bring home bigger hauls and a star.
+Drag a friend to a gathering spot to start a trip. You can also tap the spot, choose a friend under **My helper** and tap the activity button.
 
-![Mochi has soap ready to collect at the Dew flowers. Fishing and Flying are open.](docs/village.png)
+After you collect two gifts from the same spot with the same friend, they may offer to go back while you watch the village. Tap the offer to send them or **Not now** to quiet their offers until you reload. Trips never start on their own. With reduced motion on, you can still use the guide and start trips by hand.
 
 - **Orchard**, **Dew flowers** and **Crystals** provide fruit, soap and medicine. Different friends can visit different places at the same time. The portrait shows who is on the selected trip. Choose **Next helper** to send someone else to another destination. Each helper can take one trip at a time and still play with you. Tap any friend to return to care and play without interrupting a trip.
 - **Fishing**, **Flying**, **Diving** and **Dance** each have three levels. Each upgrade changes the building and earns more per trip. Select a club to see exactly what supplies you still need. Tap a hint to visit the right place. The four games are always available, including while a friend is out. Each win also earns one supply.

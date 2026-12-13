@@ -1,6 +1,7 @@
 import { mapMarkup } from './village-view.js';
 import { petArt } from './art.js';
-import { favouritePal, gardenFriends } from './progress.js';
+import { favouritePal, gardenFriends, need, wish } from './progress.js';
+import { assignment, familiarPlaces, places } from './village.js';
 
 const moves = [
   ['catch','Lift Furby','Play catch'],
@@ -18,6 +19,14 @@ const rhythms = [
 ];
 const invitations = ['Catch with me!', 'Hug time!', 'Who can jump?', 'Dance with me!', 'Copy my wiggle!', 'Let’s spin!'];
 const jump = ['none','translateY(-20%) rotate(9deg)','scale(1.07,.94)','none'];
+const thoughts = {medicine:'💊',clean:'🫧',energy:'💤',food:'🍎',joy:'💕'};
+const gestures = {
+  medicine:['rotate(-6deg)','rotate(6deg)','rotate(-6deg)'],
+  clean:['rotate(12deg)','rotate(-12deg)','rotate(12deg)'],
+  energy:['translateY(9%) scale(1.05,.88)','translateY(9%) scale(1.05,.88)'],
+  food:['scale(1.1,.9)','scale(.95,1.06)','scale(1.1,.9)'],
+  joy:['rotate(10deg)','rotate(-10deg)']
+};
 const pick = n => Math.floor(Math.random()*n);
 
 export function gardenMarkup(state,connected) {
@@ -26,12 +35,16 @@ export function gardenMarkup(state,connected) {
   const split = Math.floor(count/2);
   const rows = count>3 ? [present.slice(0,split),present.slice(split)] : [present];
   return `<div class="garden" role="group" aria-label="Village map">
-    <div class="bubble" role="status"></div>
+    <div class="trail" hidden>
+      <div class="route" aria-hidden="true"></div>
+      <div class="goal"><b></b><button data-step></button></div>
+    </div>
+    <div class="sky"><div class="bubble" role="status"></div></div>
     <div class="valley">${mapMarkup(state.village)}
     <div class="lawn" data-count="${count}">
       ${rows.map(row=>`<div class="playmates">${row.map(i=>
         `<button class="buddy" data-pal="${i}" aria-pressed="${i===state.active}"
-          ${i===state.active?'data-pet':''}>${petArt(state.pets[i].kind)}<span></span></button>`
+          ${i===state.active?'data-pet':''}>${petArt(state.pets[i].kind)}<span></span><em aria-hidden="true"></em></button>`
       ).join('')}</div>`).join('')}
       <div class="beachBall" aria-hidden="true"></div>
       <div class="gardenEffect" aria-hidden="true"></div>
@@ -50,7 +63,7 @@ export function bondText(state,i,candidates) {
 
 // All animation and idle activity belong to one visible garden. Only a gesture
 // or button press can send Bluetooth commands or change the world save.
-export function gardenView(root,state,initial,quiet) {
+export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
   const {pets,active} = state;
   const present = gardenFriends(state);
   const n = present.length;
@@ -61,9 +74,20 @@ export function gardenView(root,state,initial,quiet) {
   const pals = Object.fromEntries([...lawn.querySelectorAll('.buddy')].map(pal=>[pal.dataset.pal,pal]));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const animations = [];
+  const map=root.querySelector('.valley');
   let idleTimer, replyTimer, invitationTimer, holder=active, lastPosition=-1;
   let busyUntil=0, disposed=false;
   const name = i=>pets[i].name;
+  function think() {
+    for (const i of present) {
+      const pal=pals[i];
+      const request=need(pets[i]);
+      pal.querySelector('em').textContent=thoughts[request] || '';
+      if (request) pal.setAttribute('aria-description',wish(pets[i]));
+      else pal.removeAttribute('aria-description');
+    }
+  }
+  think();
   present.forEach(i=>{
     const pal = pals[i];
     pal.querySelector('span').textContent=name(i);
@@ -82,6 +106,7 @@ export function gardenView(root,state,initial,quiet) {
     for (const a of animations) a.cancel();
     animations.length=0;
     effect.textContent='';
+    bubble.classList.remove('question');
     lawn.classList.remove('hugging');
   }
   function animate(node,frames,duration,delay=0) {
@@ -173,13 +198,78 @@ export function gardenView(root,state,initial,quiet) {
     }
     replyTimer=setTimeout(()=>lawn.classList.remove('hugging'),2140);
   }
+  // Move the whole hit target with the friend. Stay in the clearing so
+  // an invitation never covers a landmark or takes a friend off the map.
+  function walk(i,id) {
+    const pal=pals[i];
+    const {x,y}=centre(i);
+    const width=lawn.clientWidth, height=lawn.clientHeight;
+    const target=id && map.querySelector('[data-place='+id+']');
+    const tx=target ? target.offsetLeft-lawn.offsetLeft : (x>width/2 ? 0 : width);
+    const ty=target ? target.offsetTop-lawn.offsetTop : (y>height/2 ? 0 : height);
+    const room=n===1 ? .2 : n===2 ? .1 : .055;
+    const dx=Math.sign(tx-x)*Math.min(Math.abs(tx-x),width*room);
+    const dy=Math.sign(ty-y)*Math.min(Math.abs(ty-y),height*(n<4 ? .095 : .045));
+    const there=`translate(${dx}px,${dy}px)`;
+    ball.hidden=true;
+    animate(pal,[{transform:'none'},{transform:there,offset:.28},
+      {transform:there,offset:.72},{transform:'none'}],4600);
+    const hops=['none','translateY(-8%) rotate(-6deg)','none','translateY(-8%) rotate(6deg)','none'];
+    pose(i,hops,1250);
+    pose(i,hops,1250,3300);
+  }
+  function offer(i,id) {
+    walk(i,id);
+    bubble.classList.add('question');
+    const accept=document.createElement('button');
+    accept.dataset.offer=id;
+    accept.dataset.helper=i;
+    accept.textContent=name(i)+' · '+places[id].action+'?';
+    const later=document.createElement('button');
+    later.textContent='Not now';
+    later.onclick=()=>{
+      declined.add(pets[i]);
+      say(initial);
+    };
+    bubble.replaceChildren(accept,later);
+  }
+  function ask(i) {
+    const p=pets[i];
+    ball.hidden=true;
+    pose(i,['none',...gestures[need(p)],'none'],1250);
+    const button=document.createElement('button');
+    button.dataset.choose=i;
+    button.textContent=name(i)+' · '+wish(p);
+    bubble.classList.add('question');
+    bubble.replaceChildren(button);
+    schedule();
+  }
   function idle() {
     if (!root.isConnected || document.hidden || document.querySelector('dialog[open]') || reduced.matches) return;
+    if (map.classList.contains('handling')) return schedule();
     stop();
     // Alternate initiators. Friends tend to seek out their favourite playmate.
     lastPosition=n===1?0:lastPosition<0?pick(n):(lastPosition+1+pick(n-1))%n;
     const lead=present[lastPosition];
-    const partner=favouritePal(state,lead,present).pal ?? present[(lastPosition+1)%n];
+    if (need(pets[lead])) return ask(lead);
+    if (!declined.has(pets[lead])) {
+      const familiar=familiarPlaces(state,lead);
+      if (familiar.length) return offer(lead,familiar[pick(familiar.length)]);
+    }
+    const busy=assignment(state.village,lead);
+    if (n===1 && busy) {
+      bubble.textContent=hint() || initial;
+      return schedule();
+    }
+    if (!busy && pick(3)===2) {
+      walk(lead);
+      bubble.textContent=hint() || initial;
+      return schedule();
+    }
+    const {x,y}=centre(lead);
+    const distance=i=>Math.hypot(centre(i).x-x,centre(i).y-y);
+    const nearest=present.filter(i=>i!==lead).sort((a,b)=>distance(a)-distance(b))[0];
+    const partner=favouritePal(state,lead,present).pal ?? nearest ?? lead;
     const pair=n===1?[lead]:[lead,partner];
     const learned=state.garden.learned[lead] || 0;
     const known=present.filter(i=>learned & (1<<i));
@@ -188,7 +278,7 @@ export function gardenView(root,state,initial,quiet) {
     else if (lead===0 || lead===2) toss(lead,partner);
     else dance(lead,lead,pair);
     invitationTimer=setTimeout(()=>{
-      bubble.textContent=invitations[pets[lead].kind%6];
+      bubble.textContent=(n===1 && hint()) || invitations[pets[lead].kind%6];
     },2400);
     schedule();
   }
@@ -207,21 +297,33 @@ export function gardenView(root,state,initial,quiet) {
     schedule();
     return {lead,partner};
   }
+  if (arrival!==undefined && !quiet) {
+    const host=present.find(i=>i!==arrival);
+    if (host!==undefined) {
+      bubble.textContent=name(host)+' says hi to '+name(arrival)+'!';
+      pose(host,jump,560);
+      pose(arrival,jump,560,480);
+      sparkle('💕');
+      reply(initial,3400);
+    }
+  } else if (!quiet && need(pets[active])) {
+    pose(active,['none',...gestures[need(pets[active])],'none'],1100);
+  }
   schedule();
   // Keep an invitation visible until it is answered, cancelled or expires.
   function invite(node) {
     stop();
-    const hint = root.querySelector('[data-move=catch] small');
-    if (hint && node.dataset?.request==='catch') hint.textContent='Tap tummy';
+    const cue = root.querySelector('[data-move=catch] small');
+    if (cue && node.dataset?.request==='catch') cue.textContent='Tap tummy';
     bubble.replaceChildren(node);
     pose(active,jump,480);
     return ()=>{
-      if (hint) hint.textContent=moves[0][1];
+      if (cue) cue.textContent=moves[0][1];
       if (!disposed && root.isConnected && bubble.contains(node)) {
-        bubble.textContent=initial;
+        bubble.textContent=hint() || initial;
         schedule();
       }
     };
   }
-  return {play,say,invite,dispose(){disposed=true;stop();observer.disconnect();}};
+  return {play,say,invite,think,dispose(){disposed=true;stop();observer.disconnect();}};
 }
