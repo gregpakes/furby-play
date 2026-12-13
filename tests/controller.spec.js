@@ -228,6 +228,7 @@ test('piano pairs each light with a note and stops replay on leaving the keyboar
   const pair = [[20,255,0,90],[19,0,71,0,0,0]];
   const expected = [...pair,[20,145,0,255],[19,0,71,0,0,7]];
   await expect.poll(() => page.evaluate(() => calls.writes.filter(b => b[0]!==32))).toEqual(expected);
+  await page.clock.runFor(2000);
   await page.locator('#replay').tap();
   await page.clock.runFor(100);
   await page.locator('[data-mode=cafe]').tap();
@@ -456,7 +457,7 @@ test('tilt to fly and press the head to dive', async ({page}) => {
     await page.clock.runFor(1550);
     const delta = await page.evaluate(()=> Math.round((parseFloat(document.querySelector('.fall').style.left) -
       parseFloat(document.querySelector('.pilot').style.left))*3/100));
-    const direction = delta<0 ? 64 : 128;
+    const direction = delta<0 ? 128 : 64;
     // One noisy sample, even after returning upright, should be ignored.
     await hold(1,200);
     await hold(direction,75);
@@ -660,7 +661,8 @@ test('native piano media plays on tap and replay, with Furby vocals by default',
   await expect.poll(()=>page.evaluate(()=>players.length===2 && players.every(a=>a.currentTime>0))).toBe(true);
   await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).length)).toBe(2);
   await page.locator('#replay').tap();
-  await expect.poll(()=>page.evaluate(()=>players[2]?.currentTime)).toBeGreaterThan(1.25);
+  await expect.poll(()=>page.evaluate(()=>players[2]?.currentTime)).toBeGreaterThan(1.75);
+  await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).length),{timeout:6500}).toBe(4);
   const voice = await page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
   expect(voice).toEqual([[71,0,0,0],[71,0,0,4],[71,0,0,0],[71,0,0,4]]);
   await expect(page.locator('#audioHelp')).toBeHidden();
@@ -684,7 +686,9 @@ test('a fast run including repeated keys waits for each Furby sequence to finish
     await page.clock.runFor(200);
     expect(await pitches()).toEqual(run.slice(0,i));
     await page.evaluate(()=>{report([32,14]);report([32,14]);});
-    await page.clock.runFor(150);
+    await page.clock.runFor(600);
+    expect(await pitches()).toEqual(run.slice(0,i));
+    await page.clock.runFor(1100);
     expect(await pitches()).toEqual(run.slice(0,i+1));
   }
   await expect(page.locator('#stopSinging')).toBeHidden();
@@ -701,6 +705,8 @@ test('silent sensors use timed vocals and stopping drops pending notes',async ({
   await page.clock.runFor(900);
   expect(await pitches()).toEqual([0]);
   await page.clock.runFor(550);
+  expect(await pitches()).toEqual([0]);
+  await page.clock.runFor(500);
   expect(await pitches()).toEqual([0,1]);
   await page.locator('#stopSinging').tap();
   await page.clock.runFor(2000);
@@ -731,4 +737,20 @@ test('Furby side taps can fly without any tilt, and lock the catch',async ({page
   await expect(page.locator('#heard')).toHaveText('✓ Lined up!');
   await page.clock.runFor(5000);
   await expect(page.locator('#points')).toHaveText('1 / 4');
+});
+
+test('an active voice extends the gap and replay respects the current note',async ({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('[data-mode=piano]').tap();
+  await page.locator('.key').first().tap();
+  await page.clock.runFor(100);
+  await page.evaluate(()=>report([32,12]));
+  await page.locator('#replay').tap();
+  const count=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).length);
+  await page.clock.runFor(2100);
+  expect(await count()).toBe(1);
+  await page.evaluate(()=>report([32,14]));
+  await page.clock.runFor(400);
+  expect(await count()).toBe(2);
 });

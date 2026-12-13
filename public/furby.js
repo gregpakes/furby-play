@@ -3,6 +3,8 @@ const serviceId = 'dab91435-b5a1-e29c-b041-bcd562613bde';
 const writeId = 'dab91383-b5a1-e29c-b041-bcd562613bde';
 const listenId = 'dab91382-b5a1-e29c-b041-bcd562613bde';
 
+export const vocalInterval = 1800;
+
 export const actions = {
   hello:  { icon: '👋', label: 'Say hi', words: 'Hey, hey!', code: [39, 3, 1, 1] },
   tickle: { icon: '🪶', label: 'Tickle', words: 'Hee hee!', code: [2, 0, 0, 2] },
@@ -196,18 +198,16 @@ export class Furby {
     session.counts[part] = (index + 1) % responses[part].length;
     return this.#write([0x13, 0, ...responses[part][index]], signal);
   }
-  // A completed GATT write only means the command was sent. Wait separately
-  // for GeneralPlus SequenceEnded so keepalives and sensor reports still flow.
-  async note(index, signal = new AbortController().signal) {
+  // A short SequenceEnded notification can belong to an earlier action.
+  // Never shorten the vocal gap. A continuing sequence can extend it.
+  async note(index, signal) {
     const session = this.#session;
     if (!session?.writer || !Number.isInteger(index) || index < 0 || index > 7) return;
     await this.#write([0x13, 0, 71, 0, 0, index], signal);
     if (session !== this.#session || signal.aborted) return;
     await new Promise(resolve => {
-      const started = performance.now();
-      let playing = false;
-      // Some bridges only deliver sensor reports. Use the replay tempo there.
-      let timer = setTimeout(finish, 1250);
+      const start = performance.now();
+      let timer = setTimeout(finish, vocalInterval);
       function finish() {
         clearTimeout(timer);
         session.noteStatus = undefined;
@@ -215,11 +215,11 @@ export class Furby {
         resolve();
       }
       session.noteStatus = status => {
-        if (status === 0x0c) playing = true;
-        if (status !== 0x0e || (!playing && performance.now() - started < 150)) return;
-        session.noteStatus = undefined;
+        if (![0x07,0x0c,0x0e].includes(status)) return;
+        const elapsed = performance.now() - start;
+        const remaining = status === 0x0e ? Math.max(vocalInterval - elapsed,300) : 3500 - elapsed;
         clearTimeout(timer);
-        timer = setTimeout(finish, 65);
+        timer = setTimeout(finish, Math.min(remaining,3500 - elapsed));
       };
       signal.addEventListener('abort', finish, {once:true});
     });

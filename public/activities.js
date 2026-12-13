@@ -1,9 +1,9 @@
 import { world } from './world.js';
 import { enableSound, pianoSound } from './sound.js';
-import { actions, cafe, care } from './furby.js';
+import { actions, cafe, care, vocalInterval } from './furby.js';
 
 const el = id => document.getElementById(id);
-const lists = { play: actions, cafe, care };
+const lists = { play: actions, cafe, care, vocalInterval };
 const greetings = { play: 'Hi there!', cafe: 'Feed me!', care: 'Hug me!', piano: 'La la la!', game: 'Ready?' };
 const notes = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Ti', 'Do'];
 const targets = {
@@ -150,8 +150,10 @@ export function activities(connection, light, tones) {
   };
   el('replay').onclick = () => {
     if (playback) return stopMusic();
-    stopSinging();
-    const interval = sing.checked && connection.state === 'connected' ? 1.25 : .48;
+    // Replace the pending live notes, but let the one in Furby's speaker finish.
+    waiting.length = 0;
+    showWaiting();
+    const interval = sing.checked && connection.state === 'connected' ? vocalInterval / 1000 : .48;
     playback = {cancel: pianoSound([...tune], interval)};
     let next = 0;
     el('replay').textContent = 'Stop';

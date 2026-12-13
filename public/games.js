@@ -196,7 +196,8 @@ export function startGame(root, game, active, setLight, connection, complete) {
       if (direction === 'upright' && now - since >= 150) ready = true;
       if (!ready || !direction || direction === 'upright' || now - since < 230) return;
       ready = false;
-      input(direction);
+      // Furby faces the player, so its own left is the player’s right.
+      input(direction === 'left' ? 'right' : 'left');
     };
     controls.innerHTML = ['Left','Middle','Right'].map((label,i) =>
       `<button data-input="${i}">${label}</button>`).join('');
