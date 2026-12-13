@@ -15,7 +15,10 @@ button:focus-visible,a:focus-visible{outline:4px solid #4521a9;outline-offset:4p
 button:active{transform:translateY(3px) scale(.97)}
 button svg{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 #connect,#forget{background:var(--violet);box-shadow:0 4px #5323bc;color:white;gap:8px;border-radius:40px;min-height:50px;padding:0 23px;font-size:1.15rem}
-#help,#close{border:2px solid #e8def8;color:#7046bc;border-radius:50%;width:48px;height:48px;font-size:1.6rem}
+#help,#close{border:2px solid #e8def8;color:#7046bc;border-radius:30px;height:48px}
+#help{gap:7px;font-size:17px;padding:0 14px;white-space:nowrap}
+#help span{background:#efe6ff;border-radius:50%;width:24px;line-height:24px;font-size:19px}
+#close{width:44px;height:44px;flex-shrink:0;font-size:1.6rem}
 #status{gap:8px;color:#766989;font-size:16px}
 #status:before{content:"";width:11px;height:11px;background:#b7adc7;border-radius:50%}
 #status.live:before{background:#13bb86}
@@ -46,17 +49,31 @@ button svg{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:2
 #snack{--bg:#cef4da;--shadow:#91daac}
 #meow{--bg:#ffdabe;--shadow:#f5b888}
 #hiccup{--bg:#c8edff;--shadow:#91cef1}
-dialog{position:relative;width:min(90%,510px);padding:30px;color:inherit;border:none;border-radius:28px;font-weight:700}
+dialog{width:min(94%,560px);max-height:92vh;max-height:92dvh;overflow:hidden;padding:0;color:inherit;border:none;border-radius:28px;font-weight:700;font-size:16px;line-height:1.45}
+dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:#1e134690}
-dialog h2{padding-right:45px;font-size:28px}
-#close{position:absolute;right:15px;top:15px}
-#support,a{color:#6534c5}
+.guide-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 24px 12px}
+.guide-body{padding:0 24px 22px;overflow:auto;overscroll-behavior:contain}
+dialog h2{font-size:clamp(23px,4vw,29px)}
+dialog h3{font:600 21px Fredoka,sans-serif}
+a{color:#6534c5}
+#support{margin:0 0 18px;padding:12px 15px;background:#fff2ce;color:#704409;border-radius:16px}
+#support.available{background:#d9faeb;color:#145b4e}
+.steps{margin:0;padding:0;counter-reset:step;list-style:none}
+.steps li{position:relative;padding-left:45px;margin-bottom:16px;counter-increment:step}
+.steps li::before{content:counter(step);position:absolute;left:0;top:0;width:33px;border-radius:50%;text-align:center;color:#6631be;background:#eee5ff;font:600 19px/33px Fredoka,sans-serif}
+.steps b{display:block;font:600 19px Fredoka,sans-serif;margin-bottom:4px}
+#remember,.check{color:#625478;font-size:15px}
+details{margin-top:12px;border-top:1px solid #eee6fc}
+details p{margin:0 0 14px}
+summary{cursor:pointer;padding:14px 0 4px;color:#6534c5;font-weight:900}
+details[open] summary{padding-bottom:12px}
+#testLight{border-radius:24px;background:#225ad6;color:white;font-size:18px;padding:12px 20px}
+#retry{width:100%}
 #retry,#openSafari{background:var(--violet);color:white;min-height:48px;border-radius:24px;padding:0 22px}
 #openSafari{display:inline-flex;align-items:center;text-decoration:none}
-#forget{margin-top:14px}
+#forget{margin-top:18px;background:#fff2f1;color:#932e47;box-shadow:none;font-size:17px}
 footer{text-align:center;color:#766989;font-size:14px;font-weight:700;margin:30px 0 0}
-li{margin-bottom:12px}
-ol{padding-left:1.25em}
 [hidden]{display:none!important}
 @media (hover:hover){button:hover{transform:translateY(-3px)}}
 @media(max-width:900px) and (orientation:portrait){
@@ -65,12 +82,23 @@ ol{padding-left:1.25em}
   .action{min-height:146px;font-size:24px}
   .action span{font-size:56px}
 }
+@media(max-width:840px){
+  header{gap:10px}
+  #connect{padding:0 16px}
+  #help{padding:0 10px}
+}
 @media(max-width:740px){
   header{gap:10px;flex-wrap:wrap}
   h1{font-size:28px}
   #connect{padding:0 13px;font-size:16px;min-height:44px}
-  #help{width:44px;height:44px}
-  #status{order:4;width:100%;justify-content:center;font-size:14px}
+  #help{height:44px;font-size:15px;padding:0 10px;order:4}
+  #status{flex:1 0 38%;order:3;font-size:15px}
+  header{display:grid;grid-template-columns:1fr auto}
+  #help,#connect{justify-self:end}
+  .guide-head{padding:14px 16px 10px}
+  .guide-body{padding:0 16px 18px}
+  .steps li{padding-left:38px}
+  .steps li::before{width:29px;line-height:29px}
   #actions{grid-template-columns:repeat(3,1fr);gap:16px 12px}
   .action{min-height:100px;gap:3px;border-radius:20px;font-size:19px;padding:10px 5px}
   .action span{font-size:42px}
@@ -90,4 +118,8 @@ ol{padding-left:1.25em}
   #connect svg{display:none}
   header{gap:6px}
 }
-@media(max-width:345px){h1 img{display:none}}
+@media(max-width:360px){
+  h1 img,#help span{display:none}
+  #status{font-size:13px}
+  #help{font-size:14px}
+}

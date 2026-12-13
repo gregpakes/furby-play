@@ -4,6 +4,10 @@ A touch-friendly Bluetooth remote for a 2016 Furby Connect. Choose from eight an
 
 ![Furby Play in landscape preview mode](docs/preview.png)
 
+Tap **How to connect** for a guide that changes with the connection state. Once paired, use **Turn antenna blue** to test the toy.
+
+See [feature ideas and notes from the Android app](docs/feature-ideas.md) for possible next steps.
+
 ## Use it on an iPad
 
 1. Open [furby-play.com](https://furby-play.com/) in a regular Safari tab on iPadOS 18 or later. Bookmark the address so you return to the same site.
@@ -23,7 +27,7 @@ The page saves the browser's site-specific device ID in local storage after a su
 If the toy sleeps or moves out of range, the open page retries at intervals of 1, 2, 4, 8 and then 12 seconds. Wake the toy and bring the page back to the foreground. iPadOS can suspend background pages.
 
 - **Disconnect** pauses automatic retries until you tap **Reconnect**.
-- **? → Forget this Furby** removes the saved choice and asks the browser to forget the device if supported.
+- **How to connect → Forget this Furby** removes the saved choice and asks the browser to forget the device if supported.
 - Clearing site data, revoking permissions, changing the site address or using a browser without saved-device support may require choosing the toy again.
 
 To check persistence on real hardware, close the tab while connected, reopen the bookmark and check that the same toy connects without a picker. Repeat with the toy asleep, then wake it. If Bluetooth access is missing, check extension and Bluetooth permissions and avoid Private Browsing.

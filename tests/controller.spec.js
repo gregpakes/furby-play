@@ -174,3 +174,39 @@ test('an inactive extension shows permission guidance without an install link', 
   await expect(page.locator('#store')).toBeHidden();
   await expect(page.locator('#retry')).toHaveText('Reload page');
 });
+
+test('the guide describes the iPad permissions and bookmark before pairing', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'bluetooth', {value:undefined}));
+  await page.goto('/');
+  await page.getByRole('button', {name:'How to connect'}).tap();
+  await expect(page.locator('#setup')).toContainText('Other Websites');
+  await expect(page.locator('#setup')).toContainText('Allow Extension');
+  await page.getByText('Save to the iPad Home Screen').tap();
+  await expect(page.locator('#homeHelp p')).toBeVisible();
+  await expect(page.locator('#homeHelp p')).toContainText('Open as Web App');
+  await expect(page.locator('#testLight')).toBeHidden();
+});
+
+test('the connected guide tests the real antenna command and returns to play', async ({page}) => {
+  await mockBluetooth(page);
+  await page.locator('#help').tap();
+  await expect(page.locator('#firstPair')).toBeHidden();
+  await page.getByRole('button', {name:'Turn antenna blue'}).tap();
+  await expect(page.locator('dialog')).toBeHidden();
+  await expect(page.getByRole('button', {name:'Blue'})).toHaveAttribute('aria-pressed','true');
+  await expect.poll(() => page.evaluate(() => calls.writes)).toContainEqual([20,0,0,255]);
+});
+
+test('a refused Bluetooth prompt leads to the permission instructions', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'bluetooth', {value:{
+    async requestDevice() { throw new DOMException('Denied', 'NotAllowedError'); }
+  }}));
+  await page.goto('/');
+  await page.locator('#help').tap();
+  await expect(page.locator('#firstPair')).toContainText('green dot');
+  await page.locator('#retry').tap();
+  await expect(page.locator('#notice')).toContainText('Bluetooth access was blocked');
+  await page.locator('#help').tap();
+  await expect(page.locator('#trouble')).toHaveAttribute('open','');
+  await expect(page.locator('#trouble')).toContainText('Privacy & Security');
+});

@@ -21,7 +21,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l13 12-6 5V1l6 5L5 18"/></svg>
       <span>Connect Furby</span>
     </button>
-    <button id="help" aria-label="Connection help">?</button>
+    <button id="help" aria-label="How to connect" aria-haspopup="dialog"><span aria-hidden="true">?</span> How to connect</button>
   </header>
   <main>
     <div id="notice" role="status" hidden></div>
@@ -100,30 +100,56 @@
   </main>
   <footer>Unofficial fan project for Furby Connect. Independent of Hasbro.</footer>
   <dialog aria-labelledby="title">
-    <button id="close" aria-label="Close">×</button>
-    <h2 id="title">Connect your Furby</h2>
-    <p id="support" role="status"></p>
-    <div id="setup" hidden>
-      <ol>
-        <li>Open <b>furby-play.com</b> in a regular Safari tab. Avoid Private Browsing and in-app browsers.</li>
-        <li>Go to <b>Settings → Apps → Safari → Extensions → beacio</b>. Turn on <b>Allow Extension</b>.</li>
-        <li>Under <b>Permissions</b>, allow <b>furby-play.com</b>. If you only see <b>Other Websites</b>, choosing <b>Allow</b> gives beacio access across sites.</li>
-        <li>Return to Safari and reload this page.</li>
-      </ol>
-      <p><a href="https://beacio.com/setup-verify" target="_blank" rel="noopener">Check beacio in Safari</a></p>
-      <p id="store">Missing from Extensions? <a href="https://apps.apple.com/gb/app/beacio/id6761301368" target="_blank" rel="noopener">Get beacio</a></p>
+    <div class="guide-head">
+      <h2 id="title">Connect your Furby</h2>
+      <button id="close" aria-label="Close">×</button>
     </div>
-    <div id="shortcut" hidden>
-      <a id="openSafari" href="x-safari-https://furby-play.com/">Open in Safari</a>
-      <p>If the button doesn’t open Safari, type <b>furby-play.com</b> in Safari.</p>
-      <p>For a working shortcut, tap <b>Share → Add to Home Screen</b> in Safari. Turn off <b>Open as Web App</b>, then tap <b>Add</b>.</p>
+    <div class="guide-body">
+      <p id="support" role="status"></p>
+      <div id="setup" hidden>
+        <ol class="steps">
+          <li><b>Open Safari on your iPad</b>Use a regular tab at <strong>furby-play.com</strong>. Avoid Private Browsing and browsers inside other apps.</li>
+          <li><b>Turn on beacio</b><span id="store">First time? <a href="https://apps.apple.com/gb/app/beacio/id6761301368" target="_blank" rel="noopener">Get beacio</a>. </span>Open Settings → Apps → Safari → Extensions → beacio. Turn on <strong>Allow Extension</strong> for your profile.</li>
+          <li><b>Allow website access</b>Under Permissions, allow <strong>furby-play.com</strong>. If only <strong>Other Websites</strong> is listed, set it to <strong>Allow</strong>. This lets the extension run across sites.</li>
+          <li><b>Come back to Safari</b>Reload this page. Wake Furby and turn on Bluetooth. Tap <strong>Connect Furby</strong> and choose <strong>Furby</strong>.</li>
+        </ol>
+        <p class="check"><a href="https://beacio.com/setup-verify" target="_blank" rel="noopener">Check beacio in Safari ↗</a> (requires access to beacio.com)</p>
+      </div>
+      <div id="shortcut" hidden>
+        <a id="openSafari" href="x-safari-https://furby-play.com/">Open in Safari</a>
+        <p>If Safari doesn’t open, type <b>furby-play.com</b> in Safari.</p>
+        <h3>Replace the Home Screen shortcut</h3>
+        <ol class="steps">
+          <li><b>Start in Safari</b>On Furby Play, tap Share → Add to Home Screen. Look under View More if needed.</li>
+          <li><b>Turn off Open as Web App</b>Tap Add. The new icon opens a browser tab where beacio can run.</li>
+          <li><b>Try the new icon</b>Check that Safari opens and Furby connects before removing the old icon.</li>
+        </ol>
+      </div>
+      <div id="pairing" hidden>
+        <ol class="steps" id="firstPair">
+          <li><b>Wake your 2016 Furby Connect</b>Remove the sleep mask and wiggle the antenna until the eyes light up. Keep Furby close and turn on Bluetooth.</li>
+          <li><b>Choose Furby on this page</b>Tap <strong id="pairLabel">Connect Furby</strong>, allow Bluetooth access if asked, then select <strong>Furby</strong> if a list appears. You can skip pairing in Settings.</li>
+          <li><b>Look for the green dot</b>When the page says <strong>Connected</strong>, tap <strong>Blue</strong> under Antenna light. Check the toy’s antenna. In Preview, only the picture changes.</li>
+        </ol>
+        <div id="liveHelp" hidden>
+          <p>Try the antenna light, then tap <b>Say hi</b> on the main screen to hear Furby speak.</p>
+          <button id="testLight">Turn antenna blue</button>
+        </div>
+        <p id="remember"></p>
+      </div>
+      <button id="retry">Reload page</button>
+      <details id="trouble">
+        <summary>Can’t find or connect to Furby?</summary>
+        <p><b>No Furby in the list?</b> Remove the sleep mask and move the antenna. Close any other tab or app using Furby, including on other devices. If the eyes stay dark, check the batteries.</p>
+        <p><b>Bluetooth permission denied?</b> On iPad, open Settings → Privacy &amp; Security → Bluetooth. Allow beacio if it’s listed. Return to Safari and try again.</p>
+        <p><b>Still reconnecting?</b> Keep this tab visible and give Furby a few seconds. <span id="changeToy">To choose a different toy, tap <b>Forget this Furby</b> below, then connect again.</span></p>
+      </details>
+      <details id="homeHelp">
+        <summary>Save to the iPad Home Screen</summary>
+        <p>In Safari tap <b>Share → Add to Home Screen</b>. Turn <b>Open as Web App</b> off, then tap Add. This keeps the shortcut in your browser. Use Safari with beacio enabled.</p>
+      </details>
+      <button id="forget">Forget this Furby</button>
     </div>
-    <div id="pairing" hidden>
-      <p>Turn on Bluetooth, wake your 2016 Furby Connect and keep it close. Choose <b>Furby</b> when asked. Allow Bluetooth access if prompted, then try a colour.</p>
-      <p id="remember"></p>
-    </div>
-    <button id="retry">Reload page</button>
-    <button id="forget">Forget this Furby</button>
   </dialog>
 </body>
 </html>

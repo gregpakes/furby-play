@@ -66,8 +66,8 @@ export class Furby {
       session.timer = setInterval(() => this.#write([0x20, 0x06]), 3500);
       this.#onState('connected', device);
     } catch (error) {
-      if (knownDevice && ['NotAllowedError', 'SecurityError'].includes(error.name)) {
-        this.#end(session, 'permission');
+      if (['NotAllowedError', 'SecurityError'].includes(error.name)) {
+        this.#end(session, knownDevice ? 'permission' : 'blocked');
       } else {
         this.#end(session, error.name === 'NotFoundError' && !session.device ? 'cancelled' : 'failed');
       }

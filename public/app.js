@@ -23,7 +23,8 @@ function render(state, remembered) {
   const note = {
     retrying: 'Wake Furby and keep it close. We’ll keep trying.',
     permission: 'This browser needs permission again. Tap Connect Furby to choose your toy.',
-    failed: 'We couldn’t connect. Wake Furby, close any other apps using it and try again.',
+    blocked: 'Bluetooth access was blocked. Open How to connect to check your permissions.',
+    failed: 'We couldn’t connect. Wake Furby and close other apps using it. Tap How to connect for help.',
     cancelled: 'No Furby selected. You can still try the buttons here.'
   }[state];
   el('notice').hidden = !note;
@@ -37,6 +38,8 @@ function render(state, remembered) {
 
 function updateHelp() {
   const api = bluetoothAPI();
+  const live = connection.state === 'connected';
+  const reconnect = connection.remembered && connection.state !== 'permission';
   const standalone = navigator.standalone === true ||
     (navigator.maxTouchPoints > 1 && matchMedia('(display-mode: standalone)').matches);
   const { beacioInstalled, beacioExtension } = document.documentElement.dataset;
@@ -47,29 +50,42 @@ function updateHelp() {
   el('store').hidden = detected;
   el('shortcut').hidden = !window.isSecureContext || !!api || !standalone;
   el('pairing').hidden = !ready;
-  el('retry').hidden = !showSetup && (!ready || connection.busy || connection.state === 'connected');
-  el('retry').textContent = ready ? 'Connect Furby' : 'Reload page';
+  el('homeHelp').hidden = !el('shortcut').hidden;
+  el('changeToy').hidden = !connection.remembered;
+  el('firstPair').hidden = live || connection.busy;
+  el('liveHelp').hidden = !live;
+  el('retry').hidden = !showSetup && (!ready || connection.busy || live);
+  el('pairLabel').textContent = reconnect ? 'Reconnect' : 'Connect Furby';
+  el('retry').textContent = ready ? el('pairLabel').textContent : 'Reload page';
+  el('title').textContent = live ? 'Playing with Furby' : showSetup ? 'Set up Safari on iPad' :
+    !el('shortcut').hidden ? 'Open in Safari' : 'Connect your Furby';
+  support.classList.toggle('available', ready && connection.state !== 'blocked');
 
   if (!window.isSecureContext) {
     support.textContent = 'Open https://furby-play.com in Safari to use Bluetooth.';
   } else if (ready) {
-    support.textContent = connection.state === 'connected' ? 'Furby is connected.' :
+    support.textContent = live ? 'Furby is connected.' :
+      connection.state === 'blocked' ? 'Bluetooth permission was denied. Check the settings below.' :
+      connection.busy ? 'Waiting for Furby. Keep the toy awake and nearby.' :
       api === navigator.beacio ? 'beacio is ready to connect.' : 'Web Bluetooth is available.';
     el('remember').textContent = api.getDevices
-      ? 'Use the same tab or Safari profile to reconnect automatically. Disconnect pauses this until you tap Reconnect.'
+      ? 'Wake Furby and use the same Safari profile to reconnect automatically. If you tapped Disconnect, tap Reconnect.'
       : 'This browser may ask you to choose Furby again when you reopen the page.';
   } else if (standalone) {
-    support.textContent = 'This Home Screen web app can’t use the Safari extension.';
+    support.textContent = 'This Home Screen web app can’t use beacio. Open the site in Safari to connect.';
   } else {
     support.textContent = detected
       ? 'beacio is detected, but Bluetooth access isn’t ready. Check its permission for this site.'
-      : 'Web Bluetooth is unavailable in this tab. If beacio is already installed, check its Safari permissions.';
+      : 'Web Bluetooth is unavailable in this tab. Already have beacio? Check steps 2 and 3.';
   }
 }
 
 function help() {
   updateHelp();
+  el('trouble').open = ['blocked', 'failed', 'retrying'].includes(connection.state);
+  el('homeHelp').open = false;
   dialog.showModal();
+  dialog.querySelector('.guide-body').scrollTop = 0;
 }
 
 // Extension permission can change while the setup screen is open. Never
@@ -95,6 +111,11 @@ el('retry').onclick = () => {
   if (!connection.busy && connection.state !== 'connected') connection.pair();
 };
 el('help').onclick = help;
+el('testLight').onclick = () => {
+  if (connection.state !== 'connected') return;
+  dialog.close();
+  el('palette').querySelector('[aria-label="Blue"]').click();
+};
 el('close').onclick = () => dialog.close();
 el('forget').onclick = () => {
   connection.forget();
