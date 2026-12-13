@@ -1,6 +1,6 @@
-import { packs } from './pack-index.js';
+import { packs, movieDigests } from './pack-index.js';
 
-// Restore TU011010 under a fresh name. Furby chooses storage by filename.
+// Install under a fresh name. Furby chooses storage by filename.
 // Never reuse a partial name or offer controls on the strength of a name alone.
 export const original = 'TU011010';
 const copyName = /^TU98[0-9]{4}$/;
@@ -14,16 +14,27 @@ export function freshName(slots) {
   }
 }
 
-// Only after a complete, unambiguous scan with no active pack. A previous
-// successful upload can be activated without sending the file again.
-function restoreOption(slots) {
-  const ready = slots.find(s=>s.pack.catalogueId===original && !s.pack.issue);
-  if (ready) return {kind:'activate',index:ready.index};
-  const partial = slots.find(s=>s.pack.id===original && s.pack.shorter && s.pack.bytes>0);
-  if (!partial) return;
-  // Slots 8–13 are too small for the 845,292-byte file.
-  if (slots.filter(s=>s.index<8).length>=8) return;
-  return {kind:'upload',index:partial.index};
+// Slots 0–1 hold 2 MB, 2–7 hold 1 MB and 8–13 hold 0.5 MB.
+// Only TU022140 fits the small slots. Furby chooses the actual destination.
+export function capacity(slots) {
+  const large = 8-slots.filter(s=>s.index<8).length;
+  return {large,small:14-slots.length-large};
+}
+
+// Only built after a complete inventory. Prefer a verified copy over any
+// partial copies and never offer a duplicate download of a stored pack.
+function libraryFor(slots) {
+  const {large,small} = capacity(slots);
+  return Array.from(movieDigests.keys(),id=>{
+    const {bytes} = packs.get(id);
+    const copies = slots.filter(s=>s.pack.catalogueId===id);
+    const ready = copies.find(s=>s.active && !s.pack.issue) || copies.find(s=>!s.pack.issue);
+    if (ready) return {id,bytes,index:ready.index,status:ready.active?'Active':'Stored',
+      kind:ready.active ? null : 'activate'};
+    const fits = large>0 || (bytes<=524288 && small>0);
+    const status = !copies.length ? 'Available' : copies.some(s=>s.pack.shorter) ? 'Incomplete' : 'Unverified';
+    return {id,bytes,status,kind:fits ? 'upload' : null};
+  });
 }
 
 // GeneralPlus status reports, as documented by pdjstone/furby-web-bluetooth.
@@ -50,9 +61,12 @@ export function packFrom(data,index) {
   id = id.toUpperCase();
   const bytes = data.getUint8(10)*65536 + data.getUint16(11);
   const checksum = data.getUint32(13);
-  const restored = packs.get(original);
-  const catalogueId = copyName.test(id) && bytes===restored.bytes && checksum===restored.checksum
-    ? original : id;
+  // A generated name alone proves nothing. Only accept one exact match.
+  const matches = copyName.test(id) ? [...movieDigests.keys()].filter(key=>{
+    const entry = packs.get(key);
+    return bytes===entry.bytes && checksum===entry.checksum;
+  }) : [];
+  const catalogueId = matches.length===1 ? matches[0] : id;
   const entry = packs.get(catalogueId);
   // The toy reports metadata only. A shorter file suggests an interrupted
   // download, but a size comparison alone cannot prove how it got there.
@@ -70,25 +84,29 @@ export async function inspectPacks(read) {
   const inventory = slotsFrom(await read());
   if (!inventory) return {message:'No clear reply. Keep Furby awake and nearby, then try again.'};
   const {slots,uncertain} = inventory;
-  if (!slots.length) return {slots,message:'No downloaded packs found. Furby can still play all the usual games.'};
+  if (!slots.length) return {slots,library:libraryFor(slots),message:'No downloaded packs found. Furby can still play all the usual games.'};
   for (const slot of slots) {
     slot.pack = packFrom(await read(slot.index),slot.index);
     if (!slot.pack) return {slots,message:'Furby didn’t finish sending the pack details. Try checking again.'};
   }
   const active = slots.find(s=>s.active);
   if (uncertain) return {slots,message:'Furby didn’t report one clear active pack. Playback is off.'};
+  if (active?.pack.issue) return {slots,message:active.pack.id+' · '+active.pack.issue+'. Playback is off.'};
+  const library = libraryFor(slots);
   if (!active) {
-    const restore = restoreOption(slots);
+    // Retain the original recovery shortcut and its prefix check.
+    const option = library.find(item=>item.id===original);
+    const partial = slots.find(s=>s.pack.id===original && s.pack.shorter && s.pack.bytes>0);
+    const restore = option.kind==='activate' ? {kind:'activate',index:option.index} :
+      option.kind && partial ? {kind:'upload',index:partial.index} : undefined;
     const message = restore?.kind==='activate' ? 'The complete TU011010 pack is stored. Activate it to play its reactions.' :
       restore ? 'No pack is active. TU011010 looks incomplete. You can restore a complete copy.' :
-      slots.some(s=>s.pack.id===original && s.pack.shorter && s.pack.bytes>0) ?
+      partial ?
         'There’s no free slot large enough for TU011010. Nothing was erased.' :
         'No pack is active. Only an active pack can play theatre reactions. Furby’s other games still work.';
-    return {slots,message,restore};
+    return {slots,message,restore,library};
   }
-  const {catalogueId:id,issue} = active.pack;
-  if (issue) return {slots,message:id+' · '+issue+'. Playback is off.'};
-  return {slots,id,titles:active.pack.titles};
+  return {slots,library,id:active.pack.catalogueId,titles:active.pack.titles};
 }
 
 // A button chooses a numbered reaction, never arbitrary Bluetooth bytes.

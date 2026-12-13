@@ -1,7 +1,7 @@
 import { findStyle } from './styles.js';
 import { examples } from './furbish.js';
 import { fetchPack, transferPack } from './pack-transfer.js';
-import { inspectPacks, reactionFor } from './packs.js';
+import { inspectPacks, reactionFor, original } from './packs.js';
 
 // Furby Connect (2016) GeneralPlus protocol, documented by Jeija/bluefluff.
 const serviceId = 'dab91435-b5a1-e29c-b041-bcd562613bde';
@@ -243,12 +243,14 @@ export class Furby {
   async checkPacks(signal) {
     const session = this.#session;
     if (!session?.listener) return {message:'This connection can’t receive replies. Reconnect in Safari and try again.'};
-    if (!session.writer || signal.aborted || session.packReply || session.restoring) return;
+    // Closing a transfer and reopening the theatre can happen in the same turn.
+    if (session.restoring) await session.restoring.done;
+    if (session!==this.#session || !session.writer || signal.aborted || session.packReply || session.restoring) return;
     session.playable = session.offer = null;
     const result = await this.#scan(session,signal);
     if (signal.aborted || session!==this.#session) return;
     if (result.id) session.playable = {id:result.id,signal};
-    if (result.restore) session.offer = {result,signal};
+    if (result.library) session.offer = {result,signal};
     return result;
   }
 
@@ -282,30 +284,38 @@ export class Furby {
     return result;
   }
 
-  async restorePack(lifetime,progress) {
+  // The caller must request the exact operation offered by this scan.
+  // A movie can ask for activation but can never turn it into a download.
+  async changePack(id,kind,lifetime,progress,cancelSignal=lifetime) {
     const session = this.#session;
-    if (!session?.offer || session.offer.signal!==lifetime || lifetime.aborted || session.restoring)
-      throw Error('Check the stored packs again before restoring.');
-    const initial = session.offer.result;
+    const initial = session?.offer?.result;
+    const option = initial?.library.find(item=>item.id===id);
+    if (!option?.kind || option.kind!==kind || session.offer.signal!==lifetime ||
+        lifetime.aborted || cancelSignal.aborted || session.restoring)
+      throw Error('Check the stored packs again before continuing.');
     session.offer = session.playable = null;
     const job = session.restoring = new AbortController();
+    let finish;
+    job.done = new Promise(resolve=>{finish=resolve;});
     const {signal} = job;
     const cancel = ()=>job.abort();
     lifetime.addEventListener('abort',cancel,{once:true});
+    cancelSignal.addEventListener('abort',cancel,{once:true});
     let started=false;
     try {
       let bytes, file;
-      if (initial.restore.kind==='upload') {
-        progress('Downloading and checking TU011010…');
-        const partial = initial.slots.find(s=>s.index===initial.restore.index).pack;
-        bytes = await fetchPack(partial,signal);
+      if (kind==='upload') {
+        progress('Downloading and checking '+id+'…');
+        const partial = id===original && initial.restore?.kind==='upload'
+          ? initial.slots.find(s=>s.index===initial.restore.index).pack : undefined;
+        bytes = await fetchPack(id,signal,partial);
       }
-      if (signal.aborted) throw Error('Restore stopped.');
+      if (signal.aborted) throw Error('Pack change stopped.');
       // Reserve the GATT queue only after the network step. Playback, sensor
       // setup and idle keepalives must not interleave with the file stream.
       const transfer = session.transfer = {signal};
       await session.queue;
-      if (signal.aborted) throw Error('Restore stopped.');
+      if (signal.aborted) throw Error('Pack change stopped.');
       if (bytes) {
         try {
           file = await timed(session.service.getCharacteristic(fileId),6000);
@@ -318,9 +328,10 @@ export class Furby {
       transfer.scan = ()=>this.#scan(session,signal,transfer);
       transfer.command = data=>this.#write(data,signal,()=>{ started=true; },transfer);
       transfer.chunk = data=>this.#write(data,signal,null,transfer,file);
-      const result = await transferPack(transfer,initial,bytes,progress);
-      if (signal.aborted || session!==this.#session) throw Error('Restore stopped.');
+      const result = await transferPack(transfer,initial,id,bytes,progress);
+      if (signal.aborted || session!==this.#session) throw Error('Pack change stopped.');
       session.playable = {id:result.id,signal:lifetime};
+      session.offer = {result,signal:lifetime};
       return result;
     } catch (error) {
       // A partial stream has no safe retry offset. End this connection
@@ -330,7 +341,9 @@ export class Furby {
       throw error;
     } finally {
       lifetime.removeEventListener('abort',cancel);
+      cancelSignal.removeEventListener('abort',cancel);
       session.transfer = session.restoring = undefined;
+      finish();
     }
   }
 

@@ -44,3 +44,18 @@ export const packs = new Map([
   ['TU022130',{bytes:451948, checksum:0xF37C9FCA, clips:[["Ghost",0,3,5],["Metafurb",1,2,6],["Unsteady",2,3,5],["Best Song",3,3,5],["Gorilla",4,2,6]]}],
   ['TU022140',{bytes:485406, checksum:0x83EE0FD5, clips:[["Best Song",0,3,5],["Gorilla",1,2,6],["Cat Sing",2,2,6],["Superfurb",3,2,6],["Dog Hand",4,2,6]]}],
 ]);
+
+// Only these English movie packs can be downloaded. SHA-256 of the pinned archive files.
+export const movieDigests = new Map([
+  ['TU011010','deafd2508e873fe108931dadb74995ffdf4a970e81a9f0c5828fafcc9fb85a14'],
+  ['TU010950','8517869774be14c02227a79546dcc90a16678112d26955361b9ffce8ea921ed7'],
+  ['TU010600','2bc53dc28e9d8450d4c23606c9c650a8654dd6e73592bd2fc895dce9e33a098f'],
+  ['TU011880','206d954b2ecedf6888271f99bc67d5888497bd4b0868000148eca871660c01b4'],
+  ['TU011920','f58c70b489085b19ba4db47fe820b1561ff9e3cebd93fa6c0d95cd1c3d739032'],
+  ['TU012640','946597f724e9cc2c354af87e698aacfd0bb9f44966608d13da75a12ac0650938'],
+  ['TU012700','a567264b95594b0a94e7da41beed274f3e9c482849adc44e864dce1d69211ca8'],
+  ['TU012720','c0d10e56e09d6ce6422ed0f85d991c885f5ef950aab3c9d7cd3d422e97777d66'],
+  ['TU012750','ba58660e6e1ee3f46bf6d89b1e5d533369e1e7875180cace79f5cf53e8014db9'],
+  ['TU012760','30f4f4a98bd5fa42d8df8898f6a97bb016991ee9d9fbd7c55981dff3b05d9348'],
+  ['TU022140','daded05b64c44c6a623b741f5f188ef4457c382d4cf1b0d2111245133053aa48'],
+]);

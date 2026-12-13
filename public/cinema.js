@@ -114,6 +114,7 @@ export function cinema(connection,gardenFriends) {
   const mode = find('.movieMode');
   const shelf = find('.filmShelf select');
   let scan, checking, activePack, download, video, currentMovie, stopFollowing;
+  const installed = new Set();
   let page=0, lastButton;
   let browsing = false;
   shelf.add(new Option('All '+movies.length+' clips',''));
@@ -146,11 +147,18 @@ export function cinema(connection,gardenFriends) {
     menu();
   }
 
+  // Keep the current track for shared clips. Otherwise prefer the shelf
+  // the player chose, then the first verified alternative in catalogue order.
+  function packFor(movie) {
+    if (movie.tracks.has(activePack)) return activePack;
+    if (installed.has(shelf.value) && movie.tracks.has(shelf.value)) return shelf.value;
+    return [...movie.tracks.keys()].find(id=>installed.has(id));
+  }
+
   function showPage(number) {
     const list = programmes.get(shelf.value) || movies;
     const pages = Math.ceil(list.length/3);
     page = number;
-    error.hidden = true;
     find('.prevFilm').disabled = page===0;
     find('.nextFilm').disabled = page===pages-1;
     find('.filmShelf span').textContent = (page+1)+' / '+pages;
@@ -158,18 +166,26 @@ export function cinema(connection,gardenFriends) {
     for (const movie of list.slice(page*3,page*3+3)) {
       const button = document.createElement('button');
       button.dataset.film = movie.file;
-      const joins = movie.tracks.has(activePack);
+      const target = packFor(movie);
+      const joins = !!target;
+      if (joins && target!==activePack) {
+        button.classList.add('switchPack');
+        button.title = 'Switch to '+target;
+      }
       button.classList.toggle('withToy',joins);
-      button.setAttribute('aria-label','Play '+movie.title+(joins?' with Furby':''));
+      button.setAttribute('aria-label','Play '+movie.title+(joins?' with Furby':'')+
+        (joins && target!==activePack?' · switch to '+target:''));
       button.innerHTML = `<span><svg aria-hidden="true"><use href="posters.svg#${movie.file}"/></svg><small>0:${movie.seconds}</small></span>${movie.title}`;
       button.onclick = ()=>play(movie,button);
       posters.append(button);
     }
-    if (activePack) mode.textContent = posters.querySelector('.withToy')
-      ? 'Furby is ready for clips marked ♪'
-      : 'Video only · Choose '+activePack+' for ♪';
+    if (!installed.size) return;
+    if (posters.querySelector('.switchPack')) mode.textContent = '♪ switches packs as needed';
+    else if (posters.querySelector('.withToy')) mode.textContent = 'Furby is ready for clips marked ♪';
+    else mode.textContent = 'Video only · Choose '+(activePack || installed.values().next().value)+' for ♪';
   }
   function browse(number) {
+    error.hidden = true;
     browsing = true;
     showPage(number);
   }
@@ -230,6 +246,30 @@ export function cinema(connection,gardenFriends) {
       await checking;
       if (task.signal.aborted || room.hidden) return;
     }
+    // Switch only after a deliberate play and successful MP4 download.
+    // Never upload a missing pack or activate one just for browsing.
+    const target = packFor(movie);
+    if (target && target!==activePack) {
+      const {signal} = scan;
+      loading.textContent = 'Switching Furby to '+target+'…';
+      try {
+        const result = await connection.toy.changePack(target,'activate',signal,()=>{},task.signal);
+        if (signal.aborted) return;
+        updatePacks(result);
+      } catch {
+        if (!signal.aborted) {
+          clearPacks();
+          sync();
+        }
+        if (!task.signal.aborted) {
+          stop();
+          error.textContent = 'Couldn’t switch packs. Check Inside Furby and retry.';
+          error.hidden = false;
+        }
+        return;
+      }
+      if (task.signal.aborted || room.hidden) return;
+    }
     const player = video = document.createElement('video');
     player.controls = player.playsInline = true;
     player.setAttribute('aria-label',movie.title);
@@ -258,18 +298,23 @@ export function cinema(connection,gardenFriends) {
     }
   }
 
+  function clearPacks() {
+    scan?.abort();
+    scan = checking = activePack = null;
+    stopFollowing?.();
+    stopFollowing = null;
+    if (installed.size) {
+      installed.clear();
+      markPacks();
+      if (!room.hidden) showPage(page);
+    }
+  }
+
   function sync() {
     if (room.hidden) return;
     if (document.hidden || document.querySelector('dialog[open]')) return pause();
     if (connection.state!=='connected') {
-      scan?.abort();
-      scan = checking = null;
-      if (activePack) {
-        activePack = null;
-        stopFollowing?.();
-        stopFollowing = null;
-        showPage(page);
-      }
+      clearPacks();
       mode.textContent = 'Video only · Connect Furby to join in.';
       return;
     }
@@ -282,23 +327,31 @@ export function cinema(connection,gardenFriends) {
     const result = await connection.toy.checkPacks(signal);
     if (signal.aborted) return;
     checking = null;
-    if (!programmes.has(result?.id)) {
-      mode.textContent = result?.id ? 'Video only · No movies for '+result.id+'.'
-        : 'Video only · Check stored packs in Inside Furby.';
-      return;
-    }
-    activePack = result.id;
+    updatePacks(result);
     joinMovie();
-    if (!browsing) shelf.value = activePack;
+  }
+  function markPacks() {
+    for (const option of shelf.options) {
+      const label = option.textContent.replace(/^♪ /,'');
+      option.textContent = installed.has(option.value) ? '♪ '+label : label;
+    }
+  }
+  function updatePacks(result) {
+    activePack = programmes.has(result?.id) ? result.id : null;
+    installed.clear();
+    for (const item of result?.library || []) {
+      if (item.id===activePack || item.kind==='activate') installed.add(item.id);
+    }
+    markPacks();
+    if (!installed.size) mode.textContent = result?.id ? 'Video only · No movies for '+result.id+'.'
+      : 'Video only · See Inside Furby for packs.';
+    if (!browsing) shelf.value = activePack || installed.values().next().value || '';
     showPage(page);
   }
   function pause() {
     lastButton = null;
-    scan?.abort();
-    scan = checking = null;
-    activePack = null;
+    clearPacks();
     stop();
-    if (!room.hidden) showPage(page);
   }
   function show(visible) {
     if (!visible && room.hidden) return;
