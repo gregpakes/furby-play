@@ -58,8 +58,8 @@
 }
 @keyframes buoy {to {transform:translateY(-7%) rotate(-3deg)}}
 .outpost {padding:14px; background:white; border:3px solid #eee6ff; border-radius:26px; box-shadow:0 4px #ded1f5; min-width:0}
-.stock,.helper,.bag {display:flex; align-items:center; justify-content:space-evenly; gap:6px}
-.stock {background:#fff1c9; padding:9px; border-radius:20px; font:600 19px Fredoka}
+.stock,.helper {display:flex; align-items:center; justify-content:space-evenly; gap:6px}
+.stock {flex-wrap:wrap; background:#fff1c9; padding:9px; border-radius:20px; font:600 19px Fredoka}
 .helper {text-align:left; margin:10px auto}
 .portrait {width:22%; max-width:66px}
 .helper .talent {min-width:0; flex:1.15; font-size:14px}
@@ -72,7 +72,6 @@
 .stock b {font-weight:600; font-variant-numeric:tabular-nums}
 #island .stock .gift {position:absolute; width:36px; height:36px; left:calc(50% - 18px); top:calc(50% - 18px); pointer-events:none; z-index:4}
 #island .outpost button,#island .bag button {gap:4px; flex-wrap:wrap}
-#island .bag button {min-width:0}
 #island .outpost select:focus-visible {outline:3px solid #7135de; outline-offset:2px}
 .helper label {flex:1; min-width:0; font-size:14px; color:#735793}
 .helper select {display:block; width:100%; border-radius:16px; font:600 17px Fredoka; padding:6px; height:44px; color:var(--ink); background:#f5edff; border:0}
@@ -85,8 +84,18 @@
 #island .outpost [data-task] {background:var(--violet); box-shadow:0 4px #4e26a1; color:white}
 #island .outpost [data-task=build] {background:#ffdf86; color:#603d18; box-shadow:0 4px #efb857}
 #island .outpost button:disabled,#island .bag button:disabled {background:#f0edf5; color:#6f6582; box-shadow:none; cursor:default; transform:none}
-#island .bag button {font-size:16px; padding:6px 10px; flex:1; background:#ccf8df; box-shadow:0 4px #8ed8b4}
-#island .bag .urgent {background:#ffe2ed; color:#a12b5c; box-shadow:0 4px #ffabc5}
+.bag {background:#f6f1ff;border-radius:19px;padding:0 10px 5px;text-align:left}
+.bag summary {font:600 18px Fredoka;padding:13px 4px 9px}
+.bag section {padding:0 2px 9px;font-size:15px}
+.bag section>div {display:flex;gap:8px;align-items:center;justify-content:space-between}
+#island .bag [data-go] {background:none;box-shadow:none;color:#6032af;font-size:16px;padding:0 3px;min-height:40px}
+#island .bag [data-use] {min-width:0;flex:1;flex-direction:column;font-size:16px;gap:1px;
+  padding:6px 2px;border-radius:15px;background:#ccf8df;box-shadow:0 3px #8ed8b4}
+#island .bag button:disabled {background:white;box-shadow:none}
+.bag span,.bag small {text-align:center}
+.bag small {font:800 13px Nunito}
+.bag .reply {color:#7033bc}
+.bag .urgent p {margin:0 0 9px;color:#a12b5c}
 #island .tripLink {background:#d8f6ec; box-shadow:0 4px #9cd8c7; color:#236050; font-size:17px}
 @media(max-width:740px){
   .habitat {grid-template-columns:100%; gap:14px}

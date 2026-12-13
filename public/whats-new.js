@@ -1,8 +1,14 @@
 import { petArt } from './art.js';
-import { landmark } from './landmarks.js';
+import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-13">13 December 2026</time></h3>
+  <section>${supplyIcon('balm')}
+    <div><h4>Fill your Care bag</h4>
+      Gather juice, shampoo and balm on trips.
+      Open the <b>Care bag</b> in <b>World</b> to see what your friend likes and where to find more.
+    </div>
+  </section>
   <section>${petArt(1,true)}
     <div><h4>Welcome a hatchling</h4>
       When a new friend hatches, fill three hearts with taps, strokes, tickles or cuddles.

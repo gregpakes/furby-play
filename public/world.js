@@ -1,12 +1,13 @@
 import { supplyIcon } from './landmarks.js';
 import { villageHelp, villageView } from './village-view.js';
-import { supplies, places, useSupply, rank, specialty } from './village.js';
+import { supplies, places, sources, rank, specialty } from './village.js';
 import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
 import { cafe } from './furby.js';
-import { friends, starCount, nextStar, families, familyCount, treasures, nextEgg, nextFamily, games, worldKey, load, save, refresh, refreshDay,
-  hatch, careFor, playTogether, gardenFriends, toggleVisit, meters, chores, need, wish, friendshipLevel } from './progress.js';
+import { friends, starCount, nextStar, families, familyCount, treasures, nextEgg, nextFamily,
+  games, worldKey, load, save, refresh, refreshDay, hatch, careFor, playTogether, gardenFriends,
+  toggleVisit, meters, chores, need, wish, friendshipLevel, useSupply, canUse, preference, requestedSupply } from './progress.js';
 import { petArt, silhouette } from './art.js';
 import { petReaction, pokeBreaks, startPetting } from './petting.js';
 import { friendTraits, watchTraits } from './traits.js';
@@ -40,6 +41,30 @@ const acts = {
   joy:['💗','Hug','Love you!','hug'],
   energy:['🌙','Nap','Sweet dreams…','lullaby']
 };
+
+function careBag(p,bag) {
+  const request=requestedSupply(p);
+  const count=Object.values(bag).reduce((sum,n)=>sum+n,0);
+  const groups=['food','clean','medicine'].map(need=>{
+    const items=Object.keys(supplies).filter(k=>supplies[k].need===need);
+    const source=sources[items[0]];
+    const treating=need==='medicine' && p.sick;
+    const find=treating && !items.some(k=>bag[k]);
+    const tip=treating ? `<p>${supplies[request].symptom} · Try ${request}. ${supplies[items.find(k=>k!==request)].name} works too.</p>` : '';
+    const buttons=items.map(k=>{
+      const disabled=!bag[k] || !canUse(p,k);
+      return `<button data-use="${k}" ${disabled?'disabled':''}>
+        <span>${supplyIcon(k)} ${supplies[k].name} ×${bag[k]}</span>
+        <small>${preference(p,k).label}</small></button>`;
+    }).join('');
+    return `<section class="${treating?'urgent':''}">
+      <div><b>${meters[need] || 'Health'}</b><button data-go="${source}" ${find?'data-find':''}>
+        ${find?'Find '+request+' · ':''}${places[source].name} ›</button></div>
+      ${tip}<div>${buttons}</div></section>`;
+  });
+  return `<details class="bag" ${count || request?'open':''}>
+    <summary>Care bag · ${count}</summary>${groups.join('')}</details>`;
+}
 
 function nestHint(play) {
   const hint=play.ready ? (play.cracks>=0?'Finish cracking your egg.':'Lay your waiting egg.') :
@@ -222,7 +247,6 @@ export function world(connection, light, navigate) {
       ['cannon','🍉 Food Cannon'];
     const favourite = friends[p.kind][2];
     const bag=state.village.bag;
-    const uses=Object.keys(supplies).filter(k=>bag[k] || (k==='medicine' && p.sick));
     const buttons = snacks ?
       Object.entries(cafe).map(([k,a]) => `<button data-snack="${k}"><span>${a.icon}</span>${a.label}</button>`).join('') :
       Object.entries(acts).map(([k,a]) => `<button data-care="${k}"><span>${a[0]}</span>${a[1]}</button>`).join('');
@@ -234,12 +258,7 @@ export function world(connection, light, navigate) {
           `<div class="meters">${Object.entries(meters).map(([k,label]) =>
             `<label>${label}<progress max="100" value="${p[k]}">${p[k]}%</progress></label>`).join('')}</div>`}
         <div class="careButtons ${snacks ? 'snacks' : ''}">${buttons}</div>
-        ${!snacks && uses.length?`<div class="bag">${uses.map(k=>{
-          const medicine=k==='medicine';
-          const disabled=medicine?!p.sick:p[k==='fruit'?'food':'clean']===100;
-          const label=medicine?(bag[k]?'Heal':'Find medicine'):k==='fruit'?'Feast':'Scrub';
-          return `<button ${bag[k]?'data-use="'+k+'"':'data-find'} ${disabled?'disabled':''} class="${medicine && p.sick?'urgent':''}">${supplyIcon(k)} ${label} ${bag[k]||'›'}</button>`;
-        }).join('')}</div>`:''}
+        ${snacks?'':careBag(p,bag)}
         ${snacks?'':'<button data-petting>💗 Pet &amp; cuddle</button>'}
         <button data-room="${next[0]}" class="nextCare">${next[1]} <span>›</span></button>
         <div class="palInfo" hidden></div>
@@ -253,8 +272,10 @@ export function world(connection, light, navigate) {
     panel.querySelector('.requested')?.classList.remove('requested');
     const request=need(friend());
     if (request) {
-      const target=request==='medicine' ? '[data-find],[data-use=medicine]' : '[data-care='+request+']';
-      panel.querySelector(target)?.classList.add('requested');
+      const target=request==='medicine' ?
+        panel.querySelector('[data-use='+requestedSupply(friend())+']:enabled') || panel.querySelector('[data-find],.urgent [data-use]:enabled') :
+        panel.querySelector('[data-care='+request+']');
+      target?.classList.add('requested');
     }
   }
   function updateDaily() {
@@ -439,7 +460,7 @@ export function world(connection, light, navigate) {
       light(3);
       toy.respond({dance:'encore',fishing:'cheer',flying:'dance',diving:'treasure'}[id]);
       island.innerHTML = `<div class="victory" role="status">${petArt(friend().kind)}<h2>You did it! +${points} ★</h2>
-        <p>${state.wins[id]===1 ? 'New sticker! '+clubs[id][1] : 'Games won here · '+state.wins[id]} · +1 ${supplies[places[id].item]}</p>
+        <p>${state.wins[id]===1 ? 'New sticker! '+clubs[id][1] : 'Games won here · '+state.wins[id]} · +1 ${supplies[places[id].item].name}</p>
         <div><button data-club="${id}">Play again</button>${startCount < starCount ? eggButton() : '<button data-tab="home">Village</button>'}</div></div>`;
     });
     game.id = id;
@@ -453,8 +474,7 @@ export function world(connection, light, navigate) {
     }
     const earned = careFor(state,action,snack);
     store();
-    const favourite = snack === friends[friend().kind][2];
-    message = styled || reply || (favourite ? 'My favourite!' : acts[action][2]);
+    message = styled || reply || preference(friend(),snack)?.reply || acts[action][2];
     if (earned) message += ' +' + earned + ' ★';
     if (!touched && action==='food') previewChime(connection,'feed');
     if (!touched) toy.play(snack || acts[action][3]);
@@ -498,6 +518,18 @@ export function world(connection, light, navigate) {
     message = text;
     garden?.say(text);
   }
+  // The club guide may reappear above the bag after care. Catch a second
+  // tap at the same spot before a different button (including a trip link)
+  // can handle it. Keyboard clicks and taps elsewhere stay independent.
+  let lastSupplyTap;
+  root.addEventListener('click', event => {
+    if (!lastSupplyTap || !event.detail) return;
+    const {time,x,y}=lastSupplyTap;
+    if (event.timeStamp-time<350 && Math.hypot(event.clientX-x,event.clientY-y)<24) {
+      event.preventDefault();
+      event.stopPropagation();
+    } else lastSupplyTap=null;
+  }, true);
   root.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
@@ -505,8 +537,8 @@ export function world(connection, light, navigate) {
     if ('howToPlay' in d) {
       help.showModal();
       help.querySelector('.guide-body').scrollTop = 0;
-    } else if ('explore' in d || 'find' in d) {
-      const id='find' in d ? 'gems' : d.explore ||
+    } else if ('explore' in d) {
+      const id=d.explore ||
         Object.keys(state.village.trips).find(k=>state.village.trips[k].end<=Date.now());
       if (id) valley.select(id);
     } else if ('resume' in d) {
@@ -518,16 +550,26 @@ export function world(connection, light, navigate) {
       navigate('games');
       play(d.playTrip);
     } else if (d.use) {
-      refresh(state);
-      if (!useSupply(state,d.use)) return;
-      const heal=d.use==='medicine';
-      const action=d.use==='fruit'?'food':'clean';
-      if (!heal) careFor(state,action,action==='food'?friends[friend().kind][2]:null);
+      const result=useSupply(state,d.use);
+      if (!result) return;
+      const top=button.getBoundingClientRect().top;
+      if (event.detail) lastSupplyTap={time:event.timeStamp,x:event.clientX,y:event.clientY};
       store();
-      if (d.use==='fruit') previewChime(connection,'feed');
-      toy.respond(heal?'better':'thanks');
-      message=heal?'All better!':action==='food'?'My favourite!':'Sparkling clean!';
+      const {need,voice}=supplies[d.use];
+      if (need==='food') previewChime(connection,'feed');
+      if (voice) toy.play(voice);
+      else toy.respond('better');
+      message=need==='medicine'?'All better!':result.taste.reply;
+      if (result.earned) message+=' +'+result.earned+' ★';
       home();
+      const bag=island.querySelector('.bag');
+      bag.open=true;
+      const feedback=bag.querySelector('[data-use='+d.use+'] small');
+      feedback.textContent=result.taste.reply;
+      feedback.classList.add('reply');
+      // Keep the used row under the pointer even when the guide changes height.
+      const shift=feedback.parentElement.getBoundingClientRect().top-top;
+      if (shift && event.detail) window.scrollBy({top:shift,behavior:'instant'});
     } else if (d.tab==='games') navigate('games');
     else if (d.tab) {
       if (tab==='games') navigate('world');

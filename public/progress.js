@@ -1,4 +1,4 @@
-import { restoreVillage, places, specialty } from './village.js';
+import { restoreVillage, places, specialty, supplies } from './village.js';
 import { restoreStyle } from './styles.js';
 import { restoreWords } from './furbish.js';
 
@@ -39,7 +39,7 @@ export const nextStar = state => state.pets.filter(p=>p.kind<starCount).length;
 export const games = ['fishing','flying','diving','dance'];
 export const chores = {food:'Give a snack', clean:'Wash a friend', game:'Win a game'};
 export const meters = {food:'Fullness', joy:'Happiness', clean:'Cleanliness', energy:'Energy'};
-export const saveVersion = 2;
+export const saveVersion = 3;
 export const worldKey = 'furby.world.v'+saveVersion;
 export const linkKey = 'furby.backup.v'+saveVersion;
 const clamp = n => Math.min(100, Math.max(0, n));
@@ -116,19 +116,23 @@ export function load() {
   try {
     const value = localStorage.getItem(worldKey);
     if (value !== null) return restore(JSON.parse(value));
-    const legacy = localStorage.getItem('furby.world.v1');
-    if (legacy === null) return restore();
-    const state = restore(JSON.parse(legacy));
-    // Old tabs re-save residents by position. Copy once, preserving the exact
-    // bytes used by backup.js to distinguish pending edits from a clean save.
-    // The new world key marks completion, even after a later cloud unlink.
-    try {
-      const link = localStorage.getItem('furby.backup.v1');
-      if (link !== null) localStorage.setItem(linkKey,link);
-      localStorage.setItem(worldKey,legacy);
-      if (link !== null) localStorage.removeItem('furby.backup.v1');
-    } catch { /* If storage is full, keep the old save playable and retry on reload. */ }
-    return state;
+    // Older tabs drop unknown supplies and trip choices when they save.
+    // Copy the newest world once, keeping the exact bytes used to distinguish
+    // pending cloud edits from a clean save. Only move its matching link.
+    for (const version of [2,1]) {
+      const legacy = localStorage.getItem('furby.world.v'+version);
+      if (legacy === null) continue;
+      const state = restore(JSON.parse(legacy));
+      const oldLink = 'furby.backup.v'+version;
+      try {
+        const link = localStorage.getItem(oldLink);
+        if (link !== null) localStorage.setItem(linkKey,link);
+        localStorage.setItem(worldKey,legacy);
+        if (link !== null) localStorage.removeItem(oldLink);
+      } catch { /* If storage is full, keep playing and retry on reload. */ }
+      return state;
+    }
+    return restore();
   }
   catch { return restore(); }
 }
@@ -180,22 +184,78 @@ export function hatch(state) {
   return true;
 }
 
+// Nest friends inherit their family's favourite snack and other tastes.
+// The same fruit and juice get the same reaction from Feed and the bag.
+const tastes = {
+  apple:   {apple:4,juice:3,cake:2,pizza:1,iceCream:3,chilli:0, soap:2,shampoo:0,medicine:4,balm:1},
+  cake:    {apple:2,juice:3,cake:4,pizza:1,iceCream:3,chilli:0, soap:4,shampoo:1,medicine:0,balm:3},
+  juice:   {apple:1,juice:4,cake:0,pizza:3,iceCream:2,chilli:3, soap:0,shampoo:3,medicine:2,balm:4},
+  pizza:   {apple:3,juice:0,cake:3,pizza:4,iceCream:1,chilli:2, soap:1,shampoo:4,medicine:3,balm:2},
+  iceCream:{apple:0,juice:3,cake:3,pizza:2,iceCream:4,chilli:1, soap:3,shampoo:2,medicine:4,balm:1},
+  chilli:  {apple:3,juice:1,cake:2,pizza:3,iceCream:0,chilli:4, soap:0,shampoo:4,medicine:3,balm:2}
+};
+const reactions = [
+  {label:'Strongly disliked',reply:'Yuck! No more!',joy:0},
+  {label:'Disliked',reply:'Not for me…',joy:2},
+  {label:'Neutral',reply:'That’s okay.',joy:5},
+  {label:'Liked',reply:'I like that!',joy:15},
+  {label:'Favourite',reply:'My favourite!',joy:25}
+];
+
+export function preference(p,item) {
+  const profile=tastes[friends[p.kind][2]];
+  return reactions[profile[item==='fruit'?'apple':item]];
+}
+
+export function requestedSupply(p) {
+  const request=need(p);
+  return Object.keys(supplies).filter(k=>supplies[k].need===request)
+    .sort((a,b)=>preference(p,b).joy-preference(p,a).joy)[0];
+}
+
+export function canUse(p,item) {
+  const {need}=supplies[item];
+  return need==='medicine'?p.sick:p[need]<100;
+}
+
+export function useSupply(state,item) {
+  const p=state.pets[state.active], bag=state.village.bag;
+  if (!Object.hasOwn(supplies,item) || !bag[item]) return false;
+  refresh(state);
+  if (!canUse(p,item)) return false;
+  const {need}=supplies[item];
+  const taste=preference(p,item);
+  bag[item]--;
+  if (need==='medicine') {
+    p.sick=false;
+    p.clean=Math.max(60,p.clean);
+    p.energy=100;
+    p.joy=clamp(p.joy+taste.joy);
+    return {earned:0,taste};
+  }
+  p[need]=100;
+  return {earned:applyCare(state,need,taste),taste};
+}
+
 export function careFor(state, action, snack) {
   refresh(state);
+  return applyCare(state,action,preference(state.pets[state.active],snack));
+}
+
+function applyCare(state, action, taste) {
   const p = state.pets[state.active];
   if (action === 'food' && !state.play.meal) state.play.meal = 'snack';
   const game = games.includes(action);
-  const favourite = snack === friends[p.kind][2];
   const task = game ? 'game' : action;
   const gains = {
-    food: {food:35, joy:favourite ? 25 : 5},
+    food: {food:35, joy:taste?.joy ?? 5},
     joy: {joy:30},
     energy: {energy:45, joy:5},
-    clean: {clean:45, joy:10},
+    clean: {clean:45, joy:taste?.joy ?? 10},
     game: {joy:30, energy:-12, food:-10, clean:-8}
   };
   for (const [stat, delta] of Object.entries(gains[task])) p[stat] = clamp(p[stat]+delta);
-  p.hugs += game || favourite ? 2 : 1;
+  p.hugs += game || taste===reactions[4] ? 2 : 1;
   let earned = 0;
   if (game) {
     const item=places[action].item;
@@ -223,11 +283,14 @@ export function need(p) {
   if (p.joy <= 35) return 'joy';
 }
 
-const wishes = {medicine:'Medicine, please!', clean:'Can I have a bath?', energy:'Time for a nap…',
-  food:'Snack, please!', joy:'Can I have a hug?'};
+const wishes = {energy:'Time for a nap…',joy:'Can I have a hug?'};
 export function wish(p) {
   const request=need(p);
-  if (request) return wishes[request];
+  if (wishes[request]) return wishes[request];
+  if (request) {
+    const item=supplies[requestedSupply(p)].name;
+    return request==='clean' ? item+' for my bath, please!' : item+', please!';
+  }
   return p.hugs > 9 ? 'Best friends!' : 'Let’s play!';
 }
 

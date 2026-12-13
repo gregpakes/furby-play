@@ -1,7 +1,7 @@
 import { trackTouch } from './petting.js';
 import { petArt } from './art.js';
 import { landmark, supplyIcon } from './landmarks.js';
-import { gardenFriends, refresh, need } from './progress.js';
+import { gardenFriends, refresh, need, requestedSupply } from './progress.js';
 import { supplies, places, specialty, rank, assignment, outing, price, build, send, gather, clubPlan, sources, familiarPlaces } from './village.js';
 
 const bundle = (item,n) => `${supplyIcon(item)} ${n}`;
@@ -37,7 +37,10 @@ export function villageHelp() {
     <div class="guide-body illustratedGuide" tabindex="0">
       <section>${petArt(0)}
         <div><h3>Look after a friend</h3>
-          Tap a friend who needs help. Look for the button with a purple ring. Choose <b>Pet &amp; cuddle</b> to stroke, tickle or hold them.
+          Tap a friend who needs help. Look for the button with a purple ring.
+          Open <b>Care bag</b> to see what they like. Either item in a pair helps.
+          <b>Feed</b> and <b>Wash</b> are free.
+          Choose <b>Pet &amp; cuddle</b> to stroke, tickle or hold them.
         </div>
       </section>
       <section>${landmark('tree')}
@@ -118,9 +121,12 @@ export function villageView(root,state,store,react,focus,pet) {
       if (!step) return;
       const {goal,action,id}=step;
       const name=places[goal].name;
-      const source=action==='build' || action==='play' ? sources[places[goal].cost] : id;
+      // Pictures describe the repair bill. The button describes the actual
+      // trip, which may be gathering something else before we can start.
+      const material=places[goal].cost;
+      const source=sources[material];
       const position={send:0,wait:1,collect:1,build:2,play:3}[action];
-      const pictures=source ? [landmark(source),supplyIcon(places[source].item),landmark(goal)] :
+      const pictures=source ? [landmark(source),supplyIcon(material),landmark(goal)] :
         [supplyIcon('fruit'),supplyIcon('soap')+supplyIcon('medicine'),landmark(goal)];
       find('.route').innerHTML=pictures.map((art,i)=>
         `<span class="${i<position?'done':i===position?'current':''}">${art}</span>`).join('');
@@ -128,12 +134,15 @@ export function villageView(root,state,store,react,focus,pet) {
       find('.goal b').textContent=opened ? name+' club is open!' : 'Open '+name+' club';
       next.disabled=action==='wait';
       if (action==='send') next.textContent=places[id].action;
-      if (action==='collect') next.textContent='Collect gifts';
+      if (action==='collect') next.textContent='Collect '+(v.trips[id].item || 'gifts');
       if (action==='build') next.innerHTML='Repair · '+Object.entries(step.bill).map(([k,n])=>bundle(k,n)).join(' ');
       if (action==='play') next.textContent='Play '+name;
       find('[data-place='+id+']').classList.add('target');
     }
-    if (step?.action==='wait') next.textContent='Back in '+secondsLeft(v.trips[step.id])+'s';
+    if (step?.action==='wait') {
+      const trip=v.trips[step.id];
+      next.textContent=(trip.item?supplies[trip.item].name+' in ':'Back in ')+secondsLeft(trip)+'s';
+    }
   }
 
   function hint() {
@@ -153,7 +162,7 @@ export function villageView(root,state,store,react,focus,pet) {
       const count=find('[data-stock='+item+'] b');
       if (count.textContent!==String(n)) count.textContent=n;
     }
-    const {name,cost,action} = places[selected];
+    const {name,cost,action,extra} = places[selected];
     const trip=v.trips[selected];
     const helper=trip?.helper ?? state.active;
     const p=pets[helper];
@@ -166,6 +175,13 @@ export function villageView(root,state,store,react,focus,pet) {
     const priceTag=bill && Object.entries(bill).map(([k,n])=>bundle(k,n)).join(' + ');
     const enough=bill && Object.entries(bill).every(([k,n])=>v.bag[k]>=n);
     const reward='+'+bundle(item,amount)+(cost?' · +1 ★':'');
+    const choosing=extra && !trip && !busy;
+    const choices=choosing ? [item,extra].map(k=>{
+      const label=k===item?action:'Gather '+k;
+      const gift=bundle(k,outing(v,selected,p,k).amount);
+      return `<button data-task="${k===item?'send':'extra'}">${label} · +${gift} · ${seconds}s</button>`;
+    }) : [];
+    if (choosing && requestedSupply(p)===extra) choices.reverse();
     const portrait=panel.querySelector('.portrait');
     if (portrait.dataset.kind!==String(p.kind)) {
       portrait.dataset.kind=p.kind;
@@ -176,17 +192,18 @@ export function villageView(root,state,store,react,focus,pet) {
     find('.talent b').textContent=trip?p.name:scout;
     find('.talent span').innerHTML=(trip?scout+' · ':'Bonus ')+'+1 '+supplyIcon(specialty(p));
     find('.destination').innerHTML=`<div class="tripTitle"><h2>${name}${cost?(closed?' club':' · Lv '+level):''}</h2>
-      ${trip || (!closed && !poorly && !busy) ? `<span>${reward}</span>` : ''}</div>
+      ${trip || (!choosing && !closed && !poorly && !busy) ? `<span>${reward}</span>` : ''}</div>
       ${trip ? '<button data-task="collect"></button>' :
         closed ? '' :
-        poorly ? '<button data-resume>Needs medicine · Care for friend ›</button>' :
+        poorly ? `<button data-resume>Needs ${requestedSupply(p)} · Care for friend ›</button>` :
         busy ? `<button data-go="${busy}">Helping at ${places[busy].name} ›</button>` :
+        choosing ? choices.join('') :
         `<button data-task="send">${action} · ${seconds}s</button>`}
       ${!trip && bill?`<button data-task="build" ${enough?'':'disabled'}>${closed?'Repair':'Upgrade'} · ${priceTag}</button>`:''}
       ${cost?`<button data-play-trip="${selected}">Play game · +1 ${supplyIcon(item)}</button>`:''}`;
     const healing=selected==='gems' && pets[state.active].sick;
     find('.guidepost').innerHTML=healing ?
-      (v.bag.medicine ? '<button data-resume>Give medicine to my friend ›</button>' : 'Collect medicine here to help your friend.') :
+      (v.bag.medicine || v.bag.balm ? '<button data-resume>Treat my friend ›</button>' : 'Medicine and balm both help your friend recover.') :
       guidepost(v,selected,step?.goal || club);
     if (trip) updateCountdown(secondsLeft(trip));
   }
@@ -232,7 +249,7 @@ export function villageView(root,state,store,react,focus,pet) {
       if (label.textContent===text) continue;
       if (ready && button.classList.contains('working')) {
         discovery=trip;
-        find('.news').textContent=pets[trip.helper].name+' found '+places[id].item+'!';
+        find('.news').textContent=pets[trip.helper].name+' found '+(trip.item || places[id].item)+'!';
       }
       button.classList.toggle('working',!!left);
       button.classList.toggle('ready',ready);
@@ -309,7 +326,9 @@ export function villageView(root,state,store,react,focus,pet) {
   function task(action,scroll=true) {
     refresh(state);
     let news, gift;
-    if (action==='send' && send(state,selected)) {
+    if (action==='send' || action==='extra') {
+      const item=action==='extra'?places[selected].extra:places[selected].item;
+      if (!send(state,selected,Date.now(),item)) return;
       news=pets[state.active].name+' is on the way!';
     } else if (action==='collect') {
       const trip=v.trips[selected];
@@ -319,7 +338,7 @@ export function villageView(root,state,store,react,focus,pet) {
       const p=pets[trip.helper];
       news=p.name+' brought '+result.amount+' '+result.item+'!';
       if ([3,8].includes(p.trips)) news+=' Scout '+rank(p)+' · Faster trips!';
-      if (p.sick) news+=' Needs medicine. Tap your friend to help.';
+      if (p.sick) news+=' Needs '+requestedSupply(p)+'. Tap your friend to help.';
       react(p.sick?'poorly':'thanks');
     } else if (action==='build' && build(v,selected)) {
       find('[data-place='+selected+']>svg').outerHTML=landmark(selected,v.levels[selected]);

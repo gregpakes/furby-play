@@ -80,6 +80,15 @@ const icons = {
     <path d="M20 12Q21 2 33 4Q32 13 20 12" fill="#69d975" stroke="#23895e"/>
     <path d="M20 14C3 5 1 27 12 35Q15 38 20 35Q26 38 30 34C40 21 34 6 20 14Z" fill="#ff546b" stroke="#b62854"/>
     <path d="M11 22Q11 18 15 18" fill="none" stroke="#fff5d6" stroke-width="4"/>`,
+  juice:`<path d="M11 14L14 5H27L31 14V35H10Z" fill="#ffbd51" stroke="#b65029"/>
+    <path d="M11 14H31M20 18L23 4H34" stroke="#7c439c" stroke-width="3"/>
+    <circle cx="20" cy="26" r="6" fill="#fff2ba" stroke="#f58039"/>`,
+  shampoo:`<path d="M21 14V5H31V8M13 5H21" stroke="#7441a8" stroke-width="4"/>
+    <rect x="9" y="12" width="23" height="25" rx="7" fill="#c298ff" stroke="#6536a0"/>
+    <path d="M20 17Q9 31 20 31Q31 31 20 17" fill="#fff5ff"/>`,
+  balm:`<rect x="6" y="14" width="28" height="21" rx="7" fill="#73e8ba" stroke="#147864"/>
+    <rect x="4" y="8" width="32" height="8" rx="4" fill="#ffda71" stroke="#a76b32"/>
+    <path d="M15 25H25M20 20V30" stroke="white" stroke-width="4"/>`,
   soap:`<g stroke="#3078bd"><circle cx="15" cy="24" r="12" fill="#65d7ff"/><circle cx="26" cy="11" r="8" fill="#a5eeff"/>
     <circle cx="31" cy="29" r="6" fill="#c2b5ff"/></g>
     <path d="M9 23Q9 19 13 18M23 10L25 8M29 28L30 27" fill="none" stroke="white" stroke-width="3.5"/>`,

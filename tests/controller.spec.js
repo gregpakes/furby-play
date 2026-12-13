@@ -1206,8 +1206,8 @@ async function openGarden(page,pets=[{},{},{}]) {
   await page.clock.install();
   await mockBluetooth(page);
   await page.evaluate(pets=>{
-    localStorage.setItem('furby.world.v2',JSON.stringify({stars:8,pets}));
-    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v2'}));
+    localStorage.setItem('furby.world.v3',JSON.stringify({stars:8,pets}));
+    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v3'}));
   },pets);
   await page.locator('#primary [data-page=world]').tap();
   await expect(page.locator('.buddy')).toHaveCount(3);
@@ -1222,7 +1222,7 @@ async function openGarden(page,pets=[{},{},{}]) {
 
 test('garden passes the ball, copies dances and shares hugs using real sensor packets',async({page})=>{
   const gesture=await openGarden(page);
-  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v2')));
+  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v3')));
   await gesture(0,64);
   await expect(page.locator('.bubble')).toHaveText('Mochi caught it!');
   await gesture(0,64);
@@ -1302,7 +1302,7 @@ test('send friends away and bring them back without changing who gets care or pl
   await expect(page.locator('.name')).toContainText('Fin');
   await page.locator('[data-pal="1"]').tap();
   await page.locator('.careButtons [data-care=clean]').tap();
-  const saved = await page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v2')));
+  const saved = await page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v3')));
   expect(saved.pets.map(p=>p.clean)).toEqual([50,95,50]);
   expect(saved.garden.bonds).toEqual({'0-1':1,'0-2':1});
 });
@@ -1332,13 +1332,13 @@ test('each pet gesture and toy touch gives a single connected reaction',async({p
   expect((await reactions()).slice(before.length)).toEqual([
     [1,0,0,0],[56,1,4,0],[18,0,1,6],[12,1,0,6],[1,2,1,2]
   ]);
-  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']).pets[0].hugs)).toBe(5);
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']).pets[0].hugs)).toBe(5);
 });
 
 test('idle friends play quietly without awarding progress or sending reactions',async({page})=>{
   await page.addInitScript(()=>{ Math.random=()=>0; });
   await openGarden(page,[{},{moves:{hug:3}},{}]);
-  const snapshot=()=>page.evaluate(()=>[localStorage.getItem('furby.world.v2'),calls.writes.filter(w=>w[0]===19)]);
+  const snapshot=()=>page.evaluate(()=>[localStorage.getItem('furby.world.v3'),calls.writes.filter(w=>w[0]===19)]);
   const before=await snapshot();
   await page.clock.runFor(12200);
   await expect(page.locator('.bubble')).toHaveText('Mochi caught it!');
@@ -1353,11 +1353,11 @@ test('an idle trip offer stays silent and pauses while the page is hidden',async
   await page.clock.install();
   await mockBluetooth(page);
   await page.evaluate(()=>{
-    localStorage.setItem('furby.world.v2',JSON.stringify({pets:[{trips:2,visits:{tree:2}}]}));
-    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v2'}));
+    localStorage.setItem('furby.world.v3',JSON.stringify({pets:[{trips:2,visits:{tree:2}}]}));
+    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v3'}));
   });
   await page.locator('#primary [data-page=world]').tap();
-  const snapshot=()=>page.evaluate(()=>[localStorage['furby.world.v2'],calls.writes.filter(w=>w[0]===19)]);
+  const snapshot=()=>page.evaluate(()=>[localStorage['furby.world.v3'],calls.writes.filter(w=>w[0]===19)]);
   const before=await snapshot();
   await page.evaluate(()=>{
     Object.defineProperty(document,'hidden',{configurable:true,value:true});
@@ -1462,7 +1462,7 @@ test('the cleaning station listens to Furby, ignores held and premature inputs, 
     await page.clock.runFor(100);
   };
   const phase=name=>expect(page.locator('.bath')).toHaveAttribute('data-phase',name);
-  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v2')));
+  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v3')));
   await tap('#primary [data-page=world]');
   await tap('[data-tab=care]');
   await tap('[data-room=bath]');
@@ -1565,8 +1565,8 @@ async function talkingToy(page,pet={}) {
   await page.clock.install();
   await mockBluetooth(page);
   await page.evaluate(pet=>{
-    localStorage.setItem('furby.world.v2',JSON.stringify({pets:[pet]}));
-    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v2'}));
+    localStorage.setItem('furby.world.v3',JSON.stringify({pets:[pet]}));
+    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v3'}));
   },pet);
   await page.locator('#status button').tap();
   await expect(page.locator('#chatty')).not.toBeChecked();
@@ -1580,7 +1580,7 @@ async function talkingToy(page,pet={}) {
 }
 
 const spoken=page=>page.evaluate(()=>calls.writes.filter(w=>w[0]===19).map(w=>w.slice(2)));
-const getWorld=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v2')));
+const getWorld=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v3')));
 
 test('conversation switch is local, greets once, cancels on disconnect and stays off across reloads',async({page})=>{
   await talkingToy(page);
@@ -1909,7 +1909,7 @@ test('Furbish practice replays, lets you retry and queues one praise after the c
   await expect(page.locator('#clue')).toHaveText('May-may');
   await page.clock.runFor(100);
   expect(await spoken(page)).toEqual([clue,clue,[39,1,9,0],[1,3,0,11]]);
-  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']).furbish)).toEqual({'Noo-lah':1});
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']).furbish)).toEqual({'Noo-lah':1});
 });
 
 for(const exit of ['close','hidden','disconnect']) {
@@ -2670,8 +2670,8 @@ test('returning to play by lifting Furby resumes opt-in trip announcements witho
 test('a second discovery opens its own destination while the first gift waits',async({page})=>{
   await talkingToy(page);
   await page.evaluate(()=>{
-    localStorage.setItem('furby.world.v2',JSON.stringify({stars:3,pets:[{},{}]}));
-    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v2'}));
+    localStorage.setItem('furby.world.v3',JSON.stringify({stars:3,pets:[{},{}]}));
+    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v3'}));
   });
   const tap=selector=>page.locator(selector).tap();
   await tap('#primary [data-page=world]');
@@ -2695,4 +2695,23 @@ test('a second discovery opens its own destination while the first gift waits',a
   await tap('.worldTabs [data-tab=home]');
   await tap('.tripLink');
   await expect(page.locator('[data-place=tree]')).toHaveAttribute('aria-pressed','true');
+});
+
+test('connected care plays one matching prompt per supply and accepts a different treatment',async({page})=>{
+  await mockBluetooth(page);
+  await page.evaluate(()=>{
+    localStorage.setItem('furby.world.v3',JSON.stringify({pets:[{sick:true}],
+      village:{bag:{juice:2,shampoo:2,balm:2}}}));
+    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v3'}));
+  });
+  await page.locator('#primary [data-page=world]').tap();
+  await expect(page.locator('.bubble')).toHaveText('Medicine, please!');
+  await expect(page.locator('.requested')).toHaveAttribute('data-use','balm');
+  for (const item of ['juice','shampoo','balm']) await page.locator('[data-use='+item+']').tap();
+  await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2))))
+    .toEqual([[56,3,13,0],[56,1,1,0],[72,10,6,0]]);
+  const s=await getWorld(page);
+  expect(s.village.bag).toMatchObject({juice:1,shampoo:1,balm:1});
+  expect(s.pets[0].sick).toBe(false);
+  expect(s.today).toEqual(['food','clean']);
 });

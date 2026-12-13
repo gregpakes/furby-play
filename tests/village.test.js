@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { restore, hatch, careStep, careFor, gardenFriends, playTogether, toggleVisit, wish, nextStar } from '../public/progress.js';
-import { build, send, gather, outing, rank, useSupply, specialty, familiarPlaces, clubPlan } from '../public/village.js';
+import { restore, hatch, careStep, careFor, gardenFriends, playTogether, toggleVisit, wish, nextStar, useSupply, preference, requestedSupply, friends } from '../public/progress.js';
+import { supplies, build, send, gather, outing, rank, specialty, familiarPlaces, clubPlan } from '../public/village.js';
 
 function crack(state) {
   state.play.ready++;
@@ -81,9 +81,9 @@ test('club repairs spend exact supplies, improve rewards and leave games playabl
   assert.ok(!build(v,'fishing'));
   assert.equal(v.bag.fruit,5);
   assert.equal(outing(v,'fishing',s.pets[0]).amount,6);
-  Object.assign(v.bag,{soap:1,medicine:1});
+  Object.assign(v.bag,{soap:1,medicine:1,juice:2,shampoo:3,balm:4});
   assert.ok(build(v,'dance'));
-  assert.deepEqual(v.bag,{fruit:4,soap:0,medicine:0});
+  assert.deepEqual(v.bag,{fruit:4,soap:0,medicine:0,juice:2,shampoo:3,balm:4});
 });
 
 test('a poorly scout can always find medicine, heal and improve',()=>{
@@ -115,7 +115,7 @@ test('restore bounds untrusted helpers, inventory, levels and timestamps',()=>{
   const s=restore({village:{bag:{medicine:1e9,fruit:-4,soap:'4'},levels:{dance:10,diving:-1},trips:{
     tree:{helper:0,end:1e12}, bloom:{helper:0,end:500}, gems:{helper:7,end:300}, diving:{helper:0,end:1}
   }}},100);
-  assert.deepEqual(s.village,{bag:{medicine:9999,fruit:0,soap:0},levels:{dance:3,diving:0,flying:0,fishing:0},trips:{tree:{helper:0,end:60100}}});
+  assert.deepEqual(s.village,{bag:{medicine:9999,fruit:0,soap:0,juice:0,shampoo:0,balm:0},levels:{dance:3,diving:0,flying:0,fishing:0},trips:{tree:{helper:0,end:60100}}});
 });
 
 test('club guidance follows the bag, an active trip and the chosen goal',()=>{
@@ -159,4 +159,71 @@ test('only collected gathering trips teach that friend a routine at that place',
   assert.deepEqual(familiarPlaces(s,0),[]);
   const invalid=restore({pets:[{visits:{tree:-2,bloom:1e8,gems:'2',fishing:2,other:8}}]});
   assert.deepEqual(invalid.pets[0].visits,{bloom:2});
+});
+
+test('all friends have five distinct reactions and keep their favourite through renaming and restore',()=>{
+  for (const kind of friends.keys()) {
+    const tastes=Object.keys(supplies).map(item=>preference({kind},item));
+    assert.equal(new Set(tastes.map(t=>t.reply)).size,5);
+    assert.equal(new Set(tastes.map(t=>t.joy)).size,5);
+    assert.equal(preference({kind},friends[kind][2]).label,'Favourite');
+    assert.equal(preference({kind},'fruit'),preference({kind},'apple'));
+  }
+  const s=restore({stars:3,play:{eggs:[1]},pets:[{},{kind:6},{kind:1,food:10}]});
+  const mochi=s.pets[2];
+  assert.equal(requestedSupply(mochi),'juice');
+  mochi.name='Pip';
+  toggleVisit(s,2);
+  const back=restore(s);
+  toggleVisit(back,2);
+  assert.equal(requestedSupply(back.pets[2]),'juice');
+  assert.equal(preference(back.pets[2],'soap').label,'Favourite');
+  assert.equal(preference(back.pets[0],'soap').label,'Neutral');
+});
+
+test('alternative gifts survive reloads, pay once and cannot be substituted at a different place',()=>{
+  let s=restore({pets:[{sick:true}]});
+  for (const [id,item] of [['tree','juice'],['bloom','shampoo'],['gems','balm']]) {
+    assert.equal(send(s,id,100,'unknown'),false);
+    assert.ok(send(s,id,100,item));
+    s=restore(JSON.parse(JSON.stringify(s)),101);
+    assert.deepEqual(gather(s,id,10100),{item,amount:1});
+    assert.equal(gather(s,id,10100),null);
+    assert.equal(s.village.bag[item],1);
+  }
+  assert.ok(useSupply(s,'balm'));
+  assert.equal(s.pets[0].sick,false);
+  assert.equal(s.pets[0].energy,100);
+  assert.deepEqual(s.today,[]);
+  const old=restore({village:{bag:{juice:-5,shampoo:1e8,balm:'2'},trips:{tree:{helper:0,end:100,item:'balm'}}}});
+  assert.equal(gather(old,'tree').item,'fruit');
+  assert.deepEqual(old.village.bag,{fruit:2,soap:0,medicine:0,juice:0,shampoo:9999,balm:0});
+});
+
+test('substitutes fill the need once, share daily awards and preserve the current recipe',()=>{
+  const s=restore({pets:[{clean:10,food:5,joy:0}],play:{meal:'melon',pending:'beans'},
+    village:{bag:{fruit:2,juice:2,shampoo:2,balm:2}}});
+  const p=s.pets[0];
+  assert.equal(requestedSupply(p),'soap');
+  assert.equal(useSupply(s,'soap'),false);
+  assert.equal(useSupply(s,'balm'),false);
+  assert.equal(useSupply(s,'shampoo').earned,1);
+  assert.equal(p.clean,100);
+  assert.equal(p.joy,0);
+  assert.equal(requestedSupply(p),'fruit');
+  assert.equal(useSupply(s,'juice').earned,1);
+  assert.equal(p.joy,15);
+  assert.equal(p.food,100);
+  assert.equal(useSupply(s,'juice'),false);
+  assert.equal(useSupply(s,'fruit'),false);
+  assert.equal(useSupply(s,'shampoo'),false);
+  assert.equal(s.play.meal,'melon');
+  assert.equal(s.play.pending,'beans');
+  assert.equal(careFor(s,'clean'),0);
+  assert.equal(careFor(s,'food','apple'),0);
+  assert.equal(careFor(s,'dance'),5);
+  assert.equal(useSupply(s,'fruit').earned,0);
+  assert.equal(s.days,1);
+  assert.equal(s.stars,7);
+  assert.deepEqual(s.village.bag,{fruit:2,soap:0,medicine:0,juice:1,shampoo:1,balm:2});
 });

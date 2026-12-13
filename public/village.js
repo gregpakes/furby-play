@@ -1,18 +1,28 @@
 // A trip has one helper and one destination. Completion is derived from the
 // clock, so going offline needs no background writes or catch-up timer.
 export const supplies = {
-  fruit:'Fruit', soap:'Soap', medicine:'Medicine'
+  fruit:   {name:'Fruit',    need:'food',     voice:'apple'},
+  juice:   {name:'Juice',    need:'food',     voice:'juice'},
+  soap:    {name:'Soap',     need:'clean',    voice:'shower'},
+  shampoo: {name:'Shampoo',  need:'clean',    voice:'shower'},
+  medicine:{name:'Medicine', need:'medicine', symptom:'Sneezes'},
+  balm:    {name:'Balm',     need:'medicine', symptom:'Itchy fur'}
 };
 export const places = {
-  tree:   {name:'Orchard', item:'fruit', action:'Pick fruit'},
-  bloom:  {name:'Dew flowers', item:'soap', action:'Gather bubbles'},
-  gems:   {name:'Crystals', item:'medicine', action:'Find medicine'},
+  tree:   {name:'Orchard', item:'fruit', extra:'juice', action:'Pick fruit'},
+  bloom:  {name:'Dew flowers', item:'soap', extra:'shampoo', action:'Gather soap'},
+  gems:   {name:'Crystals', item:'medicine', extra:'balm', action:'Find medicine'},
   fishing:{name:'Fishing', item:'fruit', action:'Cast a line', cost:'fruit'},
   flying: {name:'Flying', item:'medicine', action:'Fly the airship', cost:'soap'},
   diving: {name:'Diving', item:'soap', action:'Explore the reef', cost:'medicine'},
   dance:  {name:'Dance', item:'fruit', action:'Throw a party', cost:'all'}
 };
 const items = Object.keys(supplies);
+const clubMaterials = ['fruit','soap','medicine'];
+export const sources = {};
+for (const [id,{item,extra}] of Object.entries(places)) {
+  if (extra) sources[item]=sources[extra]=id;
+}
 const count = n => Number.isSafeInteger(n) && n>0 ? Math.min(n,9999) : 0;
 
 export function restoreVillage(data, pets, now) {
@@ -25,6 +35,7 @@ export function restoreVillage(data, pets, now) {
         !Number.isSafeInteger(trip.end) || trip.end<=0 || (place.cost && !levels[id]) ||
         Object.values(trips).some(t=>t.helper===trip.helper)) continue;
     trips[id] = {helper:trip.helper,end:Math.min(now+60000,trip.end)};
+    if (place.extra && trip.item===place.extra) trips[id].item=trip.item;
   }
   return {bag,levels,trips};
 }
@@ -33,7 +44,7 @@ export function price(v,id) {
   const cost = places[id].cost;
   if (!cost || v.levels[id]>=3) return null;
   const amount = [1,3,6][v.levels[id]];
-  return Object.fromEntries((cost==='all'?items:[cost]).map(k=>[k,amount]));
+  return Object.fromEntries((cost==='all'?clubMaterials:[cost]).map(k=>[k,amount]));
 }
 
 export function build(v,id) {
@@ -50,19 +61,21 @@ export function specialty(p) {
 export const rank = p => 1 + Number(p.trips>=3) + Number(p.trips>=8);
 export const assignment = (v,i) => Object.keys(v.trips).find(k=>v.trips[k].helper===i);
 
-export function outing(v,id,p) {
-  const {item,cost} = places[id];
+export function outing(v,id,p,item=v.trips[id]?.item ?? places[id].item) {
+  const {cost} = places[id];
   const seconds = (cost ? 30 : 10) - (rank(p)-1)*2;
   const amount = (cost ? 2+v.levels[id] : 1) + Number(item===specialty(p));
   return {seconds,item,amount};
 }
 
-export function send(state,id,now=Date.now()) {
+export function send(state,id,now=Date.now(),item=places[id].item) {
   const {village:v,active,pets} = state;
   const p = pets[active];
+  if (item!==places[id].item && item!==places[id].extra) return false;
   if (p.away || v.trips[id] || assignment(v,active) ||
       (places[id].cost && (!v.levels[id] || p.sick))) return false;
-  v.trips[id] = {helper:active,end:now+1000*outing(v,id,p).seconds};
+  v.trips[id] = {helper:active,end:now+1000*outing(v,id,p,item).seconds};
+  if (item!==places[id].item) v.trips[id].item=item;
   return true;
 }
 
@@ -93,28 +106,8 @@ export function familiarPlaces(state,i) {
   return Object.keys(pet.visits).filter(id=>pet.visits[id]>=2 && !v.trips[id]);
 }
 
-export function useSupply(state,item) {
-  const p = state.pets[state.active];
-  const bag = state.village.bag;
-  if (!Object.hasOwn(supplies,item) || !bag[item]) return false;
-  if (item==='medicine') {
-    if (!p.sick) return false;
-    p.sick=false;
-    p.clean=Math.max(60,p.clean);
-    p.energy=100;
-  } else {
-    const meter=item==='fruit'?'food':'clean';
-    if (p[meter]===100) return false;
-    p[meter]=100;
-  }
-  bag[item]--;
-  p.joy=Math.min(100,p.joy+15);
-  return true;
-}
-
 // Derive the next step from the bag and real trips, so a reload, a game
 // reward or spending fruit on a feast cannot leave a tutorial out of sync.
-export const sources = {fruit:'tree',soap:'bloom',medicine:'gems'};
 export function clubPlan(state,club,now=Date.now()) {
   const {village:v,active}=state;
   const closed=Object.keys(v.levels).filter(id=>!v.levels[id]);
