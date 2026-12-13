@@ -110,3 +110,9 @@
 #audioHelp { text-align:center; color:#8e3817 }
 @media(max-width:900px){.tune{flex-wrap:wrap} #melody{flex-basis:100%}}
 @media(max-width:480px){.sing{flex-basis:100%;justify-content:center}}
+#stopSinging { min-height:44px; padding:8px 16px; background:#eee5ff; color:#5b28b6; border-radius:28px; font-size:17px }
+@media(max-width:740px) {
+  /* Reserve the row so a growing queue never moves keys under a finger. */
+  #switcher:has([data-mode=piano][aria-pressed=true]) { min-height:108px; align-content:flex-start }
+  #stopSinging { margin-left:auto }
+}

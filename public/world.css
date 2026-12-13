@@ -194,3 +194,4 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
   #heard { width:100% }
   #island #assist,#island #repeatCue { font-size:16px; padding:8px 12px }
 }
+.fall.glide { animation-duration:5s }

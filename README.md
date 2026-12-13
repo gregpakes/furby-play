@@ -9,7 +9,7 @@ Open [Furby World](https://furby-play.com/#world) in Safari. Connect Furby for p
 ![Pip in the garden](docs/world.png)
 
 - **Home** starts with Pip. Tap your friend to see how they feel, offer a favourite food, wash them, have a hug or take a nap. A tongue press feeds your friend. Petting counts as a hug. Tap the name to change it.
-- **Games** awards two stars per win. In Fishing, wait for Furby to ask for a tail pull, then press its tongue with a finger to feed it the catch. In Dance Party, follow Furby’s spoken requests for a tummy rub, a squeeze or a tail pull. Use **Hear again** to repeat either game’s prompt. In Flying tilt towards a falling star, then return upright before the next tilt. In Diving tilt between shells and pat the head when the antenna turns green. Leaving a game or opening help stops that round.
+- **Games** awards two stars per win. In Fishing, wait for Furby to ask for a tail pull, then press its tongue with a finger to feed it the catch. In Dance Party, follow Furby’s spoken requests for a tummy rub, a squeeze or a tail pull. Use **Hear again** to repeat either game’s prompt. In Flying start upright, then hold a tilt for a quarter of a second and straighten up between steps. Tapping the left or right side also steers. Green locks the star in place. Steering pauses during take-off and celebrations. In Diving tilt between shells and pat the head when the antenna turns green. Leaving a game or opening help stops that round.
 - **Friends** has six original pets. The five eggs open at 3, 8, 15, 24 and 35 total stars. Choose a pet, edit its name if you like and tap **Save & play**. Each has its own needs, favourite food and friendship level.
 - **Stickers** shows eight goals. Give a snack, wash a friend and win a game for one extra star each per local day. Completing all three earns two more stars. The first win of the day earns enough for your first egg.
 
@@ -20,7 +20,7 @@ Progress saves automatically in the current browser profile on the tablet. Clear
 | Activity | What to try |
 | --- | --- |
 | Play | Say hello, tickle, sing, munch, meow or hiccup. |
-| Piano | Play the eight keys. **Play back** repeats your last eight notes and **Clear** starts a new tune. The tablet plays every note, including during Bluetooth play. The antenna follows the keys. **Furby sings along** is on by default. Uncheck it to play the tablet sound alone at a faster pace. Some toys sing “Do” at every pitch. |
+| Piano | Play the eight keys. **Play back** repeats your last eight notes and **Clear** starts a new tune. The tablet plays every note, including during Bluetooth play. The antenna follows the note Furby is singing. **Furby sings along** is on by default. Fast taps play immediately on the tablet and wait their turn on the toy. Tap **Stop** beside the waiting count to cancel the remaining vocals and keep the tune. Uncheck it to play the tablet sound alone at a faster pace. Some toys sing “Do” at every pitch. |
 | Café | Pick one of six snacks and listen for a crunch, a slurp or even a pizza rap. |
 | Care | Give Furby a pretend shower, brush its teeth, visit the toilet, cuddle, sing a lullaby or yawn. These buttons play built-in reactions. They do not change saved care levels or put the toy to sleep. |
 | Furby says | Match five prompts by touching the toy's head, tummy, side or antenna. You can always tap the picture buttons instead. |

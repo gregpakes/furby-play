@@ -23,7 +23,7 @@ export function startGame(root, game, active, setLight, connection, complete) {
   };
   const directions = {
     fishing:'Pull Furby’s tail when the light turns green. Then press its tongue with a finger to feed it.',
-    flying:'Tilt Furby towards the star. Green means you’re lined up. Return upright before the next tilt.',
+    flying:'Start upright. Hold a tilt for one step, then straighten up. Or tap Furby’s left or right side. Green locks on!',
     diving:'Tilt Furby to search. When its antenna glows green, pat its head to dive!',
     dance:'Listen to Furby. Rub its tummy, squeeze its sides or pull its tail when it asks.'
   };
@@ -34,6 +34,7 @@ export function startGame(root, game, active, setLight, connection, complete) {
   let score = 0;
   let closed = false;
   let input = () => {};
+  let pose;
   let cancelTune;
   const timers = new Set();
   function later(fn, ms) {
@@ -174,11 +175,29 @@ export function startGame(root, game, active, setLight, connection, complete) {
 
   if (game === 'flying') {
     stage.innerHTML = `<div class="pilot">${petArt(active)}</div><div class="fall">⭐</div>`;
-    react('plane');
     const pilot = stage.firstElementChild;
     const star = stage.lastElementChild;
     let lane = 1;
     let target = 1;
+    let locked = false;
+    let ready = false;
+    let candidate;
+    let since = 0;
+    // Flying uses the continuous pose stream. The toy can wobble while it
+    // speaks, so accept only a sustained tilt following a stable neutral pose.
+    pose = direction => {
+      if (closed || star.hidden || locked) return;
+      const now = performance.now();
+      if (direction !== candidate) {
+        candidate = direction;
+        since = now;
+        return;
+      }
+      if (direction === 'upright' && now - since >= 150) ready = true;
+      if (!ready || !direction || direction === 'upright' || now - since < 230) return;
+      ready = false;
+      input(direction);
+    };
     controls.innerHTML = ['Left','Middle','Right'].map((label,i) =>
       `<button data-input="${i}">${label}</button>`).join('');
     function steer() {
@@ -186,16 +205,27 @@ export function startGame(root, game, active, setLight, connection, complete) {
       [...controls.children].forEach((button,i) => button.setAttribute('aria-pressed',String(i === lane)));
     }
     input = part => {
+      if (star.hidden || locked) return;
       if (part === 'left') lane = Math.max(0,lane-1);
       else if (part === 'right') lane = Math.min(2,lane+1);
       else if (['0','1','2'].includes(part)) lane = Number(part);
       else return;
       steer();
-      if (connected && !star.hidden) light(lane === target ? 4 : [0,3,6][target]);
+      if (connected) {
+        locked = lane === target;
+        find('heard').textContent = locked ? '✓ Lined up!' : 'One more step';
+        light(locked ? 4 : [0,3,6][target]);
+        if (locked) call('Hold tight!');
+      }
     };
     function drop() {
+      locked = ready = false;
+      candidate = null;
       target = (lane + 1 + pick(2))%3;
-      if (connected) light([0,3,6][target]);
+      if (connected) {
+        find('heard').textContent = 'Tilt or tap a side';
+        light([0,3,6][target]);
+      }
       star.style.left = (target+.5)*100/3+'%';
       star.hidden = false;
       call('Catch the star!');
@@ -209,11 +239,17 @@ export function startGame(root, game, active, setLight, connection, complete) {
           call('Try the next star!');
           react('giggle');
         }
-        later(drop,750);
-      },3200);
+        later(drop,connected ? 2300 : 750);
+      },connected ? 5000 : 3200);
     }
     steer();
-    drop();
+    if (connected) {
+      star.hidden = true;
+      star.classList.add('glide');
+      call('Get ready for take-off!');
+      react('plane');
+      later(drop,2300);
+    } else drop();
   }
 
   if (game === 'diving') {
@@ -351,9 +387,13 @@ export function startGame(root, game, active, setLight, connection, complete) {
     };
     extend();
   }
-  return {stop, connected, touch(parts) {
+  return {stop, connected, pose, touch(parts,side) {
     if (closed || !connected) return;
-    const steering = game === 'flying' || game === 'diving';
+    if (game === 'flying') {
+      if (side && parts.includes('side')) input(side);
+      return;
+    }
+    const steering = game === 'diving';
     const direction = parts.find(p => p === 'left' || p === 'right');
     const part = parts.includes(expected) ? expected :
       steering && direction ? direction : parts.find(p => !['left','right','heldTail'].includes(p));

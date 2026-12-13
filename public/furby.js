@@ -140,9 +140,23 @@ export class Furby {
         if (listener.addEventListener) {
           session.listener = listener;
           session.read = event => {
-            if (!session.onTouch || this.#session !== session) return;
-            const current = touches(event.target.value);
+            if (this.#session !== session) return;
+            const data = event.target.value;
+            if (data?.byteLength >= 2 && data.getUint8(0) === 0x20) {
+              session.noteStatus?.(data.getUint8(1));
+              return;
+            }
+            if (!session.onTouch) return;
+            const current = touches(data);
             if (!current) return;
+            if (data.byteLength >= 5) {
+              const left = current.includes('left');
+              const right = current.includes('right');
+              const upright = data.getUint8(4) & 1;
+              const pose = left !== right ? (left ? 'left' : 'right') :
+                upright && !left && !current.includes('inverted') ? 'upright' : null;
+              session.onPose?.(pose);
+            }
             const pressed = current.filter(part => !session.held.includes(part));
             if (!current.includes('tail')) clearTimeout(session.tailTimer);
             if (pressed.includes('tail')) {
@@ -151,7 +165,10 @@ export class Furby {
               }, 1350);
             }
             session.held = current;
-            if (pressed.length) session.onTouch(pressed);
+            if (pressed.length) {
+              const sides = data.getUint8(2) & 12;
+              session.onTouch(pressed, sides === 4 ? 'right' : sides === 8 ? 'left' : null);
+            }
           };
           listener.addEventListener('characteristicvaluechanged', session.read);
         }
@@ -179,19 +196,43 @@ export class Furby {
     session.counts[part] = (index + 1) % responses[part].length;
     return this.#write([0x13, 0, ...responses[part][index]], signal);
   }
-  note(index) {
-    if (Number.isInteger(index) && index >= 0 && index < 8) {
-      return this.#write([0x13, 0, 71, 0, 0, index]);
-    }
+  // A completed GATT write only means the command was sent. Wait separately
+  // for GeneralPlus SequenceEnded so keepalives and sensor reports still flow.
+  async note(index, signal = new AbortController().signal) {
+    const session = this.#session;
+    if (!session?.writer || !Number.isInteger(index) || index < 0 || index > 7) return;
+    await this.#write([0x13, 0, 71, 0, 0, index], signal);
+    if (session !== this.#session || signal.aborted) return;
+    await new Promise(resolve => {
+      const started = performance.now();
+      let playing = false;
+      // Some bridges only deliver sensor reports. Use the replay tempo there.
+      let timer = setTimeout(finish, 1250);
+      function finish() {
+        clearTimeout(timer);
+        session.noteStatus = undefined;
+        signal.removeEventListener('abort', finish);
+        resolve();
+      }
+      session.noteStatus = status => {
+        if (status === 0x0c) playing = true;
+        if (status !== 0x0e || (!playing && performance.now() - started < 150)) return;
+        session.noteStatus = undefined;
+        clearTimeout(timer);
+        timer = setTimeout(finish, 65);
+      };
+      signal.addEventListener('abort', finish, {once:true});
+    });
   }
   get readsTouches() { return !!this.#session?.onTouch; }
-  watchTouches(onTouch) {
+  watchTouches(onTouch, onPose) {
     const session = this.#session;
     if (!session?.listener || !session.writer) return false;
     if (!!onTouch !== !!session.onTouch) this.#write([0x20, onTouch ? 0x0d : 0x0e]);
     clearTimeout(session.tailTimer);
     session.held = [];
     session.onTouch = onTouch;
+    session.onPose = onPose;
     return true;
   }
   disconnect() { this.#end(this.#session, 'preview'); }

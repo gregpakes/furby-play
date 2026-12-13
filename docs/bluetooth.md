@@ -6,7 +6,7 @@ Furby Play uses [GeneralPlus](https://github.com/Jeija/bluefluff/blob/master/doc
 
 The [FurBLE example](https://github.com/pdjstone/furby-web-bluetooth/blob/master/furble.js) maps orientation bits in byte 4 of a 0x21 report (counting from zero). Test by gently tipping left, returning upright and tipping right. Shake and rocking flags in byte 3 are inferred from the second group and need hardware confirmation. A held tail is timed locally. Sound detection and audio capture are unused.
 
-The [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md) labels action 71 as eight scale notes. One real toy says the same syllable at different pitches. The keyboard sends pitched vocal commands by default. The browser plays a locally generated WAV for each tap or tune, with Web Audio as a fallback.
+The [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md) labels action 71 as eight scale notes. One real toy says the same syllable at different pitches. The keyboard sends pitched vocal commands by default. The vocal queue listens for GeneralPlus SequenceEnded (20 0e) after a note and otherwise advances after 1.25 seconds. Bluetooth writes, keepalives and physical sensor notifications continue during the wait. Test timing on the physical toy. The browser plays a locally generated WAV for each tap or tune, with Web Audio as a fallback.
 
 For Dance Party and Fishing, input 24 supplies spoken prompts for the tail, tummy, sides and mouth. Connected Dance Party uses inputs 17 and 18 for its invitation, dance breaks and song. The specifics of the silent dance movements are uncertain. The game rules are original and use public command descriptions. Verify the actual phrases, movements and timing on the toy.
 

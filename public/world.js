@@ -201,9 +201,9 @@ export function world(connection, light, switchView) {
     }
   });
 
-  function touch(parts, words) {
+  function touch(parts, words, side) {
     if (root.hidden) return false;
-    if (game) game.touch(parts);
+    if (game) game.touch(parts,side);
     else if (words[parts[0]]) {
       const part = parts[0];
       toy.respond(part);
@@ -251,5 +251,5 @@ export function world(connection, light, switchView) {
   });
   window.addEventListener('hashchange',route);
   if (location.hash === '#world') route();
-  return {touch, pause, sync};
+  return {touch, pause, sync, pose: direction => game?.pose?.(direction)};
 }

@@ -229,6 +229,7 @@ test('piano pairs each light with a note and stops replay on leaving the keyboar
   const expected = [...pair,[20,145,0,255],[19,0,71,0,0,7]];
   await expect.poll(() => page.evaluate(() => calls.writes.filter(b => b[0]!==32))).toEqual(expected);
   await page.locator('#replay').tap();
+  await page.clock.runFor(100);
   await page.locator('[data-mode=cafe]').tap();
   await page.clock.fastForward(1500);
   await expect.poll(() => page.evaluate(() => calls.writes.filter(b => b[0]!==32))).toEqual([...expected,...pair]);
@@ -438,11 +439,39 @@ test('tilt to fly and press the head to dive', async ({page}) => {
   const move = dir => page.evaluate(pose=>{
     report([33,0,0,0,1]); report([33,0,0,0,pose]);report([33,0,0,0,pose]);
   }, dir < 0 ? 64 : 128);
+  const pilot = () => page.locator('.pilot').evaluate(e=>e.style.left);
+  const pose = p => page.evaluate(mask=>report([33,0,0,0,mask]),p);
+  const hold = async (mask,ms) => {
+    await pose(mask);
+    await page.clock.runFor(ms);
+    await pose(mask);
+  };
   for(let i=0;i<4;i++){
+    const before = await pilot();
+    // Sustained movement while the toy is speaking must never steer.
+    await hold(1,200);
+    await hold(64,300);
+    await hold(128,300);
+    expect(await pilot()).toBe(before);
+    await page.clock.runFor(1550);
     const delta = await page.evaluate(()=> Math.round((parseFloat(document.querySelector('.fall').style.left) -
       parseFloat(document.querySelector('.pilot').style.left))*3/100));
-    for(let j=0;j<Math.abs(delta);j++) await move(delta);
-    await page.clock.runFor(3950);
+    const direction = delta<0 ? 64 : 128;
+    // One noisy sample, even after returning upright, should be ignored.
+    await hold(1,200);
+    await hold(direction,75);
+    await pose(1);
+    expect(await pilot()).toBe(before);
+    for(let j=0;j<Math.abs(delta);j++) {
+      await hold(1,200);
+      await hold(direction,300);
+      const step = await pilot();
+      await hold(direction,250);
+      await hold(direction===64 ? 128 : 64,300);
+      expect(await pilot()).toBe(step);
+    }
+    await expect(page.locator('#heard')).toHaveText('✓ Lined up!');
+    await page.clock.runFor(4675-1050*Math.abs(delta));
   }
   await expect(page.locator('.victory')).toBeVisible();
   await page.locator('.worldTabs [data-tab=games]').tap();
@@ -629,9 +658,77 @@ test('native piano media plays on tap and replay, with Furby vocals by default',
   await page.locator('[data-mode=piano]').tap();
   for (const key of [0,4]) await page.locator('.key').nth(key).tap();
   await expect.poll(()=>page.evaluate(()=>players.length===2 && players.every(a=>a.currentTime>0))).toBe(true);
+  await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).length)).toBe(2);
   await page.locator('#replay').tap();
   await expect.poll(()=>page.evaluate(()=>players[2]?.currentTime)).toBeGreaterThan(1.25);
   const voice = await page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
   expect(voice).toEqual([[71,0,0,0],[71,0,0,4],[71,0,0,0],[71,0,0,4]]);
   await expect(page.locator('#audioHelp')).toBeHidden();
+});
+
+test('a fast run including repeated keys waits for each Furby sequence to finish',async ({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('[data-mode=piano]').tap();
+  const run = [0,1,1,2,3,4,5,6,7,7];
+  await page.evaluate(notes=>{
+    for (const i of notes) document.querySelectorAll('.key')[i].click();
+  },run);
+  const pitches = () => page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b[5]));
+  await page.clock.runFor(120);
+  await expect(page.locator('#melody')).toHaveText('Re · Mi · Fa · Sol · La · Ti · Do↑ · Do↑');
+  await expect(page.locator('#stopSinging')).toContainText('9 waiting');
+  expect(await pitches()).toEqual([0]);
+  for(let i=1;i<run.length;i++){
+    await page.evaluate(()=>{report([32,12]); report([32,6]); report([33,0,1]); report([33,0,0]);});
+    await page.clock.runFor(200);
+    expect(await pitches()).toEqual(run.slice(0,i));
+    await page.evaluate(()=>{report([32,14]);report([32,14]);});
+    await page.clock.runFor(150);
+    expect(await pitches()).toEqual(run.slice(0,i+1));
+  }
+  await expect(page.locator('#stopSinging')).toBeHidden();
+  expect(await page.evaluate(()=>calls.writes.filter(b=>b[0]===20).length)).toBe(run.length);
+});
+
+test('silent sensors use timed vocals and stopping drops pending notes',async ({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('[data-mode=piano]').tap();
+  const burst=()=>page.evaluate(()=>{for(const key of document.querySelectorAll('.key')) key.click();});
+  const pitches=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b[5]));
+  await burst();
+  await page.clock.runFor(900);
+  expect(await pitches()).toEqual([0]);
+  await page.clock.runFor(550);
+  expect(await pitches()).toEqual([0,1]);
+  await page.locator('#stopSinging').tap();
+  await page.clock.runFor(2000);
+  await expect(page.locator('#replay')).toBeEnabled();
+  expect(await pitches()).toEqual([0,1]);
+  for (const selector of ['#clear','[data-mode=cafe]','#connect']) {
+    await page.locator('[data-mode=piano]').tap();
+    await burst();
+    await page.clock.runFor(120);
+    await page.locator(selector).tap();
+    await page.clock.runFor(2200);
+    await expect(page.locator('#stopSinging')).toBeHidden();
+  }
+  expect(await pitches()).toEqual([0,1,0,0,0]);
+});
+
+test('Furby side taps can fly without any tilt, and lock the catch',async ({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('#worldToggle').tap();
+  await page.locator('.worldTabs [data-tab=games]').tap();
+  await page.locator('[data-club=flying]').tap();
+  await page.clock.runFor(2500);
+  const right = await page.locator('.fall').evaluate(el=>parseFloat(el.style.left)>50);
+  await page.evaluate(right=>{
+    report([33,0,right?4:8]);report([33,0,0]);report([33,0,right?8:4]);
+  },right);
+  await expect(page.locator('#heard')).toHaveText('✓ Lined up!');
+  await page.clock.runFor(5000);
+  await expect(page.locator('#points')).toHaveText('1 / 4');
 });

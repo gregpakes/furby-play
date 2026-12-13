@@ -37,6 +37,8 @@ export function activities(connection, light, tones) {
   let highlight;
   let playback;
   const sing = el('singAlong');
+  const waiting = [];
+  let singing;
   sing.onchange = stopMusic;
   const tune = [];
   let challenge = [];
@@ -67,23 +69,59 @@ export function activities(connection, light, tones) {
     el('replay').disabled = el('clear').disabled = !tune.length;
   }
 
-  function stopMusic() {
-    if (playback) {
-      clearTimeout(playback.timer);
-      playback.cancel();
+  function showWaiting() {
+    el('stopSinging').hidden = !waiting.length;
+    el('stopSinging').textContent = 'Stop · ' + waiting.length + ' waiting';
+  }
+
+  // Only Furby's voice is single-note. Keep the tablet responsive even while
+  // the toy is catching up, including repeated taps on the same key.
+  async function singNext() {
+    if (singing || !waiting.length) return;
+    const run = new AbortController();
+    singing = run;
+    while (waiting.length && !run.signal.aborted) {
+      const index = waiting.shift();
+      showWaiting();
+      light(index,run.signal);
+      await toy.note(index,run.signal);
     }
+    if (singing === run) singing = undefined;
+  }
+
+  function stopSinging() {
+    singing?.abort();
+    singing = undefined;
+    waiting.length = 0;
+    showWaiting();
+  }
+
+  function finishReplay() {
     playback = undefined;
     el('replay').textContent = 'Play back';
     el('keys').querySelector('.pressed')?.classList.remove('pressed');
   }
+
+  function stopMusic() {
+    stopSinging();
+    if (playback) {
+      clearTimeout(playback.timer);
+      playback.cancel();
+    }
+    finishReplay();
+  }
+  el('stopSinging').onclick = stopMusic;
 
   function sound(index) {
     const key = el('keys').children[index];
     el('keys').querySelector('.pressed')?.classList.remove('pressed');
     key.classList.add('pressed');
     words.textContent = notes[index] + '!';
-    light(index);
-    if (sing.checked && connection.state === 'connected') toy.note(index);
+    if (sing.checked && connection.state === 'connected') {
+      waiting.push(index);
+      showWaiting();
+      singNext();
+    } else light(index);
   }
 
   notes.forEach((note, i) => {
@@ -93,7 +131,7 @@ export function activities(connection, light, tones) {
     key.textContent = note;
     key.setAttribute('aria-label', i === 7 ? 'High Do' : note);
     function strike() {
-      stopMusic();
+      if (playback) stopMusic();
       pianoSound([i]);
       tune.push(i);
       if (tune.length > 8) tune.shift();
@@ -112,15 +150,13 @@ export function activities(connection, light, tones) {
   };
   el('replay').onclick = () => {
     if (playback) return stopMusic();
+    stopSinging();
     const interval = sing.checked && connection.state === 'connected' ? 1.25 : .48;
     playback = {cancel: pianoSound([...tune], interval)};
     let next = 0;
     el('replay').textContent = 'Stop';
     function step() {
-      if (next >= tune.length) {
-        playback = undefined;
-        return stopMusic();
-      }
+      if (next >= tune.length) return finishReplay();
       sound(tune[next++]);
       playback.timer = setTimeout(step, interval * 1000);
     }
@@ -134,27 +170,27 @@ export function activities(connection, light, tones) {
       : 'Tap the matching button below.';
   }
 
-  function onTouch(pressed) {
+  function onTouch(pressed, side) {
     if (document.hidden || connection.state !== 'connected') return;
     const lastTouch = el('lastTouch');
     if (document.querySelector('dialog').open) {
       lastTouch.textContent = 'Detected ' + pressed.map(p => p === 'heldTail' ? 'held tail' : p).join(' + ');
       return;
     }
-    if (island.touch(pressed,touchWords)) return;
+    if (island.touch(pressed,touchWords,side)) return;
     const part = pressed.find(p => touchWords[p]);
     if (!part) return;
     if (mode === 'game' && round < challenge.length && targets[part]) {
       answer(pressed);
       return;
     }
-    if (mode === 'piano' && playback) return;
+    if (mode === 'piano' && (playback || singing)) return;
     words.textContent = touchWords[part];
     toy.respond(part);
   }
 
   function listen(enabled) {
-    if (enabled && !sensors) sensors = toy.watchTouches(onTouch);
+    if (enabled && !sensors) sensors = toy.watchTouches(onTouch, island.pose);
     if (!enabled && sensors) {
       toy.watchTouches(null);
       sensors = false;
@@ -228,6 +264,7 @@ export function activities(connection, light, tones) {
   function sync() {
     if (document.hidden) return pause();
     const connected = connection.state === 'connected';
+    if (!connected) stopSinging();
     listen(connected);
     island.sync();
     if (document.querySelector('dialog').open) stopMusic();
