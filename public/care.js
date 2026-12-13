@@ -36,17 +36,15 @@ export function stations(p,friend) {
     <span>${titles[id]}<small>${hints[id]}</small></span></button>`).join('')}</div>`;
 }
 
-export function startCare(root, id, state, connection, light, store) {
+export function startCare(root, id, state, connection, light, store, welcome) {
   if (id==='bath') return startBath(root,state,connection,light,store);
   const p = state.play;
   const toy = connection.toy;
   const lifetime = new AbortController();
   const {signal} = lifetime;
   let food = p.pending, phase = '', expected, repeat, timer, earn = 0;
-  // Opening another egg starts a fresh room. Remember who was here before this hatch.
   const tier = nextEgg(p);
   const family = nextFamily(p);
-  const before = state.pets.length;
   let assist = !toy.readsTouches;
   let ignoreShakeUntil = 0;
   const find = selector => root.querySelector(selector);
@@ -211,6 +209,7 @@ export function startCare(root, id, state, connection, light, store) {
   }
   function crack() {
     if (phase!=='nest') return;
+    const count=state.pets.length;
     commit('crack');
     if (p.cracks >= 0) {
       speak('crack');
@@ -220,19 +219,18 @@ export function startCare(root, id, state, connection, light, store) {
     speak(['silverEgg','goldEgg','diamondEgg'][tier]);
     light(4,signal);
     const baby = state.pets[state.active];
-    const reunion=state.pets.length===before;
-    const complete=!reunion && familyCount(state,family)===family.kinds.length;
-    const reward=reunion ? 'Reunion gift · +2 supplies' : p.eggs[tier]===1 ? 'Sticker collected' : family.name;
     previewChime(connection,'hatch');
+    const next=p.ready ? link('eggs','Next egg') : link('cannon','Play again');
+    if (state.pets.length>count) {
+      phase='hatched';
+      const complete=familyCount(state,family)===family.kinds.length;
+      const label=treasures[tier]+(p.eggs[tier]===1?' sticker':'')+' · +'+earn+' ★';
+      return welcome({label,next,family:complete?family:null});
+    }
     scene('hatched',baby.name+' hatched! +'+earn+' ★',
       `<div class="baby">${petArt(baby.kind)}</div><div class="basket">${icon('nest')}</div>`+sparkles(),
-      '<button data-tab="home">Play together</button>'+(p.ready ? link('eggs','Next egg') : link('cannon','Play again')),
-      `${treasures[tier]} · Joined the village! ${complete?'':reward}`);
-    if (complete) {
-      options.insertAdjacentHTML('afterbegin',`<div class="familyPrize" role="status"><span>${family.icon}</span>
-        <div><strong>${family.name} complete!</strong>See your reward in Stickers.</div></div>`);
-      options.querySelector('.familyPrize').scrollIntoView({block:'nearest'});
-    }
+      '<button data-tab="home">Play together</button>'+next,
+      `${treasures[tier]} · Joined the village! Reunion gift · +2 supplies`);
   }
   function touch(parts) {
     if (signal.aborted) return;

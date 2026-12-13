@@ -407,6 +407,7 @@ for (const width of [320,768]) test('nest families show resting friends and lock
 });
 
 test('a final crack celebrates one sticker and advances the hint after rename and reload',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
   await visitVillage(page,{play:{eggs:[1,1,0],ready:1,cracks:2}});
   const tap=selector=>page.locator(selector).tap();
   const stickers=page.locator('.earned').filter({hasText:'Little Sprouts family'});
@@ -415,6 +416,8 @@ test('a final crack celebrates one sticker and advances the hint after rename an
   await tap('.worldTabs [data-tab=friends]');
   await tap('.nestHint [data-room=eggs]');
   await tap('[data-do=crack]');
+  await expect(page.locator('#petTitle')).toContainText('Frost hatched!');
+  await expect(page.locator('.familyPrize')).toBeInViewport({ratio:1});
   await expect(page.locator('.familyPrize')).toContainText('Little Sprouts complete!');
   await expect(page.locator('.familyPrize')).toContainText('Stickers');
   await tap('.worldTabs [data-tab=stickers]');
