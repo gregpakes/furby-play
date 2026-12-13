@@ -1,3 +1,5 @@
+import { world } from './world.js';
+import { enableSound, music } from './sound.js';
 import { actions, cafe, care } from './furby.js';
 
 const el = id => document.getElementById(id);
@@ -11,6 +13,7 @@ const targets = {
   antenna: ['💡', 'Antenna', 'Wiggle my antenna']
 };
 const touchWords = {
+  heldTail: 'Tooooot!', inverted: 'Whoops!', rock: 'So cosy!', shake: 'Whoa!',
   mouth: 'Nom nom!', tail: 'Toot!', head: 'Purrr!',
   tummy: 'Hee hee!', side: 'Tickles!', antenna: 'Whee!'
 };
@@ -27,32 +30,14 @@ function tile(name, icon, label, tap) {
   return button;
 }
 
-// Give the keyboard a voice without the toy. Safari needs the first sound
-// to start in a user gesture, so create the context on the first key press.
-let audio;
-function chime(index) {
-  const Context = window.AudioContext || window.webkitAudioContext;
-  if (!Context) return;
-  audio ??= new Context();
-  if (audio.state !== 'running') audio.resume().catch(() => {});
-  const time = audio.currentTime;
-  const oscillator = audio.createOscillator();
-  oscillator.frequency.value = [262, 294, 330, 349, 392, 440, 494, 523][index];
-  const gain = audio.createGain();
-  gain.gain.setValueAtTime(0, time);
-  gain.gain.linearRampToValueAtTime(.15, time + .012);
-  gain.gain.exponentialRampToValueAtTime(.0001, time + .55);
-  oscillator.connect(gain).connect(audio.destination);
-  oscillator.start(time);
-  oscillator.stop(time + .56);
-}
-
 export function activities(connection, light, tones) {
   const toy = connection.toy;
   const words = el('words');
   let mode;
   let highlight;
   let playback;
+  const sing = el('singAlong');
+  sing.onchange = stopMusic;
   const tune = [];
   let challenge = [];
   let round = 0;
@@ -83,7 +68,10 @@ export function activities(connection, light, tones) {
   }
 
   function stopMusic() {
-    clearTimeout(playback);
+    if (playback) {
+      clearTimeout(playback.timer);
+      playback.cancel();
+    }
     playback = undefined;
     el('replay').textContent = 'Play back';
     el('keys').querySelector('.pressed')?.classList.remove('pressed');
@@ -95,8 +83,7 @@ export function activities(connection, light, tones) {
     key.classList.add('pressed');
     words.textContent = notes[index] + '!';
     light(index);
-    if (connection.state === 'connected') toy.note(index);
-    else chime(index);
+    if (sing.checked && connection.state === 'connected') toy.note(index);
   }
 
   notes.forEach((note, i) => {
@@ -105,13 +92,20 @@ export function activities(connection, light, tones) {
     key.style.setProperty('--tone', tones[i]);
     key.textContent = note;
     key.setAttribute('aria-label', i === 7 ? 'High Do' : note);
-    key.onclick = () => {
+    function strike() {
       stopMusic();
+      music([i]);
       tune.push(i);
       if (tune.length > 8) tune.shift();
       sound(i);
       showTune();
+    }
+    key.onpointerup = enableSound;
+    key.onpointerdown = event => {
+      if (event.button === 0) strike();
     };
+    // Keyboard, VoiceOver and programmatic clicks have no pointer press.
+    key.onclick = event => { if (!event.detail || !window.PointerEvent) strike(); };
     el('keys').append(key);
   });
   el('clear').onclick = () => {
@@ -122,12 +116,17 @@ export function activities(connection, light, tones) {
   };
   el('replay').onclick = () => {
     if (playback) return stopMusic();
+    const interval = sing.checked && connection.state === 'connected' ? 1.25 : .48;
+    playback = {cancel: music(tune, interval)};
     let next = 0;
     el('replay').textContent = 'Stop';
     function step() {
-      if (next >= tune.length) return stopMusic();
+      if (next >= tune.length) {
+        playback = undefined;
+        return stopMusic();
+      }
       sound(tune[next++]);
-      playback = setTimeout(step, connection.state === 'connected' ? 950 : 500);
+      playback.timer = setTimeout(step, interval * 1000);
     }
     step();
   };
@@ -141,12 +140,19 @@ export function activities(connection, light, tones) {
 
   function onTouch(pressed) {
     if (document.hidden || connection.state !== 'connected') return;
-    const part = pressed[0];
+    const lastTouch = el('lastTouch');
+    if (document.querySelector('dialog').open) {
+      lastTouch.textContent = 'Detected ' + pressed.map(p => p === 'heldTail' ? 'held tail' : p).join(' + ');
+      return;
+    }
+    if (island.touch(pressed,touchWords)) return;
+    const part = pressed.find(p => touchWords[p]);
+    if (!part) return;
     if (mode === 'game' && round < challenge.length && targets[part]) {
       answer(pressed);
       return;
     }
-    stopMusic();
+    if (mode === 'piano' && playback) return;
     words.textContent = touchWords[part];
     toy.respond(part);
   }
@@ -158,7 +164,7 @@ export function activities(connection, light, tones) {
       sensors = false;
     }
     el('touchHelp').textContent = sensors
-      ? 'Gently pull the tail or press the tongue with a finger. Look for “Toot!” or “Nom nom!” in the speech bubble. Release before trying again.'
+      ? 'Gently tilt Furby, pull the tail or press the tongue with a finger. Look below for the detected movement. Release before trying again. Close this guide to hear reactions.'
       : 'This connection can’t read touches. Try reconnecting, or tap Disconnect to play with Furby on its own.';
     hint();
   }
@@ -215,16 +221,20 @@ export function activities(connection, light, tones) {
   }
   el('again').onclick = startGame;
 
+  const island = world(connection,light,stopMusic);
+
   function pause() {
+    island.pause();
     stopMusic();
     listen(false);
   }
 
   function sync() {
     if (document.hidden) return pause();
+    island.sync();
     const connected = connection.state === 'connected';
     listen(connected);
-    if (document.querySelector('dialog').open || !connected) stopMusic();
+    if (document.querySelector('dialog').open) stopMusic();
   }
 
   function choose(next) {
@@ -242,6 +252,7 @@ export function activities(connection, light, tones) {
         tile(name, item.icon, item.label, () => react(name))));
     }
     if (mode === 'game') startGame();
+    if (mode === 'piano') enableSound();
   }
   for (const button of buttons) button.onclick = () => choose(button.dataset.mode);
   choose('play');

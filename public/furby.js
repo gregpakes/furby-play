@@ -44,7 +44,14 @@ const responses = {
   head:   [[1,0,0,0], [1,2,1,2], [1,3,0,8]],
   tummy:  [[2,0,0,2], [2,0,0,6], [2,0,0,0]],
   side:   [[3,0,0,0], [4,0,0,3]],
-  antenna:[[6,3,0,0], [6,3,0,1]]
+  antenna:[[6,3,0,0], [6,3,0,1]],
+  heldTail: [[19,0,0,0], [19,0,0,3]],
+  inverted: [[10,0,0,1]],
+  shake: [[9,0,0,0]],
+  rock: [[12,0,0,0]],
+  dance: [[18,0,1,2]],
+  hungry: [[23,0,0,3]],
+  poorly: [[22,0,0,2]]
 };
 const reactions = { ...actions, ...cafe, ...care };
 
@@ -59,6 +66,15 @@ export function touches(data) {
   if (flags & 2) active.push('tummy');
   if (flags & 12) active.push('side');
   if ((data.getUint8(1) & 3) || (flags & 192)) active.push('antenna');
+  if (data.byteLength >= 5) {
+    const pose = data.getUint8(4);
+    if (pose & 0x44) active.push('left');
+    if (pose & 0x88) active.push('right');
+    if (pose & 2) active.push('inverted');
+    // Motion bits inferred from Inputs_2 in the expansion metadata.
+    if (data.getUint8(3) & 8) active.push('rock');
+    if (data.getUint8(3) & 2) active.push('shake');
+  }
   return active;
 }
 
@@ -113,6 +129,12 @@ export class Furby {
             const current = touches(event.target.value);
             if (!current) return;
             const pressed = current.filter(part => !session.held.includes(part));
+            if (!current.includes('tail')) clearTimeout(session.tailTimer);
+            if (pressed.includes('tail')) {
+              session.tailTimer = setTimeout(() => {
+                if (this.#session === session && session.held.includes('tail')) session.onTouch?.(['heldTail']);
+              }, 1350);
+            }
             session.held = current;
             if (pressed.length) session.onTouch(pressed);
           };
@@ -151,6 +173,7 @@ export class Furby {
     const session = this.#session;
     if (!session?.listener || !session.writer) return false;
     if (!!onTouch !== !!session.onTouch) this.#write([0x20, onTouch ? 0x0d : 0x0e]);
+    clearTimeout(session.tailTimer);
     session.held = [];
     session.onTouch = onTouch;
     return true;
@@ -176,6 +199,7 @@ export class Furby {
     if (!session || this.#session !== session) return;
     this.#session = undefined;
     clearInterval(session.timer);
+    clearTimeout(session.tailTimer);
     session.listener?.removeEventListener('characteristicvaluechanged', session.read);
     const device = session.device;
     if (device) {

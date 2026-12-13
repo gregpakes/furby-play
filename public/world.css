@@ -1,0 +1,185 @@
+#worldToggle,.worldTabs button,#island button,#naming input {
+  background:white; border-radius:28px; padding:10px 18px;
+  min-height:46px; font-size:clamp(17px,1.8vw,21px); box-shadow:0 4px #e3d8fa;
+}
+#worldToggle { background:#ffe38e; box-shadow:0 4px #f3b94f; white-space:nowrap; margin-right:auto }
+header h1{margin-right:0}
+#world { --purple:#6730cc; text-align:center }
+.worldTabs,.pageTitle,.gardenFoot,.personality,.daily,.gamebar,#naming,#controls,.victory>div {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+.worldTabs { justify-content:flex-start; margin-bottom:21px }
+.worldTabs button[aria-pressed=true],#island #controls button[aria-pressed=true],#island #controls .lit {
+  background:var(--violet); color:white; box-shadow:0 4px #5228b8;
+}
+#stars,.gamebar b,.pageTitle>b,.personality b { margin-left:auto; background:#ffeaa9; padding:9px 17px; border-radius:25px; white-space:nowrap }
+.habitat { display:grid; grid-template-columns:1.5fr 1fr; gap:18px }
+.garden,.nursery,.board,.victory { border-radius:32px; overflow:hidden; position:relative; box-shadow:0 5px #d9c8f4 }
+.garden { background:#c7f1e3 url(garden.svg) center/cover; min-height:365px; box-shadow:0 5px #57c592 }
+.bubble { position:absolute; top:8%; left:50%; transform:translateX(-50%) rotate(-3deg); border-radius:28px; background:white; font:600 clamp(18px,2.4vw,27px) Fredoka; white-space:nowrap; padding:12px 20px; box-shadow:0 4px #396ba427 }
+.bubble::after { content:''; position:absolute; bottom:-13px; left:50%; border:8px solid transparent; border-top:10px solid white }
+#island .buddy { position:absolute; top:25%; left:23%; width:54%; height:56%; background:transparent; box-shadow:none; padding:0 }
+.buddy svg,.pilot svg,.dancer svg,.victory svg,.friends svg,#island .egg svg { stroke:none; fill:initial; height:100%; width:100%; overflow:visible }
+.buddy svg { animation:breathe 3.2s ease-in-out infinite; transform-origin:center 88% }
+.buddy.bounce svg { animation:bounce .55s ease }
+@keyframes breathe{50%{transform:scale(1.03,.96) rotate(2deg)}}
+@keyframes bounce{35%{transform:translateY(-16%) rotate(8deg)}75%{transform:scale(1.12,.86)}}
+.gardenFoot { position:absolute; bottom:18px; left:4%; width:92% }
+#island .name { max-width:49%; overflow-wrap:anywhere; color:#5c37a4 }
+#island .egg { background:#fff1ae; box-shadow:0 4px #edb650; gap:6px; padding:4px 13px 4px 7px; white-space:nowrap }
+#island .egg svg { width:39px; height:39px }
+.nursery { background:#fff; border:3px solid #eee6ff; padding:clamp(14px,2vw,25px); display:flex; flex-direction:column; justify-content:space-evenly; gap:18px }
+.nursery h2 { font-size:clamp(23px,2.7vw,31px) }
+.personality b { background:#ffebf4; color:#9f2f6d; font-size:16px }
+.meters { display:grid; grid-template-columns:1fr 1fr; gap:14px 20px; text-align:left }
+.meters label { font-size:16px; color:#615276 }
+progress { display:block; appearance:none; -webkit-appearance:none; width:100%; height:15px; margin-top:5px; border:0; border-radius:20px; overflow:hidden; background:#f3eef8; accent-color:#55d6a5 }
+progress::-webkit-progress-bar { background:#f3eef8 }
+progress::-webkit-progress-value { background:#55d6a5; border-radius:20px }
+label:nth-child(2) progress::-webkit-progress-value{background:#fa86b3}
+label:nth-child(3) progress::-webkit-progress-value{background:#65c7f7}
+label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
+.careButtons { display:grid; grid-template-columns:repeat(4,1fr); gap:10px }
+.careButtons.snacks { grid-template-columns:repeat(3,1fr) }
+#island .careButtons button { flex-direction:column; background:#fff1b9; box-shadow:0 4px #f4d072; border-radius:19px; padding:12px 2px; font-size:18px; gap:6px }
+#island .careButtons button:nth-child(2n){background:#cff5ff;box-shadow:0 4px #9cd4f5}
+#island .careButtons button:nth-child(3n){background:#ffdeee;box-shadow:0 4px #fcb3cd}
+#island .careButtons button:nth-child(4n){background:#ebe0ff;box-shadow:0 4px #d0b3f6}
+.careButtons span { font-size:clamp(30px,3.7vw,44px) }
+.nursery p { margin:0 }
+.daily,.pageTitle,.gamebar,#naming { background:#f1e8ff; padding:13px 20px; margin:22px 0 16px; border-radius:25px }
+.daily b,#naming label { font:600 22px Fredoka; text-align:left }
+#island .daily button { font-size:18px; color:#6c3fb7 }
+#island .daily .done { background:#c0f6d7; color:#246745; box-shadow:0 4px #9cd9b6 }
+.friends,.stamps,.clubs { display:grid; grid-template-columns:repeat(4,1fr); gap:17px }
+.friends { grid-template-columns:repeat(3,1fr) }
+#island .friends button,.stamps>div,#island .clubs button { flex-direction:column; border-radius:24px; gap:4px; min-width:0; padding:14px 6px; overflow-wrap:anywhere }
+.friends b { max-width:100% }
+.friends small,.stamps small,.clubs small { font:800 15px Nunito }
+#island .friends button[aria-pressed=true] { outline:4px solid var(--violet); background:#f2eaff }
+#island .friends button:disabled { color:#766589; cursor:default; background:#f6f0ec; transform:none }
+#island .friends svg { height:clamp(74px,12vh,138px) }
+#naming { justify-content:center; flex-wrap:wrap }
+#naming input { color:inherit; font:800 18px Nunito; border:2px solid #ded1f7; box-shadow:none; min-width:0; width:min(100%,240px) }
+#island #naming button,.victory>div button:first-child { background:var(--violet); color:white }
+.stamps>div { display:flex; justify-content:center; background:#f0eaf8; color:#64547e }
+.stamps .earned { background:#ffedb6; color:#714915 }
+.stamps span,.clubs span { font-size:clamp(44px,7vw,88px); padding:12px 0; filter:drop-shadow(0 5px 0 #482a6c1c) }
+.stamps>div:not(.earned) span { filter:grayscale(1); opacity:.48 }
+#island .clubs button { gap:13px; min-height:225px; font-size:clamp(21px,2.6vw,30px); background:var(--scene); color:var(--text,inherit) }
+.clubs small { background:#ffffffbf; color:var(--ink); padding:4px 18px; border-radius:25px }
+.fishing { --scene:linear-gradient(#91deff,#fff2b8 48%,#62decc 49%,#39b9d9) }
+.flying { --scene:linear-gradient(#8acaff,#d1f4ff 70%,#fff) }
+.diving { --scene:linear-gradient(#44ccc7,#238cc2 47%,#3d4d9c); --text:white }
+.dance { --scene:radial-gradient(ellipse at top,#ff98ce,#9654da 70%,#6734b0); --text:white }
+.tip { margin:18px auto 10px; max-width:680px; color:#67517f }
+.board { background:var(--scene); height:clamp(270px,43vh,440px) }
+#call { position:absolute; z-index:2; top:14px; left:50%; transform:translateX(-50%); width:max-content; max-width:95%; border-radius:28px; background:white; font:600 clamp(18px,2.5vw,28px) Fredoka; padding:9px 18px }
+#stage { position:absolute; inset:65px 0 0 }
+#controls,.victory>div { margin-top:18px; justify-content:center }
+#island #controls button { font-size:clamp(17px,2.5vw,25px); min-height:55px; flex:1; max-width:240px; background:#ffdf86; box-shadow:0 4px #edb154 }
+.victory { padding:36px 14px; background:linear-gradient(#cff4ff,#ffe4f7); margin:22px auto }
+.victory svg { height:190px; animation:bounce .7s ease }
+#island .victory button:first-child:not(.egg){background:var(--violet);color:white}
+.float,.fish,.waves,.pilot,.fall,.dancer { position:absolute }
+.float { left:50%; top:30%; transform:translate(-50%,-50%); font-size:40px }
+.float::before { content:''; position:absolute; height:260px; width:3px; background:white; bottom:85%; left:50% }
+.waves { top:35%; width:100%; border-top:5px solid #fffa; height:12%; background:linear-gradient(#79ead8,transparent) }
+.fish { top:59%; left:16%; font-size:65px; animation:swim 3s ease-in-out alternate infinite }
+@keyframes swim{to{left:75%}}
+.bite .fish,.caught .fish { left:46%; top:38%; animation:none }
+.bite .float { top:46%; animation:bounce .45s infinite }
+.caught .fish { top:4%; transform:rotate(25deg); transition:top .4s }
+.flying .pilot,.fall { transform:translateX(-50%); width:30%; bottom:0; height:42%; transition:left .2s ease-out }
+.flying #stage { background:linear-gradient(90deg,transparent 33%,#ffffff90 33%,#ffffff90 33.5%,transparent 33.5%,transparent 66.4%,#ffffff90 66.4%,#ffffff90 67%,transparent 67%) }
+.fall { top:0; font-size:clamp(44px,7vw,76px); animation:fall 3.2s linear forwards; transition:none; filter:drop-shadow(0 4px 1px #ae5d2d66) }
+@keyframes fall{to{top:63%}}
+.diving #stage { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:6px 10% 18px }
+#island .diving button { background:#ffffff36; box-shadow:none; font-size:clamp(36px,7vh,69px); padding:0 }
+#island .diving button[aria-pressed=true] { outline:4px solid #ffe998 }
+.dancer { inset:6% 20%; transition:transform .2s }
+.move0 .dancer { transform:rotate(-25deg) }
+.move1 .dancer { transform:scale(.95,.77) translateY(15%) }
+.move2 .dancer { transform:rotate(25deg) }
+@media(max-width:960px){
+  #worldToggle{padding:9px 13px;font-size:17px}
+  header{gap:9px}
+  #help span{display:none}
+  .habitat{grid-template-columns:1.2fr 1fr;gap:12px}
+  .daily{flex-wrap:wrap;gap:8px}
+  #island .daily button{padding:9px;font-size:16px}
+  .gardenFoot{left:2%;width:96%;gap:4px}
+  #island .gardenFoot button{padding:6px 10px;font-size:16px}
+  .personality b{padding:8px;font-size:15px}
+  .careButtons{gap:6px}
+}
+@media(max-width:850px){
+  #status{font-size:14px}
+  header h1{font-size:27px}
+  #connect{font-size:17px;padding:0 12px}
+  #help{font-size:15px;padding:0 9px}
+}
+@media(max-width:740px){
+  #worldToggle{grid-area:2 / 1;justify-self:start;min-height:42px}
+  #status{grid-area:3 / 1 / 4 / 3;justify-self:center}
+  #help{grid-area:2 / 2}
+  .habitat{grid-template-columns:1fr}
+  .garden{min-height:300px}
+  .worldTabs{gap:5px;flex-wrap:wrap;justify-content:center}
+  .worldTabs button,#island .pageTitle button{padding:6px 10px;font-size:16px}
+  #stars,.pageTitle>b,.gamebar b{font-size:15px;padding:8px;margin:0}
+  .daily,.pageTitle,.gamebar{padding:10px;gap:7px;flex-wrap:wrap}
+  .daily b{width:100%;text-align:center}
+  .daily button{flex:auto}
+  .friends,.clubs,.stamps{grid-template-columns:repeat(2,1fr);gap:14px}
+  #island .clubs button{min-height:155px;gap:6px}
+  .pageTitle h2,.gamebar h2{font-size:22px}
+  #controls{gap:6px}
+  #island #controls button,#island .gamebar button{padding:8px}
+  #island .egg svg{width:29px;height:31px}
+  .victory>div{flex-wrap:wrap}
+  .bubble{font-size:18px}
+  .meters{gap:8px 15px}
+  .nursery{gap:12px}
+  .gardenFoot{bottom:12px}
+}
+@media(max-width:395px){header h1{font-size:22px}.worldTabs button{font-size:15px;padding:5px 7px}#stars{margin:auto}.careButtons.snacks button{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.buddy svg,.victory svg,.fish,.bite .float{animation:none}.dancer,.flying .pilot{transition:none}}
+
+#connect { white-space:nowrap }
+@media(min-width:851px) and (max-width:1100px){
+  header{gap:10px}
+  header h1{font-size:32px}
+  #help{padding:0 10px;font-size:16px}
+  #connect{font-size:18px;padding:0 14px}
+  #worldToggle{font-size:18px;padding:10px 14px}
+}
+@media(min-width:741px) and (max-width:805px){
+  #connect,#worldToggle{padding-inline:10px;font-size:16px}
+  header h1{font-size:25px}
+  header{gap:7px}
+}
+.board::before,.board::after {content:'';position:absolute;inset:0;pointer-events:none}
+.board.dance::before {
+  background:repeating-linear-gradient(90deg,#e0beff99 0 3px,transparent 3px 9%),
+    repeating-linear-gradient(0deg,#fff6 0 3px,transparent 3px 29%),linear-gradient(#6b4cb9,#ec92ea);
+  top:76%;transform:perspective(110px) rotateX(40deg);transform-origin:center top;
+}
+.board.dance::after {
+  background:linear-gradient(116deg,transparent 20%,#fff5 20%,#fffa 23%,#fff3 25%,transparent 25%),
+    linear-gradient(-116deg,transparent 20%,#fff5 20%,#fffa 23%,#fff3 25%,transparent 25%);
+  opacity:.55; bottom:16%;
+}
+.dance #stage::before,.dance #stage::after { position:absolute; top:28%; left:14%; content:'♫'; font:700 clamp(45px,7vw,84px) Fredoka; color:#ffda6e; transform:rotate(-18deg) }
+.dance #stage::after { left:auto; right:14%; top:14%; transform:rotate(18deg); color:#8cfff4; content:'♪' }
+.board.fishing::before,.board.flying::before { background:url(coast.svg) center top/100% 100% no-repeat }
+.board.fishing::before { bottom:52% }
+.board.diving::before,.board.fishing::after { background:url(reef.svg) center bottom/100% 100% no-repeat }
+.board.fishing::after { top:50% }
+.board.fishing .waves { width:12%; left:44%; border-radius:50%; border:3px solid #fffb; height:5%; top:32%; background:transparent }
+.board.fishing .float { width:28px; height:44px; font-size:0; background:linear-gradient(#ff4c50 50%,white 50%); border:3px solid #bd4b41; border-radius:50% }
+.board.fishing .float::before {bottom:100%}
+.board.fishing .bite .float { animation:none; transform:translate(-50%,-50%) rotate(6deg) }
+#lastTouch:not(:empty) { background:#e4faf1; border-radius:16px; color:#155f49; padding:12px 14px }
+#island .diving button {background:#16407d75}
+#island .diving button[aria-pressed=true] { background:#006387; }

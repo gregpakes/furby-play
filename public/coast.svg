@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 250" preserveAspectRatio="none">
+ <defs><path id="mist" d="M0 36Q0 11 28 22Q41-19 84 13Q119-4 136 28Q162 18 163 36" fill="#fff" opacity=".74"/></defs>
+ <circle cx="732" cy="95" r="49" fill="#ffec9e" stroke="#fff5cb" stroke-width="10"/>
+ <use href="#mist" x="93" y="48"/><use href="#mist" x="678" y="93"/><use href="#mist" x="818" y="43"/><use href="#mist" x="273" y="119"/>
+ <path d="M0 155Q51 78 138 201Q226 129 278 218L372 250H0M920 161Q893 93 836 180Q779 142 731 210L604 250H920" fill="#68c8bd"/>
+ <path d="M0 206Q40 155 104 217Q133 195 198 250H0M920 201Q818 166 775 250H920" fill="#75de9f"/>
+ <path d="M154 150q12-13 26 5q12-18 27-12M240 183q8-10 17 1q7-12 16-7" fill="none" stroke="#5b6a98" stroke-width="4" stroke-linecap="round"/>
+</svg>

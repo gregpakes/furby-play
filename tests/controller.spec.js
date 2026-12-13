@@ -221,6 +221,7 @@ test('piano pairs each light with a note and stops replay on leaving the keyboar
   await page.clock.install();
   await mockBluetooth(page);
   await page.getByRole('button', {name:'Piano', exact:true}).tap();
+  await page.locator('#singAlong').check();
   await page.getByRole('button', {name:'Do', exact:true}).tap();
   await page.getByRole('button', {name:'High Do'}).tap();
   await expect(page.locator('#melody')).toHaveText('Do · Do↑');
@@ -236,9 +237,9 @@ test('piano pairs each light with a note and stops replay on leaving the keyboar
   await expect(page.locator('#replay')).toBeDisabled();
 });
 
-test('preview keyboard remembers eight notes and plays sound without Bluetooth', async ({page}) => {
+for (const connected of [false,true]) test('piano schedules all eight pitches on the audio clock, connected = '+connected, async ({page}) => {
   await page.addInitScript(() => {
-    window.played = [];
+    window.played = []; window.times = [];
     window.AudioContext = class {
       currentTime = 0;
       state = 'running';
@@ -246,17 +247,27 @@ test('preview keyboard remembers eight notes and plays sound without Bluetooth',
         return {gain:{setValueAtTime(){}, linearRampToValueAtTime(){}, exponentialRampToValueAtTime(){}}, connect(){}};
       }
       createOscillator() {
-        return {frequency:{}, connect(g){return g;}, start(){window.played.push(this.frequency.value);}, stop(){}};
+        return {frequency:{}, connect(g){return g;}, start(t){window.played.push(this.frequency.value); window.times.push(t);}, stop(){}};
       }
     };
   });
-  await page.goto('/');
+  if (connected) await mockBluetooth(page);
+  else await page.goto('/');
   await page.locator('[data-mode=piano]').tap();
   for (const key of [7,0,1,2,3,4,5,6,7]) await page.locator('.key').nth(key).tap();
   await expect(page.locator('#melody')).toHaveText('Do · Re · Mi · Fa · Sol · La · Ti · Do↑');
-  expect(await page.evaluate(() => played)).toEqual([523,262,294,330,349,392,440,494,523]);
+  const scale = [261.63,293.66,329.63,349.23,392,440,493.88,523.25];
+  const pitches = () => page.evaluate(() => played.filter((v,i)=>i%4===0));
+  expect(await pitches()).toEqual([523.25,...scale]);
   await page.locator('#replay').tap();
-  await expect.poll(() => page.evaluate(() => played.slice(9,11))).toEqual([262,294]);
+  expect(await pitches()).toEqual([523.25,...scale,...scale]);
+  const at = await page.evaluate(()=>times.filter((v,i)=>i%4===0).slice(9));
+  at.forEach((t,i)=>expect(t).toBeCloseTo(.012+i*.48));
+  if (connected) {
+    await page.evaluate(()=>report([33,0,1]));
+    await expect(page.locator('#replay')).toHaveText('Stop');
+    expect(await page.evaluate(()=>calls.writes.filter(b=>b[0]===19))).toEqual([]);
+  }
   await page.locator('#replay').tap();
   await expect(page.locator('#replay')).toHaveText('Play back');
 });
@@ -365,4 +376,183 @@ test('touches pause when hidden and work again on return and after reconnect', a
   await expect(page.locator('#status')).toHaveText('Connected');
   await page.evaluate(() => report([33,0,16]));
   await expect(page.locator('#words')).toHaveText('Toot!');
+});
+
+test('immersive home uses the toy, saves care and names, and returns to the same connection', async ({page}) => {
+  await mockBluetooth(page);
+  await page.locator('#worldToggle').tap();
+  await expect(page.locator('.name')).toContainText('Pip');
+  await page.evaluate(()=>report([33,0,32]));
+  await expect(page.locator('#stars')).toContainText('1');
+  await page.locator('.careButtons [data-care=clean]').tap();
+  await expect(page.locator('#stars')).toContainText('2');
+  await page.locator('.name').tap();
+  await page.locator('#nickname').fill('<Test & me>');
+  await page.locator('#naming button').tap();
+  await page.reload();
+  await expect(page.locator('.name')).toHaveText('<Test & me> ✎');
+  await expect(page.locator('.daily .done')).toHaveCount(2);
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await page.locator('#worldToggle').tap();
+  await expect(page.locator('#hello')).toBeVisible();
+  expect(await page.evaluate(()=>calls.picks)).toBe(0);
+});
+
+test('fishing by tail, stars, hatch and sticker persist together', async ({page}) => {
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('#worldToggle').tap();
+  await page.locator('.worldTabs [data-tab=games]').tap();
+  await page.locator('[data-club=fishing]').tap();
+  for(let i=0;i<3;i++){
+    for(let t=0;t<30 && await page.locator('#call').textContent()!=='Reel now!';t++){
+      await page.clock.runFor(300);
+    }
+    await expect(page.locator('#call')).toHaveText('Reel now!');
+    await page.evaluate(()=>{report([33,0,0]);report([33,0,16]);report([33,0,16]);report([33,0,0]);});
+    if (i<2) await expect(page.locator('#points')).toHaveText((i+1)+' / 3');
+  }
+  await expect(page.locator('.victory')).toBeVisible();
+  await page.locator('[data-hatch]').tap();
+  await expect(page.locator('.name')).toContainText('Mochi');
+  await page.reload();
+  await expect(page.locator('.name')).toContainText('Mochi');
+  await page.locator('.worldTabs [data-tab=stickers]').tap();
+  await expect(page.locator('.earned')).toHaveCount(2);
+});
+
+test('tilt to fly and press the head to dive', async ({page}) => {
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('#worldToggle').tap();
+  await page.locator('.worldTabs [data-tab=games]').tap();
+  await page.locator('[data-club=flying]').tap();
+  const move = dir => page.evaluate(pose=>{
+    report([33,0,0,0,1]); report([33,0,0,0,pose]);report([33,0,0,0,pose]);
+  }, dir < 0 ? 64 : 128);
+  for(let i=0;i<4;i++){
+    const delta = await page.evaluate(()=> Math.round((parseFloat(document.querySelector('.fall').style.left) -
+      parseFloat(document.querySelector('.pilot').style.left))*3/100));
+    for(let j=0;j<Math.abs(delta);j++) await move(delta);
+    await page.clock.runFor(3950);
+  }
+  await expect(page.locator('.victory')).toBeVisible();
+  await page.locator('.worldTabs [data-tab=games]').tap();
+  await page.locator('[data-club=diving]').tap();
+  const pearls = await page.locator('#stage button').evaluateAll(nodes=>nodes.flatMap((b,i)=>b.textContent==='🫧'?[i]:[]));
+  await page.clock.runFor(3300);
+  let lane = 0;
+  for (const target of pearls) {
+    while(lane < target){await move(1);lane++;}
+    await page.evaluate(()=>{report([33,0,0]);report([33,0,1]);});
+  }
+  await expect(page.locator('.victory')).toBeVisible();
+  await expect(page.locator('#stars')).toContainText('5');
+});
+
+test('dance can be completed without Bluetooth, and stops when leaving', async ({page})=>{
+  await page.clock.install();
+  await page.goto('/#world');
+  await page.locator('.worldTabs [data-tab=games]').tap();
+  await page.locator('[data-club=dance]').tap();
+  for (let round=2;round<=4;round++) {
+    const sequence = [];
+    await page.clock.runFor(round===2?50:1050);
+    for(let i=0;i<round;i++){
+      sequence.push(await page.locator('.lit').getAttribute('data-input'));
+      await page.clock.runFor(860);
+    }
+    for(const step of sequence) await page.locator('[data-input='+step+']').tap();
+  }
+  await expect(page.locator('.victory')).toBeVisible();
+  await page.locator('[data-club=dance]').tap();
+  await page.locator('#help').tap();
+  await page.locator('#close').tap();
+  await expect(page.locator('.victory')).toContainText('Restart game');
+  await page.locator('#worldToggle').tap();
+  await page.clock.runFor(5000);
+  await expect(page.locator('#hello')).toBeVisible();
+});
+
+test('a held tail fires once, release cancels it and short reports do not break the connection', async ({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.evaluate(()=>{report([33]);report([33,0,16]);report([33,0,0]);});
+  await page.clock.runFor(1500);
+  await expect(page.locator('#words')).toHaveText('Toot!');
+  await page.evaluate(()=>report([33,0,16]));
+  await page.clock.runFor(1500);
+  await expect(page.locator('#words')).toHaveText('Tooooot!');
+  await page.evaluate(()=>report([33,0,0,0,2]));
+  await expect(page.locator('#words')).toHaveText('Whoops!');
+});
+
+test('private storage failure leaves care playable and tells the family', async ({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){ throw new Error('Private'); }}));
+  await page.goto('/#world');
+  await page.locator('.careButtons [data-care=food]').tap();
+  await page.locator('[data-snack=apple]').tap();
+  await expect(page.locator('.bubble')).toContainText('My favourite!');
+  await expect(page.locator('#saveWarning')).toBeVisible();
+});
+
+test('Web Audio renders eight audible and distinct fundamentals in replay order',async ({page})=>{
+  await page.goto('/');
+  // Use the browser's real oscillator and gain implementations without a speaker.
+  const levels = await page.evaluate(async ()=>{
+    const rate = 44100;
+    const ctx = new OfflineAudioContext(1,rate*5,rate);
+    window.AudioContext = class {
+      currentTime=0;
+      state='running';
+      destination=ctx.destination;
+      createGain(){return ctx.createGain();}
+      createOscillator(){return ctx.createOscillator();}
+    };
+    const {music} = await import('/sound.js');
+    music([0,1,2,3,4,5,6,7]);
+    const signal = (await ctx.startRendering()).getChannelData(0);
+    const scale = [261.63,293.66,329.63,349.23,392,440,493.88,523.25];
+    return scale.map((_,i)=>{
+      const start = Math.round(rate*(i*.48+.036));
+      const amplitudes = scale.map(f=>{
+        let re=0, im=0;
+        for(let j=0;j<4410;j++){
+          const phase = 2*Math.PI*f*j/rate;
+          re+=signal[start+j]*Math.cos(phase);
+          im+=signal[start+j]*Math.sin(phase);
+        }
+        return Math.hypot(re,im)/4410;
+      });
+      return [amplitudes.indexOf(Math.max(...amplitudes)),amplitudes[i]];
+    });
+  });
+  levels.forEach(([note,volume],i)=>{
+    expect(note).toBe(i);
+    expect(volume).toBeGreaterThan(.025);
+  });
+});
+
+test('help shows the incoming tilt and tail signals without playing reactions',async ({page})=>{
+  await mockBluetooth(page);
+  await page.locator('#help').tap();
+  await page.evaluate(()=>report([33,0,0,0,64]));
+  await expect(page.locator('#lastTouch')).toHaveText('Detected left');
+  await page.evaluate(()=>report([33,0,16]));
+  await expect(page.locator('#lastTouch')).toHaveText('Detected tail');
+  await page.locator('#close').tap();
+  expect(await page.evaluate(()=>calls.writes.filter(b=>b[0]===19))).toEqual([]);
+});
+
+test('the selected pet and its name stay current across two tabs',async ({page,context})=>{
+  await page.goto('/#world');
+  const other = await context.newPage();
+  await other.goto('/#world');
+  await page.locator('.name').tap();
+  await page.locator('#nickname').fill('Jelly');
+  await page.locator('#naming button').tap();
+  await expect(other.locator('.name')).toContainText('Jelly');
+  await other.locator('.careButtons [data-care=clean]').tap();
+  await expect(page.locator('#stars')).toContainText('1');
+  await expect(page.locator('.name')).toContainText('Jelly');
 });

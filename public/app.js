@@ -85,6 +85,7 @@ function help() {
   updateHelp();
   el('trouble').open = ['blocked', 'failed', 'retrying'].includes(connection.state);
   el('homeHelp').open = false;
+  el('lastTouch').textContent = '';
   dialog.showModal();
   playArea.sync();
   dialog.querySelector('.guide-body').scrollTop = 0;
@@ -116,6 +117,7 @@ el('help').onclick = help;
 el('testLight').onclick = () => {
   if (connection.state !== 'connected') return;
   dialog.close();
+  if (!el('world').hidden) location.hash = '';
   el('palette').querySelector('[aria-label="Blue"]').click();
 };
 el('close').onclick = () => dialog.close();

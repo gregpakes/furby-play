@@ -1,12 +1,12 @@
 # What else could Furby Play do?
 
-The piano, café, care reactions and Furby says are implemented and ready for hardware testing. The naming and daily adventure ideas are still proposals.
+Furby World now has four original games, local pet names, hatching, daily care goals and stickers. The remote includes the piano, café, care reactions and Furby says. Spoken Furbish names remain a proposal. See the [command inventory](bluetooth.md) for the hardware testing notes.
 
 ## Ideas to try on the toy
 
 | Idea | What happens during play | Smallest useful test |
 | --- | --- | --- |
-| Rainbow piano | Switch the eight antenna colours into musical keys. Each tap lights the toy and asks it to sing a note. Play back a short tune and try to copy it. | Try the eight documented notes in order, then two quick taps. Check how quickly a new note can start and whether the light stays on during singing. |
+| Rainbow piano | Switch the eight antenna colours into musical keys. Each tap plays a piano tone on the tablet and changes the antenna colour. The toy can optionally sing along. Play back a short tune and try to copy it. | Try the eight documented notes in order, then two quick taps. Check how quickly a new note can start and whether the light stays on during singing. |
 | Snack café | Choose a crunchy snack, a spicy dish or a treat. Furby might munch, slurp or ask for more. | Compare a crunch, a spicy reaction and a happy response. Use named, hand-picked reactions for each snack. |
 | Furby says | The iPad asks for a tummy tickle or an antenna wiggle. A matching touch earns a star. The toy gets a laugh command after five matches. | Check whether beacio delivers sensor notifications. Map one touch and one release. Count each tickle only once. |
 | Care | Try a pretend shower, a cuddle or a lullaby. | Check that each button plays a different reaction. |

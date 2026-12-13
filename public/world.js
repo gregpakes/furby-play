@@ -1,0 +1,253 @@
+import { cafe } from './furby.js';
+import { friends, games, worldKey, load, save, refresh, hatch, careFor, meters, chores, wish } from './progress.js';
+import { petArt } from './art.js';
+import { clubs, startGame } from './games.js';
+import { enableSound, music } from './sound.js';
+
+const el = id => document.getElementById(id);
+const tabs = {home:'Home', games:'Games', friends:'Friends', stickers:'Stickers'};
+const rewards = [
+  ...games.map(g => [clubs[g][1],clubs[g][0],s => s.wins[g] > 0]),
+  ['🌈','Finish a daily list',s => s.days > 0],
+  ['🐣','Hatch a friend',s => s.pets.length > 1],
+  ['💞','Reach friendship 3',s => s.pets.some(p=>p.hugs >= 10)],
+  ['👑','Collect all six',s => s.pets.length === friends.length]
+];
+const traits = ['What’s in that egg?', 'Five more minutes…', 'Let’s go diving!', 'Hee hee!', 'Let’s dance!', 'Tickle attack!'];
+const acts = {
+  food:['🍎','Feed','Yum!','snack'],
+  clean:['🫧','Wash','Squeaky clean!','shower'],
+  joy:['💗','Hug','Love you!','hug'],
+  energy:['🌙','Nap','Sweet dreams…','lullaby']
+};
+
+export function world(connection, light, switchView) {
+  const root = el('world');
+  let state = load();
+  const toy = connection.toy;
+  let tab = 'home';
+  let game;
+  let message = '';
+  let snacks = false;
+  const friend = () => state.pets[state.active];
+  const canHatch = () => state.stars >= friends[state.pets.length]?.[3];
+
+  root.innerHTML = `<nav class="worldTabs" aria-label="Furby World">${Object.entries(tabs).map(([id,title]) =>
+    `<button data-tab="${id}">${title}</button>`).join('')}<b id="stars"></b></nav>
+    <div id="island"></div><p id="saveWarning" role="status" hidden>Progress lasts for this visit only. Safari couldn’t save it.</p>`;
+  const island = el('island');
+  function store() {
+    el('saveWarning').hidden = save(state);
+    el('stars').textContent = '⭐ ' + state.stars;
+  }
+  function eggButton() {
+    const count = state.pets.length;
+    if (count === friends.length) return '<button data-tab="friends">All six friends!</button>';
+    return `<button class="egg" data-${canHatch() ? 'hatch' : 'tab="friends"'}>${petArt(count,true)}
+      ${canHatch() ? 'Hatch an egg!' : (friends[count][3]-state.stars) + ' ★ to hatch'}</button>`;
+  }
+  function home() {
+    const p = friend();
+    const favourite = friends[state.active][2];
+    const buttons = snacks ?
+      Object.entries(cafe).map(([k,a]) => `<button data-snack="${k}"><span>${a.icon}</span>${a.label}</button>`).join('') :
+      Object.entries(acts).map(([k,a]) => `<button data-care="${k}"><span>${a[0]}</span>${a[1]}</button>`).join('');
+    island.innerHTML = `<div class="habitat">
+      <div class="garden">
+        <div class="bubble" role="status"></div>
+        <button class="buddy" aria-label="Pet your friend" data-pet>${petArt(state.active)}</button>
+        <div class="gardenFoot"><button data-tab="friends" class="name"></button>${eggButton()}</div>
+      </div>
+      <div class="nursery">
+        <div class="personality"><h2>${snacks ? 'Snack time' : friends[state.active][1]}</h2>
+        ${snacks ? '<button data-back>‹ Back</button>' : `<b>💗 Level ${1+Math.floor(p.hugs/5)}</b>`}</div>
+        ${snacks ? `<p>Favourite food · ${cafe[favourite].label}</p>` :
+          `<div class="meters">${Object.entries(meters).map(([k,label]) =>
+            `<label>${label}<progress max="100" value="${p[k]}">${p[k]}%</progress></label>`).join('')}</div>`}
+        <div class="careButtons ${snacks ? 'snacks' : ''}">${buttons}</div>
+      </div></div>
+      <div class="daily"><b>${state.today.length === 3 ? '🌈 All done!' : 'Today’s list'}</b>
+        ${Object.entries(chores).map(([id,label]) =>
+          `<button class="${state.today.includes(id)?'done':''}" ${id==='game'?'data-tab="games"':'data-care="'+id+'"'}>
+          ${state.today.includes(id) ? '✓' : '○'} ${label}</button>`).join('')}</div>`;
+    island.querySelector('.bubble').textContent = message || wish(p);
+    island.querySelector('.name').textContent = p.name + ' ✎';
+  }
+
+  function collection() {
+    island.innerHTML = `<div class="pageTitle"><h2>My friends · ${state.pets.length}/6</h2>${eggButton()}</div>
+      <div class="friends">${friends.map((f,i) => {
+        const owned = !!state.pets[i];
+        const ready = canHatch() && i === state.pets.length;
+        return `<button ${owned ? 'data-friend="'+i+'"' : ready ? 'data-hatch' : 'disabled'}
+          aria-pressed="${i === state.active}">${petArt(i,!owned)}
+          <b></b><small>${owned ? f[1]+' · '+cafe[f[2]].icon : ready ? 'Ready!' : f[3]+' ★'}</small></button>`;
+      }).join('')}</div>
+      <form id="naming"><label for="nickname">Pet name</label><input id="nickname" maxlength="18" autocomplete="off" required>
+        <button>Save &amp; play</button></form>`;
+    island.querySelectorAll('.friends b').forEach((b,i) => {
+      b.textContent = state.pets[i]?.name || (i === state.pets.length && canHatch() ? 'Hatch!' : 'Mystery egg');
+    });
+    el('nickname').value = friend().name;
+    el('naming').onsubmit = event => {
+      event.preventDefault();
+      friend().name = el('nickname').value.trim() || friend().name;
+      store();
+      show('home', 'That’s me!');
+    };
+  }
+  function menu() {
+    island.innerHTML = `<div class="pageTitle"><h2>Pick a game</h2><b>Earn 2 ★ per win</b></div>
+      <div class="clubs">${games.map(id => `<button data-club="${id}" class="${id}">
+        <span>${clubs[id][1]}</span>${clubs[id][0]}<small>${state.wins[id]} won</small></button>`).join('')}</div>
+      <p class="tip">Play with the buttons or connect Furby to use its sensors.</p>`;
+  }
+  function stickers() {
+    island.innerHTML = `<div class="pageTitle"><h2>Stickers · ${rewards.filter(r=>r[2](state)).length}/8</h2>${eggButton()}</div>
+      <div class="stamps">${rewards.map(([icon,title,has]) =>
+        `<div class="${has(state)?'earned':''}"><span>${icon}</span>${title}<small>${has(state)?'✓ Collected':'To unlock'}</small></div>`).join('')}</div>
+      <p class="tip">Complete today’s three tasks for 2 bonus stars. Each task also earns a star.</p>`;
+  }
+  function show(next, text = '') {
+    game?.stop();
+    game = null;
+    snacks = false;
+    tab = next;
+    message = text;
+    refresh(state);
+    el('stars').textContent = '⭐ ' + state.stars;
+    for (const button of root.querySelectorAll('.worldTabs button')) {
+      button.setAttribute('aria-pressed',String(button.dataset.tab === tab));
+    }
+    ({home, games:menu, friends:collection, stickers})[tab]();
+  }
+
+  function play(id) {
+    enableSound();
+    show('games');
+    const startCount = state.pets.length;
+    game = startGame(island,id,state.active,light,() => {
+      game = null;
+      const points = careFor(state,id);
+      store();
+      music([0,2,4,7],.15);
+      light(3);
+      toy.respond('dance');
+      island.innerHTML = `<div class="victory" role="status">${petArt(state.active)}<h2>You did it! +${points} ★</h2>
+        <p>${state.wins[id]===1 ? 'New sticker! '+clubs[id][1] : 'Games won here · '+state.wins[id]}</p>
+        <div><button data-club="${id}">Play again</button>${startCount < friends.length ? eggButton() : '<button data-tab="home">Home</button>'}</div></div>`;
+    });
+    game.id = id;
+  }
+
+  function tend(action, snack, touched = false) {
+    if (action === 'food' && !snack && !touched) {
+      snacks = true;
+      message = 'Pick a treat!';
+      return home();
+    }
+    const earned = careFor(state,action,snack);
+    store();
+    const favourite = snack === friends[state.active][2];
+    message = favourite ? 'My favourite!' : acts[action][2];
+    if (earned) message += ' +' + earned + ' ★';
+    if (!touched) toy.play(snack || acts[action][3]);
+    light({food:1,clean:5,joy:0,energy:7}[action]);
+    music(favourite ? [0,4,7] : [2,5],.14);
+    snacks = false;
+    home();
+  }
+  function say(text) {
+    message = text;
+    island.querySelector('.bubble').textContent = message;
+    const buddy = island.querySelector('.buddy');
+    buddy.classList.remove('bounce');
+    void buddy.offsetWidth;
+    buddy.classList.add('bounce');
+  }
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+    const d = button.dataset;
+    if (d.tab) show(d.tab);
+    else if ('exit' in d) show('games');
+    else if (d.club) play(d.club);
+    else if (d.care) tend(d.care);
+    else if (d.snack) tend('food',d.snack);
+    else if ('back' in d) show('home');
+    else if ('friend' in d) {
+      state.active = Number(d.friend);
+      store();
+      show('friends');
+    } else if ('hatch' in d && hatch(state)) {
+      store();
+      music([0,2,4,5,7],.13);
+      light(3);
+      toy.play('hello');
+      show('home','I just hatched!');
+      say(message);
+    } else if ('pet' in d) {
+      const p = friend();
+      const request = wish(p);
+      if (p.clean <= 25) toy.respond('poorly');
+      else if (p.energy <= 25) toy.play('sleepy');
+      else if (p.food <= 35) toy.respond('hungry');
+      else toy.respond('head');
+      careFor(state,'joy');
+      store();
+      home();
+      say(request === 'Let’s play!' ? traits[state.active] : request);
+      music([4,7],.12);
+    }
+  });
+
+  function touch(parts, words) {
+    if (root.hidden) return false;
+    if (game) game.touch(parts);
+    else if (words[parts[0]]) {
+      const part = parts[0];
+      toy.respond(part);
+      if (tab === 'home') {
+        if (part === 'mouth') tend('food',null,true);
+        else if (part === 'rock') tend('energy',null,true);
+        else if (['head','side','tummy'].includes(part)) tend('joy',null,true);
+        else say(words[part]);
+      }
+    }
+    return true;
+  }
+
+  function pause() {
+    if (!game) return;
+    const paused = game.id;
+    game.stop();
+    game = null;
+    island.innerHTML = `<div class="victory"><h2>Game stopped</h2>
+      <div><button data-club="${paused}">Restart game</button><button data-tab="games">Games</button></div></div>`;
+  }
+  function sync() {
+    if (root.hidden) return;
+    if (document.hidden || document.querySelector('dialog').open) pause();
+    else if (tab === 'home') { refresh(state); home(); }
+  }
+  function route() {
+    const open = location.hash === '#world';
+    root.hidden = !open;
+    el('remote').hidden = open;
+    const toggle = el('worldToggle');
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.textContent = open ? '‹ Remote' : '🌍 Furby World';
+    switchView();
+    show('home');
+    window.scrollTo(0,0);
+  }
+  el('worldToggle').onclick = () => { location.hash = root.hidden ? 'world' : ''; };
+  window.addEventListener('storage',event => {
+    if (event.key !== worldKey) return;
+    state = load();
+    if (!root.hidden && !game) show(tab);
+  });
+  window.addEventListener('hashchange',route);
+  if (location.hash === '#world') route();
+  return {touch, pause, sync};
+}

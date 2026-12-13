@@ -1,18 +1,33 @@
 # Furby Play
 
-A touch-friendly Bluetooth remote for a 2016 Furby Connect. Choose an antenna colour and pick an activity.
+[Furby Play](https://furby-play.com/) is a touch-friendly Bluetooth remote and a collection of original activities for a 2016 Furby Connect. Use **Furby World** to visit your friends, or **Remote** to choose an antenna colour and activity.
+
+## Furby World
+
+Open [Furby World](https://furby-play.com/#world) in Safari. All four games have on-screen controls and can be played without a toy.
+
+![Pip in the garden](docs/world.png)
+
+- **Home** starts with Pip. Tap your friend to see how they feel, offer a favourite food, wash them, have a hug or take a nap. A tongue press feeds your friend. Petting counts as a hug. Tap the name to change it.
+- **Games** awards two stars per win. For Fishing, pull the tail when the float dips. For Flying, tilt towards a falling star, then return upright before the next tilt. In Diving remember the bubbles, tilt between shells and pat the head to dive. In Dance party, copy the head, tummy and antenna pattern. Leaving a game or opening help stops that round.
+- **Friends** has six original pets. The five eggs open at 3, 8, 15, 24 and 35 total stars. Choose a pet, edit its name if you like and tap **Save & play**. Each has its own needs, favourite food and friendship level.
+- **Stickers** shows eight goals. Give a snack, wash a friend and win a game for one extra star each per local day. Completing all three earns two more stars. The first win of the day earns enough for your first egg.
+
+Progress saves automatically in the current browser profile on the tablet. Clearing site data removes this save. Names, care and rewards stay on this device. They do not change the toy’s saved state. Progress is separate from the Bluetooth permission.
+
+## Remote
 
 | Activity | What to try |
 | --- | --- |
 | Play | Say hello, tickle, sing, munch, meow or hiccup. |
-| Piano | Play the eight keys. **Play back** repeats your last eight notes and **Clear** starts a new tune. In preview, the browser plays the notes. While connected, the toy sings them and its antenna changes colour. |
+| Piano | Play the eight keys. **Play back** repeats your last eight notes and **Clear** starts a new tune. The tablet plays every note, including during Bluetooth play. The antenna follows the keys. **Furby sings along** adds optional pitched vocals with slower playback. Some toys sing “Do” at every pitch. |
 | Café | Pick one of six snacks and listen for a crunch, a slurp or even a pizza rap. |
 | Care | Give Furby a pretend shower, brush its teeth, visit the toilet, cuddle, sing a lullaby or yawn. These buttons play built-in reactions. They do not change saved care levels or put the toy to sleep. |
 | Furby says | Match five prompts by touching the toy's head, tummy, side or antenna. You can always tap the picture buttons instead. |
 
 While connected, gently pull the tail or press the tongue with a finger. The speech bubble should say **Toot!** or **Nom nom!** and the page asks Furby to play a matching reaction. Release before trying again. Pet the head, tickle the tummy or side, or wiggle the antenna for other reactions. During Furby says, these four gestures answer the prompts.
 
-The new activities and physical reactions need testing with a real toy. In Preview, the picture and speech bubble respond to the buttons without a Bluetooth connection. The piano and game also work on screen.
+The new activities and physical reactions need testing with a real toy. In **How to connect**, look for the detected input while tilting or touching Furby. Close the guide to resume reactions. In Preview, the picture and speech bubble respond to the buttons without a Bluetooth connection. The piano and game also work on screen.
 
 ![Furby Play in landscape preview mode](docs/preview.png)
 
@@ -44,7 +59,7 @@ If the toy sleeps or moves out of range, the open page retries at intervals of 1
 
 To check persistence on real hardware, close the tab while connected, reopen the bookmark and check that the same toy connects without a picker. Repeat with the toy asleep, then wake it. If Bluetooth access is missing, check extension and Bluetooth permissions and avoid Private Browsing.
 
-The piano keeps the last eight notes in memory until you clear them or reload the page. The page requests live sensor updates while it is visible and connected. No touch history is saved.
+The piano keeps the last eight notes in memory until you clear them or reload the page. The page requests live sensor updates while it is visible and connected. No raw touch history is saved. See the [Bluetooth command inventory and testing notes](docs/bluetooth.md).
 
 ## Deploy on Cloudflare Workers
 
