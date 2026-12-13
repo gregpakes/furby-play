@@ -36,7 +36,7 @@ export function stations(p,friend) {
     <span>${titles[id]}<small>${hints[id]}</small></span></button>`).join('')}</div>`;
 }
 
-export function startCare(root, id, state, connection, light, store) {
+export function startCare(root, id, state, connection, light, store, welcome) {
   if (id==='bath') return startBath(root,state,connection,light,store);
   const p = state.play;
   const toy = connection.toy;
@@ -208,6 +208,7 @@ export function startCare(root, id, state, connection, light, store) {
   }
   function crack() {
     if (phase!=='nest') return;
+    const count=state.pets.length;
     commit('crack');
     if (p.cracks >= 0) {
       speak('crack');
@@ -218,10 +219,15 @@ export function startCare(root, id, state, connection, light, store) {
     light(4,signal);
     const baby = state.pets[state.active];
     previewChime(connection,'hatch');
+    const next=p.ready ? link('eggs','Next egg') : link('cannon','Play again');
+    if (state.pets.length>count) {
+      phase='hatched';
+      return welcome({label:treasures[tier]+' sticker · +'+earn+' ★',next});
+    }
     scene('hatched',baby.name+' hatched! +'+earn+' ★',
       `<div class="baby">${petArt(baby.kind)}</div><div class="basket">${icon('nest')}</div>`+sparkles(),
-      '<button data-tab="home">Play together</button>'+(p.ready ? link('eggs','Next egg') : link('cannon','Play again')),
-      `${treasures[tier]} · Joined the village! ${p.eggs[tier]>6?'Reunion gift · +2 supplies':'Sticker collected'}`);
+      '<button data-tab="home">Play together</button>'+next,
+      `${treasures[tier]} · Joined the village! Reunion gift · +2 supplies`);
   }
   function touch(parts) {
     if (signal.aborted) return;
