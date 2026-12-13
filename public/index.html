@@ -235,7 +235,10 @@
       </section>
     </section>
   </main>
-  <footer>Unofficial fan project for Furby Connect. Independent of Hasbro.</footer>
+  <footer>
+    <button aria-haspopup="dialog" aria-controls="whatsNew">What’s new</button>
+    Unofficial fan project for Furby Connect. Independent of Hasbro.
+  </footer>
   <dialog id="settings" aria-labelledby="settingsTitle">
     <div class="guide-head">
       <h2 id="settingsTitle">Settings</h2>
@@ -244,8 +247,16 @@
     <div class="guide-body">
       <button id="help" aria-haspopup="dialog" aria-controls="connectGuide">How to connect</button>
       <button id="saveButton" aria-controls="backups" aria-haspopup="dialog">Save &amp; restore</button>
+      <button aria-haspopup="dialog" aria-controls="whatsNew">What’s new</button>
       <button id="inside" aria-haspopup="dialog" aria-controls="theatre" hidden>Inside Furby</button>
     </div>
+  </dialog>
+  <dialog id="whatsNew" aria-labelledby="whatsNewTitle">
+    <form method="dialog" class="guide-head">
+      <h2 id="whatsNewTitle">What’s new</h2>
+      <button aria-label="Close what’s new">×</button>
+    </form>
+    <div class="guide-body illustratedGuide" tabindex="0"></div>
   </dialog>
   <dialog id="theatre" aria-labelledby="insideTitle">
     <div class="guide-head">

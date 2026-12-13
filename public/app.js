@@ -3,6 +3,7 @@ import { activities } from './activities.js';
 import { colours } from './furby.js';
 import { Connection, bluetoothAPI } from './connection.js';
 import { diagnostics } from './diagnostics.js';
+import { updates } from './whats-new.js';
 
 const el = id => document.getElementById(id);
 const dialog = el('connectGuide');
@@ -172,6 +173,17 @@ settings.addEventListener('click', event => {
   if (event.target.closest('button')) settings.close();
 }, true);
 settings.addEventListener('close', playArea.sync);
+const whatsNew = el('whatsNew');
+const notes = whatsNew.querySelector('.guide-body');
+notes.innerHTML = updates;
+for (const button of document.querySelectorAll('[aria-controls="whatsNew"]')) {
+  button.onclick = () => {
+    whatsNew.showModal();
+    notes.scrollTop = 0;
+    playArea.sync();
+  };
+}
+whatsNew.addEventListener('close', playArea.sync);
 el('villageHelp').addEventListener('close', playArea.sync);
 dialog.addEventListener('close', playArea.sync);
 document.addEventListener('visibilitychange', playArea.sync);
