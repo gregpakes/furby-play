@@ -167,18 +167,23 @@ The piano keeps the last eight notes in memory until you clear them or reload th
 
 ## Pull requests and deployment
 
-Create a branch from the latest `main` and open a pull request. The [Deploy workflow](.github/workflows/deploy.yml) runs a Wrangler dry run, Node tests and Playwright tests in Chromium and WebKit. PRs have no access to the production environment.
+Create a branch from the latest `main` and open a pull request. [PR checks](.github/workflows/checks.yml) run a Wrangler dry run, Node tests and Playwright tests in Chromium and WebKit. Wait for them to pass before merging.
 
-After merge, GitHub Actions checks the new `main` commit again. It applies pending D1 migrations to `SAVES`, publishes the Worker and `public/` assets, then checks the homepage at [furby-play.com](https://furby-play.com/). Keep migrations compatible with the previous Worker in case publication fails.
-
-To retry a failed release, fix the cause and choose **Actions → Deploy → Run workflow** on `main`. Only the latest commit on `main` can deploy. To roll back code, revert the change through a PR. Applied migrations stay in place.
+[Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) handles production releases from `main`. Check the build log in Cloudflare after merging, then open [furby-play.com](https://furby-play.com/). To roll back code, revert the change through a PR. Applied D1 migrations stay in place, so keep them compatible with the previous Worker.
 
 ### Production setup
 
-In **Settings → Environments → production**, allow deployments only from the `main` branch. Set both environment secrets before the first merge.
+In Cloudflare, open **Workers & Pages → furby-play → Settings → Builds**. Connect the existing Worker to `gregpakes/furby-play` on GitHub. Use the repository root and the following settings.
 
-- `CLOUDFLARE_ACCOUNT_ID` identifies the account that owns the Worker and D1 database.
-- `CLOUDFLARE_API_TOKEN` is a [dedicated deployment token](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/). Give it edit access to the `furby-play` Worker and D1, scoped to the project account. Changes to the custom domain also require [Workers Routes write access](https://developers.cloudflare.com/workers/authorization/workers/) for `furby-play.com`.
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` with automatic builds enabled |
+| Non-production branch builds and previews | Disabled |
+| Build command | `npm run check` |
+| Deploy command | `npx wrangler d1 migrations apply SAVES --remote && npx wrangler deploy` |
+| Build variable | `NODE_VERSION=22.21.1` |
+
+The Cloudflare build token needs permission to deploy the Worker and apply D1 migrations. GitHub Actions needs no Cloudflare credentials.
 
 The [Worker with static assets](https://developers.cloudflare.com/workers/static-assets/) redirects HTTP visits to HTTPS for Web Bluetooth. Keep the same hostname for everyday play. A different hostname has its own permissions and storage.
 

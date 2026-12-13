@@ -10,6 +10,6 @@
 ## Verification and deployment
 
 - Use Node.js 22.21 or later and `npm ci`. Install browsers with `npx playwright install --only-shell chromium webkit`. Run `npm run check` and `npm test` before requesting review.
-- The Deploy workflow tests PRs. Merging into `main` starts the production deployment. Use GitHub Actions for releases. Do not run `npm run deploy` or apply remote D1 migrations from a workstation.
+- GitHub Actions checks pull requests. Cloudflare Workers Builds deploys from `main` after merge. Check the build in Cloudflare if a release fails. Do not run `npm run deploy` or apply remote D1 migrations from a workstation.
 - Use local D1 for development. Make migrations compatible with the running Worker because production migrations run before publication.
-- Keep credentials in GitHub's `production` environment and out of files, logs and PRs.
+- Manage deployment credentials in Cloudflare. Keep them out of GitHub Actions, files, logs and PRs.
