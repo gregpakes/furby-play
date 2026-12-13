@@ -1,8 +1,10 @@
+import { villageView } from './village-view.js';
+import { supplies, places, useSupply, rank, specialty } from './village.js';
 import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
 import { cafe } from './furby.js';
-import { friends, games, worldKey, load, save, refresh, hatch, careFor, playTogether, gardenFriends, toggleVisit, meters, chores, wish } from './progress.js';
+import { friends, starCount, nextStar, games, worldKey, load, save, refresh, hatch, careFor, playTogether, gardenFriends, toggleVisit, meters, chores, wish } from './progress.js';
 import { petArt } from './art.js';
 import { gardenMarkup, gardenView, bondText } from './garden.js';
 import { clubs, startGame } from './games.js';
@@ -10,13 +12,16 @@ import { enableSound } from './sound.js';
 import { stations, startCare } from './care.js';
 
 const el = id => document.getElementById(id);
-const tabs = {home:'Garden', care:'Care', friends:'Friends', stickers:'Stickers'};
+const tabs = {home:'Garden', village:'Village', care:'Care', friends:'Friends', stickers:'Stickers'};
 const rewards = [
   ...games.map(g => [clubs[g][1],clubs[g][0],s => s.wins[g] > 0]),
   ['🌈','Finish a daily list',s => s.days > 0],
   ['🐣','Hatch a friend',s => s.pets.length > 1],
   ['💞','Reach friendship 3',s => s.pets.some(p=>p.hugs >= 10)],
-  ['👑','Collect all six',s => s.pets.length === friends.length],
+  ['👑','Six star friends',s => nextStar(s)===starCount],
+  ['🏡','Reopen all clubs',s => games.every(id=>s.village.levels[id])],
+  ['🏅','Raise a top scout',s => s.pets.some(p=>rank(p)===3)],
+  ['🎉','Meet all 24',s => s.pets.length===friends.length],
   ['🫧','All 7 surprises',s => s.play.found.length===7],
   ['🩶','Pebble · Silver',s => s.play.eggs[0]>0],
   ['🍯','Honey · Gold',s => s.play.eggs[1]>0],
@@ -36,12 +41,13 @@ export function world(connection, light, navigate) {
   let state = load();
   const toy = connection.toy;
   let tab = 'home';
-  let game, room, garden;
+  let game, room, garden, valley, destination, readyTimer;
+  const announced = new WeakSet();
   let ignoreMotionUntil = 0;
   let message = '';
   let snacks = false;
   const friend = () => state.pets[state.active];
-  const canHatch = () => state.stars >= friends[state.pets.length]?.[3];
+  const canHatch = () => nextStar(state)<starCount && state.stars >= friends[nextStar(state)][3];
 
   root.innerHTML = `<div class="worldTabs"><nav class="subnav" aria-label="Furby World">${Object.entries(tabs).map(([id,title]) =>
     `<button data-tab="${id}">${title}</button>`).join('')}
@@ -58,36 +64,80 @@ export function world(connection, light, navigate) {
     el('stars').textContent = '⭐ ' + state.stars;
   }
   function eggButton() {
-    const count = state.pets.length;
-    if (count === friends.length) return '<button data-tab="friends">All six friends!</button>';
+    const count = nextStar(state);
+    if (count === starCount) return '<button data-tab="friends">All six star friends!</button>';
     return `<button class="egg" data-${canHatch() ? 'hatch' : 'tab="friends"'}>${petArt(count,true)}
       ${canHatch() ? 'Hatch an egg!' : (friends[count][3]-state.stars) + ' ★ to hatch'}</button>`;
   }
-  function leaveGarden() {
+  // In the Garden only the existing opt-in conversation clock may speak.
+  // Keep notices in memory so the timer never triggers a save or cloud sync.
+  function discovery() {
+    const ready=Object.entries(state.village.trips).find(([,t])=>t.end<=Date.now() && !announced.has(t));
+    if (!ready) return;
+    const [place,trip]=ready;
+    announced.add(trip);
+    return {place,text:state.pets[trip.helper].name+' found a gift!'};
+  }
+  function updateTrips() {
+    clearTimeout(readyTimer);
+    const trips=Object.values(state.village.trips);
+    const now=Date.now();
+    const ready=trips.filter(t=>t.end<=now).length;
+    island.querySelector('.tripLink').textContent=(ready?ready+' ready · Collect':'Visit village')+' ›';
+    const next=Math.min(...trips.filter(t=>t.end>now).map(t=>t.end));
+    if (Number.isFinite(next)) readyTimer=setTimeout(updateTrips,next-now);
+  }
+  function village() {
+    const reactions = new AbortController();
+    const view = villageView(island,state,store,(voice,trip)=>{
+      if (trip && !el('chatty').checked) return;
+      if (!document.hidden && !document.querySelector('dialog[open]') && connection.state==='connected') {
+        if (trip) announced.add(trip);
+        toy.respond(voice,reactions.signal);
+      }
+    },destination);
+    valley={stop(){
+      destination=view.selected;
+      view.stop();
+      reactions.abort();
+    }};
+  }
+  function leaveScene() {
+    clearTimeout(readyTimer);
+    valley?.stop();
+    valley=null;
     garden?.dispose();
     garden = null;
   }
   function home() {
-    leaveGarden();
+    leaveScene();
     const p = friend();
     const next = p.bath ? ['bath','🫧 Finish bath'] :
       state.play.pending ? ['cannon','🍉 Finish snack'] :
       state.play.meal || state.play.flush ? ['toilet','🚽 Next up · Toilet'] :
       state.play.ready || state.play.cracks>=0 ? ['eggs','🥚 Next up · Egg nest'] :
       ['cannon','🍉 Try the Food Cannon'];
-    const favourite = friends[state.active][2];
+    const favourite = friends[p.kind][2];
+    const bag=state.village.bag;
+    const uses=Object.keys(supplies).filter(k=>bag[k] || (k==='medicine' && p.sick));
     const buttons = snacks ?
       Object.entries(cafe).map(([k,a]) => `<button data-snack="${k}"><span>${a.icon}</span>${a.label}</button>`).join('') :
       Object.entries(acts).map(([k,a]) => `<button data-care="${k}"><span>${a[0]}</span>${a[1]}</button>`).join('');
     island.innerHTML = `<div class="habitat">
       ${gardenMarkup(state,toy.readsTouches)}
       <div class="nursery">
-        <div class="personality"><h2>${snacks ? 'Snack time' : friends[state.active][1]}</h2>
+        <div class="personality"><h2>${snacks ? 'Snack time' : friends[p.kind][1]}</h2>
         ${snacks ? '<button data-back>‹ Back</button>' : `<b>💗 Level ${1+Math.floor(p.hugs/5)}</b>`}</div>
         ${snacks ? `<p>Favourite food · ${cafe[favourite].label}</p>` :
           `<div class="meters">${Object.entries(meters).map(([k,label]) =>
             `<label>${label}<progress max="100" value="${p[k]}">${p[k]}%</progress></label>`).join('')}</div>`}
         <div class="careButtons ${snacks ? 'snacks' : ''}">${buttons}</div>
+        ${!snacks && uses.length?`<div class="bag">${uses.map(k=>{
+          const medicine=k==='medicine';
+          const disabled=medicine?!p.sick:p[k==='fruit'?'food':'clean']===100;
+          const label=medicine?(bag[k]?'Heal':'Find medicine'):k==='fruit'?'Feast':'Scrub';
+          return `<button ${bag[k]?'data-use="'+k+'"':'data-find'} ${disabled?'disabled':''} class="${medicine && p.sick?'urgent':''}">${supplies[k][0]} ${label} ${bag[k]||'›'}</button>`;
+        }).join('')}</div>`:''}
         <button data-room="${next[0]}" class="nextCare">${next[1]} <span>›</span></button>
         <div class="palInfo" hidden></div>
       </div></div>
@@ -95,9 +145,10 @@ export function world(connection, light, navigate) {
         ${Object.entries(chores).map(([id,label]) =>
           `<button class="${state.today.includes(id)?'done':''}" ${id==='game'?'data-tab="games"':'data-care="'+id+'"'}>
           ${state.today.includes(id) ? '✓' : '○'} ${label}</button>`).join('')}</div>
-      <div class="gardenFoot"><button data-tab="friends" class="name"></button>${eggButton()}
+      <div class="gardenFoot"><button class="tripLink" data-explore></button><button data-tab="friends" class="name"></button>${eggButton()}
         <button data-style-picker aria-haspopup="dialog" aria-controls="personalities">${styleLabel(state.style)}</button>
       </div>`;
+    updateTrips();
     island.querySelector('.name').textContent = p.name + ' ✎';
     updateBond();
     garden = gardenView(island.querySelector('.garden'),state,message || wish(p),snacks);
@@ -129,20 +180,24 @@ export function world(connection, light, navigate) {
   }
 
   function collection() {
-    island.innerHTML = `<div class="pageTitle"><h2>My friends · ${state.pets.length}/6</h2>
-      <span id="gardenCount" role="status"></span>${state.pets.length<friends.length ? eggButton() : ''}</div>
-      <div class="friends">${friends.map((f,i) => {
-        const owned = !!state.pets[i];
+    const kinds = state.pets.map(p=>p.kind);
+    for (let i=nextStar(state);i<starCount;i++) kinds.push(i);
+    island.innerHTML = `<div class="pageTitle"><h2>My friends · ${state.pets.length}/${friends.length}</h2>
+      <span id="gardenCount" role="status"></span>${nextStar(state)<starCount ? eggButton() : ''}</div>
+      <form id="naming"><label for="nickname">Pet name</label><input id="nickname" maxlength="18" autocomplete="off" required>
+        <button>Save &amp; play</button></form>
+      <p class="tip">The Egg nest has 18 friends to discover. Six can play together. Bringing another in gives one a rest.</p>
+      <div class="friends">${kinds.map((kind,i) => {
+        const f=friends[kind], p=state.pets[i];
         const ready = canHatch() && i === state.pets.length;
         return `<div class="friendCard">
-          <button ${owned ? 'data-friend="'+i+'"' : ready ? 'data-hatch' : 'disabled'}>
-            ${petArt(i,!owned)}<b></b><small>${owned ? f[1]+' · '+cafe[f[2]].icon : ready ? 'Ready!' : f[3]+' ★'}</small>
+          <button ${p ? 'data-friend="'+i+'"' : ready ? 'data-hatch' : 'disabled'}>
+            ${petArt(kind,!p)}<b></b><small>${p ? f[1]+' · '+cafe[f[2]].icon : ready ? 'Ready!' : f[3]+' ★'}</small>
+            ${p?`<small>Scout ${rank(p)} · +1 ${supplies[specialty(p)][0]}${p.sick?' · Poorly':''}</small>`:''}
           </button>
-          ${owned ? '<button data-visit="'+i+'"></button>' : ''}
+          ${p ? '<button data-visit="'+i+'"></button>' : ''}
         </div>`;
-      }).join('')}</div>
-      <form id="naming"><label for="nickname">Pet name</label><input id="nickname" maxlength="18" autocomplete="off" required>
-        <button>Save &amp; play</button></form>`;
+      }).join('')}</div>`;
     island.querySelectorAll('.friends b').forEach((b,i) => {
       b.textContent = state.pets[i]?.name || (i === state.pets.length && canHatch() ? 'Hatch!' : 'Mystery egg');
     });
@@ -178,7 +233,7 @@ export function world(connection, light, navigate) {
   }
   function care() {
     island.innerHTML = `<h2></h2>${stations(state.play,friend())}
-      <p class="tip">Pick a treat, visit the toilet and hatch a collectible in the nest. Bath time is always open!</p>`;
+      <p class="tip">Pick a treat, visit the toilet and hatch a friend in the nest. Bath time is always open!</p>`;
     island.querySelector('h2').textContent = 'Care for '+friend().name;
   }
   function menu() {
@@ -196,7 +251,7 @@ export function world(connection, light, navigate) {
       <p class="tip">Complete today’s three tasks for 2 bonus stars. Each task also earns a star.</p>`;
   }
   function show(next, text = '') {
-    leaveGarden();
+    leaveScene();
     room?.stop();
     room = null;
     game?.stop();
@@ -212,7 +267,7 @@ export function world(connection, light, navigate) {
     }
     root.querySelector('.worldTabs [data-page]').hidden = tab!=='games';
     el('gamesTitle').hidden = tab!=='games';
-    if (!root.hidden) ({home, care, games:menu, friends:collection, stickers})[tab]();
+    if (!root.hidden) ({home, village, care, games:menu, friends:collection, stickers})[tab]();
     else island.replaceChildren();
   }
 
@@ -229,16 +284,16 @@ export function world(connection, light, navigate) {
   function play(id) {
     enableSound();
     show('games');
-    const startCount = state.pets.length;
-    game = startGame(island,id,state.active,light,connection,() => {
+    const startCount = nextStar(state);
+    game = startGame(island,id,friend().kind,light,connection,() => {
       game = null;
       const points = careFor(state,id);
       store();
       light(3);
       toy.respond({dance:'encore',fishing:'cheer',flying:'dance',diving:'treasure'}[id]);
-      island.innerHTML = `<div class="victory" role="status">${petArt(state.active)}<h2>You did it! +${points} ★</h2>
-        <p>${state.wins[id]===1 ? 'New sticker! '+clubs[id][1] : 'Games won here · '+state.wins[id]}</p>
-        <div><button data-club="${id}">Play again</button>${startCount < friends.length ? eggButton() : '<button data-tab="home">Garden</button>'}</div></div>`;
+      island.innerHTML = `<div class="victory" role="status">${petArt(friend().kind)}<h2>You did it! +${points} ★</h2>
+        <p>${state.wins[id]===1 ? 'New sticker! '+clubs[id][1] : 'Games won here · '+state.wins[id]} · +1 ${supplies[places[id].item][1]}</p>
+        <div><button data-club="${id}">Play again</button>${startCount < starCount ? eggButton() : '<button data-tab="home">Garden</button>'}</div></div>`;
     });
     game.id = id;
   }
@@ -251,7 +306,7 @@ export function world(connection, light, navigate) {
     }
     const earned = careFor(state,action,snack);
     store();
-    const favourite = snack === friends[state.active][2];
+    const favourite = snack === friends[friend().kind][2];
     message = styled || reply || (favourite ? 'My favourite!' : acts[action][2]);
     if (earned) message += ' +' + earned + ' ★';
     if (!touched) toy.play(snack || acts[action][3]);
@@ -267,7 +322,23 @@ export function world(connection, light, navigate) {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
     const d = button.dataset;
-    if (d.tab==='games') navigate('games');
+    if ('explore' in d || 'find' in d) {
+      destination='find' in d ? 'gems' : d.explore;
+      show('village');
+      root.scrollIntoView({block:'nearest'});
+    } else if (d.playTrip) {
+      navigate('games');
+      play(d.playTrip);
+    } else if (d.use) {
+      refresh(state);
+      if (!useSupply(state,d.use)) return;
+      const heal=d.use==='medicine';
+      const action=d.use==='fruit'?'food':'clean';
+      if (!heal) careFor(state,action,action==='food'?friends[friend().kind][2]:null);
+      store();
+      toy.respond(heal?'better':'thanks');
+      show('home',heal?'All better!':action==='food'?'My favourite!':'Sparkling clean!');
+    } else if (d.tab==='games') navigate('games');
     else if (d.tab) {
       if (tab==='games') navigate('world');
       show(d.tab);
@@ -278,7 +349,7 @@ export function world(connection, light, navigate) {
     else if (d.pal !== undefined && !('pet' in d)) {
       state.active=Number(d.pal);
       store();
-      message=traits[state.active];
+      message=friend().sick ? wish(friend()) : traits[friend().kind%6];
       home();
       say(message);
     }
@@ -304,14 +375,14 @@ export function world(connection, light, navigate) {
     } else if ('pet' in d) {
       const p = friend();
       const request = wish(p);
-      if (p.clean <= 25) toy.respond('poorly');
+      if (p.sick || p.clean <= 25) toy.respond('poorly');
       else if (p.energy <= 25) toy.play('sleepy');
       else if (p.food <= 35) toy.respond('hungry');
       else toy.respond('head');
       careFor(state,'joy');
       store();
       home();
-      say(request === 'Let’s play!' ? traits[state.active] : request);
+      say(request === 'Let’s play!' ? traits[friend().kind%6] : request);
     }
   });
 
@@ -346,7 +417,7 @@ export function world(connection, light, navigate) {
   }
 
   function pause() {
-    leaveGarden();
+    leaveScene();
     if (room) {
       const id = room.id;
       room.stop();
@@ -368,6 +439,7 @@ export function world(connection, light, navigate) {
       if (room.connected !== (connection.state === 'connected')) visit(room.id);
     }
     else if (game && game.connected !== (connection.state === 'connected')) play(game.id);
+    else if (tab === 'village' && !valley) village();
     else if (tab === 'stickers') stickers();
     else if (tab === 'care' && island.querySelector('.stations')) care();
     else if (tab === 'games' && island.querySelector('.clubs')) menu();
@@ -408,11 +480,11 @@ export function world(connection, light, navigate) {
     const button = island.querySelector('[data-style-picker]');
     if (button) button.textContent = styleLabel(state.style);
   }
-  return {show, touch, pause, sync, friend, accept, vocabulary, setStyle,
-    gardenFriends:()=>gardenFriends(state),
+  return {show, touch, pause, sync, friend, accept, discovery, vocabulary, setStyle,
+    gardenFriends:()=>gardenFriends(state).map(i=>state.pets[i].kind),
     get style(){ return state.style; },
     get visible(){ return !root.hidden; },
     get garden(){ return snacks ? null : garden; },
-    get index(){ return state.active; },
+    get index(){ return friend().kind; },
     pose: direction => game?.pose?.(direction)};
 }

@@ -1,6 +1,5 @@
-import { worldKey, restore, save } from './progress.js';
+import { worldKey, linkKey, saveVersion, restore, save } from './progress.js';
 
-const linkKey = 'furby.backup.v1';
 const quietPeriod = 3000;
 const maxWait = 15000;
 const checkInterval = 60000;
@@ -20,7 +19,7 @@ async function profile(code) {
   const key = await crypto.subtle.importKey('raw', await digest('encrypt:'+code),'AES-GCM',false,['encrypt','decrypt']);
   return {
     async request(method,revision,body) {
-      const headers = {Authorization:'Bearer '+token};
+      const headers = {Authorization:'Bearer '+token, 'X-Furby-Save-Version':String(saveVersion)};
       if (revision !== undefined) headers['If-Match'] = String(revision);
       const res = await fetch('/api/save', {method, headers,body,cache:'no-store',
         keepalive:true, signal:AbortSignal.timeout(12000)});
@@ -31,7 +30,7 @@ async function profile(code) {
     },
     async seal(text) {
       const iv = bytes(12);
-      const clear = enc.encode(JSON.stringify({version:1,time:Date.now(),state:JSON.parse(text)}));
+      const clear = enc.encode(JSON.stringify({version:saveVersion,time:Date.now(),state:JSON.parse(text)}));
       const data = await crypto.subtle.encrypt({name:'AES-GCM',iv},key,clear);
       return btoa(String.fromCharCode(...iv,...new Uint8Array(data)));
     },
@@ -44,7 +43,7 @@ async function profile(code) {
 }
 
 function check(record) {
-  if (record?.version !== 1 || !Number.isFinite(record.time) || !Array.isArray(record.state?.pets) ||
+  if (![1, saveVersion].includes(record?.version) || !Number.isFinite(record.time) || !Array.isArray(record.state?.pets) ||
       !record.state.pets.length || !Number.isSafeInteger(record.state.stars)) {
     throw Error('This is not a supported Furby World save.');
   }
@@ -290,7 +289,7 @@ export function backups(current, apply) {
     say('Cloud copies deleted. Local progress kept.');
   });
   $('exportSave').onclick = () => {
-    const file = JSON.stringify({version:1,time:Date.now(),state:current()});
+    const file = JSON.stringify({version:saveVersion,time:Date.now(),state:current()});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([file],{type:'application/json'}));
     a.download = 'furby-world-'+Date.now()+'.json';

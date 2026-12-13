@@ -7,7 +7,7 @@ Use the navigation bar at the top on tablets or the bottom on phones. The links 
 | Open in Furby Play | What to try |
 | --- | --- |
 | [Remote](https://furby-play.com/) | Change the [antenna light](#remote), play reactions or [choose a personality](#choose-a-personality). |
-| [World](https://furby-play.com/#world) | [Care for Pip](#care), hatch friends and [choose who joins the garden](#friends). |
+| [World](https://furby-play.com/#world) | [Explore the village](#village), [care for Pip](#care), hatch friends and [choose who joins the garden](#friends). |
 | [Games](https://furby-play.com/#games) | [Earn stars in four games](#games) or play five rounds of Furby says. |
 | [Entertainment](https://furby-play.com/#entertainment) | Play the [Piano](#rainbow-piano), join in with [Songs](#sing-along-with-furby) or visit [Movie Theatre](#movie-theatre). On phones, tap **Media**. |
 | [Furbish](https://furby-play.com/#furbish) | Search the [Dictionary](#furbish-dictionary) or guess the meaning of a word in [Practice](#practice). |
@@ -50,14 +50,26 @@ Start with Pip. Tap a friend to select them, then choose **Feed**, **Wash**, **H
 
 ![Pip, Mochi and Fin playing together in the garden](docs/world.png)
 
-Tap **Play catch**, **Dance** or **Group hug**. With a toy, lift Furby to pass the ball, wiggle the antenna to teach the group the selected friend’s dance or pat the head for a hug. Friends sometimes play on their own. Only your turns trigger Furby and save progress.
+Tap **Play catch**, **Dance** or **Group hug**. With a toy, lift Furby to pass the ball, wiggle the antenna to teach the group the selected friend’s dance or pat the head for a hug. Friends sometimes play on their own. When friends play on their own, they stay quiet and leave progress unchanged.
+
+### Village
+
+Open **World → Village**. Choose Pip under **My helper**, tap the **Orchard** and pick fruit. When **Ready!** appears, tap **Collect gifts**. Tap **Fishing** and spend one fruit to repair the club. Now Pip can bring home bigger hauls and a star.
+
+![Mochi has soap ready to collect at the Dew flowers. Fishing and Flying are open.](docs/village.png)
+
+- **Orchard**, **Dew flowers** and **Crystals** provide fruit, soap and medicine. Different friends can visit different places at the same time. Each helper can take one trip at a time and still play with you in the Garden.
+- **Fishing**, **Flying**, **Diving** and **Dance** each have three levels. Repair and upgrade them with supplies to earn more per trip. The four games are always available, including while a friend is out. Each win also earns one supply.
+- **Scout** shows a friend’s skill. The icon marks their speciality. They bring back one extra item on trips for that supply. Gathering takes 10 seconds and a club trip takes 30 seconds. At three and eight completed trips, that friend gets two seconds faster.
+- **Collect gifts** when you return. The trip finishes even if you close the app. Nothing goes into the bag until you collect it. Tap the green collection button in the Garden to jump to a finished trip.
+- **Feast** and **Scrub** in the Garden spend one fruit or soap to fill a bar. **Feed** and **Wash** are always free. Club trips make friends hungry and dirty. A friend who finishes a club trip with cleanliness at 25 or less needs medicine before their next club trip. Tap **Find medicine** to visit Crystals, then **Heal** in the Garden. Poorly friends can still gather supplies.
 
 ### Friends
 
-Open **World → Friends** to see who’s in the garden. Pip starts there. The next five eggs unlock at 3, 8, 15, 24 and 35 total stars. Tap a ready egg to hatch it.
+Open **World → Friends** to see who’s in the garden. Pip starts there. Five more friends unlock at 3, 8, 15, 24 and 35 total stars. Tap a ready egg to hatch it. The [Egg nest](#care) adds 18 other friends, bringing the collection to 24. Existing hatchling stickers unlock their friends automatically. Tap **Bring in** to invite them to the Garden.
 
 - **Send away** gives a friend a break. If you send away the selected friend, another takes their place. At least one friend stays in the garden.
-- **Bring in** returns a friend with their progress intact. Only friends in the garden join group play and the [Movie Theatre](#movie-theatre) audience.
+- **Bring in** returns a friend with their progress intact. When six friends are already playing, a new arrival gives another friend a break. Only friends in the garden join group play and the [Movie Theatre](#movie-theatre) audience.
 - To rename a friend, bring them in, tap their portrait, edit **Pet name** and choose **Save & play**. You can also tap the name beside the egg in the Garden to open this screen.
 
 The cards show favourite playmates and dances learned. Your save remembers which friends are away. A pair becomes **Close pals** after five shared turns and **Best friends** after twelve.
@@ -76,7 +88,7 @@ In the Garden, **Today’s list** gives one star each for giving a snack, washin
 
 1. **Food Cannon** — Tap or drag a snack, then tap Launch or pull the launch button down. Shake Furby gently for fizzy pop, pull the tail for beans or chilli, or tickle the tummy for juice. For melon, press the tongue with a finger and wipe the splats. Wipe steam away for soup. Clear the frost and pat the head for ice cream. Only virtual food goes in the cannon.
 2. **Toilet** — Feed Furby first. Lift Furby above the toilet picture, keeping the toy off the glass. You can also tap the tummy, either side or the picture to see which surprise appears. Wiggle the antenna or tap Flush. Each flush earns an egg. The seven cannon foods unlock different surprises. Using **Feed** in the Garden gives a rainbow.
-3. **Egg nest** — Lift Furby again to lay an egg. A tap on the tummy, either side or the nest works too. Pat the head three times or tap the shell to hatch it. Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Collect Pebble, Honey and Frost in Stickers. These hatchlings are separate from the six friends you can name and care for.
+3. **Egg nest** — Lift Furby again to lay an egg. A tap on the tummy, either side or the nest works too. Pat the head three times or tap the shell to hatch it. Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Meet Pebble, Honey and Frost first. Each egg colour has six friends who join the Garden and can be named, cared for and sent on trips. Later eggs of that colour bring a familiar friend back with two supplies.
 4. **Cleaning station** — Keep the real toy dry. Tap a coloured drop or wiggle the antenna to adjust the virtual shower. Each friend has a favourite temperature. Follow Furby’s hot or cold clues, pat the head to shampoo and press the tongue with a finger to brush teeth. Wait for the antenna to turn green after gargling, then lift Furby to dry off. If you’re already holding Furby, tap the tummy or either side. Use the matching buttons whenever needed.
 
 ![Pip with shampoo bubbles in the cleaning station](docs/bath.png)
@@ -88,6 +100,8 @@ The latest feeding challenge, toilet stage, waiting eggs, shell cracks and colle
 ### Save & restore
 
 Progress saves automatically in the current browser profile on the tablet. Clearing website data removes this local copy and any saved recovery code. Progress is separate from Bluetooth permission and does not change the toy’s saved state.
+
+When you first open the Village update, it copies your existing world and cloud link. Reload older tabs before playing again. Changes made in those tabs after the upgrade stay separate. Existing recovery codes and downloaded files still work in the updated app. Once it uploads a new save, older versions of the app can no longer overwrite or delete that backup.
 
 Tap **Settings → Save & restore**. The default is local only.
 
@@ -187,6 +201,8 @@ Choose [Save & restore](#save--restore) to back up your World or [Inside Furby](
 ### Let Furby start conversations
 
 Tap **Connected** at the top of the screen, turn on **Let Furby start conversations**, then close the panel. The switch starts off and is remembered in this browser. Turn it off in the same place to cancel pending invitations. It leaves manual controls and the garden’s silent animations available.
+
+With conversations on, Furby can celebrate a discovery in the Village or call your attention to a finished trip during a quiet moment in the Garden. Tap the speech bubble to visit the Village. The toy uses its built-in recordings. The names and details appear on screen.
 
 Furby greets once per page session, including when you first enable the switch. A Bluetooth retry keeps that session. Leave **Remote → Reactions** or **World → Garden** open for about a minute to hear the first request. Furby waits for 45 seconds of quiet, leaves at least 90 seconds between invitations and stops after two unanswered requests until you interact again. Other activities, open dialogs, hidden tabs and lost connections pause the feature.
 

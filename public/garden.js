@@ -29,7 +29,7 @@ export function gardenMarkup(state,connected) {
     <div class="lawn" data-count="${count}">
       ${rows.map(row=>`<div class="playmates">${row.map(i=>
         `<button class="buddy" data-pal="${i}" aria-pressed="${i===state.active}"
-          ${i===state.active?'data-pet':''}>${petArt(i)}<span></span></button>`
+          ${i===state.active?'data-pet':''}>${petArt(state.pets[i].kind)}<span></span></button>`
       ).join('')}</div>`).join('')}
       <div class="beachBall" aria-hidden="true"></div>
       <div class="gardenEffect" aria-hidden="true"></div>
@@ -139,6 +139,7 @@ export function gardenView(root,state,initial,quiet) {
   }
   function dance(lead,style,participants) {
     ball.hidden=true;
+    style=pets[style].kind%6;
     const frames=['none',...rhythms[style],style===5?'rotate(360deg)':'none'];
     const poses=frames.map(transform=>({transform,transformOrigin:style===5?'center':'center 88%'}));
     participants.forEach((i,j)=>animate(pals[i].querySelector('svg'),poses,1060,j*250));
@@ -182,7 +183,7 @@ export function gardenView(root,state,initial,quiet) {
     else if (lead===0 || lead===2) toss(lead,partner);
     else dance(lead,lead,pair);
     invitationTimer=setTimeout(()=>{
-      bubble.textContent=invitations[lead];
+      bubble.textContent=invitations[pets[lead].kind%6];
     },2400);
     schedule();
   }

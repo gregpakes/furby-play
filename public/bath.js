@@ -69,7 +69,7 @@ function mixer(current) {
 export function startBath(root,state,connection,light,store) {
   const {toy} = connection;
   const pet = state.pets[state.active];
-  const target = drops.indexOf(comfyDrop(state.active));
+  const target = drops.indexOf(comfyDrop(pet.kind));
   const lifetime = new AbortController();
   const {signal} = lifetime;
   let phase, repeat, dryingTimer, waitForLift;
@@ -103,7 +103,7 @@ export function startBath(root,state,connection,light,store) {
     clearTimeout(dryingTimer);
     phase = result?.done ? 'clean' : steps[pet.bath] ? pet.bath : 'shower';
     room.dataset.phase = phase;
-    room.querySelector('.props').innerHTML = picture(state.active,phase);
+    room.querySelector('.props').innerHTML = picture(pet.kind,phase);
     let colour, buttons;
     hint.textContent = '';
     if (phase==='clean') {

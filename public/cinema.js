@@ -272,7 +272,7 @@ export function cinema(connection,gardenFriends) {
     room.hidden = !visible;
     if (!visible) return pause();
     const present = gardenFriends();
-    find('.audience').innerHTML = [2,1,0,3,5,4].filter(i=>present.includes(i)).map(spectator).join('');
+    find('.audience').innerHTML = [2,1,0,3,5,4].map(i=>present[i]).filter(i=>i!==undefined).map(spectator).join('');
     browsing = false;
     shelf.value = '';
     showPage(0);

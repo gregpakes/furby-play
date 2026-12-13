@@ -9,6 +9,8 @@ export const crests = [
   '<path d="M44 59Q52 12 26 8Q-1 17 23 36Q43 24 44 59M136 59Q128 12 154 8Q181 17 157 36Q137 24 136 59"/>',
   '<path d="M65 55Q48 36 59 20L78 30L92 6L106 33L129 19L119 57Z"/>'
 ];
+// Each trio of nest friends has a shared silhouette and a tier colour.
+for (let i=6;i<friends.length;i++) crests.push(crests[Math.floor((i-6)/3)]);
 export function petArt(index, egg = false) {
   const [, , , , colour, shade] = friends[index];
   const body = egg ? `<path d="M90 15C39 15 5 153 90 153S141 15 90 15" fill="${colour}" stroke="${shade}" stroke-width="5"/>
@@ -20,6 +22,7 @@ export function petArt(index, egg = false) {
     <path d="M90 40C40 40 28 66 22 99Q9 154 90 151Q171 154 158 99C152 66 140 40 90 40Z"/>
     </g>
     <path d="M35 112Q41 81 66 86L90 92L114 86Q139 81 145 112C152 159 28 159 35 112" fill="#fff8df"/>
+    ${index<6?'':`<path d="M90 49L95 59L106 61L98 69L100 80L90 75L80 80L82 69L74 61L85 59Z" fill="#fff9ce" stroke="${shade}" stroke-width="3"/>`}
     <path d="M51 66Q58 58 69 57" stroke="white" stroke-width="7" opacity=".55" fill="none" stroke-linecap="round"/>
     <g fill="#402654"><ellipse cx="64" cy="99" rx="9" ry="12"/><ellipse cx="116" cy="99" rx="9" ry="12"/>
     <path d="M79 109Q90 113 101 109Q101 125 90 125Q79 125 79 109"/></g>
