@@ -287,3 +287,11 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
   .gardenMoves{gap:4px}
   #island .gardenMoves button{border-radius:16px}
 }
+
+.bubble:has(.invitation),#words:has(.invitation){pointer-events:auto;padding:0;background:#fff7d4;box-shadow:0 4px #f6bb56}
+.bubble:has(.invitation)::after,#words:has(.invitation)::after{border-top-color:#fff7d4}
+#island .bubble .invitation,#words .invitation {display:flex;gap:8px;min-height:46px;padding:7px 14px;
+  background:transparent;font:inherit;box-shadow:none;color:#422963}
+.invitation::after {content:'›';display:grid;place-items:center;background:#7138e0;color:white;border-radius:50%;width:25px;height:25px;flex:none;font:600 23px/1 Fredoka}
+#words:has(.invitation){right:auto;left:2%;max-width:94%;white-space:normal;transform:rotate(-4deg)}
+@media(max-width:450px){#island .bubble .invitation,#words .invitation{font-size:16px;padding:6px 10px;gap:5px}}

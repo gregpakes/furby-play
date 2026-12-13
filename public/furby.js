@@ -55,6 +55,11 @@ const responses = {
   rock: [[12,0,0,0]],
   dance: [[18,0,1,2]],
   // Built-in requests and responses from inputs 6, 17, 18, 24 and 39.
+  greet: [[40,0,0,1]],
+  askHug: [[45,0,0,2]],
+  askCatch: [[39,4,3,0]],
+  thanks: [[40,0,1,1]],
+  cuddle: [[12,1,0,6]],
   invite: [[17,3,0,1]],
   askTail: [[24,1,0,0]],
   askBelly: [[24,0,0,4]],

@@ -59,7 +59,7 @@ export function gardenView(root,state,initial,quiet) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const animations = [];
   let idleTimer, replyTimer, invitationTimer, holder=active, lastInitiator=-1;
-  let busyUntil=0;
+  let busyUntil=0, disposed=false;
   const name = i=>pets[i].name;
   pals.forEach((pal,i)=>{
     pal.querySelector('span').textContent=name(i);
@@ -199,5 +199,20 @@ export function gardenView(root,state,initial,quiet) {
     return {lead,partner};
   }
   schedule();
-  return {play,say,dispose(){stop();observer.disconnect();}};
+  // Keep an invitation visible until it is answered, cancelled or expires.
+  function invite(node) {
+    stop();
+    const hint = root.querySelector('[data-move=catch] small');
+    if (hint && node.dataset?.request==='catch') hint.textContent='Tap tummy';
+    bubble.replaceChildren(node);
+    pose(active,jump,480);
+    return ()=>{
+      if (hint) hint.textContent=moves[0][1];
+      if (!disposed && root.isConnected && bubble.contains(node)) {
+        bubble.textContent=initial;
+        schedule();
+      }
+    };
+  }
+  return {play,say,invite,dispose(){disposed=true;stop();observer.disconnect();}};
 }

@@ -1,3 +1,4 @@
+import { conversations } from './conversations.js';
 import { world } from './world.js';
 import { enableSound, pianoSound } from './sound.js';
 import { actions, cafe, care, vocalInterval } from './furby.js';
@@ -180,6 +181,7 @@ export function activities(connection, light, tones) {
       lastTouch.textContent = 'Detected ' + pressed.map(p => p === 'heldTail' ? 'held tail' : p).join(' + ');
       return;
     }
+    if (chat.touch(pressed)) return;
     if (island.touch(pressed,touchWords,side)) return;
     const part = pressed.find(p => touchWords[p]);
     if (!part) return;
@@ -257,8 +259,10 @@ export function activities(connection, light, tones) {
   el('again').onclick = startGame;
 
   const island = world(connection,light,stopMusic);
+  const chat = conversations(connection,island,()=>mode);
 
   function pause() {
+    chat.stop();
     island.pause();
     stopMusic();
     listen(false);
@@ -270,6 +274,7 @@ export function activities(connection, light, tones) {
     if (!connected) stopSinging();
     listen(connected);
     island.sync();
+    chat.sync();
     if (document.querySelector('dialog[open]')) stopMusic();
   }
 

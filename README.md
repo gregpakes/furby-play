@@ -47,6 +47,21 @@ Tap **Save & restore** beside the activity tabs at the top of Furby World. The d
 
 The browser generates a random 128-bit recovery code and derives separate keys for access and AES-GCM encryption. The Worker stores a hash of the access token, a revision number and encrypted snapshots in D1. The recovery code, Bluetooth identifiers and raw touch reports are excluded from uploads. The Worker checks revisions before writes, limits requests and rejects oversized snapshots.
 
+## Let Furby start conversations
+
+Tap **Connected** at the top of the screen, turn on **Let Furby start conversations**, then close the panel. The switch starts off and is remembered in this browser. Turn it off in the same place to cancel pending invitations. It leaves manual controls and the garden’s silent animations available.
+
+Furby greets once per page session, including when you first enable the switch. A Bluetooth retry keeps that session. Leave **Remote → Play** or **Furby World → Home** open for about a minute to hear the first request. Furby waits for 45 seconds of quiet, leaves at least 90 seconds between invitations and stops after two unanswered requests until you interact again. Other activities, open dialogs, hidden tabs and lost connections pause the feature.
+
+| Invitation | How to answer |
+| --- | --- |
+| Snack | Press the tongue with a finger. Keep real food away. |
+| Cuddle | Pat Furby’s head. |
+| Catch | Tap the tummy during the invitation. Lifting still plays catch in the garden outside invitations. |
+| Dance | Wiggle the antenna once Furby has asked. |
+
+You can also tap the yellow speech bubble. In the garden, answering counts as the usual activity for the selected friend. Remote answers play the reaction only. Suggestions take account of hunger, happiness, energy and the activities you play together. Each friend’s counts for catch, cuddles and dancing are included in the world save. An ignored prompt never awards stars or changes the friend’s needs.
+
 ## Inside Furby
 
 Connect the toy and tap **Inside Furby** at the top of Remote or Furby World. On narrow screens the button says **Inside**. Open **Stored packs** to see the IDs, which pack is active and any other recognised clip titles. Tap **Check again** to repeat the check.

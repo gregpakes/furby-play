@@ -133,3 +133,21 @@ test('bath steps belong to each friend and only a finished wash earns the daily 
   assert.equal(careFor(s,'clean'),0);
   assert.equal(restore(s).pets[0].bath,'');
 });
+
+test('invitations use the selected friend’s needs and remember only the activities played together',async()=>{
+  const { suggestion }=await import('../public/conversations.js');
+  const { favouriteMove }=await import('../public/progress.js');
+  const s=restore({stars:3,pets:[{},{moves:{dance:-1,catch:'oops'}}],active:1});
+  const [pip,mochi]=s.pets;
+  assert.equal(suggestion(pip,0),'catch');
+  assert.equal(suggestion(mochi,1),'hug');
+  playTogether(s,'dance',1);
+  assert.equal(favouriteMove(restore(s).pets[1],1),'dance');
+  assert.equal(favouriteMove(pip,0),'catch');
+  assert.equal(suggestion(mochi,1),'dance');
+  assert.notEqual(suggestion(mochi,1,'dance'),'dance');
+  mochi.joy=12;
+  assert.equal(suggestion(mochi,1),'hug');
+  mochi.food=25;
+  assert.equal(suggestion(mochi,1),'food');
+});

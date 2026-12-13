@@ -14,8 +14,16 @@ export const worldKey = 'furby.world.v1';
 const clamp = n => Math.min(100, Math.max(0, n));
 const integer = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;
 
+const gardenMoves = ['catch','hug','dance'];
+
+export function favouriteMove(p,index) {
+  const preferred = ['catch','hug','catch','dance','dance','dance'][index];
+  return gardenMoves.reduce((best,move)=>p.moves[move]>p.moves[best]?move:best,preferred);
+}
+
 function pet(index, now) {
-  return {name:friends[index][0], food:55, joy:65, clean:50, energy:75, bath:'', hugs:0, updated:now};
+  return {name:friends[index][0], food:55, joy:65, clean:50, energy:75, bath:'', hugs:0, updated:now,
+    moves:{catch:0,hug:0,dance:0}};
 }
 
 export function restore(data, now = Date.now()) {
@@ -29,6 +37,7 @@ export function restore(data, now = Date.now()) {
       for (const k of Object.keys(meters)) if (Number.isFinite(saved[k])) p[k] = clamp(saved[k]);
       if (bathSteps.includes(saved.bath)) p.bath = saved.bath;
       p.hugs = integer(saved.hugs);
+      for (const move of gardenMoves) p.moves[move] = Math.min(9999,integer(saved.moves?.[move]));
       p.updated = Math.min(now, integer(saved.updated) || now);
       pets[i] = p;
     }
@@ -224,6 +233,10 @@ export function favouritePal(state,i) {
 export function playTogether(state,move,leader,partner) {
   refresh(state);
   const {pets,garden} = state;
+  // Count the player's choice once for the selected friend, even if another
+  // friend is holding the ball. Autonomous garden play never calls this.
+  const {moves} = pets[state.active];
+  moves[move] = Math.min(9999,moves[move]+1);
   const group = move!=='catch';
   for (let i=0;i<pets.length;i++) {
     if (!group && i!==leader && i!==partner) continue;

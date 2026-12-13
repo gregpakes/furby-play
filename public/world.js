@@ -101,7 +101,7 @@ export function world(connection, light, switchView) {
     if (info.hidden) return;
     info.textContent = bondText(state,state.active) || 'Play together to make friends!';
   }
-  function join(move) {
+  function join(move,answer) {
     if (!garden) return;
     const turn = garden.play(move);
     if (!turn) return;
@@ -116,7 +116,7 @@ export function world(connection, light, switchView) {
     updateBond();
     ignoreMotionUntil = performance.now()+1900;
     light({catch:3,dance:7,hug:0}[move]);
-    toy.respond({catch:'catchBall',dance:'danceMove',hug:'head'}[move]);
+    toy.respond(answer || {catch:'catchBall',dance:'danceMove',hug:'head'}[move]);
   }
 
   function collection() {
@@ -207,7 +207,7 @@ export function world(connection, light, switchView) {
     game.id = id;
   }
 
-  function tend(action, snack, touched = false) {
+  function tend(action, snack, touched = false, reply) {
     if (action === 'food' && !snack && !touched) {
       snacks = true;
       message = 'Pick a treat!';
@@ -216,7 +216,7 @@ export function world(connection, light, switchView) {
     const earned = careFor(state,action,snack);
     store();
     const favourite = snack === friends[state.active][2];
-    message = favourite ? 'My favourite!' : acts[action][2];
+    message = reply || (favourite ? 'My favourite!' : acts[action][2]);
     if (earned) message += ' +' + earned + ' ★';
     if (!touched) toy.play(snack || acts[action][3]);
     light({food:1,clean:5,joy:0,energy:7}[action]);
@@ -346,5 +346,16 @@ export function world(connection, light, switchView) {
   });
   window.addEventListener('hashchange',route);
   if (location.hash === '#world') route();
-  return {touch, pause, sync, pose: direction => game?.pose?.(direction)};
+  function accept(kind,answer,reply) {
+    if (!garden || snacks) return;
+    if (kind==='food') {
+      toy.respond(answer);
+      tend('food',null,true,reply);
+    } else join(kind,answer);
+  }
+  return {touch, pause, sync, friend, accept,
+    get visible(){ return !root.hidden; },
+    get garden(){ return snacks ? null : garden; },
+    get index(){ return state.active; },
+    pose: direction => game?.pose?.(direction)};
 }

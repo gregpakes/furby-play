@@ -1278,3 +1278,158 @@ test('bath resumes after navigation, reconnection and reload, and cancels the dr
   await tap('.careButtons [data-care=clean]');
   await expect(page.locator('#stars')).toContainText('1');
 });
+
+async function talkingToy(page,pet={}) {
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.evaluate(pet=>{
+    localStorage.setItem('furby.world.v1',JSON.stringify({pets:[pet]}));
+    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v1'}));
+  },pet);
+  await page.locator('#status button').tap();
+  await expect(page.locator('#chatty')).not.toBeChecked();
+  await page.locator('#chatty').tap();
+  // Wait for the browser's native dialog close event before advancing virtual time.
+  await page.evaluate(()=>document.querySelector('#connectGuide').addEventListener('close',()=>window.chatClosed=true,{once:true}));
+  await page.locator('#close').tap();
+  await page.waitForFunction(()=>window.chatClosed);
+  await page.clock.runFor(2200);
+  await expect(page.locator('#words')).toHaveText('Hi, friend!');
+}
+
+const spoken=page=>page.evaluate(()=>calls.writes.filter(w=>w[0]===19).map(w=>w.slice(2)));
+const getWorld=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v1')));
+
+test('conversation switch is local, greets once, cancels on disconnect and stays off across reloads',async({page})=>{
+  await talkingToy(page);
+  expect(await spoken(page)).toEqual([[40,0,0,1]]);
+  await page.clock.runFor(51000);
+  await expect(page.locator('#words .invitation')).toContainText('Catch?');
+  await page.evaluate(()=>toy.gatt.disconnect());
+  await expect(page.locator('.invitation')).toHaveCount(0);
+  await page.clock.runFor(5000);
+  await expect(page.locator('#status')).toHaveText('Connected');
+  expect(await spoken(page)).toEqual([[40,0,0,1],[39,4,3,0]]);
+  await page.locator('#status button').tap();
+  await expect(page.locator('#chatty')).toBeChecked();
+  await page.locator('#chatty').tap();
+  await page.locator('#close').tap();
+  await page.clock.runFor(160000);
+  expect(await spoken(page)).toHaveLength(2);
+  await page.reload();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await page.clock.runFor(60000);
+  expect(await spoken(page)).toEqual([]);
+  await page.locator('#status button').tap();
+  await expect(page.locator('#chatty')).not.toBeChecked();
+});
+
+test('a hungry friend thanks a fresh tongue press once, with no idle rewards or movement feedback',async({page})=>{
+  await talkingToy(page,{food:18});
+  await page.locator('#worldToggle').tap();
+  await expect(page.locator('.garden')).toBeVisible();
+  const before=await getWorld(page);
+  await page.clock.runFor(46500);
+  await expect(page.locator('.invitation')).toContainText('Snack?');
+  await page.evaluate(()=>{
+    report([33,0,0,64,1]); report([33,0,0,8,1]); report([33,0,0,2,1]);
+  });
+  await page.clock.runFor(5000);
+  await page.evaluate(()=>report([33,0,0,64,1]));
+  expect(await getWorld(page)).toEqual(before);
+  expect(await spoken(page)).toEqual([[40,0,0,1],[23,0,0,3]]);
+  await page.evaluate(()=>{
+    report([33,0,32,0,1]); report([33,0,32,0,1]); report([33,0,0,64,1]);
+  });
+  await page.clock.runFor(300);
+  await expect(page.locator('.bubble')).toContainText('Thank you!');
+  expect((await getWorld(page)).pets[0]).toMatchObject({food:53,hugs:1,moves:{catch:0}});
+  expect((await getWorld(page)).today).toEqual(['food']);
+  expect(await spoken(page)).toEqual([[40,0,0,1],[23,0,0,3],[40,0,1,1]]);
+  await page.clock.runFor(70000);
+  await expect(page.locator('.invitation')).toHaveCount(0);
+  await page.clock.runFor(15500);
+  await expect(page.locator('.invitation')).toContainText('Catch?');
+  await page.locator('.invitation').tap();
+  await page.clock.runFor(1100);
+  expect((await getWorld(page)).pets[0].moves.catch).toBe(1);
+  expect((await spoken(page)).at(-1)).toEqual([39,4,6,3]);
+});
+
+test('two unanswered invitations stop until play resumes, even with garden animations',async({page})=>{
+  await talkingToy(page,{moves:{dance:3}});
+  await page.locator('#worldToggle').tap();
+  await expect(page.locator('.garden')).toBeVisible();
+  const before=await getWorld(page);
+  await page.clock.runFor(47000);
+  await expect(page.locator('.invitation')).toContainText('Dance?');
+  await page.clock.runFor(90000);
+  await expect(page.locator('.invitation')).toContainText('Cuddle?');
+  await page.clock.runFor(185000);
+  expect(await getWorld(page)).toEqual(before);
+  expect(await spoken(page)).toEqual([[40,0,0,1],[17,3,0,1],[45,0,0,2]]);
+  await page.locator('[data-move=dance]').tap();
+  await page.clock.runFor(46000);
+  await expect(page.locator('.invitation')).toContainText('Dance?');
+});
+
+test('conversations stay out of music, activities, care, dialogs and hidden tabs',async({page})=>{
+  await talkingToy(page);
+  const tap=s=>page.locator(s).first().tap();
+  async function quiet() {
+    await page.clock.runFor(94000);
+    await expect(page.locator('.invitation')).toHaveCount(0);
+    const requests=(await spoken(page)).filter(w=>['39,4,3,0','45,0,0,2','23,0,0,3'].includes(w.join(',')));
+    expect(requests).toEqual([]);
+  }
+  await tap('[data-mode=piano]');
+  await tap('.key');
+  await tap('#replay');
+  await quiet();
+  await tap('[data-mode=game]');
+  await quiet();
+  await tap('[data-mode=play]');
+  await tap('#remote [data-dictionary]');
+  await quiet();
+  await tap('#dictionary [data-close]');
+  await tap('#worldToggle');
+  await tap('[data-room=bath]');
+  await quiet();
+  await tap('.worldTabs [data-tab=games]');
+  await tap('[data-club=fishing]');
+  await quiet();
+  await tap('.worldTabs [data-tab=home]');
+  await tap('.careButtons [data-care=food]');
+  await quiet();
+  await tap('[data-back]');
+  await page.evaluate(()=>{
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await quiet();
+  await page.evaluate(()=>{
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.runFor(46000);
+  await expect(page.locator('.invitation')).toBeVisible();
+});
+
+test('conversation preference survives reload and a wobble cannot accept a dance invitation',async({page})=>{
+  await talkingToy(page,{moves:{dance:5}});
+  await page.reload();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await page.locator('#worldToggle').tap();
+  await expect(page.locator('.garden')).toBeVisible();
+  await page.clock.runFor(51300);
+  await expect(page.locator('.invitation')).toContainText('Dance?');
+  await page.evaluate(()=>report([33,0,64,64,1]));
+  await page.clock.runFor(2000);
+  await page.evaluate(()=>report([33,0,64,0,1]));
+  await expect(page.locator('.invitation')).toBeVisible();
+  expect((await getWorld(page)).pets[0].moves.dance).toBe(5);
+  await page.evaluate(()=>{report([33,0,0,0,1]);report([33,0,64,0,1]);});
+  await page.clock.runFor(300);
+  expect((await getWorld(page)).pets[0].moves.dance).toBe(6);
+  expect(await spoken(page)).toEqual([[40,0,0,1],[17,3,0,1],[17,2,0,4]]);
+});
