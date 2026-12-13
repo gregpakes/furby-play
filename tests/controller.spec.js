@@ -24,7 +24,13 @@ async function mockBluetooth(page) {
           return {
             async getCharacteristic(uuid) {
               if (uuid === 'dab91382-b5a1-e29c-b041-bcd562613bde') {
-                return { async startNotifications() {} };
+                const listener = window.listener = new EventTarget();
+                listener.startNotifications = async () => {};
+                window.report = (data) => {
+                  listener.value = new DataView(new Uint8Array(data).buffer);
+                  listener.dispatchEvent(new Event('characteristicvaluechanged'));
+                };
+                return listener;
               }
               if (uuid !== 'dab91383-b5a1-e29c-b041-bcd562613bde') throw Error('Unknown characteristic');
               return {
@@ -209,4 +215,105 @@ test('a refused Bluetooth prompt leads to the permission instructions', async ({
   await page.locator('#help').tap();
   await expect(page.locator('#trouble')).toHaveAttribute('open','');
   await expect(page.locator('#trouble')).toContainText('Privacy & Security');
+});
+
+test('piano pairs each light with a note and stops replay on leaving the keyboard', async ({page}) => {
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.getByRole('button', {name:'Piano', exact:true}).tap();
+  await page.getByRole('button', {name:'Do', exact:true}).tap();
+  await page.getByRole('button', {name:'High Do'}).tap();
+  await expect(page.locator('#melody')).toHaveText('Do · Do↑');
+  const pair = [[20,255,0,90],[19,0,71,0,0,0]];
+  const expected = [...pair,[20,145,0,255],[19,0,71,0,0,7]];
+  await expect.poll(() => page.evaluate(() => calls.writes.filter(b => b[0]!==32))).toEqual(expected);
+  await page.locator('#replay').tap();
+  await page.locator('[data-mode=cafe]').tap();
+  await page.clock.fastForward(1500);
+  await expect.poll(() => page.evaluate(() => calls.writes.filter(b => b[0]!==32))).toEqual([...expected,...pair]);
+  await page.locator('[data-mode=piano]').tap();
+  await page.locator('#clear').tap();
+  await expect(page.locator('#replay')).toBeDisabled();
+});
+
+test('preview keyboard remembers eight notes and plays sound without Bluetooth', async ({page}) => {
+  await page.addInitScript(() => {
+    window.played = [];
+    window.AudioContext = class {
+      currentTime = 0;
+      state = 'running';
+      createGain() {
+        return {gain:{setValueAtTime(){}, linearRampToValueAtTime(){}, exponentialRampToValueAtTime(){}}, connect(){}};
+      }
+      createOscillator() {
+        return {frequency:{}, connect(g){return g;}, start(){window.played.push(this.frequency.value);}, stop(){}};
+      }
+    };
+  });
+  await page.goto('/');
+  await page.locator('[data-mode=piano]').tap();
+  for (const key of [7,0,1,2,3,4,5,6,7]) await page.locator('.key').nth(key).tap();
+  await expect(page.locator('#melody')).toHaveText('Do · Re · Mi · Fa · Sol · La · Ti · Do↑');
+  expect(await page.evaluate(() => played)).toEqual([523,262,294,330,349,392,440,494,523]);
+  await page.locator('#replay').tap();
+  await expect.poll(() => page.evaluate(() => played.slice(9,11))).toEqual([262,294]);
+  await page.locator('#replay').tap();
+  await expect(page.locator('#replay')).toHaveText('Play back');
+});
+
+test('café and care use distinct built-in reactions and preserve the original controls', async ({page}) => {
+  await mockBluetooth(page);
+  for (const mode of ['cafe','care','play']) {
+    await page.locator('[data-mode='+mode+']').tap();
+    await expect(page.locator('#actions button')).toHaveCount(6);
+    if (mode === 'play') await page.locator('#hello').tap();
+    else for (const button of await page.locator('#actions button').all()) await button.tap();
+  }
+  await expect.poll(() => page.evaluate(() => calls.writes.filter(b => b[0]===19).map(b=>b.slice(2)))).toEqual([
+    [14,0,0,1],[24,1,5,3],[26,0,0,0],[56,3,10,0],[56,3,13,0],[15,0,1,0],
+    [56,1,1,0],[56,1,0,0],[56,2,2,2],[12,1,0,6],[12,2,1,1],[12,2,0,2],[39,3,1,1]
+  ]);
+});
+
+test('Furby says scores new sensor presses, ignores held touches and stops at five', async ({page}) => {
+  await mockBluetooth(page);
+  await page.locator('[data-mode=game]').tap();
+  await expect.poll(() => page.evaluate(() => calls.writes)).toContainEqual([32,13]);
+  const flags = {head:1, tummy:2, side:4, antenna:64};
+  await page.evaluate(() => {report([0x22,0,255]); report([0x21]);});
+  for (let turn=0;turn<5;turn++) {
+    await expect(page.locator('#prompt')).toHaveText(/my/);
+    const prompt = await page.locator('#prompt').innerText();
+    const part = Object.keys(flags).find(key=>prompt.includes(key));
+    const mask = flags[part];
+    if (turn === 0) {
+      await page.evaluate(() => report([33,0,79]));
+    } else if (turn === 1) {
+      // All four buttons are still held. A duplicate report must not score.
+      await page.evaluate(() => report([33,0,79]));
+      await expect(page.locator('#score')).toHaveText('1 / 5');
+      await page.evaluate(m => {report([33,0,0]);report([33,0,m]);},mask);
+    } else {
+      await page.evaluate(m => {report([33,0,0]);report([33,0,m]);},mask);
+    }
+    await expect(page.locator('#score')).toHaveText((turn+1)+' / 5');
+  }
+  await expect(page.locator('#prompt')).toHaveText('Five stars!');
+  await expect.poll(() => page.evaluate(() => calls.writes)).toContainEqual([32,14]);
+  await page.locator('#again').tap();
+  await expect(page.locator('#score')).toHaveText('0 / 5');
+  await page.locator('[data-mode=play]').tap();
+  await expect.poll(() => page.evaluate(() => calls.writes.filter(b=>b[0]===32 && b[1]!==6))).toEqual([[32,13],[32,14],[32,13],[32,14]]);
+});
+
+test('a child can play on screen and try again after a miss', async ({page}) => {
+  await page.goto('/');
+  await page.locator('[data-mode=game]').tap();
+  const prompt = await page.locator('#prompt').innerText();
+  const ids = ['head','tummy','side','antenna'];
+  await page.locator('#'+ids.find(id => !prompt.includes(id))).tap();
+  await expect(page.locator('#words')).toHaveText('Try again!');
+  await expect(page.locator('#score')).toHaveText('0 / 5');
+  await page.locator('#'+ids.find(id => prompt.includes(id))).tap();
+  await expect(page.locator('#score')).toHaveText('1 / 5');
 });

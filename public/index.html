@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="icon" href="paw.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="activities.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -39,7 +40,7 @@
             <radialGradient id="eye" cx=".5" cy=".8">
               <stop stop-color="#60f5ec"/><stop offset="1" stop-color="#1880b7"/>
             </radialGradient>
-            <linearGradient id="tummy" x2="0" y2="1">
+            <linearGradient id="tummyGradient" x2="0" y2="1">
               <stop stop-color="#fff9ed"/><stop offset=".85" stop-color="#ffdede"/><stop offset="1" stop-color="#fbb1cb"/>
             </linearGradient>
             <g id="wing">
@@ -74,7 +75,7 @@
             <path fill="url(#coat)" stroke="#8351c9" stroke-width="5" d="M164 91Q144 70 157 62Q181 66 194 83Q190 62 206 57Q230 58 225 88Q247 73 260 82L255 96Q334 119 344 213L360 238L344 237Q358 262 352 275L339 265Q350 300 326 320Q291 350 207 344Q114 351 80 319Q59 298 70 266L55 277Q52 263 66 239L50 242L66 213Q72 117 164 91Z"/>
             <path d="M116 135q8-20 38-26l-3 9 33-11 21 16 25-14 28 10-2-9q26 8 36 26" fill="#e8bbff"/>
             <path d="M172 90l-9-18m43 12q-1-10 1-14m-99 70 18-13m-39 17-9 17" stroke="#f5dcff" stroke-width="6" fill="none"/>
-            <path d="M112 311Q78 298 80 255L71 257Q78 210 126 188Q161 171 205 207Q258 161 307 208Q339 238 335 259L325 256Q330 302 297 314Q222 362 112 311" fill="url(#tummy)"/>
+            <path d="M112 311Q78 298 80 255L71 257Q78 210 126 188Q161 171 205 207Q258 161 307 208Q339 238 335 259L325 256Q330 302 297 314Q222 362 112 311" fill="url(#tummyGradient)"/>
             <use href="#iris"/><use href="#iris" transform="translate(410) scale(-1 1)"/>
             <path d="M177 227Q180 270 205 268Q231 269 233 227" fill="#682548" stroke="#7a3d45" stroke-width="4"/>
             <path d="M190 256q15-18 30 0-14 18-30 0" fill="#ff7798"/>
@@ -90,12 +91,37 @@
         <div id="palette" role="group" aria-label="Antenna colours"></div>
       </div>
     </section>
-    <section aria-labelledby="play">
-      <div class="row">
-        <h2 id="play">Playtime</h2>
+    <section aria-label="Activities">
+      <div class="row" id="switcher">
+        <nav aria-label="Choose an activity">
+          <button data-mode="play" aria-pressed="true">Play</button>
+          <button data-mode="piano" aria-pressed="false">Piano</button>
+          <button data-mode="cafe" aria-pressed="false">Café</button>
+          <button data-mode="care" aria-pressed="false">Care</button>
+          <button data-mode="game" aria-pressed="false">Furby says</button>
+        </nav>
         <button id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l11-11 3 3L6 23zm8-8 3 3M5 3v6M2 6h6M19 1v6m-3-3h6M20 16v4m-2-2h4"/></svg>Surprise me</button>
       </div>
       <div id="actions"></div>
+      <div id="piano" hidden>
+        <div id="keys" role="group" aria-label="Rainbow piano"></div>
+        <div class="tune">
+          <span id="melody" aria-live="polite">Tap notes to make a tune</span>
+          <button id="replay" disabled>Play back</button>
+          <button id="clear" disabled>Clear</button>
+        </div>
+      </div>
+      <div id="game" hidden>
+        <div class="challenge">
+          <div>
+            <h2 id="prompt" aria-live="polite"></h2>
+            <p id="hint"></p>
+          </div>
+          <strong id="score"></strong>
+          <button id="again" hidden>Play again</button>
+        </div>
+        <div id="targets" role="group" aria-label="Touch choices"></div>
+      </div>
     </section>
   </main>
   <footer>Unofficial fan project for Furby Connect. Independent of Hasbro.</footer>

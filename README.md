@@ -1,6 +1,16 @@
 # Furby Play
 
-A touch-friendly Bluetooth remote for a 2016 Furby Connect. Choose from eight antenna colours or ask the toy to say hello, giggle, sing, munch, meow or hiccup. The buttons also work in preview mode, where only the illustration and speech bubble change.
+A touch-friendly Bluetooth remote for a 2016 Furby Connect. Choose an antenna colour and pick an activity.
+
+| Activity | What to try |
+| --- | --- |
+| Play | Say hello, tickle, sing, munch, meow or hiccup. |
+| Piano | Play the eight keys. **Play back** repeats your last eight notes and **Clear** starts a new tune. In preview, the browser plays the notes. While connected, the toy sings them and its antenna changes colour. |
+| Café | Pick one of six snacks and listen for a crunch, a slurp or even a pizza rap. |
+| Care | Give Furby a pretend shower, brush its teeth, visit the toilet, cuddle, sing a lullaby or yawn. These buttons play built-in reactions. They do not change saved care levels or put the toy to sleep. |
+| Furby says | Match five prompts by touching the toy's head, tummy, side or antenna. You can always tap the picture buttons instead. |
+
+The piano, food and care commands and sensor game need testing with a real toy. In Preview, the picture and speech bubble respond to the buttons without a Bluetooth connection. The piano and game also work on screen.
 
 ![Furby Play in landscape preview mode](docs/preview.png)
 
@@ -18,7 +28,7 @@ See [feature ideas and notes from the Android app](docs/feature-ideas.md) for po
 
 For a Home Screen shortcut, tap **Share → Add to Home Screen**. If you see **Open as Web App**, switch it off so the shortcut opens in Safari with the Bluetooth extension.
 
-**Hardware verification is pending.** The automated tests simulate Bluetooth. The [beacio developer documentation](https://beacio.com/docs) describes support for retrieving previously approved devices. Actual behaviour depends on the extension, permissions and toy firmware.
+The automated tests simulate Bluetooth. The [beacio developer documentation](https://beacio.com/docs) describes support for retrieving previously approved devices. Actual behaviour depends on the extension, permissions and toy firmware.
 
 ## What gets remembered
 
@@ -31,6 +41,8 @@ If the toy sleeps or moves out of range, the open page retries at intervals of 1
 - Clearing site data, revoking permissions, changing the site address or using a browser without saved-device support may require choosing the toy again.
 
 To check persistence on real hardware, close the tab while connected, reopen the bookmark and check that the same toy connects without a picker. Repeat with the toy asleep, then wake it. If Bluetooth access is missing, check extension and Bluetooth permissions and avoid Private Browsing.
+
+The piano keeps the last eight notes in memory until you clear them or reload the page. Furby says requests live sensor updates only during play. No touch history is saved.
 
 ## Deploy on Cloudflare Workers
 

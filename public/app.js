@@ -1,4 +1,5 @@
-import { actions, colours } from './furby.js';
+import { activities } from './activities.js';
+import { colours } from './furby.js';
 import { Connection, bluetoothAPI } from './connection.js';
 
 const el = id => document.getElementById(id);
@@ -6,9 +7,8 @@ const dialog = document.querySelector('dialog');
 const connection = new Connection(render);
 const words = el('words');
 const support = el('support');
-const icons = ['👋', '🪶', '🎶', '🍪', '🐱', '🫧'];
 const tones = ['#ff5598', '#ff5157', '#ff9337', '#ffcf27', '#55d667', '#14cfcb', '#368aff', '#9a5aff'];
-const names = Object.keys(actions);
+const palette = Object.keys(colours);
 let selected;
 
 function render(state, remembered) {
@@ -30,6 +30,7 @@ function render(state, remembered) {
   el('notice').hidden = !note;
   el('notice').textContent = note || '';
   if (dialog.open) updateHelp();
+  playArea.sync();
   if (live) {
     words.textContent = 'Ready!';
     if (selected) connection.toy.colour(selected);
@@ -85,6 +86,7 @@ function help() {
   el('trouble').open = ['blocked', 'failed', 'retrying'].includes(connection.state);
   el('homeHelp').open = false;
   dialog.showModal();
+  playArea.sync();
   dialog.querySelector('.guide-body').scrollTop = 0;
 }
 
@@ -123,42 +125,33 @@ el('forget').onclick = () => {
   words.textContent = 'Hi there!';
 };
 
-Object.keys(colours).forEach((name, i) => {
+function light(index) {
+  selected = palette[index];
+  document.documentElement.style.setProperty('--led', tones[index]);
+  for (const button of el('palette').children) {
+    button.setAttribute('aria-pressed', String(button.getAttribute('aria-label') === selected));
+  }
+  connection.toy.colour(selected);
+}
+
+palette.forEach((name, i) => {
   const button = document.createElement('button');
   button.className = 'swatch';
   button.setAttribute('aria-label', name);
   button.setAttribute('aria-pressed', 'false');
   button.style.setProperty('--tone', tones[i]);
   button.onclick = () => {
-    selected = name;
-    document.documentElement.style.setProperty('--led', tones[i]);
-    for (const other of el('palette').children) other.setAttribute('aria-pressed', String(other === button));
+    playArea.stopMusic();
+    light(i);
     words.textContent = name + '!';
-    connection.toy.colour(name);
   };
   el('palette').append(button);
 });
 
-let highlight;
-function play(name) {
-  words.textContent = actions[name].words;
-  connection.toy.play(name);
-  clearTimeout(highlight);
-  document.querySelector('.picked')?.classList.remove('picked');
-  el(name).classList.add('picked');
-  highlight = setTimeout(() => el(name).classList.remove('picked'), 650);
-}
-names.forEach((name, i) => {
-  const button = document.createElement('button');
-  button.className = 'action';
-  button.id = name;
-  const icon = document.createElement('span');
-  icon.setAttribute('aria-hidden', 'true');
-  icon.textContent = icons[i];
-  button.append(icon, actions[name].label);
-  button.onclick = () => play(name);
-  el('actions').append(button);
-});
-el('shuffle').onclick = () => play(names[Math.floor(Math.random() * names.length)]);
+const playArea = activities(connection, light, tones);
+dialog.addEventListener('close', playArea.sync);
+document.addEventListener('visibilitychange', playArea.sync);
+window.addEventListener('pagehide', playArea.pause);
+window.addEventListener('pageshow', playArea.sync);
 render('preview', connection.remembered);
 connection.resume();

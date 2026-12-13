@@ -43,12 +43,6 @@ button svg{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:2
 .action{flex-direction:column;gap:10px;min-height:clamp(115px,17vh,166px);background:var(--bg);border-radius:26px;font-size:clamp(19px,2vw,26px);box-shadow:0 6px var(--shadow);padding:13px}
 .action span{font:normal clamp(42px,5vw,66px)/1.2 "Apple Color Emoji","Segoe UI Emoji",sans-serif}
 .action.picked{transform:translateY(4px);box-shadow:0 2px var(--shadow);outline:3px solid var(--shadow)}
-#hello{--bg:#ffe79b;--shadow:#efc551}
-#tickle{--bg:#ffd4ed;--shadow:#f3a3d0}
-#sing{--bg:#dfd3ff;--shadow:#b9a0f3}
-#snack{--bg:#cef4da;--shadow:#91daac}
-#meow{--bg:#ffdabe;--shadow:#f5b888}
-#hiccup{--bg:#c8edff;--shadow:#91cef1}
 dialog{width:min(94%,560px);max-height:92vh;max-height:92dvh;overflow:hidden;padding:0;color:inherit;border:none;border-radius:28px;font-weight:700;font-size:16px;line-height:1.45}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:#1e134690}

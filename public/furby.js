@@ -4,18 +4,50 @@ const writeId = 'dab91383-b5a1-e29c-b041-bcd562613bde';
 const listenId = 'dab91382-b5a1-e29c-b041-bcd562613bde';
 
 export const actions = {
-  hello:  { label: 'Say hi', words: 'Hey, hey!', code: [39, 3, 1, 1] },
-  tickle: { label: 'Tickle', words: 'Hee hee!', code: [2, 0, 0, 2] },
-  sing:   { label: 'Sing', words: 'La la la!', code: [17, 0, 0, 3] },
-  snack:  { label: 'Snack', words: 'Crunch!', code: [14, 0, 0, 0] },
-  meow:   { label: 'Meow', words: 'Meow!', code: [1, 3, 0, 12] },
-  hiccup: { label: 'Hiccup', words: 'Hic!', code: [16, 0, 0, 0] }
+  hello:  { icon: '👋', label: 'Say hi', words: 'Hey, hey!', code: [39, 3, 1, 1] },
+  tickle: { icon: '🪶', label: 'Tickle', words: 'Hee hee!', code: [2, 0, 0, 2] },
+  sing:   { icon: '🎶', label: 'Sing', words: 'La la la!', code: [17, 0, 0, 3] },
+  snack:  { icon: '🍪', label: 'Snack', words: 'Crunch!', code: [14, 0, 0, 0] },
+  meow:   { icon: '🐱', label: 'Meow', words: 'Meow!', code: [1, 3, 0, 12] },
+  hiccup: { icon: '🫧', label: 'Hiccup', words: 'Hic!', code: [16, 0, 0, 0] }
 };
 
 export const colours = {
   Pink: [255, 0, 90], Red: [255, 0, 0], Orange: [255, 65, 0], Yellow: [255, 205, 0],
   Green: [0, 255, 35], Aqua: [0, 220, 255], Blue: [0, 0, 255], Purple: [145, 0, 255]
 };
+
+// These are built-in reactions. They don't overwrite the toy's mood or memory.
+export const cafe = {
+  apple:    { icon: '🍎', label: 'Apple', words: 'Crunch!', code: [14, 0, 0, 1] },
+  pizza:    { icon: '🍕', label: 'Pizza', words: 'Pizza rap!', code: [24, 1, 5, 3] },
+  chilli:   { icon: '🌶️', label: 'Chilli', words: 'Spicy!', code: [26, 0, 0, 0] },
+  iceCream: { icon: '🍦', label: 'Ice cream', words: 'Brrr!', code: [56, 3, 10, 0] },
+  juice:    { icon: '🧃', label: 'Juice', words: 'Slurp!', code: [56, 3, 13, 0] },
+  cake:     { icon: '🍰', label: 'Cake', words: 'Yummy!', code: [15, 0, 1, 0] }
+};
+
+export const care = {
+  shower:  { icon: '🚿', label: 'Shower', words: 'La la!', code: [56, 1, 1, 0] },
+  brush:   { icon: '🪥', label: 'Brush teeth', words: 'Gargle!', code: [56, 1, 0, 0] },
+  toilet:  { icon: '🚽', label: 'Toilet', words: 'Phew!', code: [56, 2, 2, 2] },
+  hug:     { icon: '🧸', label: 'Cuddle', words: 'Hugs!', code: [12, 1, 0, 6] },
+  lullaby: { icon: '🌙', label: 'Lullaby', words: 'Rock-a-bye', code: [12, 2, 1, 1] },
+  sleepy:  { icon: '💤', label: 'Yawn', words: 'Zzz…', code: [12, 2, 0, 2] }
+};
+
+const reactions = { ...actions, ...cafe, ...care };
+
+export function touches(data) {
+  if (!data || data.byteLength < 3 || data.getUint8(0) !== 0x21) return null;
+  const flags = data.getUint8(2);
+  const active = [];
+  if (flags & 1) active.push('head');
+  if (flags & 2) active.push('tummy');
+  if (flags & 12) active.push('side');
+  if ((data.getUint8(1) & 3) || (flags & 192)) active.push('antenna');
+  return active;
+}
 
 function timed(promise, ms) {
   let timer;
@@ -60,6 +92,19 @@ export class Furby {
         const listener = await timed(service.getCharacteristic(listenId), 3500);
         if (this.#session !== session) return;
         await timed(listener.startNotifications(), 3500);
+        if (this.#session !== session) return;
+        if (listener.addEventListener) {
+          session.listener = listener;
+          session.read = event => {
+            if (!session.onTouch || this.#session !== session) return;
+            const current = touches(event.target.value);
+            if (!current) return;
+            const pressed = current.filter(part => !session.held.includes(part));
+            session.held = current;
+            if (pressed.length) session.onTouch(pressed);
+          };
+          listener.addEventListener('characteristicvaluechanged', session.read);
+        }
       } catch { /* Some Web Bluetooth bridges only support writes. */ }
       if (this.#session !== session) return;
       session.writer = writer;
@@ -75,7 +120,20 @@ export class Furby {
   }
 
   colour(name) { return this.#write([0x14, ...colours[name]]); }
-  play(name) { return this.#write([0x13, 0, ...actions[name].code]); }
+  play(name) { return this.#write([0x13, 0, ...reactions[name].code]); }
+  note(index) {
+    if (Number.isInteger(index) && index >= 0 && index < 8) {
+      return this.#write([0x13, 0, 71, 0, 0, index]);
+    }
+  }
+  watchTouches(onTouch) {
+    const session = this.#session;
+    if (!session?.listener || !session.writer) return false;
+    if (!!onTouch !== !!session.onTouch) this.#write([0x20, onTouch ? 0x0d : 0x0e]);
+    session.held = [];
+    session.onTouch = onTouch;
+    return true;
+  }
   disconnect() { this.#end(this.#session, 'preview'); }
 
   #write(bytes) {
@@ -97,6 +155,7 @@ export class Furby {
     if (!session || this.#session !== session) return;
     this.#session = undefined;
     clearInterval(session.timer);
+    session.listener?.removeEventListener('characteristicvaluechanged', session.read);
     const device = session.device;
     if (device) {
       device.removeEventListener('gattserverdisconnected', session.lost);
