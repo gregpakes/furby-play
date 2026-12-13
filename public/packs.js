@@ -25,11 +25,16 @@ export function packFrom(data,index) {
   const bytes = data.getUint8(10)*65536 + data.getUint16(11);
   const checksum = data.getUint32(13);
   const entry = packs.get(id);
-  const verified = !!entry && bytes===entry.bytes && checksum===entry.checksum;
-  const issue = !entry ? 'Unknown pack' : !verified ? 'File details don’t match' :
+  // The toy reports metadata only. A shorter file suggests an interrupted
+  // download, but a size comparison alone cannot prove how it got there.
+  const shorter = !!entry && bytes < entry.bytes;
+  const issue = !entry ? 'Unknown pack' :
+    shorter ? 'Download looks incomplete' :
+    bytes > entry.bytes ? 'Larger than the catalogue version' :
+    checksum !== entry.checksum ? 'Checksums don’t match' :
     !entry.clips.length ? 'Conflicting reactions' : '';
-  const titles = verified ? entry.clips.map(([title,_,first,last])=>({title,count:last-first+1})) : [];
-  return {id,bytes,checksum,issue,titles};
+  const titles = issue ? [] : entry.clips.map(([title,_,first,last])=>({title,count:last-first+1}));
+  return {id,bytes,checksum,issue,titles,shorter,expectedBytes:entry?.bytes,expectedChecksum:entry?.checksum};
 }
 
 export async function inspectPacks(read) {
@@ -43,7 +48,10 @@ export async function inspectPacks(read) {
   }
   const active = slots.find(s=>s.active);
   if (uncertain) return {slots,message:'Furby didn’t report one clear active pack. Playback is off.'};
-  if (!active) return {slots,message:'Furby has stored packs, but none is active. They’ll stay as they are.'};
+  if (!active && slots.every(s=>s.pack.shorter)) {
+    return {slots,message:'No pack is active. The stored data looks incomplete, so theatre reactions are unavailable. Furby’s other games still work.'};
+  }
+  if (!active) return {slots,message:'No pack is active. Only an active pack can play theatre reactions. Furby’s other games still work.'};
   const {id,issue} = active.pack;
   if (issue) return {slots,message:id+' · '+issue+'. Playback is off.'};
   return {slots,id,titles:active.pack.titles};

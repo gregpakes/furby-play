@@ -65,3 +65,31 @@ test('missing, conflicting, corrupt or inactive pack reports leave playback off'
     assert.equal((await inspect(active,data)).id,undefined);
   }
 });
+
+test('a short, oversized or changed theatre pack cannot authorise playback',async()=>{
+  // Adler-32 of the first 173,220 bytes of the English TU011010 file.
+  const partial=packet([0x73,12,...new TextEncoder().encode('TU011010'),2,164,164,0xb6,0x1b,0xf6,0xe3]);
+  const result=await inspect(summary(4096,0),partial);
+  const pack=result.slots[0].pack;
+  assert.equal(pack.bytes,173220);
+  assert.equal(pack.expectedBytes,845292);
+  assert.equal(pack.checksum,0xb61bf6e3);
+  assert.equal(pack.shorter,true);
+  assert.match(result.message,/incomplete/);
+  assert.equal(result.id,undefined);
+  assert.deepEqual(pack.titles,[]);
+  const active=await inspect(summary(4096,4096),partial);
+  assert.match(active.message,/incomplete/);
+  assert.equal(active.id,undefined);
+
+  const report=slot('TU011010');
+  report.setUint8(12,report.getUint8(12)+1);
+  assert.match((await inspect(summary(4096,4096),report)).message,/Larger/);
+  const changed=slot('TU011010');
+  changed.setUint32(13,0xb61bf6e3);
+  assert.match((await inspect(summary(4096,4096),changed)).message,/Checksum/);
+  const mixed=await inspectPacks(i=>i===undefined ? summary(4097,1) :
+    i===0 ? slot('TU022140',0) : partial);
+  assert.equal(mixed.id,'TU022140');
+  assert.equal(mixed.slots[1].pack.shorter,true);
+});

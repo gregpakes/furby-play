@@ -1,3 +1,6 @@
+const size = bytes=>bytes.toLocaleString('en-GB');
+const hex = checksum=>checksum.toString(16).toUpperCase().padStart(8,'0');
+
 export function theatre(connection,sync) {
   const open = document.getElementById('inside');
   const dialog = document.getElementById('theatre');
@@ -25,8 +28,27 @@ export function theatre(connection,sync) {
     item.append(name);
     if (pack) {
       const info = document.createElement('small');
-      const checksum = pack.checksum.toString(16).toUpperCase().padStart(8,'0');
-      info.textContent = [pack.issue,pack.bytes+' bytes',checksum].filter(Boolean).join(' · ');
+      if (pack.shorter) {
+        const amount = document.createElement('div');
+        const ratio = pack.bytes / pack.expectedBytes;
+        const percent = ratio>0 && ratio<.01 ? '<1' : Math.min(99,Math.round(100*ratio));
+        amount.className = 'packSize';
+        amount.textContent = percent+'% of the expected size';
+        const meter = document.createElement('meter');
+        meter.max = pack.expectedBytes;
+        meter.value = pack.bytes;
+        meter.setAttribute('aria-label',pack.id+' stored bytes');
+        amount.append(meter);
+        item.append(amount);
+        info.textContent = size(pack.bytes)+' of '+size(pack.expectedBytes)+' bytes · Checksum '+hex(pack.checksum);
+      } else {
+        const actual = size(pack.bytes)+' bytes · '+hex(pack.checksum);
+        info.textContent = [pack.issue,actual].filter(Boolean).join(' · ');
+        if (pack.expectedBytes!==undefined &&
+            (pack.bytes!==pack.expectedBytes || pack.checksum!==pack.expectedChecksum)) {
+          info.append(document.createElement('br'),'Catalogue · '+size(pack.expectedBytes)+' bytes · '+hex(pack.expectedChecksum));
+        }
+      }
       if (!slot.active && pack.titles.length) {
         const titles = document.createElement('div');
         titles.textContent = pack.titles.map(c=>c.title).join(' · ');
@@ -81,6 +103,9 @@ export function theatre(connection,sync) {
       result.slots.forEach(showPack);
       details.open = !result.id;
     }
+    dialog.querySelector('.packFoot small').textContent = result.slots?.some(slot=>slot.pack?.shorter)
+      ? 'Checking again reads Furby’s storage. It can’t resume a download.'
+      : 'Checking leaves Furby’s stored packs unchanged.';
     status.textContent = result.message || 'Tap a number to hear Furby’s part from a video. Let Furby finish before trying another.';
     result.titles?.forEach(addClip);
   }

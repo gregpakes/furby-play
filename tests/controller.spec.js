@@ -1773,3 +1773,28 @@ test('personalities use the optional greeting without changing a conversation re
   await page.clock.runFor(200);
   expect((await spoken(page)).slice(1)).toEqual([[39,4,3,0],[39,4,6,3]]);
 });
+
+test('Inside Furby explains a partial TU011010 download and never plays or changes it',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('#inside').tap();
+  await page.clock.runFor(100);
+  await sendPackReply(page,[114,0,0,16,0,0,0,0,0]);
+  await sendPackReply(page,[115,12,...new TextEncoder().encode('TU011010'),2,164,164,182,27,246,227]);
+  const panel=page.locator('#theatre');
+  await expect(panel.locator('[role=status]')).toContainText('No pack is active');
+  await expect(panel.locator('li')).toContainText('TU011010 · Stored');
+  await expect(panel.locator('li')).toContainText('20% of the expected size');
+  await expect(panel.locator('li')).toContainText('173,220 of 845,292 bytes · Checksum B61BF6E3');
+  await expect(panel.locator('meter')).toHaveAttribute('value','173220');
+  await expect(panel.locator('#packClips button')).toHaveCount(0);
+  await expect(panel.locator('.packFoot')).toContainText('can’t resume');
+  await page.locator('#checkPacks').tap();
+  await page.clock.runFor(100);
+  await sendPackReply(page,packSummary);
+  await sendPackReply(page,packSlot);
+  await expect(panel.locator('meter')).toHaveCount(0);
+  await expect(panel.locator('.packFoot')).not.toContainText('can’t resume');
+  await expect(page.locator('#packClips h3')).toHaveCount(5);
+  expect(await page.evaluate(()=>calls.writes.filter(w=>w[0]!==32))).toEqual([[114],[115,12],[114],[115,12]]);
+});

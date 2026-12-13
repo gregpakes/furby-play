@@ -76,6 +76,8 @@ You can also tap the yellow speech bubble. In the garden, answering counts as th
 
 Connect the toy and tap **Inside Furby** at the top of Remote or Furby World. On narrow screens the button says **Inside**. Open **Stored packs** to see the IDs, which pack is active and any other recognised clip titles. Tap **Check again** to repeat the check.
 
+**Stored** means the toy has data for a pack. A smaller file may be an interrupted download. Inside Furby shows the size reported by the toy alongside the full size in the English catalogue. **Check again** reads the current details and cannot resume a download. The usual games and built-in reactions work independently of the theatre packs.
+
 If the active pack matches the English catalogue, the numbered buttons ask the toy to play individual reactions from the original Movie Theater. Let each reaction finish before tapping the next. The iPad stays quiet. Full songs and videos are not included. Some toys have no downloads left.
 
 The check reads pack details only when requested. Closing the window or losing the connection clears the results. No pack information goes to cloud saves. The site cannot install, erase or activate packs. See [how the check works](docs/bluetooth.md#inside-furby).
