@@ -108,13 +108,18 @@ export async function transferPack(link,initial,id,bytes,progress,sleep=pause) {
     phase='sending';
     // One 20-byte GATT operation at a time. Never replay an unnumbered
     // chunk on a failed write because Furby may already have appended it.
+    const started = performance.now();
     for (let offset=0;offset<n;offset+=20) {
       check();
       finalChunk = offset+20>=n;
-      await chunk(bytes.slice(offset,offset+20));
+      // Count the bridge's write latency towards the 5 ms pacing interval.
+      // Both the timer and the write must finish before the next chunk.
+      const write = chunk(bytes.subarray(offset,offset+20));
+      if (finalChunk) await write;
+      else await Promise.all([write,sleep(5)]);
       check();
-      if (offset%2000===0 || finalChunk) progress('Sending the complete pack…',Math.min(n,offset+20),n);
-      if (!finalChunk) await sleep(6);
+      if (offset%2000===0 || finalChunk)
+        progress('Sending the complete pack…',Math.min(n,offset+20),n,performance.now()-started);
     }
     progress('Waiting for Furby to finish saving…');
     await until(()=>received,30000,'Furby didn’t confirm saving the complete file.');

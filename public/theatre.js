@@ -228,12 +228,17 @@ export function theatre(connection,sync) {
     result.titles?.forEach(addClip);
   }
 
-  function updateProgress(message,sent,total) {
+  function updateProgress(message,sent,total,elapsed) {
     if (message!==status.textContent) status.textContent = message;
     if (total) {
       bar.max = total;
       bar.value = sent;
       amount.textContent = Math.floor(100*sent/total)+'% sent · '+size(sent)+' of '+size(total)+' bytes';
+      if (elapsed>=1000 && sent<total) {
+        const seconds = Math.ceil((total-sent)*elapsed/(sent*1000));
+        const remaining = seconds<60 ? seconds+' s' : Math.ceil(seconds/60)+' min';
+        amount.textContent += ' · '+(sent/elapsed).toFixed(1)+' kB/s · about '+remaining+' left';
+      }
     } else {
       bar.removeAttribute('value');
       amount.textContent = 'Keep this tab open and Furby nearby.';

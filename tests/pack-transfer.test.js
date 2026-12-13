@@ -34,7 +34,7 @@ test('restore requires a clear inventory, free space, and no active pack',async(
 
 // The transport receives synthetic bytes after the independent file check.
 // Model immediate notifications, including one before the last write resolves.
-async function receiver({activateOnly=false,error='',interruptAt=0}={}) {
+async function receiver({activateOnly=false,error='',interruptAt=0,timing}={}) {
   const job = new AbortController();
   const commands=[],received=[];
   const data = Uint8Array.from({length:845292},(_,i)=>i%251);
@@ -62,6 +62,7 @@ async function receiver({activateOnly=false,error='',interruptAt=0}={}) {
     chunk:async bytes=>{
       assert.ok(bytes.length<=20 && bytes.length>0);
       received.push(bytes);
+      if (timing) await timing.write(received.length);
       length+=bytes.length;
       if (length===interruptAt) job.abort();
       if (error==='write') throw Error('Interrupted write');
@@ -74,6 +75,7 @@ async function receiver({activateOnly=false,error='',interruptAt=0}={}) {
     }
   };
   const run=()=>transferPack(link,initial,original,activateOnly?null:data,()=>{},async ms=>{
+    if (timing) await timing.sleep(ms);
     if (ms===1200 && error==='late') link.report(view([36,6]));
   });
   return {commands,received,run,data};
@@ -185,4 +187,33 @@ test('each movie pack installs alongside an active pack without replacing or del
     assert.deepEqual(commands.map(c=>c[0]),[80,96,97]);
     assert.equal(commands[1][1],1);
   }
+});
+
+test('pack pacing overlaps the bridge delay but never overlaps two writes',async()=>{
+  const events=[];
+  let busy=false;
+  const timing={
+    async write(n) {
+      assert.equal(busy,false);
+      busy=true;
+      events.push('write '+n);
+      // The first write is slower than the timer. The second is faster.
+      if (n===1) await new Promise(resolve=>setImmediate(resolve));
+      events.push('done '+n);
+      busy=false;
+    },
+    async sleep(ms) {
+      assert.equal(ms,5);
+      events.push('pace');
+      if (events.includes('write 2')) await new Promise(resolve=>setImmediate(resolve));
+      events.push('paced');
+    }
+  };
+  const {run}=await receiver({timing,interruptAt:60});
+  await assert.rejects(run(),/stopped/);
+  assert.deepEqual(events,[
+    'write 1','pace','paced','done 1',
+    'write 2','done 2','pace','paced',
+    'write 3','done 3','pace','paced'
+  ]);
 });
