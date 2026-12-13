@@ -28,35 +28,34 @@ function guidepost(v,selected,club) {
   return heading+(goal===selected ? '<p>You have everything you need!</p>' : `<button data-go="${goal}">${hint} ›</button>`);
 }
 
-export function villageView(root,state,store,react,initial) {
+export function mapMarkup(v) {
+  return Object.entries(places).map(([id,{name}])=>
+    `<button data-place="${id}">${landmark(id,v.levels[id])}<span>${name}</span><small></small></button>`).join('')+
+    '<button class="toNest" data-nest><img src="nest.svg" alt=""><span>Egg nest</span></button>';
+}
+
+export function villageView(root,state,store,react,focus) {
   const {village:v,pets} = state;
   const present = gardenFriends(state);
-  let selected = initial || Object.keys(v.trips).find(id=>!secondsLeft(v.trips[id])) || 'tree';
-  // Keep the club goal in sight while following a link to gather supplies.
-  let club=selected, alarm;
+  let selected, club, alarm;
   const find = selector=>root.querySelector(selector);
-  root.innerHTML = `<div class="village">
-    <div class="valley" role="group" aria-label="Village map">
-      ${Object.entries(places).map(([id,{name}])=>
-        `<button data-place="${id}">${landmark(id,v.levels[id])}<span>${name}</span><small></small></button>`).join('')}
-      <button class="toNest" data-room="eggs"><img src="nest.svg" alt=""><span>Egg nest</span></button>
-      <div class="walkers" aria-hidden="true"></div>
-    </div>
-    <section class="outpost">
+  const panel=find('.outpost');
+  const map=find('.valley');
+  panel.innerHTML=`
       <div class="stock">${Object.keys(supplies).map(k=>`<span data-stock="${k}">${supplyIcon(k)} <b></b></span>`).join('')}</div>
       <div class="helper"><div class="portrait"></div><div class="talent"><b></b><span></span></div>
         <label><span></span><select></select></label></div>
       <div class="destination"></div>
       <p class="news" role="status"></p>
       <div class="guidepost"></div>
-    </section>
-  </div>`;
+      <button data-resume>‹ Back to my friend</button>`;
   const picker=find('.helper select');
   for (const i of present) picker.add(new Option(pets[i].name,i));
   picker.value=String(state.active);
   picker.onchange=()=>{
     state.active=Number(picker.value);
     store();
+    focus(selected);
     if (!v.trips[selected]) {
       detail();
       reveal();
@@ -64,6 +63,12 @@ export function villageView(root,state,store,react,initial) {
   };
 
   function detail() {
+    if (!selected) return;
+    // Care and trips share the same bag. Read it again on each selection.
+    for (const [item,n] of Object.entries(v.bag)) {
+      const count=find('[data-stock='+item+'] b');
+      if (count.textContent!==String(n)) count.textContent=n;
+    }
     const {name,cost,action} = places[selected];
     const trip=v.trips[selected];
     const helper=trip?.helper ?? state.active;
@@ -77,7 +82,7 @@ export function villageView(root,state,store,react,initial) {
     const priceTag=bill && Object.entries(bill).map(([k,n])=>bundle(k,n)).join(' + ');
     const enough=bill && Object.entries(bill).every(([k,n])=>v.bag[k]>=n);
     const reward='+'+bundle(item,amount)+(cost?' · +1 ★':'');
-    const portrait=find('.portrait');
+    const portrait=panel.querySelector('.portrait');
     if (portrait.dataset.kind!==String(p.kind)) {
       portrait.dataset.kind=p.kind;
       portrait.innerHTML=petArt(p.kind);
@@ -90,7 +95,7 @@ export function villageView(root,state,store,react,initial) {
       ${trip || (!closed && !need && !busy) ? `<span>${reward}</span>` : ''}</div>
       ${trip ? '<button data-task="collect"></button>' :
         closed ? '' :
-        need ? '<button data-tab="home">Needs medicine · Garden ›</button>' :
+        need ? '<button data-resume>Needs medicine · Care for friend ›</button>' :
         busy ? `<button data-go="${busy}">Helping at ${places[busy].name} ›</button>` :
         `<button data-task="send">${action} · ${seconds}s</button>`}
       ${!trip && bill?`<button data-task="build" ${enough?'':'disabled'}>${closed?'Repair':'Upgrade'} · ${priceTag}</button>`:''}
@@ -101,16 +106,6 @@ export function villageView(root,state,store,react,initial) {
 
   function render(news='') {
     find('.news').textContent=news;
-    for (const [item,n] of Object.entries(v.bag)) {
-      const count=find('[data-stock='+item+'] b');
-      if (count.textContent!==String(n)) count.textContent=n;
-    }
-    const walkers=find('.walkers');
-    const free=present.filter(i=>!assignment(v,i));
-    if (walkers.dataset.group!==free.join()) {
-      walkers.dataset.group=free.join();
-      walkers.innerHTML=free.map(i=>`<div data-walker="${i}">${petArt(pets[i].kind)}</div>`).join('');
-    }
     for (const id of Object.keys(places)) {
       const button=find('[data-place='+id+']');
       button.setAttribute('aria-pressed',String(id===selected));
@@ -157,7 +152,12 @@ export function villageView(root,state,store,react,initial) {
       label.textContent=text;
       if (id===selected) updateCountdown(left);
     }
-    if (discovery) react('treasure',discovery);
+    const readyTrips=Object.values(v.trips).filter(trip=>!secondsLeft(trip)).length;
+    const link=find('.tripLink');
+    link.hidden=!readyTrips;
+    const text=readyTrips+' ready · Collect ›';
+    if (text!==link.textContent) link.textContent=text;
+    if (discovery && selected) react('treasure',discovery);
     if (Number.isFinite(delay)) alarm=setTimeout(tick,Math.max(1,delay));
   }
 
@@ -179,7 +179,7 @@ export function villageView(root,state,store,react,initial) {
     ],{duration:520,easing:'ease-in-out'});
     flight.onfinish=flight.oncancel=()=>gift.remove();
     stock.animate([{transform:'none'},{transform:'scale(1.18)'},{transform:'none'}],{delay:480,duration:270});
-    find('[data-walker="'+helper+'"] svg')?.animate([
+    find('[data-pal="'+helper+'"] svg')?.animate([
       {transform:'none'},{transform:'translateY(-42%) rotate(12deg)'},{transform:'scale(1.1,.9)'},{transform:'none'}
     ],{duration:560});
   }
@@ -187,7 +187,8 @@ export function villageView(root,state,store,react,initial) {
   // Keep the first action above the fixed phone navigation, even after a
   // change in map selection or a long nickname wrapping to another line.
   function reveal() {
-    const action=find('.destination button:enabled') || find('.destination button');
+    const action=selected ? find('.destination button:enabled') || find('.destination button') :
+      find('.careButtons button');
     if (!action) return;
     const nav=document.getElementById('primary');
     const bottom=getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:innerHeight;
@@ -195,27 +196,29 @@ export function villageView(root,state,store,react,initial) {
     if (rect.bottom>bottom-8 || rect.top<0) action.scrollIntoView({block:'nearest'});
   }
 
-  const controller=new AbortController();
-  root.addEventListener('click',event=>{
-    const button=event.target.closest('button');
-    if (!button || button.disabled) return;
-    const {place,go,task}=button.dataset;
-    if (place || go) {
-      find('[data-place='+selected+']').setAttribute('aria-pressed','false');
-      selected=place || go;
-      if (place || places[selected].cost) club=selected;
-      find('[data-place='+selected+']').setAttribute('aria-pressed','true');
-      find('.news').textContent='';
-      detail();
-      reveal();
+  function select(id,viaGuide=false) {
+    if (selected) find('[data-place='+selected+']').setAttribute('aria-pressed','false');
+    selected=id;
+    if (!viaGuide || places[id]?.cost) club=id;
+    panel.hidden=!id;
+    picker.value=String(state.active);
+    find('.news').textContent='';
+    if (!id) {
+      find('.destination').replaceChildren();
       return;
     }
-    if (!task) return;
+    find('[data-place='+id+']').setAttribute('aria-pressed','true');
+    focus(id);
+    detail();
+    reveal();
+  }
+
+  function task(action) {
     refresh(state);
     let news, gift;
-    if (task==='send' && send(state,selected)) {
+    if (action==='send' && send(state,selected)) {
       news=pets[state.active].name+' is on the way!';
-    } else if (task==='collect') {
+    } else if (action==='collect') {
       const trip=v.trips[selected];
       const result=gather(state,selected);
       if (!result) return;
@@ -223,18 +226,101 @@ export function villageView(root,state,store,react,initial) {
       const p=pets[trip.helper];
       news=p.name+' brought '+result.amount+' '+result.item+'!';
       if ([3,8].includes(p.trips)) news+=' Scout '+rank(p)+' · Faster trips!';
-      if (p.sick) news+=' Needs medicine in the Garden.';
+      if (p.sick) news+=' Needs medicine. Tap your friend to help.';
       react(p.sick?'poorly':'thanks');
-    } else if (task==='build' && build(v,selected)) {
+    } else if (action==='build' && build(v,selected)) {
       find('[data-place='+selected+']>svg').outerHTML=landmark(selected,v.levels[selected]);
       news=places[selected].name+' club '+(v.levels[selected]===1?'is open!':'levelled up!');
       react('cheer');
     } else return;
     store();
+    focus(selected);
     render(news);
     reveal();
     if (gift) celebrate(gift.item,gift.helper);
+  }
+
+  const controller=new AbortController();
+  root.addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if (!button || button.disabled) return;
+    const d=button.dataset;
+    if (d.place || d.go) select(d.place || d.go,!!d.go);
+    else if (d.task) task(d.task);
   },{signal:controller.signal});
+
+  const cancelDrag=dragFriends(map,controller.signal,(helper,id)=>{
+    const changed=state.active!==helper;
+    state.active=helper;
+    select(id);
+    // Use the same eligibility and reward rules as the tap controls.
+    if (find('[data-task=send]')) task('send');
+    else if (changed) store();
+  });
   render();
-  return {get selected(){return selected;},reveal,stop(){clearTimeout(alarm); controller.abort();}};
+  return {
+    get selected(){return selected;},select,reveal,
+    stop(){clearTimeout(alarm); cancelDrag(); controller.abort();}
+  };
+}
+
+// Capture only gestures that start on a friend. The rest of the map scrolls
+// normally. A short tap goes through the usual care and petting controls.
+function dragFriends(map,signal,drop) {
+  let drag, suppressClick=false;
+  function cancel() {
+    if (!drag) return;
+    drag.target?.classList.remove('dropTarget');
+    drag.ghost?.remove();
+    drag.pal.classList.remove('lifting');
+    drag=null;
+  }
+  function move(e) {
+    if (!drag || drag.pointer!==e.pointerId) return;
+    const {clientX:x,clientY:y}=e;
+    if (!drag.ghost) {
+      if (Math.hypot(x-drag.x,y-drag.y)<10) return;
+      drag.ghost=drag.pal.querySelector('svg').cloneNode(true);
+      drag.ghost.classList.add('carried');
+      drag.pal.classList.add('lifting');
+      map.append(drag.ghost);
+      suppressClick=true;
+    }
+    const bounds=map.getBoundingClientRect();
+    drag.ghost.style.transform=`translate(${x-bounds.left}px,${y-bounds.top}px) translate(-50%,-72%)`;
+    const target=document.elementFromPoint(x,y)?.closest('[data-place]');
+    if (target!==drag.target) {
+      drag.target?.classList.remove('dropTarget');
+      drag.target=target;
+      target?.classList.add('dropTarget');
+    }
+  }
+  map.addEventListener('pointerdown',e=>{
+    if (!e.isPrimary || e.button!==0) return;
+    suppressClick=false;
+    const pal=e.target.closest('.buddy');
+    if (!pal) return;
+    drag={pal,pointer:e.pointerId,x:e.clientX,y:e.clientY};
+    pal.setPointerCapture(e.pointerId);
+  },{signal});
+  map.addEventListener('pointermove',move,{signal});
+  map.addEventListener('pointerup',e=>{
+    if (!drag || drag.pointer!==e.pointerId) return;
+    move(e);
+    const {target,pal}=drag;
+    cancel();
+    if (target) drop(Number(pal.dataset.pal),target.dataset.place);
+  },{signal});
+  function interrupted(e) {
+    if (drag?.pointer===e.pointerId) cancel();
+  }
+  map.addEventListener('lostpointercapture',interrupted,{signal});
+  map.addEventListener('pointercancel',interrupted,{signal});
+  map.addEventListener('click',e=>{
+    if (suppressClick && e.detail) {
+      suppressClick=false;
+      e.stopPropagation();
+    }
+  },{capture:true,signal});
+  return cancel;
 }

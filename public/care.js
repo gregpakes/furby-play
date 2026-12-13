@@ -221,7 +221,7 @@ export function startCare(root, id, state, connection, light, store) {
     scene('hatched',baby.name+' hatched! +'+earn+' ★',
       `<div class="baby">${petArt(baby.kind)}</div><div class="basket">${icon('nest')}</div>`+sparkles(),
       '<button data-tab="home">Play together</button>'+(p.ready ? link('eggs','Next egg') : link('cannon','Play again')),
-      `${treasures[tier]} · Joined the garden! ${p.eggs[tier]>6?'Reunion gift · +2 supplies':'Sticker collected'}`);
+      `${treasures[tier]} · Joined the village! ${p.eggs[tier]>6?'Reunion gift · +2 supplies':'Sticker collected'}`);
   }
   function touch(parts) {
     if (signal.aborted) return;

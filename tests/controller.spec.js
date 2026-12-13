@@ -2245,7 +2245,7 @@ test('village discoveries speak once with conversations on and keep quiet after 
   await talkingToy(page);
   const tap=selector=>page.locator(selector).tap();
   await tap('#primary [data-page=world]');
-  await tap('[data-tab=village]');
+  await tap('[data-place=tree]');
   await tap('[data-task=send]');
   const before=await getWorld(page);
   await page.clock.runFor(11500);
@@ -2258,7 +2258,8 @@ test('village discoveries speak once with conversations on and keep quiet after 
   await tap('.worldTabs [data-tab=friends]');
   await page.clock.runFor(15000);
   expect(await treasure()).toHaveLength(1);
-  await tap('[data-tab=village]');
+  await tap('.worldTabs [data-tab=home]');
+  await tap('[data-place=tree]');
   await expect(page.locator('[data-task=collect]')).toBeEnabled();
   await tap('[data-task=collect]');
   await tap('#status button');
@@ -2274,7 +2275,7 @@ test('a quiet Garden can announce a finished trip without collecting it',async({
   await talkingToy(page);
   const tap=selector=>page.locator(selector).tap();
   await tap('#primary [data-page=world]');
-  await tap('[data-tab=village]');
+  await tap('[data-place=tree]');
   await tap('[data-task=send]');
   await tap('.worldTabs [data-tab=home]');
   const before=await getWorld(page);
@@ -2297,7 +2298,7 @@ test('a second discovery opens its own destination while the first gift waits',a
   });
   const tap=selector=>page.locator(selector).tap();
   await tap('#primary [data-page=world]');
-  await tap('[data-tab=village]');
+  await tap('[data-place=tree]');
   await tap('[data-task=send]');
   await page.locator('.helper select').selectOption('1');
   await tap('[data-place=bloom]');

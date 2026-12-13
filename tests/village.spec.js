@@ -4,10 +4,10 @@ test('a gathering trip unlocks a club, a win can still be played and a scout can
   await page.clock.install();
   await page.goto('/#world');
   const tap=selector=>page.locator(selector).tap();
-  await tap('[data-tab=village]');
+  await tap('[data-place=tree]');
   await tap('[data-task=send]');
   await page.reload();
-  await tap('[data-tab=village]');
+  await tap('[data-place=tree]');
   await expect(page.locator('[data-task=collect]')).toBeDisabled();
   await page.clock.fastForward(11000);
   await tap('[data-task=collect]');
@@ -33,8 +33,8 @@ test('a gathering trip unlocks a club, a win can still be played and a scout can
   await expect(page.locator('.bubble')).toHaveText('All better!');
   await tap('[data-use=fruit]');
   await expect(page.locator('.meters progress').first()).toHaveAttribute('value','100');
-  await tap('[data-tab=village]');
   await tap('[data-place=fishing]');
+  await expect(page.locator('[data-stock=medicine] b')).toHaveText('0');
   await expect(page.locator('[data-task=send]')).toBeEnabled();
   await tap('[data-play-trip=fishing]');
   await expect(page.locator('.board.fishing')).toBeVisible();
@@ -48,7 +48,7 @@ test('phone village supports parallel helpers and never renders a nickname as ma
   await page.goto('/#world');
   await page.evaluate(()=>localStorage.setItem('furby.world.v2',JSON.stringify({stars:3,pets:[{name:'<img src=foo>'},{}]})));
   await page.reload();
-  await page.locator('[data-tab=village]').tap();
+  await page.locator('[data-place=tree]').tap();
   await expect(page.locator('.helper option:checked')).toHaveText('<img src=foo>');
   await expect(page.locator('.outpost img')).toHaveCount(0);
   await page.locator('[data-task=send]').tap();
@@ -78,7 +78,7 @@ test('phone and tablet map actions stay visible above navigation',async({page})=
     await page.setViewportSize({width,height});
     await page.reload();
     await page.evaluate(()=>document.fonts.ready);
-    await page.locator('[data-tab=village]').tap();
+    await page.locator('[data-place=tree]').tap();
     const visible=async selector=>{
       const action=page.locator(selector);
       await expect(action).toBeInViewport({ratio:1});
@@ -101,7 +101,6 @@ test('upgrade hints use the chosen club, remaining amounts and the right supply 
   })));
   await page.reload();
   const tap=selector=>page.locator(selector).tap();
-  await tap('[data-tab=village]');
   await tap('[data-place=dance]');
   await expect(page.locator('[data-task=build]')).toBeDisabled();
   await expect(page.locator('.guidepost button')).toHaveText(['2 more soap · Dew flowers ›','5 more medicine · Crystals ›']);
@@ -121,7 +120,7 @@ test('upgrade hints use the chosen club, remaining amounts and the right supply 
 test('the countdown leaves other helpers alone and collection celebrates once',async({page})=>{
   await page.clock.install();
   await page.goto('/#world');
-  await page.locator('[data-tab=village]').tap();
+  await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=send]').tap();
   await page.evaluate(()=>{
     window.changes=0;
@@ -163,7 +162,7 @@ test('Preview chimes follow deliberate actions and stay quiet when the trip time
   await tap('[data-snack=apple]');
   await expect.poll(count).toBeGreaterThan(0);
   const fed=await count();
-  await tap('[data-tab=village]');
+  await tap('[data-place=tree]');
   await tap('[data-task=send]');
   await page.clock.fastForward(11000);
   expect(await count()).toBe(fed);
@@ -182,4 +181,108 @@ test('Preview chimes follow deliberate actions and stay quiet when the trip time
   await tap('[data-do=help]');
   for (let i=0;i<3;i++) await tap('[data-do=crack]');
   expect(await count()).toBeGreaterThan(built);
+});
+
+test('one map keeps friends, care, trips and play together',async({page})=>{
+  await page.clock.install();
+  await page.goto('/#world');
+  await page.evaluate(()=>localStorage.setItem('furby.world.v2',JSON.stringify({stars:3,pets:[{},{}]})));
+  await page.reload();
+  await expect(page.locator('.worldTabs .subnav button')).toHaveText(['Village','Care','Friends','Stickers']);
+  const map=page.getByRole('group',{name:'Village map'});
+  await map.evaluate(node=>window.originalMap=node);
+  await map.locator('[data-place=tree]').tap();
+  await page.locator('[data-task=send]').tap();
+  await map.locator('[data-pal="1"]').tap();
+  await expect(page.locator('.outpost')).toBeHidden();
+  await expect(page.locator('.friendTitle h2')).toHaveText('Mochi');
+  await page.locator('.careButtons [data-care=clean]').tap();
+  await map.locator('[data-move=dance]').tap();
+  await page.clock.fastForward(11000);
+  await map.locator('[data-place=tree]').tap();
+  await expect(page.locator('.talent b')).toHaveText('Pip');
+  await expect(page.locator('.helper .portrait')).toHaveAttribute('data-kind','0');
+  await expect(page.locator('.helper .portrait svg')).toBeVisible();
+  await page.locator('[data-task=collect]').tap();
+  await map.locator('[data-pal="1"]').tap();
+  expect(await map.evaluate(node=>node===window.originalMap)).toBe(true);
+  const s=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
+  expect(s.pets.map(p=>p.clean)).toEqual([50,95]);
+  expect(s.village.bag.fruit).toBe(2);
+  expect(s.village.trips).toEqual({});
+  expect(s.garden.bonds['0-1']).toBe(1);
+});
+
+test('dragging assigns the right friend without accidental care, repairs or collection',async({page})=>{
+  await page.clock.install();
+  await page.goto('/#world');
+  await page.evaluate(()=>localStorage.setItem('furby.world.v2',JSON.stringify({
+    stars:3,pets:[{},{}],village:{bag:{fruit:3}}
+  })));
+  await page.reload();
+  const from=page.locator('[data-pal="1"]');
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
+  await from.dragTo(page.locator('[data-place=fishing]'));
+  await expect(page.locator('[data-task=build]')).toBeEnabled();
+  expect((await saved()).village.levels.fishing).toBe(0);
+  await from.dragTo(page.locator('[data-place=bloom]'));
+  await expect(page.locator('[data-task=collect]')).toBeDisabled();
+  const trip=await saved();
+  expect(trip.village.trips.bloom.helper).toBe(1);
+  expect(trip.pets[1].hugs).toBe(0);
+  await from.dragTo(page.locator('[data-place=tree]'));
+  await expect(page.locator('.destination [data-go=bloom]')).toBeVisible();
+  await page.clock.fastForward(11000);
+  await from.dragTo(page.locator('[data-place=bloom]'));
+  await expect(page.locator('[data-task=collect]')).toBeEnabled();
+  expect(await saved()).toEqual(trip);
+  await from.tap();
+  await expect(page.locator('.nursery')).toBeVisible();
+  await expect(page.locator('.carried,.dropTarget,.lifting')).toHaveCount(0);
+});
+
+test('a phone drag can be cancelled or completed, and tapping brings care into view',async({page,browserName})=>{
+  await page.setViewportSize({width:375,height:667});
+  await page.goto('/#world');
+  await page.evaluate(()=>document.fonts.ready);
+  // Chromium exposes native touch injection. In WebKit exercise the same
+  // pointer path by dropping outside a landmark, followed by a real tap.
+  const session=browserName==='chromium' ? await page.context().newCDPSession(page) : null;
+  const point=async selector=>{
+    const {x,y,width,height}=await page.locator(selector).boundingBox();
+    return {x:x+width/2,y:y+height/2};
+  };
+  const touch=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
+  const drag=async()=>{
+    const start=await point('.buddy');
+    const end=await point('[data-place=tree]');
+    if (session) {
+      await touch('touchStart',start);
+      await touch('touchMove',end);
+    } else {
+      await page.mouse.move(start.x,start.y);
+      await page.mouse.down();
+      await page.mouse.move(end.x,end.y,{steps:6});
+    }
+    await expect(page.locator('[data-place=tree]')).toHaveClass(/dropTarget/);
+  };
+  await drag();
+  if (session) await touch('touchCancel');
+  else {
+    await page.mouse.move(5,5);
+    await page.mouse.up();
+  }
+  await expect(page.locator('.carried,.lifting,.dropTarget')).toHaveCount(0);
+  expect(await page.evaluate(()=>localStorage.getItem('furby.world.v2'))).toBeNull();
+  await drag();
+  if (session) await touch('touchEnd');
+  else await page.mouse.up();
+  await expect(page.locator('[data-task=collect]')).toBeVisible();
+  await page.locator('.buddy').tap();
+  await expect(page.locator('.nursery')).toBeVisible();
+  const controls=await page.locator('.careButtons').boundingBox();
+  expect(controls.y+controls.height).toBeLessThanOrEqual((await page.locator('#primary').boundingBox()).y);
+  const state=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
+  expect(state.village.trips.tree.helper).toBe(0);
+  expect(state.pets[0].hugs).toBe(0);
 });

@@ -1,3 +1,4 @@
+import { mapMarkup } from './village-view.js';
 import { petArt } from './art.js';
 import { favouritePal, gardenFriends } from './progress.js';
 
@@ -24,8 +25,9 @@ export function gardenMarkup(state,connected) {
   const count = present.length;
   const split = Math.floor(count/2);
   const rows = count>3 ? [present.slice(0,split),present.slice(split)] : [present];
-  return `<div class="garden" aria-label="Friends in the garden">
+  return `<div class="garden" role="group" aria-label="Village map">
     <div class="bubble" role="status"></div>
+    <div class="valley">${mapMarkup(state.village)}
     <div class="lawn" data-count="${count}">
       ${rows.map(row=>`<div class="playmates">${row.map(i=>
         `<button class="buddy" data-pal="${i}" aria-pressed="${i===state.active}"
@@ -33,7 +35,7 @@ export function gardenMarkup(state,connected) {
       ).join('')}</div>`).join('')}
       <div class="beachBall" aria-hidden="true"></div>
       <div class="gardenEffect" aria-hidden="true"></div>
-    </div>
+    </div></div>
     <div class="gardenMoves">${moves.map(([key,hint,label])=>
       `<button data-move="${key}">${count===1 && key==='hug' ? 'Hug' : label}${connected?`<small>${hint}</small>`:''}</button>`
     ).join('')}</div>
@@ -65,10 +67,13 @@ export function gardenView(root,state,initial,quiet) {
   present.forEach(i=>{
     const pal = pals[i];
     pal.querySelector('span').textContent=name(i);
-    pal.setAttribute('aria-label', (i===active?'Pet ':'Choose ')+name(i));
+    pal.toggleAttribute('data-pet',i===active);
+    pal.setAttribute('aria-pressed',String(i===active));
+    pal.setAttribute('aria-label', (i===active && !quiet?'Pet ':'Choose ')+name(i));
     pal.querySelector('svg').style.animationDelay = (-.65*i)+'s';
   });
   bubble.textContent=initial;
+  ball.hidden=false;
 
   function stop() {
     clearTimeout(idleTimer);

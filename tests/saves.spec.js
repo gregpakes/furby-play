@@ -350,7 +350,6 @@ test('a full village and a pending trip survive encrypted backup and recovery',a
     }));
   });
   await page.reload();
-  await page.locator('[data-tab=village]').tap();
   await page.locator('[data-place=dance]').tap();
   await page.locator('[data-task=send]').tap();
   const code=await enable(page);
@@ -385,7 +384,7 @@ test('an older tab cannot replace a migrated village or re-link an unpaired back
   await page.locator('[data-friend="2"]').tap();
   await page.locator('#nickname').fill('Rocky');
   await page.locator('#naming button').tap();
-  await page.locator('[data-tab=village]').tap();
+  await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=send]').tap();
   const village=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v2')));
   const before=await village();
@@ -446,7 +445,7 @@ test('a legacy encrypted save upgrades in place and rejects old writes and delet
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   await expect(page.locator('.name')).toContainText('Sprout');
   expect(await page.evaluate(()=>localStorage.getItem('furby.backup.v1'))).toBeNull();
-  await page.locator('[data-tab=village]').tap();
+  await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=send]').tap();
   await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
