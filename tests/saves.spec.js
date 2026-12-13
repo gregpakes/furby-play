@@ -119,3 +119,24 @@ test('D1 keeps only the newest five versions and honours conditional writes',asy
   expect(body.snapshots.map(s=>s[0])).toEqual(['6','5','4','3','2']);
   expect((await request.delete('/api/save',{headers:{...headers,'If-Match':'7'}})).status()).toBe(200);
 });
+
+test('touch-only garden play survives encrypted recovery with friends and dances intact',async({page})=>{
+  await open(page);
+  await page.evaluate(()=>{
+    localStorage.setItem('furby.world.v1',JSON.stringify({stars:3,pets:[{},{}]}));
+    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v1'}));
+  });
+  await page.locator('[data-pal="1"]').tap();
+  await page.locator('[data-move=dance]').tap();
+  await expect(page.locator('.palInfo')).toContainText('Pip ♡ 1');
+  const code = await enable(page);
+  await page.evaluate(()=>localStorage.clear());
+  await page.reload();
+  await recover(page,code);
+  await page.locator('#closeSaves').tap();
+  await expect(page.locator('.buddy')).toHaveCount(2);
+  await expect(page.locator('.name')).toContainText('Mochi');
+  await expect(page.locator('.palInfo')).toContainText('Pip ♡ 1');
+  await page.locator('.worldTabs [data-tab=friends]').tap();
+  await expect(page.locator('.friends')).toContainText('1 dance learned');
+});

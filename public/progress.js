@@ -34,7 +34,7 @@ export function restore(data, now = Date.now()) {
   }
   const wins = Object.fromEntries(games.map(g => [g,integer(data?.wins?.[g])]));
   const today = Object.keys(chores).filter(k => Array.isArray(data?.today) && data.today.includes(k));
-  const state = {stars, pets, wins, today, play:restorePlay(data?.play), day:data?.day, days:integer(data?.days),
+  const state = {stars, pets, wins, today, play:restorePlay(data?.play), garden:restoreGarden(data?.garden,pets.length), day:data?.day, days:integer(data?.days),
     active:Math.min(pets.length-1,integer(data?.active))};
   refresh(state,now);
   return state;
@@ -69,6 +69,7 @@ export function hatch(state) {
   if (!(state.stars >= friends[state.pets.length]?.[3])) return false;
   state.active = state.pets.length;
   state.pets.push(pet(state.active, Date.now()));
+  state.garden.learned.push(0);
   return true;
 }
 
@@ -172,4 +173,44 @@ export function careStep(state, action) {
     p.ready--;
   }
   return state.stars - before;
+}
+
+// Relationships use the friends' permanent slots, independent of nicknames.
+// Store each pair once. Friend i and j share the same bond in either order.
+const pair = (i,j) => Math.min(i,j)+'-'+Math.max(i,j);
+function restoreGarden(data,count) {
+  const bonds = {};
+  for (let i=0;i<count;i++) {
+    for (let j=0;j<i;j++) {
+      const key = pair(i,j);
+      const score = integer(data?.bonds?.[key]);
+      if (score) bonds[key] = Math.min(score,9999);
+    }
+  }
+  const learned = Array.from({length:count},(_,i)=>integer(data?.learned?.[i]) & ((1<<count)-1));
+  return {bonds,learned};
+}
+
+export function favouritePal(state,i) {
+  let pal, score = 0;
+  state.pets.forEach((_,j)=>{
+    const together = state.garden.bonds[pair(i,j)] || 0;
+    if (i!==j && together>score) { pal=j; score=together; }
+  });
+  return {pal,score,level:score>=12?'Best friends':score>=5?'Close pals':'Playmates'};
+}
+
+export function playTogether(state,move,leader,partner) {
+  refresh(state);
+  const {pets,garden} = state;
+  const group = move!=='catch';
+  for (let i=0;i<pets.length;i++) {
+    if (!group && i!==leader && i!==partner) continue;
+    pets[i].joy = clamp(pets[i].joy + (move==='hug'?15:6));
+    if (move==='hug') pets[i].hugs++;
+    if (move==='dance') garden.learned[i] |= 1<<leader;
+    if (i===leader) continue;
+    const key = pair(i,leader);
+    garden.bonds[key] = Math.min(9999,(garden.bonds[key] || 0)+1);
+  }
 }

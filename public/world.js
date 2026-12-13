@@ -1,7 +1,8 @@
 import { backups } from './backup.js';
 import { cafe } from './furby.js';
-import { friends, games, worldKey, load, save, refresh, hatch, careFor, meters, chores, wish } from './progress.js';
+import { friends, games, worldKey, load, save, refresh, hatch, careFor, playTogether, meters, chores, wish } from './progress.js';
 import { petArt } from './art.js';
+import { gardenMarkup, gardenView, bondText } from './garden.js';
 import { clubs, startGame } from './games.js';
 import { enableSound } from './sound.js';
 import { stations, startCare } from './care.js';
@@ -32,7 +33,8 @@ export function world(connection, light, switchView) {
   let state = load();
   const toy = connection.toy;
   let tab = 'home';
-  let game, room;
+  let game, room, garden;
+  let ignoreMotionUntil = 0;
   let message = '';
   let snacks = false;
   const friend = () => state.pets[state.active];
@@ -61,18 +63,19 @@ export function world(connection, light, switchView) {
     return `<button class="egg" data-${canHatch() ? 'hatch' : 'tab="friends"'}>${petArt(count,true)}
       ${canHatch() ? 'Hatch an egg!' : (friends[count][3]-state.stars) + ' ★ to hatch'}</button>`;
   }
+  function leaveGarden() {
+    garden?.dispose();
+    garden = null;
+  }
   function home() {
+    leaveGarden();
     const p = friend();
     const favourite = friends[state.active][2];
     const buttons = snacks ?
       Object.entries(cafe).map(([k,a]) => `<button data-snack="${k}"><span>${a.icon}</span>${a.label}</button>`).join('') :
       Object.entries(acts).map(([k,a]) => `<button data-care="${k}"><span>${a[0]}</span>${a[1]}</button>`).join('');
     island.innerHTML = `<div class="habitat">
-      <div class="garden">
-        <div class="bubble" role="status"></div>
-        <button class="buddy" aria-label="Pet your friend" data-pet>${petArt(state.active)}</button>
-        <div class="gardenFoot"><button data-tab="friends" class="name"></button>${eggButton()}</div>
-      </div>
+      ${gardenMarkup(state,toy.readsTouches)}
       <div class="nursery">
         <div class="personality"><h2>${snacks ? 'Snack time' : friends[state.active][1]}</h2>
         ${snacks ? '<button data-back>‹ Back</button>' : `<b>💗 Level ${1+Math.floor(p.hugs/5)}</b>`}</div>
@@ -80,14 +83,40 @@ export function world(connection, light, switchView) {
           `<div class="meters">${Object.entries(meters).map(([k,label]) =>
             `<label>${label}<progress max="100" value="${p[k]}">${p[k]}%</progress></label>`).join('')}</div>`}
         <div class="careButtons ${snacks ? 'snacks' : ''}">${buttons}</div>
+        <div class="gardenFoot"><button data-tab="friends" class="name"></button>${eggButton()}</div>
+        <div class="palInfo" hidden></div>
       </div></div>
       ${stations(state.play)}
       <div class="daily"><b>${state.today.length === 3 ? '🌈 All done!' : 'Today’s list'}</b>
         ${Object.entries(chores).map(([id,label]) =>
           `<button class="${state.today.includes(id)?'done':''}" ${id==='game'?'data-tab="games"':'data-care="'+id+'"'}>
           ${state.today.includes(id) ? '✓' : '○'} ${label}</button>`).join('')}</div>`;
-    island.querySelector('.bubble').textContent = message || wish(p);
     island.querySelector('.name').textContent = p.name + ' ✎';
+    updateBond();
+    garden = gardenView(island.querySelector('.garden'),state,message || wish(p),snacks);
+  }
+  function updateBond() {
+    const info = island.querySelector('.palInfo');
+    info.hidden = snacks || state.pets.length<2;
+    if (info.hidden) return;
+    info.textContent = bondText(state,state.active) || 'Play together to make friends!';
+  }
+  function join(move) {
+    if (!garden) return;
+    const turn = garden.play(move);
+    if (!turn) return;
+    playTogether(state,move,turn.lead,turn.partner);
+    store();
+    if (!snacks) {
+      island.querySelectorAll('.meters progress').forEach((bar,i)=>{
+        bar.value = friend()[Object.keys(meters)[i]];
+      });
+      island.querySelector('.personality b').textContent = '💗 Level '+(1+Math.floor(friend().hugs/5));
+    }
+    updateBond();
+    ignoreMotionUntil = performance.now()+1900;
+    light({catch:3,dance:7,hug:0}[move]);
+    toy.respond({catch:'catchBall',dance:'danceMove',hug:'head'}[move]);
   }
 
   function collection() {
@@ -103,6 +132,15 @@ export function world(connection, light, switchView) {
         <button>Save &amp; play</button></form>`;
     island.querySelectorAll('.friends b').forEach((b,i) => {
       b.textContent = state.pets[i]?.name || (i === state.pets.length && canHatch() ? 'Hatch!' : 'Mystery egg');
+    });
+    island.querySelectorAll('.friends button').forEach((btn,i)=>{
+      if (!state.pets[i]) return;
+      const bond = bondText(state,i);
+      const learned = state.pets.filter((_,j)=>state.garden.learned[i] & (1<<j)).length;
+      if (!bond && !learned) return;
+      const caption = document.createElement('small');
+      caption.textContent = [bond,learned ? learned+' dance'+(learned===1?'':'s')+' learned' : ''].filter(Boolean).join(' · ');
+      btn.append(caption);
     });
     el('nickname').value = friend().name;
     el('naming').onsubmit = event => {
@@ -126,6 +164,7 @@ export function world(connection, light, switchView) {
       <p class="tip">Complete today’s three tasks for 2 bonus stars. Each task also earns a star.</p>`;
   }
   function show(next, text = '') {
+    leaveGarden();
     room?.stop();
     room = null;
     game?.stop();
@@ -138,11 +177,15 @@ export function world(connection, light, switchView) {
     for (const button of root.querySelectorAll('.worldTabs [data-tab]')) {
       button.setAttribute('aria-pressed',String(button.dataset.tab === tab));
     }
-    ({home, games:menu, friends:collection, stickers})[tab]();
+    if (!root.hidden) ({home, games:menu, friends:collection, stickers})[tab]();
   }
 
   function visit(id) {
-    show(tab);
+    leaveGarden();
+    room?.stop();
+    snacks = false;
+    message = '';
+    refresh(state);
     room = startCare(island,id,state,connection,light,store);
     if (island.getBoundingClientRect().top < 0) island.scrollIntoView();
   }
@@ -182,11 +225,7 @@ export function world(connection, light, switchView) {
   }
   function say(text) {
     message = text;
-    island.querySelector('.bubble').textContent = message;
-    const buddy = island.querySelector('.buddy');
-    buddy.classList.remove('bounce');
-    void buddy.offsetWidth;
-    buddy.classList.add('bounce');
+    garden?.say(text);
   }
   root.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -195,6 +234,14 @@ export function world(connection, light, switchView) {
     if (d.tab) show(d.tab);
     else if (d.room) visit(d.room);
     else if (d.club) play(d.club);
+    else if (d.move) join(d.move);
+    else if (d.pal !== undefined && !('pet' in d)) {
+      state.active=Number(d.pal);
+      store();
+      message=traits[state.active];
+      home();
+      say(message);
+    }
     else if (d.care) tend(d.care);
     else if (d.snack) tend('food',d.snack);
     else if ('back' in d) show('home');
@@ -226,6 +273,12 @@ export function world(connection, light, switchView) {
     if (root.hidden) return false;
     if (room) room.touch(parts);
     else if (game) game.touch(parts,side);
+    else if (garden && !snacks && !parts.includes('mouth') && !parts.includes('tail') &&
+      (parts.includes('head') || parts.includes('antenna') || parts.includes('lift'))) {
+      if (parts.includes('head')) join('hug');
+      else if (parts.includes('antenna')) join('dance');
+      else if (performance.now()>=ignoreMotionUntil) join('catch');
+    }
     else if (words[parts[0]]) {
       const part = parts[0];
       toy.respond(part);
@@ -240,6 +293,7 @@ export function world(connection, light, switchView) {
   }
 
   function pause() {
+    leaveGarden();
     if (room) {
       const id = room.id;
       room.stop();
@@ -264,6 +318,7 @@ export function world(connection, light, switchView) {
     else if (tab === 'games' && island.querySelector('.clubs')) menu();
     else if (tab === 'home') { refresh(state); home(); }
   }
+  el('backups').addEventListener('close',sync);
   el('saveButton').onclick = () => {
     pause();
     el('backups').showModal();

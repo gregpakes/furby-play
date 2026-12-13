@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { careFor, hatch, restore, refresh, wish } from '../public/progress.js';
+import { favouritePal, playTogether, careFor, hatch, restore, refresh, wish } from '../public/progress.js';
 
 test('daily tasks award once, then reset by local day, games remain repeatable',()=>{
   const s = restore();
@@ -83,4 +83,21 @@ test('additional care earns another egg without overwriting a cracked shell',asy
   careStep(s,'crack');
   assert.equal(s.play.ready,1);
   assert.equal(s.play.cracks,-1);
+});
+
+test('garden friendships follow friends through hatching, renaming and restoring older saves',()=>{
+  const s = restore({stars:8,pets:[{},{}]});
+  assert.deepEqual(s.garden,{bonds:{},learned:[0,0]});
+  playTogether(s,'dance',1);
+  assert.ok(hatch(s));
+  assert.deepEqual(s.garden.learned,[2,2,0]);
+  for (let i=0;i<4;i++) playTogether(s,'catch',0,1);
+  assert.equal(s.pets[2].joy,65);
+  s.pets[1].name='Dot';
+  assert.deepEqual(favouritePal(restore(s),0),{pal:1,score:5,level:'Close pals'});
+  for (let i=0;i<7;i++) playTogether(s,'hug',1);
+  assert.deepEqual(favouritePal(s,1),{pal:0,score:12,level:'Best friends'});
+  assert.equal(s.pets[2].hugs,7);
+  assert.deepEqual(restore({...s,garden:{bonds:{'0-1':10001,'1-2':-1,'2-3':10},learned:[255,-1]}}).garden,
+    {bonds:{'0-1':9999},learned:[7,0,0]});
 });
