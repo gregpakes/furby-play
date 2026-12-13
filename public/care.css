@@ -1,9 +1,11 @@
-.stations { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:21px }
-#island .stations button { padding:8px; gap:12px; border-radius:24px; text-align:left; background:#ffe1ec; box-shadow:0 5px #ffb4d2; font-size:clamp(18px,2.3vw,25px) }
+.stations { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:21px }
+#island .stations button { padding:8px 5px; gap:6px; border-radius:24px; text-align:left; background:#ffe1ec; box-shadow:0 5px #ffb4d2; font-size:clamp(17px,2vw,22px) }
 #island .stations button:nth-child(2) { background:#cff5ff; box-shadow:0 5px #94ddef }
-#island .stations button:last-child { background:#e8dfff }
+#island .stations button:nth-child(3) { background:#e8dfff }
+#island .stations button:last-child { background:#d2fae8; box-shadow:0 5px #87dfc7 }
 .stations small { display:block; font:800 15px Nunito; color:#635278 }
-#island .stations img,#island .stations svg { width:clamp(56px,7vw,84px); height:70px; stroke:none; fill:initial; filter:drop-shadow(0 3px #563c9419) }
+#island .stations img,#island .stations svg { flex-shrink:0; width:clamp(48px,6vw,76px); height:70px; stroke:none; fill:initial; filter:drop-shadow(0 3px #563c9419) }
+#island .stations [data-room=bath] img {width:clamp(61px,7vw,90px)}
 .careScene { position:relative; height:clamp(295px,45vh,440px); border-radius:32px; overflow:hidden; background:#96e1fd url(garden.svg) center/cover; box-shadow:0 5px #65c592 }
 .careCall { position:relative; z-index:1; top:5%; display:inline-block; border-radius:32px; max-width:94%; padding:10px 21px; background:white; font:600 clamp(20px,2.65vw,31px) Fredoka; box-shadow:0 5px #4c446527; pointer-events:none }
 .props { position:absolute; inset:23% 0 0; user-select:none; -webkit-user-select:none }
@@ -44,8 +46,9 @@
 .eggCounts svg { width:32px; height:38px }
 .prizes { font-size:30px; margin-top:8px }
 @media(max-width:740px) {
- .stations {gap:7px}
- #island .stations button {flex-direction:column; font-size:17px; text-align:center; gap:4px; padding:8px 2px; border-radius:17px}
+ .stations {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 7px}
+ #island .stations button {font-size:17px; gap:7px; padding:8px 2px; border-radius:17px}
+ #island .stations [data-room=bath] img {width:66px}
  .stations small {font-size:13px}
  #island .stations img,#island .stations svg {height:50px}
  .careScene {height:clamp(245px,40vh,315px)}
@@ -66,4 +69,67 @@
 #island .props button:is(.seat,.basket) {
   pointer-events:auto; padding:0; border:0; background:transparent; box-shadow:none;
   filter:drop-shadow(0 0 8px #fff9);
+}
+
+@media(max-width:420px){
+ #island .stations button {font-size:16px;gap:5px}
+ #island .stations img,#island .stations svg {width:39px}
+ #island .stations [data-room=bath] img {width:51px}
+}
+.bath .careScene {
+ background:linear-gradient(transparent 78%,#c2f6ee 78% 81%,#86d8de 81%),
+   linear-gradient(#fff5 4px,transparent 4px) center/76px 76px,
+   linear-gradient(90deg,#fff5 4px,transparent 4px) center/76px 76px,
+   linear-gradient(165deg,#90e9e4,#ade5fc 58%,#a1caef);
+ box-shadow:0 5px #5bb5c3;
+}
+.bath .careScene::before,.bath .careScene::after {
+ content:'';position:absolute;top:26%;left:8%;width:6%;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 29% 25%,white 6%,transparent 9%),linear-gradient(150deg,#fff9,#fff1 60%,#f7dcffab);
+ border:3px solid #fffc;box-shadow:3.5vw 4.4vw 0 -1.35vw #fff8,-2.7vw 7vw 0 -1vw #fff7;
+ animation:soapFloat 4s ease-in-out infinite
+}
+.bath .careScene::after {left:auto;right:12%;top:34%;width:5%;animation-delay:-1.7s}
+.bath .props {inset:23% 0 1%}
+.bath .careCall {font-size:clamp(19px,2.55vw,30px);line-height:1.12;overflow-wrap:anywhere}
+.bath .spray {stroke:#49afff;animation:waterDrop .7s linear infinite}
+.bath[data-water=hot] .spray {stroke:#ff8f82}
+.bath[data-water=right] .spray {stroke:#43d6cf}
+.bath:is([data-phase=brush],[data-phase=dry],[data-phase=clean]) .spray,.bath[data-water=off] .spray {display:none}
+.bath .toothbrush {animation:scrub .65s ease-in-out infinite}
+.bath .towel {animation:soapFloat 1.4s ease-in-out infinite}
+.bath[data-phase=clean] .bather {animation:cleanJump .85s ease-in-out}
+.bath[data-water=cold] .bather {animation:shiver .12s linear 7}
+.bath[data-water=hot] .bather {animation:cleanJump .5s ease-in-out}
+.bath .mixer {display:flex;align-items:center;justify-content:center;gap:5px;border-radius:36px;padding:7px 12px;background:#fff;box-shadow:0 4px #e3d8fa;font-size:25px}
+#island .mixer button {min-width:45px;min-height:48px;padding:4px 8px;background:transparent;box-shadow:none}
+#island .mixer button[aria-pressed=true] {outline:3px solid var(--violet);background:#f2edff}
+.mixer button svg {width:31px;height:39px;fill:currentColor;stroke:#44306336;stroke-width:2;pointer-events:none}
+.mixer [data-drop=cold] {color:#4994f2}
+.mixer [data-drop=cool] {color:#5bc9fa}
+.mixer [data-drop=mild] {color:#64dcb6}
+.mixer [data-drop=warm] {color:#ffb138}
+.mixer [data-drop=hot] {color:#ff6b79}
+@keyframes shiver {50%{transform:translateX(4px)}}
+@keyframes cleanJump {50%{transform:translateY(-22px)}}
+@keyframes soapFloat {50%{transform:translateY(-9px)}}
+@keyframes waterDrop {to{stroke-dashoffset:-54}}
+@keyframes scrub {50%{transform:translate(-19px,-5px)}}
+@media(max-width:600px){
+ .bath .careCall {top:4%;max-width:96%;padding:7px 13px}
+ .bath .props {top:29%}
+ .bath .careOptions {gap:10px}
+ .bath .mixer {gap:1px;padding:5px;font-size:17px}
+ #island .mixer button {min-width:43px;min-height:46px;padding:3px 6px}
+ .bath .careFoot {font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.bath .careScene::before,.bath .careScene::after{animation:none}}
+
+/* Keep the temperature drops still when the replay button appears. */
+@media(min-width:741px){
+ .bath[data-phase=shower] .careOptions {position:relative}
+ .bath[data-phase=shower] [data-repeat] {position:absolute;left:calc(50% + 188px)}
+}
+@media(max-width:740px){
+ .bath[data-phase=shower] .careOptions {flex-direction:column}
 }

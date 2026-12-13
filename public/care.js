@@ -1,7 +1,8 @@
+import { startBath } from './bath.js';
 import { petArt } from './art.js';
 import { careStep, recipes, treasures, nextEgg } from './progress.js';
 
-const titles = {cannon:'Food Cannon', toilet:'Toilet', eggs:'Egg nest'};
+const titles = {cannon:'Food Cannon', toilet:'Toilet', eggs:'Egg nest', bath:'Cleaning station'};
 const babies = ['Pebble','Honey','Frost'];
 const colours = [['#e1edff','#8295ce'],['#ffe27a','#d58428'],['#92ffff','#399bdb']];
 const cues = {
@@ -26,16 +27,17 @@ const egg = (tier,cracks=0) => {
     <path d="${['','M55 4 70 22 54 36 65 50','M55 4 70 22 54 36 65 50 40 70 63 80 48 103 78 121 70 137'][cracks]}" stroke="#553878" stroke-width="5" fill="none"/></svg>`;
 };
 
-export function stations(p) {
-  const hints = {cannon:p.pending ? 'Finish snack' : 'Pick a treat',
+export function stations(p,friend) {
+  const hints = {bath:friend.bath?'Finish bath':'Bath time!', cannon:p.pending ? 'Finish snack' : 'Pick a treat',
     toilet:p.flush ? 'Flush now!' : p.meal ? 'Time to go!' : 'Feed me first',
     eggs:p.cracks >= 0 ? 'Tap to hatch!' : p.ready ? (p.ready>1 ? p.ready+' eggs ready' : 'Ready to lay!') : p.meal ? 'Visit the toilet' : 'Feed & flush'};
   return `<div class="stations">${Object.keys(titles).map(id=>
-    `<button data-room="${id}">${id==='eggs'?egg(nextEgg(p)):icon(id==='cannon'?'launcher':'potty')}
+    `<button data-room="${id}">${id==='eggs'?egg(nextEgg(p)):icon({cannon:'launcher',toilet:'potty',bath:'bath'}[id])}
     <span>${titles[id]}<small>${hints[id]}</small></span></button>`).join('')}</div>`;
 }
 
 export function startCare(root, id, state, connection, light, store) {
+  if (id==='bath') return startBath(root,state,connection,light,store);
   const p = state.play;
   const toy = connection.toy;
   const lifetime = new AbortController();

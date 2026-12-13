@@ -140,3 +140,21 @@ test('touch-only garden play survives encrypted recovery with friends and dances
   await page.locator('.worldTabs [data-tab=friends]').tap();
   await expect(page.locator('.friends')).toContainText('1 dance learned');
 });
+
+test('an unfinished bath survives cloud recovery and can be finished without a toy',async({page})=>{
+  await open(page);
+  await page.locator('[data-room=bath]').tap();
+  await page.locator('[data-drop=mild]').tap();
+  await page.locator('[data-bath=shampoo]').tap();
+  const code=await enable(page);
+  await page.evaluate(()=>localStorage.clear());
+  await page.reload();
+  await recover(page,code);
+  await page.locator('#closeSaves').tap();
+  await page.locator('[data-room=bath]').tap();
+  await expect(page.locator('.bath')).toHaveAttribute('data-phase','brush');
+  await page.locator('[data-bath=brush]').tap();
+  await page.locator('[data-bath=dry]').tap();
+  await expect(page.locator('#stars')).toContainText('1');
+  await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
+});

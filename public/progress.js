@@ -15,7 +15,7 @@ const clamp = n => Math.min(100, Math.max(0, n));
 const integer = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;
 
 function pet(index, now) {
-  return {name:friends[index][0], food:55, joy:65, clean:50, energy:75, hugs:0, updated:now};
+  return {name:friends[index][0], food:55, joy:65, clean:50, energy:75, bath:'', hugs:0, updated:now};
 }
 
 export function restore(data, now = Date.now()) {
@@ -27,6 +27,7 @@ export function restore(data, now = Date.now()) {
       const p = pet(i,now);
       if (typeof saved.name === 'string' && saved.name.trim()) p.name = saved.name.trim().slice(0,18);
       for (const k of Object.keys(meters)) if (Number.isFinite(saved[k])) p[k] = clamp(saved[k]);
+      if (bathSteps.includes(saved.bath)) p.bath = saved.bath;
       p.hugs = integer(saved.hugs);
       p.updated = Math.min(now, integer(saved.updated) || now);
       pets[i] = p;
@@ -112,6 +113,26 @@ export function wish(p) {
   if (p.food <= 35) return 'Snack, please!';
   if (p.joy <= 35) return 'Can I have a hug?';
   return p.hugs > 9 ? 'Best friends!' : 'Let’s play!';
+}
+
+// Each friend likes a particular shower setting. Only the final lift counts
+// as a wash, using the same daily award as the quick care button.
+export const drops = ['cold','cool','mild','warm','hot'];
+const bathSteps = [...drops,'shampoo','brush','dry'];
+const favouriteTemperatures = ['mild','warm','cool','mild','cool','warm'];
+export const comfyDrop = index => favouriteTemperatures[index];
+
+export function bathStep(state,action) {
+  const p = state.pets[state.active];
+  if ((!p.bath || drops.includes(p.bath)) && drops.includes(action)) {
+    p.bath = action===comfyDrop(state.active) ? 'shampoo' : action;
+  } else if (p.bath==='shampoo' && action==='head') p.bath='brush';
+  else if (p.bath==='brush' && action==='mouth') p.bath='dry';
+  else if (p.bath==='dry' && action==='lift') {
+    p.bath='';
+    return {done:true, stars:careFor(state,'clean')};
+  } else return null;
+  return {done:false};
 }
 
 // One shared belly and nest for the physical toy, regardless of the selected friend.

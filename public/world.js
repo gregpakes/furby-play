@@ -86,7 +86,7 @@ export function world(connection, light, switchView) {
         <div class="gardenFoot"><button data-tab="friends" class="name"></button>${eggButton()}</div>
         <div class="palInfo" hidden></div>
       </div></div>
-      ${stations(state.play)}
+      ${stations(state.play,friend())}
       <div class="daily"><b>${state.today.length === 3 ? '🌈 All done!' : 'Today’s list'}</b>
         ${Object.entries(chores).map(([id,label]) =>
           `<button class="${state.today.includes(id)?'done':''}" ${id==='game'?'data-tab="games"':'data-care="'+id+'"'}>
@@ -154,7 +154,7 @@ export function world(connection, light, switchView) {
     island.innerHTML = `<div class="pageTitle"><h2>Pick a game</h2><b>Earn 2 ★ per win</b></div>
       <div class="clubs">${games.map(id => `<button data-club="${id}" class="${id}">
         <span>${clubs[id][1]}</span>${clubs[id][0]}<small>${state.wins[id]} won</small></button>`).join('')}</div>
-      ${stations(state.play)}
+      ${stations(state.play,friend())}
       <p class="tip">${connection.state === 'connected' ? 'Furby leads! Follow the voice and lights. Tap Show buttons for help.' : 'Screen preview · Connect Furby to hear the calls and play with the toy.'}</p>`;
   }
   function stickers() {

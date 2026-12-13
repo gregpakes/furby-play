@@ -101,3 +101,35 @@ test('garden friendships follow friends through hatching, renaming and restoring
   assert.deepEqual(restore({...s,garden:{bonds:{'0-1':10001,'1-2':-1,'2-3':10},learned:[255,-1]}}).garden,
     {bonds:{'0-1':9999},learned:[7,0,0]});
 });
+
+test('bath steps belong to each friend and only a finished wash earns the daily reward',async()=>{
+  const { bathStep,comfyDrop }=await import('../public/progress.js');
+  let s=restore({stars:3,pets:[{bath:'invalid'},{}]});
+  assert.equal(s.pets[0].bath,'');
+  assert.equal(bathStep(s,'lift'),null);
+  bathStep(s,'cold');
+  s=restore(JSON.parse(JSON.stringify(s)));
+  assert.equal(s.pets[0].bath,'cold');
+  bathStep(s,comfyDrop(0));
+  bathStep(s,'head');
+  assert.equal(bathStep(s,'head'),null);
+  s.active=1;
+  bathStep(s,comfyDrop(0));
+  assert.equal(s.pets[1].bath,comfyDrop(0));
+  bathStep(s,comfyDrop(1));
+  bathStep(s,'head');
+  bathStep(s,'mouth');
+  s=restore(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual(s.pets.map(p=>p.bath),['brush','dry']);
+  assert.deepEqual(s.today,[]);
+  assert.deepEqual(bathStep(s,'lift'),{done:true,stars:1});
+  assert.equal(bathStep(s,'lift'),null);
+  assert.deepEqual(s.pets.map(p=>[p.clean,p.hugs]),[[50,0],[95,1]]);
+  s.active=0;
+  bathStep(s,'mouth');
+  assert.deepEqual(bathStep(s,'lift'),{done:true,stars:0});
+  assert.deepEqual(s.today,['clean']);
+  assert.equal(s.stars,4);
+  assert.equal(careFor(s,'clean'),0);
+  assert.equal(restore(s).pets[0].bath,'');
+});
