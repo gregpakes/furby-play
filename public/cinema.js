@@ -89,7 +89,7 @@ function spectator(index) {
     </svg><i>♫</i><i>♪</i></div>`;
 }
 
-export function cinema(connection) {
+export function cinema(connection,gardenFriends) {
   const room = document.getElementById('cinema');
   const find = selector=>room.querySelector(selector);
   const posters = find('.posters');
@@ -105,7 +105,6 @@ export function cinema(connection) {
   shelf.add(new Option('All '+movies.length+' clips',''));
   for (const [id,films] of programmes)
     shelf.add(new Option(id+' · '+films[0].title,id));
-  find('.audience').innerHTML = [2,1,0,3,5,4].map(spectator).join('');
   find('.danceFloor').innerHTML = floorTiles();
 
   function menu() {
@@ -272,6 +271,8 @@ export function cinema(connection) {
     if (!visible && room.hidden) return;
     room.hidden = !visible;
     if (!visible) return pause();
+    const present = gardenFriends();
+    find('.audience').innerHTML = [2,1,0,3,5,4].filter(i=>present.includes(i)).map(spectator).join('');
     browsing = false;
     shelf.value = '';
     showPage(0);

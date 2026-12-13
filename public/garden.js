@@ -1,5 +1,5 @@
 import { petArt } from './art.js';
-import { favouritePal } from './progress.js';
+import { favouritePal, gardenFriends } from './progress.js';
 
 const moves = [
   ['catch','Lift Furby','Play catch'],
@@ -20,17 +20,17 @@ const jump = ['none','translateY(-20%) rotate(9deg)','scale(1.07,.94)','none'];
 const pick = n => Math.floor(Math.random()*n);
 
 export function gardenMarkup(state,connected) {
-  const count = state.pets.length;
-  const rows = count>3 ? [Math.floor(count/2),Math.ceil(count/2)] : [count];
-  let slot = 0;
+  const present = gardenFriends(state);
+  const count = present.length;
+  const split = Math.floor(count/2);
+  const rows = count>3 ? [present.slice(0,split),present.slice(split)] : [present];
   return `<div class="garden" aria-label="Friends in the garden">
     <div class="bubble" role="status"></div>
     <div class="lawn" data-count="${count}">
-      ${rows.map(n=>`<div class="playmates">${Array.from({length:n},()=>{
-        const i=slot++;
-        return `<button class="buddy" data-pal="${i}" aria-pressed="${i===state.active}"
-          ${i===state.active?'data-pet':''}>${petArt(i)}<span></span></button>`;
-      }).join('')}</div>`).join('')}
+      ${rows.map(row=>`<div class="playmates">${row.map(i=>
+        `<button class="buddy" data-pal="${i}" aria-pressed="${i===state.active}"
+          ${i===state.active?'data-pet':''}>${petArt(i)}<span></span></button>`
+      ).join('')}</div>`).join('')}
       <div class="beachBall" aria-hidden="true"></div>
       <div class="gardenEffect" aria-hidden="true"></div>
     </div>
@@ -40,8 +40,8 @@ export function gardenMarkup(state,connected) {
   </div>`;
 }
 
-export function bondText(state,i) {
-  const {pal,level,score} = favouritePal(state,i);
+export function bondText(state,i,candidates) {
+  const {pal,level,score} = favouritePal(state,i,candidates);
   if (pal===undefined) return '';
   return level+' · '+state.pets[pal].name+' ♡ '+score;
 }
@@ -50,18 +50,20 @@ export function bondText(state,i) {
 // or button press can send Bluetooth commands or change the world save.
 export function gardenView(root,state,initial,quiet) {
   const {pets,active} = state;
-  const n = pets.length;
+  const present = gardenFriends(state);
+  const n = present.length;
   const lawn = root.querySelector('.lawn');
   const bubble = root.querySelector('.bubble');
   const ball = lawn.querySelector('.beachBall');
   const effect = lawn.querySelector('.gardenEffect');
-  const pals = [...lawn.querySelectorAll('.buddy')];
+  const pals = Object.fromEntries([...lawn.querySelectorAll('.buddy')].map(pal=>[pal.dataset.pal,pal]));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const animations = [];
-  let idleTimer, replyTimer, invitationTimer, holder=active, lastInitiator=-1;
+  let idleTimer, replyTimer, invitationTimer, holder=active, lastPosition=-1;
   let busyUntil=0, disposed=false;
   const name = i=>pets[i].name;
-  pals.forEach((pal,i)=>{
+  present.forEach(i=>{
+    const pal = pals[i];
     pal.querySelector('span').textContent=name(i);
     pal.setAttribute('aria-label', (i===active?'Pet ':'Choose ')+name(i));
     pal.querySelector('svg').style.animationDelay = (-.65*i)+'s';
@@ -169,12 +171,12 @@ export function gardenView(root,state,initial,quiet) {
     if (!root.isConnected || document.hidden || document.querySelector('dialog[open]') || reduced.matches) return;
     stop();
     // Alternate initiators. Friends tend to seek out their favourite playmate.
-    const lead=n===1?0:lastInitiator<0?pick(n):(lastInitiator+1+pick(n-1))%n;
-    lastInitiator=lead;
-    const partner=favouritePal(state,lead).pal ?? (lead+1)%n;
-    const pair=n===1?[0]:[lead,partner];
+    lastPosition=n===1?0:lastPosition<0?pick(n):(lastPosition+1+pick(n-1))%n;
+    const lead=present[lastPosition];
+    const partner=favouritePal(state,lead,present).pal ?? present[(lastPosition+1)%n];
+    const pair=n===1?[lead]:[lead,partner];
     const learned=state.garden.learned[lead] || 0;
-    const known=pals.map((_,i)=>i).filter(i=>learned & (1<<i));
+    const known=present.filter(i=>learned & (1<<i));
     if (known.length && pick(2)) dance(lead,known[pick(known.length)],pair);
     else if (lead===1) hug(lead,pair);
     else if (lead===0 || lead===2) toss(lead,partner);
@@ -190,8 +192,9 @@ export function gardenView(root,state,initial,quiet) {
     busyUntil=now+650;
     stop();
     const lead=move==='catch'?holder:active;
-    const partner=(lead+1)%n;
-    const all=pals.map((_,i)=>(i+lead)%n);
+    const position=present.indexOf(lead);
+    const partner=present[(position+1)%n];
+    const all=present.slice(position).concat(present.slice(0,position));
     if (move==='catch') toss(lead,partner);
     if (move==='dance') dance(lead,lead,all);
     if (move==='hug') hug(lead,all);

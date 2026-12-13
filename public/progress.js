@@ -25,7 +25,7 @@ export function favouriteMove(p,index) {
 }
 
 function pet(index, now) {
-  return {name:friends[index][0], food:55, joy:65, clean:50, energy:75, bath:'', hugs:0, updated:now,
+  return {name:friends[index][0], away:false, food:55, joy:65, clean:50, energy:75, bath:'', hugs:0, updated:now,
     moves:{catch:0,hug:0,dance:0}};
 }
 
@@ -36,6 +36,7 @@ export function restore(data, now = Date.now()) {
     for (const [i, saved] of data.pets.slice(0,friends.length).entries()) {
       if (!saved || friends[i][3] > stars) break;
       const p = pet(i,now);
+      p.away = saved.away === true;
       if (typeof saved.name === 'string' && saved.name.trim()) p.name = saved.name.trim().slice(0,18);
       for (const k of Object.keys(meters)) if (Number.isFinite(saved[k])) p[k] = clamp(saved[k]);
       if (bathSteps.includes(saved.bath)) p.bath = saved.bath;
@@ -49,6 +50,10 @@ export function restore(data, now = Date.now()) {
   const today = Object.keys(chores).filter(k => Array.isArray(data?.today) && data.today.includes(k));
   const state = {stars, pets, wins, today, style:restoreStyle(data?.style), furbish:restoreWords(data?.furbish), play:restorePlay(data?.play), garden:restoreGarden(data?.garden,pets.length), day:data?.day, days:integer(data?.days),
     active:Math.min(pets.length-1,integer(data?.active))};
+  if (pets[state.active].away) {
+    state.active = gardenFriends(state)[0] ?? state.active;
+    pets[state.active].away = false;
+  }
   refresh(state,now);
   return state;
 }
@@ -224,12 +229,28 @@ function restoreGarden(data,count) {
   return {bonds,learned};
 }
 
-export function favouritePal(state,i) {
+// Keep permanent friend slots even when only part of the collection is playing.
+export function gardenFriends(state) {
+  return state.pets.flatMap((p,i)=>p.away ? [] : [i]);
+}
+
+export function toggleVisit(state,i) {
+  const pet = state.pets[i];
+  if (!pet) return;
+  if (i===state.active) {
+    const next = gardenFriends(state).find(j=>j!==i);
+    if (next===undefined) return;
+    state.active = next;
+  }
+  pet.away = !pet.away;
+}
+
+export function favouritePal(state,i,candidates=state.pets.keys()) {
   let pal, score = 0;
-  state.pets.forEach((_,j)=>{
+  for (const j of candidates) {
     const together = state.garden.bonds[pair(i,j)] || 0;
     if (i!==j && together>score) { pal=j; score=together; }
-  });
+  }
   return {pal,score,level:score>=12?'Best friends':score>=5?'Close pals':'Playmates'};
 }
 
@@ -241,7 +262,7 @@ export function playTogether(state,move,leader,partner) {
   const {moves} = pets[state.active];
   moves[move] = Math.min(9999,moves[move]+1);
   const group = move!=='catch';
-  for (let i=0;i<pets.length;i++) {
+  for (const i of gardenFriends(state)) {
     if (!group && i!==leader && i!==partner) continue;
     pets[i].joy = clamp(pets[i].joy + (move==='hug'?15:6));
     if (move==='hug') pets[i].hugs++;

@@ -46,12 +46,23 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 #island .daily .done { background:#c0f6d7; color:#246745; box-shadow:0 4px #9cd9b6 }
 .friends,.stamps,.clubs { display:grid; grid-template-columns:repeat(4,1fr); gap:17px }
 .friends { grid-template-columns:repeat(3,1fr) }
+.friendCard { display:flex; position:relative; min-width:0; container-type:inline-size; --portrait:clamp(68px,min(12vh,46cqw),138px) }
+.friendCard>button:first-child { flex:1 }
 #island .friends button,.stamps>div,#island .clubs button { flex-direction:column; border-radius:24px; gap:4px; min-width:0; padding:14px 6px; overflow-wrap:anywhere }
 .friends b { max-width:100% }
 .friends small,.stamps small,.clubs small { font:800 15px Nunito }
 #island .friends button[aria-pressed=true] { outline:4px solid var(--violet); background:#f2eaff }
 #island .friends button:disabled { color:#766589; cursor:default; background:#f6f0ec; transform:none }
-#island .friends svg { height:clamp(74px,12vh,138px) }
+#island .friends svg { height:var(--portrait) }
+#island .friends [data-friend] { justify-content:flex-start }
+#island .friends [data-friend] svg { align-self:flex-start; width:50% }
+#island .friends [data-visit] {
+  position:absolute; top:calc(14px + var(--portrait)/2); translate:0 -50%; right:5%; width:40%; min-height:44px;
+  padding:4px; font-size:clamp(15px,1.6vw,17px); line-height:1.1; color:#593297; background:#eee5ff; box-shadow:0 3px #dacafa
+}
+#island .friends [data-friend]:disabled svg { opacity:.55 }
+#island .friends [data-friend]:disabled + button { background:#bff5d7; color:#195c44; box-shadow:0 4px #88dcb5 }
+#island .friends [data-visit]:disabled { background:transparent; color:#674b8d; box-shadow:none }
 #naming { justify-content:center; flex-wrap:wrap }
 #naming input { color:inherit; font:800 18px Nunito; border:2px solid #ded1f7; box-shadow:none; min-width:0; width:min(100%,240px) }
 #island #naming button,.victory>div button:first-child { background:var(--violet); color:white }

@@ -282,8 +282,8 @@ export function activities(connection, light, tones, restoreLight) {
   }
   el('again').onclick = startGame;
 
-  const movies = cinema(connection);
   const island = world(connection,light,navigate);
+  const movies = cinema(connection,island.gardenFriends);
   const book = dictionary(connection,island.vocabulary);
   const personality = personalities(connection,island,light,restoreLight,sync);
   const chat = conversations(connection,island,()=>mode,personality);
