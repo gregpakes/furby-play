@@ -190,6 +190,12 @@ export function activities(connection, light, tones, restoreLight) {
   function onTouch(pressed, side) {
     if (document.hidden || connection.state !== 'connected') return;
     if (el('backups').open || el('personalities').open) return;
+    if (el('firstHello').open) {
+      if (el('greet').hidden && pressed.includes('head')) {
+        el('helloPrompt').textContent = 'You did it! We felt that head pat. You’re ready to play together.';
+      }
+      return;
+    }
     const lastTouch = el('lastTouch');
     if (document.querySelector('dialog[open]')) {
       lastTouch.textContent = 'Detected ' + pressed.map(p => p === 'heldTail' ? 'held tail' : p).join(' + ');

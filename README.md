@@ -2,11 +2,13 @@
 
 [Open Furby Play](https://furby-play.com/) to play with a 2016 Furby Connect or try the activities on screen in **Preview**. You can raise friends, earn stars, make music, watch movies and practise Furbish without pairing a toy. To hear Furby sing and respond to your touch, [connect it over Bluetooth](#use-it-on-an-ipad).
 
+On your first visit, tap **Connect my Furby** for setup help or **Explore without a Furby** to play on screen. The browser remembers your choice. In Preview, use **Show me how** for connection help or **Settings → Welcome screen** to revisit the introduction before pairing. Direct links to activities skip the introduction.
+
 Use the navigation bar at the top on tablets or the bottom on phones. The links in the first column open the app. The second column links to this guide.
 
 | Open in Furby Play | What to try |
 | --- | --- |
-| [Remote](https://furby-play.com/) | Change the [antenna light](#remote), play reactions or [choose a personality](#choose-a-personality). |
+| [Remote](https://furby-play.com/#remote) | Change the [antenna light](#remote), play reactions or [choose a personality](#choose-a-personality). |
 | [World](https://furby-play.com/#world) | [Explore the village](#village), [care for Pip](#care), hatch friends and [choose who joins the village](#friends). |
 | [Games](https://furby-play.com/#games) | [Earn stars in four games](#games) or play five rounds of Furby says. |
 | [Entertainment](https://furby-play.com/#entertainment) | Play the [Piano](#rainbow-piano), join in with [Songs](#sing-along-with-furby) or visit [Movie Theatre](#movie-theatre). On phones, tap **Media**. |
@@ -305,7 +307,7 @@ Stopping, switching apps or losing the connection may leave another partial file
 1. Open [furby-play.com](https://furby-play.com/) in a regular Safari tab on iPadOS 18 or later. Bookmark the address so you return to the same site.
 2. Install [beacio](https://apps.apple.com/gb/app/beacio/id6761301368). In Settings → Apps → Safari → Extensions → beacio, turn on **Allow Extension** for your Safari profile. Under **Permissions**, allow this site. If only **Other Websites** appears, beacio's [iPad instructions](https://beacio.com/setup) recommend setting it to **Allow**, which gives the extension access across websites. Reload the Safari tab.
 3. Turn on Bluetooth, wake Furby and keep it nearby. Close any other app using the toy.
-4. Tap **Connect Furby**. Approve Bluetooth access and select **Furby**. Once the indicator says **Connected**, tap **Blue** to check the antenna and **Say hi** to check speech.
+4. Tap **Connect Furby**. Approve Bluetooth access and select **Furby**. On your first connection, tap **Light up & say hi** to turn the antenna blue and hear a greeting. Pat the top of Furby’s head and watch for a reply on screen. Tap **Start playing** at any time to skip the check.
 5. Leave the tab in the foreground during play. The iPad talks directly to the toy. No companion computer is needed.
 
 For a Home Screen shortcut, tap **Share → Add to Home Screen**. If you see **Open as Web App**, switch it off so the shortcut opens in Safari with the Bluetooth extension.

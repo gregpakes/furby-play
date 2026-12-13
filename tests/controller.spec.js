@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures.js';
 
-async function mockBluetooth(page) {
+async function installBluetooth(page) {
   await page.addInitScript(() => {
     const calls = window.calls = { picks: 0, connects: [], writes: [], busy: false };
     function makeDevice(id) {
@@ -62,10 +62,86 @@ async function mockBluetooth(page) {
       }
     }});
   });
-  await page.goto('/');
+}
+
+async function mockBluetooth(page) {
+  await installBluetooth(page);
+  await page.goto('/#remote');
   await page.getByRole('button', {name:'Connect Furby'}).tap();
   await expect(page.locator('#status')).toHaveText('Connected');
+  await page.locator('#startPlay').tap();
 }
+
+test('first visit guides pairing, demonstrates both directions and skips the intro on return',async({page})=>{
+  await installBluetooth(page);
+  await page.goto('/');
+  await expect(page.locator('#primary')).toBeHidden();
+  await page.getByRole('button',{name:'Connect my Furby'}).tap();
+  await expect(page.locator('#firstPair')).toContainText('2016 Furby Connect');
+  expect(await page.evaluate(()=>calls.picks)).toBe(0);
+  await page.locator('#retry').tap();
+  const hello = page.getByRole('dialog',{name:'You’re connected!'});
+  await expect(hello).toBeVisible();
+  await expect(page.locator('#welcome')).toBeHidden();
+  await expect(page.locator('#previewBanner')).toBeHidden();
+  await hello.getByRole('button',{name:'Light up & say hi'}).tap();
+  await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]!==32))).toEqual([[20,0,0,255],[19,0,39,3,1,1]]);
+  await page.evaluate(()=>report([33,0,16]));
+  await expect(hello).toContainText('Now pat');
+  await page.evaluate(()=>report([33,0,1]));
+  await expect(hello).toContainText('You did it!');
+  await hello.getByRole('button',{name:'Start playing'}).tap();
+  await expect(page.getByRole('button',{name:'Blue'})).toHaveAttribute('aria-pressed','true');
+  await page.reload();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await expect(hello).toBeHidden();
+  await expect(page.locator('#welcome')).toBeHidden();
+  expect(await page.evaluate(()=>calls.picks)).toBe(0);
+  await page.locator('#connect').tap();
+  await expect(page.locator('#previewBanner')).toBeVisible();
+});
+
+test('the welcome screen offers an iPad guide and remembers a playable preview',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'bluetooth',{value:undefined}));
+  await page.goto('/');
+  for (const [width,height] of [[1024,768],[768,1024],[390,844],[320,568]]) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(()=>document.fonts.ready);
+    await expect(page.locator('#getStarted')).toBeInViewport({ratio:1});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+  await page.locator('#welcomeHelp').tap();
+  await expect(page.locator('#setup')).toBeVisible();
+  await page.locator('#close').tap();
+  await page.getByRole('button',{name:'Explore without a Furby'}).tap();
+  await expect(page.locator('#previewBanner')).toBeVisible();
+  await page.locator('#tickle').tap();
+  await expect(page.locator('#words')).toHaveText('Hee hee!');
+  await page.reload();
+  await expect(page.locator('#welcome')).toBeHidden();
+  await page.locator('#previewHelp').tap();
+  await expect(page.locator('#setup')).toBeVisible();
+  await page.locator('#close').tap();
+  await page.locator('#settingsButton').tap();
+  await page.locator('#revisit').tap();
+  await expect(page.locator('#welcome')).toBeVisible();
+});
+
+test('cancelling the picker keeps the welcome choices and saved worlds skip them',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'bluetooth',{value:{
+    async requestDevice(){ throw new DOMException('Cancelled','NotFoundError'); }
+  }}));
+  await page.goto('/');
+  await page.locator('#getStarted').tap();
+  await page.locator('#retry').tap();
+  await expect(page.locator('#notice')).toContainText('No Furby selected');
+  await expect(page.locator('#getStarted')).toHaveText('Connect my Furby');
+  await expect(page.locator('#explore')).toBeVisible();
+  await page.evaluate(()=>localStorage.setItem('furby.world.v3',JSON.stringify({stars:4})));
+  await page.reload();
+  await expect(page.locator('#previewBanner')).toBeVisible();
+  await expect(page.locator('#welcome')).toBeHidden();
+});
 
 test('reopens with the right toy and no picker, even with identical names', async ({page}) => {
   await mockBluetooth(page);
@@ -218,7 +294,7 @@ test('revoked permission does not silently select a different toy', async ({page
 
 test('preview works without Bluetooth and provides iPad setup help', async ({page}) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'bluetooth', {value:undefined}));
-  await page.goto('/');
+  await page.goto('/#remote');
   await page.locator('#tickle').tap();
   await expect(page.locator('#words')).toHaveText('Hee hee!');
   await page.locator('#connect').tap();
@@ -233,7 +309,7 @@ test('preview works without Bluetooth and provides iPad setup help', async ({pag
 
 test('beacio becoming available updates help and waits for a tap before opening the picker', async ({page}) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'bluetooth', {value:undefined}));
-  await page.goto('/');
+  await page.goto('/#remote');
   await page.locator('#connect').tap();
   await expect(page.locator('#support')).toContainText('unavailable in this tab');
   await expect(page.locator('#setup')).toBeVisible();
@@ -260,7 +336,7 @@ test('Home Screen web app without the extension explains how to switch to Safari
     Object.defineProperty(navigator, 'bluetooth', {value:undefined});
     Object.defineProperty(navigator, 'standalone', {value:true});
   });
-  await page.goto('/');
+  await page.goto('/#remote');
   await page.locator('#connect').tap();
   await expect(page.locator('#shortcut')).toContainText('Open as Web App');
   await expect(page.locator('#shortcut')).toBeVisible();
@@ -270,7 +346,7 @@ test('Home Screen web app without the extension explains how to switch to Safari
 
 test('an inactive extension shows permission guidance without an install link', async ({page}) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'bluetooth', {value:undefined}));
-  await page.goto('/');
+  await page.goto('/#remote');
   await page.evaluate(() => { document.documentElement.dataset.beacioInstalled = 'true'; });
   await page.locator('#connect').tap();
   await expect(page.locator('#support')).toContainText('beacio is detected');
@@ -280,7 +356,7 @@ test('an inactive extension shows permission guidance without an install link', 
 
 test('the guide describes the iPad permissions and bookmark before pairing', async ({page}) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'bluetooth', {value:undefined}));
-  await page.goto('/');
+  await page.goto('/#remote');
   await page.locator('#settingsButton').tap();
   await page.getByRole('button', {name:'How to connect'}).tap();
   await expect(page.locator('#setup')).toContainText('Other Websites');
@@ -305,7 +381,7 @@ test('a refused Bluetooth prompt leads to the permission instructions', async ({
   await page.addInitScript(() => Object.defineProperty(navigator, 'bluetooth', {value:{
     async requestDevice() { throw new DOMException('Denied', 'NotAllowedError'); }
   }}));
-  await page.goto('/');
+  await page.goto('/#remote');
   await page.locator('#settingsButton').tap();
   await page.locator('#help').tap();
   await expect(page.locator('#firstPair')).toContainText('green dot');
@@ -357,7 +433,7 @@ for (const connected of [false,true]) test('Web Audio fallback schedules all eig
     };
   });
   if (connected) await mockBluetooth(page);
-  else await page.goto('/');
+  else await page.goto('/#remote');
   await page.locator('[data-page=entertainment]').tap();
   if (connected) await page.locator('#singAlong').uncheck();
   for (const key of [7,0,1,2,3,4,5,6,7]) await page.locator('.key').nth(key).tap();
@@ -427,7 +503,7 @@ test('Furby says scores new sensor presses and returns to physical play after fi
 });
 
 test('a child can play on screen and try again after a miss', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/#remote');
   await page.locator('#primary [data-page=games]').tap();
   await page.locator('[data-mode=game]').tap();
   const prompt = await page.locator('#prompt').innerText();
@@ -643,7 +719,7 @@ test('private storage failure leaves care playable and tells the family', async 
 });
 
 test('live Web Audio reaches a silent output during browser tests', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/#remote');
   const gain = await page.evaluate(async () => {
     const ctx = new AudioContext();
     try {
@@ -656,7 +732,7 @@ test('live Web Audio reaches a silent output during browser tests', async ({page
 });
 
 test('Web Audio renders eight audible and distinct fundamentals in replay order',async ({page})=>{
-  await page.goto('/');
+  await page.goto('/#remote');
   // Use the browser's real oscillator and gain implementations without a speaker.
   const levels = await page.evaluate(async ()=>{
     const rate = 44100;
@@ -917,7 +993,7 @@ test('World uses media when the audio clock is interrupted, including delayed ga
       return player;
     };
   });
-  await page.goto('/');
+  await page.goto('/#remote');
   await page.locator('#primary [data-page=world]').tap();
   await page.locator('.careButtons [data-care=clean]').tap();
   expect(await page.evaluate(()=>playedMedia.length)).toBe(0);
@@ -1776,7 +1852,7 @@ test('sing-along preview cuts tablet playback on mute and preserves the piano tu
       pause(){this.paused=true;}
     };
   });
-  await page.goto('/');
+  await page.goto('/#remote');
   await page.locator('[data-page=entertainment]').tap();
   await page.locator('#singAlong').uncheck();
   await page.locator('.key').nth(2).tap();

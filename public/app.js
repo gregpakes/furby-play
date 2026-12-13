@@ -3,6 +3,7 @@ import { activities } from './activities.js';
 import { colours } from './furby.js';
 import { Connection, bluetoothAPI } from './connection.js';
 import { diagnostics } from './diagnostics.js';
+import { welcome } from './welcome.js';
 import { updates } from './whats-new.js';
 
 const el = id => document.getElementById(id);
@@ -41,6 +42,7 @@ function render(state, remembered) {
   el('notice').hidden = !note;
   el('notice').textContent = note || '';
   if (dialog.open) updateHelp();
+  syncWelcome();
   playArea.sync();
   syncTheatre();
   if (live) {
@@ -163,6 +165,7 @@ palette.forEach((name, i) => {
 });
 
 const playArea = activities(connection, light, tones, ()=>connection.toy.colour(selected || palette[0]));
+const syncWelcome = welcome(connection, playArea, help, () => light(palette.indexOf('Blue')));
 const syncTheatre = theatre(connection,playArea.sync);
 const settings = el('settings');
 el('settingsButton').onclick = () => {
