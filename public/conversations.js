@@ -76,8 +76,8 @@ export function conversations(connection,island,mode,personality) {
       duration=7000;
       const button=document.createElement('button');
       button.className='invitation';
-      button.dataset.explore='';
-      button.textContent=discovery;
+      button.dataset.explore=discovery.place;
+      button.textContent=discovery.text;
       clearBubble=display(button);
     } else {
       const pet = island.friend();

@@ -72,10 +72,11 @@ export function world(connection, light, navigate) {
   // In the Garden only the existing opt-in conversation clock may speak.
   // Keep notices in memory so the timer never triggers a save or cloud sync.
   function discovery() {
-    const trip=Object.values(state.village.trips).find(t=>t.end<=Date.now() && !announced.has(t));
-    if (!trip) return;
+    const ready=Object.entries(state.village.trips).find(([,t])=>t.end<=Date.now() && !announced.has(t));
+    if (!ready) return;
+    const [place,trip]=ready;
     announced.add(trip);
-    return state.pets[trip.helper].name+' found a gift!';
+    return {place,text:state.pets[trip.helper].name+' found a gift!'};
   }
   function updateTrips() {
     clearTimeout(readyTimer);
@@ -322,7 +323,7 @@ export function world(connection, light, navigate) {
     if (!button || button.disabled) return;
     const d = button.dataset;
     if ('explore' in d || 'find' in d) {
-      destination='find' in d ? 'gems' : undefined;
+      destination='find' in d ? 'gems' : d.explore;
       show('village');
       root.scrollIntoView({block:'nearest'});
     } else if (d.playTrip) {

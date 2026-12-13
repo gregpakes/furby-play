@@ -46,7 +46,7 @@ test('phone village supports parallel helpers and never renders a nickname as ma
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install();
   await page.goto('/#world');
-  await page.evaluate(()=>localStorage.setItem('furby.world.v1',JSON.stringify({stars:3,pets:[{name:'<img src=foo>'},{}]})));
+  await page.evaluate(()=>localStorage.setItem('furby.world.v2',JSON.stringify({stars:3,pets:[{name:'<img src=foo>'},{}]})));
   await page.reload();
   await page.locator('[data-tab=village]').tap();
   await expect(page.locator('.talent')).toContainText('<img src=foo>');

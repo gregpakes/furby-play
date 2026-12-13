@@ -32,7 +32,9 @@ export const nextStar = state => state.pets.filter(p=>p.kind<starCount).length;
 export const games = ['fishing','flying','diving','dance'];
 export const chores = {food:'Give a snack', clean:'Wash a friend', game:'Win a game'};
 export const meters = {food:'Fullness', joy:'Happiness', clean:'Cleanliness', energy:'Energy'};
-export const worldKey = 'furby.world.v1';
+export const saveVersion = 2;
+export const worldKey = 'furby.world.v'+saveVersion;
+export const linkKey = 'furby.backup.v'+saveVersion;
 const clamp = n => Math.min(100, Math.max(0, n));
 const integer = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;
 
@@ -97,7 +99,23 @@ export function restore(data, now = Date.now()) {
 }
 
 export function load() {
-  try { return restore(JSON.parse(localStorage.getItem(worldKey))); }
+  try {
+    const value = localStorage.getItem(worldKey);
+    if (value !== null) return restore(JSON.parse(value));
+    const legacy = localStorage.getItem('furby.world.v1');
+    if (legacy === null) return restore();
+    const state = restore(JSON.parse(legacy));
+    // Old tabs re-save residents by position. Copy once, preserving the exact
+    // bytes used by backup.js to distinguish pending edits from a clean save.
+    // The new world key marks completion, even after a later cloud unlink.
+    try {
+      const link = localStorage.getItem('furby.backup.v1');
+      if (link !== null) localStorage.setItem(linkKey,link);
+      localStorage.setItem(worldKey,legacy);
+      if (link !== null) localStorage.removeItem('furby.backup.v1');
+    } catch { /* If storage is full, keep the old save playable and retry on reload. */ }
+    return state;
+  }
   catch { return restore(); }
 }
 export function save(state) {
