@@ -61,6 +61,94 @@ test('opt-in encrypted cloud save restores after all local data is cleared',asyn
   await expect(page.locator('#stars')).toContainText('1');
 });
 
+test('continuous play batches cloud updates and a pause saves the last change',async({page})=>{
+  await open(page);
+  await enable(page);
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now()+1000));
+  const requests = [];
+  page.on('request', req => {
+    if (req.url().endsWith('/api/save')) requests.push(req.method());
+  });
+  const wash = () => page.evaluate(() => document.querySelector('.careButtons [data-care=clean]').click());
+  const saved = () => expect(page.locator('#cloudState')).toHaveText('Cloud saved');
+  for (let i=0; i<8; i++) {
+    if (i) await page.clock.fastForward(2000);
+    await wash();
+  }
+  expect(await page.evaluate(() => JSON.parse(localStorage['furby.world.v1']).pets[0].hugs)).toBe(8);
+  expect(requests).toEqual([]);
+  await page.clock.fastForward(1000);
+  await saved();
+  expect(requests).toEqual(['PUT']);
+  await wash();
+  await page.clock.fastForward(3000);
+  await saved();
+  expect(requests).toEqual(['PUT','PUT']);
+  expect(await page.evaluate(() => JSON.parse(localStorage['furby.backup.v1']).base === localStorage['furby.world.v1'])).toBe(true);
+});
+
+test('manual sync clears queued work and recent saves skip repeated resume checks',async({page})=>{
+  await open(page);
+  await enable(page);
+  await page.clock.install();
+  const requests = [];
+  page.on('request', req => {
+    if (req.url().endsWith('/api/save')) requests.push(req.method());
+  });
+  await page.locator('.careButtons [data-care=clean]').tap();
+  await page.locator('#settingsButton').tap();
+  await page.locator('#saveButton').tap();
+  await page.locator('#syncSave').tap();
+  await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
+  const resume = async () => {
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('online'));
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.clock.fastForward(4000);
+  };
+  await resume();
+  expect(requests).toEqual(['PUT']);
+  await page.locator('#syncSave').tap();
+  await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
+  expect(requests).toEqual(['PUT','GET']);
+  await page.clock.fastForward(60000);
+  await resume();
+  await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
+  expect(requests).toEqual(['PUT','GET','GET']);
+});
+
+test('hiding flushes local changes and a missing cloud copy does not trigger endless reads',async({page})=>{
+  await open(page);
+  await enable(page);
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now()+1000));
+  const requests = [];
+  await page.route('**/api/save', route => {
+    const method = route.request().method();
+    requests.push(method);
+    return method === 'GET' ? route.fulfill({status:404}) : route.continue();
+  });
+  await page.evaluate(() => {
+    document.querySelector('.careButtons [data-care=clean]').click();
+    Object.defineProperty(document, 'hidden', {value:true, configurable:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
+  expect(requests).toEqual(['PUT']);
+  await page.clock.fastForward(61000);
+  await page.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.fastForward(100);
+  await expect(page.locator('#saveFeedback')).toContainText('No backup found');
+  await page.clock.fastForward(61000);
+  await expect(page.locator('#saveFeedback')).toContainText('No backup found');
+  expect(requests).toEqual(['PUT','GET']);
+});
+
 test('offline changes retry, and a conflicting tablet cannot replace newer progress',async({page,context,browser})=>{
   await open(page);
   const code = await enable(page);

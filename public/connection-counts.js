@@ -14,6 +14,12 @@ async function digest(value) {
   return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
 }
 
+// Older versions stored one hex key. Keep a small set so switching between
+// toys doesn't send another insert for a pairing D1 already acknowledged.
+function counted() {
+  return (localStorage.getItem('furby.counted') || '').split(' ').filter(Boolean);
+}
+
 export async function countConnection(deviceId) {
   if (!deviceId || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
   // A second tab may be starting its first connection at the same time.
@@ -21,7 +27,7 @@ export async function countConnection(deviceId) {
     ? await navigator.locks.request('furby.countSeed', profileSeed)
     : profileSeed();
   const pairing = await digest(seed + ':pairing:' + deviceId);
-  if (localStorage.getItem('furby.counted') === pairing) return;
+  if (counted().includes(pairing)) return;
   const browser = await digest(seed + ':browser');
   const response = await fetch('/api/connected', {
     method: 'POST', credentials: 'omit', keepalive: true,
@@ -29,5 +35,8 @@ export async function countConnection(deviceId) {
     body: JSON.stringify({browser, pairing})
   });
   // A failed report can be retried on the next successful connection.
-  if (response.status === 204) localStorage.setItem('furby.counted', pairing);
+  if (response.status === 204) {
+    const keys = new Set([...counted(), pairing]);
+    localStorage.setItem('furby.counted', [...keys].slice(-8).join(' '));
+  }
 }

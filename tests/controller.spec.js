@@ -1994,6 +1994,13 @@ test('counts only successful Bluetooth pairings and skips acknowledged reconnect
   await expect.poll(() => reports.length).toBe(2);
   expect(reports[1].browser).toBe(reports[0].browser);
   expect(reports[1].pairing).not.toBe(reports[0].pairing);
+  await expect.poll(() => page.evaluate(() => localStorage['furby.counted'].split(' ')))
+    .toEqual(reports.map(report => report.pairing));
+  await page.evaluate(async () => {
+    const {countConnection} = await import('/connection-counts.js');
+    await countConnection('our-toy');
+  });
+  expect(reports).toHaveLength(2);
 });
 
 test('preview and failed connections send nothing and a missed report retries without blocking play', async ({page}) => {
