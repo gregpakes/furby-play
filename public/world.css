@@ -195,3 +195,25 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
   #island #assist,#island #repeatCue { font-size:16px; padding:8px 12px }
 }
 .fall.glide { animation-duration:5s }
+
+#backups { margin:24px auto 0; text-align:left; border:2px solid #e8dcf8; border-radius:22px; background:white; color:#584378 }
+#backups summary { padding:14px 20px; font:600 19px Fredoka,sans-serif; color:#5322a9 }
+#cloudState { margin-left:12px; font:800 15px Nunito; color:#276551 }
+.saveBody { padding:0 20px 20px; max-width:800px; margin:auto; font-size:16px }
+.saveBody p { margin:12px 0 }
+.saveBody button,.fileLabel,#backups input { border-radius:18px; font:600 17px Fredoka,sans-serif; padding:10px 16px; min-height:44px }
+.saveBody button,.fileLabel { background:#eee5ff; color:#5322a9; cursor:pointer }
+#enableBackup,#recover button { background:#6c37d7; color:white }
+#recover,.saveRow { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 }
+#recover label { flex-basis:100% }
+#recovery { border:2px solid #dacdf0; width: min(100%,430px); flex:auto; min-width:0; color:#372154 }
+#secret { padding:14px; border-radius:18px; background:#ffefc3; margin:14px 0 }
+#recoveryCode { display:block; font-size:18px; margin-bottom:10px; overflow-wrap:anywhere; user-select:all; -webkit-user-select:all }
+#choices button { margin:10px 0; text-align:left }
+#erase { color:#943753; background:#ffe8ef }
+.fileLabel { position:relative; overflow:hidden }
+.fileLabel input { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer }
+.fileLabel:focus-within { outline:3px solid var(--violet) }
+.saveBody button:disabled { opacity:.6; cursor:wait }
+#saveFeedback { color:#764714 }
+@media(max-width:500px){#cloudState{display:block;margin:4px 0 0 18px}.saveBody{padding:0 12px 14px}}

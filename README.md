@@ -13,7 +13,21 @@ Open [Furby World](https://furby-play.com/#world) in Safari. Connect Furby for p
 - **Friends** has six original pets. The five eggs open at 3, 8, 15, 24 and 35 total stars. Choose a pet, edit its name if you like and tap **Save & play**. Each has its own needs, favourite food and friendship level.
 - **Stickers** shows eight goals. Give a snack, wash a friend and win a game for one extra star each per local day. Completing all three earns two more stars. The first win of the day earns enough for your first egg.
 
-Progress saves automatically in the current browser profile on the tablet. Clearing site data removes this save. Names, care and rewards stay on this device. They do not change the toy’s saved state. Progress is separate from the Bluetooth permission.
+Progress saves automatically in the current browser profile on the tablet. Clearing website data removes this local copy and any saved recovery code. Progress is separate from Bluetooth permission and does not change the toy’s saved state.
+
+### Save & restore
+
+Open **Furby World → Save & restore** below the game. The default is local only.
+
+1. On the device with your progress, choose **Enable cloud saves**. The existing world is backed up too.
+2. Copy the recovery code somewhere private outside Safari. Anyone who has it can access, replace or delete the cloud save. There is no account or password reset.
+3. Check for **Cloud saved** before clearing website data. **Sync pending** means the latest change may only be on the tablet. Reopen the page when online or choose **Sync now**.
+4. On a fresh device, enter the code and choose **Find backup**. Review the stars, date and friend count before restoring. The app keeps up to five cloud versions per code. If devices disagree, choose which world to keep. The app does not merge scores.
+5. **Stop syncing here** removes the local link. **Delete cloud copies** removes the active cloud record, leaving local progress intact. A device can link one world at a time.
+
+**Download save** and **Open save file** also work without cloud saves. The JSON file contains pet names and progress in plain text. Keep it private. Importing a file unlinks the previous cloud save on this device.
+
+The browser generates a random 128-bit recovery code and derives separate keys for access and AES-GCM encryption. The Worker stores a hash of the access token, a revision number and encrypted snapshots in D1. The recovery code, Bluetooth identifiers and raw touch reports are excluded from uploads. The Worker checks revisions before writes, limits requests and rejects oversized snapshots.
 
 ## Remote
 
@@ -73,6 +87,8 @@ Use Node.js 22.21 or later and npm. Run the following from the repository root.
 npm ci
 npm run check
 npx wrangler login
+# For a new deployment, create a D1 database and put its ID in the SAVES binding in wrangler.jsonc.
+npx wrangler d1 migrations apply SAVES --remote
 npm run deploy
 ```
 
@@ -84,6 +100,7 @@ Open the HTTPS URL printed by Wrangler. Use a stable hostname for everyday play.
 npm ci
 npx playwright install --only-shell chromium webkit
 npm test
+npx wrangler d1 migrations apply SAVES --local
 npm run dev
 ```
 

@@ -6,6 +6,56 @@ export default {
       url.protocol = 'https:';
       return Response.redirect(url.href, 308);
     }
+    if (url.pathname === '/api/save') {
+      return backup(request,env).catch(() => result(503));
+    }
     return env.ASSETS.fetch(request);
   }
 };
+
+function result(status, body = {}) {
+  return Response.json(body, {status, headers:{'Cache-Control':'no-store'}});
+}
+
+// Only the holder of a randomly generated capability can access this one
+// profile. No public listing, URLs containing credentials or plaintext saves.
+async function backup(request, env) {
+  const origin = request.headers.get('Origin');
+  if (origin && origin !== new URL(request.url).origin) return result(403);
+  const auth = request.headers.get('Authorization') || '';
+  if (!/^Bearer [a-f0-9]{64}$/.test(auth)) return result(401);
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  if (!(await env.SAVE_LIMIT.limit({key:ip})).success) return result(429);
+  const hash = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(auth));
+  const id = btoa(String.fromCharCode(...new Uint8Array(hash)));
+  const db = env.SAVES;
+  if (request.method === 'GET') {
+    const row = await db.prepare('SELECT revision, snapshots FROM saves WHERE id=?').bind(id).first();
+    return row ? result(200,{revision:row.revision, snapshots:JSON.parse(row.snapshots).reverse()}) : result(404);
+  }
+  const match = request.headers.get('If-Match');
+  if (!/^(0|[1-9][0-9]{0,12})$/.test(match)) return result(400);
+  const revision = Number(match);
+  if (request.method === 'DELETE') {
+    const row = await db.prepare('DELETE FROM saves WHERE id=? AND revision=? RETURNING revision')
+      .bind(id, revision).first();
+    return result(row ? 200 : 409);
+  }
+  if (request.method !== 'PUT') return result(405);
+  const length = Number(request.headers.get('Content-Length'));
+  if (!length || length > 4096) return result(413);
+  const snapshot = await request.text();
+  if (!/^[A-Za-z0-9+/]{60,4096}={0,2}$/.test(snapshot)) return result(400);
+
+  // Compare and replace in one statement. Old tabs and offline devices
+  // cannot overwrite a more recent save or recreate a deleted one.
+  const statement = revision === 0
+    ? db.prepare('INSERT INTO saves VALUES (?,1,json_array(?)) ON CONFLICT DO NOTHING RETURNING revision')
+      .bind(id,snapshot)
+    : db.prepare(`UPDATE saves SET revision=revision+1,
+        snapshots=json_insert(CASE WHEN json_array_length(snapshots) >= 5
+          THEN json_remove(snapshots,'$[0]') ELSE snapshots END,'$[#]',?)
+        WHERE id=? AND revision=? RETURNING revision`).bind(snapshot,id,revision);
+  const row = await statement.first();
+  return row ? result(200,row) : result(409);
+}

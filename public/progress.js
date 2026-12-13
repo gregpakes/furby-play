@@ -1,4 +1,4 @@
-// Only this small save lives on the device. Never store individual sensor reports.
+// Save game progress locally. Optional backups encrypt this state only, without sensor reports.
 export const friends = [
   ['Pip', 'Curious', 'apple', 0, '#83e9aa', '#299876'],
   ['Mochi', 'Sleepy', 'cake', 3, '#ffadcb', '#de5589'],

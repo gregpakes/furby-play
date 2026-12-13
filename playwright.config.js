@@ -13,7 +13,7 @@ export default defineConfig({
     { name: 'webkit', use: { browserName: 'webkit' } }
   ],
   webServer: {
-    command: 'npm run dev -- --port 8794 --persist-to .wrangler/playwright',
+    command: 'npx wrangler d1 migrations apply SAVES --local --persist-to .wrangler/playwright && npm run dev -- --port 8794 --persist-to .wrangler/playwright',
     url: 'http://127.0.0.1:8794',
     timeout: 60000
   }

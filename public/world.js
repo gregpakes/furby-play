@@ -1,3 +1,4 @@
+import { backups } from './backup.js';
 import { cafe } from './furby.js';
 import { friends, games, worldKey, load, save, refresh, hatch, careFor, meters, chores, wish } from './progress.js';
 import { petArt } from './art.js';
@@ -36,8 +37,13 @@ export function world(connection, light, switchView) {
     `<button data-tab="${id}">${title}</button>`).join('')}<b id="stars"></b></nav>
     <div id="island"></div><p id="saveWarning" role="status" hidden>Progress lasts for this visit only. Safari couldn’t save it.</p>`;
   const island = el('island');
+  const queueBackup = backups(root, () => state, restored => {
+    state = restored;
+    show('home','Welcome back!');
+  });
   function store() {
     el('saveWarning').hidden = save(state);
+    if (el('saveWarning').hidden) queueBackup();
     el('stars').textContent = '⭐ ' + state.stars;
   }
   function eggButton() {
@@ -235,6 +241,7 @@ export function world(connection, light, switchView) {
   function route() {
     const open = location.hash === '#world';
     root.hidden = !open;
+    if (!open) el('backups').open = false;
     el('remote').hidden = open;
     const toggle = el('worldToggle');
     toggle.setAttribute('aria-expanded',String(open));

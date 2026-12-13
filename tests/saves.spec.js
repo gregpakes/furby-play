@@ -1,0 +1,112 @@
+import { test, expect } from '@playwright/test';
+
+async function open(page) {
+  page.on('dialog',dialog=>dialog.accept());
+  await page.goto('/#world');
+  await page.locator('#backups summary').tap();
+}
+async function enable(page) {
+  await page.locator('#enableBackup').tap();
+  await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
+  return page.locator('#recoveryCode').textContent();
+}
+async function recover(page,code) {
+  await page.locator('#recovery').fill(code);
+  await page.locator('#recover button').tap();
+  await page.locator('#choices button').first().tap();
+  await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
+}
+
+test('opt-in encrypted cloud save restores after all local data is cleared',async({page})=>{
+  const writes = [];
+  page.on('request',req=>{
+    if (req.url().endsWith('/api/save')) writes.push(req.postData());
+  });
+  await open(page);
+  await page.locator('.name').tap();
+  await page.locator('#nickname').fill('Moonflower');
+  await page.locator('#naming button').tap();
+  await page.locator('.careButtons [data-care=clean]').tap();
+  expect(writes).toEqual([]);
+  const code = await enable(page);
+  expect(writes).toHaveLength(1);
+  expect(writes[0]).not.toContain('Moonflower');
+  expect(writes[0]).not.toContain(code);
+  await page.locator('[data-care=food]').first().tap();
+  await page.locator('[data-snack=apple]').tap();
+  await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
+  await page.evaluate(()=>localStorage.clear());
+  await page.reload();
+  await page.locator('#backups:not([open]) summary').tap();
+  await expect(page.locator('#stars')).toContainText('0');
+  await recover(page,code);
+  await expect(page.locator('.name')).toContainText('Moonflower');
+  await expect(page.locator('#stars')).toContainText('2');
+  await page.locator('#versions').tap();
+  await expect(page.locator('#choices button')).toHaveCount(2);
+  await page.locator('#choices button').last().tap();
+  await expect(page.locator('#stars')).toContainText('1');
+  await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
+  await page.locator('#erase').tap();
+  await expect(page.locator('#cloudState')).toHaveText('Local only');
+  await page.locator('#recovery').fill(code);
+  await page.locator('#recover button').tap();
+  await expect(page.locator('#saveFeedback')).toContainText('No backup found');
+  await expect(page.locator('#stars')).toContainText('1');
+});
+
+test('offline changes retry, and a conflicting tablet cannot replace newer progress',async({page,context,browser})=>{
+  await open(page);
+  const code = await enable(page);
+  const second = await browser.newPage({hasTouch:true,baseURL:new URL(page.url()).origin});
+  try {
+    await open(second);
+    await recover(second,code);
+    await context.setOffline(true);
+    await page.locator('.careButtons [data-care=clean]').tap();
+    await expect(page.locator('#cloudState')).toHaveText('Sync pending');
+    await second.locator('.name').tap();
+    await second.locator('#nickname').fill('Sprout');
+    await second.locator('#naming button').tap();
+    await expect(second.locator('#cloudState')).toHaveText('Cloud saved');
+    await context.setOffline(false);
+    await expect(page.locator('#cloudState')).toHaveText('Review saves');
+    await expect(page.locator('#stars')).toContainText('1');
+    await page.locator('#choices button').first().tap();
+    await expect(page.locator('.name')).toContainText('Sprout');
+    await page.locator('#erase').tap();
+    await expect(page.locator('#cloudState')).toHaveText('Local only');
+  } finally {
+    await context.setOffline(false);
+    await second.close();
+  }
+});
+
+test('a local file restores without a cloud account, bad files leave progress alone', async({page})=>{
+  await open(page);
+  await page.locator('.careButtons [data-care=clean]').tap();
+  const wait = page.waitForEvent('download');
+  await page.locator('#exportSave').tap();
+  const file = await (await wait).path();
+  await page.locator('#importSave').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await expect(page.locator('#saveFeedback')).toContainText('supported');
+  await page.locator('.careButtons [data-care=food]').tap();
+  await page.locator('[data-snack=apple]').tap();
+  await expect(page.locator('#stars')).toContainText('2');
+  await page.locator('#importSave').setInputFiles(file);
+  await page.locator('#choices button').first().tap();
+  await expect(page.locator('#stars')).toContainText('1');
+  await expect(page.locator('#cloudState')).toHaveText('Local only');
+});
+
+test('D1 keeps only the newest five versions and honours conditional writes',async({request})=>{
+  const headers = {Authorization:'Bearer '+crypto.randomUUID().replaceAll('-','').repeat(2)};
+  const put = async i=>request.put('/api/save',{headers:{...headers,'If-Match':String(i)},data:String(i).repeat(80)});
+  expect((await request.get('/api/save')).status()).toBe(401);
+  expect((await request.get('/api/save',{headers})).status()).toBe(404);
+  for (let i=0;i<7;i++) expect((await put(i)).status()).toBe(200);
+  expect((await put(6)).status()).toBe(409);
+  const body = await (await request.get('/api/save',{headers})).json();
+  expect(body.snapshots.map(s=>s[0])).toEqual(['6','5','4','3','2']);
+  expect((await request.delete('/api/save',{headers:{...headers,'If-Match':'7'}})).status()).toBe(200);
+});
