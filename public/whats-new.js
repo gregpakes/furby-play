@@ -1,0 +1,36 @@
+import { petArt } from './art.js';
+import { landmark } from './landmarks.js';
+
+export const updates = `
+  <h3><time datetime="2026-12-13">13 December 2026</time></h3>
+  <section>${petArt(1,true)}
+    <div><h4>Welcome a hatchling</h4>
+      When a new friend hatches, fill three hearts with taps, strokes, tickles or cuddles.
+      Try the same touches in the village under <b>Pet &amp; cuddle</b>.
+    </div>
+  </section>
+  <section>${petArt(0)}
+    <div><h4>Discover your friends’ traits</h4>
+      Play catch three times with Pip to unlock a sparkling ball.
+      Open <b>World → Friends</b> and tap <b>Traits</b> for more hints.
+    </div>
+  </section>
+  <section>${landmark('tree')}
+    <div><h4>Open your first club</h4>
+      In <b>World</b>, tap <b>How to play</b> above the village map.
+      Follow the pictures to pick fruit and repair Fishing club.
+    </div>
+  </section>
+  <section><svg viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>
+    <div><h4>Fewer Bluetooth interruptions</h4>
+      Furby can stay connected even if a reaction goes missing.
+      Tap <b>Connected</b> and open <b>Connection diagnostics</b> to see what happened.
+    </div>
+  </section>
+  <section><svg viewBox="0 0 100 100" aria-hidden="true"><use href="posters.svg#popcorn"/></svg>
+    <div><h4>Watch with Furby</h4>
+      Find 35 clips in <b>Movie Theatre</b> under <b>Entertainment</b> (<b>Media</b> on phones).
+      Connect Furby and look for ♪ beside clips where your toy can join in.
+    </div>
+  </section>
+`;

@@ -81,7 +81,13 @@
   </svg>
   <header>
     <h1><img src="paw.svg" alt="">Furby <span>Play</span></h1>
-    <div id="status" role="status">Preview</div>
+    <div class="headerInfo">
+      <button id="whatsNewButton" aria-haspopup="dialog" aria-controls="whatsNew">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3 2.3 6.7L19 12l-6.7 2.3L10 21l-2.3-6.7L1 12l6.7-2.3Z" fill="white"/><path d="M19 2v5m-2.5-2.5h5M20 17v4m-2-2h4"/></svg>
+        What’s new
+      </button>
+      <div id="status" role="status">Preview</div>
+    </div>
     <button id="connect">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l13 12-6 5V1l6 5L5 18"/></svg>
       <span>Connect Furby</span>
@@ -244,8 +250,16 @@
     <div class="guide-body">
       <button id="help" aria-haspopup="dialog" aria-controls="connectGuide">How to connect</button>
       <button id="saveButton" aria-controls="backups" aria-haspopup="dialog">Save &amp; restore</button>
+      <button aria-haspopup="dialog" aria-controls="whatsNew">What’s new</button>
       <button id="inside" aria-haspopup="dialog" aria-controls="theatre" hidden>Inside Furby</button>
     </div>
+  </dialog>
+  <dialog id="whatsNew" aria-labelledby="whatsNewTitle">
+    <form method="dialog" class="guide-head">
+      <h2 id="whatsNewTitle">What’s new</h2>
+      <button aria-label="Close what’s new">×</button>
+    </form>
+    <div class="guide-body illustratedGuide" tabindex="0"></div>
   </dialog>
   <dialog id="theatre" aria-labelledby="insideTitle">
     <div class="guide-head">

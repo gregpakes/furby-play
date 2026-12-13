@@ -12,7 +12,7 @@ Use the navigation bar at the top on tablets or the bottom on phones. The links 
 | [Entertainment](https://furby-play.com/#entertainment) | Play the [Piano](#rainbow-piano), join in with [Songs](#sing-along-with-furby) or visit [Movie Theatre](#movie-theatre). On phones, tap **Media**. |
 | [Furbish](https://furby-play.com/#furbish) | Search the [Dictionary](#furbish-dictionary) or guess the meaning of a word in [Practice](#practice). |
 
-The gear opens [Settings](#settings) for connection help, **Save & restore** and **Inside Furby**. The last option appears when a toy is connected.
+Tap the gold **What’s new** button at the top of any page to see recent changes and where to try them. The gear opens [Settings](#settings) for connection help, **Save & restore** and **Inside Furby**. The last option appears when a toy is connected.
 
 **Hatch your first friend in Preview.** Open **Games → Fishing** and tap **Reel!** when the float dips. Catch three fish to earn two stars plus one for your first win of the day. Tap **Hatch an egg!** to welcome Mochi, then open **Entertainment → Movie Theatre** to see Pip and Mochi in the audience.
 
@@ -239,7 +239,9 @@ Tap the gear beside the connection button. Choose **How to connect** for setup h
 
 Choose [Save & restore](#save--restore) to back up your World or [Inside Furby](#inside-furby) to check the content stored on the toy.
 
-![Settings with a connected toy, showing connection help, Save & restore and Inside Furby](docs/settings.png)
+You can also open **What’s new** from Settings.
+
+![Settings with a connected toy, showing connection help, Save & restore, What’s new and Inside Furby](docs/settings.png)
 
 ### Let Furby start conversations
 
