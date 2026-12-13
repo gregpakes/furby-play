@@ -46,7 +46,7 @@ These styles use existing recordings and lights. Some clips include a yawn or a 
 
 ### Village
 
-Open **World → Village**. Pip can help you open Fishing club. Follow the pictures above the map or explore in any order.
+Open **World → Village**. Tap **How to play** above the map for a picture guide, even after you’ve opened every club. To start with Pip, follow these steps or explore in any order.
 
 1. Tap **Pick fruit** to send Pip to the Orchard. The yellow arrow shows the place on the map.
 2. When Pip comes back, tap **Collect gifts** to put the fruit in your bag.

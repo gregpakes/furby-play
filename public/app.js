@@ -172,6 +172,7 @@ settings.addEventListener('click', event => {
   if (event.target.closest('button')) settings.close();
 }, true);
 settings.addEventListener('close', playArea.sync);
+el('villageHelp').addEventListener('close', playArea.sync);
 dialog.addEventListener('close', playArea.sync);
 document.addEventListener('visibilitychange', playArea.sync);
 window.addEventListener('pagehide', playArea.pause);

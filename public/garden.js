@@ -39,7 +39,10 @@ export function gardenMarkup(state,connected) {
       <div class="route" aria-hidden="true"></div>
       <div class="goal"><b></b><button data-step></button></div>
     </div>
-    <div class="sky"><div class="bubble" role="status"></div></div>
+    <div class="sky">
+      <div class="bubble" role="status"></div>
+      <button data-how-to-play aria-haspopup="dialog" aria-controls="villageHelp">How to play</button>
+    </div>
     <div class="valley">${mapMarkup(state.village)}
     <div class="lawn" data-count="${count}">
       ${rows.map(row=>`<div class="playmates">${row.map(i=>
