@@ -1,0 +1,129 @@
+import { test, expect } from '@playwright/test';
+
+async function mockBluetooth(page) {
+  await page.addInitScript(() => {
+    const calls = window.calls = { picks: 0, connects: [], writes: [], busy: false };
+    function makeDevice(id) {
+      const device = new EventTarget();
+      device.id = id;
+      device.name = 'Furby';
+      device.gatt = {
+        connected: false,
+        async connect() {
+          calls.connects.push(id);
+          if (window.asleep) throw Error('out of range');
+          this.connected = true;
+          return this;
+        },
+        disconnect() {
+          this.connected = false;
+          device.dispatchEvent(new Event('gattserverdisconnected'));
+        },
+        async getPrimaryService(uuid) {
+          if (uuid !== 'dab91435-b5a1-e29c-b041-bcd562613bde') throw Error('Unknown service');
+          return {
+            async getCharacteristic(uuid) {
+              if (uuid === 'dab91382-b5a1-e29c-b041-bcd562613bde') {
+                return { async startNotifications() {} };
+              }
+              if (uuid !== 'dab91383-b5a1-e29c-b041-bcd562613bde') throw Error('Unknown characteristic');
+              return {
+                async writeValue(data) {
+                  if (calls.busy || !device.gatt.connected) throw Error('Cannot write');
+                  calls.busy = true;
+                  await new Promise(resolve => setTimeout(resolve, 15));
+                  calls.writes.push([...data]);
+                  calls.busy = false;
+                }
+              };
+            }
+          };
+        }
+      };
+      return device;
+    }
+    const toy = window.toy = makeDevice('our-toy');
+    const other = makeDevice('another-toy');
+    Object.defineProperty(navigator, 'bluetooth', { value: {
+      async requestDevice(options) {
+        calls.picks++;
+        if (options.filters[0].name !== 'Furby') throw Error('Wrong filter');
+        return toy;
+      },
+      async getDevices() {
+        return localStorage.revoked ? [other] : [other, toy];
+      }
+    }});
+  });
+  await page.goto('/');
+  await page.getByRole('button', {name:'Connect Furby'}).tap();
+  await expect(page.locator('#status')).toHaveText('Connected');
+}
+
+test('reopens with the right toy and no picker, even with identical names', async ({page}) => {
+  await mockBluetooth(page);
+  await page.reload();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  expect(await page.evaluate(() => calls.picks)).toBe(0);
+  expect(await page.evaluate(() => calls.connects)).toEqual(['our-toy']);
+  await page.getByRole('button', {name:'Blue'}).tap();
+  await page.getByRole('button', {name:'Say hi'}).tap();
+  await expect.poll(() => page.evaluate(() => calls.writes.slice(0, 2)))
+    .toEqual([[20,0,0,255], [19,0,39,3,1,1]]);
+});
+
+test('retries after sleep and handles a missed disconnect when returning', async ({page}) => {
+  await mockBluetooth(page);
+  await page.evaluate(() => { window.asleep = true; toy.gatt.disconnect(); });
+  await expect(page.locator('#status')).toHaveText('Reconnecting…');
+  await expect.poll(() => page.evaluate(() => calls.connects.length)).toBe(2);
+  await page.evaluate(() => { window.asleep = false; });
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await page.evaluate(() => {
+    toy.gatt.connected = false;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect.poll(() => page.evaluate(() => calls.connects.length)).toBe(4);
+  expect(await page.evaluate(() => calls.picks)).toBe(1);
+});
+
+test('manual disconnect persists, reconnect reuses permission, forget clears the saved choice', async ({page}) => {
+  await mockBluetooth(page);
+  await page.getByText('Disconnect', {exact:true}).tap();
+  await page.reload();
+  await expect(page.locator('#status')).toHaveText('Preview');
+  await page.getByText('Reconnect', {exact:true}).tap();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  expect(await page.evaluate(() => calls.picks)).toBe(0);
+  await page.locator('#help').tap();
+  await page.locator('#forget').tap();
+  await page.reload();
+  await expect(page.locator('#status')).toHaveText('Preview');
+  await expect(page.locator('#connect')).toHaveText('Connect Furby');
+  expect(await page.evaluate(() => localStorage.getItem('furby.device'))).toBeNull();
+});
+
+test('revoked permission does not silently select a different toy', async ({page}) => {
+  await mockBluetooth(page);
+  await page.evaluate(() => { localStorage.revoked = 'true'; });
+  await page.reload();
+  await expect(page.locator('#notice')).toContainText('permission');
+  expect(await page.evaluate(() => calls.connects)).toEqual([]);
+  await page.locator('#connect').tap();
+  await expect(page.locator('#status')).toHaveText('Connected');
+});
+
+test('preview works without Bluetooth and provides iPad setup help', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'bluetooth', {value:undefined}));
+  await page.goto('/');
+  await page.locator('#tickle').tap();
+  await expect(page.locator('#words')).toHaveText('Hee hee!');
+  await page.locator('#connect').tap();
+  await expect(page.locator('dialog')).toContainText('beacio');
+  await page.locator('#close').tap();
+  for (const [width, height] of [[768,1024], [1024,768], [390,844], [320,640]]) {
+    await page.setViewportSize({width, height});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    if (width >= 768) expect(await page.locator('#actions').evaluate(node => node.getBoundingClientRect().bottom)).toBeLessThan(height);
+  }
+});

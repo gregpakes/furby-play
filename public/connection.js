@@ -1,0 +1,117 @@
+import { Furby } from './furby.js';
+
+const savedKey = 'furby.device';
+const pausedKey = 'furby.paused';
+
+function read(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function save(key, value) {
+  try {
+    if (value) localStorage.setItem(key, value);
+    else localStorage.removeItem(key);
+  } catch { /* Private storage may be unavailable. Keep the live handle. */ }
+}
+
+// Only the browser can return a permitted BluetoothDevice. A saved ID lets
+// us pick exactly the same toy, even when several are named "Furby".
+export class Connection {
+  #device;
+  #timer;
+  #generation = 0;
+  #retryMs = 1000;
+  #paused = !!read(pausedKey);
+  #render;
+  state = 'preview';
+  toy = new Furby((state, device) => this.#changed(state, device));
+
+  constructor(render) {
+    this.#render = render;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearTimeout(this.#timer);
+      else this.resume();
+    });
+    window.addEventListener('pageshow', () => this.resume());
+  }
+
+  get remembered() { return !!(this.#device || read(savedKey)); }
+  get busy() { return ['restoring', 'choosing', 'connecting', 'retrying'].includes(this.state); }
+
+  #show(state) {
+    this.state = state;
+    this.#render(state, this.remembered);
+  }
+
+  #changed(state, device) {
+    if (state === 'permission') this.#device = undefined;
+    if (state === 'connected') {
+      this.#device = device;
+      save(savedKey, device.id);
+      this.#retryMs = 1000;
+    }
+    if ((state === 'lost' || state === 'failed') && this.remembered && !this.#paused) {
+      this.#show('retrying');
+      clearTimeout(this.#timer);
+      if (!document.hidden) this.#timer = setTimeout(() => this.resume(), this.#retryMs);
+      this.#retryMs = Math.min(this.#retryMs * 2, 12000);
+      return;
+    }
+    this.#show(state);
+  }
+
+  async resume() {
+    if (this.#paused || document.hidden || !this.remembered ||
+        ['choosing', 'connecting', 'restoring'].includes(this.state)) return;
+    if (this.state === 'connected') {
+      if (this.#device.gatt.connected === false) {
+        this.toy.disconnect();
+      } else return;
+    }
+    clearTimeout(this.#timer);
+    const generation = ++this.#generation;
+    const bluetooth = navigator.bluetooth;
+    if (!this.#device) {
+      if (!bluetooth?.getDevices) return this.#show('permission');
+      this.#show('restoring');
+      let timeout;
+      try {
+        const devices = await Promise.race([
+          bluetooth.getDevices(),
+          new Promise(resolve => { timeout = setTimeout(() => resolve([]), 7000); })
+        ]);
+        if (generation !== this.#generation) return;
+        this.#device = devices.find(device => device.id === read(savedKey));
+      } catch {
+        if (generation !== this.#generation) return;
+      } finally { clearTimeout(timeout); }
+      if (!this.#device) return this.#show('permission');
+    }
+    return this.toy.connect(bluetooth, this.#device);
+  }
+
+  pair() {
+    this.#paused = false;
+    save(pausedKey, null);
+    if (this.remembered && this.state !== 'permission') return this.resume();
+    return this.toy.connect(navigator.bluetooth);
+  }
+
+  pause() {
+    this.#paused = true;
+    ++this.#generation;
+    clearTimeout(this.#timer);
+    save(pausedKey, 'yes');
+    this.toy.disconnect();
+    this.#show('preview');
+  }
+
+  forget() {
+    this.pause();
+    const device = this.#device;
+    this.#device = undefined;
+    save(savedKey, null);
+    this.#show('preview');
+    if (device?.forget) Promise.resolve(device.forget()).catch(() => {});
+  }
+}

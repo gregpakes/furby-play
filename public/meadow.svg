@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 400" preserveAspectRatio="none">
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#83d9ff"/><stop offset=".8" stop-color="#dcf9ff"/></linearGradient>
+  <g id="cloud" fill="white" opacity=".76"><path d="M0 60Q0 30 36 31C39-8 96-9 103 31Q128 20 137 47Q163 44 166 60Z"/></g>
+  <g id="star"><path d="M0-17Q3-3 14 0Q3 3 0 17Q-3 3-14 0Q-3-3 0-17" fill="#fffbd7"/></g>
+  <g id="flower" fill="#fffef9"><circle cy="-8" r="6"/><circle cy="8" r="6"/><circle cx="8" r="6"/><circle cx="-8" r="6"/><circle r="5" fill="#ffbc38"/></g>
+  <path id="grass" d="M0 0l-5-10M7 0l6-14" stroke="#36bba0" stroke-linecap="round" stroke-width="5"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h1080v400H0z"/>
+<use href="#cloud" x="-57" y="156"/><use href="#cloud" x="465" y="88"/><use href="#cloud" x="961" y="21"/>
+<use href="#cloud" transform="translate(52 10) scale(.7)"/><use href="#star" x="455" y="65"/><use href="#star" x="111" y="232"/><use href="#star" x="1004" y="198"/>
+<use href="#star" transform="translate(226 38) scale(.66)"/><use href="#star" x="547" y="212"/>
+<path d="M0 238Q120 220 318 320Q529 184 770 298Q968 210 1080 235V400H0" fill="#77dcc4"/>
+<path d="M0 262Q84 245 283 359Q498 255 659 305Q869 331 1080 255V400H0" fill="#a6edb4"/>
+<path d="M0 328Q244 292 507 336T1080 320V400H0" fill="#66e2b4"/>
+<use href="#grass" x="89" y="356"/><use href="#grass" x="492" y="363"/><use href="#grass" x="977" y="389"/><use href="#grass" x="1029" y="296"/>
+<use href="#flower" x="43" y="332"/><use href="#flower" x="532" y="325"/><use href="#flower" x="1021" y="361"/>
+<use href="#flower" transform="translate(142 389) scale(.75)"/><use href="#flower" transform="translate(73 311) scale(.65)"/>
+<use href="#flower" transform="translate(556 346) scale(.65)"/>
+</svg>

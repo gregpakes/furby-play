@@ -1,0 +1,59 @@
+# Furby Play
+
+A touch-friendly Bluetooth remote for a 2016 Furby Connect. Choose from eight antenna colours or ask the toy to say hello, giggle, sing, munch, meow or hiccup. The buttons also work in preview mode, where only the illustration and speech bubble change.
+
+![Furby Play in landscape preview mode](docs/preview.png)
+
+## Use it on an iPad
+
+1. Open the deployed HTTPS address in a regular Safari tab on iPadOS 18 or later. Bookmark the address so you return to the same site.
+2. Install [beacio](https://apps.apple.com/gb/app/beacio/id6761301368). In Settings → Apps → Safari → Extensions, enable beacio and grant it access to the site. Reload the tab. Safari needs a Web Bluetooth extension for this.
+3. Turn on Bluetooth, wake Furby and keep it nearby. Close any other app using the toy.
+4. Tap **Connect Furby**. Approve Bluetooth access and select **Furby**. Once the indicator says **Connected**, tap **Blue** to check the antenna and **Say hi** to check speech.
+5. Leave the tab in the foreground during play. The iPad talks directly to the toy. No companion computer is needed.
+
+**Hardware verification is pending.** The automated tests simulate Bluetooth. The [beacio developer documentation](https://beacio.com/docs) describes support for retrieving previously approved devices. Actual behaviour depends on the extension, permissions and toy firmware.
+
+## What gets remembered
+
+The page saves the browser's site-specific device ID in local storage after a successful connection. On future visits it calls `navigator.bluetooth.getDevices()` and reconnects only to that ID. It never chooses a different toy just because it shares the name Furby.
+
+If the toy sleeps or moves out of range, the open page retries at intervals of 1, 2, 4, 8 and then 12 seconds. Wake the toy and bring the page back to the foreground. iPadOS can suspend background pages.
+
+- **Disconnect** pauses automatic retries until you tap **Reconnect**.
+- **? → Forget this Furby** removes the saved choice and asks the browser to forget the device if supported.
+- Clearing site data, revoking permissions, changing the site address or using a browser without saved-device support may require choosing the toy again.
+
+To check persistence on real hardware, close the tab while connected, reopen the bookmark and check that the same toy connects without a picker. Repeat with the toy asleep, then wake it. If Bluetooth access is missing, check extension and Bluetooth permissions and avoid Private Browsing.
+
+## Deploy on Cloudflare Workers
+
+This is an [assets-only Worker](https://developers.cloudflare.com/workers/static-assets/). Wrangler publishes only the files in `public/`. There is no application backend, account system or analytics. The hosting service delivers the page. Bluetooth commands and the saved device ID stay on the tablet.
+
+Use Node.js 22.21 or later and npm. Run the following from the repository root.
+
+```sh
+npm ci
+npm run check
+npx wrangler login
+npm run deploy
+```
+
+Open the HTTPS URL printed by Wrangler. Use a stable hostname for everyday play. A different preview hostname has its own permissions and storage.
+
+## Local development and tests
+
+```sh
+npm ci
+npx playwright install --only-shell chromium webkit
+npm test
+npm run dev
+```
+
+The test suite runs a protocol test and browser tests against a local Worker. Localhost works for development. An ordinary HTTP address on a home network does not give an iPad the secure context required for Web Bluetooth.
+
+## Credits
+
+The controller uses community documentation from [bluefluff](https://github.com/Jeija/bluefluff/tree/master/doc), including the [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md), and the [FurBLE](https://github.com/pdjstone/furby-web-bluetooth) example. It sends built-in actions, antenna colours and a keepalive. It has no firmware or content upload feature.
+
+Fredoka and Nunito are bundled with their SIL Open Font Licences in `public/fonts/`. This is an unofficial project independent of Hasbro. It includes no Furby Connect World APK or game data.

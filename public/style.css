@@ -1,0 +1,89 @@
+@font-face{font-family:Fredoka;src:url(fonts/fredoka.woff2);font-weight:300 700;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito.woff2);font-weight:200 1000;font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#352653;--violet:#743bea;--led:#ff5598;color:var(--ink);background:#fffaf1;font:800 17px Nunito, sans-serif}
+body{margin:0 auto;width:min(92%,1110px);padding:clamp(16px,3.4vh,40px) 0 36px}
+header,.row,button,h1,#status{display:flex;align-items:center}
+header{gap:16px;margin-bottom:clamp(18px,3vh,32px)}
+h1,h2,button,#words{margin:0;font:600 1.3rem Fredoka,sans-serif}
+h1{font-size:clamp(32px,4vw,46px);letter-spacing:-1px;margin-right:auto;white-space:nowrap}
+h1 img{width:1.12em;margin-right:.22em}
+h1 span{margin-left:.17em;color:var(--violet)}
+h2{font-size:clamp(28px,3vw,37px);letter-spacing:-.02em}
+button{background:white;color:inherit;border:0;cursor:pointer;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .14s}
+button:focus-visible,a:focus-visible{outline:4px solid #4521a9;outline-offset:4px}
+button:active{transform:translateY(3px) scale(.97)}
+button svg{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#connect,#forget{background:var(--violet);box-shadow:0 4px #5323bc;color:white;gap:8px;border-radius:40px;min-height:50px;padding:0 23px;font-size:1.15rem}
+#help,#close{border:2px solid #e8def8;color:#7046bc;border-radius:50%;width:48px;height:48px;font-size:1.6rem}
+#status{gap:8px;color:#766989;font-size:16px}
+#status:before{content:"";width:11px;height:11px;background:#b7adc7;border-radius:50%}
+#status.live:before{background:#13bb86}
+#notice{margin:0 0 16px;text-align:center}
+.scene{border-radius:38px;display:flex;justify-content:space-evenly;align-items:center;background:#a0e9ff url(meadow.svg) center/100% 100% no-repeat;box-shadow:0 5px #3bc897;overflow:hidden;height:clamp(315px,min(40vw,49vh),450px)}
+.friend{position:relative;width:51%;height:100%}
+.pet{position:absolute;left:53%;top:49%;transform:translate(-50%,-50%);height:95%;width:82%;overflow:visible}
+.bulb,.glow{fill:var(--led)}
+.glow{opacity:.45;filter:blur(6px)}
+#words{position:absolute;right:59%;top:9%;z-index:1;background:#fff;border-radius:28px;box-shadow:0 4px #51347c26;font-size:clamp(17px,2.15vw,25px);padding:.45em .9em;transform:rotate(-7deg);white-space:nowrap}
+#words:after{content:"";position:absolute;bottom:-10px;right:25%;width:20px;height:15px;background:white;clip-path:polygon(0 0,85% 0,100% 100%)}
+.lights{width:39%;max-width:420px;margin-right:4%;padding:clamp(18px,2.3vw,32px);text-align:center;background:#fffdf6;border:5px solid white;box-shadow:0 7px #37869835;border-radius:32px}
+.lights h2{font-size:clamp(24px,2.7vw,32px)}
+#palette{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.45vw,22px);margin-top:22px}
+.swatch{width:100%;aspect-ratio:1;position:relative;box-shadow:inset 0 -6px #35115024,inset 0 2px #ffffff61;border-radius:50%;background:var(--tone)}
+.swatch:before{content:"";position:absolute;left:17%;top:15%;width:28%;height:14%;transform:rotate(-35deg);background:#ffffff80;border-radius:50%}
+.swatch[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:4px}
+.swatch[aria-pressed=true]:after{content:"";width:30%;height:14%;transform:translateY(-15%) rotate(-45deg);border:solid white;border-width:0 0 5px 5px;filter:drop-shadow(0 1px 2px #562b6177)}
+.row{margin:clamp(22px,4vh,44px) 0 18px;justify-content:space-between}
+#shuffle{gap:9px;color:#6833cc;background:#eee5ff;box-shadow:0 3px #ddc9ff;border-radius:40px;padding:11px 20px;font-size:1.1rem}
+#actions{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(12px,1.5vw,22px)}
+.action{flex-direction:column;gap:10px;min-height:clamp(115px,17vh,166px);background:var(--bg);border-radius:26px;font-size:clamp(19px,2vw,26px);box-shadow:0 6px var(--shadow);padding:13px}
+.action span{font:normal clamp(42px,5vw,66px)/1.2 "Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.action.picked{transform:translateY(4px);box-shadow:0 2px var(--shadow);outline:3px solid var(--shadow)}
+#hello{--bg:#ffe79b;--shadow:#efc551}
+#tickle{--bg:#ffd4ed;--shadow:#f3a3d0}
+#sing{--bg:#dfd3ff;--shadow:#b9a0f3}
+#snack{--bg:#cef4da;--shadow:#91daac}
+#meow{--bg:#ffdabe;--shadow:#f5b888}
+#hiccup{--bg:#c8edff;--shadow:#91cef1}
+dialog{position:relative;width:min(90%,510px);padding:30px;color:inherit;border:none;border-radius:28px;font-weight:700}
+dialog::backdrop{background:#1e134690}
+dialog h2{padding-right:45px;font-size:28px}
+#close{position:absolute;right:15px;top:15px}
+#support,a{color:#6534c5}
+li{margin-bottom:12px}
+ol{padding-left:1.25em}
+[hidden]{display:none!important}
+@media (hover:hover){button:hover{transform:translateY(-3px)}}
+@media(max-width:900px) and (orientation:portrait){
+  #actions{grid-template-columns:repeat(3,1fr);gap:20px}
+  .scene{height:370px}
+  .action{min-height:146px;font-size:24px}
+  .action span{font-size:56px}
+}
+@media(max-width:740px){
+  header{gap:10px;flex-wrap:wrap}
+  h1{font-size:28px}
+  #connect{padding:0 13px;font-size:16px;min-height:44px}
+  #help{width:44px;height:44px}
+  #status{order:4;width:100%;justify-content:center;font-size:14px}
+  #actions{grid-template-columns:repeat(3,1fr);gap:16px 12px}
+  .action{min-height:100px;gap:3px;border-radius:20px;font-size:19px;padding:10px 5px}
+  .action span{font-size:42px}
+  .scene{flex-direction:column;height:auto;padding-bottom:16px;background-size:auto 61%;background-position:50% top;background-color:#66e2b4;border-radius:28px}
+  .friend{width:min(100%,400px);height:clamp(220px,32vh,320px)}
+  .pet{left:50%;height:99%}
+  #words{right:61%}
+  .lights{width:92%;margin:0;border-radius:24px;padding:12px 16px;border:0}
+  .lights h2{font-size:21px}
+  #palette{margin:13px auto 4px;max-width:270px;gap:14px}
+  .swatch{max-width:55px;justify-self:center}
+  #shuffle{font-size:16px;padding:11px 14px}
+}
+@media(max-width:395px){
+  h1{font-size:24px}
+  #connect{font-size:15px;padding:0 10px}
+  #connect svg{display:none}
+  header{gap:6px}
+}
+@media(max-width:345px){h1 img{display:none}}

@@ -1,0 +1,17 @@
+{
+  "name": "furby-play",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node --test tests/*.test.js && playwright test",
+    "check": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@fontsource-variable/fredoka": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@playwright/test": "^1.66.0",
+    "wrangler": "^4.173.1"
+  }
+}
