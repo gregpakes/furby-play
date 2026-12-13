@@ -163,7 +163,7 @@ palette.forEach((name, i) => {
 });
 
 const playArea = activities(connection, light, tones, ()=>connection.toy.colour(selected || palette[0]));
-const syncCinema = cinema(connection,playArea.sync);
+const syncCinema = cinema(connection,playArea.sync,playArea.gardenFriends);
 const syncTheatre = theatre(connection,playArea.sync);
 const syncDictionary = dictionary(connection,playArea.sync,playArea.vocabulary);
 dialog.addEventListener('close', playArea.sync);

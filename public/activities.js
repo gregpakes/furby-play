@@ -330,5 +330,5 @@ export function activities(connection, light, tones, restoreLight) {
   }
   for (const button of buttons) button.onclick = () => choose(button.dataset.mode);
   choose('play');
-  return { sync, pause, stopMusic, vocabulary:island.vocabulary };
+  return { sync, pause, stopMusic, vocabulary:island.vocabulary, gardenFriends:island.gardenFriends };
 }

@@ -3,7 +3,7 @@ import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
 import { cafe } from './furby.js';
-import { friends, games, worldKey, load, save, refresh, hatch, careFor, playTogether, meters, chores, wish } from './progress.js';
+import { friends, games, worldKey, load, save, refresh, hatch, careFor, playTogether, gardenFriends, toggleVisit, meters, chores, wish } from './progress.js';
 import { petArt } from './art.js';
 import { gardenMarkup, gardenView, bondText } from './garden.js';
 import { clubs, startGame } from './games.js';
@@ -106,9 +106,10 @@ export function world(connection, light, switchView) {
   }
   function updateBond() {
     const info = island.querySelector('.palInfo');
-    info.hidden = snacks || state.pets.length<2;
+    const present = gardenFriends(state);
+    info.hidden = snacks || present.length<2;
     if (info.hidden) return;
-    info.textContent = bondText(state,state.active) || 'Play together to make friends!';
+    info.textContent = bondText(state,state.active,present) || 'Play together to make friends!';
   }
   function join(move,answer,styled) {
     if (!garden) return;
@@ -130,21 +131,24 @@ export function world(connection, light, switchView) {
   }
 
   function collection() {
-    island.innerHTML = `<div class="pageTitle"><h2>My friends · ${state.pets.length}/6</h2>${eggButton()}</div>
+    island.innerHTML = `<div class="pageTitle"><h2>My friends · ${state.pets.length}/6</h2>
+      <span id="gardenCount" role="status"></span>${state.pets.length<friends.length ? eggButton() : ''}</div>
       <div class="friends">${friends.map((f,i) => {
         const owned = !!state.pets[i];
         const ready = canHatch() && i === state.pets.length;
-        return `<button ${owned ? 'data-friend="'+i+'"' : ready ? 'data-hatch' : 'disabled'}
-          aria-pressed="${i === state.active}">${petArt(i,!owned)}
-          <b></b><small>${owned ? f[1]+' · '+cafe[f[2]].icon : ready ? 'Ready!' : f[3]+' ★'}</small></button>`;
+        return `<div class="friendCard">
+          <button ${owned ? 'data-friend="'+i+'"' : ready ? 'data-hatch' : 'disabled'}>
+            ${petArt(i,!owned)}<b></b><small>${owned ? f[1]+' · '+cafe[f[2]].icon : ready ? 'Ready!' : f[3]+' ★'}</small>
+          </button>
+          ${owned ? '<button data-visit="'+i+'"></button>' : ''}
+        </div>`;
       }).join('')}</div>
       <form id="naming"><label for="nickname">Pet name</label><input id="nickname" maxlength="18" autocomplete="off" required>
         <button>Save &amp; play</button></form>`;
     island.querySelectorAll('.friends b').forEach((b,i) => {
       b.textContent = state.pets[i]?.name || (i === state.pets.length && canHatch() ? 'Hatch!' : 'Mystery egg');
     });
-    island.querySelectorAll('.friends button').forEach((btn,i)=>{
-      if (!state.pets[i]) return;
+    island.querySelectorAll('[data-friend]').forEach((btn,i)=>{
       const bond = bondText(state,i);
       const learned = state.pets.filter((_,j)=>state.garden.learned[i] & (1<<j)).length;
       if (!bond && !learned) return;
@@ -152,13 +156,27 @@ export function world(connection, light, switchView) {
       caption.textContent = [bond,learned ? learned+' dance'+(learned===1?'':'s')+' learned' : ''].filter(Boolean).join(' · ');
       btn.append(caption);
     });
-    el('nickname').value = friend().name;
+    updateCollection();
     el('naming').onsubmit = event => {
       event.preventDefault();
       friend().name = el('nickname').value.trim() || friend().name;
       store();
       show('home', 'That’s me!');
     };
+  }
+  function updateCollection(resetName = true) {
+    const count = gardenFriends(state).length;
+    el('gardenCount').textContent = count===1 ? 'Keep one friend in the garden' : count+' in the garden';
+    island.querySelectorAll('[data-friend]').forEach((button,i)=>{
+      const p = state.pets[i];
+      button.disabled = p.away;
+      button.setAttribute('aria-pressed',String(i===state.active));
+      const visit = button.nextElementSibling;
+      visit.disabled = !p.away && count===1;
+      visit.textContent = p.away ? 'Bring in' : visit.disabled ? 'In the garden' : 'Send away';
+      visit.setAttribute('aria-label',visit.textContent+' · '+p.name);
+    });
+    if (resetName) el('nickname').value = friend().name;
   }
   function menu() {
     island.innerHTML = `<div class="pageTitle"><h2>Pick a game</h2><b>Earn 2 ★ per win</b></div>
@@ -259,7 +277,12 @@ export function world(connection, light, switchView) {
     else if ('friend' in d) {
       state.active = Number(d.friend);
       store();
-      show('friends');
+      updateCollection();
+    } else if ('visit' in d) {
+      const previous = state.active;
+      toggleVisit(state,Number(d.visit));
+      store();
+      updateCollection(previous!==state.active);
     } else if ('hatch' in d && hatch(state)) {
       store();
       light(3);
@@ -390,6 +413,7 @@ export function world(connection, light, switchView) {
     if (button) button.textContent = styleLabel(state.style);
   }
   return {touch, pause, sync, friend, accept, vocabulary, setStyle,
+    gardenFriends:()=>gardenFriends(state),
     get style(){ return state.style; },
     get visible(){ return !root.hidden; },
     get garden(){ return snacks ? null : garden; },

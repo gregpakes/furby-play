@@ -1127,6 +1127,47 @@ test('garden passes the ball, copies dances and shares hugs using real sensor pa
   await expect(page.locator('.palInfo')).toContainText('Pip ♡ 3');
 });
 
+test('send friends away and bring them back without changing who gets care or plays catch',async({page})=>{
+  await page.addInitScript(()=>{ Math.random=()=>0; });
+  await openGarden(page);
+  const friends = page.locator('.worldTabs [data-tab=friends]');
+  const home = page.locator('.worldTabs [data-tab=home]');
+  await page.locator('[data-move=catch]').tap();
+  await friends.tap();
+  await page.getByRole('button',{name:'Send away · Mochi'}).tap();
+  await expect(page.locator('[data-friend="1"]')).toBeDisabled();
+  await home.tap();
+  await expect(page.locator('.buddy span')).toHaveText(['Pip','Fin']);
+  await page.clock.runFor(12200);
+  await expect(page.locator('.bubble')).toHaveText('Fin caught it!');
+  await page.locator('[data-move=catch]').tap();
+  await page.clock.runFor(1100);
+  await expect(page.locator('.bubble')).toHaveText('Pip caught it!');
+  await friends.tap();
+  await page.getByRole('button',{name:'Send away · Pip'}).tap();
+  await expect(page.locator('#nickname')).toHaveValue('Fin');
+  await expect(page.locator('[data-visit="2"]')).toBeDisabled();
+  await page.reload();
+  await expect(page.locator('.buddy span')).toHaveText(['Fin']);
+  await expect(page.locator('.palInfo')).toBeHidden();
+  await page.locator('[data-move=hug]').tap();
+  await expect(page.locator('.bubble')).toHaveText('A hug for Fin!');
+  await page.locator('[data-cinema]').tap();
+  await expect(page.locator('.spectator')).toHaveCount(1);
+  await expect(page.locator('.spectator #coat2')).toHaveCount(1);
+  await page.locator('#cinema [data-close]').tap();
+  await friends.tap();
+  await page.getByRole('button',{name:'Bring in · Mochi'}).tap();
+  await home.tap();
+  await expect(page.locator('.buddy span')).toHaveText(['Mochi','Fin']);
+  await expect(page.locator('.name')).toContainText('Fin');
+  await page.locator('[data-pal="1"]').tap();
+  await page.locator('.careButtons [data-care=clean]').tap();
+  const saved = await page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v1')));
+  expect(saved.pets.map(p=>p.clean)).toEqual([50,95,50]);
+  expect(saved.garden.bonds).toEqual({'0-1':1,'0-2':1});
+});
+
 test('idle friends play quietly without awarding progress or sending reactions',async({page})=>{
   await page.addInitScript(()=>{ Math.random=()=>0; });
   await openGarden(page);

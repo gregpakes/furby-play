@@ -124,9 +124,12 @@ test('D1 keeps only the newest five versions and honours conditional writes',asy
 test('touch-only garden play survives encrypted recovery with friends and dances intact',async({page})=>{
   await open(page);
   await page.evaluate(()=>{
-    localStorage.setItem('furby.world.v1',JSON.stringify({stars:3,pets:[{},{}]}));
+    localStorage.setItem('furby.world.v1',JSON.stringify({stars:8,pets:[{},{},{}]}));
     window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v1'}));
   });
+  await page.locator('.worldTabs [data-tab=friends]').tap();
+  await page.getByRole('button',{name:'Send away · Fin'}).tap();
+  await page.locator('.worldTabs [data-tab=home]').tap();
   await page.locator('[data-pal="1"]').tap();
   await page.locator('[data-move=dance]').tap();
   await expect(page.locator('.palInfo')).toContainText('Pip ♡ 1');
@@ -140,6 +143,7 @@ test('touch-only garden play survives encrypted recovery with friends and dances
   await expect(page.locator('.palInfo')).toContainText('Pip ♡ 1');
   await page.locator('.worldTabs [data-tab=friends]').tap();
   await expect(page.locator('.friends')).toContainText('1 dance learned');
+  await expect(page.getByRole('button',{name:'Bring in · Fin'})).toBeVisible();
 });
 
 test('an unfinished bath survives cloud recovery and can be finished without a toy',async({page})=>{

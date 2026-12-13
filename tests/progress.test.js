@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { favouritePal, playTogether, careFor, hatch, restore, refresh, wish } from '../public/progress.js';
+import { favouritePal, playTogether, gardenFriends, toggleVisit, careFor, hatch, restore, refresh, wish } from '../public/progress.js';
 
 test('daily tasks award once, then reset by local day, games remain repeatable',()=>{
   const s = restore();
@@ -100,6 +100,38 @@ test('garden friendships follow friends through hatching, renaming and restoring
   assert.equal(s.pets[2].hugs,7);
   assert.deepEqual(restore({...s,garden:{bonds:{'0-1':10001,'1-2':-1,'2-3':10},learned:[255,-1]}}).garden,
     {bonds:{'0-1':9999},learned:[7,0,0]});
+});
+
+test('away friends keep their slots and progress but sit out garden play',()=>{
+  const s = restore({stars:15,pets:[{},{name:'Dot',bath:'brush'},{}],active:1,garden:{bonds:{'0-1':6}}});
+  assert.deepEqual(gardenFriends(s),[0,1,2]);
+  toggleVisit(s,1);
+  assert.equal(s.active,0);
+  const away = structuredClone(s.pets[1]);
+  playTogether(s,'catch',0,2);
+  playTogether(s,'dance',2);
+  playTogether(s,'hug',0);
+  assert.deepEqual(s.pets[1],away);
+  assert.deepEqual(s.garden,{bonds:{'0-1':6,'0-2':3},learned:[4,0,4]});
+  assert.equal(favouritePal(s,0,gardenFriends(s)).pal,2);
+  assert.equal(favouritePal(s,0).pal,1);
+  assert.ok(hatch(s));
+  const back = restore(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual(gardenFriends(back),[0,2,3]);
+  toggleVisit(back,1);
+  assert.equal(back.active,3);
+  assert.deepEqual(back.pets[1],{...away,away:false});
+  assert.deepEqual(gardenFriends(back),[0,1,2,3]);
+});
+
+test('one friend always stays available, including after a malformed restore',()=>{
+  const s = restore({stars:3,pets:[{away:true},{away:true}],active:1});
+  toggleVisit(s,1);
+  assert.deepEqual(gardenFriends(s),[1]);
+  assert.equal(s.active,1);
+  const other = restore({stars:3,pets:[{away:true},{away:'true'}],active:0});
+  assert.deepEqual(gardenFriends(other),[1]);
+  assert.equal(other.active,1);
 });
 
 test('bath steps belong to each friend and only a finished wash earns the daily reward',async()=>{
