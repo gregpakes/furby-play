@@ -443,6 +443,8 @@ test('fishing by tail, stars, hatch and sticker persist together', async ({page}
 test('tilt to fly and press the head to dive', async ({page}) => {
   await page.clock.install();
   await mockBluetooth(page);
+  // Keep the 75 ms noise sample below the 230 ms tilt threshold even on a busy runner.
+  await page.clock.pauseAt(new Date(Date.now()+1000));
 
   await page.locator('#primary [data-page=games]').tap();
   await page.locator('[data-club=flying]').tap();
