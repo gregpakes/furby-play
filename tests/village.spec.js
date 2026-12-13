@@ -454,6 +454,38 @@ test('collecting a third trip gift unlocks Explorer for the helper who went',asy
   await expect(page.locator('.badges').nth(1)).toContainText('Explorer');
 });
 
+for (const [width,height] of [[320,640],[1024,768]]) {
+  test('tapping a trait notice dismisses it without navigating at '+width+'px',async({page})=>{
+    await page.setViewportSize({width,height});
+    await visitVillage(page,{pets:[{moves:{catch:2}}]});
+    const play=page.locator('[data-move=catch]');
+    await play.tap();
+    const notice=page.locator('#traitNews');
+    await expect(notice).toContainText('Pip unlocked Ball star!');
+    // A real touch must land on the reward, even over a navigation button.
+    const box=await notice.boundingBox();
+    await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+    await expect(notice).toBeEmpty({timeout:1000});
+    await expect(play).toBeVisible();
+    await page.locator('.worldTabs [data-tab=friends]').tap();
+    await expect(page.locator('.badges')).toContainText('Ball star');
+  });
+}
+
+test('the Games menu names the selected friend and shows All games only during play',async({page})=>{
+  await visitVillage(page,{stars:3,active:1,pets:[{},{}]});
+  await page.locator('#primary [data-page=games]').tap();
+  const title=page.getByRole('heading',{name:'Play with Mochi'});
+  const back=page.getByRole('button',{name:/All games/});
+  await expect(title).toBeVisible();
+  await expect(back).toBeHidden();
+  await page.locator('[data-club=fishing]').tap();
+  await expect(title).toBeHidden();
+  await back.tap();
+  await expect(title).toBeVisible();
+  await expect(back).toBeHidden();
+});
+
 test('a friend’s next hint, discovery and badge follow them through a visit and reload',async({page})=>{
   await page.setViewportSize({width:320,height:640});
   await visitVillage(page,{stars:3,pets:[{name:'<img src=x>',moves:{catch:2}},{}]});

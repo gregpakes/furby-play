@@ -69,8 +69,9 @@ export function world(connection, light, navigate) {
   root.innerHTML = `<div class="worldTabs"><nav class="subnav" aria-label="Furby World">${Object.entries(tabs).map(([id,title]) =>
     `<button data-tab="${id}">${title}</button>`).join('')}
     </nav><h2 id="gamesTitle" hidden></h2><button data-page="games" hidden>‹ All games</button><b id="stars"></b></div>
+    <div id="island"></div>
     <div id="traitNews" role="status" aria-atomic="true"></div>
-    <div id="island"></div><p id="saveWarning" role="status" hidden>Progress lasts for this visit only. Safari couldn’t save it.</p>`;
+    <p id="saveWarning" role="status" hidden>Progress lasts for this visit only. Safari couldn’t save it.</p>`;
   const island = el('island');
   const queueBackup = backups(() => state, restored => {
     state = restored;
@@ -90,9 +91,12 @@ export function world(connection, light, navigate) {
       groups.get(trait.id).names.push(pet.name);
     }
     for (const {trait,names} of groups.values()) {
-      const line=document.createElement('div');
-      line.innerHTML=`<span>${trait.icon}</span><strong></strong><small>${trait.effect}</small>`;
+      const line=document.createElement('button');
+      line.type='button';
+      line.title='Dismiss this notice';
+      line.innerHTML=`<span aria-hidden="true">${trait.icon}</span><strong></strong><small>${trait.effect}</small><span aria-hidden="true">×</span>`;
       line.querySelector('strong').textContent=names.join(', ')+' unlocked '+trait.name+'!';
+      line.onclick=()=>line.remove();
       el('traitNews').append(line);
     }
     newsTimer=setTimeout(clearNews,6000);
