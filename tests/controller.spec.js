@@ -127,3 +127,50 @@ test('preview works without Bluetooth and provides iPad setup help', async ({pag
     if (width >= 768) expect(await page.locator('#actions').evaluate(node => node.getBoundingClientRect().bottom)).toBeLessThan(height);
   }
 });
+
+test('beacio becoming available updates help and waits for a tap before opening the picker', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'bluetooth', {value:undefined}));
+  await page.goto('/');
+  await page.locator('#connect').tap();
+  await expect(page.locator('#support')).toContainText('unavailable in this tab');
+  await expect(page.locator('#setup')).toBeVisible();
+  await page.evaluate(() => {
+    window.picks = 0;
+    Object.defineProperty(navigator, 'beacio', {value:{
+      async requestDevice() {
+        window.picks++;
+        throw new DOMException('Cancelled', 'NotFoundError');
+      }
+    }});
+    window.dispatchEvent(new Event('beacio:extension:ready'));
+  });
+  await expect(page.locator('#setup')).toBeHidden();
+  await expect(page.locator('#support')).toContainText('beacio is ready');
+  expect(await page.evaluate(() => window.picks)).toBe(0);
+  await page.locator('#retry').tap();
+  await expect(page.locator('#notice')).toContainText('No Furby selected');
+  expect(await page.evaluate(() => window.picks)).toBe(1);
+});
+
+test('Home Screen web app without the extension explains how to switch to Safari', async ({page}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'bluetooth', {value:undefined});
+    Object.defineProperty(navigator, 'standalone', {value:true});
+  });
+  await page.goto('/');
+  await page.locator('#connect').tap();
+  await expect(page.locator('#shortcut')).toContainText('Open as Web App');
+  await expect(page.locator('#shortcut')).toBeVisible();
+  await expect(page.getByRole('link', {name:'Open in Safari'})).toHaveAttribute('href', 'x-safari-https://furby-play.com/');
+  await expect(page.locator('#setup')).toBeHidden();
+});
+
+test('an inactive extension shows permission guidance without an install link', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'bluetooth', {value:undefined}));
+  await page.goto('/');
+  await page.evaluate(() => { document.documentElement.dataset.beacioInstalled = 'true'; });
+  await page.locator('#connect').tap();
+  await expect(page.locator('#support')).toContainText('beacio is detected');
+  await expect(page.locator('#store')).toBeHidden();
+  await expect(page.locator('#retry')).toHaveText('Reload page');
+});

@@ -1,5 +1,5 @@
 import { actions, colours } from './furby.js';
-import { Connection } from './connection.js';
+import { Connection, bluetoothAPI } from './connection.js';
 
 const el = id => document.getElementById(id);
 const dialog = document.querySelector('dialog');
@@ -28,29 +28,71 @@ function render(state, remembered) {
   }[state];
   el('notice').hidden = !note;
   el('notice').textContent = note || '';
+  if (dialog.open) updateHelp();
   if (live) {
     words.textContent = 'Ready!';
     if (selected) connection.toy.colour(selected);
   }
 }
 
-function help() {
+function updateHelp() {
+  const api = bluetoothAPI();
+  const standalone = navigator.standalone === true ||
+    (navigator.maxTouchPoints > 1 && matchMedia('(display-mode: standalone)').matches);
+  const { beacioInstalled, beacioExtension } = document.documentElement.dataset;
+  const detected = !!navigator.beacio || beacioInstalled === 'true' || beacioExtension === 'true';
+  const ready = window.isSecureContext && !!api;
+  const showSetup = window.isSecureContext && !api && !standalone;
+  el('setup').hidden = !showSetup;
+  el('store').hidden = detected;
+  el('shortcut').hidden = !window.isSecureContext || !!api || !standalone;
+  el('pairing').hidden = !ready;
+  el('retry').hidden = !showSetup && (!ready || connection.busy || connection.state === 'connected');
+  el('retry').textContent = ready ? 'Connect Furby' : 'Reload page';
+
   if (!window.isSecureContext) {
-    support.textContent = 'Open the secure HTTPS link for this page to use Bluetooth.';
-  } else if (!navigator.bluetooth?.requestDevice) {
-    support.textContent = 'This browser needs Web Bluetooth. You can preview the buttons while you set it up.';
-  } else if (!navigator.bluetooth.getDevices) {
-    support.textContent = 'This browser may ask you to select Furby again after you close the page.';
+    support.textContent = 'Open https://furby-play.com in Safari to use Bluetooth.';
+  } else if (ready) {
+    support.textContent = connection.state === 'connected' ? 'Furby is connected.' :
+      api === navigator.beacio ? 'beacio is ready to connect.' : 'Web Bluetooth is available.';
+    el('remember').textContent = api.getDevices
+      ? 'Use the same tab or Safari profile to reconnect automatically. Disconnect pauses this until you tap Reconnect.'
+      : 'This browser may ask you to choose Furby again when you reopen the page.';
+  } else if (standalone) {
+    support.textContent = 'This Home Screen web app can’t use the Safari extension.';
   } else {
-    support.textContent = 'After the first connection, we’ll look for the same Furby automatically whenever you open this page. Disconnect pauses this until you tap Reconnect.';
+    support.textContent = detected
+      ? 'beacio is detected, but Bluetooth access isn’t ready. Check its permission for this site.'
+      : 'Web Bluetooth is unavailable in this tab. If beacio is already installed, check its Safari permissions.';
   }
+}
+
+function help() {
+  updateHelp();
   dialog.showModal();
 }
 
+// Extension permission can change while the setup screen is open. Never
+// open a device picker from these events. It needs a deliberate user tap.
+function refreshAccess() {
+  if (dialog.open) updateHelp();
+  if (bluetoothAPI()?.getDevices && connection.state === 'permission') connection.resume();
+}
+window.addEventListener('beacio:extension:ready', refreshAccess);
+window.addEventListener('focus', refreshAccess);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && dialog.open) updateHelp();
+});
+
 el('connect').onclick = () => {
   if (connection.busy || connection.state === 'connected') connection.pause();
-  else if (!navigator.bluetooth?.requestDevice) help();
+  else if (!bluetoothAPI()) help();
   else connection.pair();
+};
+el('retry').onclick = () => {
+  if (!bluetoothAPI()) return location.reload();
+  dialog.close();
+  if (!connection.busy && connection.state !== 'connected') connection.pair();
 };
 el('help').onclick = help;
 el('close').onclick = () => dialog.close();

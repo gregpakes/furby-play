@@ -7,7 +7,7 @@ A touch-friendly Bluetooth remote for a 2016 Furby Connect. Choose from eight an
 ## Use it on an iPad
 
 1. Open [furby-play.com](https://furby-play.com/) in a regular Safari tab on iPadOS 18 or later. Bookmark the address so you return to the same site.
-2. Install [beacio](https://apps.apple.com/gb/app/beacio/id6761301368). In Settings → Apps → Safari → Extensions, enable beacio and grant it access to the site. Reload the tab. Safari needs a Web Bluetooth extension for this.
+2. Install [beacio](https://apps.apple.com/gb/app/beacio/id6761301368). In Settings → Apps → Safari → Extensions → beacio, turn on **Allow Extension** for your Safari profile. Under **Permissions**, allow this site. If only **Other Websites** appears, beacio's [iPad instructions](https://beacio.com/setup) recommend setting it to **Allow**, which gives the extension access across websites. Reload the Safari tab.
 3. Turn on Bluetooth, wake Furby and keep it nearby. Close any other app using the toy.
 4. Tap **Connect Furby**. Approve Bluetooth access and select **Furby**. Once the indicator says **Connected**, tap **Blue** to check the antenna and **Say hi** to check speech.
 5. Leave the tab in the foreground during play. The iPad talks directly to the toy. No companion computer is needed.

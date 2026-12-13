@@ -102,13 +102,27 @@
   <dialog aria-labelledby="title">
     <button id="close" aria-label="Close">×</button>
     <h2 id="title">Connect your Furby</h2>
-    <p id="support"></p>
-    <ol>
-      <li>Turn on Bluetooth and wake your 2016 Furby Connect. Keep it close.</li>
-      <li>On iPad, install <a href="https://apps.apple.com/gb/app/beacio/id6761301368" target="_blank" rel="noopener">beacio</a> and enable it in Safari under Settings → Apps → Safari → Extensions. Allow it on this site, then reload the page.</li>
-      <li>Tap <b>Connect Furby</b>, choose <b>Furby</b> and try a colour.</li>
-    </ol>
-    <p>Bookmark this page and use the same Safari profile each time. Keep the tab open during play. If Furby goes to sleep, wake it and wait a few seconds.</p>
+    <p id="support" role="status"></p>
+    <div id="setup" hidden>
+      <ol>
+        <li>Open <b>furby-play.com</b> in a regular Safari tab. Avoid Private Browsing and in-app browsers.</li>
+        <li>Go to <b>Settings → Apps → Safari → Extensions → beacio</b>. Turn on <b>Allow Extension</b>.</li>
+        <li>Under <b>Permissions</b>, allow <b>furby-play.com</b>. If you only see <b>Other Websites</b>, choosing <b>Allow</b> gives beacio access across sites.</li>
+        <li>Return to Safari and reload this page.</li>
+      </ol>
+      <p><a href="https://beacio.com/setup-verify" target="_blank" rel="noopener">Check beacio in Safari</a></p>
+      <p id="store">Missing from Extensions? <a href="https://apps.apple.com/gb/app/beacio/id6761301368" target="_blank" rel="noopener">Get beacio</a></p>
+    </div>
+    <div id="shortcut" hidden>
+      <a id="openSafari" href="x-safari-https://furby-play.com/">Open in Safari</a>
+      <p>If the button doesn’t open Safari, type <b>furby-play.com</b> in Safari.</p>
+      <p>For a working shortcut, tap <b>Share → Add to Home Screen</b> in Safari. Turn off <b>Open as Web App</b>, then tap <b>Add</b>.</p>
+    </div>
+    <div id="pairing" hidden>
+      <p>Turn on Bluetooth, wake your 2016 Furby Connect and keep it close. Choose <b>Furby</b> when asked. Allow Bluetooth access if prompted, then try a colour.</p>
+      <p id="remember"></p>
+    </div>
+    <button id="retry">Reload page</button>
     <button id="forget">Forget this Furby</button>
   </dialog>
 </body>

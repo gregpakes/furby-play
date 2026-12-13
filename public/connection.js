@@ -3,6 +3,12 @@ import { Furby } from './furby.js';
 const savedKey = 'furby.device';
 const pausedKey = 'furby.paused';
 
+// Read on demand. Safari may supply the extension after the page has loaded.
+export function bluetoothAPI() {
+  if (typeof navigator.beacio?.requestDevice === 'function') return navigator.beacio;
+  if (typeof navigator.bluetooth?.requestDevice === 'function') return navigator.bluetooth;
+}
+
 function read(key) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
@@ -70,7 +76,7 @@ export class Connection {
     }
     clearTimeout(this.#timer);
     const generation = ++this.#generation;
-    const bluetooth = navigator.bluetooth;
+    const bluetooth = bluetoothAPI();
     if (!this.#device) {
       if (!bluetooth?.getDevices) return this.#show('permission');
       this.#show('restoring');
@@ -94,7 +100,7 @@ export class Connection {
     this.#paused = false;
     save(pausedKey, null);
     if (this.remembered && this.state !== 'permission') return this.resume();
-    return this.toy.connect(navigator.bluetooth);
+    return this.toy.connect(bluetoothAPI());
   }
 
   pause() {

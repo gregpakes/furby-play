@@ -51,6 +51,9 @@ dialog::backdrop{background:#1e134690}
 dialog h2{padding-right:45px;font-size:28px}
 #close{position:absolute;right:15px;top:15px}
 #support,a{color:#6534c5}
+#retry,#openSafari{background:var(--violet);color:white;min-height:48px;border-radius:24px;padding:0 22px}
+#openSafari{display:inline-flex;align-items:center;text-decoration:none}
+#forget{margin-top:14px}
 footer{text-align:center;color:#766989;font-size:14px;font-weight:700;margin:30px 0 0}
 li{margin-bottom:12px}
 ol{padding-left:1.25em}
