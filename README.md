@@ -72,6 +72,10 @@ Food and cleaning supplies fill the whole bar and count towards today’s list. 
 
 ![Pip wants a snack and Fin needs a nap. Feed is highlighted for Pip.](docs/village.png)
 
+Choose **Pet & cuddle** under the care buttons for a bigger picture of your friend. Tap to say hello, slide slowly across them to stroke, swipe quickly across to tickle or hold still and release for a cuddle. The four buttons do the same things. After a few quick pokes your friend may ask for a moment to rest.
+
+You can also use those gestures on the selected friend in the village. Keep your finger on the friend as you stroke or tickle. Drag them to a landmark to send a helper.
+
 Tap **Play catch**, **Dance** or **Group hug**. With a toy, lift Furby to pass the ball, wiggle the antenna to teach the group the selected friend’s dance or pat the head for a hug. Friends wander around, greet arrivals and play with nearby friends. These little moments stay quiet and leave progress unchanged.
 
 #### Trips and clubs
@@ -89,6 +93,10 @@ After you collect two gifts from the same spot with the same friend, they may of
 ### Friends
 
 Open **World → Friends** to see who’s in the village. Pip starts there. Five more friends unlock at 3, 8, 15, 24 and 35 total stars. Tap a ready egg to hatch it. The [Egg nest](#care) adds 18 other friends, bringing the collection to 24. Existing hatchling stickers unlock their friends automatically. Tap **Bring in** to invite them to the village.
+
+When a new friend hatches, a resident says hello. Follow the purple ring or choose any of the four touches to fill three hearts. Tap **Play together** to visit the village, or **Skip** to go straight there. The friend is saved as soon as the egg hatches, even if you leave the welcome early. Returning friends keep their names and progress.
+
+![Pip welcomes Mochi. Three empty hearts and a purple ring around Tap show where to start.](docs/welcome.png)
 
 - **Send away** gives a friend a break. If you send away the selected friend, another takes their place. At least one friend stays in the village.
 - **Bring in** returns a friend with their progress intact. When six friends are already playing, a new arrival gives another friend a break. Only friends in the village join group play and the [Movie Theatre](#movie-theatre) audience.

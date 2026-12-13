@@ -1,3 +1,4 @@
+import { trackTouch } from './petting.js';
 import { petArt } from './art.js';
 import { landmark, supplyIcon } from './landmarks.js';
 import { gardenFriends, refresh, need, requestedSupply } from './progress.js';
@@ -39,6 +40,7 @@ export function villageHelp() {
           Tap a friend who needs help. Look for the button with a purple ring.
           Open <b>Care bag</b> to see what they like. Either item in a pair helps.
           <b>Feed</b> and <b>Wash</b> are free.
+          Choose <b>Pet &amp; cuddle</b> to stroke, tickle or hold them.
         </div>
       </section>
       <section>${landmark('tree')}
@@ -62,6 +64,7 @@ export function villageHelp() {
       <section>${petArt(1,true)}
         <div><h3>Hatch a friend</h3>
           Win games or collect club gifts to earn stars. When you have enough, tap <b>Hatch an egg!</b>
+          Fill three hearts to welcome your friend or tap <b>Skip</b>.
           Got all six star friends? In <b>Care</b>, try the <b>Food Cannon</b>, then the <b>Toilet</b> and <b>Egg nest</b>.
         </div>
       </section>
@@ -75,7 +78,7 @@ export function mapMarkup(v) {
     '<button class="toNest" data-nest><img src="nest.svg" alt=""><span>Egg nest</span></button>';
 }
 
-export function villageView(root,state,store,react,focus) {
+export function villageView(root,state,store,react,focus,pet) {
   const {village:v,pets} = state;
   const present = gardenFriends(state);
   let selected, club, alarm, opened, step;
@@ -377,7 +380,7 @@ export function villageView(root,state,store,react,focus) {
     // Use the same eligibility and reward rules as the tap controls.
     if (find('[data-task=send]')) task('send');
     else if (changed) store();
-  });
+  },pet);
   render();
   return {
     get selected(){return selected;},select,reveal,hint,guide,
@@ -386,8 +389,8 @@ export function villageView(root,state,store,react,focus) {
 }
 
 // Capture only gestures that start on a friend. The rest of the map scrolls
-// normally. A short tap goes through the usual care and petting controls.
-function dragFriends(map,signal,drop) {
+// normally. Once a pointer leaves the friend, only a drop can complete it.
+function dragFriends(map,signal,drop,pet) {
   let drag, suppressClick=false;
   function cancel() {
     if (!drag) return;
@@ -403,8 +406,10 @@ function dragFriends(map,signal,drop) {
   function move(e) {
     if (!drag || drag.pointer!==e.pointerId) return;
     const {clientX:x,clientY:y}=e;
+    drag.trace.move(e);
     if (!drag.ghost) {
       if (Math.hypot(x-drag.x,y-drag.y)<10) return;
+      if (drag.pal.contains(document.elementFromPoint(x,y))) return;
       drag.ghost=drag.pal.querySelector('svg').cloneNode(true);
       drag.ghost.classList.add('carried');
       drag.pal.classList.add('lifting');
@@ -428,17 +433,21 @@ function dragFriends(map,signal,drop) {
     map.classList.add('handling');
     const paused=pal.getAnimations().filter(a=>a.playState==='running');
     for (const animation of paused) animation.pause();
-    drag={pal,pointer:e.pointerId,x:e.clientX,y:e.clientY,paused};
+    drag={pal,pointer:e.pointerId,x:e.clientX,y:e.clientY,paused,trace:trackTouch(e)};
     pal.setPointerCapture(e.pointerId);
   },{signal});
   map.addEventListener('pointermove',move,{signal});
   map.addEventListener('pointerup',e=>{
     if (!drag || drag.pointer!==e.pointerId) return;
     move(e);
-    const {target,pal,ghost}=drag;
+    const {target,pal,ghost,trace}=drag;
+    const kind=trace.finish(e);
     cancel();
     if (target) drop(Number(pal.dataset.pal),target.dataset.place);
-    else if (!ghost && e.pointerType==='touch') {
+    else if (!ghost && kind!=='tap') {
+      suppressClick=true;
+      if (kind && pal.hasAttribute('data-pet')) pet(kind);
+    } else if (!ghost && e.pointerType==='touch') {
       // A drop can scroll the panel into view. Handle the next tap on the
       // captured friend, without relying on a delayed compatibility click.
       suppressClick=true;
@@ -449,8 +458,12 @@ function dragFriends(map,signal,drop) {
     if (e.cancelable && e.target.closest('.buddy')) e.preventDefault();
   },{signal,passive:false});
   function interrupted(e) {
-    if (drag?.pointer===e.pointerId) cancel();
+    if (drag && (e.type==='scroll' || drag.pointer===e.pointerId)) {
+      suppressClick=true;
+      cancel();
+    }
   }
+  window.addEventListener('scroll',interrupted,{signal});
   map.addEventListener('lostpointercapture',interrupted,{signal});
   map.addEventListener('pointercancel',interrupted,{signal});
   map.addEventListener('click',e=>{

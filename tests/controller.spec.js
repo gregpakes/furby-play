@@ -530,8 +530,8 @@ test('fishing by tail, stars, hatch and sticker persist together', async ({page}
   expect(verbs).toEqual([[39,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],
     [24,1,0,0],[24,1,1,0],[14,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],[18,0,1,4]]);
   await page.locator('[data-hatch]').tap();
-  await expect(page.locator('.bubble')).toHaveText('Pip says hi to Mochi!');
-  await expect(page.locator('.name')).toContainText('Mochi');
+  await expect(page.locator('.petGreeting')).toHaveText('Pip says hi to Mochi!');
+  await expect(page.locator('#petTitle')).toContainText('Mochi');
   await page.reload();
   await expect(page.locator('.name')).toContainText('Mochi');
   await page.locator('.worldTabs [data-tab=stickers]').tap();
@@ -1027,7 +1027,7 @@ test('Furby leads melon, toilet and egg play with simulated sensor packets, no t
   await press(1);
   await press(1);
   await verify([39,0,4,0]);
-  await expect(page.locator('.careCall')).toContainText('Pebble hatched');
+  await expect(page.locator('#petTitle')).toContainText('Pebble hatched');
   await expect(page.locator('#stars')).toContainText('4');
   expect(await page.evaluate(()=>window.heardTablet)).toBeFalsy();
   await page.reload();
@@ -1064,7 +1064,7 @@ test('saved stage survives closing World, a reload, and resuming a part-hatched 
   await expect(page.locator('.careCall')).toContainText('1/3');
   await tap('[data-do=crack]');
   await tap('[data-do=crack]');
-  await expect(page.locator('.careCall')).toContainText('hatched');
+  await expect(page.locator('#petTitle')).toContainText('hatched');
   await tap('.worldTabs [data-tab=home]');
   await tap('[data-tab=care]');
   await tap('[data-room=eggs]');
@@ -1305,6 +1305,34 @@ test('send friends away and bring them back without changing who gets care or pl
   const saved = await page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v2')));
   expect(saved.pets.map(p=>p.clean)).toEqual([50,95,50]);
   expect(saved.garden.bonds).toEqual({'0-1':1,'0-2':1});
+});
+
+test('each pet gesture and toy touch gives a single connected reaction',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  await page.locator('[data-petting]').tap();
+  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+500)));
+  const reactions=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
+  const before=await reactions();
+  const pet=page.locator('.petTarget');
+  await pet.tap();
+  const box=await pet.boundingBox();
+  const x=box.x+box.width/2,y=box.y+box.height/2;
+  for (const [distance,ms] of [[80,750],[80,100],[0,800]]) {
+    await page.mouse.move(x-distance/2,y);
+    await page.mouse.down();
+    await page.clock.runFor(ms);
+    await page.mouse.move(x+distance/2,y);
+    await page.mouse.up();
+  }
+  await page.clock.runFor(350);
+  await page.evaluate(()=>{report([33,0,0]);report([33,0,1]);report([33,0,1]);report([33,0,0]);});
+  await page.clock.runFor(800);
+  expect((await reactions()).slice(before.length)).toEqual([
+    [1,0,0,0],[56,1,4,0],[18,0,1,6],[12,1,0,6],[1,2,1,2]
+  ]);
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']).pets[0].hugs)).toBe(5);
 });
 
 test('idle friends play quietly without awarding progress or sending reactions',async({page})=>{
