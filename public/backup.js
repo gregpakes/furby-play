@@ -43,7 +43,7 @@ async function profile(code) {
 }
 
 function check(record) {
-  if (![1, saveVersion].includes(record?.version) || !Number.isFinite(record.time) || !Array.isArray(record.state?.pets) ||
+  if (![1, 2, saveVersion].includes(record?.version) || !Number.isFinite(record.time) || !Array.isArray(record.state?.pets) ||
       !record.state.pets.length || !Number.isSafeInteger(record.state.stars)) {
     throw Error('This is not a supported Furby World save.');
   }

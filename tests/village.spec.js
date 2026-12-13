@@ -44,7 +44,7 @@ test('a gathering trip unlocks a club, a win can still be played and a scout can
 test('the daily list resets at midnight while a landmark stays open',async({page})=>{
   await page.clock.install({time:new Date(2026,11,13,23,59,40)});
   await page.goto('/#world');
-  await page.evaluate(()=>localStorage.setItem('furby.world.v2',JSON.stringify({
+  await page.evaluate(()=>localStorage.setItem('furby.world.v3',JSON.stringify({
     day:new Date().toDateString(),today:['food','clean','game']
   })));
   await page.reload();
@@ -52,7 +52,7 @@ test('the daily list resets at midnight while a landmark stays open',async({page
   await page.locator('[data-task=send]').tap();
   const daily=page.locator('.daily');
   await expect(daily).toContainText('All done!');
-  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']));
   const before=await saved();
   await page.clock.fastForward(21000);
   await expect(daily).toContainText('Today’s list');
@@ -69,7 +69,7 @@ test('phone village supports parallel helpers and never renders a nickname as ma
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install();
   await page.goto('/#world');
-  await page.evaluate(()=>localStorage.setItem('furby.world.v2',JSON.stringify({stars:3,pets:[{name:'<img src=foo>'},{}]})));
+  await page.evaluate(()=>localStorage.setItem('furby.world.v3',JSON.stringify({stars:3,pets:[{name:'<img src=foo>'},{}]})));
   await page.reload();
   await page.locator('[data-place=tree]').tap();
   await expect(page.locator('.helper option:checked')).toHaveText('<img src=foo>');
@@ -119,7 +119,7 @@ test('phone and tablet map actions stay visible above navigation',async({page})=
 
 test('upgrade hints use the chosen club, remaining amounts and the right supply source',async({page})=>{
   await page.goto('/#world');
-  await page.evaluate(()=>localStorage.setItem('furby.world.v2',JSON.stringify({
+  await page.evaluate(()=>localStorage.setItem('furby.world.v3',JSON.stringify({
     village:{bag:{fruit:6,soap:4,medicine:1},levels:{dance:2,fishing:1}}
   })));
   await page.reload();
@@ -210,7 +210,7 @@ test('Preview chimes follow deliberate actions and stay quiet when the trip time
 test('one map keeps friends, care, trips and play together',async({page})=>{
   await page.clock.install();
   await page.goto('/#world');
-  await page.evaluate(()=>localStorage.setItem('furby.world.v2',JSON.stringify({stars:3,pets:[{},{}]})));
+  await page.evaluate(()=>localStorage.setItem('furby.world.v3',JSON.stringify({stars:3,pets:[{},{}]})));
   await page.reload();
   await expect(page.locator('.worldTabs .subnav button')).toHaveText(['Village','Care','Friends','Stickers']);
   const map=page.getByRole('group',{name:'Village map'});
@@ -230,7 +230,7 @@ test('one map keeps friends, care, trips and play together',async({page})=>{
   await page.locator('[data-task=collect]').tap();
   await map.locator('[data-pal="1"]').tap();
   expect(await map.evaluate(node=>node===window.originalMap)).toBe(true);
-  const s=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
+  const s=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']));
   expect(s.pets.map(p=>p.clean)).toEqual([50,95]);
   expect(s.village.bag.fruit).toBe(2);
   expect(s.village.trips).toEqual({});
@@ -240,12 +240,12 @@ test('one map keeps friends, care, trips and play together',async({page})=>{
 test('dragging assigns the right friend without accidental care, repairs or collection',async({page})=>{
   await page.clock.install();
   await page.goto('/#world');
-  await page.evaluate(()=>localStorage.setItem('furby.world.v2',JSON.stringify({
+  await page.evaluate(()=>localStorage.setItem('furby.world.v3',JSON.stringify({
     stars:3,pets:[{},{}],village:{bag:{fruit:3}}
   })));
   await page.reload();
   const from=page.locator('[data-pal="1"]');
-  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']));
   await from.dragTo(page.locator('[data-place=fishing]'));
   await expect(page.locator('[data-task=build]')).toBeEnabled();
   expect((await saved()).village.levels.fishing).toBe(0);
@@ -297,7 +297,7 @@ test('a phone drag can be cancelled or completed, and tapping brings care into v
     await page.mouse.up();
   }
   await expect(page.locator('.carried,.lifting,.dropTarget')).toHaveCount(0);
-  expect(await page.evaluate(()=>localStorage.getItem('furby.world.v2'))).toBeNull();
+  expect(await page.evaluate(()=>localStorage.getItem('furby.world.v3'))).toBeNull();
   await drag();
   if (session) await touch('touchEnd');
   else await page.mouse.up();
@@ -307,11 +307,11 @@ test('a phone drag can be cancelled or completed, and tapping brings care into v
   await expect(page.locator('.nursery')).toBeVisible();
   const controls=await page.locator('.careButtons').boundingBox();
   expect(controls.y+controls.height).toBeLessThanOrEqual((await page.locator('#primary').boundingBox()).y);
-  const state=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
+  const state=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']));
   expect(state.village.trips.tree.helper).toBe(0);
   expect(state.pets[0].hugs).toBe(0);
   await page.locator('.buddy').tap();
-  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']).pets[0].hugs)).toBe(1);
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']).pets[0].hugs)).toBe(1);
 });
 
 test('a first visit leads from the Orchard to playing Fishing using one button',async({page})=>{
@@ -319,7 +319,7 @@ test('a first visit leads from the Orchard to playing Fishing using one button',
   await page.clock.install();
   await page.goto('/#world');
   const step=page.locator('[data-step]');
-  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']));
   await expect(page.locator('.goal b')).toHaveText('Open Fishing club');
   await expect(page.locator('.target')).toHaveAttribute('data-place','tree');
   await expect(step).toHaveText('Pick fruit');
@@ -357,14 +357,14 @@ async function visitVillage(page,state) {
   await page.clock.install();
   await page.addInitScript(()=>{ Math.random=()=>0; });
   await page.goto('/#world');
-  await page.evaluate(s=>localStorage.setItem('furby.world.v2',JSON.stringify(s)),state);
+  await page.evaluate(s=>localStorage.setItem('furby.world.v3',JSON.stringify(s)),state);
   await page.reload();
 }
 
 test('How to play stays available for a full village without changing progress or selection',async({page})=>{
   await visitVillage(page,{stars:35,pets:[{food:10},{},{},{},{},{}],
     village:{levels:{fishing:1,flying:2,diving:3,dance:1}}});
-  const saved=()=>page.evaluate(()=>localStorage['furby.world.v2']);
+  const saved=()=>page.evaluate(()=>localStorage['furby.world.v3']);
   const before=await saved();
   const help=page.getByRole('button',{name:'How to play',exact:true});
   const guide=page.getByRole('dialog',{name:'How to play'});
@@ -390,7 +390,7 @@ test('an idle offer can be dismissed or accepted and never collects on its own',
   const name='M'.repeat(18);
   await visitVillage(page,{stars:3,active:1,pets:[{name,visits:{tree:2},trips:2},{}]});
   const offer=page.locator('[data-offer=tree]');
-  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']));
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']));
   const before=await saved();
   await page.clock.fastForward(11500);
   await expect(offer).toContainText(name);
@@ -463,7 +463,7 @@ test('Caring and Music lover react differently in the same village without chang
   await visitVillage(page,{stars:24,pets:[
     {hugs:5},{away:true},{away:true},{moves:{dance:3}},{sick:true}
   ]});
-  const saved=()=>page.evaluate(()=>localStorage['furby.world.v2']);
+  const saved=()=>page.evaluate(()=>localStorage['furby.world.v3']);
   const before=await saved();
   await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+400)));
   await page.clock.runFor(10800);

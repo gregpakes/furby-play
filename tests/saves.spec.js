@@ -79,7 +79,7 @@ test('continuous play batches cloud updates and a pause saves the last change',a
     if (i) await page.clock.fastForward(2000);
     await wash();
   }
-  expect(await page.evaluate(() => JSON.parse(localStorage['furby.world.v2']).pets[0].hugs)).toBe(8);
+  expect(await page.evaluate(() => JSON.parse(localStorage['furby.world.v3']).pets[0].hugs)).toBe(8);
   expect(requests).toEqual([]);
   await page.clock.fastForward(1000);
   await saved();
@@ -88,7 +88,7 @@ test('continuous play batches cloud updates and a pause saves the last change',a
   await page.clock.fastForward(3000);
   await saved();
   expect(requests).toEqual(['PUT','PUT']);
-  expect(await page.evaluate(() => JSON.parse(localStorage['furby.backup.v2']).base === localStorage['furby.world.v2'])).toBe(true);
+  expect(await page.evaluate(() => JSON.parse(localStorage['furby.backup.v3']).base === localStorage['furby.world.v3'])).toBe(true);
 });
 
 test('manual sync clears queued work and recent saves skip repeated resume checks',async({page})=>{
@@ -191,7 +191,7 @@ test('a local file restores without a cloud account, bad files leave progress al
   const wait = page.waitForEvent('download');
   await page.locator('#exportSave').tap();
   const file = await (await wait).path();
-  expect(JSON.parse(await readFile(file,'utf8')).version).toBe(2);
+  expect(JSON.parse(await readFile(file,'utf8')).version).toBe(3);
   await page.locator('#importSave').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
   await expect(page.locator('#saveFeedback')).toContainText('supported');
   await page.locator('#closeSaves').tap();
@@ -221,8 +221,8 @@ test('D1 keeps only the newest five versions and honours conditional writes',asy
 test('touch-only garden play survives encrypted recovery with friends and dances intact',async({page})=>{
   await open(page);
   await page.evaluate(()=>{
-    localStorage.setItem('furby.world.v2',JSON.stringify({stars:8,pets:[{},{},{}]}));
-    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v2'}));
+    localStorage.setItem('furby.world.v3',JSON.stringify({stars:8,pets:[{},{},{}]}));
+    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v3'}));
   });
   await page.locator('.worldTabs [data-tab=friends]').tap();
   await page.getByRole('button',{name:'Send away · Fin'}).tap();
@@ -281,7 +281,7 @@ test('Furbish practice earns a sticker and survives reload, file import and clou
   await page.locator('#primary [data-page=world]').tap();
   await page.locator('.worldTabs [data-tab=stickers]').tap();
   await expect(page.locator('.earned')).toContainText('First word');
-  const scores = ()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v2'])?.furbish);
+  const scores = ()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v3'])?.furbish);
   const expected = {'Noo-lah':2,'May-may':1,'Noo-loo':1};
   await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
@@ -337,7 +337,7 @@ test('personality choice and earlier surprises survive a file import and cloud r
   await expect(picker).toContainText('DJ');
   await page.locator('[data-page=remote]').tap();
   await expect(page.locator('#remote [data-style-picker]')).toContainText('Tap the tummy twice');
-  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']).style))
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']).style))
     .toEqual({id:'dj',found:['dj-0','cat-1']});
 });
 
@@ -347,7 +347,7 @@ test('a full village and a pending trip survive encrypted backup and recovery',a
     const bonds={};
     for(let i=0;i<24;i++) for(let j=0;j<i;j++) bonds[j+'-'+i]=9999;
     const pets=Array.from({length:24},(_,kind)=>({kind,name:'Friend '+kind,trips:9,away:kind<18}));
-    localStorage.setItem('furby.world.v2',JSON.stringify({
+    localStorage.setItem('furby.world.v3',JSON.stringify({
       stars:35,active:23,pets,play:{eggs:[6,6,6]},garden:{bonds},village:{levels:{dance:3}}
     }));
   });
@@ -363,7 +363,7 @@ test('a full village and a pending trip survive encrypted backup and recovery',a
   await expect(page.locator('.buddy')).toHaveCount(6);
   await page.locator('[data-move=dance]').tap();
   await expect(page.locator('.bubble')).toContainText('Friend 23');
-  const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v2')));
+  const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v3')));
   expect(state.pets).toHaveLength(24);
   expect(state.village.trips.dance.helper).toBe(23);
   expect(state.village.levels.dance).toBe(3);
@@ -374,16 +374,19 @@ test('a full village and a pending trip survive encrypted backup and recovery',a
   await expect(page.locator('.traits summary').filter({hasText:'Explorer'})).toHaveCount(24);
 });
 
-test('an older tab cannot replace a migrated village or re-link an unpaired backup',async({page,context})=>{
+for (const version of [1,2]) test(`a v${version} tab cannot erase Egglets or re-link an unpaired backup`,async({page,context})=>{
   const older=await context.newPage();
   await older.goto('/');
-  await older.evaluate(()=>{
-    localStorage.setItem('furby.world.v1',JSON.stringify({
-      stars:8,pets:[{name:'Pip'},{name:'Dot'}],play:{eggs:[1,0,0]}
+  await older.evaluate(version=>{
+    // A previous upgrade can leave an older world behind.
+    if (version===2) localStorage.setItem('furby.world.v1',JSON.stringify({pets:[{name:'Old'}]}));
+    localStorage.setItem('furby.world.v'+version,JSON.stringify({
+      stars:8,pets:[{name:'Pip'},{name:'Dot'}],play:{eggs:[1,0,0],ready:2,cracks:1}
     }));
-  });
+  },version);
   await open(page);
   await expect(page.locator('.buddy span')).toHaveText(['Pip','Dot']);
+  await page.locator('.careButtons [data-care=clean]').tap();
   await page.locator('.worldTabs [data-tab=friends]').tap();
   await page.getByRole('button',{name:'Bring in · Pebble'}).tap();
   await page.locator('[data-friend="2"]').tap();
@@ -391,14 +394,18 @@ test('an older tab cannot replace a migrated village or re-link an unpaired back
   await page.locator('#naming button').tap();
   await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=send]').tap();
-  const village=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v2')));
+  const village=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v3')));
   const before=await village();
   expect(before.village.trips.tree.helper).toBe(2);
-  // Simulate pre-village code saving another turn and changing its cloud link.
-  await older.evaluate(()=>{
-    localStorage.setItem('furby.world.v1',JSON.stringify({stars:8,pets:[{hugs:1},{}]}));
-    localStorage.setItem('furby.backup.v1',JSON.stringify({revision:1,code:'0'.repeat(32),base:''}));
-  });
+  expect(before.play).toMatchObject({egglets:3,ready:2,cracks:1});
+  // Simulate old code saving a nap without the Egglet field and changing its link.
+  await older.evaluate(version=>{
+    const key='furby.world.v'+version;
+    const state=JSON.parse(localStorage.getItem(key));
+    state.pets[0].energy=100;
+    localStorage.setItem(key,JSON.stringify(state));
+    localStorage.setItem('furby.backup.v'+version,JSON.stringify({revision:1,code:'0'.repeat(32),base:''}));
+  },version);
   await expect(page.locator('.talent')).toContainText('Rocky');
   await page.reload();
   await expect(page.locator('.name')).toContainText('Rocky');
@@ -425,15 +432,16 @@ test('a pending first backup survives the upgrade and syncs with the same recove
   await expect(page.locator('#cloudState')).toHaveText('Local only');
 });
 
-test('a legacy encrypted save upgrades in place and rejects old writes and deletes at the latest revision',async({page,request})=>{
-  // Produce a real v1 record, independent of the current browser serializer.
+for (const version of [1,2]) test(`encrypted v${version} saves upgrade in place and old clients cannot overwrite or delete Egglets`,async({page,request})=>{
+  // Produce an older record independently of the current browser serializer.
   const code=crypto.randomUUID().replaceAll('-','');
   const digest=async tag=>Buffer.from(await crypto.subtle.digest('SHA-256',Buffer.from(tag+':'+code)));
   const headers={Authorization:'Bearer '+(await digest('access')).toString('hex')};
+  if (version===2) headers['X-Furby-Save-Version']='2';
   const key=await crypto.subtle.importKey('raw',await digest('encrypt'),'AES-GCM',false,['encrypt']);
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const state={stars:3,pets:[{name:'Sprout'},{}],play:{eggs:[1,0,0]}};
-  const clear=Buffer.from(JSON.stringify({version:1,time:Date.now(),state}));
+  const clear=Buffer.from(JSON.stringify({version,time:Date.now(),state}));
   const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,clear);
   const data=Buffer.concat([iv,Buffer.from(encrypted)]).toString('base64');
   const legacyPut=revision=>request.put('/api/save',{headers:{...headers,'If-Match':String(revision)},data});
@@ -441,15 +449,16 @@ test('a legacy encrypted save upgrades in place and rejects old writes and delet
   const read=async()=> (await request.get('/api/save',{headers})).json();
 
   await open(page);
-  await page.evaluate(({state,code})=>{
+  await page.evaluate(({state,code,version})=>{
     const base=JSON.stringify(state);
-    localStorage.setItem('furby.world.v1',base);
-    localStorage.setItem('furby.backup.v1',JSON.stringify({code,revision:1,base}));
-  },{state,code});
+    localStorage.setItem('furby.world.v'+version,base);
+    localStorage.setItem('furby.backup.v'+version,JSON.stringify({code,revision:1,base}));
+  },{state,code,version});
   await page.reload();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   await expect(page.locator('.name')).toContainText('Sprout');
-  expect(await page.evaluate(()=>localStorage.getItem('furby.backup.v1'))).toBeNull();
+  expect(await page.evaluate(v=>localStorage.getItem('furby.backup.v'+v),version)).toBeNull();
+  await page.locator('.careButtons [data-care=clean]').tap();
   await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=send]').tap();
   await page.locator('#settingsButton').tap();
@@ -470,13 +479,14 @@ test('a legacy encrypted save upgrades in place and rejects old writes and delet
   await page.evaluate(()=>localStorage.clear());
   await page.reload();
   await recover(page,code);
-  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']).village.trips.tree.helper)).toBe(0);
+  await expect(page.locator('#machine progress')).toHaveJSProperty('value',3);
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']).village.trips.tree.helper)).toBe(0);
   await page.locator('#versions').tap();
   await expect(page.locator('#choices button')).toHaveCount(2);
   await page.locator('#choices button').last().tap();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   await expect(page.locator('.name')).toContainText('Sprout');
-  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v2']).village.trips)).toEqual({});
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']).village.trips)).toEqual({});
   expect((await read()).revision).toBe(3);
   expect((await legacyPut(3)).status()).toBe(409);
   await page.locator('#erase').tap();
