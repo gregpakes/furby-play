@@ -6,6 +6,7 @@ import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
 import { cafe } from './furby.js';
 import { friends, starCount, nextStar, games, worldKey, load, save, refresh, refreshDay, hatch, careFor, playTogether, gardenFriends, toggleVisit, meters, chores, need, wish, friendshipLevel } from './progress.js';
+import { petReaction, pokeBreaks, startPetting } from './petting.js';
 import { petArt } from './art.js';
 import { friendTraits, watchTraits } from './traits.js';
 import { gardenMarkup, gardenView, bondText } from './garden.js';
@@ -60,6 +61,8 @@ export function world(connection, light, navigate) {
   const announced = new WeakSet();
   const declined = new WeakSet();
   let residents = gardenFriends(state);
+  let petting;
+  const needsBreak=pokeBreaks();
   let ignoreMotionUntil = 0;
   let message = '';
   let snacks = false;
@@ -147,9 +150,11 @@ export function world(connection, light, navigate) {
       snacks=false;
       message='';
       friendPanel(true);
-    });
+    },petOnMap);
   }
   function leaveScene() {
+    petting?.stop();
+    petting=null;
     clearTimeout(dailyTimer);
     reactions?.abort();
     valley?.stop();
@@ -204,6 +209,7 @@ export function world(connection, light, navigate) {
           const label=medicine?(bag[k]?'Heal':'Find medicine'):k==='fruit'?'Feast':'Scrub';
           return `<button ${bag[k]?'data-use="'+k+'"':'data-find'} ${disabled?'disabled':''} class="${medicine && p.sick?'urgent':''}">${supplyIcon(k)} ${label} ${bag[k]||'›'}</button>`;
         }).join('')}</div>`:''}
+        ${snacks?'':'<button data-petting>💗 Pet &amp; cuddle</button>'}
         <button data-room="${next[0]}" class="nextCare">${next[1]} <span>›</span></button>
         <div class="palInfo" hidden></div>
         <p class="mapHint">Club trips and games earn stars. Stars hatch new friends!</p>`;
@@ -376,12 +382,12 @@ export function world(connection, light, navigate) {
   }
 
   function visit(id) {
-    if (tab!=='care') show('care');
+    if (tab!=='care' || petting) show('care');
     room?.stop();
     snacks = false;
     message = '';
     refresh(state);
-    room = startCare(island,id,state,connection,light,store);
+    room = startCare(island,id,state,connection,light,store,reward=>openPetting(true,reward));
     if (island.getBoundingClientRect().top < 0) island.scrollIntoView();
   }
 
@@ -418,6 +424,38 @@ export function world(connection, light, navigate) {
     if (!styled) light({food:1,clean:5,joy:0,energy:7}[action]);
     snacks = false;
     home();
+  }
+  function openPetting(welcome=false,reward) {
+    leaveScene();
+    // The welcome includes the resident greeting. Don't repeat it on return.
+    residents=gardenFriends(state);
+    const host=welcome && state.pets[residents.find(i=>i!==state.active)];
+    petting=startPetting(island,friend(),comfort,{host,reward});
+  }
+  function comfort(kind) {
+    const p=friend();
+    if (needsBreak(p,kind)) {
+      toy.respond('look');
+      return {text:'A little break, please!',icon:'💤',rest:true};
+    }
+    const reaction=petReaction(kind);
+    if (kind==='tap' && !petting && need(p)) {
+      reaction.text=wish(p);
+      if (p.sick || p.clean<=25) reaction.voice='poorly';
+      else if (p.energy<=25) reaction.voice='sleepy';
+      else if (p.food<=35) reaction.voice='hungry';
+    }
+    if (reaction.voice==='sleepy') toy.play('sleepy');
+    else toy.respond(reaction.voice);
+    careFor(state,'joy');
+    store();
+    return reaction;
+  }
+  function petOnMap(kind) {
+    const reaction=comfort(kind);
+    home();
+    if (kind==='tap') valley.reveal();
+    say(reaction.text);
   }
   function say(text) {
     message = text;
@@ -456,12 +494,13 @@ export function world(connection, light, navigate) {
     } else if (d.tab==='games') navigate('games');
     else if (d.tab) {
       if (tab==='games') navigate('world');
-      if (d.tab==='home' && tab==='home') {
+      if (d.tab==='home' && tab==='home' && !petting) {
         snacks=false;
         message='';
         home();
       } else show(d.tab);
     }
+    else if ('petting' in d) openPetting();
     else if (d.room) visit(d.room);
     else if (d.club) play(d.club);
     else if (d.move) join(d.move);
@@ -494,26 +533,17 @@ export function world(connection, light, navigate) {
       light(3);
       toy.play('hello');
       previewChime(connection,'hatch');
+      residents=gardenFriends(state);
       if (tab==='games') navigate('world');
-      else show('home','I just hatched!');
-    } else if ('pet' in d) {
-      const p = friend();
-      const request = wish(p);
-      if (p.sick || p.clean <= 25) toy.respond('poorly');
-      else if (p.energy <= 25) toy.play('sleepy');
-      else if (p.food <= 35) toy.respond('hungry');
-      else toy.respond('head');
-      careFor(state,'joy');
-      store();
-      home();
-      valley.reveal();
-      say(request === 'Let’s play!' ? sayings[friend().kind%6] : request);
-    }
+      else show('home');
+      openPetting(true);
+    } else if ('pet' in d) petOnMap('tap');
   });
 
   function touch(parts, words, side, styled) {
     if (root.hidden) return false;
-    if (room) room.touch(parts);
+    if (petting) petting.touch(parts);
+    else if (room) room.touch(parts);
     else if (game) game.touch(parts,side);
     else if (styled) {
       // Keep the normal garden progress, with a single response from the toy.
@@ -543,6 +573,7 @@ export function world(connection, light, navigate) {
 
   function pause() {
     clearNews();
+    if (petting) return petting.cancel();
     if (valley) pausedPlace=valley.selected;
     leaveScene();
     if (room) {
@@ -562,6 +593,7 @@ export function world(connection, light, navigate) {
   function sync() {
     if (root.hidden) return;
     if (document.hidden || document.querySelector('dialog[open]')) pause();
+    else if (petting) return;
     else if (room) {
       if (room.connected !== (connection.state === 'connected')) visit(room.id);
     }
