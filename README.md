@@ -12,6 +12,8 @@ A touch-friendly Bluetooth remote for a 2016 Furby Connect. Choose from eight an
 4. Tap **Connect Furby**. Approve Bluetooth access and select **Furby**. Once the indicator says **Connected**, tap **Blue** to check the antenna and **Say hi** to check speech.
 5. Leave the tab in the foreground during play. The iPad talks directly to the toy. No companion computer is needed.
 
+For a Home Screen shortcut, tap **Share → Add to Home Screen**. If you see **Open as Web App**, switch it off so the shortcut opens in Safari with the Bluetooth extension.
+
 **Hardware verification is pending.** The automated tests simulate Bluetooth. The [beacio developer documentation](https://beacio.com/docs) describes support for retrieving previously approved devices. Actual behaviour depends on the extension, permissions and toy firmware.
 
 ## What gets remembered
@@ -51,6 +53,8 @@ npx playwright install --only-shell chromium webkit
 npm test
 npm run dev
 ```
+
+Run `npm run icons` after changing the mascot to regenerate the Home Screen PNGs.
 
 The test suite runs a protocol test and browser tests against a local Worker. Localhost works for development. An ordinary HTTP address on a home network does not give an iPad the secure context required for Web Bluetooth.
 
