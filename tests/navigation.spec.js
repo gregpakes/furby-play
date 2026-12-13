@@ -1,12 +1,11 @@
 import { test, expect } from './fixtures.js';
 
-test('What’s new opens from Settings and the footer without leaving the current page',async({page})=>{
+test('What’s new opens directly from the header and from Settings without leaving the current page',async({page})=>{
   await page.setViewportSize({width:320,height:568});
   await page.goto('/#furbish');
-  await page.getByRole('button',{name:'Settings'}).tap();
-  const settings = page.getByRole('dialog',{name:'Settings'});
-  await settings.getByRole('button',{name:'What’s new'}).tap();
-  await expect(settings).toBeHidden();
+  const shortcut = page.getByRole('banner').getByRole('button',{name:'What’s new'});
+  await expect(shortcut).toBeInViewport({ratio:1});
+  await shortcut.tap();
   const news = page.getByRole('dialog',{name:'What’s new'});
   const dates = news.locator('time');
   await expect(dates.first()).toBeInViewport({ratio:1});
@@ -19,7 +18,10 @@ test('What’s new opens from Settings and the footer without leaving the curren
   await news.getByRole('button',{name:'Close what’s new'}).tap();
   await expect(news).toBeHidden();
 
-  await page.getByRole('contentinfo').getByRole('button',{name:'What’s new'}).tap();
+  await page.getByRole('button',{name:'Settings'}).tap();
+  const settings = page.getByRole('dialog',{name:'Settings'});
+  await settings.getByRole('button',{name:'What’s new'}).tap();
+  await expect(settings).toBeHidden();
   await expect(dates.first()).toBeInViewport({ratio:1});
   await page.keyboard.press('Escape');
   await expect(news).toBeHidden();
