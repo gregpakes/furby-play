@@ -165,26 +165,31 @@ To check persistence on real hardware, close the tab while connected, reopen the
 
 The piano keeps the last eight notes in memory until you clear them or reload the page. The page requests live sensor updates while it is visible and connected. No raw touch history is saved. See the [Bluetooth command inventory and testing notes](docs/bluetooth.md).
 
-## Deploy on Cloudflare Workers
+## Pull requests and deployment
 
-This [Worker with static assets](https://developers.cloudflare.com/workers/static-assets/) redirects HTTP visits to the home page to HTTPS so Web Bluetooth can run. Wrangler serves the site files from `public/`. There is no account system or application analytics. Bluetooth commands and the saved device ID stay on the tablet.
+Create a branch from the latest `main` and open a pull request. [PR checks](.github/workflows/checks.yml) run a Wrangler dry run, Node tests and Playwright tests in Chromium and WebKit. Wait for them to pass before merging.
 
-This repository targets the custom domain `furby-play.com`. For a separate deployment, change the domain in `wrangler.jsonc` to one you own, or remove `routes` and set `workers_dev` to `true` for a workers.dev address.
+[Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) handles production releases from `main`. Check the build log in Cloudflare after merging, then open [furby-play.com](https://furby-play.com/). To roll back code, revert the change through a PR. Applied D1 migrations stay in place, so keep them compatible with the previous Worker.
 
-Use Node.js 22.21 or later and npm. Run the following from the repository root.
+### Production setup
 
-```sh
-npm ci
-npm run check
-npx wrangler login
-# For a new deployment, create a D1 database and put its ID in the SAVES binding in wrangler.jsonc.
-npx wrangler d1 migrations apply SAVES --remote
-npm run deploy
-```
+In Cloudflare, open **Workers & Pages → furby-play → Settings → Builds**. Connect the existing Worker to `gregpakes/furby-play` on GitHub. Use the repository root and the following settings.
 
-Open the HTTPS URL printed by Wrangler. Use a stable hostname for everyday play. A different preview hostname has its own permissions and storage.
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` with automatic builds enabled |
+| Non-production branch builds and previews | Disabled |
+| Build command | `npm run check` |
+| Deploy command | `npx wrangler d1 migrations apply SAVES --remote && npx wrangler deploy` |
+| Build variable | `NODE_VERSION=22.21.1` |
+
+The Cloudflare build token needs permission to deploy the Worker and apply D1 migrations. GitHub Actions needs no Cloudflare credentials.
+
+The [Worker with static assets](https://developers.cloudflare.com/workers/static-assets/) redirects HTTP visits to HTTPS for Web Bluetooth. Keep the same hostname for everyday play. A different hostname has its own permissions and storage.
 
 ## Local development and tests
+
+Use Node.js 22.21 or later and npm.
 
 ```sh
 npm ci
