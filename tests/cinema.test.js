@@ -79,3 +79,25 @@ test('buffering and leaving drop pending cues, replay starts again at zero',t=>{
   assert.ok(sent.every(c=>c.signal.aborted));
   assert.equal(video.onended,null);
 });
+
+test('media time updates cover delayed animation frames without duplicate reactions',t=>{
+  const frame = mockFrames(t);
+  const video = {currentTime:0};
+  const sent = [];
+  const stop = followMovie(video,[1,2,3],part=>sent.push(part));
+  video.onplaying();
+  video.currentTime=1.05;
+  video.ontimeupdate();
+  video.currentTime=1.7;
+  frame.step();
+  video.currentTime=2.1;
+  frame.step();
+  video.ontimeupdate();
+  assert.deepEqual(sent,[0,1]);
+  video.onwaiting();
+  assert.equal(video.ontimeupdate,null);
+  video.onplaying();
+  stop();
+  assert.equal(video.ontimeupdate,null);
+  assert.ok(frame.idle());
+});

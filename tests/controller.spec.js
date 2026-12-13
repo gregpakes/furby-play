@@ -2157,6 +2157,67 @@ test('switching Entertainment tabs cancels songs, pending movies and playback',a
   await expect(page.locator('#perform')).toHaveText('Play song');
 });
 
+test('Movie Theatre keeps the opening reaction when the download beats the pack check',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await mockMovies(page);
+  await page.locator('#primary [data-page=entertainment]').tap();
+  await page.getByRole('button',{name:'Movie Theatre'}).tap();
+  await page.clock.runFor(100);
+  await page.getByRole('button',{name:'Play Just Like Fire'}).tap();
+  await page.clock.runFor(100);
+  expect(await page.evaluate(()=>moviesRequested.length)).toBe(1);
+  const reactions=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19));
+  expect(await reactions()).toEqual([]);
+  await sendPackReply(page,[114,0,0,0,64,0,0,0,64]);
+  await sendPackReply(page,[115,6,...new TextEncoder().encode('TU011010'),12,229,236,199,100,22,238]);
+  await expect(page.locator('#cinema video')).toBeVisible();
+  expect(await reactions()).toEqual([[19,0,75,0,2,3]]);
+});
+
+test('Movie Theatre can cancel during a scan and falls back to video if Furby never replies',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await mockMovies(page);
+  await page.locator('#primary [data-page=entertainment]').tap();
+  await page.getByRole('button',{name:'Movie Theatre'}).tap();
+  await page.clock.runFor(100);
+  await page.getByRole('button',{name:'Play Just Like Fire'}).tap();
+  await expect(page.locator('.loadingFilm')).toContainText('Checking');
+  await page.getByRole('button',{name:'Back to clips'}).tap();
+  await page.getByRole('button',{name:'Play Grandma Drummer'}).tap();
+  await expect(page.locator('.loadingFilm')).toContainText('Checking');
+  await page.clock.runFor(3100);
+  await expect(page.locator('#cinema video')).toHaveAttribute('aria-label','Grandma Drummer');
+  await expect(page.locator('.movieMode')).toContainText('Video only');
+  expect(await page.evaluate(()=>calls.writes.filter(b=>b[0]===19))).toEqual([]);
+});
+
+test('a reconnected Furby joins the current movie at the next cue after a fresh scan',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await mockMovies(page);
+  await page.locator('#primary [data-page=entertainment]').tap();
+  await page.getByRole('button',{name:'Movie Theatre'}).tap();
+  await page.clock.runFor(100);
+  await sendPackReply(page,[114,0,0,0,64,0,0,0,64]);
+  await sendPackReply(page,[115,6,...new TextEncoder().encode('TU011010'),12,229,236,199,100,22,238]);
+  await page.getByRole('button',{name:'Play Cake by the Ocean with Furby'}).tap();
+  await page.evaluate(()=>toy.gatt.disconnect());
+  await page.locator('video').evaluate(v=>{v.currentTime=0.6;});
+  await page.clock.runFor(1200);
+  await expect(page.locator('.movieMode')).toContainText('Checking');
+  await sendPackReply(page,packSummary);
+  await sendPackReply(page,[115,12,...new TextEncoder().encode('TU010950'),12,93,100,204,167,3,94]);
+  const reactions=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19));
+  await page.locator('video').evaluate(v=>{v.currentTime=16.34;});
+  await page.clock.runFor(100);
+  expect(await reactions()).toEqual([]);
+  await page.locator('video').evaluate(v=>{v.currentTime=16.59;});
+  await page.clock.runFor(100);
+  expect(await reactions()).toEqual([[19,0,75,0,4,4]]);
+});
+
 test('Movie Theatre follows a restored TU011010 and cancels on pause, seek and clip change',async({page})=>{
   await page.clock.install();
   await mockBluetooth(page);
@@ -2224,6 +2285,7 @@ test('Movie Theatre never triggers a different active pack or changes stored dat
   await expect(page.locator('.filmShelf select')).toHaveValue('TU022140');
   await page.locator('.filmShelf select').selectOption('TU011010');
   await expect(page.locator('.withToy')).toHaveCount(0);
+  await expect(page.locator('.movieMode')).toContainText('Video only · Choose TU022140');
   await page.getByRole('button',{name:'Play Grandma Drummer'}).tap();
   await page.locator('video').evaluate(v=>{v.currentTime=1.08;});
   await page.clock.runFor(100);

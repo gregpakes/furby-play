@@ -9,6 +9,7 @@ export function followMovie(video, cues, react) {
   let frame, pending, next=0, finished=false;
   function pause() {
     cancelAnimationFrame(frame);
+    video.ontimeupdate = null;
     pending?.abort();
   }
   function send(part) {
@@ -18,33 +19,45 @@ export function followMovie(video, cues, react) {
     const expiry = setTimeout(()=>cue.abort(),400);
     Promise.resolve(react(part,cue.signal)).finally(()=>clearTimeout(expiry));
   }
-  function tick() {
+  // Native playback can keep advancing while animation frames slow down.
+  // Both events consume the same cursor so a cue can only be sent once.
+  function advance() {
     if (video.paused || video.seeking || video.ended) return;
     const time = video.currentTime;
     while (next<cues.length && cues[next]<=time) {
       if (time-cues[next]<0.4) send(next);
       next++;
     }
+  }
+  function tick() {
+    advance();
     if (next<cues.length) frame = requestAnimationFrame(tick);
   }
+  function start() {
+    if (video.ontimeupdate) return;
+    video.ontimeupdate = advance;
+    tick();
+  }
   video.onplaying = ()=>{
-    pause();
     if (finished) next = 0;
     finished = false;
-    tick();
+    start();
   };
   video.onpause = video.onwaiting = video.onseeking = pause;
-  video.onseeked = ()=>{
+  function align() {
     pause();
     next = cues.filter(time=>time<video.currentTime).length;
-    if (!video.paused) tick();
-  };
+    if (!video.paused) start();
+  }
+  video.onseeked = align;
   video.onended = ()=>{
     if (finished) return;
     pause();
     finished = true;
     send(cues.length);
   };
+  // A new Bluetooth session may join a movie already in progress.
+  if (video.currentTime>0 || video.paused===false) align();
   return ()=>{
     pause();
     video.onplaying = video.onpause = video.onwaiting = video.onseeking =
@@ -100,7 +113,8 @@ export function cinema(connection,gardenFriends) {
   const error = find('.movieError');
   const mode = find('.movieMode');
   const shelf = find('.filmShelf select');
-  let scan, activePack, download, video, stopFollowing, page=0, lastButton;
+  let scan, checking, activePack, download, video, currentMovie, stopFollowing;
+  let page=0, lastButton;
   let browsing = false;
   shelf.add(new Option('All '+movies.length+' clips',''));
   for (const [id,films] of programmes)
@@ -126,7 +140,7 @@ export function cinema(connection,gardenFriends) {
       video.removeAttribute('src');
       video.load();
       video.remove();
-      video = null;
+      video = currentMovie = null;
     }
     error.hidden = true;
     menu();
@@ -151,6 +165,9 @@ export function cinema(connection,gardenFriends) {
       button.onclick = ()=>play(movie,button);
       posters.append(button);
     }
+    if (activePack) mode.textContent = posters.querySelector('.withToy')
+      ? 'Furby is ready for clips marked ♪'
+      : 'Video only · Choose '+activePack+' for ♪';
   }
   function browse(number) {
     browsing = true;
@@ -165,6 +182,18 @@ export function cinema(connection,gardenFriends) {
     error.textContent = 'Couldn’t load the clip. Tap it to retry.';
     error.hidden = false;
   }
+
+  function joinMovie() {
+    if (!video || video.hidden || stopFollowing) return;
+    const track = currentMovie.tracks.get(activePack);
+    if (!track) return;
+    const {signal} = scan;
+    stopFollowing = followMovie(video,track.cues,(part,pending)=>{
+      if (!signal.aborted && !room.hidden && !document.hidden)
+        return connection.toy.playReaction(track.index,part,signal,pending);
+    });
+  }
+
   async function play(movie,button) {
     stop();
     browsing = true;
@@ -194,21 +223,20 @@ export function cinema(connection,gardenFriends) {
       clearTimeout(timeout);
     }
     if (task.signal.aborted || room.hidden) return;
+    // The download can finish before the slot scan. Wait for its verdict
+    // before choosing the track, including clips with a cue at time zero.
+    if (checking) {
+      loading.textContent = 'Checking Furby’s reactions…';
+      await checking;
+      if (task.signal.aborted || room.hidden) return;
+    }
     const player = video = document.createElement('video');
     player.controls = player.playsInline = true;
     player.setAttribute('aria-label',movie.title);
     player.onerror = failed;
     player.src = URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
-    // Browsing another programme never changes the toy. Match the clip
-    // to the verified slot and keep that scan for the entire performance.
-    const track = movie.tracks.get(activePack);
-    if (track) {
-      const {signal} = scan;
-      stopFollowing = followMovie(player,track.cues,(part,pending)=>{
-        if (!signal.aborted && !room.hidden && !document.hidden)
-          return connection.toy.playReaction(track.index,part,signal,pending);
-      });
-    }
+    currentMovie = movie;
+    joinMovie();
     const dance = ()=>room.classList.add('dancing');
     const rest = ()=>room.classList.remove('dancing');
     player.addEventListener('playing',dance);
@@ -230,12 +258,12 @@ export function cinema(connection,gardenFriends) {
     }
   }
 
-  async function sync() {
+  function sync() {
     if (room.hidden) return;
     if (document.hidden || document.querySelector('dialog[open]')) return pause();
     if (connection.state!=='connected') {
       scan?.abort();
-      scan = null;
+      scan = checking = null;
       if (activePack) {
         activePack = null;
         stopFollowing?.();
@@ -248,21 +276,26 @@ export function cinema(connection,gardenFriends) {
     if (scan) return;
     const {signal} = scan = new AbortController();
     mode.textContent = 'Checking Furby’s reactions…';
+    checking = checkPack(signal);
+  }
+  async function checkPack(signal) {
     const result = await connection.toy.checkPacks(signal);
     if (signal.aborted) return;
+    checking = null;
     if (!programmes.has(result?.id)) {
-      mode.textContent = 'Video only · Check stored packs in Inside Furby.';
+      mode.textContent = result?.id ? 'Video only · No movies for '+result.id+'.'
+        : 'Video only · Check stored packs in Inside Furby.';
       return;
     }
     activePack = result.id;
-    mode.textContent = 'Furby is ready for clips marked ♪';
+    joinMovie();
     if (!browsing) shelf.value = activePack;
     showPage(page);
   }
   function pause() {
     lastButton = null;
     scan?.abort();
-    scan = null;
+    scan = checking = null;
     activePack = null;
     stop();
     if (!room.hidden) showPage(page);

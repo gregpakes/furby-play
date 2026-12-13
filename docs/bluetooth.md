@@ -44,7 +44,7 @@ The [movie library](../public/movie-library.js) includes English packs with cons
 | TU012760 | Lumberjack · Jingle Bell Rock · Best Time Ever · Corgi Hop · Still Into You |
 | TU022140 | Best Song · Gorilla · Cat Sing · Superfurb · Dog Hand |
 
-The [player](../public/cinema.js) requests only the selected MP4 from the pinned archive with SHA-256 integrity metadata and plays a local blob. The animation frame loop compares video time with the active pack’s cues. Pausing, seeking or leaving cancels pending reactions. Jumping ahead skips missed cues. The final catalogue entry for each video has time 99.9 and waits for completion. We interpret this as an end reaction and send it once on the media ended event. This interpretation and the audible timing still need a physical toy check.
+The [player](../public/cinema.js) requests only the selected MP4 from the pinned archive with SHA-256 integrity metadata and plays a local blob. The download and pack check can run together. Playback waits for any pending check so the opening cue can fire. Animation frames and media `timeupdate` events share one position in the active pack’s cue list. After a reconnect, a new scan must verify a matching track before the toy can join at the next cue. Pausing, seeking or leaving cancels pending reactions. Jumping ahead skips missed cues. The final catalogue entry for each video has time 99.9 and waits for completion. We interpret this as an end reaction and send it once on the media ended event. This interpretation and the audible timing still need a physical toy check.
 
 Example timings for TU011010 from [dlc16](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/blob/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/dlc16#L845)
 

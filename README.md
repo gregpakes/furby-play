@@ -168,11 +168,11 @@ Use the video controls to pause or rewind. If Safari waits for a second tap, pre
 
 **All 35 clips** shows each video once across 11 English packs. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. Tapping a picture downloads that video (about 4–14 MB) directly from the [Furby-ReConnect archive](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN). An internet connection is required.
 
-You can watch all 35 clips in **Video only** mode. With Furby connected, wait for the reaction check. If the active pack is [supported](docs/bluetooth.md#movie-theatre), a **♪** marks the clips Furby can react to, even when you browse a different pack. A verified, active copy of the restored English TU011010 pack also works.
+You can watch all 35 clips in **Video only** mode. With Furby connected, you can pick a clip while the theatre checks the toy. Playback waits for the check to finish. If the active pack is [supported](docs/bluetooth.md#movie-theatre), a **♪** marks the clips Furby can react to, even when you browse a different pack. A verified, active copy of the restored English TU011010 pack also works.
 
-Choosing a pack only filters the videos. To inspect or restore content on the toy, open **Settings → [Inside Furby](#inside-furby)**. Movie Theatre never installs, restores or activates packs.
+If a page has no **♪** clips, the theatre points you to the active pack when it’s supported. Choosing a pack only filters the videos. To inspect or restore content on the toy, open **Settings → [Inside Furby](#inside-furby)**. Movie Theatre never installs, restores or activates packs.
 
-If a clip fails to load, tap its poster to retry. Changing clips, leaving the theatre or switching apps stops playback and cancels pending downloads and reactions. A reaction that has already started on the toy may finish.
+If Furby reconnects during a movie, the theatre checks the pack again and resumes at the next matching cue. If a clip fails to load, tap its poster to retry. Changing clips, leaving the theatre or switching apps stops playback and cancels pending downloads and reactions. A reaction that has already started on the toy may finish.
 
 ## Furbish dictionary
 
