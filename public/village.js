@@ -1,3 +1,5 @@
+import { earn } from './egglets.js';
+
 // A trip has one helper and one destination. Completion is derived from the
 // clock, so going offline needs no background writes or catch-up timer.
 export const supplies = {
@@ -36,11 +38,13 @@ export function price(v,id) {
   return Object.fromEntries((cost==='all'?items:[cost]).map(k=>[k,amount]));
 }
 
-export function build(v,id) {
+export function build(state,id) {
+  const v=state.village;
   const bill = price(v,id);
   if (!bill || v.trips[id] || Object.entries(bill).some(([k,n])=>v.bag[k]<n)) return false;
   for (const [k,n] of Object.entries(bill)) v.bag[k]-=n;
   v.levels[id]++;
+  earn(state.play,'build');
   return true;
 }
 
@@ -73,6 +77,7 @@ export function gather(state,id,now=Date.now()) {
   const p = state.pets[trip.helper];
   const {item,amount} = outing(v,id,p);
   delete v.trips[id];
+  earn(state.play,places[id].cost?'club':'gather');
   v.bag[item] = count(v.bag[item]+amount);
   p.trips = count(p.trips+1);
   if (places[id].cost) {
@@ -93,20 +98,30 @@ export function familiarPlaces(state,i) {
   return Object.keys(pet.visits).filter(id=>pet.visits[id]>=2 && !v.trips[id]);
 }
 
+export function need(p) {
+  if (p.sick) return 'medicine';
+  if (p.clean <= 25) return 'clean';
+  if (p.energy <= 25) return 'energy';
+  if (p.food <= 35) return 'food';
+  if (p.joy <= 35) return 'joy';
+}
+
 export function useSupply(state,item) {
   const p = state.pets[state.active];
   const bag = state.village.bag;
   if (!Object.hasOwn(supplies,item) || !bag[item]) return false;
+  const requested=need(p);
+  const meter={fruit:'food',soap:'clean',medicine:'medicine'}[item];
   if (item==='medicine') {
     if (!p.sick) return false;
     p.sick=false;
     p.clean=Math.max(60,p.clean);
     p.energy=100;
   } else {
-    const meter=item==='fruit'?'food':'clean';
     if (p[meter]===100) return false;
     p[meter]=100;
   }
+  if (requested===meter) earn(state.play,'wish');
   bag[item]--;
   p.joy=Math.min(100,p.joy+15);
   return true;

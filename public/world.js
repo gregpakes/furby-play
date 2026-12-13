@@ -1,3 +1,4 @@
+import { eggCost, makeEgg, maxEggs, rates } from './egglets.js';
 import { supplyIcon } from './landmarks.js';
 import { villageHelp, villageView } from './village-view.js';
 import { supplies, places, useSupply, rank, specialty } from './village.js';
@@ -70,6 +71,19 @@ export function world(connection, light, navigate) {
     `<button data-tab="${id}">${title}</button>`).join('')}
     </nav><h2 id="gamesTitle" hidden></h2><button data-page="games" hidden>‹ All games</button><b id="stars"></b></div>
     <div id="island"></div>
+    <section id="machine" aria-labelledby="machineTitle">
+      <img src="egg-machine.svg" alt="">
+      <div><h2 id="machineTitle">Egg Machine</h2>
+        <progress aria-label="Egglets" max="${eggCost}"></progress>
+        <p role="status"></p>
+      </div>
+      <button data-make-egg>Make a mystery egg</button>
+      <details><summary>How to earn Egglets</summary>
+        <p>Win a game +${rates.win} · Collect gifts +${rates.gather} or +${rates.club} at a club · Repair or upgrade +${rates.build}</p>
+        <p>Finish a Food Cannon treat +${rates.cannon} · Flush +${rates.flush} · New toilet surprise +${rates.surprise} · Finish a bath +${rates.bath} · Meet a friend’s request +${rates.wish}</p>
+        <p>Each daily task +${rates.goal} · Finish the list +${rates.list}</p>
+      </details>
+    </section>
     <div id="traitNews" role="status" aria-atomic="true"></div>
     <p id="saveWarning" role="status" hidden>Progress lasts for this visit only. Safari couldn’t save it.</p>
     ${villageHelp()}`;
@@ -103,12 +117,21 @@ export function world(connection, light, navigate) {
     }
     newsTimer=setTimeout(clearNews,6000);
   }
+  function updateRewards() {
+    el('stars').textContent = '⭐ ' + state.stars;
+    const {egglets,ready}=state.play;
+    const machine=el('machine');
+    machine.querySelector('progress').value=Math.min(eggCost,egglets);
+    const next=ready>=maxEggs ? 'Nest full!' : egglets<eggCost ? 'Next · Mystery egg' : 'Mystery egg ready!';
+    machine.querySelector('p').textContent=egglets+'/'+eggCost+' Egglets · '+next;
+    machine.querySelector('button').disabled=egglets<eggCost || ready>=maxEggs;
+  }
   function store() {
     const found=discoveries();
     if (found.length) announce(found);
     el('saveWarning').hidden = save(state);
     if (el('saveWarning').hidden) queueBackup();
-    el('stars').textContent = '⭐ ' + state.stars;
+    updateRewards();
   }
   function eggButton() {
     const count = nextStar(state);
@@ -330,7 +353,7 @@ export function world(connection, light, navigate) {
   }
   function care() {
     island.innerHTML = `<h2></h2>${stations(state.play,friend())}
-      <p class="tip">Pick a treat, visit the toilet and hatch a friend in the nest. Bath time is always open!</p>`;
+      <p class="tip">Fill the Egg Machine with games, trips or care. Hatch your mystery egg in the nest!</p>`;
     island.querySelector('h2').textContent = 'Care for '+friend().name;
   }
   function menu() {
@@ -361,7 +384,7 @@ export function world(connection, light, navigate) {
     tab = next;
     message = text;
     refresh(state);
-    el('stars').textContent = '⭐ ' + state.stars;
+    updateRewards();
     root.querySelector('.subnav').hidden = tab==='games';
     for (const button of root.querySelectorAll('.worldTabs [data-tab]')) {
       button.setAttribute('aria-pressed',String(button.dataset.tab === tab));
@@ -375,13 +398,13 @@ export function world(connection, light, navigate) {
     }
   }
 
-  function visit(id) {
+  function visit(id,added=false) {
     if (tab!=='care') show('care');
     room?.stop();
     snacks = false;
     message = '';
     refresh(state);
-    room = startCare(island,id,state,connection,light,store);
+    room = startCare(island,id,state,connection,light,store,added);
     if (island.getBoundingClientRect().top < 0) island.scrollIntoView();
   }
 
@@ -437,6 +460,11 @@ export function world(connection, light, navigate) {
     } else if ('resume' in d) {
       home();
       valley.reveal();
+    } else if ('makeEgg' in d) {
+      if (island.querySelector('.eggReceipt') || !makeEgg(state.play)) return;
+      store();
+      if (tab==='games') navigate('world');
+      visit('eggs',true);
     } else if ('nest' in d) {
       visit('eggs');
     } else if (d.playTrip) {

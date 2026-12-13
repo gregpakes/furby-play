@@ -526,6 +526,7 @@ test('fishing by tail, stars, hatch and sticker persist together', async ({page}
     if (i<2) await expect(page.locator('#points')).toHaveText((i+1)+' / 3');
   }
   await expect(page.locator('.victory')).toBeVisible();
+  expect((await getWorld(page)).play.egglets).toBe(8);
   const verbs = await page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
   expect(verbs).toEqual([[39,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],
     [24,1,0,0],[24,1,1,0],[14,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],[18,0,1,4]]);
@@ -1017,7 +1018,8 @@ test('Furby leads melon, toilet and egg play with simulated sensor packets, no t
   await expect(page.locator('.careCall')).toHaveText('Berry swirl!');
   await press(64);
   await verify([56,2,3,0]);
-  await tap('[data-room=eggs]');
+  await expect(page.locator('#machine progress')).toHaveJSProperty('value',10);
+  await tap('[data-make-egg]');
   await advance(2100);
   await verify([42,0,4,0]);
   await press(12);
@@ -1056,7 +1058,7 @@ test('saved stage survives closing World, a reload, and resuming a part-hatched 
   await tap('[data-room=toilet]');
   await expect(page.locator('.careCall')).toContainText('Snowflake');
   await tap('[data-do=flush]');
-  await tap('[data-room=eggs]');
+  await tap('[data-make-egg]');
   await tap('[data-do=help]');
   await tap('[data-do=crack]');
   await page.reload();
@@ -1111,8 +1113,13 @@ test('World activities use the existing navigation, and shake ignores the first 
   await expect(page.locator('.garden')).toBeVisible();
 });
 
-test('holding one side still lets the opposite side help with the toilet and nest',async({page})=>{
+async function connectWithEgglets(page) {
+  await page.addInitScript(()=>localStorage.setItem('furby.world.v2',JSON.stringify({play:{egglets:5}})));
   await mockBluetooth(page);
+}
+
+test('holding one side still lets the opposite side help with the toilet and nest',async({page})=>{
+  await connectWithEgglets(page);
   const tap=selector=>page.locator(selector).tap();
   const hold=mask=>page.evaluate(m=>report([33,0,m,0,1]),mask);
   await tap('#primary [data-page=world]');
@@ -1126,7 +1133,7 @@ test('holding one side still lets the opposite side help with the toilet and nes
   await hold(12);
   await expect(page.locator('[data-phase=flush]')).toBeVisible();
   await tap('[data-do=flush]');
-  await tap('[data-room=eggs]');
+  await tap('[data-make-egg]');
   await hold(12);
   await hold(8);
   await expect(page.locator('[data-phase=lay]')).toBeVisible();
@@ -1135,7 +1142,7 @@ test('holding one side still lets the opposite side help with the toilet and nes
 });
 
 for (const method of ['lift','tummy','picture']) test('no squeeze needed for toilet or egg via '+method,async({page})=>{
-  await mockBluetooth(page);
+  await connectWithEgglets(page);
   const tap=selector=>page.locator(selector).tap();
   await tap('#primary [data-page=world]');
   await expect(page.locator('.garden')).toBeVisible();
@@ -1149,7 +1156,7 @@ for (const method of ['lift','tummy','picture']) test('no squeeze needed for toi
   else if (method==='lift') await page.evaluate(()=>report([33,0,0,64,1]));
   else await page.evaluate(()=>report([33,0,2,0,1]));
   await tap('[data-do=flush]');
-  await tap('[data-room=eggs]');
+  await tap('[data-make-egg]');
   await expect(page.locator('.careCall')).toContainText('Lift Furby to lay');
   if (method==='lift') {
     // Still holding Furby from the toilet. Wait for a fresh pickup.

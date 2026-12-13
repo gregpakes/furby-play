@@ -48,10 +48,12 @@ test('opt-in encrypted cloud save restores after all local data is cleared',asyn
   await recover(page,code);
   await expect(page.locator('.name')).toContainText('Moonflower');
   await expect(page.locator('#stars')).toContainText('2');
+  await expect(page.locator('#machine progress')).toHaveJSProperty('value',6);
   await expect(page.locator('[data-room=toilet]')).toContainText('Next up · Toilet');
   await page.locator('#versions').tap();
   await expect(page.locator('#choices button')).toHaveCount(2);
   await page.locator('#choices button').last().tap();
+  await expect(page.locator('#machine progress')).toHaveJSProperty('value',3);
   await expect(page.locator('#stars')).toContainText('1');
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   await page.locator('#erase').tap();

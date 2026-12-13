@@ -60,7 +60,7 @@ export function villageHelp() {
       <section>${petArt(1,true)}
         <div><h3>Hatch a friend</h3>
           Win games or collect club gifts to earn stars. When you have enough, tap <b>Hatch an egg!</b>
-          Got all six star friends? In <b>Care</b>, try the <b>Food Cannon</b>, then the <b>Toilet</b> and <b>Egg nest</b>.
+          Games, trips and care also earn Egglets. Use the <b>Egg Machine</b> in <b>Care</b> to send a mystery egg to the <b>Egg nest</b>.
         </div>
       </section>
     </div>
@@ -319,7 +319,7 @@ export function villageView(root,state,store,react,focus) {
       if ([3,8].includes(p.trips)) news+=' Scout '+rank(p)+' · Faster trips!';
       if (p.sick) news+=' Needs medicine. Tap your friend to help.';
       react(p.sick?'poorly':'thanks');
-    } else if (action==='build' && build(v,selected)) {
+    } else if (action==='build' && build(state,selected)) {
       find('[data-place='+selected+']>svg').outerHTML=landmark(selected,v.levels[selected]);
       news=places[selected].name+' club '+(v.levels[selected]===1?'is open!':'levelled up!');
       react('cheer');

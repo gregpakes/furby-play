@@ -129,3 +129,30 @@
 @media(max-width:740px){
  .bath[data-phase=shower] .careOptions {flex-direction:column}
 }
+
+#machine {
+  margin:20px auto; padding:14px 20px; display:grid; align-items:center; text-align:left;
+  grid-template-columns:auto 1fr auto; gap:8px 18px; border-radius:26px;
+  background:linear-gradient(115deg,#ffdfeb,#eee2ff 65%); box-shadow:0 5px #dac6fa;
+}
+#machine img {width:86px}
+#machine h2 {font-size:23px}
+#machine p {margin:4px 0 0; color:#593879; font-size:16px}
+#machine progress {height:13px; background:white; accent-color:var(--violet)}
+#machine progress::-webkit-progress-bar {background:white}
+#machine progress::-webkit-progress-value {background:var(--violet); border-radius:20px}
+#machine button {
+  background:var(--violet); color:white; padding:10px 18px; min-height:46px;
+  border-radius:28px; box-shadow:0 4px #5228b8; font-size:19px;
+}
+#machine button:disabled {color:#64547e; background:#fff9; box-shadow:none; cursor:default; transform:none}
+#machine details {grid-column:2/-1; font-size:16px}
+#machine summary {cursor:pointer; color:#5c309e}
+#island:has(.board,.careRoom:not(:is([data-phase=empty],[data-phase=fed],[data-phase=flushed],[data-phase=clean],[data-phase=hatched]))) + #machine {display:none}
+.eggReceipt {margin:0 0 16px; padding:10px; border-radius:20px; color:#205b49; background:#c8f9dc}
+@media(max-width:740px) {
+  #machine {grid-template-columns:auto 1fr; gap:10px; padding:14px}
+  #machine img {width:60px}
+  #machine h2 {font-size:20px}
+  #machine button,#machine details {grid-column:1/-1}
+}

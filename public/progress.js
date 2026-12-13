@@ -1,4 +1,6 @@
-import { restoreVillage, places, specialty } from './village.js';
+import { earn, maxEggs } from './egglets.js';
+import { restoreVillage, places, specialty, need } from './village.js';
+export { need };
 import { restoreStyle } from './styles.js';
 import { restoreWords } from './furbish.js';
 
@@ -180,6 +182,7 @@ export function careFor(state, action, snack) {
   const game = games.includes(action);
   const favourite = snack === friends[p.kind][2];
   const task = game ? 'game' : action;
+  const requested = need(p);
   const gains = {
     food: {food:35, joy:favourite ? 25 : 5},
     joy: {joy:30},
@@ -188,32 +191,28 @@ export function careFor(state, action, snack) {
     game: {joy:30, energy:-12, food:-10, clean:-8}
   };
   for (const [stat, delta] of Object.entries(gains[task])) p[stat] = clamp(p[stat]+delta);
+  if (requested===task && need(p)!==requested) earn(state.play,'wish');
   p.hugs += game || favourite ? 2 : 1;
   let earned = 0;
   if (game) {
     const item=places[action].item;
     state.village.bag[item]=Math.min(9999,state.village.bag[item]+1);
     state.wins[action]++;
+    earn(state.play,'win');
     earned = 2;
   }
   if (task in chores && !state.today.includes(task)) {
     state.today.push(task);
+    earn(state.play,'goal');
     earned++;
     if (state.today.length === Object.keys(chores).length) {
       earned += 2;
       state.days++;
+      earn(state.play,'list');
     }
   }
   state.stars += earned;
   return earned;
-}
-
-export function need(p) {
-  if (p.sick) return 'medicine';
-  if (p.clean <= 25) return 'clean';
-  if (p.energy <= 25) return 'energy';
-  if (p.food <= 35) return 'food';
-  if (p.joy <= 35) return 'joy';
 }
 
 const wishes = {medicine:'Medicine, please!', clean:'Can I have a bath?', energy:'Time for a nap…',
@@ -239,6 +238,7 @@ export function bathStep(state,action) {
   else if (p.bath==='brush' && action==='mouth') p.bath='dry';
   else if (p.bath==='dry' && action==='lift') {
     p.bath='';
+    earn(state.play,'bath');
     return {done:true, stars:careFor(state,'clean')};
   } else return null;
   return {done:false};
@@ -260,8 +260,9 @@ function restorePlay(data) {
   const dish = key => typeof key === 'string' && Object.hasOwn(recipes,key);
   const meal = dish(data?.meal) || data?.meal === 'snack' ? data.meal : '';
   const pending = dish(data?.pending) ? data.pending : '';
-  const ready = Math.min(999999,integer(data?.ready));
+  const ready = Math.min(maxEggs,integer(data?.ready));
   return {
+    egglets:integer(data?.egglets),
     pending, step:pending ? Math.min(integer(data.step),recipes[pending][2].length-1) : 0,
     meal, flush:!!meal && data?.flush === true,
     ready, cracks:ready && Number.isInteger(data?.cracks) ? Math.min(2,Math.max(-1,data.cracks)) : -1,
@@ -280,6 +281,7 @@ export function careStep(state, action) {
   if (p.pending && recipes[p.pending][2][p.step] === action) {
     if (++p.step === recipes[p.pending][2].length) {
       careFor(state,'food',p.pending);
+      earn(p,'cannon');
       if (!p.flush) p.meal = p.pending;
       p.pending = '';
       p.step = 0;
@@ -288,10 +290,13 @@ export function careStep(state, action) {
   } else if (action === 'squeeze' && p.meal && !p.flush) {
     p.flush = true;
   } else if (action === 'flush' && p.flush) {
-    if (p.meal !== 'snack' && !p.found.includes(p.meal)) p.found.push(p.meal);
+    if (p.meal !== 'snack' && !p.found.includes(p.meal)) {
+      p.found.push(p.meal);
+      earn(p,'surprise');
+    }
     p.flush = false;
     p.meal = '';
-    p.ready++;
+    earn(p,'flush');
     state.stars++;
   } else if (action === 'lay' && p.ready && p.cracks < 0) {
     p.cracks = 0;
@@ -362,7 +367,9 @@ export function playTogether(state,move,leader,partner) {
   const group = move!=='catch';
   for (const i of gardenFriends(state)) {
     if (!group && i!==leader && i!==partner) continue;
+    const hugging = move==='hug' && i===state.active && need(pets[i])==='joy';
     pets[i].joy = clamp(pets[i].joy + (move==='hug'?15:6));
+    if (hugging && need(pets[i])!=='joy') earn(state.play,'wish');
     if (move==='hug') pets[i].hugs++;
     if (move==='dance') garden.learned[i] |= 1<<leader;
     if (i===leader) continue;

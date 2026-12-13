@@ -1,3 +1,4 @@
+import { eggCost } from './egglets.js';
 import { previewChime } from './sound.js';
 import { startBath } from './bath.js';
 import { petArt } from './art.js';
@@ -30,13 +31,13 @@ const egg = (tier,cracks=0) => {
 export function stations(p,friend) {
   const hints = {bath:friend.bath?'Finish bath':'Bath time!', cannon:p.pending ? 'Finish snack' : 'Pick a treat',
     toilet:p.flush ? 'Flush now!' : p.meal ? 'Time to go!' : 'Feed me first',
-    eggs:p.cracks >= 0 ? 'Tap to hatch!' : p.ready ? (p.ready>1 ? p.ready+' eggs ready' : 'Ready to lay!') : p.meal ? 'Visit the toilet' : 'Feed & flush'};
+    eggs:p.cracks >= 0 ? 'Tap to hatch!' : p.ready ? (p.ready>1 ? p.ready+' eggs ready' : 'Ready to lay!') : 'Use Egg Machine'};
   return `<div class="stations">${Object.keys(titles).map(id=>
     `<button data-room="${id}">${id==='eggs'?egg(nextEgg(p)):icon({cannon:'launcher',toilet:'potty',bath:'bath'}[id])}
     <span>${titles[id]}<small>${hints[id]}</small></span></button>`).join('')}</div>`;
 }
 
-export function startCare(root, id, state, connection, light, store) {
+export function startCare(root, id, state, connection, light, store, added=false) {
   if (id==='bath') return startBath(root,state,connection,light,store);
   const p = state.play;
   const toy = connection.toy;
@@ -62,6 +63,7 @@ export function startCare(root, id, state, connection, light, store) {
   root.innerHTML = `<section class="careRoom ${id}" aria-label="${titles[id]}">
     <div class="careScene"><div class="careCall" role="status"></div><div class="props"></div></div>
     <div class="careOptions"></div><div class="careFoot"></div></section>`;
+  if (added) root.insertAdjacentHTML('afterbegin',`<p class="eggReceipt" role="status">Mystery egg added! · ${p.ready} in the nest · ${p.egglets} Egglets left</p>`);
   const room = find('.careRoom');
   const props = find('.props');
   const options = find('.careOptions');
@@ -146,7 +148,7 @@ export function startCare(root, id, state, connection, light, store) {
     previewChime(connection,'feed');
     scene('fed',recipes[food][3]+' +'+earn+' ★',buddy()+sparkles(),
       link('toilet',p.flush?'Time to flush':'Go to the toilet')+action('again','Another treat'),
-      'A full tummy! Help Furby go to the toilet to earn an egg.');
+      'A full tummy! Visit the toilet for more Egglets.');
   }
   function clearSpot(spot) {
     if (!spot || phase!=='wipe' || spot.disabled) return;
@@ -181,7 +183,7 @@ export function startCare(root, id, state, connection, light, store) {
     speak('flush');
     light(4,signal);
     scene('flushed','All clean! +'+earn+' ★',`<div class="seat">${icon('potty')}</div>`+sparkles(),
-      link('eggs',p.cracks<0?'Lay an egg':'Back to the nest')+link('cannon'),
+      (p.ready?link('eggs',p.cracks<0?'Lay an egg':'Back to the nest'):'')+link('cannon'),
       `Toilet surprises · ${p.found.length}/7 <div class="prizes">${Object.entries(recipes).map(([k,r])=>p.found.includes(k)?r[4]:'○').join(' ')}</div>`);
   }
   function nest() {
@@ -189,7 +191,7 @@ export function startCare(root, id, state, connection, light, store) {
     const nestArt = `<div class="basket">${icon('nest')}</div>`;
     const counts = `<div class="eggCounts">${treasures.map((t,i)=>`<span>${egg(i)}${t} × ${p.eggs[i]}</span>`).join('')}</div>`;
     if (!p.ready) {
-      scene('empty',p.meal?'One flush to go!':'Feed Furby, then flush!',nestArt,
+      scene('empty',p.egglets>=eggCost?'Make a mystery egg below!':'Earn Egglets to fill the nest!',nestArt,
         p.meal?link('toilet'):link('cannon'),counts);
     } else if (!held) {
       const target = `<button class="basket" data-do="picture" aria-label="Tap nest">${icon('nest')}</button>`;
@@ -208,6 +210,7 @@ export function startCare(root, id, state, connection, light, store) {
   }
   function crack() {
     if (phase!=='nest') return;
+    root.querySelector('.eggReceipt')?.remove();
     commit('crack');
     if (p.cracks >= 0) {
       speak('crack');

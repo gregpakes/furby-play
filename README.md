@@ -116,15 +116,46 @@ In the village, **Today’s list** gives one star each for giving a snack, washi
 **Food Cannon**, **Toilet**, **Egg nest** and **Cleaning station** are in **World → Care**. The village also suggests a next step based on your progress. Use the tabs to leave an activity. There is no countdown. When available, **Hear again** repeats the toy’s prompt. **Show button** lets you help if a sensor misses a move. In Preview, short chimes mark feeding, hatching, collecting gifts and improving clubs. When connected, Furby makes the sounds instead.
 
 1. **Food Cannon** — Tap or drag a snack, then tap Launch or pull the launch button down. Shake Furby gently for fizzy pop, pull the tail for beans or chilli, or tickle the tummy for juice. For melon, press the tongue with a finger and wipe the splats. Wipe steam away for soup. Clear the frost and pat the head for ice cream. Only virtual food goes in the cannon.
-2. **Toilet** — Feed Furby first. Lift Furby above the toilet picture, keeping the toy off the glass. You can also tap the tummy, either side or the picture to see which surprise appears. Wiggle the antenna or tap Flush. Each flush earns an egg. The seven cannon foods unlock different surprises. Using **Feed** in the village gives a rainbow.
-3. **Egg nest** — Lift Furby again to lay an egg. A tap on the tummy, either side or the nest works too. Pat the head three times or tap the shell to hatch it. Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Meet Pebble, Honey and Frost first. Each egg colour has six friends who join the village and can be named, cared for and sent on trips. Later eggs of that colour bring a familiar friend back with two supplies.
+2. **Toilet** — Feed Furby first. Lift Furby above the toilet picture, keeping the toy off the glass. You can also tap the tummy, either side or the picture to see which surprise appears. Wiggle the antenna or tap Flush. Each flush earns Egglets. The seven cannon foods unlock different surprises. Using **Feed** in the village gives a rainbow.
+3. **Egg nest** — Make an egg at the [Egg Machine](#egg-machine), then lift Furby to lay it. A tap on the tummy, either side or the nest works too. Pat the head three times or tap the shell to hatch it. Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Meet Pebble, Honey and Frost first. Each egg colour has six friends who join the village and can be named, cared for and sent on trips. Later eggs of that colour bring a familiar friend back with two supplies.
 4. **Cleaning station** — Keep the real toy dry. Tap a coloured drop or wiggle the antenna to adjust the virtual shower. Each friend has a favourite temperature. Follow Furby’s hot or cold clues, pat the head to shampoo and press the tongue with a finger to brush teeth. Wait for the antenna to turn green after gargling, then lift Furby to dry off. If you’re already holding Furby, tap the tummy or either side. Use the matching buttons whenever needed.
 
 ![Pip with shampoo bubbles in the cleaning station](docs/bath.png)
 
 Finishing a bath counts towards **Wash a friend** once per day, just like the quick **Wash** button in the village. Each friend remembers their own bath step. Select that friend and open **Cleaning station** to continue.
 
-The latest feeding challenge, toilet stage, waiting eggs, shell cracks and collections are part of the world save. Reopening a partly cleared screen starts that wipe step again.
+The latest feeding challenge, toilet stage, Egglet balance, waiting eggs, shell cracks and collections are part of the world save. Reopening a partly cleared screen starts that wipe step again.
+
+### Egg Machine
+
+Open **World → Care** or finish a game. Tap **Make a mystery egg** to spend 10 Egglets and open the nest. Keep any extra Egglets for the next egg. If you’ve already started cracking a shell, the new egg waits behind it. Star friends still hatch separately.
+
+All friends share one meter. Preview and connected play earn the same amounts.
+
+| Action | Egglets |
+| --- | ---: |
+| Win Fishing, Flying, Diving or Dance | 5 |
+| Collect gifts from a gathering trip / club trip | 2 / 4 |
+| Repair or upgrade a club | 5 |
+| Complete a task on today’s list / finish the whole list | 3 each / 1 extra |
+| Finish a Food Cannon challenge or a full bath | 3 |
+| Flush / discover a new toilet surprise | 2 / 2 extra |
+| Satisfy the selected friend’s highlighted care request | 1 |
+
+Your first two Fishing wins on a fresh save earn 13 Egglets, including the daily win task. For a care-only start, finish a Food Cannon challenge and flush. The first snack task and a new surprise bring that to 10. Tapping a satisfied friend’s care button again earns nothing extra.
+
+#### Comparing 18 rounds
+
+[The balance test](tests/egglets.test.js) starts a fresh save for each row and plays all 18 rounds on the same day. After each round it spends every full meter and hatches all available nest and star eggs. Counts include Pip. The rounds compare completed activities, which take different amounts of time.
+
+| Route | Stars | Star friends | Nest friends | Total friends | Egglets left |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Village Feed and flush × 18 | 25 | 5 | 3 | 8 | 9 |
+| Fishing win × 18 | 55 | 6 | 9 | 15 | 3 |
+| Food Cannon beans and flush × 18 | 55 | 6 | 9 | 15 | 5 |
+| Six different activities × 3 | 30 | 5 | 7 | 12 | 3 |
+
+The mixed route repeats a Fishing win, Orchard collection, Fishing repair or upgrade, Fishing club collection, village Feed and flush, and a full bath. In the [original comparison](https://github.com/gregpakes/furby-play/issues/26), quick Feed and flush cycles gave 24 friends and Fishing wins gave six. Now a repeat flush alone earns two Egglets. Adding the beans challenge brings a repeat cycle up to the same five as a win.
 
 ### Save & restore
 

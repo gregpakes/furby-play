@@ -200,7 +200,8 @@ test('Preview chimes follow deliberate actions and stay quiet when the trip time
   await tap('[data-room=toilet]');
   await tap('[data-do=help]');
   await tap('[data-do=flush]');
-  await tap('[data-room=eggs]');
+  await tap('[data-make-egg]');
+  await expect(page.locator('.eggReceipt')).toContainText('2 Egglets left');
   await tap('[data-do=help]');
   for (let i=0;i<3;i++) await tap('[data-do=crack]');
   expect(await count()).toBeGreaterThan(built);
@@ -556,4 +557,41 @@ test('a friend’s next hint, discovery and badge follow them through a visit an
   await card.locator('summary').tap();
   await expect(card.locator('p').first()).toContainText('Throws a sparkling ball.');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('Preview wins fill the Egg Machine and one redemption survives reload with overflow',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.clock.install();
+  await page.goto('/#games');
+  await page.clock.pauseAt(new Date(Date.now()+1000));
+  const machine=page.getByRole('region',{name:'Egg Machine'});
+  const make=machine.getByRole('button',{name:'Make a mystery egg'});
+  await expect(make).toBeDisabled();
+  await machine.locator('summary').tap();
+  await expect(machine).toContainText('Win a game +5');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  for (let round=1;round<=4;round++) {
+    await page.locator('[data-club=fishing]').tap();
+    for (let i=0;i<3;i++) {
+      await page.clock.runFor(i?3700:2800);
+      await page.locator('[data-input=tail]').tap();
+    }
+    await expect(machine).toContainText((5*round+3)+'/10 Egglets');
+  }
+  await expect(make).toBeEnabled();
+  await make.evaluate(button=>{button.click(); button.click();});
+  await expect(page.locator('.eggReceipt')).toContainText('1 in the nest · 13 Egglets left');
+  await expect(page.locator('#primary [aria-current=page]')).toHaveText('World');
+  await page.locator('[data-do=help]').tap();
+  await page.locator('[data-do=crack]').tap();
+  await page.reload();
+  await page.locator('[data-tab=care]').tap();
+  await make.tap();
+  await expect(page.locator('.eggReceipt')).toContainText('2 in the nest · 3 Egglets left');
+  await expect(page.locator('.careCall')).toContainText('1/3');
+  await page.locator('[data-do=crack]').tap();
+  await page.locator('[data-do=crack]').tap();
+  await expect(page.locator('.careCall')).toContainText('Pebble hatched');
+  await expect(make).toBeDisabled();
+  await expect(page.locator('[data-room=eggs]')).toContainText('Next egg');
 });
