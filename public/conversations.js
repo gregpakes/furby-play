@@ -64,12 +64,21 @@ export function conversations(connection,island,mode,personality) {
     const now = performance.now();
     speech = new AbortController();
     let voice, duration;
+    const discovery=greeted && island.visible && island.discovery();
     if (!greeted) {
       greeted = true;
       const greeting = personality.greet(speech.signal);
       if (!greeting) voice = 'greet';
       duration = 4200;
       clearBubble = display(document.createTextNode(greeting || 'Hi, friend!'));
+    } else if (discovery) {
+      voice='treasure';
+      duration=7000;
+      const button=document.createElement('button');
+      button.className='invitation';
+      button.dataset.explore='';
+      button.textContent=discovery;
+      clearBubble=display(button);
     } else {
       const pet = island.friend();
       const kind = suggestion(pet,island.index,previous.get(pet));

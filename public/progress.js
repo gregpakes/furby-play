@@ -1,3 +1,4 @@
+import { restoreVillage, places, specialty } from './village.js';
 import { restoreStyle } from './styles.js';
 import { restoreWords } from './furbish.js';
 
@@ -10,6 +11,24 @@ export const friends = [
   ['Plum', 'Musical', 'iceCream', 24, '#c9afff', '#8656d1'],
   ['Pepper', 'Cheeky', 'chilli', 35, '#ffab7e', '#e45a54']
 ];
+// Slots in pets record arrival order. kind identifies the drawing and tastes
+// independently, so a nest hatch never consumes the next star unlock.
+export const starCount = friends.length;
+const families = [
+  ['Pebble','Honey','Frost'], ['Cloud','Buttercup','Lagoon'], ['Dusk','Maple','Mint'],
+  ['Misty','Marigold','Skye'], ['Moon','Saffron','Snow'], ['Ash','Peach','Splash']
+];
+const coats = [
+  ['#cad7f3','#7486b1'],['#ffcf52','#dd8735'],['#91f5f5','#268cbd'],
+  ['#d8c7fa','#937acb'],['#ffe599','#e69c42'],['#73e7cd','#269e99']
+];
+for (const [row,names] of families.entries()) {
+  names.forEach((name,tier)=>{
+    const base=friends[(row+tier*2)%starCount];
+    friends.push([name,base[1],base[2],null,...coats[tier+3*(row%2)]]);
+  });
+}
+export const nextStar = state => state.pets.filter(p=>p.kind<starCount).length;
 export const games = ['fishing','flying','diving','dance'];
 export const chores = {food:'Give a snack', clean:'Wash a friend', game:'Win a game'};
 export const meters = {food:'Fullness', joy:'Happiness', clean:'Cleanliness', energy:'Energy'};
@@ -20,22 +39,32 @@ const integer = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;
 const gardenMoves = ['catch','hug','dance'];
 
 export function favouriteMove(p,index) {
-  const preferred = ['catch','hug','catch','dance','dance','dance'][index];
+  const preferred = ['catch','hug','catch','dance','dance','dance'][index%6];
   return gardenMoves.reduce((best,move)=>p.moves[move]>p.moves[best]?move:best,preferred);
 }
 
 function pet(index, now) {
-  return {name:friends[index][0], away:false, food:55, joy:65, clean:50, energy:75, bath:'', hugs:0, updated:now,
+  return {kind:index, sick:false, trips:0, name:friends[index][0], away:false, food:55, joy:65, clean:50, energy:75, bath:'', hugs:0, updated:now,
     moves:{catch:0,hug:0,dance:0}};
 }
 
 export function restore(data, now = Date.now()) {
   const stars = integer(data?.stars);
   const pets = [pet(0,now)];
+  const play = restorePlay(data?.play);
   if (Array.isArray(data?.pets)) {
+    const seen = new Set();
+    let star = 0;
     for (const [i, saved] of data.pets.slice(0,friends.length).entries()) {
-      if (!saved || friends[i][3] > stars) break;
-      const p = pet(i,now);
+      const kind = saved?.kind ?? i;
+      if (!saved || !Number.isInteger(kind) || !friends[kind] || seen.has(kind) || (!i && kind!==0)) break;
+      if (kind<starCount) {
+        if (kind!==star++ || friends[kind][3]>stars) break;
+      } else if (!play.eggs[kind%3] || play.eggs[kind%3]<=Math.floor((kind-starCount)/3)) break;
+      seen.add(kind);
+      const p = pet(kind,now);
+      p.sick = saved.sick===true;
+      p.trips = Math.min(9999,integer(saved.trips));
       p.away = saved.away === true;
       if (typeof saved.name === 'string' && saved.name.trim()) p.name = saved.name.trim().slice(0,18);
       for (const k of Object.keys(meters)) if (Number.isFinite(saved[k])) p[k] = clamp(saved[k]);
@@ -48,8 +77,17 @@ export function restore(data, now = Date.now()) {
   }
   const wins = Object.fromEntries(games.map(g => [g,integer(data?.wins?.[g])]));
   const today = Object.keys(chores).filter(k => Array.isArray(data?.today) && data.today.includes(k));
-  const state = {stars, pets, wins, today, style:restoreStyle(data?.style), furbish:restoreWords(data?.furbish), play:restorePlay(data?.play), garden:restoreGarden(data?.garden,pets.length), day:data?.day, days:integer(data?.days),
+  const state = {stars, pets, wins, today, style:restoreStyle(data?.style), furbish:restoreWords(data?.furbish), play, village:restoreVillage(data?.village,pets,now), garden:restoreGarden(data?.garden,pets.length), day:data?.day, days:integer(data?.days),
     active:Math.min(pets.length-1,integer(data?.active))};
+  // Older saves counted nest eggs as stickers. Keep them as residents too,
+  // without displacing the player's chosen garden group.
+  for (let kind=starCount;kind<friends.length;kind++) {
+    if (play.eggs[kind%3]>Math.floor((kind-starCount)/3) && !pets.some(p=>p.kind===kind)) {
+      pets.push({...pet(kind,now),away:true});
+      state.garden.learned.push(0);
+    }
+  }
+  for (const i of gardenFriends(state).slice(6)) pets[i].away=true;
   if (pets[state.active].away) {
     state.active = gardenFriends(state)[0] ?? state.active;
     pets[state.active].away = false;
@@ -83,11 +121,26 @@ export function refresh(state, now = Date.now()) {
   }
 }
 
+function welcome(state,kind) {
+  let slot=state.pets.findIndex(p=>p.kind===kind);
+  if (slot<0) {
+    slot=state.pets.length;
+    state.pets.push({...pet(kind,Date.now()),away:true});
+    state.garden.learned.push(0);
+  } else {
+    // A reunion egg brings a gift even after the collection is complete.
+    const item=specialty(state.pets[slot]);
+    const bag=state.village.bag;
+    bag[item]=Math.min(9999,bag[item]+2);
+  }
+  if (state.pets[slot].away) toggleVisit(state,slot);
+  state.active=slot;
+}
+
 export function hatch(state) {
-  if (!(state.stars >= friends[state.pets.length]?.[3])) return false;
-  state.active = state.pets.length;
-  state.pets.push(pet(state.active, Date.now()));
-  state.garden.learned.push(0);
+  const kind=nextStar(state);
+  if (kind>=starCount || state.stars<friends[kind][3]) return false;
+  welcome(state,kind);
   return true;
 }
 
@@ -96,7 +149,7 @@ export function careFor(state, action, snack) {
   const p = state.pets[state.active];
   if (action === 'food' && !state.play.meal) state.play.meal = 'snack';
   const game = games.includes(action);
-  const favourite = snack === friends[state.active][2];
+  const favourite = snack === friends[p.kind][2];
   const task = game ? 'game' : action;
   const gains = {
     food: {food:35, joy:favourite ? 25 : 5},
@@ -109,6 +162,8 @@ export function careFor(state, action, snack) {
   p.hugs += game || favourite ? 2 : 1;
   let earned = 0;
   if (game) {
+    const item=places[action].item;
+    state.village.bag[item]=Math.min(9999,state.village.bag[item]+1);
     state.wins[action]++;
     earned = 2;
   }
@@ -125,6 +180,7 @@ export function careFor(state, action, snack) {
 }
 
 export function wish(p) {
+  if (p.sick) return 'Medicine, please!';
   if (p.clean <= 25) return 'Can I have a bath?';
   if (p.energy <= 25) return 'Time for a nap…';
   if (p.food <= 35) return 'Snack, please!';
@@ -137,12 +193,12 @@ export function wish(p) {
 export const drops = ['cold','cool','mild','warm','hot'];
 const bathSteps = [...drops,'shampoo','brush','dry'];
 const favouriteTemperatures = ['mild','warm','cool','mild','cool','warm'];
-export const comfyDrop = index => favouriteTemperatures[index];
+export const comfyDrop = index => favouriteTemperatures[index%6];
 
 export function bathStep(state,action) {
   const p = state.pets[state.active];
   if ((!p.bath || drops.includes(p.bath)) && drops.includes(action)) {
-    p.bath = action===comfyDrop(state.active) ? 'shampoo' : action;
+    p.bath = action===comfyDrop(p.kind) ? 'shampoo' : action;
   } else if (p.bath==='shampoo' && action==='head') p.bath='brush';
   else if (p.bath==='brush' && action==='mouth') p.bath='dry';
   else if (p.bath==='dry' && action==='lift') {
@@ -206,7 +262,9 @@ export function careStep(state, action) {
   } else if (action === 'crack' && p.ready && p.cracks >= 0 && ++p.cracks === 3) {
     const tier = nextEgg(p);
     state.stars += tier + 1;
+    const kind=starCount + (p.eggs[tier]%families.length)*3 + tier;
     p.eggs[tier]++;
+    welcome(state,kind);
     p.cracks = -1;
     p.ready--;
   }
@@ -237,6 +295,10 @@ export function gardenFriends(state) {
 export function toggleVisit(state,i) {
   const pet = state.pets[i];
   if (!pet) return;
+  const present=gardenFriends(state);
+  if (pet.away && present.length>=6) {
+    state.pets[present.find(j=>j!==state.active)].away=true;
+  }
   if (i===state.active) {
     const next = gardenFriends(state).find(j=>j!==i);
     if (next===undefined) return;

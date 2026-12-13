@@ -933,8 +933,10 @@ test('Furby leads melon, toilet and egg play with simulated sensor packets, no t
   await expect(page.locator('#stars')).toContainText('4');
   expect(await page.evaluate(()=>window.heardTablet)).toBeFalsy();
   await page.reload();
+  await expect(page.locator('.buddy span')).toHaveText(['Pip','Pebble']);
+  await expect(page.locator('.name')).toContainText('Pebble');
   await tap('[data-tab=stickers]');
-  await expect(page.locator('.earned')).toContainText('Pebble');
+  await expect(page.locator('.earned')).toContainText(['Hatch a friend','Pebble']);
 });
 
 test('saved stage survives closing World, a reload, and resuming a part-hatched egg',async({page})=>{
@@ -2237,4 +2239,52 @@ test('browsing a different pack uses the active pack timing and sub-index for sh
   expect(await reactions()).toEqual([]);
   await at(.49);
   expect(await reactions()).toEqual([[19,0,75,0,4,3]]);
+});
+
+test('village discoveries speak once with conversations on and keep quiet after leaving',async({page})=>{
+  await talkingToy(page);
+  const tap=selector=>page.locator(selector).tap();
+  await tap('#primary [data-page=world]');
+  await tap('[data-tab=village]');
+  await tap('[data-task=send]');
+  const before=await getWorld(page);
+  await page.clock.runFor(11500);
+  await expect(page.locator('.news')).toContainText('Pip found fruit');
+  expect(await getWorld(page)).toEqual(before);
+  const treasure=()=>spoken(page).then(actions=>actions.filter(a=>a.join()==='39,0,4,1'));
+  expect(await treasure()).toHaveLength(1);
+  await tap('[data-task=collect]');
+  await tap('[data-task=send]');
+  await tap('.worldTabs [data-tab=friends]');
+  await page.clock.runFor(15000);
+  expect(await treasure()).toHaveLength(1);
+  await tap('[data-tab=village]');
+  await expect(page.locator('[data-task=collect]')).toBeEnabled();
+  await tap('[data-task=collect]');
+  await tap('#status button');
+  await tap('#chatty');
+  await tap('#close');
+  await tap('[data-task=send]');
+  await page.clock.runFor(11500);
+  await expect(page.locator('[data-task=collect]')).toBeEnabled();
+  expect(await treasure()).toHaveLength(1);
+});
+
+test('a quiet Garden can announce a finished trip without collecting it',async({page})=>{
+  await talkingToy(page);
+  const tap=selector=>page.locator(selector).tap();
+  await tap('#primary [data-page=world]');
+  await tap('[data-tab=village]');
+  await tap('[data-task=send]');
+  await tap('.worldTabs [data-tab=home]');
+  const before=await getWorld(page);
+  await page.clock.runFor(46000);
+  await expect(page.locator('.tripLink')).toContainText('1 ready');
+  await expect(page.locator('.invitation')).toHaveText('Pip found a gift!');
+  expect(await getWorld(page)).toEqual(before);
+  await tap('.invitation');
+  await expect(page.locator('[data-task=collect]')).toBeEnabled();
+  await tap('.worldTabs [data-tab=home]');
+  await page.clock.runFor(46000);
+  await expect(page.locator('.invitation')).toHaveAttribute('data-request','catch');
 });

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 530" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#68cdfa"/><stop offset="1" stop-color="#fffbdb"/></linearGradient>
+  <linearGradient id="grass" x2=".1" y2="1"><stop stop-color="#9ede65"/><stop offset=".48" stop-color="#d2f68b"/><stop offset="1" stop-color="#78d888"/></linearGradient>
+  <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#72eee1"/><stop offset="1" stop-color="#36b0ed"/></linearGradient>
+  <g id="cloud" fill="#fffdf5"><path d="M0 35Q2 12 25 18C37-8 75-5 80 17Q110 6 118 35Z"/><rect x="10" y="42" width="54" height="5" rx="3"/></g>
+  <g id="tree">
+    <ellipse cy="3" rx="24" ry="6" fill="#4f9f76" opacity=".42"/>
+    <path d="M0 0V-29" stroke="#956241" stroke-width="9"/>
+    <path d="M0-85C19-85 47-11 0-11S-19-85 0-85" fill="#259d87"/>
+    <path d="M0-85Q15-84 19-50Q10-39 1-45Q-9-30-22-43Q-17-80 0-85" fill="#51cf89"/>
+    <path d="M-10-59l6-13" stroke="#abef75" stroke-width="6"/>
+  </g>
+  <g id="bush"><path d="M-60 0Q-64-35-30-32Q-8-84 29-46Q63-48 66 0" fill="#24ad82"/><path d="M-50-23Q-43-36-30-32Q-8-84 29-46Q50-46 56-29Q34-14 11-31Q-8-12-25-22Q-44-11-50-23" fill="#74dc77"/><path d="M-11-38l3 6m18-10-4 7" stroke="#d1f67e" stroke-width="5"/></g>
+  <g id="tuft" fill="none" stroke="#6fc470" stroke-width="5"><path d="M-8 0l-5-6M0-2l1-9M9-1l4-5"/></g>
+  <g id="daisy"><path d="M0 6V20m0 0l-8-5" stroke="#39a578" stroke-width="4"/><path d="M0 0v-8m0 8 8-2m-8 2 4 7m-4-7-5 7m5-7-8-2" stroke="#fffdf1" stroke-width="9"/><circle r="5" fill="#ffae38"/></g>
+ </defs>
+ <g stroke-linecap="round">
+  <path fill="url(#sky)" d="M0 0h720v210H0z"/>
+  <circle cx="522" cy="57" r="45" fill="#fff69f" stroke="#fffcd4" stroke-width="9"/>
+  <use href="#cloud" x="4" y="10"/><use href="#cloud" x="169" y="41"/><use href="#cloud" x="441" y="52"/><use href="#cloud" x="638" y="6"/>
+  <path d="M0 189Q31 19 128 148L188 91Q218 59 265 120Q300 77 333 130Q372 46 404 105L491 176Q563 81 632 134Q703 13 720 90V290H0" fill="#74c3ce"/>
+  <path d="M0 140Q46 81 108 153Q152 115 231 165Q286 101 358 161Q466 62 555 152Q663 76 720 143V240H0" fill="#4bc5a7"/>
+  <path d="M0 151Q100 121 265 170Q371 196 487 150Q614 109 720 146V530H0" fill="url(#grass)"/>
+  <path d="M0 227Q158 200 224 226T517 222T720 207V302Q459 240 380 261T0 300" fill="#f4ffac" opacity=".52"/>
+  <path d="M123 163C199 203 480 207 609 143M363 145C296 247 428 275 352 447M187 305Q354 238 526 296M106 416Q144 355 356 359T623 423" stroke="#dcb55e" stroke-width="34" fill="none"/>
+  <path d="M123 160C199 200 480 204 609 140M363 142C296 244 428 272 352 444M187 302Q354 235 526 293M106 413Q144 352 356 356T623 420" stroke="#ffe59c" stroke-width="31" fill="none"/>
+  <path d="M119 160Q196 193 266 188M352 326q-1 19-10 24M406 356Q532 361 579 391" fill="none" stroke="#fff2bc" stroke-width="6" stroke-dasharray="11 18"/>
+  <use href="#tree" x="26" y="168"/><use href="#tree" x="225" y="167"/><use href="#tree" x="687" y="182"/><use href="#tree" x="464" y="162"/>
+  <use href="#bush" x="6" y="215"/><use href="#bush" x="714" y="237"/>
+  <use href="#tree" x="43" y="318"/><use href="#tree" x="661" y="306"/><use href="#tree" x="696" y="337"/>
+  <use href="#tuft" x="88" y="240"/><use href="#tuft" x="428" y="220"/><use href="#tuft" x="296" y="291"/>
+  <use href="#tuft" x="459" y="326"/><use href="#tuft" x="612" y="267"/><use href="#tuft" x="212" y="363"/>
+  <use href="#daisy" x="80" y="285"/><use href="#daisy" x="103" y="300"/><use href="#daisy" x="617" y="319"/><use href="#daisy" x="299" y="227"/>
+  <path d="M-12 381C134 323 298 443 191 495Q116 525-10 518M728 371C597 316 451 438 526 490Q585 535 728 501" fill="url(#lake)" stroke="#fff1b0" stroke-width="10"/>
+  <path d="M22 410h52m-38 14h13m125 33h32m-145 25h29m481-72h53m54 40h36m-46 12h9m-149-13h48" stroke="#cbffff" stroke-width="6"/>
+  <use href="#bush" x="0" y="537"/><use href="#bush" x="91" y="558"/><use href="#bush" x="249" y="561"/><use href="#bush" x="462" y="557"/><use href="#bush" x="709" y="537"/>
+  <use href="#daisy" x="274" y="475"/><use href="#daisy" x="433" y="492"/><use href="#tuft" x="304" y="396"/>
+ </g>
+</svg>

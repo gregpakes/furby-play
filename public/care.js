@@ -3,7 +3,6 @@ import { petArt } from './art.js';
 import { careStep, recipes, treasures, nextEgg } from './progress.js';
 
 const titles = {cannon:'Food Cannon', toilet:'Toilet', eggs:'Egg nest', bath:'Cleaning station'};
-const babies = ['Pebble','Honey','Frost'];
 const colours = [['#e1edff','#8295ce'],['#ffe27a','#d58428'],['#92ffff','#399bdb']];
 const cues = {
   shake:['Gently shake Furby!', 'Shake', 'shakePlease', 'burp'],
@@ -94,7 +93,7 @@ export function startCare(root, id, state, connection, light, store) {
       (toy.readsTouches && expected !== 'tap' && expected !== 'side' ? `<button data-do="assist">${assist?'Use Furby only':'Show button'}</button>` : '') +
       (phase === 'ask' ? '<button data-do="change">Change food</button>' : '');
   }
-  const buddy = () => `<div class="guest">${petArt(state.active)}</div>`;
+  const buddy = () => `<div class="guest">${petArt(state.pets[state.active].kind)}</div>`;
   const launcher = () => `<div class="launcher">${icon('launcher')}</div>${buddy()}
     ${food?`<div class="projectile">${recipes[food][0]}</div>`:''}`;
   const shelf = () => Object.entries(recipes).map(([key,[symbol,label]])=>
@@ -215,10 +214,11 @@ export function startCare(root, id, state, connection, light, store) {
     }
     speak(['silverEgg','goldEgg','diamondEgg'][tier]);
     light(4,signal);
-    scene('hatched',babies[tier]+' hatched! +'+earn+' ★',
-      `<div class="baby">${petArt([4,3,2][tier])}</div><div class="basket">${icon('nest')}</div>`+sparkles(),
-      '<button data-tab="stickers">See sticker</button>'+(p.ready ? link('eggs','Next egg') : link('cannon','Play again')),
-      `${treasures[tier]} hatchling added to Stickers · ${p.eggs[tier]} collected`);
+    const baby = state.pets[state.active];
+    scene('hatched',baby.name+' hatched! +'+earn+' ★',
+      `<div class="baby">${petArt(baby.kind)}</div><div class="basket">${icon('nest')}</div>`+sparkles(),
+      '<button data-tab="home">Play together</button>'+(p.ready ? link('eggs','Next egg') : link('cannon','Play again')),
+      `${treasures[tier]} · Joined the garden! ${p.eggs[tier]>6?'Reunion gift · +2 supplies':'Sticker collected'}`);
   }
   function touch(parts) {
     if (signal.aborted) return;

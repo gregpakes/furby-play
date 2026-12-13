@@ -80,9 +80,9 @@ async function backup(request, env) {
   }
   if (request.method !== 'PUT') return result(405);
   const length = Number(request.headers.get('Content-Length'));
-  if (!length || length > 4096) return result(413);
+  if (!length || length > 24576) return result(413);
   const snapshot = await request.text();
-  if (!/^[A-Za-z0-9+/]{60,4096}={0,2}$/.test(snapshot)) return result(400);
+  if (!/^[A-Za-z0-9+/]{60,24576}={0,2}$/.test(snapshot)) return result(400);
 
   // Compare and replace in one statement. Old tabs and offline devices
   // cannot overwrite a more recent save or recreate a deleted one.

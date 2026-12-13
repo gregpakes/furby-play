@@ -336,3 +336,34 @@ test('personality choice and earlier surprises survive a file import and cloud r
   expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v1']).style))
     .toEqual({id:'dj',found:['dj-0','cat-1']});
 });
+
+test('a full village and a pending trip survive encrypted backup and recovery',async({page})=>{
+  await open(page);
+  await page.evaluate(()=>{
+    const bonds={};
+    for(let i=0;i<24;i++) for(let j=0;j<i;j++) bonds[j+'-'+i]=9999;
+    const pets=Array.from({length:24},(_,kind)=>({kind,name:'Friend '+kind,trips:9,away:kind<18}));
+    localStorage.setItem('furby.world.v1',JSON.stringify({
+      stars:35,active:23,pets,play:{eggs:[6,6,6]},garden:{bonds},village:{levels:{dance:3}}
+    }));
+  });
+  await page.reload();
+  await page.locator('[data-tab=village]').tap();
+  await page.locator('[data-place=dance]').tap();
+  await page.locator('[data-task=send]').tap();
+  const code=await enable(page);
+  await page.evaluate(()=>localStorage.clear());
+  await page.reload();
+  await recover(page,code);
+  await page.locator('#closeSaves').tap();
+  await expect(page.locator('.name')).toContainText('Friend 23');
+  await expect(page.locator('.buddy')).toHaveCount(6);
+  await page.locator('[data-move=dance]').tap();
+  await expect(page.locator('.bubble')).toContainText('Friend 23');
+  const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v1')));
+  expect(state.pets).toHaveLength(24);
+  expect(state.village.trips.dance.helper).toBe(23);
+  expect(state.village.levels.dance).toBe(3);
+  expect(state.garden.bonds['0-23']).toBe(9999);
+  expect(state.garden.learned[20]).toBe(1<<23);
+});
