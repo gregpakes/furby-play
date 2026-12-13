@@ -423,32 +423,37 @@ test('a pending first backup survives the upgrade and syncs with the same recove
   await expect(page.locator('#cloudState')).toHaveText('Local only');
 });
 
-for (const version of [1,2]) test(`an encrypted v${version} save upgrades and rejects old writes and deletes at the latest revision`,async({page,request})=>{
-  // Produce an old record, independent of the current browser serializer.
+test('a v1 and v2 backup history upgrades in place and rejects both older clients',async({page,request})=>{
+  // Use a single mixed history so both clients see the same revision.
   const code=crypto.randomUUID().replaceAll('-','');
   const digest=async tag=>Buffer.from(await crypto.subtle.digest('SHA-256',Buffer.from(tag+':'+code)));
   const headers={Authorization:'Bearer '+(await digest('access')).toString('hex')};
-  if (version===2) headers['X-Furby-Save-Version']='2';
   const key=await crypto.subtle.importKey('raw',await digest('encrypt'),'AES-GCM',false,['encrypt']);
-  const iv=crypto.getRandomValues(new Uint8Array(12));
   const state={stars:3,pets:[{name:'Sprout'},{}],play:{eggs:[1,0,0]}};
-  const clear=Buffer.from(JSON.stringify({version,time:Date.now(),state}));
-  const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,clear);
-  const data=Buffer.concat([iv,Buffer.from(encrypted)]).toString('base64');
-  const legacyPut=revision=>request.put('/api/save',{headers:{...headers,'If-Match':String(revision)},data});
-  expect((await legacyPut(0)).status()).toBe(200);
+  const oldHeaders=(version,revision)=>({...headers,'If-Match':String(revision),
+    ...(version===2?{'X-Furby-Save-Version':'2'}:{})});
+  const snapshots={};
+  for (const version of [1,2]) {
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const clear=Buffer.from(JSON.stringify({version,time:Date.now(),state}));
+    const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,clear);
+    const data=Buffer.concat([iv,Buffer.from(encrypted)]).toString('base64');
+    snapshots[version]=data;
+    const put=await request.put('/api/save',{headers:oldHeaders(version,version-1),data});
+    expect(put.status()).toBe(200);
+  }
   const read=async()=> (await request.get('/api/save',{headers})).json();
 
   await open(page);
-  await page.evaluate(({state,code,version})=>{
+  await page.evaluate(({state,code})=>{
     const base=JSON.stringify(state);
-    localStorage.setItem('furby.world.v'+version,base);
-    localStorage.setItem('furby.backup.v'+version,JSON.stringify({code,revision:1,base}));
-  },{state,code,version});
+    localStorage.setItem('furby.world.v2',base);
+    localStorage.setItem('furby.backup.v2',JSON.stringify({code,revision:2,base}));
+  },{state,code});
   await page.reload();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   await expect(page.locator('.name')).toContainText('Sprout');
-  expect(await page.evaluate(v=>localStorage.getItem('furby.backup.v'+v),version)).toBeNull();
+  expect(await page.evaluate(()=>localStorage.getItem('furby.backup.v2'))).toBeNull();
   await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=extra]').tap();
   await page.locator('#settingsButton').tap();
@@ -456,28 +461,31 @@ for (const version of [1,2]) test(`an encrypted v${version} save upgrades and re
   await page.locator('#syncSave').tap();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   const upgraded=await read();
-  expect(upgraded.revision).toBe(2);
-  expect(upgraded.snapshots[1]).toBe(data);
-  expect((await legacyPut(upgraded.revision)).status()).toBe(409);
-  const oldDelete=await request.delete('/api/save',{headers:{...headers,'If-Match':String(upgraded.revision)}});
-  expect(oldDelete.status()).toBe(409);
-  expect(await read()).toEqual(upgraded);
+  expect(upgraded.revision).toBe(3);
+  expect(upgraded.snapshots.slice(1)).toEqual([snapshots[2],snapshots[1]]);
+  for (const version of [1,2]) {
+    const headers=oldHeaders(version,upgraded.revision);
+    expect((await request.put('/api/save',{headers,data:snapshots[version]})).status()).toBe(409);
+    expect((await request.delete('/api/save',{headers})).status()).toBe(409);
+  }
 
   await page.locator('#unlink').tap();
   await page.reload();
   await expect(page.locator('#cloudState')).toHaveText('Local only');
   await page.evaluate(()=>localStorage.clear());
   await page.reload();
+  const restored=page.waitForResponse(res=>res.url().endsWith('/api/save') && res.request().method()==='GET');
   await recover(page,code);
+  expect(await (await restored).json()).toEqual(upgraded);
   expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']).village.trips.tree)).toMatchObject({helper:0,item:'juice'});
   await page.locator('#versions').tap();
-  await expect(page.locator('#choices button')).toHaveCount(2);
+  await expect(page.locator('#choices button')).toHaveCount(3);
   await page.locator('#choices button').last().tap();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   await expect(page.locator('.name')).toContainText('Sprout');
   expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']).village.trips)).toEqual({});
-  expect((await read()).revision).toBe(3);
-  expect((await legacyPut(3)).status()).toBe(409);
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.backup.v3']).revision)).toBe(4);
+  expect((await request.put('/api/save',{headers:oldHeaders(2,4),data:snapshots[2]})).status()).toBe(409);
   await page.locator('#erase').tap();
   await expect(page.locator('#cloudState')).toHaveText('Local only');
 });
