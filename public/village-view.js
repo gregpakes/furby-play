@@ -1,16 +1,15 @@
 import { petArt } from './art.js';
 import { landmark, supplyIcon } from './landmarks.js';
-import { gardenFriends, refresh } from './progress.js';
-import { supplies, places, specialty, rank, assignment, outing, price, build, send, gather } from './village.js';
+import { gardenFriends, refresh, need } from './progress.js';
+import { supplies, places, specialty, rank, assignment, outing, price, build, send, gather, clubPlan, sources, familiarPlaces } from './village.js';
 
 const bundle = (item,n) => `${supplyIcon(item)} ${n}`;
 const secondsLeft = trip => Math.max(0,Math.ceil((trip.end-Date.now())/1000));
-const sources = {fruit:'tree',soap:'bloom',medicine:'gems'};
 
 function guidepost(v,selected,club) {
   const clubs=Object.keys(v.levels);
   const open=clubs.filter(id=>v.levels[id]);
-  const goal=price(v,club) && !v.trips[club] ? club :
+  const goal=club && price(v,club) && !v.trips[club] ? club :
     clubs.find(id=>!v.levels[id]) || open.find(id=>price(v,id) && !v.trips[id]);
   const heading=`<b>Clubs open · ${open.length}/${clubs.length}</b>`;
   if (!goal) return heading+(clubs.every(id=>v.levels[id]===3) ?
@@ -37,7 +36,7 @@ export function mapMarkup(v) {
 export function villageView(root,state,store,react,focus) {
   const {village:v,pets} = state;
   const present = gardenFriends(state);
-  let selected, club, alarm;
+  let selected, club, alarm, opened, step;
   const find = selector=>root.querySelector(selector);
   const panel=find('.outpost');
   const map=find('.valley');
@@ -55,12 +54,55 @@ export function villageView(root,state,store,react,focus) {
   picker.onchange=()=>{
     state.active=Number(picker.value);
     store();
+    guide();
     focus(selected);
     if (!v.trips[selected]) {
       detail();
       reveal();
     }
   };
+
+  const trail=find('.trail');
+  const next=find('[data-step]');
+  function guide() {
+    const request=need(pets[state.active]);
+    const care=request && (!selected || (request==='medicine' && selected==='gems'));
+    const plan=care ? null : opened ? {goal:opened,id:opened,action:'play'} : clubPlan(state,club);
+    const changed=plan?.action!==step?.action || plan?.id!==step?.id || plan?.goal!==step?.goal;
+    if (changed) {
+      map.querySelector('.target')?.classList.remove('target');
+      step=plan;
+      trail.hidden=!step;
+      if (!step) return;
+      const {goal,action,id}=step;
+      const name=places[goal].name;
+      const source=action==='build' || action==='play' ? sources[places[goal].cost] : id;
+      const position={send:0,wait:1,collect:1,build:2,play:3}[action];
+      const pictures=source ? [landmark(source),supplyIcon(places[source].item),landmark(goal)] :
+        [supplyIcon('fruit'),supplyIcon('soap')+supplyIcon('medicine'),landmark(goal)];
+      find('.route').innerHTML=pictures.map((art,i)=>
+        `<span class="${i<position?'done':i===position?'current':''}">${art}</span>`).join('');
+      trail.dataset.action=action;
+      find('.goal b').textContent=opened ? name+' club is open!' : 'Open '+name+' club';
+      next.disabled=action==='wait';
+      if (action==='send') next.textContent=places[id].action;
+      if (action==='collect') next.textContent='Collect gifts';
+      if (action==='build') next.innerHTML='Repair · '+Object.entries(step.bill).map(([k,n])=>bundle(k,n)).join(' ');
+      if (action==='play') next.textContent='Play '+name;
+      find('[data-place='+id+']').classList.add('target');
+    }
+    if (step?.action==='wait') next.textContent='Back in '+secondsLeft(v.trips[step.id])+'s';
+  }
+
+  function hint() {
+    if (!step) return;
+    const {action,goal,id}=step;
+    if (action==='play') return 'Play to win stars for eggs!';
+    if (action==='wait') return pets[v.trips[id].helper].name+' is at '+places[id].name+'!';
+    if (action==='collect') return 'Our gifts are ready!';
+    if (action==='build') return 'Tap Repair to open '+places[goal].name+'!';
+    return {tree:'Let’s pick fruit at the Orchard!',bloom:'Dew flowers make soap!',gems:'Crystals give us medicine!'}[id];
+  }
 
   function detail() {
     if (!selected) return;
@@ -77,7 +119,7 @@ export function villageView(root,state,store,react,focus) {
     const {item,amount,seconds}=outing(v,selected,p);
     const bill=price(v,selected);
     const busy=assignment(v,helper);
-    const need=cost && p.sick;
+    const poorly=cost && p.sick;
     const closed=level===0;
     const priceTag=bill && Object.entries(bill).map(([k,n])=>bundle(k,n)).join(' + ');
     const enough=bill && Object.entries(bill).every(([k,n])=>v.bag[k]>=n);
@@ -92,15 +134,18 @@ export function villageView(root,state,store,react,focus) {
     find('.talent b').textContent=trip?p.name:scout;
     find('.talent span').innerHTML=(trip?scout+' · ':'Bonus ')+'+1 '+supplyIcon(specialty(p));
     find('.destination').innerHTML=`<div class="tripTitle"><h2>${name}${cost?(closed?' club':' · Lv '+level):''}</h2>
-      ${trip || (!closed && !need && !busy) ? `<span>${reward}</span>` : ''}</div>
+      ${trip || (!closed && !poorly && !busy) ? `<span>${reward}</span>` : ''}</div>
       ${trip ? '<button data-task="collect"></button>' :
         closed ? '' :
-        need ? '<button data-resume>Needs medicine · Care for friend ›</button>' :
+        poorly ? '<button data-resume>Needs medicine · Care for friend ›</button>' :
         busy ? `<button data-go="${busy}">Helping at ${places[busy].name} ›</button>` :
         `<button data-task="send">${action} · ${seconds}s</button>`}
       ${!trip && bill?`<button data-task="build" ${enough?'':'disabled'}>${closed?'Repair':'Upgrade'} · ${priceTag}</button>`:''}
       ${cost?`<button data-play-trip="${selected}">Play game · +1 ${supplyIcon(item)}</button>`:''}`;
-    find('.guidepost').innerHTML=guidepost(v,selected,club);
+    const healing=selected==='gems' && pets[state.active].sick;
+    find('.guidepost').innerHTML=healing ?
+      (v.bag.medicine ? '<button data-resume>Give medicine to my friend ›</button>' : 'Collect medicine here to help your friend.') :
+      guidepost(v,selected,step?.goal || club);
     if (trip) updateCountdown(secondsLeft(trip));
   }
 
@@ -157,6 +202,10 @@ export function villageView(root,state,store,react,focus) {
     link.hidden=!readyTrips;
     const text=readyTrips+' ready · Collect ›';
     if (text!==link.textContent) link.textContent=text;
+    const waiting=step?.action==='wait' && hint();
+    guide();
+    const bubble=find('.bubble');
+    if (waiting && step?.action==='collect' && bubble.textContent===waiting) bubble.textContent=hint();
     if (discovery && selected) react('treasure',discovery);
     if (Number.isFinite(delay)) alarm=setTimeout(tick,Math.max(1,delay));
   }
@@ -188,7 +237,7 @@ export function villageView(root,state,store,react,focus) {
   // change in map selection or a long nickname wrapping to another line.
   function reveal() {
     const action=selected ? find('.destination button:enabled') || find('.destination button') :
-      find('.careButtons button');
+      find('.nursery .requested') || find('.careButtons button');
     if (!action) return;
     const nav=document.getElementById('primary');
     const bottom=getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:innerHeight;
@@ -196,10 +245,12 @@ export function villageView(root,state,store,react,focus) {
     if (rect.bottom>bottom-8 || rect.top<0) action.scrollIntoView({block:'nearest'});
   }
 
-  function select(id,viaGuide=false) {
+  function select(id,viaGuide=false,scroll=true) {
+    opened=null;
     if (selected) find('[data-place='+selected+']').setAttribute('aria-pressed','false');
     selected=id;
     if (!viaGuide || places[id]?.cost) club=id;
+    guide();
     panel.hidden=!id;
     picker.value=String(state.active);
     find('.news').textContent='';
@@ -210,10 +261,10 @@ export function villageView(root,state,store,react,focus) {
     find('[data-place='+id+']').setAttribute('aria-pressed','true');
     focus(id);
     detail();
-    reveal();
+    if (scroll) reveal();
   }
 
-  function task(action) {
+  function task(action,scroll=true) {
     refresh(state);
     let news, gift;
     if (action==='send' && send(state,selected)) {
@@ -234,9 +285,13 @@ export function villageView(root,state,store,react,focus) {
       react('cheer');
     } else return;
     store();
+    opened=action==='build' && v.levels[selected]===1 ? selected : null;
+    guide();
     focus(selected);
     render(news);
-    reveal();
+    if (scroll && (opened || (gift && step?.action==='build'))) {
+      trail.scrollIntoView({block:'nearest'});
+    } else if (scroll) reveal();
     if (gift) celebrate(gift.item,gift.helper);
   }
 
@@ -247,6 +302,19 @@ export function villageView(root,state,store,react,focus) {
     const d=button.dataset;
     if (d.place || d.go) select(d.place || d.go,!!d.go);
     else if (d.task) task(d.task);
+    else if ('step' in d && step) {
+      const {id,action,goal}=step;
+      if (action==='play') return find('[data-play-trip='+id+']').click();
+      club=goal;
+      select(id,true,false);
+      task(action,false);
+    } else if (d.offer) {
+      const i=Number(d.helper);
+      if (!present.includes(i) || !familiarPlaces(state,i).includes(d.offer)) return;
+      state.active=i;
+      select(d.offer,false,false);
+      task('send',false);
+    }
   },{signal:controller.signal});
 
   const cancelDrag=dragFriends(map,controller.signal,(helper,id)=>{
@@ -259,7 +327,7 @@ export function villageView(root,state,store,react,focus) {
   });
   render();
   return {
-    get selected(){return selected;},select,reveal,
+    get selected(){return selected;},select,reveal,hint,guide,
     stop(){clearTimeout(alarm); cancelDrag(); controller.abort();}
   };
 }
@@ -273,6 +341,10 @@ function dragFriends(map,signal,drop) {
     drag.target?.classList.remove('dropTarget');
     drag.ghost?.remove();
     drag.pal.classList.remove('lifting');
+    map.classList.remove('handling');
+    for (const animation of drag.paused) {
+      if (animation.playState==='paused') animation.play();
+    }
     drag=null;
   }
   function move(e) {
@@ -300,7 +372,10 @@ function dragFriends(map,signal,drop) {
     suppressClick=false;
     const pal=e.target.closest('.buddy');
     if (!pal) return;
-    drag={pal,pointer:e.pointerId,x:e.clientX,y:e.clientY};
+    map.classList.add('handling');
+    const paused=pal.getAnimations().filter(a=>a.playState==='running');
+    for (const animation of paused) animation.pause();
+    drag={pal,pointer:e.pointerId,x:e.clientX,y:e.clientY,paused};
     pal.setPointerCapture(e.pointerId);
   },{signal});
   map.addEventListener('pointermove',move,{signal});
