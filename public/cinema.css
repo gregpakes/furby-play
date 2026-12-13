@@ -1,0 +1,158 @@
+#island .movieTicket {
+  width:100%; gap:12px; padding:6px 14px; margin:20px 0 0; color:white;
+  background:radial-gradient(circle,#ffe78e 2px,transparent 3px) top 3px left/22px 9px repeat-x,
+    radial-gradient(circle,#ffe78e 2px,transparent 3px) bottom 3px left/22px 9px repeat-x,
+    linear-gradient(110deg,#51259c,#8532b7,#4426a1);
+  box-shadow:0 5px #392177; border-radius:20px; font-size:clamp(18px,2.5vw,26px)
+}
+#island .movieTicket svg {width:54px; height:54px; stroke:none; transform:rotate(-10deg)}
+.movieTicket span {font:800 15px Nunito; color:#452476; background:#ffe79f; border-radius:20px; padding:3px 10px}
+.movieTicket b {font-size:30px}
+/* The room fills the window. Size the TV from the shorter constraint so the
+   16:9 picture stays clear of the floor, even on a wide phone. */
+#cinema {
+  width:100vw; max-width:none; height:100dvh; max-height:none; border-radius:0;
+  margin:0; color:white; background:#131449; align-items:center; justify-content:center
+}
+#cinema::backdrop {background:#110e3b}
+body:has(#cinema[open]) {overflow:hidden}
+.cinemaBody {
+  width:100%; height:100%; position:relative; isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 5%,#aea3ffab,transparent 46%),
+    radial-gradient(ellipse at 50% 52%,#5884eb,#353284 55%,#160d47 86%);
+}
+.cinemaBody::before,.cinemaBody::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(circle,#fff 1px,transparent 2px) 5px 12px/163px 124px,
+    radial-gradient(circle,#7be5fd 1.5px, transparent 3px) 22px 5px/217px 143px,
+    radial-gradient(circle,#fff9 1px, transparent 2px) 90px 53px/117px 92px;
+  opacity:.63; z-index:-1
+}
+.cinemaBody::after {
+  background:conic-gradient(from 153deg at 20% -8%,#b4eaff46,transparent 15deg,#97edff38 24deg,transparent 26deg),
+    conic-gradient(from 182deg at 75% -9%,#b4eaff45,transparent 14deg,#ffd3ff4a 29deg,transparent 32deg);
+  mask-image:linear-gradient(#000,transparent 85%)
+}
+.television {
+  width:min(76vw,114dvh); aspect-ratio:1100/820; position:absolute; left:50%; bottom:13%;
+  transform:translateX(-50%); background:url(television.svg) center/100% 100% no-repeat;
+  filter:drop-shadow(0 0 3vmin #63dfff55)
+}
+.screen {
+  position:absolute; left:6.36%; width:87.28%; aspect-ratio:16/9; top:11.58%;
+  border-radius:2% / 3.5%; overflow:hidden; background:#050826;
+  container-type:inline-size; box-shadow:inset 0 0 1.3vmin #05021f,0 2px 4px #6cd1ff
+}
+.screen video {width:100%; height:100%; display:block; background:black}
+.bill,.loadingFilm {
+  position:absolute; inset:0; display:flex; justify-content:center; align-items:center;
+  background:radial-gradient(ellipse at 40% -50%,#3259b1,#121858 64%,#05082c);
+}
+.bill::before {content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(112deg,transparent 15%,#b4dfff0b 16% 22%,transparent 23% 24%,#a9ffff09 25% 37%,transparent 38%)}
+.posters {display:flex; width:82%; justify-content:center; gap:5%; margin-top:6%}
+.posters button {
+  position:relative; background:none; flex:0 0 30%; padding:0; flex-direction:column; justify-content:flex-start;
+  height:36cqw; color:white; font-size:clamp(12px,3cqw,26px); line-height:1.1;
+  text-shadow:0 2px 3px #090927
+}
+.posters span {
+  display:block; position:relative; width:100%; flex:none; height:24.6cqw; padding:5%; margin-bottom:9%;
+  border-radius:21% 12%; border:.72cqw solid #fff;
+  box-shadow:inset 0 0 0 .68cqw #93eaff,0 .8cqw .6cqw #0008,0 0 1.1cqw #69cfff;
+  background:radial-gradient(ellipse at 50% 16%,var(--sky),var(--base) 93%);
+}
+.posters button:hover span,.posters button:focus-visible span {box-shadow:inset 0 0 0 .7cqw #fff498,0 0 2cqw #8effff}
+.posters svg {width:100%; height:100%; stroke:none; filter:drop-shadow(0 .6cqw .3cqw #13103955)}
+.posters small {position:absolute; bottom:6%; right:6%; background:#0c124ebd; border-radius:20px; color:white; font:800 clamp(10px,2cqw,17px) Nunito; padding:.1em .5em}
+[data-film=grandmadrummer] {--sky:#fa77a0; --base:#882568}
+[data-film=cakebytheocean] {--sky:#5cebd5; --base:#006a98}
+[data-film=justlikefire] {--sky:#ffb257; --base:#af2755}
+[data-film=catplayssoccergoalie] {--sky:#a6e972; --base:#087971}
+[data-film=partyrock] {--sky:#ca8dff; --base:#5431bf}
+#cinema button:focus-visible {outline:3px solid #fff385; outline-offset:2px}
+#cinema .posters button:focus-visible {outline:none}
+.prevFilm,.nextFilm {
+  background:none; color:#bcffff; width:9%; height:46%; font-size:clamp(36px,9cqw,74px);
+  text-shadow:0 0 .2em #27eaff; padding:0; margin-top:-3%;
+}
+.bill button:disabled {visibility:hidden}
+.movieError {position:absolute; bottom:0; left:0; right:0; margin:0; padding:1% 0; text-align:center; background:#8f154c; font-size:clamp(11px,2.8cqw,21px)}
+.loadingFilm {flex-direction:column; gap:5%; font:600 clamp(15px,4cqw,32px) Fredoka}
+.loadingFilm::before {content:""; width:10%; aspect-ratio:1; border-radius:50%; border:.9cqw solid #7dedff42; border-top-color:#7dedff; animation:filmLoad .8s linear infinite}
+@keyframes filmLoad {to{transform:rotate(360deg)}}
+#cinema [data-close] {
+  position:absolute; top:max(2.6vmin,env(safe-area-inset-top)); right:max(1.6vw,env(safe-area-inset-right));
+  width:clamp(44px,10vmin,86px); aspect-ratio:1; background:linear-gradient(#ffac59,#ff6a15 49%,#f53a0e 52%,#cf2018);
+  box-shadow:0 .45vmin #861839,0 .9vmin 1.4vmin #09032966,inset 0 .35vmin #ffe0a7;
+  border:clamp(2px,.4vmin,5px) solid white; border-radius:36% 16%; padding:0
+}
+#cinema [data-close] svg {width:90%; height:90%; stroke-width:6; filter:drop-shadow(0 2px #bc4914)}
+.movieMode {position:absolute; left:50%; transform:translateX(-50%); top:2.5%; margin:0; padding:.4em 1em; text-align:center; color:#e7f7ff; background:#151755ba; border-radius:24px; font-size:clamp(12px,2vmin,19px); width:max-content; max-width:70%}
+.showing .movieMode {opacity:0; pointer-events:none}
+.speaker {width:min(19vw,30dvh); aspect-ratio:1/2; position:absolute; bottom:14%; background:url(woofer.svg) center/contain no-repeat; filter:drop-shadow(0 8px 16px #090b46); transform-origin:50% 80%}
+.speaker.left {right:min(82%,calc(50% + 48dvh))}
+.speaker.right {left:min(82%,calc(50% + 48dvh)); transform:scaleX(-1)}
+.danceFloor {
+  position:absolute; top:78%; left:0; width:100%; bottom:0;
+  background:#191344; box-shadow:0 -1vmin 8vmin #7dbdff;
+}
+.danceFloor svg {width:100%; height:100%; display:block}
+.danceFloor path {fill:#3488e8; stroke:#342268; stroke-width:4}
+.danceFloor path:nth-child(3n+1) {fill:#b958dd}
+.danceFloor path:nth-child(4n) {fill:#19d8e4}
+.danceFloor path:nth-child(5n+1) {fill:#fe649d}
+.danceFloor path:nth-child(7n) {fill:#ffbc4f}
+.danceFloor::after {content:""; position:absolute; inset:0; background:linear-gradient(#1811428a,#ffffff32 42%,#ffffff1f 80%,#36124f57); box-shadow:inset 0 0 5vmin #0f134e9c}
+.audience {position:absolute; left:50%; transform:translateX(-50%); bottom:0; width:min(95%,154dvh); height:16%; display:flex; justify-content:space-between; align-items:flex-end; pointer-events:none}
+.spectator {position:relative; width:15%; --offset:-.23s; --tilt:7deg; margin-bottom:.2%}
+.spectator:nth-child(2n) {margin-bottom:2.5%; --offset:-.6s; --tilt:-6deg; width:13%}
+.spectator:nth-child(3n) {--offset:-.41s; transform:scaleX(-1)}
+.spectator:nth-child(4) {--offset:-.12s}
+.spectator::before {content:""; position:absolute; bottom:-2%; left:4%; width:92%; height:22%; border-radius:50%; background:radial-gradient(#130a44 10%,transparent 70%)}
+.spectator svg {display:block; width:100%; transform-origin:50% 95%; animation:sway 2.3s ease-in-out var(--offset) alternate infinite}
+.spectator i {position:absolute; bottom:85%; left:35%; font:900 min(3.2vw,5dvh) Nunito; color:#aeff58; text-shadow:0 0 8px #42ffb9,0 0 14px #57ffaf; animation:floatNote 2.3s linear var(--offset) infinite}
+.spectator i+i {left:60%; animation-delay:calc(var(--offset) - 1.2s); font-size:min(2.4vw,4dvh)}
+.dancing .spectator svg {animation:boogie .72s ease-in-out var(--offset) infinite}
+.dancing .spectator .tuft {transform-origin:90px 52px; animation:sway .31s ease-in-out var(--offset) alternate infinite}
+.dancing .speaker {animation:bass .72s ease-out infinite}
+.dancing .danceFloor path {animation:beat 1.44s ease-in-out alternate infinite}
+.dancing .danceFloor path:nth-child(2n) {animation-delay:-1.44s}
+.dancing .danceFloor path:nth-child(3n) {animation-delay:-.72s}
+@keyframes sway {from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes bass {0%,50%{scale:1}13%,63%{scale:1.035}}
+@keyframes beat {from{filter:brightness(.72)}to{filter:brightness(1.3) hue-rotate(65deg)}}
+@keyframes boogie {0%,100%{transform:scale(1.05,.94)}30%{transform:translateY(-18%) rotate(var(--tilt))}60%{transform:scale(1.07,.91)}80%{transform:rotate(calc(-1 * var(--tilt)))}}
+@keyframes floatNote {0%{opacity:0; transform:scale(.2)}24%{opacity:.95}100%{opacity:0; transform:translate(-35%,-155%) rotate(25deg)}}
+@media (max-aspect-ratio: 5/4) {
+  .television {width:min(86vw,96dvh); bottom:20%}
+  .speaker {width:22vw; bottom:21%}
+  .danceFloor {top:72%}
+  .audience {bottom:3%; height:20%}
+  .spectator:nth-child(2n) {margin-bottom:9%}
+  .movieMode {top:2%}
+}
+@media (max-aspect-ratio: 4/5) {
+  .television {width:102vw; bottom:31%}
+  .speaker {bottom:22%; width:29vw}
+  .speaker.left {right:78%}
+  .speaker.right {left:78%}
+  .danceFloor {top:69%}
+  .audience {bottom:2%; height:26%; display:grid; grid-template-columns:repeat(3,1fr); justify-items:center; align-items:center}
+  .spectator,.spectator:nth-child(2n) {width:min(88%,13dvh); margin:0}
+  .spectator i,.spectator i+i {font-size:5vw}
+  .movieMode {top:clamp(2%,calc(36% - 40vw),14%); max-width:70%}
+}
+@media(min-aspect-ratio:3/2) {
+  .movieMode {top:1%; background:#0b1146b8}
+}
+@media(max-width:480px) {
+  .posters button {font-size:clamp(10px,3.5cqw,14px)}
+  .posters {margin-top:1%}
+  .movieError {font-size:10px}
+  .prevFilm,.nextFilm {min-height:44px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #cinema * {animation:none!important}
+  .spectator i {display:none}
+}

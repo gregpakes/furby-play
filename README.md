@@ -33,6 +33,18 @@ The latest feeding challenge, toilet stage, waiting eggs, shell cracks and colle
 
 Progress saves automatically in the current browser profile on the tablet. Clearing website data removes this local copy and any saved recovery code. Progress is separate from Bluetooth permission and does not change the toy’s saved state.
 
+### Movie Theatre
+
+In **Furby World → Home** or **Games**, tap the purple **Movie Theatre** ticket below the care activities. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse all five. The audience dances along while the video plays. Tap the orange back arrow to stop a clip or leave the room. The picker returns automatically after each clip. Use the video controls to pause or rewind. If Safari waits for a second tap, press Play on the video.
+
+![The Movie Theatre with three choices on the TV and six friends on the dance floor](docs/movie-theatre.png)
+
+Choose **Grandma Drummer**, **Cake by the Ocean**, **Just Like Fire**, **Cat Plays Soccer Goalie** or **Party Rock**. Each clip lasts about half a minute. Play downloads the selected video (7–12 MB) from the [Furby ReConnect archive](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/tree/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc). An internet connection is required.
+
+To hear reactions, connect Furby first and wait for **Furby is ready to join in!** in the theatre. It checks for a complete, active English TU011010 pack, including a verified restored copy. You can still watch in **Video only** mode with another pack or without a toy. The theatre never installs or activates packs. See [Inside Furby](#inside-furby) to check your toy.
+
+Changing clips, closing the theatre or switching apps stops playback. A reaction that has already started on the toy may finish.
+
 ### Save & restore
 
 Tap **Save & restore** beside the activity tabs at the top of Furby World. The default is local only.
@@ -78,7 +90,7 @@ Connect the toy and tap **Inside Furby** at the top of Remote or Furby World. On
 
 **Stored** means the toy has data for a pack. A smaller file may be an interrupted download. Inside Furby shows the size reported by the toy alongside the full size in the English catalogue. **Check again** reads the current details and cannot resume a download. The usual games and built-in reactions work independently of the theatre packs.
 
-If the active pack matches the English catalogue, the numbered buttons ask the toy to play individual reactions from the original Movie Theater. Let each reaction finish before tapping the next. The iPad stays quiet. Full songs and videos are not included. Some toys have no downloads left.
+If the active pack matches the English catalogue, the numbered buttons ask the toy to play individual reactions from the original Movie Theater. Let each reaction finish before tapping the next. The iPad stays quiet in this panel. For video playback, open [Movie Theatre](#movie-theatre). Some toys have no downloads left.
 
 Checking is read-only. No pack information goes to cloud saves. See [how the check and restore work](docs/bluetooth.md#inside-furby).
 

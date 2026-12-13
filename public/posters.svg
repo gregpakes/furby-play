@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="popcorn" viewBox="0 0 100 100">
+    <g fill="#fff1b4" stroke="#ffc351" stroke-width="3">
+      <path d="M19 44Q1 25 22 23Q18 7 36 13Q48-8 60 12Q81 5 79 23Q99 26 81 44Z"/>
+      <path d="M26 35q-3-14 11-11q8-13 19 1m1 9q7-13 17-3" fill="none"/>
+    </g>
+    <path fill="#fff" d="M15 39H85L73 94H27Z"/>
+    <path fill="#fa4564" d="M15 39h14l9 55H27zm28 0h14l-2 55H45zm28 0h14L73 94H62Z"/>
+    <ellipse cx="50" cy="65" rx="22" ry="14" fill="#ffd552"/>
+    <path fill="#ba3458" d="m48 54 13 11-13 10z"/>
+  </symbol>
+  <symbol id="grandmadrummer" viewBox="0 0 160 120">
+    <g stroke-linecap="round" stroke="#ffdb82" stroke-width="7">
+      <path d="m25 8 59 35m51-35L76 43"/>
+      <path stroke-width="12" d="m84 43 4 2m-12-2-4 2"/>
+    </g>
+    <path fill="#f04178" d="M25 57q55 24 110 0v38q-55 25-110 0Z"/>
+    <path fill="none" stroke="#ffe385" stroke-width="5" d="m26 58 16 42 16-34 22 43 22-43 16 34 16-42"/>
+    <g fill="#fff4d7" stroke="#823b72" stroke-width="3">
+      <ellipse cx="80" cy="55" rx="58" ry="15"/>
+      <path d="M22 54q15 26 116 3v7q-58 24-116-2Zm0 38q58 27 116 0v8q-58 27-116 0Z"/>
+    </g>
+    <path fill="#fff1a3" d="m81 2 4 11 12 4-12 3-4 11-4-11-11-3 11-4Z"/>
+  </symbol>
+  <symbol id="cakebytheocean" viewBox="0 0 160 120">
+    <circle cx="116" cy="32" r="24" fill="#ffdf72"/>
+    <ellipse cx="80" cy="99" rx="70" ry="15" fill="#daffff"/>
+    <path fill="#e28b42" d="M33 46h94v52H33z"/>
+    <path fill="#ffdc8a" d="M33 53h94v16H33zm0 27h94v13H33z"/>
+    <path fill="#ff527d" d="M33 70h94v9H33Z"/>
+    <path fill="#fff2eb" d="M27 55Q24 41 46 37l65-8q18 2 22 20v13q-6 11-13-1t-15 1q-9 14-15 0t-14 0q-7 12-14 0t-15 0q-14 21-20-7Z"/>
+    <path stroke="#286569" stroke-width="4" fill="none" d="M81 36Q76 8 97 8"/>
+    <circle cx="79" cy="34" r="15" fill="#fa3262"/><circle cx="74" cy="29" r="4" fill="white"/>
+    <path d="M7 99q14-11 28 0t28 0t28 0t28 0t28 0" stroke="#50dbe7" stroke-width="6" fill="none"/>
+  </symbol>
+  <symbol id="justlikefire" viewBox="0 0 160 120">
+    <path fill="#fb3754" d="M80 115Q13 109 42 38l14 17Q52 27 86 2q-1 25 20 40l9-16q39 82-35 89Z"/>
+    <path fill="#ffb121" d="M81 112q-38-6-24-45l10 8Q64 55 84 31q2 16 14 28t11 30q-4 17-28 23Z"/>
+    <path fill="#fff5a8" d="M80 111q-22-3-10-25l13-20q0 11 11 25t-14 20M33 12l3 8 8 3-8 3-3 8-3-8-8-3 8-3Zm104 54 3 8 9 3-9 3-3 8-3-8-9-3 9-3Z"/>
+  </symbol>
+  <symbol id="catplayssoccergoalie" viewBox="0 0 160 120">
+    <path fill="#ffb650" stroke="#a45541" stroke-width="3" d="M26 60 23 12Q42 16 53 31q14-4 29 0 17-18 31-19l-3 48q14 45-42 45T26 60Z"/>
+    <path fill="#fa8084" d="m32 23 13 12-11 10zm71 0L91 35l10 10Z"/>
+    <path fill="#fff2dc" d="M29 71q21 0 38-21 15 18 40 21-2 31-40 31T29 71Z"/>
+    <g fill="#42295c"><ellipse cx="49" cy="59" rx="5" ry="7"/><ellipse cx="85" cy="59" rx="5" ry="7"/><path d="m60 69 7 7 7-7Z"/></g>
+    <path fill="none" stroke="#42295c" stroke-width="3" stroke-linecap="round" d="M57 78q5 7 10-2 5 9 10 2M33 68 15 65m19 11-18 3"/>
+    <circle cx="117" cy="82" r="32" fill="#fff" stroke="#344173" stroke-width="3"/>
+    <path fill="#344173" d="m116 68 14 10-5 15h-17l-5-15zm-10-15 13 8 10-8zm31 17 9 7-1 13-11-5zm-48 0 9 3 1 13-11 5zm13 39 3-11 14 2 4 12z"/>
+  </symbol>
+  <symbol id="partyrock" viewBox="0 0 160 120">
+    <path fill="none" stroke="white" stroke-width="4" d="M80 0v18"/>
+    <circle cx="80" cy="64" r="47" fill="#b4ecff" stroke="#604ab3" stroke-width="3"/>
+    <path fill="#fb8ad4" d="M34 63h23v21H39zm23-22h23v22H57zm23 22h23v21H80zm23-22h17l6 22h-23ZM60 85h20v25z"/>
+    <g stroke="#6650b8" stroke-width="3" fill="none">
+      <ellipse cx="80" cy="64" rx="24" ry="47"/>
+      <path d="M80 18v92M39 43h82M33 64h94M39 85h82"/>
+    </g>
+    <path fill="#fffcac" d="m40 14 6 17 17 6-17 6-6 17-6-17-17-6 17-6zm78 46 7 20 20 7-20 7-7 20-7-20-20-7 20-7Z"/>
+  </symbol>
+</svg>

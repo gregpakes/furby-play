@@ -334,11 +334,12 @@ export class Furby {
     }
   }
 
-  playReaction(clip,part,signal) {
+  playReaction(clip,part,signal,pending = signal) {
     const active = this.#session?.playable;
     if (!active || active.signal!==signal || signal.aborted) return;
     const bytes = reactionFor(active.id,clip,part);
-    if (bytes) return this.#write(bytes,signal);
+    // A movie can cancel queued cues without invalidating its pack scan.
+    if (bytes) return this.#write(bytes,pending);
   }
 
   colour(name, signal) { return this.#write([0x14, ...colours[name]], signal); }

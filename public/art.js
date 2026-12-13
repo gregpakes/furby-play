@@ -1,7 +1,7 @@
 import { friends } from './progress.js';
 
 // All drawings use fixed palettes and shapes. Player names stay in text nodes.
-const crests = [
+export const crests = [
   '<path d="M90 49Q41 52 40 16Q78 8 90 40Q93 7 133 8Q143 39 90 49Z"/>',
   '<path d="M48 81C-24 82 16-1 69 53M132 81C204 82 164-1 111 53"/>',
   '<path d="M72 52Q72 23 115 9L111 25L130 19L113 52M34 82Q2 66 9 111L33 124M146 82Q178 66 171 111L147 124"/>',

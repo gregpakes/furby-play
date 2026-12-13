@@ -22,7 +22,21 @@ The local [English index](../public/pack-index.js) comes from the [archived thea
 
 For a shorter file, Inside Furby shows the percentage of the catalogue size stored on the toy. A short file suggests an interrupted download. The [TU011010 entry in dlc16](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/blob/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/dlc16#L845-L850) lists 845,292 bytes with checksum `C76416EE`. The first 173,220 bytes of the archived file have checksum `B61BF6E3`. Reading stored details requires no download. Larger files and equal-sized files with a different checksum get separate explanations.
 
-Playback requires a complete scan and exactly one active, filled slot with a matching ID, byte count and checksum. A tap sends the standard specific action command for input 75, index 0, with a sub-index and specific from the matched clip. There is no timed autoplay. The site bundles no pack binaries, videos or firmware.
+Playback requires a complete scan and exactly one active, filled slot with a matching ID, byte count and checksum. A tap sends the standard specific action command for input 75, index 0, with a sub-index and specific from the matched clip. Inside Furby plays one reaction per tap. The site bundles no pack binaries, videos or firmware.
+
+### Movie Theatre
+
+Opening the theatre requests the same slot scan on a connected toy. Only a verified active TU011010 enables reactions. Switching to another Bluetooth session clears this permission and requires a fresh scan. The dialog suppresses garden actions and conversation prompts. There are no transfers, pack activations or persistent changes to the toy in this activity.
+
+The [player](../public/cinema.js) uses the English timings from [dlc16](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/blob/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/dlc16#L845). It requests the selected MP4 from the pinned archive with SHA-256 integrity metadata and plays a local blob. The animation frame loop compares video time with the cues below. Pausing, seeking or leaving cancels pending reactions. Jumping ahead skips missed cues. The final catalogue entry for each video has time 99.9 and waits for completion. We interpret this as an end reaction and send it once on the media ended event. This interpretation and the audible timing still need a physical toy check.
+
+| Clip | Sub-index | Cue times in seconds | Specifics including end |
+| --- | ---: | --- | --- |
+| Grandma Drummer | 0 | 1.02, 10.97, 15.94, 21.18 | 2–6 |
+| Cake by the Ocean | 1 | 0.23, 16.33 | 3–5 |
+| Just Like Fire | 2 | 0, 11.85 | 3–5 |
+| Cat Plays Soccer Goalie | 3 | 1.44, 7.53, 13.83, 19.34 | 2–6 |
+| Party Rock | 4 | 0.53, 15.74 | 3–5 |
 
 ### TU011010 restore
 

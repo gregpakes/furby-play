@@ -11,6 +11,9 @@ import { stations, startCare } from './care.js';
 
 const el = id => document.getElementById(id);
 const tabs = {home:'Home', games:'Games', friends:'Friends', stickers:'Stickers'};
+const movieButton = `<button class="movieTicket" data-cinema aria-haspopup="dialog" aria-controls="cinema">
+  <svg aria-hidden="true"><use href="posters.svg#popcorn"/></svg>
+  Movie Theatre <span>5 clips</span><b aria-hidden="true">›</b></button>`;
 const rewards = [
   ...games.map(g => [clubs[g][1],clubs[g][0],s => s.wins[g] > 0]),
   ['🌈','Finish a daily list',s => s.days > 0],
@@ -91,6 +94,7 @@ export function world(connection, light, switchView) {
         ${snacks?'':'<button data-style-picker aria-haspopup="dialog" aria-controls="personalities">'+styleLabel(state.style)+'</button>'}
       </div></div>
       ${stations(state.play,friend())}
+      ${movieButton}
       <div class="daily"><b>${state.today.length === 3 ? '🌈 All done!' : 'Today’s list'}</b>
         ${Object.entries(chores).map(([id,label]) =>
           `<button class="${state.today.includes(id)?'done':''}" ${id==='game'?'data-tab="games"':'data-care="'+id+'"'}>
@@ -160,6 +164,7 @@ export function world(connection, light, switchView) {
       <div class="clubs">${games.map(id => `<button data-club="${id}" class="${id}">
         <span>${clubs[id][1]}</span>${clubs[id][0]}<small>${state.wins[id]} won</small></button>`).join('')}</div>
       ${stations(state.play,friend())}
+      ${movieButton}
       <p class="tip">${connection.state === 'connected' ? 'Furby leads! Follow the voice and lights. Tap Show buttons for help.' : 'Screen preview · Connect Furby to hear the calls and play with the toy.'}</p>`;
   }
   function stickers() {

@@ -1947,3 +1947,126 @@ test('privacy preferences skip reporting without blocking Bluetooth play', async
   expect(reports).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem('furby.countSeed'))).toBeNull();
 });
+// Give the real player a controllable media clock. No GitHub or codec
+// dependency in CI. Bluetooth still uses the normal notification and write path.
+async function mockMovies(page) {
+  await page.evaluate(()=>{
+    window.moviesRequested = [];
+    const originalFetch = window.fetch;
+    window.fetch = async (url,options)=>{
+      if (!String(url).endsWith('.mp4')) return originalFetch(url,options);
+      moviesRequested.push([url,options.integrity]);
+      return new Response('',{status:window.movieOffline ? 503 : 200});
+    };
+    const prototype = HTMLVideoElement.prototype;
+    Object.defineProperties(prototype,{
+      src:{writable:true}, currentTime:{writable:true,value:0}, paused:{writable:true,value:true}
+    });
+    prototype.load = ()=>{};
+    prototype.play = async function(){ this.paused=false; this.dispatchEvent(new Event('playing')); };
+    prototype.pause = function(){ this.paused=true; this.dispatchEvent(new Event('pause')); };
+  });
+}
+
+test('Movie Theatre previews all five clips on demand, retries and closes on navigation',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/#world');
+  await mockMovies(page);
+  await page.locator('.worldTabs [data-tab=games]').tap();
+  await page.locator('[data-cinema]').tap();
+  const panel=page.getByRole('dialog',{name:'Movie Theatre'});
+  await expect(panel).toContainText('Video only');
+  await expect(panel.locator('.posters button')).toHaveCount(5);
+  expect(await page.evaluate(()=>moviesRequested)).toEqual([]);
+  await page.evaluate(()=>{window.movieOffline=true;});
+  await panel.getByRole('button',{name:'Play Grandma Drummer'}).tap();
+  await expect(panel.getByRole('alert')).toContainText('retry');
+  await page.evaluate(()=>{window.movieOffline=false;});
+  const films=['grandmadrummer','cakebytheocean','justlikefire','catplayssoccergoalie','partyrock'];
+  for (const [i,file] of films.entries()) {
+    if (i) await panel.getByRole('button',{name:'Back to clips'}).tap();
+    if (i===3) await panel.getByRole('button',{name:'More clips'}).tap();
+    await expect(panel.locator('video')).toHaveCount(0);
+    await panel.locator('.posters button').nth(i).tap();
+    await expect(panel.locator('video[controls][playsinline]')).toBeVisible();
+    const [url,integrity] = await page.evaluate(()=>moviesRequested.at(-1));
+    expect(url.endsWith('/'+file+'.mp4')).toBe(true);
+    expect(integrity).toMatch(/^sha256-.{44}$/);
+  }
+  await page.evaluate(()=>{location.hash='';});
+  await expect(panel).toBeHidden();
+  await expect(page.locator('video')).toHaveCount(0);
+});
+
+test('Movie Theatre follows a restored TU011010 and cancels on pause, seek and clip change',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await mockMovies(page);
+  await page.locator('#worldToggle').tap();
+  await page.locator('[data-cinema]').tap();
+  await page.clock.runFor(100);
+  await sendPackReply(page,[114,0,0,0,64,0,0,0,64]);
+  await sendPackReply(page,[115,6,...new TextEncoder().encode('TU985678'),12,229,236,199,100,22,238]);
+  await expect(page.locator('.movieMode')).toContainText('ready');
+  const reactions=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19));
+  const player=page.locator('#cinema video');
+  const at=async time=>{
+    await player.evaluate((v,t)=>{v.currentTime=t;},time);
+    await page.clock.runFor(100);
+  };
+  await page.getByRole('button',{name:'Play Grandma Drummer'}).tap();
+  await at(1.03);
+  await expect(page.locator('#cinema')).toHaveClass(/dancing/);
+  await at(1.14);
+  expect(await reactions()).toEqual([[19,0,75,0,0,2]]);
+  await player.evaluate(v=>v.pause());
+  await at(10.98);
+  await expect(page.locator('#cinema')).not.toHaveClass(/dancing/);
+  expect(await reactions()).toHaveLength(1);
+  await player.evaluate(v=>{
+    v.dispatchEvent(new Event('seeking'));
+    v.currentTime=15;
+    v.dispatchEvent(new Event('seeked'));
+    return v.play();
+  });
+  await at(16);
+  await player.evaluate(v=>{
+    v.pause();
+    v.dispatchEvent(new Event('ended'));
+    v.dispatchEvent(new Event('ended'));
+  });
+  await page.clock.runFor(90);
+  expect(await reactions()).toEqual([[19,0,75,0,0,2],[19,0,75,0,0,4],[19,0,75,0,0,6]]);
+  await expect(page.locator('.bill')).toBeVisible();
+  await page.getByRole('button',{name:'Play Just Like Fire'}).tap();
+  await expect(player).toHaveAttribute('aria-label','Just Like Fire');
+  await page.clock.runFor(100);
+  expect((await reactions()).at(-1)).toEqual([19,0,75,0,2,3]);
+  await page.evaluate(()=>{window.asleep=true; toy.gatt.disconnect();});
+  await expect(page.locator('.movieMode')).toContainText('Video only');
+  await at(11.9);
+  await page.locator('#cinema [data-close]').tap();
+  await expect(player).toHaveCount(0);
+  await expect(page.locator('.bill')).toBeVisible();
+  await page.getByRole('button',{name:'Close Movie Theatre'}).tap();
+  await expect(page.locator('#cinema')).toBeHidden();
+  expect(await reactions()).toHaveLength(4);
+});
+
+test('Movie Theatre never triggers a different active pack or changes stored data',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await mockMovies(page);
+  await page.locator('#worldToggle').tap();
+  await page.locator('[data-cinema]').tap();
+  await page.clock.runFor(100);
+  await sendPackReply(page,packSummary);
+  await sendPackReply(page,packSlot);
+  await expect(page.locator('.movieMode')).toContainText('Video only');
+  await page.getByRole('button',{name:'Play Grandma Drummer'}).tap();
+  await page.locator('video').evaluate(v=>{v.currentTime=1.08;});
+  await page.clock.runFor(100);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('video')).toHaveCount(0);
+  expect(await page.evaluate(()=>calls.writes.filter(b=>b[0]!==32))).toEqual([[114],[115,12]]);
+});
