@@ -84,15 +84,17 @@ export function startBath(root,state,connection,light,store) {
 
   function react() {
     if (repeat) toy.respond(repeat,signal);
-    // The gargle can move the toy. Require a fresh lift after it settles.
+    // The gargle can move the toy. Require a fresh input after it settles.
     if (phase==='dry' && toy.readsTouches) {
       clearTimeout(dryingTimer);
       waitForLift = true;
       call.textContent = 'Gargling… wait for green!';
+      hint.textContent = '';
       light(3,signal);
       dryingTimer = setTimeout(()=>{
         waitForLift = false;
         call.textContent = steps.dry[2];
+        hint.textContent = 'Or tap Furby’s tummy or either side.';
         light(4,signal);
       },1600);
     }
@@ -144,9 +146,13 @@ export function startBath(root,state,connection,light,store) {
       if (!parts.includes('antenna')) return;
       const i = drops.indexOf(pet.bath);
       advance(drops[i+(i<target?1:-1)]);
-    } else if (parts.includes(steps[phase][0]) && !(phase==='dry' && waitForLift)) {
-      advance(steps[phase][0]);
+      return;
     }
+    if (phase==='dry' && waitForLift) return;
+    const action = steps[phase][0];
+    // Like the toilet and egg nest, accept a new grip without a pickup report.
+    const grip = phase==='dry' && (parts.includes('side') || parts.includes('tummy'));
+    if (parts.includes(action) || grip) advance(action);
   }
   room.addEventListener('click',event=>{
     const button = event.target.closest('button');

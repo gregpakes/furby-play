@@ -1246,6 +1246,30 @@ test('the cleaning station listens to Furby, ignores held and premature inputs, 
   expect(await page.evaluate(()=>window.tabletPlayed)).toBeFalsy();
 });
 
+for (const [contact,flags] of [['side',4],['tummy',2]]) test('drying accepts a fresh '+contact+' touch without a pickup signal',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  const tap=s=>page.locator(s).tap();
+  const grip=bits=>page.evaluate(bits=>report([33,0,bits,0,1]),bits);
+  await tap('#worldToggle');
+  await tap('[data-room=bath]');
+  await tap('[data-drop=mild]');
+  await tap('[data-bath=shampoo]');
+  await tap('[data-bath=brush]');
+  await grip(flags);
+  await page.clock.runFor(2000);
+  await grip(flags);
+  await expect(page.locator('.careCall')).toContainText('Lift Furby');
+  // A second hand can join a held grip, or the player can tap again.
+  if (contact==='side') await grip(12);
+  else {
+    await grip(0);
+    await grip(flags);
+  }
+  await expect(page.locator('.bath')).toHaveAttribute('data-phase','clean');
+  await expect(page.locator('#stars')).toContainText('1');
+});
+
 test('bath resumes after navigation, reconnection and reload, and cancels the drying light on exit',async({page})=>{
   await page.clock.install();
   await mockBluetooth(page);
