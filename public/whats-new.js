@@ -9,6 +9,12 @@ export const updates = `
       You can still tap <b>Connect Furby</b> and see pairing messages while you wait.
     </div>
   </section>
+  <section>${petArt(6)}
+    <div><h4>Tap the scenery to head back</h4>
+      Short on Egglets? Tap the scenery around the <b>Egg Machine</b> to return to <b>World</b>.
+      It works at the <b>Food Cannon</b>, <b>Toilet</b> and <b>Cleaning Station</b> too, or while browsing the <b>Library</b> and <b>Movie Theatre</b>.
+    </div>
+  </section>
   <section>${petArt(0)}
     <div><h4>Meet your Furblings</h4>
       Pip and the little ones you hatch are now called Furblings. Open <b>Home → Play &amp; care → Furblings</b> to name them and choose who plays.
