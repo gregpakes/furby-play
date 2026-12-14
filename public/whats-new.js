@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(6)}
+    <div><h4>Tap the scenery to head back</h4>
+      Short on Egglets? Tap the scenery around the <b>Egg Machine</b> to return to <b>World</b>.
+      It works at the <b>Food Cannon</b>, <b>Toilet</b> and <b>Cleaning Station</b> too, or while browsing the <b>Library</b> and <b>Movie Theatre</b>.
+    </div>
+  </section>
   <section>${landmark('flying',3)}
     <div><h4>Watch the clubs grow</h4>
       In <b>World</b>, upgrade the harbour, airship, submarine and dance stage to see a turning lighthouse beacon, twin balloons, a pearl dome and a spinning mirror ball.
