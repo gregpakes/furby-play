@@ -3,6 +3,18 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(0)}
+    <div><h4>More room to explore</h4>
+      On a phone, swipe through <b>World</b> with just four buttons around the edges.
+      Open the backpack for your stars, the place arrows, friend controls, TV and Help.
+    </div>
+  </section>
+  <section>${petArt(1)}
+    <div><h4>Bring your toy into World</h4>
+      Tap <b>Connect Furby</b> at the top right of <b>World</b> to pair without leaving the trail.
+      Tap <b>Cloud saves</b> on <b>Home</b> or in the backpack to back up your friends and stars.
+    </div>
+  </section>
   <section>${landmark('tree')}
     <div><h4>Pick where to play</h4>
       Tap <b>World</b> to visit the orchard or <b>Remote</b> to play with your toy straight from the main menu.

@@ -24,8 +24,8 @@
 .atHome #status:not(.live)::before {background:#fff;border:2px solid #8965c9}
 .atHome #status button {color:#125869}
 .atHome footer {font-size:13px;color:#354663;margin:var(--space) auto 0;background:#fffffff0;border-radius:24px;width:fit-content;padding:5px 14px}
-#home {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1.32fr 1fr;
-  gap:calc(var(--space) + 5px) var(--space);height:clamp(330px,min(57vw,100dvh - 200px),636px)}
+#home {scroll-margin-top:200px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1.32fr 1fr;
+  gap:calc(var(--space) + 5px) var(--space);height:clamp(330px,min(57vw,100dvh - 259px),636px)}
 #home button {--rim:clamp(4px,.63vmin,7px);--depth:clamp(4px,.7vmin,8px);
   --label:clamp(18px,2.55vw,30px);--foot:calc(1.72 * var(--label));
   border:var(--rim) solid #fff;border-radius:clamp(24px,4.6vmin,46px);padding:0;position:relative;
@@ -80,7 +80,7 @@
 @media (max-aspect-ratio:1/1), (max-width:550px) {
   .atHome {--edge:clamp(14px,2.6dvh,32px);--space:clamp(12px,3.6vw,22px);width:min(92%,730px)}
   #home {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.16fr 1fr 1fr;
-    height:clamp(350px,min(154vw,100dvh - 213px),1000px)}
+    height:clamp(316px,min(154vw,100dvh - 278px),1000px)}
   #home button:nth-child(-n+2) {grid-column:span 1;--label:clamp(22px,6.7vw,39px)}
   #home button {--label:clamp(17px,4.9vw,30px)}
 }
@@ -95,8 +95,28 @@
   .atHome h1 {font-size:clamp(25px,4.5vw,36px)}
   .atHome #status {font-size:14px}
   .atHome footer {font-size:11px;padding:2px 10px}
-  #home {height:max(207px,100dvh - 106px);grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1.16fr 1fr}
+  #home {height:max(188px,100dvh - 136px);grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1.16fr 1fr}
   #home button {--label:clamp(14px,2.25vw,20px);--foot:calc(var(--label)*1.6);border-radius:20px}
   #home button:nth-child(-n+2) {grid-column:span 2;--label:clamp(18px,3vw,24px)}
   #home [data-launch=world]::after {background-position:50% 55%}
+}
+
+#home[hidden]+.saveTip {display:none}
+.saveTip {background:#f9ffff;color:#523591;box-shadow:0 4px 0 #25547845;gap:12px;border-radius:24px;
+  margin:calc(var(--space,0px) + 6px) auto 0;padding:8px 16px;text-align:left;max-width:100%;min-height:51px}
+.saveTip svg {color:#326ed3;width:34px;height:34px;flex:none}
+.saveTip::after {content:'›';font-size:1.35em;margin-left:auto}
+.saveTip b {font:600 18px Fredoka,sans-serif}
+.saveTip small {display:block;color:#52456a;font:800 14px/1.2 Nunito,sans-serif}
+#worldMenu .saveTip {flex-shrink:0;width:100%;background:#dff6ff}
+#saveAdvice {background:#e8f7ff;border-radius:16px;padding:12px;color:#324570;font-size:16px}
+@media(max-width:540px), (max-height:540px) {
+  .saveTip {gap:8px;padding:7px 12px}
+  .saveTip svg {width:28px;height:28px}
+  .saveTip b {font-size:16px}
+  .saveTip small {font-size:13px}
+  .atHome footer {font-size:11px;margin-top:12px}
+}
+@media(max-height:540px) and (min-width:480px) {
+  #home+.saveTip {margin-top:12px;min-height:44px;padding-block:4px}
 }

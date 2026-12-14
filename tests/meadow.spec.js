@@ -3,6 +3,18 @@ import {worldKey} from '../public/progress.js';
 
 test.use({viewport:{width:540,height:390},reducedMotion:'reduce'});
 
+async function shortcut(page,key,keyboard=false) {
+  const bag=page.locator('#worldMenuButton');
+  const control=page.locator('#worldMenu [data-shortcut='+key+']');
+  if (keyboard) {
+    await bag.press('Enter');
+    await control.press('Enter');
+  } else {
+    await bag.tap();
+    await control.tap();
+  }
+}
+
 test('World loads 3D on demand, pans independently and shares care progress',async({page})=>{
   test.setTimeout(60000);
   const errors=[];
@@ -18,9 +30,10 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   const view=page.locator('#meadow');
   if (supported) {
     await expect(view).toHaveAttribute('data-ready','true',{timeout:12000});
+    await expect(view.locator('button:visible')).toHaveCount(4);
     const picker=view.locator('.meadowPick');
     await expect(picker).toHaveText('Pip');
-    await page.keyboard.press('n');
+    await shortcut(page,'next');
     await expect(picker).toContainText('Poppy · Guest');
     // Read the transient greeting in the same event turn, even if a
     // software-rendered frame takes longer than the message lasts.
@@ -32,11 +45,11 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
     await page.keyboard.press('n');
     await page.keyboard.press('n');
     await expect(picker).toHaveText('Pip');
-    await view.locator('[data-meadow=right]').tap();
+    await shortcut(page,'right');
     await expect(view.locator('strong')).toHaveText('Mushroom Grove');
-    await view.locator('[data-meadow=find]').tap();
+    await shortcut(page,'find');
     await expect(view.locator('strong')).toHaveText('Apple Orchard');
-    await view.locator('[data-meadow=help]').tap();
+    await shortcut(page,'help');
     await expect(view.locator('[data-view=wide]')).toHaveAttribute('aria-pressed','true');
     await page.keyboard.press('a');
     await expect(view.locator('.meadowHelp')).toBeVisible();
@@ -47,11 +60,11 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
     expect(saved.today).toContain('food');
     expect(saved.pets).toHaveLength(1);
     expect(saved.pets[0].hugs).toBe(2);
-    await view.locator('[data-meadow=help]').press('Enter');
+    await shortcut(page,'help',true);
     await view.locator('[data-view=far]').press('Enter');
     await expect(view.locator('.meadowHelp')).toBeHidden();
     expect(await page.evaluate(()=>localStorage.getItem('furby.meadow.view'))).toBe('far');
-    await view.locator('[data-meadow=help]').press('Enter');
+    await shortcut(page,'help',true);
     await expect(view.locator('[data-view=far]')).toHaveAttribute('aria-pressed','true');
     await view.locator('[data-meadow=hide]').press('Enter');
     await expect(view.locator('button:visible')).toHaveCount(1);
@@ -126,7 +139,7 @@ test('the trail screen opens Movie Theatre without selecting a clip and returns 
   await view.locator('[data-meadow=exitMovies]').tap();
   await expect(room).toBeHidden();
   await expect(view.locator('strong')).toHaveText('Movie Theatre');
-  await view.locator('[data-meadow=movies]').press('Enter');
+  await shortcut(page,'movies',true);
   await expect(room.locator('.bill')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(room).toBeHidden();
@@ -206,7 +219,7 @@ test('drag a snack from the tray or tree and use the separate Food Cannon',async
   await page.keyboard.press('Escape');
   await expect(counter).toBeHidden();
   await expect(view.locator('strong')).toHaveText('Food Cannon');
-  await view.locator('[data-meadow=help]').tap();
+  await shortcut(page,'help');
   await view.locator('[data-meadow=sound]').tap();
   await expect(view.locator('[data-meadow=sound]')).toHaveAttribute('aria-pressed','false');
   expect(await page.evaluate(()=>localStorage.getItem('furby.meadow.sound'))).toBe('off');
@@ -274,7 +287,7 @@ test('the hillside Toilet keeps a surprise across reloads and pays out once on a
   await view.getByRole('button',{name:'Pull tail'}).tap();
   await expect.poll(async()=>(await save())?.play.meal,{timeout:12000}).toBe('chilli');
   await view.locator('[data-meadow=exitCannon]').tap();
-  await view.locator('[data-meadow=left]').tap();
+  await shortcut(page,'left');
   await expect(title).toHaveText('Toilet');
   await canvas.tap({position:{x:270,y:145}});
   await expect(panel).toContainText('Help Furby go');

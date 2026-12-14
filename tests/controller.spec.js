@@ -2930,3 +2930,29 @@ test('the Meadow Cannon asks for a tail pull and accepts only the matching toy i
   await expect.poll(voices).toContainEqual([56,3,14,0]);
   await expect(view.locator('output')).toHaveText('2');
 });
+
+test('Connect Furby pairs on the trail and stays paired when returning Home',async({page})=>{
+  await installBluetooth(page);
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/#world');
+  const connect=page.locator('#meadow #connect');
+  const scene=await page.locator('#meadow canvas').elementHandle();
+  await expect(page.locator('#meadow button:visible')).toHaveCount(4);
+  await expect(connect).toHaveAccessibleName('Connect Furby');
+  await expect(connect).toBeInViewport({ratio:1});
+  await connect.tap();
+  await page.locator('#startPlay').tap();
+  await expect(connect).toHaveAccessibleName('Disconnect');
+  expect(await scene.evaluate(node=>node.isConnected)).toBe(true);
+  await page.locator('#worldHome').tap();
+  await expect(page.locator('header #connect')).toHaveText('Disconnect');
+  await page.locator('#home [data-launch=world]').tap();
+  await connect.tap();
+  await expect(connect).toHaveAccessibleName('Reconnect');
+  await connect.tap();
+  await expect(connect).toHaveAccessibleName('Disconnect');
+  await page.locator('#worldHome').tap();
+  await page.locator('#home [data-launch=remote]').tap();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await expect(page.locator('#connect')).toHaveCount(1);
+});

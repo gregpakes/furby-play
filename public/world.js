@@ -712,11 +712,13 @@ export function world(connection, light, navigate, meadowMovies) {
     }
   }
   el('backups').addEventListener('close',sync);
-  el('saveButton').onclick = () => {
+  function openSaves() {
+    el('worldMenu').close();
     pause();
     el('backups').showModal();
     el('backups').querySelector('.saveBody').scrollTop = 0;
-  };
+  }
+  for (const button of document.querySelectorAll('[aria-controls=backups]')) button.onclick = openSaves;
   window.addEventListener('storage',event => {
     if (event.key !== worldKey) return;
     state = load();

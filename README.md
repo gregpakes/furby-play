@@ -8,7 +8,7 @@ Both welcome choices take you to the [main menu](https://furby-play.com/#home). 
 
 ![Furby Play main menu with World, Remote, Music, Entertainment, Games and Furbish](docs/home.webp)
 
-In **World**, tap the backpack at the bottom left to open **World activities**. Choose **Play**, **Care**, **Trips**, **Friends**, **Stickers** or **Games**. To return to the trail from those activities, tap **World** in the navigation bar.
+In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. On phones the only other buttons on the trail are **Home**, the backpack and the draggable apple. Tap the backpack at the bottom left to open **World activities**, see your stars, switch friends or use the extra controls. Choose **Play**, **Care**, **Trips**, **Friends**, **Stickers** or **Games**. To return to the trail from those activities, tap **World** in the navigation bar.
 
 | Open in Furby Play | What to try |
 | --- | --- |
@@ -62,19 +62,21 @@ Open **World** and swipe sideways to explore eight places from Windmill Hill to 
 
 ![Pip, Poppy and Splash by the apple tree in World](docs/meadow-3d.webp)
 
+![Phone view with Home and Connect Furby above the trail and the backpack and apple below](docs/world-phone.webp)
+
 Friends from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
 Try the winding paths that lead away from the main trail. Tap a cottage to send your selected friend up the hillside, then tap the grass in front of you to bring them back. Friends can also wander off the main path on their own.
 
 Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your friend to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
 
-The camera starts on **Wide**. Tap **?** to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
+The camera starts on **Wide**. On phones choose **Help** in the backpack, or tap **?** on larger screens, to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
 
-From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or tap the TV beside **?** from anywhere on the trail. Swipe across the posters or use the arrows to browse, then tap a poster to play. Your friends dance on the illuminated floor while the clip plays. The orange arrow returns to the clips. **World** brings you back to where you were on the trail.
+From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or choose **TV** in the backpack on phones. On larger screens the TV sits beside **?**. Swipe across the posters or use the arrows to browse, then tap a poster to play. Your friends dance on the illuminated floor while the clip plays. The orange arrow returns to the clips. **World** brings you back to where you were on the trail.
 
 ![Movie Theatre with the meadow friends watching the screen](docs/meadow-theatre.webp)
 
-Tap a friend or the name below **Home** to choose who plays next. Look for the golden ring at their feet. Tap the target to find them or the horn to gather everyone.
+Tap a friend or the name in the backpack on phones, or below **Home** on larger screens, to choose who plays next. Look for the golden ring at their feet. Tap the target (**Find**) to locate them or the horn (**Call**) to gather everyone.
 
 Tap the path to walk or tap your friend for a hug. Lift a friend by either ear. Move slowly for a gentle sway or sweep sideways and reverse direction for a bigger swing. Let go to drop them or flick to throw. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the care meters in **World → Backpack → Play**. Tap **World → Backpack → Trips** to send a helper or repair a club.
 
@@ -101,7 +103,7 @@ After feeding one of your friends, tap the **Toilet** and then the bowl to revea
 
 ![The Fireball surprise after a chilli snack in World](docs/meadow-toilet.webp)
 
-In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **World sounds** under **?**. The sounds pause during movies. A connected toy supplies its own responses.
+In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **World sounds** in **Help** or **?**. The sounds pause during movies. A connected toy supplies its own responses.
 
 On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press U to find the Toilet or L to find the Food Cannon. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The 3D scene needs WebGL 2. The backpack still opens without it, so you can use **Play**, **Care**, **Trips**, games and the other activities.
 
@@ -211,7 +213,9 @@ Progress saves automatically in the current browser profile on the tablet. Clear
 
 When you first open the Care bag update, it copies your latest world and moves its cloud link to save version 3. Reload older tabs before playing again. Changes made in those tabs after the upgrade stay separate. Existing recovery codes and downloaded files still work in the updated app. Once it uploads a new save, older versions of the app can no longer overwrite or delete that backup.
 
-Tap **Settings → Save & restore**. The default is local only.
+Tap the **Cloud saves** tip on **Home** or in the **World** backpack, or open **Settings → Save & restore**. The default is **Local only**. The tip changes to show sync progress after you opt in.
+
+When testing on a phone over an ordinary HTTP connection to your Mac, use **Download save**. Open the file on the HTTPS site with **Open save file** before enabling cloud saves there.
 
 1. On the device with your progress, choose **Enable cloud saves**. The existing world is backed up too.
 2. Copy the recovery code somewhere private outside Safari. Anyone who has it can access, replace or delete the cloud save. There is no account or password reset.
@@ -264,7 +268,7 @@ Tap the highlighted key or gently wiggle the antenna once per cue. Let go before
 
 ### Movie Theatre
 
-From World, tap the TV. From the main menu, choose **Entertainment**. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The friends currently in your group dance along. Choose who comes to the show in **World → Backpack → Friends**.
+From World, tap the TV on the trail or choose **TV** in the phone backpack. From the main menu, choose **Entertainment**. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The friends currently in your group dance along. Choose who comes to the show in **World → Backpack → Friends**.
 
 Use the video controls to pause or rewind. If Safari waits for a second tap, press Play on the video. Tap the orange back arrow to stop a clip and return to the posters. The posters reappear automatically when a clip ends.
 

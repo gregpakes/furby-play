@@ -119,7 +119,22 @@
   </nav>
   <dialog id="worldMenu" aria-labelledby="worldMenuTitle">
     <form method="dialog"><h2 id="worldMenuTitle">World activities</h2><button aria-label="Close menu">×</button></form>
+    <div class="packControls" hidden>
+      <div class="packRoute">
+        <button data-shortcut="left"></button><b></b><button data-shortcut="right"></button>
+      </div>
+      <div class="packFriend">
+        <button data-shortcut="next"></button><span></span>
+      </div>
+      <button data-shortcut="find">Find</button>
+      <button data-shortcut="call">Call</button>
+      <button data-shortcut="heart">Hug</button>
+      <button data-shortcut="bounce">Bounce</button>
+      <button data-shortcut="movies">TV</button>
+      <button data-shortcut="help">Help</button>
+    </div>
     <div class="destinations"></div>
+    <button class="saveTip" aria-controls="backups" aria-haspopup="dialog"></button>
   </dialog>
   <main>
     <div id="notice" role="status" hidden></div>
@@ -131,6 +146,7 @@
       <button data-launch="games"><span>Games</span></button>
       <button data-launch="furbish"><span>Furbish</span></button>
     </nav>
+    <button class="saveTip" aria-controls="backups" aria-haspopup="dialog"></button>
     <section id="welcome" aria-labelledby="welcomeTitle">
       <div class="introduction">
         <div class="introCopy">

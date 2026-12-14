@@ -156,3 +156,27 @@ test('the start screen is a local preference and explicit links always win',asyn
   await page.goto('/#remote');
   await expect(page.locator('#remote')).toBeVisible();
 });
+
+test('cloud tips open Save & restore in place and leave cloud saves opt-in',async({page})=>{
+  await page.setViewportSize({width:568,height:320});
+  const requests=[];
+  page.on('request',r=>{if(r.url().endsWith('/api/save'))requests.push(r.method());});
+  await page.goto('/#home');
+  const homeTip=page.locator('#home+.saveTip');
+  await expect(homeTip).toContainText('Back up your friends');
+  await homeTip.tap();
+  await expect(page.locator('#saveAdvice')).toContainText('Enable cloud saves');
+  await expect(page.locator('#cloudState')).toHaveText('Local only');
+  await page.locator('#closeSaves').tap();
+  await page.locator('#home [data-launch=world]').tap();
+  const scene=await page.locator('#meadow canvas').elementHandle();
+  await page.locator('#worldMenuButton').tap();
+  await page.locator('#worldMenu .saveTip').tap();
+  await expect(page.locator('#worldMenu')).toBeHidden();
+  await expect(page.locator('#enableBackup')).toBeVisible();
+  await expect(page.locator('#saveAdvice')).toContainText('recovery code');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#backups')).toBeHidden();
+  expect(await scene.evaluate(node=>node.isConnected)).toBe(true);
+  expect(requests).toEqual([]);
+});

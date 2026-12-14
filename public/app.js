@@ -25,6 +25,7 @@ function render(state, remembered) {
   const live = state === 'connected';
   const waiting = connection.busy;
   el('status').classList.toggle('live', live);
+  el('connect').classList.toggle('live', live);
   el('status').classList.toggle('busy', waiting);
   el('status').replaceChildren(live ? deviceInfo : waiting ?
     (remembered ? 'Reconnecting…' : 'Connecting…') : 'Preview');

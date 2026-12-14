@@ -41,7 +41,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
   island.innerHTML=`<section id="meadow" aria-label="World">
     <canvas aria-label="Swipe to explore. Tap the path to walk or fling your friend." tabindex="0"></canvas>
     <div class="meadowBar">
-      <button id="worldHome" data-page="home">${icon('home')} Home</button>
+      <button id="worldHome" data-page="home" aria-label="Home">${icon('home')}<span>Home</span></button>
       <div class="meadowRoute">${control('left','Previous place')}<strong></strong>${control('right','Next place')}</div>
       <output>${icon('star')}<b>${state.stars}</b></output>
     </div>
@@ -66,13 +66,13 @@ export function meadow(island,state,connection,store,showMovies,light) {
         <button data-view="wide">Wide</button>
         <button data-view="far">Far</button>
       </fieldset>
-      <p>Tap the backpack for Play, Care, Trips, Friends, Stickers and Games. Tap Home for the main menu.</p>
+      <p>Tap Connect Furby to play with your toy. Open the backpack for World activities, Cloud saves and extra controls on phones. Tap Home for the main menu.</p>
       <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Tap for a hug or lift a friend by either ear. Flick to throw.</p>
       <p>Drag an apple from the tree or the apple button. Hover over a friend, then let go to feed them.</p>
       <p>Visit Food Cannon past the Toilet. Tap the cannon, drag in a treat and pull the red handle down. Follow the prompt to help your friend.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn an egg.</p>
       <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
-      <p>Tap the name to switch friends, the target to find them or the horn to call everyone. Guests don’t earn stars.</p>
+      <p>Tap the name to switch friends. Use Find to locate them or Call to gather everyone. Guests don’t earn stars.</p>
       <button data-meadow="sound"></button>
       <div class="meadowOptions">
         <button data-meadow="hide">Hide buttons</button>
@@ -85,6 +85,11 @@ export function meadow(island,state,connection,store,showMovies,light) {
     <button data-meadow="help" aria-label="How to play in World">?</button>
   </section>`;
   const root=island.firstElementChild;
+  // Keep one pairing button and its user-gesture handler across screens.
+  const connect=document.getElementById('connect');
+  root.querySelector('.meadowBar').append(connect);
+  const notice=document.getElementById('notice');
+  let lastNotice=notice.textContent;
   const canvas=root.querySelector('canvas');
   const hint=root.querySelector('[role=status]');
   const panel=root.querySelector('.meadowHelp');
@@ -302,7 +307,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     if (!scene) return unavailable();
     root.dataset.ready='true';
     scene.pause(paused || !panel.hidden);
-    say('Drag an apple to a friend',3600);
+    say(notice.textContent || 'Drag an apple to a friend',3600);
   }).catch(error=>{console.error(error);unavailable();});
   return {
     get inActivity() { return watching || counter.active || loo.active; },
@@ -316,12 +321,15 @@ export function meadow(island,state,connection,store,showMovies,light) {
       else if (parts.includes('lift')) action('toss');
     },
     pause(value) {
+      if (notice.textContent && notice.textContent!==lastNotice) say(notice.textContent,5500);
+      lastNotice=notice.textContent;
       paused=value;
       counter.pause(value);
       sound.pause(value || !panel.hidden || watching);
       scene?.pause(value || !panel.hidden);
     },
     stop(){
+      document.getElementById('settingsButton').before(connect);
       sound.silence();
       clearTimeout(toast);
       playing.disconnect();
