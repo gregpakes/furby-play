@@ -1,6 +1,6 @@
 import { earn, eggCost } from './egglets.js';
 import { careFor, gardenFriends, refresh } from './progress.js';
-import { meadowAppearance } from './art.js';
+import { meadowAppearance, residentArt } from './art.js';
 import { enableSound } from './sound.js';
 import { meadowSound } from './meadow-sound.js';
 import { meadowCannon, counterArt } from './meadow-cannon.js';
@@ -72,6 +72,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     if (friend.slot===undefined) friend.guestPlay={pending:'',step:0,meal:'',flush:false};
   }
   island.innerHTML=`<section id="meadow" aria-label="World">
+    <div class="meadowLoading" role="progressbar" aria-labelledby="loadingWorld">
+      ${residentArt(cast[0].pet)}
+      <div id="loadingWorld">Loading World<span aria-hidden="true"><i></i><i></i><i></i></span></div>
+    </div>
     <canvas aria-label="Tap a friend to see their needs and play, or press I for your selected friend. Swipe to explore." tabindex="0"></canvas>
     <div class="meadowBar">
       <button id="worldHome" data-page="home" aria-label="Home">${icon('home')}<span>Home</span></button>
@@ -86,7 +90,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     </div>
     <!-- The Backpack copies the icons and labels and forwards clicks here. -->
     <div hidden>${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
-    <p role="status">Opening World…</p>
+    <p role="status"></p>
     <div class="trailActions" aria-live="polite" hidden></div>
     <div class="filmActions" hidden></div>
     <div class="meadowToilet" hidden>
@@ -153,6 +157,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     <button data-meadow="help" aria-label="How to play in World">?</button>
   </section>`;
   const root=island.firstElementChild;
+  const loading=root.querySelector('.meadowLoading');
   // Keep one pairing button and its user-gesture handler across screens.
   const connect=document.getElementById('connect');
   root.querySelector('.meadowBar').append(connect);
@@ -451,6 +456,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
   }
   function unavailable() {
     if (signal.aborted) return;
+    loading.remove();
     clearTimeout(toast);
     if (profile.active) profile.close();
     if (watching) movies(false);
@@ -530,9 +536,12 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
   canvas.addEventListener('webglcontextlost',unavailable,{signal,once:true});
   canvas.addEventListener('pointerdown',()=>{if (scene) hint.textContent='';},{signal});
   controls.addEventListener('pointerdown',()=>{hint.textContent='';},{signal});
+  // Give the loading screen a paint before synchronous WebGL setup, even
+  // when the module is cached. Start the download in parallel.
+  const painted=new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   // Change the version when the interface between World and the cached
   // renderer changes. Version 7 adds Library visits and the starting location.
-  import('./meadow.min.js?v=7').then(({start})=>{
+  Promise.all([import('./meadow.min.js?v=7'),painted]).then(([{start}])=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
       startAtLibrary,reading,openLibrary,report,locationChanged,travelChanged:trailHints,selectionChanged,view,
@@ -549,6 +558,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
       cue:sound.cue
     });
     if (!scene) return unavailable();
+    loading.remove();
     root.dataset.ready='true';
     balance.disabled=false;
     root.querySelector('#worldMenuButton').disabled=false;

@@ -3,6 +3,11 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(0)}
+    <div><h4>On the way to World</h4>
+      If <b>World</b> takes a moment to open, your selected friend now keeps you company while the trail loads.
+    </div>
+  </section>
   <section><img src="menu/furbish.webp" loading="lazy" alt="">
     <div><h4>Visit the Library</h4>
       In <b>World</b>, go one stop left from <b>Apple Orchard</b> to find the Library in its own clearing.
