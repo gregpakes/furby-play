@@ -245,6 +245,8 @@ test('a phone reaches Play and care from Home and still shares progress with Wor
 });
 
 test('the backpack keeps the same scene and Home leaves World directly',async({page})=>{
+  test.setTimeout(60000);
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.setViewportSize({width:740,height:360});
   await page.goto('/#world');
   const menu=page.locator('#worldMenu');

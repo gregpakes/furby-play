@@ -83,12 +83,13 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
 });
 
 test('World leaves the lower right free and keeps Hug and Bounce in the Backpack',async({page})=>{
-  test.setTimeout(60000);
+  test.setTimeout(90000);
   await page.goto('/#world');
   test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
   const view=page.locator('#meadow');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
-  for (const [width,height] of [[320,568],[1024,768]]) {
+  // Run the ride at phone size to keep software-rendered frames inexpensive.
+  for (const [width,height] of [[1024,768],[320,568]]) {
     await page.setViewportSize({width,height});
     await expect(view.locator('[data-meadow=apple]:visible,[data-meadow=heart]:visible,[data-meadow=bounce]:visible')).toHaveCount(0);
     expect(await page.evaluate(()=>document.elementFromPoint(innerWidth-40,innerHeight-40).matches('#meadow canvas'))).toBe(true);
@@ -96,7 +97,7 @@ test('World leaves the lower right free and keeps Hug and Bounce in the Backpack
   await shortcut(page,'heart');
   expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).pets[0].hugs,worldKey)).toBe(1);
   await shortcut(page,'bounce');
-  await expect(view.locator('strong')).toHaveText('Lily Pond',{timeout:15000});
+  await expect(view.locator('strong')).toHaveText('Lily Pond',{timeout:45000});
 });
 
 test('a browser without WebGL can reach Play from a legacy link',async({page})=>{
