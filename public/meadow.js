@@ -52,7 +52,7 @@ const icon=id=>`<svg aria-hidden="true" viewBox="0 0 24 24">${paths[id]}</svg>`;
 const control=(id,label)=>`<button data-meadow="${id}" aria-label="${label}" title="${label}">${icon(id)}</button>`;
 
 
-export function meadow(island,state,connection,persist,showMovies,light,showLibrary) {
+export function meadow(island,state,connection,persist,showMovies,light,{showLibrary,startAtLibrary,onLibraryExit}) {
   const slots=gardenFriends(state).filter(i=>i!==state.active);
   const cast=[state.active,...slots].map(slot=>{
     const {name,kind}=state.pets[slot];
@@ -269,6 +269,8 @@ export function meadow(island,state,connection,persist,showMovies,light,showLibr
   function openLibrary() {
     if (reading || watching || counter.active || loo.active || hatchery.active || profile.active || !station.hidden || !panel.hidden) return;
     reading=true;
+    // Direct links can open and close before the renderer has loaded.
+    if (!scene) startAtLibrary=true;
     if (scene) hint.textContent='';
     sound.pause(true);
     scene?.library(true);
@@ -286,6 +288,7 @@ export function meadow(island,state,connection,persist,showMovies,light,showLibr
     scene?.library(false);
     sound.pause(paused);
     canvas.focus({preventScroll:true});
+    onLibraryExit();
   }
   leaveLibrary.addEventListener('click',closeLibrary,{signal});
   const cinema=document.getElementById('cinema');
@@ -517,11 +520,12 @@ export function meadow(island,state,connection,persist,showMovies,light,showLibr
   canvas.addEventListener('pointerdown',()=>{if (scene) hint.textContent='';},{signal});
   controls.addEventListener('pointerdown',()=>{hint.textContent='';},{signal});
   // Change the version when the interface between World and the cached
-  // renderer changes. This version includes close-ups and the Cleaning Station.
-  import('./meadow.min.js?v=5').then(({start})=>{
+  // renderer changes. Version 6 adds Library visits and the starting location.
+  import('./meadow.min.js?v=6').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
-      reading,openLibrary,report,locationChanged,travelChanged:trailHints,selectionChanged,view,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
+      startAtLibrary,reading,openLibrary,report,locationChanged,travelChanged:trailHints,selectionChanged,view,
+      openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       openFriend(){hint.textContent='';profile.open(cast[selected],selected);},
       openBath(){openBath();station.querySelector('[data-leave]').focus({preventScroll:true});},
@@ -543,6 +547,7 @@ export function meadow(island,state,connection,persist,showMovies,light,showLibr
   }).catch(error=>{console.error(error);unavailable();});
   return {
     openLibrary,
+    get reading(){return reading;},
     get inActivity() { return reading || profile.active || watching || counter.active || loo.active || hatchery.active || !station.hidden || !!scene?.travelling; },
     touch(parts,antenna) {
       if(paused || reading)return;

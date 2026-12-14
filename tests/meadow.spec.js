@@ -156,6 +156,58 @@ test('the Library door and Backpack open the same book and return to the trail',
   await expect(view.locator('strong')).toHaveText('Apple Orchard');
 });
 
+test('leaving the Library before the renderer loads starts outside its door',async({page})=>{
+  test.setTimeout(60000);
+  const {promise:gate,resolve:release}=Promise.withResolvers();
+  await page.route('**/meadow.min.js*',async route=>{
+    await gate;
+    await route.continue();
+  });
+  const request=page.waitForRequest('**/meadow.min.js*');
+  await page.goto('/#library',{waitUntil:'domcontentloaded'});
+  try {
+    // Versions 4 and 5 are already cached by players and have no Library API.
+    const url=new URL((await request).url());
+    expect(Number(url.searchParams.get('v'))).toBeGreaterThan(5);
+    await page.locator('#leaveLibrary').tap();
+    await expect(page).toHaveURL(/#world$/);
+  } finally {
+    release();
+  }
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')));
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  await expect(view.locator('strong')).toHaveText('Library');
+  await page.keyboard.press('f');
+  await expect(view.locator('strong')).toHaveText('Library');
+  await page.keyboard.press('r');
+  await expect(page.locator('#dictionary')).toBeVisible();
+});
+
+test('a save in another tab preserves the Library round and both tabs’ progress',async({page,context})=>{
+  test.setTimeout(60000);
+  await page.goto('/#furbish');
+  const view=page.locator('#meadow');
+  await page.locator('[data-filter=Practice]').tap();
+  await expect(page.locator('#clue')).toHaveText('Noo-lah');
+  const other=await context.newPage();
+  await other.goto('/#play');
+  await other.locator('.careButtons [data-care=clean]').tap();
+  await expect(page.locator('#stars')).toContainText('1',{timeout:15000});
+  await expect(page.locator('#practice')).toBeVisible();
+  await expect(page.locator('#clue')).toHaveText('Noo-lah');
+  await page.locator('#meanings').getByRole('button',{name:'Friend',exact:true}).tap();
+  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey))
+    .toMatchObject({stars:1,furbish:{'Noo-lah':1}});
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#world$/);
+  await expect(view.locator('output')).toHaveText('1');
+  if(await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
+    await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+    await expect(view.locator('strong')).toHaveText('Library');
+  }
+});
+
 test('Library links still work without WebGL and return to World',async({page})=>{
   await disableWebGL(page);
   await page.goto('/#furbish');

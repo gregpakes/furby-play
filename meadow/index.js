@@ -16,7 +16,7 @@ import { bathWalk } from './bath-walk.js';
 import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,travelChanged,selectionChanged,view,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
+export function start(canvas,cast,{report,locationChanged,travelChanged,selectionChanged,view,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -46,9 +46,8 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
   let visitor=0,pickedUp=false,wasTravelling=false;
-  // Direct links open the book immediately. Start the friend at the same
-  // door they would have walked to on a visit from the trail.
-  if (reading) members[visitor].journey(libraryX,false,true);
+  // Start at the door while reading, or on the path if the book already closed.
+  if (startAtLibrary) members[visitor].journey(libraryX,!reading,true);
   const travelling=()=>['approach','depart'].includes(members[current].destination);
   function choose(index) {
     if (index===current && members[index].p===p) return;
@@ -83,7 +82,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   const waterDrop=new T.MeshLambertMaterial({color:0xb5faff});
   const glitter=sparks[0].material;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let last=0,frame,paused=false,stopped=false,gesture,aim=reading?libraryX:0,cam=aim,follow=false,velocity=0;
+  let last=0,frame,paused=false,stopped=false,gesture,aim=startAtLibrary?libraryX:0,cam=aim,follow=false,velocity=0;
   let w,h,ratio,depth,previousStop=-1,slow=0,period=0,look=0,lift=0;
   const projected=new T.Vector3(), cursor=new T.Vector2(), ray=new T.Raycaster();
   const controller=new AbortController();

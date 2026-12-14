@@ -199,8 +199,18 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
     announced.add(trip);
     return {place,text:state.pets[trip.helper].name+' found a gift!'};
   }
-  function trail() {
-    meadowView=meadow(island,state,connection,store,meadowMovies,light,meadowLibrary);
+  function trail(startAtLibrary=false) {
+    const trailState=state;
+    meadowView=meadow(island,state,connection,store,meadowMovies,light,{
+      showLibrary:meadowLibrary,startAtLibrary,
+      onLibraryExit() {
+        // A save from another tab replaced the state behind the paused scene.
+        if (trailState===state) return;
+        leaveScene();
+        trail(true);
+        island.querySelector('canvas').focus({preventScroll:true});
+      }
+    });
   }
   function outings() {
     reactions = new AbortController();
@@ -742,6 +752,12 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
     balance=state.play.egglets;
     discoveries=watchTraits(state);
     residents=gardenFriends(state);
+    // Practice uses the latest scores immediately. Rebuild the cast when
+    // the reader leaves so a save doesn't cancel a clue or clear a search.
+    if (meadowView?.reading) {
+      el('stars').textContent = '⭐ ' + state.stars;
+      return;
+    }
     if (!root.hidden && !game) show(tab);
   });
   function accept(kind,answer,reply) {
