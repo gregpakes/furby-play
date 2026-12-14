@@ -53,11 +53,11 @@ export function meadow(island,state,connection,store,showMovies,light) {
     </div>
     <button class="meadowPick" data-meadow="next"><span></span>${icon('right')}</button>
     <div class="meadowActions">
-      <div>
-        <button id="worldMenuButton" disabled aria-label="Backpack" title="Backpack" aria-haspopup="dialog" aria-controls="worldMenu">${icon('bag')}</button>
-        ${control('find','Find friend')}${control('call','Call everyone here')}</div>
-      <div>${control('apple','Pick an apple')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
+      <button id="worldMenuButton" disabled aria-label="Backpack" title="Backpack" aria-haspopup="dialog" aria-controls="worldMenu">${icon('bag')}</button>
+      ${control('find','Find friend')}${control('call','Call everyone here')}
     </div>
+    <!-- The Backpack copies the icons and labels and forwards clicks here. -->
+    <div hidden>${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
     <p role="status">Opening World…</p>
     <div class="trailGuide" hidden>
       <p aria-live="polite"></p>
@@ -89,7 +89,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
       </fieldset>
       <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with friends. Tap Home for Play &amp; care and Cloud saves.</p>
       <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Tap for a hug or lift a friend by either ear. Flick to throw.</p>
-      <p>Drag an apple from the tree or the apple button. Hover over a friend, then let go to feed them.</p>
+      <p>Tap the tree in Apple Orchard or drag an apple from a branch to a friend. Open the Backpack for Hug and Bounce.</p>
       <p>Drag an apple into the basket, or tap the basket, dew flowers or crystals. Tap a bottle or jar for the other supply. Tap a wrapped gift to collect it.</p>
       <p>Tap a club or use Trips &amp; clubs in the Backpack to find one. Tap its sign for supplies, repairs and upgrades. Hold a friend over a club until the ring fills to play. For a helper trip, let go early and choose Send.</p>
       <p>Hold a friend over the open Fishing hut or the rod at Lily Pond until they cast. Tap the green float to hook a fish. Tap again when the fish is inside the green ring. Space or a tail pull works too. Catch three to win. Swipe away to leave.</p>
@@ -343,7 +343,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
         cinema.style.setProperty('--movie-width',frame.width+'px');
         cinema.style.setProperty('--movie-centre',frame.centre*100+'%');
       },
-      appleButton:controls.querySelector('[data-meadow=apple]'),cue:sound.cue
+      cue:sound.cue
     });
     if (!scene) return unavailable();
     clubs.restore();

@@ -14,7 +14,7 @@ import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled,village,visits}) {
+export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,village,visits}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -298,7 +298,6 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     }
     return {index,side};
   }
-  let draggedButton=false;
   // Keep the timer and the ring tied to the same uninterrupted hover.
   // Switching targets, releasing or pausing cancels the pending action.
   const dwellMs=1500;
@@ -323,17 +322,15 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if (!e.isPrimary || e.button!==0 || paused || course.active || inRoom() || gesture || food.busy) return;
     screenTap=false;
     placeTap=null;
-    const button=e.currentTarget===appleButton;
-    if(button)draggedButton=false;
     e.currentTarget.setPointerCapture(e.pointerId);
     const q=point(e);
     browse(cam);
-    if(!button)pointRay(q);
-    const place=button?null:rod.hit(ray)?{rod:true}:destinations.hit(ray);
-    const unit=scale(),{index:target,side}=button || place?{index:-1}:pickup(q,unit);
+    pointRay(q);
+    const place=rod.hit(ray)?{rod:true}:destinations.hit(ray);
+    const unit=scale(),{index:target,side}=place?{index:-1}:pickup(q,unit);
     if (!place) visits.dismiss();
     if (target!==-1) choose(target);
-    const snack=button?'button':!place && target<0?food.pick(q,unit):null;
+    const snack=!place && target<0?food.pick(q,unit):null;
     gesture={id:e.pointerId,q,cam,place,pick:target!==-1,side,snack,unit,pan:panScale(w,unit),samples:[q]};
   }
   function move(e) {
@@ -346,10 +343,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     while(g.samples.length>2 && q.t-g.samples[1].t>85)g.samples.shift();
     if (!g.drag && Math.hypot(dx,dy)<7) return;
     if(!g.drag)visits.dismiss();
-    if(!g.drag && g.snack) {
-      food.begin(g.snack);
-      draggedButton=g.snack==='button';
-    }
+    if(!g.drag && g.snack) food.begin(g.snack);
     if(!g.drag && g.pick)cue('lift',current);
     g.drag=true;
     if(g.snack) return food.aim(q,hit(q),pointRay(q),g.unit);
@@ -387,7 +381,6 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     const q=point(e);
     if (!g.drag) {
       if(g.place){placeTap=g.place;return;}
-      if(g.snack==='button')return;
       if(g.snack)return action('apple');
       if (g.pick) greet();
       else tap(q);
@@ -425,12 +418,9 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   window.addEventListener('blur',()=>{
     if(gesture)release({pointerId:gesture.id});
   },{signal});
-  for (const surface of [canvas,appleButton]) {
-    surface.addEventListener('pointerdown',press,{signal});
-    surface.addEventListener('pointermove',move,{signal});
-    for (const name of ['pointerup','pointercancel','lostpointercapture']) surface.addEventListener(name,release,{signal});
-  }
-  appleButton.addEventListener('click',e=>{if(draggedButton && e.detail)e.stopPropagation();},{signal});
+  canvas.addEventListener('pointerdown',press,{signal});
+  canvas.addEventListener('pointermove',move,{signal});
+  for (const name of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(name,release,{signal});
   canvas.addEventListener('wheel',e=>{
     if (e.ctrlKey || gesture || inRoom() || course.active) return;
     e.preventDefault();
