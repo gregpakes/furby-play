@@ -170,32 +170,96 @@
   75% {transform:translateY(-1%) scale(1.03)}
 }
 
-#meadow.atCounter > :not(canvas,.meadowCounter,[role=status]) {display:none}
-#meadow .meadowCounter {position:absolute;inset:0;pointer-events:none}
+#meadow.atCounter > :not(canvas,.meadowCounter) {display:none}
+#meadow .meadowCounter {
+  position:absolute;inset:0;pointer-events:none;
+  --bottom:max(13px,env(safe-area-inset-bottom));--top:max(var(--gap),env(safe-area-inset-top))
+}
 #meadow [data-meadow=exitCannon] {
-  position:absolute;top:max(var(--gap),env(safe-area-inset-top));left:max(var(--gap),env(safe-area-inset-left));
+  position:absolute;top:var(--top);left:max(var(--gap),env(safe-area-inset-left));
   padding:0 15px 0 2px;gap:0;height:44px
 }
 #meadow [data-meadow=exitCannon] svg {width:24px}
+#meadow .meadowCounter p {
+  position:absolute;left:50%;top:var(--top);transform:translateX(-50%);padding:8px 16px;
+  border:3px solid #fff;border-radius:26px;background:#fff8dfef;color:#52265b;
+  box-shadow:var(--shade);margin:0;text-align:center;width:max-content;max-width:calc(100% - 270px);
+}
 #meadow .meadowTray {
   position:absolute;right:max(var(--gap),env(safe-area-inset-right));top:50%;transform:translateY(-50%);
-  display:flex;flex-direction:column;gap:12px;background:#472572a6;border-radius:48px;padding:10px;
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px 8px;background:#452079ab;border-radius:40px;padding:9px 8px 13px;
 }
 #meadow .meadowTray button {
-  width:clamp(52px,14vmin,84px);aspect-ratio:1;background:linear-gradient(#fffbd3,#ffcb51);color:#702954;
+  width:clamp(46px,14vmin,84px);aspect-ratio:1;background:linear-gradient(#fffbd3,#ffcb51);color:#702954;
   cursor:grab;touch-action:none
 }
-#meadow .meadowTray svg,.meadowDrag svg {width:78%;height:78%;stroke-width:1.17}
-#meadow [data-meadow=fire] {
-  position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:8px 22px;
-  background:linear-gradient(#ff706f,#e42752);font-size:clamp(20px,4vmin,32px)
-}
+#meadow .meadowTray button:active {background:#ffb74f}
+#meadow .meadowTray button svg,#meadow .meadowDrag svg {width:78%;height:78%;stroke-width:1.17}
 #meadow .meadowDrag {position:absolute;left:-36px;top:-45px;width:86px;height:86px;filter:drop-shadow(0 4px 4px #46183e55)}
 .meadowDrag svg {stroke:#73254b;stroke-linejoin:round}
-@media(max-aspect-ratio:4/5) {
-  #meadow .meadowTray {flex-direction:row;left:50%;right:auto;top:75%;width:max-content;transform:translate(-50%,-50%)}
-  #meadow.atCounter [role=status] {bottom:auto;top:16%}
+#meadow .belly {
+  position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);display:flex;align-items:center;
+  gap:9px;padding:5px 9px 5px 14px;background:#362469e6;box-shadow:var(--shade);
+  border:3px solid white;border-radius:28px;color:white
 }
+#meadow .belly span {max-width:20vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#meadow .belly meter {appearance:none;width:clamp(92px,45vmin,292px);height:18px;background:#1f245f;border-radius:16px}
+#meadow .belly meter::-webkit-meter-bar {border:0;height:18px;background:#1f245f}
+#meadow .belly meter::-webkit-meter-optimum-value {
+  background:repeating-linear-gradient(90deg,transparent 0 18px,#fff8 19px 20px),linear-gradient(#ff9099,#ff3e70);
+  border-radius:16px;transition:width .34s
+}
+#meadow .meadowCounter[data-phase=done] .belly {left:auto;right:var(--gap);top:var(--top);bottom:auto;transform:none}
+#meadow .meadowCounter[data-phase=done] .belly meter {width:9vw}
+#meadow [data-meadow=fire] {
+  position:absolute;left:50%;transform:translate(-50%,-50%);width:clamp(54px,20vmin,142px);aspect-ratio:1;
+  background:none;border:none;box-shadow:none;cursor:grab;touch-action:none
+}
+#meadow [data-meadow=fire] svg {
+  position:absolute;bottom:-46%;width:59%;height:59%;transform:rotate(90deg);stroke:#ffed6d;stroke-width:5;
+  filter:drop-shadow(0 3px 1px #703041)
+}
+#meadow [data-meadow=fire]:active {cursor:grabbing}
+#meadow [data-meadow=fire]:active svg {visibility:hidden}
+#meadow [data-meadow=fire] svg {pointer-events:none}
+#meadow .counterChoices {
+  position:absolute;left:50%;transform:translateX(-50%);bottom:var(--bottom);display:flex;gap:9px;width:max-content
+}
+#meadow .counterChoices button {padding:7px 18px}
+#meadow .counterChoices :is([data-help],[data-toilet]) {background:linear-gradient(#30d9d5,#006db8)}
+#meadow .counterChoices svg {width:24px}
+#meadow [data-phase=loaded] .counterChoices {left:auto;right:max(var(--gap),env(safe-area-inset-right));transform:none;top:var(--top);bottom:auto}
+#meadow .smear:not(:empty) {
+  position:absolute;top:50%;left:50%;width:min(94vw,85vh);aspect-ratio:1;transform:translate(-50%,-50%);
+  touch-action:none;pointer-events:auto
+}
+#meadow .smear canvas {cursor:crosshair}
+@media(max-aspect-ratio:5/4) {
+  #meadow .meadowTray {grid-template-columns:repeat(4,1fr);left:50%;right:auto;top:auto;bottom:var(--bottom);width:max-content;transform:translateX(-50%)}
+  #meadow .meadowCounter[data-phase=pick] .belly {top:var(--top);bottom:auto;right:var(--gap);transform:none;left:auto}
+  #meadow .meadowCounter .belly meter {width:24vw}
+}
+@media(max-width:640px),(max-aspect-ratio:5/4) {
+  #meadow .meadowCounter p {max-width:calc(100% - 147px);left:auto;right:var(--gap);transform:none;font-size:15px}
+  #meadow .meadowCounter:is([data-phase=pick],[data-phase=loaded],[data-phase=done]) p {
+    top:calc(var(--top) + 52px);left:50%;right:auto;transform:translateX(-50%);max-width:96%
+  }
+  #meadow .meadowCounter[data-phase=done] .belly meter {width:14vw}
+}
+@media(max-height:510px) and (min-aspect-ratio:5/4) {
+  #meadow .meadowCounter[data-phase=loaded] p {top:var(--top);max-width:calc(100% - 300px);font-size:14px;padding:6px 9px}
+  #meadow .meadowCounter[data-phase=pick] p {top:var(--top);max-width:calc(100% - 288px);padding:6px 9px;font-size:14px}
+  #meadow .meadowCounter[data-phase=done] .belly {display:none}
+  #meadow .meadowCounter[data-phase=done] p {top:var(--top);max-width:calc(100% - 258px);padding:6px 10px}
+}
+@media(min-width:701px) and (max-height:510px) {
+  #meadow .meadowCounter[data-phase=done] .belly {display:flex}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #meadow [data-meadow=fire] svg {animation:pullCue .72s infinite alternate ease-in-out}
+  #meadow .meadowTray button {animation:revealPoster .25s backwards}
+}
+@keyframes pullCue {to {bottom:-68%}}
 
 #meadow.atToilet > :not(canvas,.meadowToilet) {display:none}
 #meadow .meadowToilet {position:absolute;inset:0;pointer-events:none}

@@ -102,6 +102,35 @@ export function meadowSound(enableSound,connection) {
         }
         voice(.41,410,560);voice(.56,490,294,.33);
         break;
+      case 'ratchet':
+        note(0,.059,940,155,.18);note(0,.043,3800,870,.27,'noise');break;
+      case 'wipe': note(0,.21,510,3190,.29,'noise');break;
+      case 'wiped': bells([784,1046],.088);break;
+      case 'iceCream': bells([2093,1661,1397,1175],.09);voice(.26,595,294);break;
+      case 'better': voice(0,348,583);voice(.136,591,922);bells([784,1175],.195);break;
+      case 'melon': voice(0,378,174,.38);voice(.31,253,294);break;
+      case 'chilli':
+        note(0,.49,250,2360,.41,'noise');
+        voice(.07,316,889,.32);voice(.39,943,555,.19);break;
+      case 'soup':
+        note(0,.61,420,2310,.52,'noise');note(.24,.36,916,1419,.11);break;
+      case 'beans': voice(0,256,231);voice(.21,262,179,.38);break;
+      case 'juice':
+      case 'fizz':
+        for(let i=0;i<8;i++)note(i*.055,.098,364+i*47,955+i*107,.15);
+        note(.11,.43,660,3250,.16,'noise');break;
+      case 'tail':
+      case 'burp':
+        for(let i=0;i<12;i++){
+          const f=kind==='burp'?194-8*i:123+Math.sin(i*.86)*32;
+          note(.043*i,.11,f,f*.54,.145,'sawtooth');
+        }
+        voice(.63,443,658);break;
+      case 'spray':
+      case 'spit':
+        note(0,.43,4100,797,.44,'noise');
+        for(let i=0;i<7;i++)note(.051*i,.138,684-i*36,124,.144);
+        voice(.384,603,451);break;
       case 'pop':
         note(0,.26,320,58,.48);note(0,.36,450,2340,.29,'noise');
         note(.065,.51,380,1390,.11);

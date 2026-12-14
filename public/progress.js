@@ -187,12 +187,12 @@ export function hatch(state) {
 // Nest friends inherit their family's favourite snack and other tastes.
 // The same fruit and juice get the same reaction from Feed and the bag.
 const tastes = {
-  apple:   {apple:4,juice:3,cake:2,pizza:1,iceCream:3,chilli:0, soap:2,shampoo:0,medicine:4,balm:1},
-  cake:    {apple:2,juice:3,cake:4,pizza:1,iceCream:3,chilli:0, soap:4,shampoo:1,medicine:0,balm:3},
-  juice:   {apple:1,juice:4,cake:0,pizza:3,iceCream:2,chilli:3, soap:0,shampoo:3,medicine:2,balm:4},
-  pizza:   {apple:3,juice:0,cake:3,pizza:4,iceCream:1,chilli:2, soap:1,shampoo:4,medicine:3,balm:2},
-  iceCream:{apple:0,juice:3,cake:3,pizza:2,iceCream:4,chilli:1, soap:3,shampoo:2,medicine:4,balm:1},
-  chilli:  {apple:3,juice:1,cake:2,pizza:3,iceCream:0,chilli:4, soap:0,shampoo:4,medicine:3,balm:2}
+  apple:   {apple:4,juice:3,cake:2,pizza:1,iceCream:3,chilli:0, fizz:3,melon:4,beans:1,soup:2, soap:2,shampoo:0,medicine:4,balm:1},
+  cake:    {apple:2,juice:3,cake:4,pizza:1,iceCream:3,chilli:0, fizz:2,melon:3,beans:0,soup:3, soap:4,shampoo:1,medicine:0,balm:3},
+  juice:   {apple:1,juice:4,cake:0,pizza:3,iceCream:2,chilli:3, fizz:4,melon:2,beans:3,soup:1, soap:0,shampoo:3,medicine:2,balm:4},
+  pizza:   {apple:3,juice:0,cake:3,pizza:4,iceCream:1,chilli:2, fizz:1,melon:3,beans:4,soup:3, soap:1,shampoo:4,medicine:3,balm:2},
+  iceCream:{apple:0,juice:3,cake:3,pizza:2,iceCream:4,chilli:1, fizz:3,melon:2,beans:1,soup:0, soap:3,shampoo:2,medicine:4,balm:1},
+  chilli:  {apple:3,juice:1,cake:2,pizza:3,iceCream:0,chilli:4, fizz:0,melon:1,beans:3,soup:4, soap:0,shampoo:4,medicine:3,balm:2}
 };
 const reactions = [
   {label:'Strongly disliked',reply:'Yuck! No more!',joy:0},

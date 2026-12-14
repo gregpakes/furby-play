@@ -223,7 +223,7 @@ export function world(connection, light, navigate, meadowMovies) {
   }
   function home() {
     if (location.hash==='#meadow') {
-      meadowView=meadow(island,state,connection,store,meadowMovies);
+      meadowView=meadow(island,state,connection,store,meadowMovies,light);
       return;
     }
     if (!valley) mount();

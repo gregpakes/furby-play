@@ -132,7 +132,7 @@ test('the trail screen opens Movie Theatre without selecting a clip and returns 
 });
 
 test('drag a snack from the tray or tree and use the separate Food Cannon',async({page})=>{
-  test.setTimeout(75000);
+  test.setTimeout(110000);
   await page.goto('/#meadow');
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   const view=page.locator('#meadow');
@@ -180,9 +180,24 @@ test('drag a snack from the tray or tree and use the separate Food Cannon',async
   await drag(chilli,270,195);
   await expect(view.locator('[data-meadow=fire]')).toBeVisible();
   expect(await care()).toBe(2);
-  await drag({x:270,y:207},270,115);
+  const lever=await button('[data-meadow=fire]');
+  await drag(lever,lever.x,lever.y+29);
+  await expect(counter).toHaveAttribute('data-phase','loaded');
+  await drag(lever,lever.x,lever.y+110,false);
+  await view.locator('[data-meadow=fire]').evaluate(el=>el.dispatchEvent(new PointerEvent('pointercancel',{pointerId:1,bubbles:true})));
+  await page.mouse.up();
+  await expect(counter).toHaveAttribute('data-phase','loaded');
+  expect(await care()).toBe(2);
+  await drag(lever,lever.x,lever.y+200);
+  await expect(counter).toContainText('Pull the tail!');
+  expect(await care()).toBe(2);
+  // A head pat doesn't complete the tail challenge.
+  await view.locator('canvas').tap({position:{x:271,y:122}});
+  await expect(counter).toHaveAttribute('data-phase','ask');
+  await drag({x:179,y:238},95,266);
   await expect.poll(care,{timeout:10000}).toBe(3);
-  await expect(view.locator('output')).toHaveText('1');
+  await expect(view.locator('output')).toHaveText('2');
+  await counter.locator('[data-again]').tap();
   await view.locator('[data-treat=apple]').tap();
   await view.locator('[data-meadow=fire]').tap();
   await expect.poll(care,{timeout:10000}).toBe(5);
@@ -254,6 +269,7 @@ test('the hillside Toilet keeps a surprise across reloads and pays out once on a
   await canvas.tap({position:{x:270,y:199}});
   await view.locator('[data-treat=chilli]').tap();
   await view.locator('[data-meadow=fire]').tap();
+  await view.getByRole('button',{name:'Pull tail'}).tap();
   await expect.poll(async()=>(await save())?.play.meal,{timeout:12000}).toBe('chilli');
   await view.locator('[data-meadow=exitCannon]').tap();
   await view.locator('[data-meadow=left]').tap();
@@ -274,5 +290,102 @@ test('the hillside Toilet keeps a surprise across reloads and pays out once on a
   await panel.getByRole('button',{name:'Back to Meadow'}).tap();
   await canvas.tap({position:{x:270,y:145}});
   await expect(panel).toContainText('Hungry!');
-  expect(await save()).toMatchObject({stars:2,play:{flush:false,meal:'',ready:1,found:['chilli']}});
+  expect(await save()).toMatchObject({stars:3,play:{flush:false,meal:'',ready:1,found:['chilli']}});
+});
+
+async function visitCounter(page) {
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.keyboard.press('l');
+  await expect(view.locator('strong')).toHaveText('Food Cannon');
+  await page.keyboard.press('l');
+  await expect(view.locator('.meadowCounter')).toBeVisible();
+}
+
+const meal=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key))?.play,worldKey);
+async function serve(page,dish) {
+  await page.locator('[data-treat='+dish+']').tap();
+  await expect(page.locator('[data-meadow=fire]')).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+}
+async function rub(page,x,y,to,back=false) {
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(to,y,{steps:3});
+  if(back)await page.mouse.move(x,y,{steps:3});
+  await page.mouse.up();
+}
+
+test('tongue, frost, steam and head gestures clear real patches and resume an unfinished snack',async({page})=>{
+  test.setTimeout(120000);
+  await page.goto('/#meadow');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  await visitCounter(page);
+  const counter=page.locator('.meadowCounter');
+  const again=counter.locator('[data-again]');
+  async function wipe(){
+    await expect(counter.locator('.smear canvas')).toBeVisible();
+    for(const y of [155,221,260]){
+      if(!await counter.locator('.smear canvas').count())break;
+      await rub(page,122,y,414);
+    }
+    await expect(counter.locator('.smear canvas')).toHaveCount(0);
+  }
+  await expect(counter.locator('[data-treat]')).toHaveCount(8);
+  await serve(page,'melon');
+  await expect(counter).toContainText('Press the tongue');
+  await page.touchscreen.tap(270,199);
+  await expect(counter.locator('.smear canvas')).toBeVisible();
+  await page.touchscreen.tap(270,199);
+  expect(await meal(page)).toMatchObject({pending:'melon',step:1,meal:''});
+  await page.reload();
+  await visitCounter(page);
+  await wipe();
+  expect(await meal(page)).toMatchObject({pending:'',meal:'melon'});
+  await again.tap();
+  await serve(page,'iceCream');
+  await wipe();
+  await expect(counter).toContainText('Pat the head');
+  expect(await meal(page)).toMatchObject({pending:'iceCream',step:1,meal:'melon'});
+  await page.touchscreen.tap(270,134);
+  expect(await meal(page)).toMatchObject({pending:'',meal:'iceCream'});
+  await again.tap();
+  await serve(page,'soup');
+  await wipe();
+  expect(await meal(page)).toMatchObject({pending:'',meal:'soup'});
+  await expect(page.locator('#meadow output')).toHaveText('4');
+});
+
+test('shake, tickle, change food and guest turns respect the shared Care save',async({page})=>{
+  test.setTimeout(90000);
+  await page.goto('/#meadow');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  await visitCounter(page);
+  const counter=page.locator('.meadowCounter');
+  const again=counter.locator('[data-again]');
+  await serve(page,'fizz');
+  await expect(counter).toContainText('Shake side to side');
+  await rub(page,230,188,306,true);
+  await expect(counter).toContainText('Buuurp!');
+  await again.tap();
+  await serve(page,'juice');
+  await expect(counter).toContainText('Tickle');
+  await rub(page,256,241,298);
+  await expect(counter).toContainText('Splooosh!');
+  await again.tap();
+  await serve(page,'beans');
+  await expect(counter).toContainText('Pull the tail!');
+  await again.tap();
+  expect(await meal(page)).toMatchObject({pending:'',meal:'juice'});
+  await serve(page,'melon');
+  await expect(counter).toContainText('Press the tongue');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('n');
+  await expect(page.locator('.meadowPick')).toContainText('Guest');
+  await visitCounter(page);
+  await serve(page,'beans');
+  await counter.getByRole('button',{name:'Pull tail'}).tap();
+  await expect(counter).toContainText('Poooot!');
+  expect(await meal(page)).toMatchObject({pending:'melon',step:0,meal:'juice'});
+  await expect(page.locator('#meadow output')).toHaveText('3');
 });

@@ -93,7 +93,11 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     body.rotation.set(p.offer?-.26:held?-.24:walk?.13:-.096+.037*Math.sin(t*2),
       curious?.16*Math.sin(t*1.13):0,tiltHead+step*.066);
     const happy=p.delighted>0;
-    tail.rotation.y=.61*Math.sin(t*3.1);
+    tail.rotation.y=p.showTail?.76+.15*Math.sin(t*5):.61*Math.sin(t*3.1);
+    const stretch=p.stretch||0;
+    tail.position.set(p.showTail?-.22:0,-.255,p.showTail?-.65-.13*stretch:-.497);
+    tail.scale.setScalar(p.showTail?1.88:1);
+    tail.scale.z+=1.04*stretch;
     crown.rotation.z=.13*Math.sin(t*3.7)+step*.18;
     jaw.rotation.x=p.offer?.91:p.action==='eating'?.41+.38*Math.sin(t*18):happy||held||flying?.56:.04;
     const glance=curious?.13*Math.tanh(6*Math.sin(t*1.78+style)):0;

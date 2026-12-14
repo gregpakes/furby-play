@@ -1,13 +1,19 @@
-import { careFor, gardenFriends, preference } from './progress.js';
+import { careFor, gardenFriends } from './progress.js';
 import { meadowAppearance } from './art.js';
 import { enableSound } from './sound.js';
 import { meadowSound } from './meadow-sound.js';
+import { meadowCannon, counterArt } from './meadow-cannon.js';
 import { meadowToilet } from './meadow-toilet.js';
 
 const paths={
   movies:'<path d="M2 6h20v14H2z" fill="#38d7ee"/><path d="m10 10 5 3-5 3z" fill="white"/><path d="m9 6-3-4m9 4 3-4"/>',
   restore:'<path d="M5 6h14M5 12h14M5 18h14"/>',
   heart:'<path fill="#ff5587" d="M12 21 3.7 12.4C-2 5.9 6.3 0 12 6.2 17.7 0 26 5.9 20.3 12.4Z"/>',
+  fizz:'<path d="M5 6h14l-2 16H7z" fill="#40cfe6"/><path d="M4 6h16v3H4z" fill="#fe5191"/><path d="m12 6 2-4 4-1"/><circle fill="white" cx="12" cy="15" r="3.4"/>',
+  melon:'<path d="M1 12a11 11 0 0 0 22 0Z" fill="#5ab92c"/><path d="M2 11a10 10 0 0 0 20 0Z" fill="#ff4264" stroke="#e5fa8a"/><path d="m7 14 1 1m4 1v1m5-3-1 1"/><path d="M2 10h20"/>',
+  beans:'<path d="M4 6q8-3 16 0v14q-8 4-16 0Z" fill="#21b7a6"/><ellipse cx="12" cy="6" rx="8" ry="3" fill="#ffce84"/><path fill="#ab4722" d="M7 6C3 1 11 0 11 5c0-4 7-6 7 0Z"/><path d="M4 12q8 3 16 0v6q-8 3-16 0z" fill="#ffbf41"/>',
+  soup:'<path d="M1 12a11 11 0 0 0 22 0Z" fill="#e13955"/><ellipse cx="12" cy="12" rx="11" ry="3" fill="#ffc039"/><path d="m17 12 5-10M7 7q2-2 0-5m5 5q2-2 0-5" stroke-width="2"/>',
+  juice:'<path d="M5 6h14l-2 16H7z" fill="#ff8d2b"/><path d="M4 6h16v3H4z" fill="#a0db33"/><path d="m12 6 2-4 4-1"/><circle cx="12" cy="15" r="4" stroke="white" fill="#ffca42"/><path d="m9 13 6 4m-6 0 6-4" stroke="white"/>',
   iceCream:'<path fill="#f2a546" d="M6 10h12l-6 13z"/><path fill="#ff8bad" d="M6 8C6-1 18 0 18 8c6 3 1 8-2 5-2 3-6 3-8 0-4 3-7-3-2-5Z"/><circle cx="12" cy="3" r="2.2" fill="#ea3355"/>',
   chilli:'<path fill="#ff3e25" d="M2 20c9-3 8-9 11-13s10-1 8 4S14 22 2 20Z"/><path fill="#95d235" d="m13 7 4-2 3-4 1 1-1 4 2 4-4-2-2 2Z"/>',
   apple:'<path fill="#fb4055" d="M12 7C3 2-2 14 7 21c2 1 4-.5 5-.5s3 1.5 5 .5C26 14 21 2 12 7Z"/><path fill="#89d73c" d="M12 6Q12 0 19 1Q19 6 12 6"/><path d="m12 7-2-4M6 13l1-2"/>',
@@ -19,9 +25,9 @@ const paths={
 };
 const icon=id=>`<svg aria-hidden="true" viewBox="0 0 24 24">${paths[id]}</svg>`;
 const control=(id,label)=>`<button data-meadow="${id}" aria-label="${label}" title="${label}">${icon(id)}</button>`;
-const treats={apple:'Apple',iceCream:'Ice cream',chilli:'Chilli'};
 
-export function meadow(island,state,connection,store,showMovies) {
+
+export function meadow(island,state,connection,store,showMovies,light) {
   const slots=gardenFriends(state).filter(i=>i!==state.active);
   const cast=[state.active,...slots].map(slot=>{
     const {name,kind}=state.pets[slot];
@@ -47,14 +53,7 @@ export function meadow(island,state,connection,store,showMovies) {
       <button data-leave>${icon('left')} Meadow</button>
       <div><p aria-live="polite"></p><button data-use></button></div>
     </div>
-    <div class="meadowCounter" hidden>
-      <button data-meadow="exitCannon">${icon('left')} Meadow</button>
-      <div class="meadowTray">
-        ${Object.entries(treats).map(([id,label])=>`<button data-treat="${id}" aria-label="${label}" title="${label}">${icon(id)}</button>`).join('')}
-      </div>
-      <button data-meadow="fire" hidden>Launch ↑</button>
-      <div class="meadowDrag" hidden></div>
-    </div>
+    ${counterArt(icon)}
     <div class="meadowHelp" hidden>
       <h2>3D Meadow</h2>
       <fieldset><legend>Camera distance</legend>
@@ -64,7 +63,7 @@ export function meadow(island,state,connection,store,showMovies) {
       </fieldset>
       <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Hug a friend with a tap or flick them into the air.</p>
       <p>Drag an apple from the tree or the apple button. Hover over a friend, then let go to feed them.</p>
-      <p>Visit Food Cannon past the Toilet. Tap the cannon, drag in a treat and swipe up to launch it.</p>
+      <p>Visit Food Cannon past the Toilet. Tap the cannon, drag in a treat and pull the red handle down. Follow the prompt to help your friend.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn an egg.</p>
       <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
       <p>Tap the name to switch friends, the target to find them or the horn to call everyone. Guests don’t earn stars.</p>
@@ -93,7 +92,8 @@ export function meadow(island,state,connection,store,showMovies) {
   showSound();
   const events=new AbortController();
   const {signal}=events;
-  let scene,toast,paused=false,watching=false,serving=false,loaded,firing=false;
+  let scene,toast,paused=false,watching=false,selected=0;
+  const counter=meadowCannon(root,state,connection,store,sound,light,()=>scene,signal);
   const loo=meadowToilet(root,state,connection,store,sound,(...args)=>scene.toilet(...args),signal);
   const cinema=document.getElementById('cinema');
   const playing=new MutationObserver(()=>scene?.playing(cinema.classList.contains('dancing')));
@@ -130,7 +130,7 @@ export function meadow(island,state,connection,store,showMovies) {
     }
   },{capture:true,signal});
   function movies(value) {
-    if (!scene || watching===value || serving || loo.active || (value && (paused || !panel.hidden))) return;
+    if (!scene || watching===value || counter.active || loo.active || (value && (paused || !panel.hidden))) return;
     watching=value;
     sound.pause(value || paused);
     swipe=null;
@@ -167,84 +167,9 @@ export function meadow(island,state,connection,store,showMovies) {
     hint.textContent=text;
     toast=setTimeout(()=>hint.textContent='',delay);
   }
-  const counter=root.querySelector('.meadowCounter');
-  const ghost=counter.querySelector('.meadowDrag');
-  const fire=counter.querySelector('[data-meadow=fire]');
-  const tray=counter.querySelector('.meadowTray');
-  let drag;
-  function clearTray() {
-    loaded=drag=null;
-    firing=false;
-    ghost.hidden=fire.hidden=true;
-    tray.hidden=false;
-  }
-  function cannon(value) {
-    if(serving===value)return;
-    serving=value;
-    clearTray();
-    counter.hidden=!value;
-    root.classList.toggle('atCounter',value);
-    scene.cannon(value);
-    if(value){
-      say('Food Cannon • Drag in a treat',4400);
-      counter.querySelector('button').focus({preventScroll:true});
-    } else {
-      hint.textContent='';
-      canvas.focus({preventScroll:true});
-    }
-  }
-  function load(item) {
-    if(!serving || firing || paused)return;
-    loaded=item;
-    scene.load(item);
-    fire.hidden=false;
-    hint.textContent='';
-  }
-  function launch() {
-    if(!loaded || firing || paused)return;
-    firing=true;
-    fire.hidden=tray.hidden=true;
-    scene.fire();
-  }
-  let suppressTap=false;
-  tray.addEventListener('click',e=>{
-    const item=e.target.closest('[data-treat]')?.dataset.treat;
-    if(item && (!suppressTap || !e.detail))load(item);
-  },{signal});
-  root.addEventListener('pointerdown',e=>{
-    if(!serving || firing || paused || !e.isPrimary || e.button!==0)return;
-    const button=e.target.closest('[data-treat]');
-    if(!button && (e.target!==canvas || !loaded))return;
-    suppressTap=false;
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,item:button?.dataset.treat};
-    (button||canvas).setPointerCapture(e.pointerId);
-  },{signal});
-  root.addEventListener('pointermove',e=>{
-    if(drag?.id!==e.pointerId || !drag.item)return;
-    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
-    if(ghost.hidden) {
-      suppressTap=true;
-      ghost.innerHTML=icon(drag.item);
-      ghost.hidden=false;
-      sound.cue('lift');
-    }
-    ghost.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)';
-  },{signal});
-  function endDrag(e){
-    if(drag?.id!==e.pointerId)return;
-    const {item,y}=drag;
-    drag=null;
-    ghost.hidden=true;
-    if(e.type!=='pointerup')return;
-    if(!item && y-e.clientY>30)launch();
-    if(item && suppressTap) {
-      const rect=canvas.getBoundingClientRect();
-      if(Math.hypot(e.clientX-rect.width*.5,e.clientY-rect.height*.47)<Math.min(rect.width,rect.height)*.29)load(item);
-    }
-  }
-  for(const name of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(name,endDrag,{signal});
   const picker=root.querySelector('.meadowPick');
   function selectionChanged(i) {
+    selected=i;
     const {slot,name}=cast[i];
     const label=name+(slot===undefined?' · Guest':'');
     picker.querySelector('span').textContent=label;
@@ -255,25 +180,20 @@ export function meadow(island,state,connection,store,showMovies) {
     }
   }
   selectionChanged(0);
-  function report(kind,index,item) {
+  function report(kind,index) {
     const {slot}=cast[index];
-    const meal=kind==='meal';
-    const taste=meal && slot!==undefined?preference(state.pets[slot],item):null;
-    if(meal)clearTray();
-    sound.cue(meal?(taste?.joy===0?'dislike':'apple'):kind,index);
+    sound.cue(kind,index);
     if (kind==='ripple'||kind==='land') return;
-    const action={apple:'food',meal:'food',hug:'joy',splash:'clean'}[kind];
+    const action={apple:'food',hug:'joy',splash:'clean'}[kind];
     let earned=0;
     if (action && slot!==undefined) {
-      earned=careFor(state,action,kind==='apple'?'apple':item,slot);
-      if(meal && !state.play.flush && state.play.meal==='snack' && item!=='apple')state.play.meal=item;
+      earned=careFor(state,action,kind==='apple'?'apple':undefined,slot);
       store();
     }
     root.querySelector('output b').textContent=state.stars;
-    const message={apple:'Yum!',meal:taste?.reply||'Yum!',bounce:'Wheee!',splash:'Splish splash!',hug:'Big hugs!'}[kind];
+    const message={apple:'Yum!',bounce:'Wheee!',splash:'Splish splash!',hug:'Big hugs!'}[kind];
     say(message+(earned?' +'+earned+' ★':''));
-    connection.toy.respond({apple:'mouth',meal:'mouth',hug:'head',bounce:'giggle',splash:'spray'}[kind],signal);
-    return taste?.joy;
+    connection.toy.respond({apple:'mouth',hug:'head',bounce:'giggle',splash:'spray'}[kind],signal);
   }
   function locationChanged(title,index,length) {
     sound.location(index);
@@ -290,11 +210,7 @@ export function meadow(island,state,connection,store,showMovies) {
   }
   function action(id) {
     if(loo.active)return;
-    if(serving) {
-      if(id==='exitCannon')cannon(false);
-      if(id==='fire')launch();
-      return;
-    }
+    if(counter.active)return;
     if (watching) return id==='exitMovies' && movies(false);
     if (id==='movies') return movies(true);
     if (id==='sound') {sound.toggle();showSound();return;}
@@ -313,7 +229,7 @@ export function meadow(island,state,connection,store,showMovies) {
     if (signal.aborted) return;
     clearTimeout(toast);
     if (watching) movies(false);
-    if (serving) cannon(false);
+    if (counter.active) counter.close();
     if (loo.active) loo.close();
     sound.silence();
     scene?.stop();
@@ -347,9 +263,9 @@ export function meadow(island,state,connection,store,showMovies) {
       if(e.key==='Escape')loo.close();
       return;
     }
-    if(serving) {
-      if(e.key==='Escape')cannon(false);
-      if(e.key==='ArrowUp')launch();
+    if(counter.active) {
+      if(e.key==='Escape')counter.close();
+      if(e.key==='ArrowDown' && !e.repeat)counter.launch();
       return;
     }
     if (watching) {
@@ -367,7 +283,8 @@ export function meadow(island,state,connection,store,showMovies) {
   import('./meadow.min.js').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
-      report,locationChanged,selectionChanged,view,openMovies:()=>movies(true),openCannon:()=>cannon(true),
+      report,locationChanged,selectionChanged,view,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
+      served:counter.served,leverPosition:counter.leverPosition,
       openToilet:loo.open,settled:loo.settled,
       fitMovies(frame){
         cinema.style.setProperty('--movie-width',frame.width+'px');
@@ -383,6 +300,7 @@ export function meadow(island,state,connection,store,showMovies) {
   return {
     touch(parts) {
       if(paused)return;
+      if(counter.active)return counter.touch(parts);
       if(loo.active)return loo.touch(parts);
       if (parts.includes('mouth')) action('apple');
       else if (parts.includes('head')||parts.includes('tummy')) action('heart');
@@ -391,6 +309,7 @@ export function meadow(island,state,connection,store,showMovies) {
     },
     pause(value) {
       paused=value;
+      counter.pause(value);
       sound.pause(value || !panel.hidden || watching);
       scene?.pause(value || !panel.hidden);
     },

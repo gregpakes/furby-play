@@ -2893,3 +2893,31 @@ test('connected pickup, squeeze and antenna touches are separate steps in the Me
   await expect(panel).toContainText('Egg ready');
   await expect(view.locator('output')).toHaveText('1');
 });
+
+test('the Meadow Cannon asks for a tail pull and accepts only the matching toy input',async({page})=>{
+  test.setTimeout(65000);
+  await page.setViewportSize({width:540,height:390});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  await page.locator('.meadowOpen').tap();
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow');
+  const counter=view.locator('.meadowCounter');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  await page.keyboard.press('l');
+  await expect(view.locator('strong')).toHaveText('Food Cannon');
+  await page.keyboard.press('l');
+  await view.locator('[data-treat=chilli]').tap();
+  await view.locator('[data-meadow=fire]').tap();
+  await expect(counter).toContainText('Pull the tail!');
+  const voices=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
+  await expect.poll(voices).toContainEqual([24,1,0,0]);
+  expect(await voices()).toEqual(expect.arrayContaining([[37,0,5,0],[56,3,11,0]]));
+  await page.evaluate(()=>{report([33,0,0]);report([33,0,1]);});
+  await expect(counter).toHaveAttribute('data-phase','ask');
+  await page.evaluate(()=>{report([33,0,0]);report([33,0,16]);report([33,0,16]);});
+  await expect(counter).toContainText('Fire out!');
+  await expect.poll(voices).toContainEqual([56,3,14,0]);
+  await expect(view.locator('output')).toHaveText('2');
+});

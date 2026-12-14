@@ -11,7 +11,7 @@ import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,openToilet,settled}) {
+export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -27,7 +27,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const {members,step,gather}=company(cast.length,event);
   const actors=cast.map(member=>friend(scene,kit,member));
   const stage=theatre(scene,kit,actors);
-  const cannon=foodCannon(scene,kit,cue,item=>report('meal',current,item));
+  const cannon=foodCannon(scene,kit,served,leverPosition);
   const loo=toilet(scene,kit,settled);
   const inRoom=()=>stage.busy || cannon.busy || loo.busy;
   const {animate,impact,places,apples}=scenery(scene,kit);
@@ -128,7 +128,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   function action(id) {
     if (gesture || stopped || paused) return;
     // The trail buttons return while the camera is still pulling back.
-    if (inRoom() && !['left','right','find'].includes(id)) return;
+    if (inRoom() && !['left','right','find','next','toilet'].includes(id)) return;
     // Travel and selection don't interrupt the last part of a bite. The
     // snack keeps its original recipient even when switching quickly.
     if (food.busy && !['left','right','next','find'].includes(id)) return;
@@ -390,12 +390,11 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       focus(toFood?cannonX:cam);
       loo.set(phase,item);
     },
-    cannon(value){
+    cannon(phase,item,taste,action){
       focus(cam);
-      cannon.setOpen(value);
+      cannon.set(phase,item,taste,action);
     },
-    load(item){cannon.load(item);dirty=true;},
-    fire(){cannon.launch();dirty=true;},
+    counterDrag(value){cannon.drag(value);dirty=true;},
     movies(value){
       if (gesture) release({pointerId:gesture.id});
       food.reset();

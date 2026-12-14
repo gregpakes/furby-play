@@ -156,7 +156,22 @@ Tap the path to walk, tap your friend for a hug or drag and flick them into the 
 
 Drag fruit from the tree in **Apple Orchard** or from the apple button anywhere on the trail. Hold it over a friend until they look up, then let go. Drag away to cancel. Tapping the button still sends the selected friend to the tree.
 
-Past the jetty at **Lily Pond**, follow the pink path to the **Toilet** or move one stop further to the **Food Cannon**. Tap a treat or drag it into the opening, then swipe up on the cannon or tap **Launch**. Try apple, ice cream and chilli with different friends. The **Meadow** button returns you to the trail.
+Past the jetty at **Lily Pond**, follow the pink path to the **Toilet** or move one stop further to the **Food Cannon**. Tap a treat or drag it into the opening. When the camera tilts up, pull the red handle down the spring and release. You can also tap the handle. A short pull springs back. Watch the fullness meter and see how your friend reacts to a favourite or a food they dislike.
+
+![Melon loaded in the 3D Meadow Food Cannon with a red pull handle](docs/meadow-lever.webp)
+
+Apple is a quick snack. The other seven treats lead to games. Use the on-screen friend, the matching button or a connected toy. Wipe on the screen in every mode.
+
+| Treat | How to help |
+| --- | --- |
+| Fizzy pop | Shake the friend from side to side for a burp. |
+| Melon | Tap the tongue, then wipe away the splat. |
+| Ice cream | Wipe away the frost, then pat the head. |
+| Beans or chilli | Drag the tail for a puff or a fiery reaction. |
+| Hot soup | Wipe away the steam. |
+| Juice | Rub the tummy to make juice spray. |
+
+**Change food** abandons the current challenge. **Meadow** leaves it saved for the next visit to the cannon in either Meadow or Care. Guests can play without changing your saved turn. **Another treat** starts a new round. **Toilet** takes you back to the hillside stop.
 
 After feeding a village friend, tap the **Toilet** and then the bowl to reveal a surprise. With a connected toy, lift Furby above the bowl, keeping the toy off the glass, then gently squeeze a side. If you’re already holding Furby, tap **I’m holding Furby**. Swipe down in the bowl, tap **Flush** or wiggle the antenna to earn a star and an egg in **World → Care → Egg nest**. You can leave a surprise and come back to it in either Meadow or Care.
 
@@ -164,7 +179,7 @@ After feeding a village friend, tap the **Toilet** and then the bowl to reveal a
 
 In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **Meadow sounds** under **?**. The sounds pause during movies. A connected toy supplies its own responses.
 
-On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press U to find the Toilet or L to find the Food Cannon. Press the same key again to enter, ↑ to launch a loaded treat and Escape to return. The meadow needs WebGL 2. The rest of World works without it.
+On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press U to find the Toilet or L to find the Food Cannon. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The meadow needs WebGL 2. The rest of World works without it.
 
 ![Pip, Poppy and Splash by the apple tree in 3D Meadow](docs/meadow-3d.webp)
 
