@@ -370,17 +370,9 @@ export function activities(connection, light, tones, restoreLight) {
 
   const pages = el('primary').querySelectorAll('[data-page]');
   const defaults = {home:'home',remote:'play',world:'world',games:'games',entertainment:'piano',furbish:'furbish'};
-  const start = el('startScreen');
-  try {
-    const saved = localStorage.getItem('furby.startScreen');
-    if (saved==='remote' || saved==='world') start.value = saved;
-  } catch { /* Main menu works without storage. */ }
-  start.onchange = () => {
-    try { localStorage.setItem('furby.startScreen',start.value); } catch { /* This visit only. */ }
-  };
   function route() {
     const welcoming = document.body.classList.contains('welcoming');
-    const hash = welcoming ? 'home' : location.hash.slice(1) || start.value;
+    const hash = welcoming ? 'home' : location.hash.slice(1) || el('startScreen').value;
     const tab = Object.hasOwn(tabs,hash) ? hash : 'world';
     const media = hash==='music' || hash==='movies';
     const page = media ? 'entertainment' :

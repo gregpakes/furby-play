@@ -139,8 +139,8 @@ test('Home launches the advertised activities without downloading the World engi
 
 test('the start screen is a local preference and explicit links always win',async({page})=>{
   await page.setViewportSize({width:568,height:320});
-  await page.goto('/');
-  await page.locator('#explore').tap();
+  // Start on a direct link with no welcome decision or saved World.
+  await page.goto('/#home');
   for(const [mode,selector] of [['remote','#remote'],['world','#meadow'],['home','#home']]){
     await page.locator('#settingsButton').tap();
     await page.getByLabel('Start screen').selectOption(mode);

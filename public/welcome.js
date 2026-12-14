@@ -4,16 +4,26 @@ import { landmark } from './landmarks.js';
 
 const el = id => document.getElementById(id);
 const key = 'furby.welcome';
+const startKey = 'furby.startScreen';
 
 export function welcome(connection, playArea, help, lightBlue) {
   const hello = el('firstHello');
-  let visited, savedWorld;
+  const start = el('startScreen');
+  let visited, savedWorld, savedStart;
   try {
     visited = localStorage.getItem(key);
     savedWorld = localStorage.getItem(worldKey) !== null;
+    savedStart = localStorage.getItem(startKey);
   } catch { /* Use this visit only. */ }
+  // A player can arrive through a direct link and set a preference before
+  // ever seeing the welcome screen. Honour it on the next plain launch.
+  const hasStart = [...start.options].some(option=>option.value===savedStart);
+  if (hasStart) start.value = savedStart;
+  start.onchange = () => {
+    try { localStorage.setItem(startKey,start.value); } catch { /* This visit only. */ }
+  };
   const previouslyPaired = connection.remembered;
-  const firstVisit = !location.hash && !visited && !savedWorld;
+  const firstVisit = !location.hash && !visited && !savedWorld && !hasStart;
   let showing = !connection.remembered && (firstVisit || location.hash === '#welcome');
 
   el('welcomeEgg').innerHTML = egg(1);
