@@ -138,6 +138,11 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     aim=bounds(x);
     if(reduced.matches)cam=aim;
   }
+  function inviteAngler(x){
+    if(!village.levels.fishing || (x!==pond && x!==clubSites.fishing))return;
+    if(Object.values(village.trips).some(t=>t.helper===cast[current].slot))return;
+    members[current].walk(x===pond?pond+2.95:x-2.65,.55,'errand');
+  }
   function action(id) {
     if (gesture || stopped || paused) return;
     // The trail buttons return while the camera is still pulling back.
@@ -149,6 +154,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if (id==='left'||id==='right') {
       const i=clamp(nearest(aim)+(id==='left'?-1:1),0,stops.length-1);
       focus(stops[i][0]);
+      inviteAngler(stops[i][0]);
     } else if (id==='next') {
       choose((current+1)%members.length);
       focus(p.x);
@@ -255,6 +261,20 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     return {index,side};
   }
   let draggedButton=false;
+  // A short drop still sends a helper. Holding over the rod or the hut
+  // commits the gesture once, even if the finger stays down as we pan.
+  function hoverFishing(g,spot){
+    if(g.spot===spot)return;
+    clearTimeout(g.dwell);
+    if(g.spot)visits.hover(null);
+    g.spot=spot;
+    if(!spot || !visits.hover(cast[current]))return;
+    g.dwell=setTimeout(()=>{
+      if(gesture!==g || paused || stopped)return;
+      g.casting=true;
+      visits.startFishing(cast[current]);
+    },600);
+  }
   function press(e) {
     if (!e.isPrimary || e.button!==0 || paused || inRoom() || gesture || food.busy) return;
     screenTap=false;
@@ -276,7 +296,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     const q=point(e),g=gesture;
     if (inRoom()) return;
     if (!g) {look=clamp((q.x-feet().x)/160,-1,1);return;}
-    if (g.id!==e.pointerId) return;
+    if (g.id!==e.pointerId || g.casting) return;
     const dx=q.x-g.q.x,dy=q.y-g.q.y;
     g.samples.push(q);
     while(g.samples.length>2 && q.t-g.samples[1].t>85)g.samples.shift();
@@ -293,6 +313,10 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       // Intersect the finger ray with the bend of the path at the
       // friend's depth. The point on the ray is the ear, above the feet.
       const line=pointRay(q);
+      if(village.levels.fishing){
+        const spot=rod.near(ray)?'rod':destinations.hit(ray)?.id==='fishing'?'hut':null;
+        hoverFishing(g,spot);
+      }
       let x=p.x;
       for(let i=0;i<5;i++){
         const z=trail(x)+p.d;
@@ -312,6 +336,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if (!g || g.id!==e.pointerId) return;
     gesture=null;
     dirty=true;
+    if(g.casting)return;
+    if(g.spot)hoverFishing(g,null);
     if (e.type!=='pointerup') {
       if (g.snack) food.reset();
       if (g.pick && g.drag) launch(0,0);
@@ -420,7 +446,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     const counter=cannon.update(camera,dt,reduced.matches,night>.5);
     loo.update(camera,dt,reduced.matches,night>.5 || counter);
     destinations.frame(dt,reduced.matches);
-    rod.frame(dt,reduced.matches);
+    rod.frame(elapsed,reduced.matches);
     if(visits.anchor)visits.position(destinations.anchor(visits.anchor,project),w,h);
     scene.fog.near+=night*48;
     scene.fog.far+=night*48;
@@ -451,12 +477,13 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   render(performance.now());
   return {action,
     visit(id){focus(clubSites[id]);},
-    cast(slot){
+    inviteAngler(){inviteAngler(clubSites.fishing);},
+    cast(slot,guest){
       focus(pond);
-      const i=cast.findIndex(friend=>friend.slot===slot);
+      const i=guest?cast.indexOf(guest):cast.findIndex(friend=>friend.slot===slot);
       if(i>=0)members[i].walk(pond+2.95,.33,'errand');
     },
-    rod(phase){rod.set(phase);dirty=true;},
+    rod(...args){rod.set(...args);dirty=true;},
     dispatch(id,slot){
       const i=cast.findIndex(friend=>friend.slot===slot);
       if(i<0)return;
@@ -505,6 +532,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     },
     stop(){
       stopped=true;
+      clearTimeout(gesture?.dwell);
       cancelAnimationFrame(frame);
       observer.disconnect();
       controller.abort();

@@ -5,8 +5,8 @@ export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${landmark('fishing',2)}
     <div><h4>Catch fish at Lily Pond</h4>
-      Follow the arrow to the basket in <b>World</b>, collect your fruit and repair the Fishing hut.
-      Choose <b>Go fishing</b> and tap the green float to catch three fish for fruit, with more time and bigger rewards after each upgrade.
+      In <b>World</b>, hold a friend over the open Fishing hut or the rod at Lily Pond to cast.
+      Tap the green float to hook a fish, then tap again as it swims through the green ring.
     </div>
   </section>
   <section>${landmark('fishing',3)}

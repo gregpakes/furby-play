@@ -1,71 +1,90 @@
 import { careFor } from './progress.js';
 import { assignment } from './village.js';
 
-export const reelSeconds=level=>level+2;
+export const hookSeconds=level=>level+2;
 
-// A session only owns the current cast. Leaving the pond never collects a
-// helper's trip or spends supplies. Only the third catch records a win.
+// Landing is a second, shorter timing challenge. The model and the input
+// window use the same phase lengths, including on reduced-motion screens.
 export function meadowFishing(state,scene,sound,hint,save){
-  let phase='',count,level,slot,timer,deadline,remaining,advance;
+  let phase='',count,level,slot,guest,passes,direction,timer,deadline,remaining,advance;
   const score=()=>count+'/3 fish';
-  function set(next){
+  function set(next,ms,fn){
     clearTimeout(timer);
-    advance=null;
     phase=next;
-    scene().rod(next);
-  }
-  function later(ms,fn){
     advance=fn;
-    deadline=performance.now()+ms;
-    timer=setTimeout(fn,ms);
+    remaining=undefined;
+    scene().rod(next,ms,direction,passes);
+    if(fn){
+      deadline=performance.now()+ms;
+      timer=setTimeout(fn,ms);
+    }
   }
   function cast(){
-    set('waiting');
+    set('waiting',1300+Math.random()*1300,bite);
     hint('Wait for green…',score()+' · Tap the float when it dips');
-    later(1300+Math.random()*1300,bite);
+  }
+  function missed(message){
+    set('missed',1300,cast);
+    hint(message,score()+' · Casting again…');
   }
   function bite(){
-    set('bite');
+    set('bite',hookSeconds(level)*1000,()=>missed('It got away!'));
     sound.cue('bubbles');
-    hint('Reel now!',score()+' · Tap the green float',reel);
-    later(reelSeconds(level)*1000,()=>{
-      set('missed');
-      hint('It got away!',score()+' · Casting again…');
-      later(1100,cast);
+    hint('Hook now!',score()+' · Tap the green float',reel);
+  }
+  function swim(){
+    set('swim',1450-count*240+Math.random()*350,land);
+    hint('Wait for the fish','Tap when the ring turns green',reel);
+  }
+  function land(){
+    const crossing=950-count*170+(level-1)*100;
+    set('land',crossing,()=>{
+      if(++passes===3)return missed('It got away!');
+      direction=-direction;
+      swim();
     });
+    hint('Land it!',score()+' · Tap the ring',reel);
   }
   function reel(){
-    if(phase!=='bite')return;
+    if(remaining!==undefined)return;
+    if(phase==='bite'){
+      direction=Math.random()<.5?-1:1;
+      passes=0;
+      return swim();
+    }
+    if(phase==='swim')return missed('Outside the ring!');
+    if(phase!=='land')return;
     count++;
     if(count<3){
-      set('caught');
+      set('caught',1250,cast);
       sound.cue('shine');
       hint('Caught one!',score());
-      later(1250,cast);
     } else {
       set('won');
+      sound.cue('prize');
+      if(guest)return hint('3/3 fish with '+guest.name+'!','Fish again ›',start);
       const bag=state.village.bag,before=bag.fruit;
       const stars=careFor(state,'fishing',undefined,slot);
       bag.fruit=Math.min(9999,bag.fruit+level-1);
       save();
-      sound.cue('prize');
       hint('3/3 fish! +'+stars+' ★ · +'+(bag.fruit-before)+' fruit','Fish again ›',start);
     }
   }
   function start(){
-    if(!state.village.levels.fishing)return;
-    slot=state.active;
     level=state.village.levels.fishing;
+    if(!level)return;
     count=0;
-    // Leave a helper at their assigned stop until their gift is collected.
-    scene().cast(assignment(state.village,slot)?null:slot);
+    // Guests can play for fun. A helper on a trip keeps their assignment.
+    scene().cast(assignment(state.village,slot)?null:slot,guest);
     cast();
   }
   return {
     get active(){return !!phase;},
-    play(){
-      if(!phase || phase==='won')start();
-      else reel();
+    play(friend){
+      if(phase && phase!=='won')return reel();
+      guest=friend && friend.slot===undefined?friend:null;
+      slot=friend?.slot ?? state.active;
+      start();
     },
     reel,
     pause(value){
@@ -74,13 +93,11 @@ export function meadowFishing(state,scene,sound,hint,save){
         clearTimeout(timer);
         remaining=Math.max(0,deadline-performance.now());
       } else if(!value && remaining!==undefined){
-        later(remaining,advance);
+        deadline=performance.now()+remaining;
+        timer=setTimeout(advance,remaining);
         remaining=undefined;
       }
     },
-    stop(){
-      if(phase)set('');
-      remaining=undefined;
-    }
+    stop(){if(phase)set('');}
   };
 }

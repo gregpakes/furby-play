@@ -151,8 +151,9 @@ test('cast at Lily Pond, miss a bite and reel three fish for the upgraded reward
   const sign=await findClub(page);
   const guide=page.locator('.trailGuide');
   const canvas=page.locator('#meadow canvas');
-  await expect(guide).toContainText('3s to reel');
-  await expect(sign).toContainText('4s to reel · 2 fruit per win');
+  await page.clock.pauseAt(new Date(Date.now()+120000));
+  await expect(guide).toContainText('3s to hook');
+  await expect(sign).toContainText('4s to hook · 2 fruit per win');
   await sign.tap();
   await expect(guide).toContainText('Lv 2');
   await canvas.tap({position:{x:264,y:182}});
@@ -161,17 +162,22 @@ test('cast at Lily Pond, miss a bite and reel three fish for the upgraded reward
   await page.keyboard.press('Space');
   await expect(guide).toContainText('0/3');
   await page.clock.fastForward(2700);
-  await expect(guide).toContainText('Reel now');
+  await expect(guide).toContainText('Hook now',{useInnerText:true});
   await page.clock.fastForward(4100);
   await expect(guide).toContainText('got away');
   for(let i=0;i<3;i++){
     await page.clock.fastForward(1300);
     await page.clock.fastForward(2700);
-    await expect(guide).toContainText('Reel now');
+    await expect(guide).toContainText('Hook now',{useInnerText:true});
     if(i===0)await canvas.tap({position:{x:225,y:296}});
     if(i===1)await page.keyboard.press('Space');
     if(i===2)await guide.locator('button').tap();
-    await expect(guide).toContainText((i+1)+'/3');
+    await expect(guide).toContainText('Wait for the fish',{useInnerText:true});
+    await page.clock.fastForward(1800);
+    await expect(guide).toContainText('Land it!',{useInnerText:true});
+    if(i===0)await canvas.tap({position:{x:236,y:249}});
+    else await page.keyboard.press('Space');
+    await expect(guide).toContainText((i+1)+'/3',{useInnerText:true});
   }
   await expect(guide).toContainText('+2 fruit');
   await page.keyboard.press('Space');
@@ -179,4 +185,35 @@ test('cast at Lily Pond, miss a bite and reel three fish for the upgraded reward
   expect(await saved(page)).toMatchObject({wins:{fishing:1},stars:3,village:{
     levels:{fishing:2},bag:{fruit:2},trips:{}
   }});
+});
+
+test('hover a friend over the hut or rod to cast, then release without throwing',async({page})=>{
+  test.setTimeout(100000);
+  await page.clock.install();
+  await page.goto('/#home');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
+    pets:[{}],village:{levels:{fishing:3},trips:{}}
+  })),worldKey);
+  await page.reload();
+  await page.goto('/#world');
+  const sign=await findClub(page);
+  const guide=page.locator('.trailGuide');
+  await page.clock.pauseAt(new Date(Date.now()+120000));
+  // Give the friend time to cross the valley with the physics step capped.
+  for(let i=0;i<36;i++)await page.clock.fastForward(100);
+  for(const [x,y,tx,ty] of [[190,263,265,187],[360,270,303,231]]){
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(tx,ty,{steps:5});
+    await expect(guide).toContainText('Hold here to fish',{useInnerText:true});
+    await page.clock.fastForward(650);
+    await expect(guide).toContainText('Wait for green',{useInnerText:true});
+    await page.mouse.up();
+    await expect(sign).toBeHidden();
+    await expect(page.locator('.meadowRoute strong')).toHaveText('Lily Pond');
+    for(let i=0;i<24;i++)await page.clock.fastForward(100);
+    await page.keyboard.press('Escape');
+    expect((await saved(page)).village.trips).toEqual({});
+  }
 });

@@ -29,6 +29,12 @@ export function fishingSpot(scene,kit,levels){
   part(bob,bud,0xff4555,0,.8,0,.12);
   const ripple=part(spot,ring,0xfffdbb,0,water+.04,0,1);
   ripple.rotation.x=-Math.PI/2;
+  const target=group(spot,pond-.94,water+1.63,.48);
+  const rim=part(target,new T.TorusGeometry(1.09,.104,10,48),0xffbf14,0,0,0,1);
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    part(target,bud,0xffffde,1.09*Math.cos(a),1.09*Math.sin(a),.063,.079);
+  }
 
   const fish=group(spot);
   const body=part(fish,round,0xff762f,0,0,0,.74,.46,.38);
@@ -36,22 +42,29 @@ export function fishingSpot(scene,kit,levels){
   const tail=part(fish,cone,0xfc426a,-.83,0,0,.46,.65,.24);
   tail.rotation.z=-Math.PI/2;
   part(fish,round,0xff496c,-.14,.35,0,.29,.24,.11);
-  part(fish,round,0xff9e16,-.18,0,.36,.26,.15,.09).rotation.z=.4;
-  part(fish,round,0xffffff,.38,.1,.295,.17);
-  part(fish,bud,0x332044,.43,.12,.43,.098);
-  part(fish,bud,0xffffff,.46,.16,.51,.036);
+  for(const s of [-1,1]){
+    part(fish,round,0xff9e16,-.18,0,s*.36,.26,.15,.09).rotation.z=.4;
+    part(fish,round,0xffffff,.38,.1,s*.295,.17);
+    part(fish,bud,0x332044,.43,.12,s*.43,.098);
+    part(fish,bud,0xffffff,.46,.16,s*.51,.036);
+  }
   const colors=[0xad5727,0x00a9c7,0xffbe08];
-  let phase='',age=0;
-  function set(next){
+  let phase='',age=0,duration,side,returning;
+  function set(next,ms,direction,passes){
     phase=next;
     age=0;
+    duration=ms/1000;
+    side=direction;
+    returning=passes>0;
     const level=levels.fishing;
     spot.visible=level>0;
     shaft.material=kit.material(colors[level-1] || colors[0]);
     reel.scale.set(.24+level*.06,.24+level*.06,.19);
     body.material=kit.material([0xff7522,0x1cdbd0,0xffbb13][level-1] || colors[0]);
     cap.material=kit.material(phase==='bite'?0x3bfb58:0xff324e);
-    fish.visible=phase==='caught' || phase==='won';
+    target.visible=phase==='swim' || phase==='land';
+    rim.material=kit.material(phase==='land'?0x28f173:0xffbf14);
+    fish.visible=target.visible || phase==='caught' || phase==='won';
     bob.visible=!fish.visible;
   }
   function frame(dt,quiet){
@@ -66,11 +79,23 @@ export function fishingSpot(scene,kit,levels){
       tip.y-1+(surface-tip.y+1)*cast+5*cast*(1-cast),tip.z+(cz-tip.z)*cast);
     bob.rotation.z=bite?-.38+.2*Math.sin(t*11):.09*Math.cos(t*2);
     ripple.position.set(cx,water+.05,cz);
-    ripple.visible=cast===1;
+    ripple.visible=cast===1 && !target.visible;
     ripple.scale.setScalar(bite?1.21+.24*Math.sin(t*10):.58);
-    fish.position.set(cx+.67*lift,water+lift*2.16+1.09*Math.sin(lift*Math.PI),cz);
-    fish.rotation.z=1.02+.15*Math.sin(t*12);
-    fish.scale.setScalar(.93+.13*levels.fishing);
+    if(target.visible){
+      const progress=quiet?(phase==='land'?.5:0):Math.min(age/duration,1);
+      const run=returning?Math.sin(progress*Math.PI):1-progress;
+      const offset=phase==='land'?.68*(1-2*progress):.68+1.63*(quiet?1:run);
+      fish.position.copy(target.position);
+      fish.position.x+=side*offset;
+      fish.position.z+=.5;
+      fish.rotation.y=side*(returning && phase==='swim' && progress<.5?-1:1)>0?Math.PI:0;
+      fish.rotation.z=.13*Math.sin(t*9);
+      fish.scale.setScalar(.85);
+    } else {
+      fish.position.set(cx+.67*lift,water+1.63+.53*lift+.78*Math.sin(lift*Math.PI),cz);
+      fish.rotation.set(0,0,1.02+.15*Math.sin(t*12));
+      fish.scale.setScalar(.93+.13*levels.fishing);
+    }
     const end=fish.visible?fish.position:bob.position;
     const points=line.geometry.attributes.position;
     points.setXYZ(1,end.x,end.y+(fish.visible?.6:.51),end.z);
@@ -79,9 +104,11 @@ export function fishingSpot(scene,kit,levels){
   function hit(ray){
     if(!spot.visible)return false;
     if(ray.intersectObject(pole).length)return true;
-    const target=fish.visible?fish:bob;
-    return ray.ray.distanceToPoint(target.position)<(phase?1.55:1.08);
+    if(target.visible && ray.ray.distanceToPoint(target.position)<1.65)return true;
+    return ray.ray.distanceToPoint((fish.visible?fish:bob).position)<(phase?1.55:1.08);
   }
   set('');
-  return {set,frame,hit};
+  return {set,frame,hit,near(ray){
+    return spot.visible && (ray.ray.distanceSqToSegment(grip,tip)<.9 || hit(ray));
+  }};
 }

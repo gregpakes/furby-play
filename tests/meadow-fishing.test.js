@@ -21,6 +21,10 @@ test('upgraded rods extend the bite and award fruit only once per three catches'
       assert.equal(phase,'bite');
       assert.equal(writes,0);
       game.reel();
+      assert.equal(phase,'swim');
+      tick(1800);
+      assert.equal(phase,'land');
+      game.reel();
       game.reel();
     }
     assert.equal(phase,'won');
@@ -49,4 +53,29 @@ test('pausing freezes a bite and leaving cancels it without completing a helper 
   assert.equal(phase,'');
   assert.equal(state.village.trips.fishing.helper,0);
   assert.equal(state.wins.fishing,0);
+});
+
+test('reeling outside the ring loses the fish and waiting gives two more passes',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const state=restore({village:{levels:{fishing:1}}});
+  let phase,ms;
+  const pond={cast(){},rod(next,time){phase=next;ms=time;}};
+  const game=meadowFishing(state,()=>pond,{cue(){}},()=>{},()=>assert.fail('unexpected win'));
+  const next=()=>t.mock.timers.tick(ms);
+  game.play();
+  next();
+  game.reel();
+  game.reel();
+  assert.equal(phase,'missed');
+  next();
+  next();
+  game.reel();
+  for(let pass=0;pass<3;pass++){
+    assert.equal(phase,'swim');
+    next();
+    assert.equal(phase,'land');
+    next();
+  }
+  assert.equal(phase,'missed');
+  game.stop();
 });

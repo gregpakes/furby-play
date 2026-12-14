@@ -1,6 +1,6 @@
 import { gardenFriends, refresh } from './progress.js';
 import { supplyIcon } from './landmarks.js';
-import { meadowFishing, reelSeconds } from './meadow-fishing.js';
+import { meadowFishing, hookSeconds } from './meadow-fishing.js';
 import { places, sources, outing, assignment, price, build, send, gather, clubPlan } from './village.js';
 
 const targets={tree:'basket',bloom:'flowers',gems:'crystals'};
@@ -29,6 +29,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     pointer.hidden=true;
     resume.hidden=!action;
     tip.hidden=!!action;
+    (action?tip:resume).textContent='';
     const el=action?resume:tip;
     el.textContent=title || '';
     if(detail){
@@ -36,16 +37,17 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
       line.textContent=detail;
       el.append(line);
     }
-    resume.onclick=action || null;
+    resume.onclick=action?()=>action():null;
   }
   function nextStep(){
+    guide.classList.remove('fishHover');
     if(fishing.active)return;
     const trip=ready.values().next().value || assignment(v,state.active) || Object.keys(v.trips)[0];
     if(trip){
       const title=ready.has(trip)?'Collect your gift':'Find '+pets[v.trips[trip].helper].name;
       return hint(title,places[trip].name+' ›',()=>show(trip,true));
     }
-    if(v.levels.fishing && !state.wins.fishing)return hint('Go fishing ›','Catch 3 fish at Lily Pond',playFishing);
+    if(v.levels.fishing && !state.wins.fishing)return hint('Go fishing ›','Catch 3 fish at Lily Pond',startFishing);
     const plan=clubPlan(state,'fishing');
     if(!plan)return hint();
     if(plan.action==='build')return hint('Go to Fishing ›','Repair with 1 fruit',()=>show(plan.id,true));
@@ -130,12 +132,13 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
       }
     } else label(name+' · Lv '+level,'',()=>tap({id}));
     if(id==='fishing' && level){
+      scene().inviteAngler();
       if(bill){
         const benefit=document.createElement('small');
-        benefit.textContent=reelSeconds(level+1)+'s to reel · '+(level+1)+' fruit per win';
+        benefit.textContent=hookSeconds(level+1)+'s to hook · '+(level+1)+' fruit per win';
         sign.append(benefit);
-      }
-      hint('Go fishing ›','Lv '+level+' · '+reelSeconds(level)+'s to reel · '+level+' fruit',playFishing);
+      } else label('Fishing · Lv '+level,'Hold a friend here to fish',startFishing);
+      hint('Go fishing ›','Lv '+level+' · '+hookSeconds(level)+'s to hook · '+level+' fruit',startFishing);
       return;
     }
     if(level){
@@ -165,7 +168,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
       label(left?p.name+' · '+left+'s':'Collect gifts','+'+amount+' '+supplyIcon(item)+' '+item+(places[id].cost?' +1 ★':''),left?null:()=>collect(id));
       if(guide.hidden){
         if(!left)hint('Tap the wrapped gift');
-        else if(id==='fishing')hint('Go fishing ›','Play while you wait',playFishing);
+        else if(id==='fishing')hint('Go fishing ›','Play while you wait',startFishing);
         else hint('A gift will appear here','You can explore while you wait');
       }
     }
@@ -229,19 +232,31 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     if(id==='tree' && !extra)scene().pickFruit();
     show(id);
   }
-  function playFishing(){
+  function startFishing(friend){
+    guide.classList.remove('fishHover');
     sign.hidden=true;
     selected=followSign=goal=null;
-    fishing.play();
+    fishing.play(friend);
+  }
+  function hover(friend){
+    if(!friend)return nextStep();
+    const busy=assignment(v,friend.slot);
+    if(busy){
+      hint(friend.name+' is helping at '+places[busy].name);
+      return false;
+    }
+    hint('Hold here to fish',friend.name+(friend.slot===undefined?' · Just for fun':''));
+    guide.classList.add('fishHover');
+    return true;
   }
   function tap({id,extra,rod,helper}){
-    if(rod)return playFishing();
+    if(rod)return startFishing();
     if(repeated(id) && lastChange.action==='collect')return;
     if(v.trips[id]){
       show(id);
       if(ready.has(id))collect(id);
     } else if(v.levels[id]===0 || (places[id].cost && selected!==id))show(id);
-    else if(id==='fishing' && !helper)playFishing();
+    else if(id==='fishing' && !helper)startFishing();
     else {
       if(selected!==id)show(id);
       start(id,extra,available(id));
@@ -265,7 +280,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
   },{signal});
   pointer.addEventListener('click',()=>tap({id:'tree'}),{signal});
   signal.addEventListener('abort',()=>{clearTimeout(alarm);fishing.stop();});
-  return {tap,drop,dismiss,position,find,fishing,
+  return {tap,drop,dismiss,position,find,fishing,hover,startFishing,
     get target(){return selected;},
     get anchor(){return selected || (!pointer.hidden?'tree':null);},
     stop(){clearTimeout(alarm);fishing.stop();sign.hidden=true;hint();},

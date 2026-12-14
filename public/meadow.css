@@ -341,3 +341,10 @@
 }
 #meadow.meadowClear :is(.trailGuide,.trailPointer),
 #meadow [role=status]:not(:empty) ~ .trailGuide {display:none}
+#meadow .trailGuide.fishHover p {background:#452076;overflow:hidden;position:relative}
+#meadow .trailGuide.fishHover p::after {content:'';position:absolute;bottom:0;left:0;right:0;
+  height:5px;background:#ffdd36;transform-origin:left}
+@media (prefers-reduced-motion:no-preference) {
+  #meadow .trailGuide.fishHover p::after {animation:holdToFish .6s linear}
+  @keyframes holdToFish {from {transform:scaleX(0)}}
+}

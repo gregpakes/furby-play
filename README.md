@@ -74,7 +74,9 @@ Drag an apple from the tree into the basket to send a friend for fruit. You can 
 
 Tap a boarded-up club or choose **Backpack → Trips & clubs**. The sign above the roof shows what you have and what you need. Tap it to find missing supplies or pay for a repair or upgrade. Drop a friend onto an open club to send them on a trip. Swipe away to keep exploring. **K** cycles through the four clubs. With the trail focused, **Enter** sends an available friend to the selected open club.
 
-To try **Fishing**, follow the arrow to the basket in Apple Orchard. Tap the wrapped gift when it appears, then **Go to Fishing** and **Repair Fishing**. Choose **Go fishing** or tap the rod at Lily Pond. When the float dips and turns green, tap it, choose **Reel now!**, press **Space** or pull Furby’s tail. Catch three fish for a win. The first rod gives you three seconds to reel and one fruit per win. Each upgrade adds one second and one fruit. Swipe away or press **Escape** to leave the pond.
+To try **Fishing**, follow the arrow to the basket in Apple Orchard. Tap the wrapped gift when it appears, then **Go to Fishing** and **Repair Fishing**. Hold a friend over the open hut or rod until the cast starts. A quick drop on the hut still starts a helper trip. You can also choose **Go fishing** or tap the rod at Lily Pond.
+
+Tap the green float to hook a fish. Tap again when the fish is inside the green ring. **Space** or a tail pull works for both actions. You get three passes, but tapping outside the ring loses the fish. Each fish swims faster than the last. Catch three to win. The first rod gives you three seconds to hook a fish and one fruit per win. Each upgrade adds a second to hook, a little more time inside the ring and one more fruit. Guests play for fun. Swipe away or press **Escape** to leave the pond.
 
 Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your friend to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
 
