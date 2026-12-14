@@ -26,7 +26,6 @@ export function eggMachine(scene,kit,ui,project) {
   const root=group(scene,x,y,z);
   const wheel=group(root,-.82,2.54,1.67);
   const drum=group(root,0,4.51,0);
-  const target=new T.Sphere(new T.Vector3(x,y+3.15,z),3.12);
   assemble(root,add=>{
     add(round,0x46af66,0,-.22,.92,3.68,.78,3.15);
     add(stem,ink,0,.4,.82,3.24,.66,2.93);
@@ -194,6 +193,15 @@ export function eggMachine(scene,kit,ui,project) {
     if(rolling && roll===1)ui.settled();
   }
   const axis=new T.Vector3(1,0,0);
-  return {set,update,seat,drag(value){angle=value;},hit:ray=>ray.intersectsSphere(target),
+  // A single bounding sphere also covers the cottage door on the hill.
+  // Only visible meshes should intercept a tap on the trail.
+  function hit(pointer) {
+    const hits=[];
+    root.traverseVisible(part=>{
+      if(!hits.length && part.isMesh)part.raycast(pointer,hits);
+    });
+    return hits.length>0;
+  }
+  return {set,update,seat,hit,drag(value){angle=value;},
     get busy(){return !!phase || zoom>0;},get revealing(){return phase==='welcome' && seat.size>0;}};
 }

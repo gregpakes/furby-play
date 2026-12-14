@@ -9,6 +9,12 @@ export const updates = `
       Tap the pink <b>Egglets</b> counter at the top of the trail to visit the <b>Egg Machine</b>, spend 10 Egglets and hatch a friend!
     </div>
   </section>
+  <section>${petArt(2)}
+    <div><h4>Back on the trail</h4>
+      In <b>World</b>, tap the cottage beside the <b>Egg Machine</b> to visit it.
+      Reload older tabs before playing again so your Egglets and new progress stay together.
+    </div>
+  </section>
   <section><svg viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>
     <div><h4>Antennas up!</h4>
       Every Furby in <b>World</b> now has a pink light-up antenna between its ears.

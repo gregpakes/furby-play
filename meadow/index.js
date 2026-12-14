@@ -196,7 +196,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     pointRay(q);
     if (stage.hit(ray)) {screenTap=true;return;}
     if (loo.hit(ray.ray)) return openToilet();
-    if (machine.hit(ray.ray)) return hatchery.open();
+    if (machine.hit(ray)) return hatchery.open();
     if (cannon.hit(ray.ray)) return openCannon();
     const unit=scale();
     const apple=project(tree,pathFloor(tree,treeDepth)+3.05,trail(tree)+treeDepth+1.15);
