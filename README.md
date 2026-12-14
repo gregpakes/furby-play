@@ -138,6 +138,8 @@ In the village, **Today’s list** gives one star each for giving a snack, washi
 
 Open **World → 3D Meadow** and swipe sideways to explore six places from Windmill Hill to Rainbow Ridge. Up to six friends from your village wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends in the village, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
 
+The camera starts on **Wide**. Tap **?** to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
+
 Tap a friend or the name below **Village** to choose who plays next. Look for the golden ring at their feet. Tap the target to find them or the horn to gather everyone.
 
 Tap the path to walk, tap your friend for a hug or drag and flick them into the air. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the same care meters as Village. Tap **Village** to get back to the map and clubs.

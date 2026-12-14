@@ -3,9 +3,10 @@ import { shapes } from './shapes.js';
 import { friend } from './friend.js';
 import { scenery } from './scenery.js';
 import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water } from './trail.js';
+import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { company } from './company.js';
 
-export function start(canvas,cast,report,locationChanged,selectionChanged) {
+export function start(canvas,cast,report,locationChanged,selectionChanged,view) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -15,7 +16,8 @@ export function start(canvas,cast,report,locationChanged,selectionChanged) {
   renderer.shadowMap.autoUpdate=false;
   renderer.shadowMap.needsUpdate=true;
   renderer.shadowMap.type=T.PCFShadowMap;
-  const scene=new T.Scene(), camera=new T.PerspectiveCamera(33,1,.08,100);
+  const scene=new T.Scene(), camera=new T.PerspectiveCamera(33,1,.1,150);
+  const sparkles=flightTrail(scene,camera);
   const kit=shapes();
   const {animate,impact}=scenery(scene,kit);
   const {members,step,gather}=company(cast.length,event);
@@ -58,7 +60,7 @@ export function start(canvas,cast,report,locationChanged,selectionChanged) {
   const glitter=sparks[0].material;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let last=0,frame,paused=false,stopped=false,gesture,aim=0,cam=0,follow=false,velocity=0;
-  let w,h,ratio,previousStop=-1,slow=0,period=0,look=0,lift=0;
+  let w,h,ratio,depth,previousStop=-1,slow=0,period=0,look=0,lift=0;
   const projected=new T.Vector3(), cursor=new T.Vector2(), ray=new T.Raycaster();
   const controller=new AbortController();
   const {signal}=controller;
@@ -68,15 +70,14 @@ export function start(canvas,cast,report,locationChanged,selectionChanged) {
     ratio= Math.min(devicePixelRatio,1.8,Math.sqrt(2100000/(w*h)));
     renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
     camera.aspect=w/h;
+    depth=cameraDepth(camera.aspect,view);
     camera.updateProjectionMatrix();
     positionCamera();
   }
   function positionCamera() {
-    const depth=clamp(11.5/camera.aspect,14,21.6)+lift*.78;
-    const pan=2.1*Math.sin(cam*.29);
-    camera.position.set(cam+pan,level(cam)+lift+.355*depth,trail(cam)+depth);
-    camera.lookAt(cam,level(cam)+lift+2.12,trail(cam));
-    camera.updateMatrixWorld();
+    scene.fog.near=depth;
+    scene.fog.far=depth+35;
+    frameTrail(camera,cam,depth,lift);
   }
   function project(x,y,z) {
     projected.set(x,y,z).project(camera);
@@ -133,7 +134,7 @@ export function start(canvas,cast,report,locationChanged,selectionChanged) {
   }
   function tap(q) {
     const unit=scale();
-    const apple=project(tree,level(tree)+3.05,trail(tree)-1.3);
+    const apple=project(tree,pathFloor(tree,-3.15)+3.05,trail(tree)-2);
     if (Math.hypot((q.x-apple.x)*.84,q.y-apple.y)<unit*2.64) return action('apple');
     for(const x of caps) {
       const top=project(x,pathFloor(x,-.35)+.7,trail(x)-.35);
@@ -160,7 +161,8 @@ export function start(canvas,cast,report,locationChanged,selectionChanged) {
     focus(cam);
     const target=hit(q);
     if (target!==-1) choose(target);
-    gesture={id:e.pointerId,q,cam,pick:target!==-1,unit:scale(),x:p.x,y:p.y,samples:[q]};
+    const unit=scale();
+    gesture={id:e.pointerId,q,cam,pick:target!==-1,unit,pan:panScale(w,unit),x:p.x,y:p.y,samples:[q]};
   },{signal});
   canvas.addEventListener('pointermove',e=>{
     const q=point(e),g=gesture;
@@ -171,8 +173,18 @@ export function start(canvas,cast,report,locationChanged,selectionChanged) {
     while(g.samples.length>2 && q.t-g.samples[1].t>85)g.samples.shift();
     if (!g.drag && Math.hypot(dx,dy)<7) return;
     g.drag=true;
-    if (g.pick) hold(g.x+dx/g.unit,g.y-dy/g.unit);
-    else cam=aim=bounds(g.cam-dx/g.unit);
+    if (g.pick) {
+      // The trail curves towards and away from the camera. Correct for that
+      // depth so a lifted friend stays under the finger across the screen.
+      const start=project(g.x,g.y+.9,trail(g.x)+p.d);
+      let x=bounds(g.x+dx/g.unit), y=g.y-dy/g.unit;
+      for (let i=0;i<3;i++) {
+        const centre=project(x,y+.9,trail(x)+p.d);
+        x=bounds(x+(start.x+dx-centre.x)/g.unit);
+        y-=(start.y+dy-centre.y)/g.unit;
+      }
+      hold(x,y);
+    } else cam=aim=bounds(g.cam-dx/g.pan);
   },{signal});
   function release(e) {
     const g=gesture;
@@ -189,7 +201,7 @@ export function start(canvas,cast,report,locationChanged,selectionChanged) {
       return;
     }
     const a=q.t-g.samples.at(-1).t>108?q:g.samples[0];
-    const interval=Math.max(45,q.t-a.t)*g.unit/1000;
+    const interval=Math.max(45,q.t-a.t)*(g.pick?g.unit:g.pan)/1000;
     const vx=(q.x-a.x)/interval,vy=(a.y-q.y)/interval;
     if (g.pick) {
       launch(vx,Math.hypot(vx,vy)<1?0:Math.max(3.7,vy+4));
@@ -200,7 +212,7 @@ export function start(canvas,cast,report,locationChanged,selectionChanged) {
   canvas.addEventListener('wheel',e=>{
     if (e.ctrlKey || gesture) return;
     e.preventDefault();
-    focus(aim+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/scale());
+    focus(aim+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/panScale(w,scale()));
   },{passive:false,signal});
   function drawEffects(dt) {
     if (snack>0) {
@@ -233,7 +245,8 @@ export function start(canvas,cast,report,locationChanged,selectionChanged) {
     // Substeps keep collisions stable when a frame runs late.
     for(let left=dt;left>0;left-=1/120)step(Math.min(left,1/120),reduced.matches);
     if (follow) {
-      aim=p.x;
+      velocity=0;
+      aim=followAim(aim,p.x,w/scale());
       if (p.action==='idle'||p.action==='eating') follow=false;
     } else if (Math.abs(velocity)>.01) {
       aim=bounds(aim+velocity*dt);
@@ -242,8 +255,10 @@ export function start(canvas,cast,report,locationChanged,selectionChanged) {
     const max=dt*19;
     cam+=reduced.matches?aim-cam:clamp((aim-cam)*(1-Math.exp(-dt*11)),-max,max);
     const airborne=follow && p.action==='flying';
-    const rise=airborne?clamp((p.y-level(p.x))*.55,0,2.5):0;
+    const rise=airborne?clamp((p.y-level(p.x)-2)*.29,0,1.05):0;
     lift+=(rise-lift)*(1-Math.exp(-dt*8));
+    const target=cameraDepth(camera.aspect,view);
+    depth+=(target-depth)*(reduced.matches?1:1-Math.exp(-dt*8));
     positionCamera();
     const stop=nearest(cam);
     if (stop!==previousStop) { previousStop=stop;locationChanged(stops[stop][1],stop,stops.length); }
@@ -251,13 +266,14 @@ export function start(canvas,cast,report,locationChanged,selectionChanged) {
     look*=Math.exp(-dt*1.25);
     for (let i=0;i<members.length;i++) {
       const {p}=members[i];
-      const visible=Math.abs(p.x-cam)<Math.max(7,6*camera.aspect+4);
+      const visible=Math.abs(p.x-cam)<depth*.38*camera.aspect+5;
       actors[i].visible=visible;
       if (visible) {
         const interest=i===current && look?look:Math.sin(p.time*1.16)*.55;
         actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current);
       }
     }
+    sparkles(p,dt,reduced.matches);
     drawEffects(dt);
     renderer.render(scene,camera);
     // Reduce pixel work on sustained slow frames, leaving CSS and picking intact.
@@ -276,6 +292,7 @@ export function start(canvas,cast,report,locationChanged,selectionChanged) {
   resize();
   render(performance.now());
   return {action,
+    setView(next){view=next;},
     pause(value){
       if (paused===value || stopped) return;
       paused=value;
@@ -300,5 +317,47 @@ export function start(canvas,cast,report,locationChanged,selectionChanged) {
       renderer.dispose();
       renderer.forceContextLoss();
     }
+  };
+}
+
+// Stars left behind on a throw live in the world, so the trail still
+// describes the arc when the camera catches up. One draw call per trail.
+function flightTrail(scene,camera) {
+  const star=new T.Shape();
+  for (let i=0;i<8;i++) {
+    const a=i*Math.PI/4,r=i%2?.28:1;
+    if (!i) star.moveTo(1,0);
+    else star.lineTo(r*Math.cos(a),r*Math.sin(a));
+  }
+  star.closePath();
+  const stars=new T.InstancedMesh(new T.ShapeGeometry(star),new T.MeshBasicMaterial({color:0xfffbd1}),18);
+  stars.frustumCulled=false;
+  scene.add(stars);
+  const temp=new T.Object3D();
+  const samples=Array.from({length:stars.count},()=>({age:1,position:new T.Vector3()}));
+  let index=0,untilNext=0;
+  return (p,dt,quiet)=>{
+    untilNext-=dt;
+    if (!quiet && p.action==='flying' && untilNext<=0) {
+      const point=samples[index];
+      point.age=0;
+      point.position.set(p.x,p.y+.8,trail(p.x)+p.d);
+      index=(index+1)%samples.length;
+      untilNext=.024;
+    }
+    stars.count=0;
+    for (const point of samples) {
+      point.age=quiet?1:point.age+dt;
+      if (point.age>=.42) continue;
+      temp.position.copy(point.position);
+      temp.position.y-=point.age**2;
+      temp.quaternion.copy(camera.quaternion);
+      temp.rotateZ(point.age*4);
+      temp.scale.setScalar(.145*Math.sin(Math.PI*point.age/.42));
+      temp.updateMatrix();
+      stars.setMatrixAt(stars.count++,temp.matrix);
+    }
+    stars.visible=stars.count>0;
+    if (stars.visible) stars.instanceMatrix.needsUpdate=true;
   };
 }

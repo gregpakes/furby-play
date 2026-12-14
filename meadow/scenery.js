@@ -12,7 +12,7 @@ export function scenery(scene,shapes) {
     vertexShader:'varying float h; void main(){h=position.y/78.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`varying float h;
       void main(){
-        gl_FragColor=vec4(mix(vec3(.96,.98,.82),vec3(.15,.72,1.),smoothstep(-.08,.13,h)),1.);
+        gl_FragColor=vec4(mix(vec3(1.,.88,.94),vec3(.21,.69,1.),smoothstep(-.065,.175,h)),1.);
       }`
   }));
   scene.add(sky);
@@ -45,20 +45,24 @@ export function scenery(scene,shapes) {
   }
   const grain=new T.DataTexture(pixels,256,256);
   grain.wrapS=grain.wrapT=T.RepeatWrapping;
-  grain.repeat.set(2,6.75);
+  grain.repeat.set(2,9);
   grain.magFilter=T.LinearFilter;
   grain.minFilter=T.LinearMipmapLinearFilter;
   grain.generateMipmaps=true;
   grain.needsUpdate=true;
   const meadowPaint=new T.MeshLambertMaterial({vertexColors:true,map:grain});
   function patch(cx){
-    const ground=new T.PlaneGeometry(8,27,48,116);
+    // Keep 25 cm steps across the trail and shore. Stretch the outer
+    // rows to 75 cm on the hills and grass, preserving texture scale.
+    const ground=new T.PlaneGeometry(8,20,48,80);
     const pos=ground.attributes.position, colors=[];
     for(let i=0;i<pos.count;i++){
-      const x=pos.getX(i)+cx, z=-pos.getY(i)-5, d=z-trail(x);
+      const x=pos.getX(i)+cx, row=-pos.getY(i);
+      const z=row-.5+2*(row-clamp(row,-6,6)), d=z-trail(x);
+      ground.attributes.uv.setY(i,(17.5-z)/36);
       const color=grass.clone().lerp(sunny,.27+.15*Math.cos(x*1.9-z)+.15*Math.sin(z*2));
       const speckle=.5+.5*Math.sin(x*91+z*22);
-      const edge=Math.abs(d)-1.49+.09*Math.cos(x*1.8)+speckle*.075;
+      const edge=Math.abs(d)-2.38+.09*Math.cos(x*1.8)+speckle*.075;
       color.lerp(sand,clamp(.92-edge*6,0,1));
       color.lerp(bank,clamp(1.6-Math.abs(shore(x,z)-1.2)*8,0,1));
       let shade=1;
@@ -77,20 +81,26 @@ export function scenery(scene,shapes) {
     section.receiveShadow=true;
     scene.add(section);
   }
-  for(let x=-40;x<=40;x+=8)patch(x);
+  for(let x=-48;x<=56;x+=8)patch(x);
 
+  // Two rows of tapered peaks overlap at different depths. Keep the valleys
+  // between them open so the horizon changes as the trail bends.
+  const peak=new T.LatheGeometry([[1,0],[.94,.33],[.71,.59],[.33,.89],[.16,.98],[0,1]]
+    .map(([r,h])=>new T.Vector2(r,h)),12);
   for(let i=0;i<26;i++) {
     const x=-61+i*5, y=rand()*4.7;
-    plant(round,pick([0x9784e6,0x6397e8,0xb48edc]),x,y-5,-19-rand()*7,6,4.6+y*.65,5);
-    plant(round,pick([0x44bba3,0x85d56f,0x489c9c]),x,-2,-12-rand()*4,6,3.1+rand()*3,4.5);
-    if(i%3===0)for(let j=0;j<4;j++)plant(round,0xffffff,x+j*1.4,4.6+y*.36+Math.sin(j),-24,2.4,1.05+j%2,2);
+    plant(peak,pick([0x8779dc,0x5779d6,0xbb76da]),x,-3,-18-rand()*6,5+Math.sin(i),5.7+y*1.42,5,.18*Math.sin(i*1.9));
+    plant(round,pick([0x44bba3,0x85d56f,0x489c9c]),x,-2,-15-rand()*4,6,3.1+rand()*3,4.5);
+    if (i%3===0) for(let j=0;j<4;j++)
+      plant(round,0xffffff,x+j*1.4,6.6+y*.54+.53*Math.sin(j),-25,2.4,1.05+j%2,2);
   }
   const pink=[0xff92ad,0xff669d,0xffb584], green=[0x61bb2e,0x27ae69,0x9cdb19,0xb4e834];
   for(let i=0;i<56;i++){
     const x=rand()*82-39,z=-6-rand()*9,h=terrain(x,z);
     const size=.41+rand()*.88;
-    plant(stem,0x936040,x,h+.3,z,.17,2.5,.17);
-    plant(round,pick(i%3===0?pink:green),x,h+1.27,z,size*.8,size*1.1,size*.8);
+    if (Math.abs(x-pond)<3 || (Math.abs(x-2.4)<2.8 && z> -11)) continue;
+    plant(stem,0x936040,x,h+.52,z,.17,2.56,.17);
+    plant(i%2?leaf:round,pick(i%3===0?pink:green),x,h+1.05+size*.89,z,size*.8,size*1.1,size*.8);
   }
   function branch(x,y,z,length,radius,rz) {
     plant(stem,0xa3532c,x,y,z,radius,length,radius,rz);
@@ -147,7 +157,7 @@ export function scenery(scene,shapes) {
   // Tiny cottages behind the fence form a second, slower moving street.
   for (const [x,size,tint] of [[-27,1,0xff557f],[-17,1.2,0x16cace],[-7,1.13,0xff6869],
     [1.4,1.1,0xff576d],[3.7,.77,0x35b8e3],[10.2,.98,0xaf64ec],[24.3,1.25,0xffab29],[29,.81,0x43cbd9]]) {
-    const z=trail(x)-6.5,y=terrain(x,z);
+    const z=trail(x)-9.6,y=terrain(x,z)-.16;
     const place=(shape,c,dx,dy,dz,w,h,d,rz=0)=>plant(shape,c,x+dx*size,y+dy*size,z+dz*size,w*size,h*size,d*size,rz);
     place(stem,0xffedba,0,1,0,1.18,2.28,1.18);
     place(round,0xffd38d,0,2,0,1.65,.21,1.65);
@@ -170,7 +180,7 @@ export function scenery(scene,shapes) {
     springs.set(x,{deform,strength,age:1});
   }
   for(const tx of trunks){
-    const z=trail(tx)-2.2, base=terrain(tx,z);
+    const z=trail(tx)-3.15, base=terrain(tx,z);
     if (tx===tree) {
       responsive(tx,z,.068,()=>orchard(tx,base,z));
       continue;
@@ -184,12 +194,13 @@ export function scenery(scene,shapes) {
     for(let j=0;j<8;j++){
       const a=j*Math.PI/4;
       const y=base+3.31+.32*Math.sin(j*3.2);
-      plant(round,pick(leaves),tx+Math.cos(a)*1.25,y,z+Math.sin(a)*.84,1.2,1.04,1.17);
+      plant(round,leaves[j%leaves.length],tx+Math.cos(a)*1.07,y,z+Math.sin(a)*.84,1.17,1.09,1.17);
     }
     plant(round,leaves===pink?0xff92bb:0x9ede24,tx-.09,base+4.2,z,1.66,1.19,1.6);
     for(let i=0;i<26;i++){
-      const a=rand()*Math.PI,r=1+rand()*1.4;
-      plant(leaf,pick(leaves),tx+Math.cos(a)*r*.8,base+3.2+rand()*1.27,z+Math.sin(a)*1.51,.36,.45,.32,rand()*2);
+      const a=i*2.4, top=i%2, r=top?1.06:1.86;
+      plant(leaf,pick(leaves),tx+Math.sin(a)*r,base+(top?4.61:3.77),z+Math.cos(a)*r,
+        .47,.74,.31,0,a,top?1.69:2.31);
     }
   }
 
@@ -222,17 +233,17 @@ export function scenery(scene,shapes) {
   const petals=[0xffecfa,0xff64a2,0xffcf15,0xb580ff,0xff7457];
   for(let i=0;i<560;i++){
     const x=rand()*77-34;
-    const d=(i%2?-1:1)*(1.95+rand()*2.4);
+    const d=(i%2?-1:1)*(2.83+rand()*2.8);
     const z=trail(x)+d;
     if (shore(x,z)<1.32) continue;
-    const s=.135+rand()*.24;
+    const s=.105+rand()*.21;
     const h=terrain(x,z);
     if(i%4===0) flower(x,z,s*1.82,pick(petals));
     else if(i%5===0) plant(bud,pick([0xd5ba95,0xffeac2,0xc4c9bc]),x,h,z,s,s*.7,s*.83);
     else for (const j of [-1,0,1]) plant(bud,pick(green),x+j*.13,h+.1,z,s*.4,s*1.3,s*.43,-j*.69);
   }
   for(let i=0;i<400;i++){
-    const x=rand()*74-32,d=rand()*2.66-1.33,z=trail(x)+d;
+    const x=rand()*74-32,d=rand()*4.32-2.16,z=trail(x)+d;
     if (inWater(x,z))continue;
     plant(bud,pick([0xffdfa0,0xe7a967,0xffedb2]),x,terrain(x,z)+.014,z,.04+rand()*.09,.018,.052);
   }
@@ -243,11 +254,11 @@ export function scenery(scene,shapes) {
   }
   for(const start of [-27,-18,-5.8,1.2,7,28]){
     for(let i=0;i<7;i++) {
-      const x=start+i*.67,z=trail(x)-3.32,h=terrain(x,z);
+      const x=start+i*.67,z=trail(x)-4.55,h=terrain(x,z);
       plant(box,0xffeecb,x,h+.42,z,.217,.94,.17,.045*Math.sin(i));
       plant(cone,0xffeecb,x,h+.97,z,.15,.18,.14);
       if(i<6)for(const y of [.22,.62])
-        plant(box,0xffd594,x+.33,h+y,z-.06,.76,.105,.104,Math.atan2(terrain(x+.67,trail(x+.67)-3.32)-h,.67),-Math.atan2(trail(x+.67)-trail(x),.67));
+        plant(box,0xffd594,x+.33,h+y,z-.06,.76,.105,.104,Math.atan2(terrain(x+.67,trail(x+.67)-4.55)-h,.67),-Math.atan2(trail(x+.67)-trail(x),.67));
     }
   }
 
@@ -255,7 +266,7 @@ export function scenery(scene,shapes) {
   const grassTips=new T.BufferGeometry();
   const verts=[],hues=[];
   for(let i=0;i<1800;i++) {
-    const x=-34+rand()*74,z=trail(x)+(i%2?-1:1)*(1.78+rand()*2.27);
+    const x=-34+rand()*74,z=trail(x)+(i%2?-1:1)*(2.7+rand()*2.75);
     if (shore(x,z)<1.29) continue;
     for(let j=-1;j<=1;j++) {
       const base=x+j*.046, y=terrain(base,z)-.022;
@@ -270,6 +281,48 @@ export function scenery(scene,shapes) {
 
   // Lilies, reeds and a swimming duck mark the shallow swimming hole.
   part(scene,egg,0x22cfec,pond,water-.14,-1,5.41,.14,3.51,true);
+  // Water runs from the shelf above the pond, over a rounded lip. Short
+  // white streaks accelerate down the face before disappearing into foam.
+  const fallsX=pond-.16;
+  for(const side of [-1,1]) {
+    for(let j=0;j<3;j++) {
+      const x=fallsX+side*(1.88+j*.81),y=3.55-j*1.29,z=-7.58+.6*j;
+      plant(round,0x9b78a5,x,y-2.67,z,1.62,3.41,1.87);
+      plant(round,0x6acc59,x,y+.29,z,1.76,.86,2);
+      plant(leaf,0x77d126,x,y+1.16,z,.44,.92,.38,-.4*side);
+    }
+  }
+  plant(round,0x42d6ea,fallsX,3.99,-8.34,1.39,.32,1.54);
+  const falls=new T.PlaneGeometry(2.26,1,8,14);
+  const position=falls.attributes.position, tints=[];
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),t=.5-position.getY(i);
+    position.setXYZ(i,x*(1+t*.19),4.31-4.89*t*t,-6.93+3.75*t+.12*Math.cos(x*7));
+    const c=new T.Color(0x20bfe8).lerp(new T.Color(0xc2ffff),.23+.19*Math.cos(x*8)+t**4*.57);
+    tints.push(c.r,c.g,c.b);
+  }
+  falls.setAttribute('color',new T.Float32BufferAttribute(tints,3));
+  falls.computeVertexNormals();
+  const cascade=new T.Mesh(falls,new T.MeshLambertMaterial({vertexColors:true}));
+  cascade.position.x=fallsX;
+  scene.add(cascade);
+  for(let i=0;i<13;i++){
+    plant(round,0xb3f9fd,fallsX-1.32+i*.22,water+.08,-3.25+.16*Math.cos(i*3),.32,.21+.09*Math.sin(i),.38);
+  }
+  const streams=new T.InstancedMesh(bud,new T.MeshBasicMaterial({color:0xc6ffff}),16);
+  streams.frustumCulled=false;
+  scene.add(streams);
+  function flow(time) {
+    for (let i=0;i<streams.count;i++) {
+      const t=(time*.85+i*.618)%1,x=1.06*Math.sin(i*12.03);
+      temp.position.set(fallsX+x*(1+t*.19),4.36-4.89*t*t,-6.84+3.75*t+.12*Math.cos(x*7));
+      temp.rotation.x=-Math.atan2(3.75,9.78*t);
+      temp.scale.set(.022,(.13+.24*t)*Math.sin(t*Math.PI),.028);
+      temp.updateMatrix();
+      streams.setMatrixAt(i,temp.matrix);
+    }
+    streams.instanceMatrix.needsUpdate=true;
+  }
   const ripples=[];
   for(let i=0;i<25;i++) {
     const a=2*Math.PI*i/25,x=pond+Math.cos(a)*5,z=-1+Math.sin(a)*3.33;
@@ -293,7 +346,7 @@ export function scenery(scene,shapes) {
   part(duck,bud,0x462241,.25,.284,.183,.034);
   part(duck,bud,0xffe661,-.1,.034,.185,.197,.125,.072);
 
-  const millX=-23.9,millZ=trail(millX)-3.7,millY=terrain(millX,millZ);
+  const millX=-23.9,millZ=trail(millX)-4.6,millY=terrain(millX,millZ);
   plant(stem,0xffeab9,millX,millY+1.72,millZ,1.44,3.84,1.44);
   plant(cone,0xf54870,millX,millY+4.49,millZ,1.57,2.05,1.57);
   plant(box,0xb56745,millX,millY+.68,millZ+1.32,.9,1.43,.2);
@@ -359,6 +412,8 @@ export function scenery(scene,shapes) {
       motes.setMatrixAt(i,temp.matrix);
     });
     motes.instanceMatrix.needsUpdate=true;
+    streams.visible=Math.abs(pond-x)<26;
+    if (streams.visible) flow(t);
     butterfly.position.set(1.6+Math.cos(t*.67)*1.35,2.04+.49*Math.sin(t*1.59),-.57+.7*Math.sin(t*.8));
     wings.forEach((wing,i)=>wing.rotation.y=(i?1:-1)*(.5+.64*Math.sin(16*t)));
     blades.rotation.z=t*.28;

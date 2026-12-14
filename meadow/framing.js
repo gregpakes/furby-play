@@ -1,0 +1,28 @@
+import { clamp, level, trail } from './trail.js';
+
+// Keep the lens and the position of the ground underfoot consistent. Dolly
+// back on narrow screens so the three friends fit across the opening shot.
+export const distances={close:16,wide:20.5,far:24.5};
+export function cameraDepth(aspect,view) {
+  return distances[view]*clamp(.69/aspect,1,1.36);
+}
+
+export function frameTrail(camera,x,depth,lift) {
+  const y=level(x)+lift,z=trail(x);
+  camera.position.set(x+2.1*Math.sin(x*.29),y+.426*depth,z+depth);
+  camera.lookAt(x,y+.154*depth,z);
+  camera.updateMatrixWorld();
+}
+
+// Limit how much of the trail one swipe can skip on wide displays.
+// Picking and throwing always use the actual size of a projected metre.
+export function panScale(width,pixelsPerMetre) {
+  return Math.max(pixelsPerMetre,width/14);
+}
+
+// Let a short hop play out inside the frame. Reserve room for the character
+// and the camera's easing distance during the fastest throw on a phone.
+export function followAim(previous,x,span) {
+  const room=clamp((span-5)*.2,0,2.65);
+  return clamp(previous,x-room,x+room);
+}

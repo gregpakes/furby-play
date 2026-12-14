@@ -32,6 +32,7 @@ test('Village loads 3D on demand, pans independently and shares care progress',a
     await view.locator('[data-meadow=find]').tap();
     await expect(view.locator('strong')).toHaveText('Apple Orchard');
     await view.locator('[data-meadow=help]').tap();
+    await expect(view.locator('[data-view=wide]')).toHaveAttribute('aria-pressed','true');
     await page.keyboard.press('a');
     await expect(view.locator('.meadowHelp')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -41,6 +42,16 @@ test('Village loads 3D on demand, pans independently and shares care progress',a
     expect(saved.today).toContain('food');
     expect(saved.pets).toHaveLength(1);
     expect(saved.pets[0].hugs).toBe(2);
+    await view.locator('[data-meadow=help]').press('Enter');
+    await view.locator('[data-view=far]').press('Enter');
+    await expect(view.locator('.meadowHelp')).toBeHidden();
+    expect(await page.evaluate(()=>localStorage.getItem('furby.meadow.view'))).toBe('far');
+    await view.locator('[data-meadow=help]').press('Enter');
+    await expect(view.locator('[data-view=far]')).toHaveAttribute('aria-pressed','true');
+    await view.locator('[data-meadow=hide]').press('Enter');
+    await expect(view.locator('button:visible')).toHaveCount(1);
+    await view.getByRole('button',{name:'Show buttons'}).tap();
+    await expect(view.locator('.meadowBar')).toBeVisible();
   } else {
     await expect(view.locator('[role=status]')).toContainText('WebGL 2');
   }

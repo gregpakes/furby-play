@@ -57,3 +57,20 @@
 @media(max-width:535px) {
   #meadow .meadowPick {top:calc(115px + env(safe-area-inset-top));max-width:62%}
 }
+.meadowHelp h2 {margin:0 0 8px}
+.meadowHelp fieldset {display:flex;gap:4px;border:none;padding:0;margin:0;min-width:0}
+.meadowHelp legend {font-size:.88em;margin:auto;padding-bottom:6px}
+#meadow .meadowHelp [data-view] {flex:1;background:#e9dfff;color:#512684;padding:5px 0;box-shadow:none}
+#meadow .meadowHelp [aria-pressed=true] {background:var(--purple);color:white}
+@media (max-height:510px) {
+  .meadowHelp {padding:12px 20px;font-size:15px}
+  .meadowHelp p {margin:8px 0}
+}
+
+.meadowOptions {display:flex;justify-content:center;gap:8px}
+#meadow .meadowOptions button {margin:0;font-size:clamp(14px,2vmin,17px);padding:6px 12px}
+#meadow [data-meadow=hide] {background:#e9dfff;color:#512684}
+#meadow [data-meadow=restore] {display:none;position:absolute;right:max(var(--gap),env(safe-area-inset-right));
+  bottom:max(var(--gap),env(safe-area-inset-bottom));width:var(--unit);height:var(--unit);border-radius:35%}
+#meadow.meadowClear [data-meadow=restore] {display:flex}
+#meadow.meadowClear :is(.meadowActions,.meadowBar,.meadowPick,[data-meadow=help]) {display:none}
