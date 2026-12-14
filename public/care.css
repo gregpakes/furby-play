@@ -94,7 +94,19 @@
 .bath[data-water=right] .spray {stroke:#43d6cf}
 .bath:is([data-phase=brush],[data-phase=dry],[data-phase=clean]) .spray,.bath[data-water=off] .spray {display:none}
 .bath .toothbrush {animation:scrub .65s ease-in-out infinite}
-.bath .towel {animation:soapFloat 1.4s ease-in-out infinite}
+.bath[data-phase=shampoo] .mud {opacity:.64}
+.bath:is([data-phase=brush],[data-phase=dry]) .mud {opacity:0}
+@media(prefers-reduced-motion:no-preference) {
+ .bath[data-phase=shampoo] .mud {animation:loosenMud 1s ease-out}
+ .bath[data-phase=brush] .mud {animation:rinseMud 1.3s ease-in both}
+ .bath[data-phase=brush] .spray {display:block;animation:waterDrop .65s linear 2,stopWater 1.3s forwards}
+ .bath .dryer {animation:soapFloat .68s ease-in-out infinite}
+ .bath[data-phase=dry] .bather {transform-origin:270px 178px;animation:blowDry .38s ease-in-out 4 alternate}
+}
+@keyframes loosenMud {from {opacity:1} to {opacity:.64}}
+@keyframes rinseMud {from {opacity:.64} to {opacity:0;transform:translateY(23px)}}
+@keyframes stopWater {0%,75% {opacity:1} to {opacity:0}}
+@keyframes blowDry {to {transform:rotate(-13deg) translateX(-12px)}}
 .bath[data-phase=clean] .bather {animation:cleanJump .85s ease-in-out}
 .bath[data-water=cold] .bather {animation:shiver .12s linear 7}
 .bath[data-water=hot] .bather {animation:cleanJump .5s ease-in-out}
@@ -102,11 +114,11 @@
 #island .mixer button {min-width:45px;min-height:48px;padding:4px 8px;background:transparent;box-shadow:none}
 #island .mixer button[aria-pressed=true] {outline:3px solid var(--violet);background:#f2edff}
 .mixer button svg {width:31px;height:39px;fill:currentColor;stroke:#44306336;stroke-width:2;pointer-events:none}
-.mixer [data-drop=cold] {color:#4994f2}
-.mixer [data-drop=cool] {color:#5bc9fa}
-.mixer [data-drop=mild] {color:#64dcb6}
-.mixer [data-drop=warm] {color:#ffb138}
-.mixer [data-drop=hot] {color:#ff6b79}
+#island .mixer [data-drop=cold] {color:#4994f2}
+#island .mixer [data-drop=cool] {color:#5bc9fa}
+#island .mixer [data-drop=mild] {color:#64dcb6}
+#island .mixer [data-drop=warm] {color:#ffb138}
+#island .mixer [data-drop=hot] {color:#ff6b79}
 @keyframes shiver {50%{transform:translateX(4px)}}
 @keyframes cleanJump {50%{transform:translateY(-22px)}}
 @keyframes soapFloat {50%{transform:translateY(-9px)}}
@@ -129,4 +141,39 @@
 }
 @media(max-width:740px){
  .bath[data-phase=shower] .careOptions {flex-direction:column}
+}
+
+/* Step-by-step prompts shared by the trail, its destinations and Care. */
+.actionHints:not([hidden]) {
+  display:grid;gap:4px;text-align:left;line-height:1.15;
+  font:500 clamp(15px,2vmin,19px)/1.16 Fredoka,sans-serif;color:#442863;
+}
+.actionHints>span {display:flex;gap:7px;align-items:center}
+.actionHints>span>b {
+  flex:none;font-size:.83em;font-weight:600;line-height:1.25;
+  padding:2px 8px;border-radius:12px;background:#e5d9ff;color:#58299b;
+}
+.actionHints .toyHint>b {background:#bff4e8;color:#075953}
+.actionHints .noTouch>b {background:#f6e4bd;color:#714513}
+.careRoom .actionHints:not([hidden]) {width:fit-content;margin:8px auto;background:#fffcf3;border-radius:18px;padding:9px 15px}
+@media(max-width:580px),(max-height:470px) {
+  .actionHints:not([hidden]) {font-size:14px;gap:3px}
+  .actionHints>span {gap:5px}
+  .actionHints>span>b {padding:2px 6px}
+}
+.bath .foam {transform-origin:270px 40px;transform:scale(.74)}
+.bath[data-suds="2"] .foam {transform:scale(1)}
+.bath[data-suds="3"] .foam {transform:scale(1.28)}
+.bath .bathSplash {display:none}
+.bath.splashing .bathSplash {display:block}
+.splashing .careCall::before {content:"💦 "}
+@media(prefers-reduced-motion:no-preference) {
+  .bath .foam {transition:transform .2s ease-out}
+  .bath.splashing .bathSplash {animation:sudsSplash .8s ease-out both;transform-origin:270px 165px}
+  .bath.splashing .bather {animation:shiver .13s linear 5}
+}
+@keyframes sudsSplash {
+  from {transform:translateY(55px) scale(.7)}
+  45% {transform:translateY(-14px) scale(1.25)}
+  to {transform:translateY(96px) scale(1.5);opacity:0}
 }
