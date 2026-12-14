@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { trail, terrain, level, shore, pond, water, tree, caps, clamp, theatreX, pathWidth,
-  jetty, deck, millX, cannonX, ridgeX, treeDepth, cottages, doorstep, spur, toiletPath, toiletX, toiletZ } from './trail.js';
+  jetty, deck, millX, cannonX, bathX, ridgeX, treeDepth, cottages, doorstep, spur, toiletPath, toiletX, toiletZ } from './trail.js';
 import { pool } from './water.js';
 import { landscape, groundTexture } from './landscape.js';
 import { landmarks } from './landmarks.js';
@@ -32,7 +32,7 @@ export function scenery(world,shapes) {
   key.position.set(-42,75,56);
   key.castShadow=true;
   key.shadow.mapSize.set(2048,1024);
-  Object.assign(key.shadow.camera,{left:-56,right:90,top:58,bottom:-43,near:1,far:166});
+  Object.assign(key.shadow.camera,{left:-56,right:106,top:58,bottom:-43,near:1,far:166});
   key.shadow.normalBias=.042;
   key.shadow.bias=-.00031;
   key.shadow.radius=2.7;
@@ -105,7 +105,7 @@ export function scenery(world,shapes) {
     section.receiveShadow=true;
     scene.add(section);
   }
-  for(let x=-72;x<=120;x+=8)patch(x);
+  for(let x=-72;x<=ridgeX+32;x+=8)patch(x);
 
   // Two rows of tapered peaks overlap at different depths. Keep the valleys
   // between them open so the horizon changes as the trail bends.
@@ -120,7 +120,7 @@ export function scenery(world,shapes) {
   for(let i=0;i<37;i++){
     const x=randomX(),z=-12-rand()*13,h=terrain(x,z);
     const size=.41+rand()*.88;
-    if (Math.abs(x-toiletX)<7 || Math.abs(x-pond)<3 || (Math.abs(x-2.4)<2.8 && z> -11) || Math.abs(x-cannonX)<3.5) continue;
+    if (Math.abs(x-toiletX)<7 || Math.abs(x-pond)<3 || (Math.abs(x-2.4)<2.8 && z> -11) || Math.abs(x-cannonX)<3.5 || Math.abs(x-bathX)<4) continue;
     const tint=pick(i%3===0?pink:green);
     if ((Math.abs(x-millX+3)<1.84 || Math.abs(x-theatreX)<6.9) && z> -11)continue;
     plant(stem,0x936040,x,h+.52,z,.17,2.56,.17);
@@ -458,7 +458,7 @@ export function scenery(world,shapes) {
     scene.visible=night<.95;
     dusk.value=night;
     dawn.value=T.MathUtils.smoothstep(-x,34,47);
-    violet.value=T.MathUtils.smoothstep(x,74,90);
+    violet.value=T.MathUtils.smoothstep(x,bathX+4,ridgeX);
     key.intensity=2.52-1.78*night;
     rim.intensity=1.58+night*1.15;
     world.fog.color.copy(daylight).lerp(morning,dawn.value).lerp(evening,violet.value).lerp(twilight,night);

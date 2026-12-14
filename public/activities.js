@@ -187,7 +187,7 @@ export function activities(connection, light, tones, restoreLight) {
       : 'Tap the matching button below.';
   }
 
-  function onTouch(pressed, side) {
+  function onTouch(pressed, side, antenna) {
     if (document.hidden || connection.state !== 'connected') return;
     if (el('backups').open || el('personalities').open) return;
     if (el('firstHello').open) {
@@ -204,7 +204,7 @@ export function activities(connection, light, tones, restoreLight) {
     if (mode==='home' || mode==='cinema' || mode==='furbish' || chat.touch(pressed)) return;
     const freePlay = island.visible ? island.garden : mode==='play';
     const styled = freePlay && personality.touch(pressed);
-    if (island.touch(pressed,touchWords,side,styled)) {
+    if (island.touch(pressed,touchWords,side,styled,antenna)) {
       // A gesture can leave a landmark without a click to restart conversations.
       if (!freePlay && island.garden) chat.sync();
       return;

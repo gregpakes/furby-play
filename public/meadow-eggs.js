@@ -1,5 +1,6 @@
 import { eggCost, makeEgg, maxEggs, rates } from './egglets.js';
 import { careStep, nextEgg, nextFamily, familyCount, treasures } from './progress.js';
+import { showActions } from './action-hints.js';
 
 export function hatcheryArt(icon) {
   return `<section class="hatchery" aria-label="Egg Machine" hidden>
@@ -9,7 +10,7 @@ export function hatcheryArt(icon) {
     <button data-basket aria-label="Bring first egg closer"></button>
     <button data-shell aria-label="Tap egg"></button>
     <div class="eggChoices">
-      <p aria-live="polite"></p>
+      <p aria-live="polite"><span class="eggCall"></span><span class="eggTips" hidden></span></p>
       <div><button data-spin>Turn crank</button>
       <button data-station="bounce">Bounce +${rates.splash}</button>
       <button data-earn></button><button data-nest></button>
@@ -22,16 +23,24 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
   const panel=root.querySelector('.hatchery'),toy=connection.toy;
   const get=s=>panel.querySelector(s);
   const wheel=get('[data-wheel]'),spin=get('[data-spin]'),nest=get('[data-nest]'),shell=get('[data-shell]');
-  const basket=get('[data-basket]'),back=get('[data-exit-eggs]'),hint=get('p'),play=state.play;
+  const basket=get('[data-basket]'),back=get('[data-exit-eggs]'),hint=get('.eggCall'),play=state.play;
   const tau=2*Math.PI;
   let phase='',drag,paused=false;
   const contents=()=>({tier:nextEgg(play),count:play.ready,marks:play.cracks});
+  function hints() {
+    const tips=get('.eggTips');
+    if(phase==='shell')showActions(tips,connection,'Tap the shell','Pat Furby’s head');
+    else if((phase==='idle'||phase==='ready') && play.ready){
+      showActions(tips,connection,play.cracks<0?'Tap Lay egg':'Tap Continue','Lift Furby, squeeze a side or tap the tummy');
+    } else showActions(tips,connection);
+  }
   function show(next,message,data=contents()) {
     phase=panel.dataset.phase=next;
     drag=null;
     const idle=phase==='idle',ready=phase==='ready',close=phase==='shell',done=phase==='welcome';
     const label=play.ready+' ready';
     hint.textContent=message;
+    hints();
     get('.eggBalance span').textContent=play.egglets+' Egglets · '+eggCost+' per egg';
     get('progress').value=play.egglets;
     const low=idle && play.egglets<eggCost && play.ready<maxEggs;
@@ -68,7 +77,6 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
         'Bounce into Lily Pond or finish a Food Cannon challenge and flush.'):
       'Drag the red handle in a circle or tap Turn crank.');
     if(play.ready && play.cracks>=0)hint.textContent+=' '+treasures[nextEgg(play)]+' egg · '+play.cracks+'/3.';
-    if(play.ready && toy.readsTouches && play.cracks<0)hint.textContent+=' Lift Furby to lay an egg.';
     invite();
     sound.cue('open');
     back.focus({preventScroll:true});
@@ -91,8 +99,7 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
   function settled() {
     if(phase!=='roll')return;
     sound.cue('prize');
-    show('ready','Egg ready! '+(play.cracks>=0?'Finish your cracked shell first.':
-      toy.readsTouches?'Lift Furby or tap Lay egg.':'Tap Lay egg to bring it closer.'));
+    show('ready',play.cracks>=0?'Egg ready! Finish your cracked shell first.':'Egg ready!');
     invite();
     nest.focus({preventScroll:true});
   }
@@ -121,7 +128,7 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
     }
     sound.cue(cracking?'ratchet':'lift');
     light([7,3,5][data.tier],signal);
-    show('shell',treasures[data.tier]+' egg · '+play.cracks+'/3 · '+(toy.readsTouches?'Pat Furby’s head or tap the shell.':'Tap the shell!'));
+    show('shell',treasures[data.tier]+' egg · '+play.cracks+'/3');
     nest.focus({preventScroll:true});
   }
   get('[data-rename]').addEventListener('click',()=>{close();rename();},{signal});
@@ -171,7 +178,7 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
         wheel.hidden=false;
       }
     },
-    pause(value){paused=value;if(value)cancel();},
+    pause(value){paused=value;if(value)cancel();else if(phase)hints();},
     touch(parts) {
       if(phase==='shell' && parts.includes('head'))useNest();
       else if((phase==='idle'||phase==='ready') && parts.some(p=>['lift','side','tummy'].includes(p)))useNest();

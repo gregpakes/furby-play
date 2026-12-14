@@ -6,10 +6,11 @@ import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
 import { cafe } from './furby.js';
+import { askForShower } from './conversations.js';
 import { friends, starCount, nextStar, families, familyCount,
   games, worldKey, load, save, refresh, refreshDay, hatch, careFor, playTogether, gardenFriends,
   meters, chores, need, wish, friendshipLevel, useSupply, canUse, preference, requestedSupply } from './progress.js';
-import { petArt } from './art.js';
+import { petArt, residentArt } from './art.js';
 import { petReaction, pokeBreaks, startPetting } from './petting.js';
 import { watchTraits } from './traits.js';
 import { gardenMarkup, gardenView, bondText } from './garden.js';
@@ -234,7 +235,7 @@ export function world(connection, light, navigate, meadowMovies) {
       Object.entries(cafe).map(([k,a]) => `<button data-snack="${k}"><span>${a.icon}</span>${a.label}</button>`).join('') :
       Object.entries(acts).map(([k,a]) => `<button data-care="${k}"><span>${a[0]}</span>${a[1]}</button>`).join('');
     panel.innerHTML = `
-        <div class="personality"><div class="portrait">${petArt(p.kind)}</div>
+        <div class="personality"><div class="portrait">${residentArt(p)}</div>
         <div class="friendTitle"><h2></h2><small>${friends[p.kind][1]}</small></div>
         ${snacks ? '<button data-back>‹ Back</button>' : `<b>💗 Level ${friendshipLevel(p)}</b>`}</div>
         ${snacks ? `<p>Favourite food · ${cafe[favourite].label}</p>` :
@@ -405,13 +406,13 @@ export function world(connection, light, navigate, meadowMovies) {
     enableSound();
     show('games');
     const startCount = nextStar(state);
-    game = startGame(island,id,friend().kind,light,connection,() => {
+    game = startGame(island,id,friend(),light,connection,() => {
       game = null;
       const points = careFor(state,id);
       store();
       light(3);
       toy.respond({dance:'encore',fishing:'cheer',flying:'dance',diving:'treasure'}[id]);
-      island.innerHTML = `<div class="victory" role="status">${petArt(friend().kind)}<h2>You did it! +${points} ★</h2>
+      island.innerHTML = `<div class="victory" role="status">${residentArt(friend())}<h2>You did it! +${points} ★</h2>
         <p>${state.wins[id]===1 ? 'New sticker! '+clubs[id][1] : 'Games won here · '+state.wins[id]} · +1 ${supplies[places[id].item].name}</p>
         <div><button data-club="${id}">Play again</button>${startCount < starCount ? eggButton() : '<button data-page="world">World</button>'}</div></div>`;
     });
@@ -450,7 +451,10 @@ export function world(connection, light, navigate, meadowMovies) {
     const reaction=petReaction(kind);
     if (kind==='tap' && !petting && need(p)) {
       reaction.text=wish(p);
-      if (p.sick || p.clean<=25) reaction.voice='poorly';
+      if (p.sick) reaction.voice='poorly';
+      else if (p.clean<=25) {
+        if(connection.state==='connected' && askForShower(p))reaction.voice='askShower';
+      }
       else if (p.energy<=25) reaction.voice='sleepy';
       else if (p.food<=35) reaction.voice='hungry';
     }
@@ -579,11 +583,11 @@ export function world(connection, light, navigate, meadowMovies) {
     } else if ('pet' in d) petPal('tap');
   });
 
-  function touch(parts, words, side, styled) {
+  function touch(parts, words, side, styled, antenna) {
     if (root.hidden) return false;
-    if (meadowView) {meadowView.touch(parts);return true;}
+    if (meadowView) {meadowView.touch(parts,antenna);return true;}
     if (petting) petting.touch(parts);
-    else if (room) room.touch(parts);
+    else if (room) room.touch(parts,antenna);
     else if (game) game.touch(parts,side);
     else if (trips && (parts.includes('head') || parts.includes('antenna') || parts.includes('lift'))) {
       navigate('play');
@@ -675,6 +679,7 @@ export function world(connection, light, navigate, meadowMovies) {
   });
   function accept(kind,answer,reply) {
     if (!garden || snacks) return;
+    if (kind==='bath') return visit('bath');
     if (kind==='food') {
       toy.respond(answer);
       tend('food',null,{touched:true,reply});

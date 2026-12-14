@@ -84,6 +84,22 @@ export function meadowSound(enableSound,connection) {
     }
     switch(kind) {
       case 'open': bells([494,587,740],.086);break;
+      case 'hairdryer':
+        for(let i=0;i<6;i++)note(.21*i,.57,580+165*i,3200,.165,'noise');
+        voice(.23,294,735,.61);voice(.82,730,315,.49);
+        note(1.36,.32,240,977,.19,'triangle');
+        for(const [i,f] of [784,988,1319].entries())note(1.51+i*.09,.37,f,f,.081);
+        break;
+      case 'cold':
+        for(let i=0;i<5;i++)voice(.087*i,516,338,.11);
+        break;
+      case 'steam':
+        note(0,.55,810,4750,.35,'noise');voice(.09,394,925);voice(.29,911,486);break;
+      case 'comfy':
+        note(0,.53,3600,1630,.21,'noise');voice(.1,441,668);voice(.31,665,832);break;
+      case 'gargle':
+        for(let i=0;i<11;i++)note(.085*i,.13,215+(i%3)*65,539,.18,'triangle');
+        break;
       case 'bubbles':
         for(let i=0;i<7;i++)note(.079*i,.14,145+i*32,492+i*94,.141);
         break;
@@ -138,6 +154,10 @@ export function meadowSound(enableSound,connection) {
       case 'lift': voice(0,257,670,.32);break;
       case 'throw': note(0,.43,460,2450,.24,'noise');voice(.07,814,310,.47);break;
       case 'land': note(0,.13,169,62,.16);break;
+      case 'tickle':
+        for(let i=0;i<5;i++)voice(i*.126,540+i*58,890-i*19,.115);
+        break;
+      case 'nap': voice(0,460,285,.52);voice(.54,285,196,.68);break;
       case 'hug': voice(0,480,640);voice(.16,580,380,.4);bells([784,988],.16,.058);break;
       case 'bounce':
         note(0,.4,128,850,.26,'triangle');
