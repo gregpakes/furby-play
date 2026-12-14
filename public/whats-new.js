@@ -6,12 +6,18 @@ export const updates = `
   <section>${petArt(6)}
     <div><h4>Who’s home?</h4>
       Tap a cottage in <b>World</b> to see who’s resting, call a friend out or send one home.
-      Find all six families, star friends and <b>Traits</b> in <b>Backpack → Cottages</b> or <b>Play &amp; care → Cottages</b>.
+      Choose <b>Egg Machine</b> to hatch a friend, or find all six families and star friends in <b>Backpack → Cottages</b>.
+    </div>
+  </section>
+  <section>${petArt(6)}
+    <div><h4>Turn the Egg Machine crank</h4>
+      Earn Egglets in <b>Games</b>, <b>Trips</b> and <b>Care</b>, including two for each flush.
+      In <b>World</b>, go past <b>Food Cannon</b>, spend 10 Egglets at the <b>Egg Machine</b> and tap the shell three times to meet a friend.
     </div>
   </section>
   <section>${petArt(0)}
     <div><h4>Stay on the trail</h4>
-      Everything in the <b>Backpack</b> now works inside <b>World</b>. For care, trips, friends and stickers, choose <b>Play &amp; care</b> on <b>Home</b>.
+      Everything in the <b>Backpack</b> now works inside <b>World</b>. For care, trips and stickers, choose <b>Play &amp; care</b> on <b>Home</b>.
     </div>
   </section>
   <section>${landmark('tree')}

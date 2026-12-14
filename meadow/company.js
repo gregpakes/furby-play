@@ -16,8 +16,13 @@ export function company(size,emit,random=Math.random) {
   const members=starts.slice(0,size).map(create);
   // Keep positions and unfinished actions attached to their original friends.
   // Snacks also hold this array, so replace its contents in place.
-  function regroup(order,door,quiet) {
+  function regroup(order,door,quiet,arrival) {
     const next=order.map((old,i)=>{
+      if (i===0 && arrival!==undefined) {
+        const m=create([arrival,.6,0],i);
+        m.notice(arrival,trail(arrival)+3,true);
+        return m;
+      }
       if (old>=0) return members[old];
       if (door===undefined) return create(starts[i],i);
       const m=create([door,quiet?0:doorstep,0],i);

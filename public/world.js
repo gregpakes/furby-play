@@ -1,3 +1,4 @@
+import { eggCost } from './egglets.js';
 import { supplyIcon } from './landmarks.js';
 import { tripHelp, tripView } from './trips.js';
 import { supplies, places, sources, rank } from './village.js';
@@ -212,7 +213,7 @@ export function world(connection, light, navigate, meadowMovies) {
     const next = p.bath ? ['bath','🫧 Finish bath'] :
       state.play.pending ? ['cannon','🍉 Finish snack'] :
       state.play.meal || state.play.flush ? ['toilet','🚽 Next up · Toilet'] :
-      state.play.ready || state.play.cracks>=0 ? ['eggs','🥚 Next up · Egg nest'] :
+      state.play.ready || state.play.egglets>=eggCost ? ['eggs','🥚 Next up · Egg nest'] :
       ['cannon','🍉 Food Cannon'];
     const favourite = friends[p.kind][2];
     const bag=state.village.bag;
@@ -294,7 +295,7 @@ export function world(connection, light, navigate, meadowMovies) {
     toy.respond(answer || {catch:'catchBall',dance:'danceMove',hug:'head'}[move]);
   }
 
-  function openCottages(family) {
+  function openCottages(family,rename=false) {
     const dialog=meadowView && document.createElement('dialog');
     if (dialog) {
       dialog.className='cottageDialog';
@@ -322,12 +323,16 @@ export function world(connection, light, navigate, meadowMovies) {
     });
     if (dialog) {
       dialog.showModal();
+      if (rename) {
+        el('nickname').focus();
+        el('naming').scrollIntoView({block:'center'});
+      }
       sync();
     }
   }
   function care() {
     island.innerHTML = `<h2></h2>${stations(state.play,friend())}
-      <p class="tip">Pick a treat, visit the toilet and hatch a friend in the nest. Bath time is always open!</p>`;
+      <p class="tip">Egg Machine · ${state.play.egglets} Egglets · Spend ${eggCost} in Egg nest. Earn more in Games, Trips and Care.</p>`;
     island.querySelector('h2').textContent = 'Care for '+friend().name;
   }
   function menu() {
@@ -506,6 +511,10 @@ export function world(connection, light, navigate, meadowMovies) {
         if (shift) window.scrollBy({top:shift,behavior:'instant'});
         lastSupplyTap={time:event.timeStamp,x:event.clientX+scrollX,y:event.clientY+scrollY};
       }
+    } else if ('machine' in d) {
+      button.closest('dialog')?.close();
+      if (!meadowView) navigate('world');
+      meadowView.eggs();
     } else if (d.tab) {
       navigate(d.tab);
       if (d.tab==='cottages') root.querySelector('.worldTabs').scrollIntoView({block:'start'});
@@ -535,7 +544,7 @@ export function world(connection, light, navigate, meadowMovies) {
       tend(d.care);
     }
     else if (d.snack) tend('food',d.snack);
-    else if ('back' in d) { snacks=false; message=''; playPanel(); }
+    else if ('back' in d && !meadowView) { snacks=false; message=''; playPanel(); }
     else if ('hatch' in d) {
       const before=gardenFriends(state);
       if (!hatch(state)) return;
@@ -544,6 +553,10 @@ export function world(connection, light, navigate, meadowMovies) {
       light(3);
       toy.play('hello');
       previewChime(connection,'hatch');
+      if (meadowView) {
+        button.closest('dialog').close();
+        return meadowView.hatchStar();
+      }
       residents=gardenFriends(state);
       navigate('play');
       openPetting(true,undefined,resting);

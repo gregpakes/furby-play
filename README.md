@@ -60,7 +60,7 @@ These styles use existing recordings and lights. Some clips include a yawn or a 
 
 ### Explore World
 
-Open **World** and swipe sideways to explore eight places from Windmill Hill to Rainbow Ridge. Up to six of your friends wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends playing, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
+Open **World** and swipe sideways to explore nine places from Windmill Hill to Rainbow Ridge. Up to six of your friends wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends playing, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
 
 ![Pip, Poppy and Splash by the apple tree in World](docs/meadow-3d.webp)
 
@@ -101,13 +101,31 @@ Apple is a quick snack. The other seven treats lead to games. Use the on-screen 
 
 **Change food** abandons the current challenge. **World** leaves it saved for the next visit to the cannon in either World or Care. Guests can play without changing your saved turn. **Another treat** starts a new round. **Toilet** takes you back to the hillside stop.
 
-After feeding one of your friends, tap the **Toilet** and then the bowl to reveal a surprise. With a connected toy, lift Furby above the bowl, keeping the toy off the glass, then gently squeeze a side. If you’re already holding Furby, tap **I’m holding Furby**. Swipe down in the bowl, tap **Flush** or wiggle the antenna to earn a star and an egg in **Home → Play & care → Care → Egg nest**. You can leave a surprise and come back to it in either World or Care.
+After feeding one of your friends, tap the **Toilet** and then the bowl to reveal a surprise. With a connected toy, lift Furby above the bowl, keeping the toy off the glass, then gently squeeze a side. If you’re already holding Furby, tap **I’m holding Furby**. Swipe down in the bowl, tap **Flush** or wiggle the antenna to earn a star and two Egglets. You can leave a surprise and come back to it in either World or Care.
 
 ![The Fireball surprise after a chilli snack in World](docs/meadow-toilet.webp)
 
 In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **World sounds** in **Help** or **?**. The sounds pause during movies. A connected toy supplies its own responses.
 
-On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press U to find the Toilet or L to find the Food Cannon. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The 3D scene needs WebGL 2. If WebGL 2 is unavailable, tap **Home** for **Play & care**, **Games** and the other activities.
+On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press U to find the Toilet, L for Food Cannon or E for the Egg Machine. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The 3D scene needs WebGL 2. If WebGL 2 is unavailable, tap **Home** for **Play & care**, **Games** and the other activities.
+
+### Egg Machine
+
+Go one stop right of **Food Cannon** in **World** and tap the **Egg Machine**. Drag the red handle in a circle in either direction, or choose **Turn crank**. A full turn spends 10 Egglets. For example, if you start with 13, you keep three. Let go early to cancel.
+
+Eggs are ready right away. The three nests show the front of the queue. Tap the first egg or choose **Lay egg**, then tap the shell three times. On a connected toy, lift Furby and pat the head three times. You can switch to **Home → Play & care → Care → Egg nest** at any point. **Continue** brings a partly cracked egg back up close. The third tap saves your friend before the reveal. Choose **Play together** to meet on the trail or **Pet name** to open Friends.
+
+| How to earn Egglets | Egglets |
+| --- | ---: |
+| Win Fishing, Flying, Diving or Dance | 5 |
+| Collect a gathering trip / club trip | 2 / 4 |
+| Repair or upgrade a club | 5 |
+| Finish a daily task / complete the list | 3 / 1 extra |
+| Finish a Food Cannon challenge or a bath | 3 |
+| Flush / discover a new toilet surprise | 2 / 2 extra |
+| Meet a friend's current care request | 1 |
+
+For a first egg, try two Fishing wins. Or finish a Food Cannon challenge for the first snack of the day and flush to discover a new surprise. Both routes work in Preview and connected play.
 
 ### Your first trip
 
@@ -155,7 +173,7 @@ After you collect two gifts from the same spot with the same friend, they may of
 
 Open **World → Backpack → Cottages** or **Home → Play & care → Cottages**. Choose **Star friends** to find Pip. Five more friends unlock at 3, 8, 15, 24 and 35 total stars. Tap a ready egg to hatch it. The [Egg nest](#care) adds 18 other friends, bringing the collection to 24. Existing hatchling stickers unlock their friends automatically. Tap **Call out** to invite them back.
 
-**Nest families** groups the 18 hatchlings into six trios. Each silhouette shows which egg colour to look for. Follow the hint above the families to earn an egg in **Care** or finish a waiting egg in the **Egg nest**. Choose any family to open its cottage. The same controls are available without WebGL through **Play & care**.
+**Nest families** groups the 18 hatchlings into six trios. Each silhouette shows which egg colour to look for. Choose **Egg Machine** to turn the crank or finish a waiting egg in **World**. Tap **Pet name** to name your hatchling right in its cottage. Choose any family to open its cottage. The same controls are available without WebGL through **Play & care**.
 
 Collect all three friends in a family to earn its sticker in **Home → Play & care → Stickers**. Resting friends and earlier hatches count too. A reunion brings supplies and keeps your sticker.
 
@@ -197,15 +215,15 @@ In **Play**, **Today’s list** gives one star each for giving a snack, washing 
 **Food Cannon**, **Toilet**, **Egg nest** and **Cleaning station** are in **Home → Play & care → Care**. **Play** also suggests a next step based on your progress. Use the tabs to leave an activity. There is no countdown. When available, **Hear again** repeats the toy’s prompt. **Show button** lets you help if a sensor misses a move. In Preview, short chimes mark feeding, hatching, collecting gifts and improving clubs. When connected, Furby makes the sounds instead.
 
 1. **Food Cannon** — Tap or drag a snack, then tap Launch or pull the launch button down. Shake Furby gently for fizzy pop, pull the tail for beans or chilli, or tickle the tummy for juice. For melon, press the tongue with a finger and wipe the splats. Wipe steam away for soup. Clear the frost and pat the head for ice cream. Only virtual food goes in the cannon.
-2. **Toilet** — Feed Furby first. Lift Furby above the toilet picture, keeping the toy off the glass. You can also tap the tummy, either side or the picture to see which surprise appears. Wiggle the antenna or tap Flush. Each flush earns an egg. The seven cannon foods unlock different surprises. Using **Feed** in **Play** gives a rainbow.
-3. **Egg nest** — Lift Furby again to lay an egg. A tap on the tummy, either side or the nest works too. Pat the head three times or tap the shell to hatch it. Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Meet Pebble, Honey and Frost first. Each egg colour has six friends who join your collection and can be named, cared for and sent on trips. Later eggs of that colour bring a familiar friend back with two supplies.
+2. **Toilet** — Feed Furby first. Lift Furby above the toilet picture, keeping the toy off the glass. You can also tap the tummy, either side or the picture to see which surprise appears. Wiggle the antenna or tap Flush. Each flush earns two Egglets. The seven cannon foods unlock different surprises. Using **Feed** in **Play** gives a rainbow.
+3. **Egg nest** — With an empty nest, choose **Make an egg** to spend 10 Egglets. Lift Furby to lay a waiting egg. A tap on the tummy, either side or the nest works too. Pat the head three times or tap the shell to hatch it. Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Meet Pebble, Honey and Frost first. Each egg colour has six friends who join your collection and can be named, cared for and sent on trips. Later eggs of that colour bring a familiar friend back with two supplies.
 4. **Cleaning station** — Keep the real toy dry. Tap a coloured drop or wiggle the antenna to adjust the virtual shower. Each friend has a favourite temperature. Follow Furby’s hot or cold clues, pat the head to shampoo and press the tongue with a finger to brush teeth. Wait for the antenna to turn green after gargling, then lift Furby to dry off. If you’re already holding Furby, tap the tummy or either side. Use the matching buttons whenever needed.
 
 ![Pip with shampoo bubbles in the cleaning station](docs/bath.png)
 
 Finishing a bath counts towards **Wash a friend** once per day, just like the quick **Wash** button in **Play**. Each friend remembers their own bath step. Select that friend and open **Cleaning station** to continue.
 
-The latest feeding challenge, toilet stage, waiting eggs, shell cracks and collections are part of the world save. Reopening a partly cleared screen starts that wipe step again.
+The latest feeding challenge, toilet stage, Egglets, waiting eggs, shell cracks and collections are part of the world save. Reopening a partly cleared screen starts that wipe step again.
 
 ### Save & restore
 

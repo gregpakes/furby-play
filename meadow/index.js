@@ -3,15 +3,16 @@ import { shapes, glint } from './shapes.js';
 import { friend } from './friend.js';
 import { scenery } from './scenery.js';
 import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
-  cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, playground, orchardCap } from './trail.js';
+  eggX, cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, playground, orchardCap } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { theatre } from './theatre.js';
 import { company } from './company.js';
 import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
+import { eggMachine } from './egg-machine.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{signs,counts,openCottages,report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled}) {
+export function start(canvas,cast,{signs,counts,openCottages,report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled,hatchery}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -37,7 +38,9 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
   const stage=theatre(scene,kit,actors);
   const cannon=foodCannon(scene,kit,served,leverPosition);
   const loo=toilet(scene,kit,settled);
-  const inRoom=()=>stage.busy || cannon.busy || loo.busy;
+  const machine=eggMachine(scene,kit,hatchery,project);
+  machine.set('',hatchery.contents());
+  const inRoom=()=>stage.busy || cannon.busy || loo.busy || machine.busy;
   const {animate,impact,places,apples,homes}=scenery(scene,kit);
   homes.forEach((home,i)=>home.light(counts[i]));
   let departure;
@@ -135,7 +138,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     aim=bounds(x);
     if(reduced.matches)cam=aim;
   }
-  function regroup(next,counts,index,returning) {
+  function regroup(next,counts,{index,returning,hatch}) {
     const door=cottages[index];
     const order=next.map(m=>cast.findIndex(old=>key(old)===key(m)));
     // A snack already in flight must never feed a replacement in the same slot.
@@ -160,11 +163,12 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     homes.forEach((home,i)=>home.light(counts[i]));
     actors.forEach(actor=>actor.visible=false);
     actors.splice(0,actors.length,...next.map(model));
-    group.regroup(order,returning?undefined:door,reduced.matches);
+    const arrival=hatch==='nest'?eggX:hatch==='star'?cam:undefined;
+    group.regroup(order,returning?undefined:door,reduced.matches,arrival);
     cast=next;
     current=0;
     ({p,walk,greet,hold,launch}=members[0]);
-    if (door===undefined) focus(returning?p.x:members[order.indexOf(-1)].p.x);
+    if (door===undefined) focus(returning || hatch ? p.x : members[order.indexOf(-1)].p.x);
   }
   function placeSigns() {
     homes.forEach(({x,y,z,size},i)=>{
@@ -183,7 +187,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
   function action(id) {
     if (gesture || stopped || paused) return;
     // The trail buttons return while the camera is still pulling back.
-    if (inRoom() && !['left','right','find','next','toilet','cannon'].includes(id)) return;
+    if (inRoom() && !['left','right','find','next','toilet','cannon','eggs'].includes(id)) return;
     // Travel and selection don't interrupt the last part of a bite. The
     // snack keeps its original recipient even when switching quickly.
     if (food.busy && !['left','right','next','find'].includes(id)) return;
@@ -199,6 +203,10 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     else if (id==='toilet') {
       if(Math.abs(cam-toiletX)<2)openToilet();
       else focus(toiletX);
+    }
+    else if (id==='eggs') {
+      if(Math.abs(cam-eggX)<2)hatchery.open();
+      else focus(eggX);
     }
     else if (id==='cannon') {
       if(Math.abs(cam-cannonX)<2)openCannon();
@@ -243,6 +251,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     pointRay(q);
     if (stage.hit(ray)) {screenTap=true;return;}
     if (loo.hit(ray.ray)) return openToilet();
+    if (machine.hit(ray.ray)) return hatchery.open();
     if (cannon.hit(ray.ray)) return openCannon();
     for (const [i,{x,y,z,size}] of homes.entries()) {
       const centre=project(x,y+1.8*size,z);
@@ -434,12 +443,17 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     const counter=cannon.update(camera,dt,reduced.matches,night>.5);
     loo.update(camera,dt,reduced.matches,night>.5 || counter);
     placeSigns();
+    machine.update(camera,dt,reduced.matches);
     scene.fog.near+=night*48;
     scene.fog.far+=night*48;
     animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
     look*=Math.exp(-dt*1.25);
     food.draw(dt,reduced.matches);
     if (night>.5) stage.audience(reduced.matches);
+    else if(machine.busy) {
+      actors.forEach((actor,i)=>{actor.visible=i===current && machine.revealing;});
+      if(machine.revealing)actors[current].pose(machine.seat,reduced.matches,0,false);
+    }
     else if(counter) {
       actors.forEach((actor,i)=>{actor.visible=i===current;});
       actors[current].pose(cannon.seat,reduced.matches,0,false);
@@ -480,6 +494,11 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
       cue('call');
     },
     setView(next){view=next;dirty=true;},
+    eggs(phase,data){
+      focus(eggX);
+      machine.set(phase,data);
+    },
+    turn(angle){machine.drag(angle);dirty=true;},
     toilet(phase,item,toFood){
       focus(toFood?cannonX:cam);
       loo.set(phase,item);

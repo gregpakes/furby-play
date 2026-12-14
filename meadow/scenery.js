@@ -47,7 +47,7 @@ export function scenery(world,shapes) {
   const wheat=new T.Color(0xf7bc35),mint=new T.Color(0x22cfb8);
   const sand=new T.Color(0xffc27e), bank=new T.Color(0xffea9b), peach=new T.Color(0xffaf91);
   // Keep the foreground canopies clear of the cottage windows and paths.
-  const trunks=[tree,-57,-35,9.7,29,55.5,83,101];
+  const trunks=[tree,-57,-35,9.7,29,55.5,72,101];
   const left=millX-11, width=ridgeX-millX+22;
   const randomX=()=>left+width*rand();
   function sideRoad(x,d) {

@@ -204,6 +204,7 @@ test('Preview chimes follow deliberate actions and stay quiet when the trip time
   await tap('[data-do=help]');
   await tap('[data-do=flush]');
   await tap('[data-room=eggs]');
+  await tap('[data-do=redeem]');
   await tap('[data-do=help]');
   for (let i=0;i<3;i++) await tap('[data-do=crack]');
   expect(await count()).toBeGreaterThan(built);
@@ -355,7 +356,7 @@ for (const width of [320,768]) test('nest families show resting friends and lock
   await expect(first.locator('.missing')).toContainText('Diamond');
   await expect(page.locator('.missing svg')).toHaveCount(16);
   await expect(page.locator('.nestHint')).toContainText('Diamond · Little Sprouts');
-  await expect(page.locator('.nestHint button')).toContainText('Go to Care');
+  await expect(page.locator('.nestHint button')).toContainText('Egg Machine');
   await first.tap();
   await page.locator('[data-visit="1"]').tap();
   await page.locator('[data-all]').tap();
@@ -364,7 +365,10 @@ for (const width of [320,768]) test('nest families show resting friends and lock
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   expect(await page.locator('.trio>span').evaluateAll(cards=>cards.every(c=>c.scrollWidth<=c.clientWidth))).toBe(true);
   await page.locator('.nestHint button').tap();
-  await expect(page.locator('.stations')).toBeVisible();
+  await expect(page).toHaveURL(/#world$/);
+  if (await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
+    await expect(page.locator('.hatchery')).toBeVisible({timeout:20000});
+  }
 });
 
 test('a final crack celebrates one sticker and advances the hint after rename and reload',async({page})=>{
@@ -375,7 +379,8 @@ test('a final crack celebrates one sticker and advances the hint after rename an
   await tap('.worldTabs [data-tab=stickers]');
   await expect(stickers).toHaveCount(0);
   await tap('.pageTitle .openCottages');
-  await tap('.nestHint [data-room=eggs]');
+  await tap('.worldTabs [data-tab=care]');
+  await tap('[data-room=eggs]');
   await tap('[data-do=crack]');
   await expect(page.locator('#petTitle')).toContainText('Frost hatched!');
   await expect(page.locator('.familyPrize')).toBeInViewport({ratio:1});
@@ -710,8 +715,8 @@ test('old Friends links open Cottages, including full houses, the last player an
 
 test('a hatchling joins the right cottage and names the friend who went home',async({page})=>{
   await openPlay(page,{stars:35,pets:[{},{},{},{},{},{}],play:{ready:1,cracks:2}});
-  await page.locator('.gardenFoot .openCottages').tap();
-  await page.locator('.nestHint [data-room=eggs]').tap();
+  await page.locator('.worldTabs [data-tab=care]').tap();
+  await page.locator('[data-room=eggs]').tap();
   await page.locator('[data-do=crack]').tap();
   await expect(page.locator('#petTitle')).toContainText('Mochi went home to rest.');
   await page.goto('/#cottages');

@@ -1,3 +1,4 @@
+import { eggCost } from './egglets.js';
 import { families, familyCount, friends, starCount, nextStar, treasures, nextEgg, nextFamily, gardenFriends, toggleVisit } from './progress.js';
 import { petArt, silhouette } from './art.js';
 import { rank, specialty } from './village.js';
@@ -7,11 +8,10 @@ import { bondText } from './garden.js';
 import { friendTraits } from './traits.js';
 
 function nestHint(play) {
-  const hint=play.ready ? (play.cracks>=0?'Finish cracking your egg.':'Lay your waiting egg.') :
-    play.egglets!==undefined ? 'Earn Egglets from games, trips or care. Use the Egg Machine in Care.' :
-    play.meal ? 'Visit the Toilet and flush to get an egg.' : 'Feed Furby, then flush at the Toilet.';
+  const hint=play.ready ? (play.cracks>=0?`Crack the shell · ${play.cracks}/3`:'Lay your waiting egg.') :
+    play.egglets>=eggCost ? 'Turn the crank for an egg!' : 'Earn Egglets at the Food Cannon or Toilet.';
   return `<div class="nestHint"><div><strong>Next egg · ${treasures[nextEgg(play)]} · ${nextFamily(play).name}</strong>
-    ${hint}</div>${play.ready?'<button data-room="eggs">Egg nest ›</button>':'<button data-tab="care">Go to Care ›</button>'}</div>`;
+    ${play.egglets} Egglets · ${eggCost} per egg. ${hint}</div><button data-machine>Egg Machine ›</button></div>`;
 }
 
 function traitCard(p,solo) {
