@@ -46,7 +46,8 @@ export function scenery(world,shapes) {
   const grass=new T.Color(0x34bf69), sunny=new T.Color(0xc0f635);
   const wheat=new T.Color(0xf7bc35),mint=new T.Color(0x22cfb8);
   const sand=new T.Color(0xffc27e), bank=new T.Color(0xffea9b), peach=new T.Color(0xffaf91);
-  const trunks=[tree,-57,-35,9.7,29,57,79.5,101];
+  // Keep the foreground canopies clear of the cottage windows and paths.
+  const trunks=[tree,-57,-35,9.7,29,55.5,83,101];
   const left=millX-11, width=ridgeX-millX+22;
   const randomX=()=>left+width*rand();
   function sideRoad(x,d) {
@@ -238,7 +239,7 @@ export function scenery(world,shapes) {
       responsive(tx,z,.068,()=>orchard(tx,base,z));
       continue;
     }
-    const colors=tx===-35 || tx===57 ? [0xff639b,0xff94ab,0xffc869] :
+    const colors=tx===-35 || tx===55.5 ? [0xff639b,0xff94ab,0xffc869] :
       tx===29 || tx===-57 ? [0xb36ce1,0xff8ecb,0xffadcd] : [0x10be9a,0x82dd3b,0xd3ef49];
     const height=3.1+.46*Math.cos(tx*2.7);
     plant(art.wood,0xd28352,tx,base-.08,z,.46,height,.46,-.047);
