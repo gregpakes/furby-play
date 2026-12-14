@@ -101,7 +101,7 @@
 #audioHelp { text-align:center; color:#8e3817 }
 #retrySound { display:inline-flex; border-radius:24px; background:var(--violet); color:white; min-height:44px; padding:8px 16px; font-size:18px }
 @media(max-width:480px){.sing{flex-basis:100%;justify-content:center}}
-#entertainment .subnav,#dictionary .subnav {margin:0 auto 18px}
+#entertainment .subnav {margin:0 auto 18px}
 #dictionary .subnav button {min-width:110px}
 #entertainment .subnav button {min-width:min(21vw,110px);gap:5px;white-space:nowrap}
 #entertainment .subnav svg {width:1.55em;height:1.55em;stroke:none;transform:rotate(-10deg)}
@@ -129,7 +129,44 @@
   #melody {font-size:15px;margin-top:5px}
   #stopSinging {padding:6px 9px;font-size:15px;margin-top:4px}
 }
-#dictionary {max-width:760px;margin:auto}
+/* The same shelves that flank the door frame the pages in the reading room. */
+#dictionary {position:fixed;inset:max(12px,env(safe-area-inset-top)) 0 max(14px,env(safe-area-inset-bottom));
+  z-index:6;display:flex;flex-direction:column;max-height:860px;width:min(94%,680px);margin:auto;
+  padding:clamp(10px,2vmin,20px);background:#fff9e9;border:4px solid white;border-radius:32px;
+  box-shadow:0 5px #ffcd73,0 10px 0 5px #03757d,0 15px 36px #48214870,0 0 0 100vmax #34154f61}
+.libraryBar {display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.libraryBar h2 {color:#00787e;position:absolute;left:50%;transform:translateX(-50%)}
+.libraryBar button {min-height:44px;border-radius:26px;padding:0 14px 0 6px;font-size:18px;
+  background:linear-gradient(#a461f4,#6b2dcd);color:white;box-shadow:0 3px #502286}
+.libraryBar #connect {padding:0 12px;font-size:16px;min-height:44px;gap:4px}
+.libraryBar #connect.live {background:#007458;box-shadow:0 3px #004a39}
+#dictionary .subnav {margin:0 auto 12px}
+#dictionary :is(ul,#practice) {min-height:0;overflow:auto;overscroll-behavior:contain}
+#dictionary ul {flex:1}
+@media(max-width:560px) {
+  .libraryBar h2 {font-size:23px}
+  .libraryBar button,.libraryBar #connect {font-size:14px;padding-inline:7px}
+  .libraryBar #connect svg {display:none}
+}
+@media(max-width:370px) {
+  .libraryBar #connect svg {display:block}
+  .libraryBar #connect span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .libraryBar #connect {width:44px}
+}
+@media(max-height:500px) {
+  #dictionary {width:min(96%,790px);padding:6px 12px;inset:4px 0 12px;border-radius:22px}
+  .libraryBar h2 {display:none}
+  .libraryBar {margin:4px 0 10px}
+  #dictionary .subnav {position:absolute;top:6px;left:46%;transform:translateX(-50%)}
+  #dictionary .subnav button {min-width:0;padding:0 12px}
+  #dictionary .bookFilters {margin:4px 0}
+  #dictionary #bookStatus {margin:2px 0}
+}
+@media(max-height:500px) and (max-width:510px) {
+  #dictionary {overflow:auto;display:block}
+  #dictionary .subnav {position:static;transform:none}
+  #dictionary ul {max-height:62vh}
+}
 #dictionary :where(ul,.bookFilters,#practice) button {background:#f1eaff; color:#582aaa; border-radius:22px; min-height:44px; padding:6px 14px; font-size:17px}
 #dictionary input {font:800 18px Nunito; width:100%; border:2px solid #dfd0ff; color:inherit; background:white; padding:10px 16px; border-radius:18px; flex-shrink:0}
 .bookFilters {display:flex; gap:6px; margin:12px 0 8px}
