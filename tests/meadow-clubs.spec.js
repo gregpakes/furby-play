@@ -156,6 +156,7 @@ test('cast at Lily Pond, miss a bite and reel three fish for the upgraded reward
   await expect(sign).toContainText('4s to hook · 2 fruit per win');
   await sign.tap();
   await expect(guide).toContainText('Lv 2');
+  await expect(page.locator('#meadow [data-meadow=machine]')).toHaveText('5 Egglets');
   await canvas.tap({position:{x:264,y:182}});
   await expect(guide).toContainText('Wait for green');
   await expect(page.locator('.meadowRoute strong')).toHaveText('Lily Pond');

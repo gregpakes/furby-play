@@ -96,8 +96,15 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     // This anchor is projected from the roof using the normal trail camera.
     const margin=Math.min(width/2,sign.offsetWidth/2+5);
     sign.style.left=Math.round(Math.max(margin,Math.min(width-margin,x)))+'px';
-    const space=height<=500 && width<=1000 && x>margin+64 && x+margin<width-162;
-    sign.style.top=Math.round(Math.max((space?8:60)+sign.offsetHeight,Math.min(height-80,y)))+'px';
+    const compact=width<=600 || (width<=1000 && height<=500);
+    const top=compact?60:Math.min(70,height*.082)+Math.min(26,height*.026)*2+66;
+    const beside=y<top+sign.offsetHeight && x>margin*2+height*.27;
+    if(beside){
+      sign.style.left=Math.round(x-margin-height*.26)+'px';
+      y+=height*.14;
+    }
+    sign.classList.toggle('beside',beside);
+    sign.style.top=Math.round(Math.max((beside?62:top)+sign.offsetHeight,Math.min(height-80,y)))+'px';
     sign.style.visibility=x<0 || x>width?'hidden':'';
   }
   function show(id,travel=false){
@@ -110,7 +117,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     hint();
     if(travel){
       root.querySelector('canvas').focus({preventScroll:true});
-      scene().visit(id);
+      scene().visitClub(id);
     } else scene().redraw();
     if(v.trips[id])return tick();
     const {name,cost,action}=places[id];
@@ -206,7 +213,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
   }
   const repeated=id=>lastChange?.id===id && performance.now()-lastChange.time<450;
   function repair(id){
-    if(repeated(id) || !build(v,id))return;
+    if(repeated(id) || !build(state,id))return;
     commit(id,'repair');
     scene().rebuild(id);
     show(id);
