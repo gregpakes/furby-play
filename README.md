@@ -8,7 +8,7 @@ Both welcome choices take you to the [main menu](https://furby-play.com/#home). 
 
 ![Furby Play main menu with World, Remote, Music, Entertainment, Games and Library](docs/home.webp)
 
-In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. The **Backpack** at the bottom left opens over the current scene. Use it to switch Furblings, see your stars, move between places or open the Library or Movie Theatre. Every control keeps you in World.
+In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. The **Backpack** at the bottom left opens over the current scene. Use it to switch Furblings, see your stars, move between places or open the Library, Piano or Movie Theatre. Every control keeps you in World.
 
 On the main menu, choose **Play & care** for **Play**, **Care**, **Trips**, **Furblings** and **Stickers**. Tap **Games** for the games library. These activities share the same progress with World.
 
@@ -72,7 +72,7 @@ Try the winding paths that lead away from the main trail. Tap a cottage to send 
 
 Follow the **Screen** tips along the trail and in **Care**. **With Furby** shows what a connected toy can do. When touch reports are available, the label changes to **Furby**. On the trail, press the tongue to feed, pat the head to hug, wiggle the antenna to bounce or lift Furby to toss your Furbling. The tips change inside each activity.
 
-Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your Furbling to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
+Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your Furbling to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the [piano](#rainbow-piano) to make a tune, or tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
 
 The camera starts on **Wide**. On phones choose **Help** in the backpack, or tap **?** on larger screens, to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
 
@@ -123,9 +123,9 @@ With a connected toy, lift Furby away from the screen. The toy can report a pick
 
 One stop past the **Egg Machine**, tap the flower shower at the **Cleaning Station**. Turn the dial, rub the head or tap the shampoo pump, then drag the toothbrush back and forth. After the gargle, tap the virtual hairdryer or drag it up. Choose **Buttons** for tap and keyboard alternatives. Keep the real Furby dry. Tap the name to switch Furblings without leaving the shower. When you leave, your Furbling stays by the station. Watch the mud wash off from head to toe. Finishing a bath brings **Cleanliness** to at least 95%. Bath progress and the daily wash star are shared with **Care**. Guests play without earning stars.
 
-In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **World sounds** in **Help** or **?**. The sounds pause during movies and in the Library. A connected toy supplies its own responses.
+In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **World sounds** in **Help** or **?**. The sounds pause during movies, in the Library and at the piano. A connected toy supplies its own responses.
 
-On a keyboard, use the left and right arrows to explore, N to switch Furblings, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press R to open the Library. Press U to find the Toilet, L for Food Cannon, E for the Egg Machine or W for the Cleaning Station. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The 3D scene needs WebGL 2. If WebGL 2 is unavailable, tap **Home** for **Play & care**, **Games** and the other activities.
+On a keyboard, use the left and right arrows to explore, N to switch Furblings, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press R to open the Library or M to play the piano. Press U to find the Toilet, L for Food Cannon, E for the Egg Machine or W for the Cleaning Station. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The 3D scene needs WebGL 2. If WebGL 2 is unavailable, tap **Home** for **Play & care**, **Games** and the other activities.
 
 ### Egg Machine
 
@@ -291,11 +291,11 @@ Tap **Show buttons** for on-screen help during connected play. **Hear again** re
 
 ## Entertainment
 
-On the main menu, **Music** takes you to the piano and **Entertainment** takes you to Movie Theatre. Both share the same tabs. On a phone, tap **Media** in the bottom bar to reach them. Choose **Piano** to make a tune, **Songs** to sing along or **Movie Theatre** to watch clips with or without Furby.
+On the main menu, **Music** takes you to the piano in World and **Entertainment** takes you to Movie Theatre. From the navigation bar, tap **Entertainment** (**Media** on phones) for **Songs**, **Piano** or **Movie Theatre**.
 
 ### Rainbow piano
 
-Tap the rainbow keys to record a tune. **Play back** repeats your last eight notes and **Clear** starts a new tune. Switching tabs keeps the tune until you reload the page. The tablet plays every note, including during Bluetooth play. The antenna follows the note Furby is singing. **Furby sings along** is on by default. Fast taps play immediately on the tablet and wait their turn on the toy. Tap **Stop** beside the waiting count to cancel the remaining vocals and keep the tune. Turn off **Furby sings along** to play the tablet sound alone at a faster pace. Some toys sing “Do” at every pitch.
+Tap the piano at **Rainbow Ridge** or choose **Backpack → Piano** in World. Tap the rainbow keys or press **1–8** to record a tune with your Furbling. **Play back** repeats your last eight notes and **Clear** starts a new tune. Tap **World** or the scenery, or press Escape to return to the trail. Your tune stays until you clear it or reload the page. The tablet plays every note, including during Bluetooth play. The antenna follows the note Furby is singing. **Furby sings along** is on by default. Fast taps play immediately on the tablet and wait their turn on the toy. Tap **Stop** beside the waiting count to cancel the remaining vocals and keep the tune. Turn off **Furby sings along** to play the tablet sound alone at a faster pace. Some toys sing “Do” at every pitch.
 
 ![A four-note tune on the rainbow piano](docs/piano.png)
 

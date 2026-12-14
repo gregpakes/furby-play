@@ -108,7 +108,7 @@ function traitCard(p,solo) {
     ${traits.map(t=>`<p><strong>${t.earned?t.icon:'🔒'} ${t.name}</strong>${t.earned?t.effect:t.hint}</p>`).join('')}`;
 }
 
-export function world(connection, light, navigate, meadowMovies, meadowLibrary) {
+export function world(connection, light, navigate, meadowMovies, meadowLibrary, meadowPiano) {
   const root = el('world');
   let state = load();
   let balance=state.play.egglets, rewardTimer;
@@ -202,7 +202,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
   function trail(startAtLibrary=false) {
     const trailState=state;
     meadowView=meadow(island,state,connection,store,meadowMovies,light,{
-      showLibrary:meadowLibrary,startAtLibrary,
+      showLibrary:meadowLibrary,startAtLibrary,showPiano:meadowPiano,
       onLibraryExit() {
         // A save from another tab replaced the state behind the paused scene.
         if (trailState===state) return;
@@ -787,6 +787,8 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
   }
   return {show, touch, pause, sync, friend, accept, discovery, vocabulary, setStyle,
     openLibrary:()=>meadowView.openLibrary(),
+    openPiano:()=>meadowView.openPiano(),
+    pianoNote:i=>meadowView.pianoNote(i),
     gardenFriends:()=>gardenFriends(state).map(i=>state.pets[i].kind),
     get style(){ return state.style; },
     get visible(){ return !root.hidden; },

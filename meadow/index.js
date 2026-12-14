@@ -3,8 +3,9 @@ import { shapes, glint } from './shapes.js';
 import { friend, seatPose } from './friend.js';
 import { scenery } from './scenery.js';
 import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt, inPond,
-  millX, libraryX, eggX, cannonX, toiletX, bathX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap, pondSpring } from './trail.js';
+  millX, ridgeX, libraryX, eggX, cannonX, toiletX, bathX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap, pondSpring } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
+import { rainbowPiano } from './piano.js';
 import { theatre } from './theatre.js';
 import { company } from './company.js';
 import { snacks } from './snacks.js';
@@ -16,7 +17,7 @@ import { bathWalk } from './bath-walk.js';
 import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,travelChanged,selectionChanged,placeThoughts,view,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
+export function start(canvas,cast,{report,locationChanged,travelChanged,selectionChanged,placeThoughts,view,startAtPiano,atPiano,openPiano,fitKeys,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -32,6 +33,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   const {members,step,gather,arrive}=company(cast.length,event);
   const actors=cast.map(member=>friend(scene,kit,member));
   const residents=new Map(cast.flatMap(({slot},i)=>slot===undefined?[]:[[slot,actors[i]]]));
+  const piano=rainbowPiano(scene,kit,project,fitKeys);
   const stage=theatre(scene,kit,actors);
   const cannon=foodCannon(scene,kit,served,leverPosition);
   const loo=toilet(scene,kit,settled);
@@ -41,7 +43,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   const bath=cleaningStation(scene,kit,bathAction);
   const bather=bathWalk(members,bath.seat,bathReady);
   const profile=closeUp();
-  const inRoom=()=>reading || profile.busy || stage.busy || cannon.busy || loo.busy || machine.busy || bather.busy;
+  const inRoom=()=>atPiano || reading || profile.busy || stage.busy || cannon.busy || loo.busy || machine.busy || bather.busy;
   const {animate,impact,places,apples}=scenery(scene,kit);
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
@@ -49,6 +51,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   let reaction,tailPending=false;
   // Start at the door while reading, or on the path if the book already closed.
   if (startAtLibrary) members[visitor].journey(libraryX,!reading,true);
+  if (startAtPiano) members[visitor].journey(ridgeX,!atPiano,true);
   const travelling=()=>['approach','depart'].includes(members[current].destination);
   function cancelReaction() {
     reaction=null;
@@ -88,7 +91,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   const waterDrop=new T.MeshLambertMaterial({color:0xb5faff});
   const glitter=sparks[0].material;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let last=0,frame,paused=false,stopped=false,gesture,aim=startAtLibrary?libraryX:0,cam=aim,follow=false,velocity=0;
+  let last=0,frame,paused=false,stopped=false,gesture,aim=startAtPiano?ridgeX:startAtLibrary?libraryX:0,cam=aim,follow=false,velocity=0;
   let w,h,ratio,depth,previousStop=-1,slow=0,period=0,look=0,lift=0;
   const projected=new T.Vector3(), cursor=new T.Vector2(), ray=new T.Raycaster();
   const controller=new AbortController();
@@ -105,6 +108,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
       if (width!==w || height!==h) {
         bath.cancel();
         profile.resize();
+        piano.resize();
         w=width; h=height;
         ratio=Math.min(devicePixelRatio,1.8,Math.sqrt(2100000/(w*h)));
         camera.aspect=w/h;
@@ -166,7 +170,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     focus(x);
     // Shortcuts can start anywhere in World. Cut to the destination
     // for long trips so the friend walks into view on the correct trail.
-    if ((x===theatreX || x===libraryX || x===eggX || caps.includes(x)) && Math.abs(cam-x)>10) cam=x;
+    if ((x===ridgeX || x===theatreX || x===libraryX || x===eggX || caps.includes(x)) && Math.abs(cam-x)>10) cam=x;
     visitor=current;
     members[current].journey(x,false,reduced.matches,()=>{
       focus(x);
@@ -183,7 +187,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     if (gesture || stopped || paused || profile.busy) return;
     if (id==='cancel') return members[current].cancelJourney();
     // The trail buttons return while the camera is still pulling back.
-    if (inRoom() && !['left','right','find','next','inspect','toilet','cannon','eggs','bath','movies','library'].includes(id)) return;
+    if (inRoom() && !['left','right','find','next','inspect','toilet','cannon','eggs','bath','movies','library','piano'].includes(id)) return;
     // Travel and selection don't interrupt the last part of a bite. The
     // snack keeps its original recipient even when switching quickly.
     if (food.busy && !['left','right','next','find'].includes(id)) return;
@@ -198,6 +202,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     } else if (id==='inspect') openFriend();
     else if (id==='find') {focus(p.x);follow=travelling();}
     else if (id==='call') {focus(cam);gather(cam,current);cue('call');}
+    else if (id==='piano') visit(ridgeX,openPiano);
     else if (id==='library') visit(libraryX,openLibrary);
     else if (id==='bath') {
       if(Math.abs(cam-bathX)<2)openBath();
@@ -255,6 +260,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   }
   function tap(q) {
     pointRay(q);
+    if (piano.hit(ray)) {entrance='piano';return;}
     if (stage.hit(ray)) {entrance='movies';return;}
     if (shelves.hit(ray.ray)) {entrance='library';return;}
     if (bath.hit(ray.ray)) return openBath();
@@ -320,6 +326,10 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   function press(e) {
     if (!e.isPrimary || e.button!==0 || paused || gesture || food.busy) return;
     if (inRoom()) {
+      if(atPiano){
+        pointRay(point(e));
+        if(piano.hit(ray))e.preventDefault();
+      }
       if(bather.busy && bath.grab(e.pointerId,pointRay(point(e)))){
         e.preventDefault();
         canvas.setPointerCapture(e.pointerId);
@@ -488,7 +498,12 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
     look*=Math.exp(-dt*1.25);
     food.draw(dt,reduced.matches);
-    if (night) stage.audience(reduced.matches,visitor,members[visitor].p,night);
+    if (atPiano) {
+      piano.update(camera,dt,reduced.matches);
+      actors.forEach((actor,i)=>{actor.visible=i===visitor;});
+      actors[visitor].pose(piano.seat,reduced.matches,0,false);
+    }
+    else if (night) stage.audience(reduced.matches,visitor,members[visitor].p,night);
     else if(machine.busy) {
       actors.forEach((actor,i)=>{actor.visible=i===current && machine.revealing;});
       if(machine.revealing)actors[current].pose(machine.seat,reduced.matches,0,false);
@@ -614,6 +629,13 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
       cannon.set(phase,item,taste,action);
     },
     counterDrag(value){cannon.drag(value);dirty=true;},
+    piano(value){
+      atPiano=value;
+      dirty=true;
+      piano.reset();
+      if (!value) leave(ridgeX);
+    },
+    pianoNote(i){piano.strike(i);dirty=true;},
     library(value){
       if (gesture) release({pointerId:gesture.id});
       reading=value;

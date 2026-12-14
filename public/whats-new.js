@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section><img src="menu/music.webp" loading="lazy" alt="">
+    <div><h4>Play the piano at Rainbow Ridge</h4>
+      In <b>World</b>, tap the rainbow keys at <b>Rainbow Ridge</b> or choose <b>Backpack → Piano</b>.
+      Your Furbling dances as you play, and <b>Play back</b> repeats your last eight notes.
+    </div>
+  </section>
   <section>${petArt(6)}
     <div><h4>Tap the scenery to head back</h4>
       Short on Egglets? Tap the scenery around the <b>Egg Machine</b> to return to <b>World</b>.

@@ -1108,3 +1108,48 @@ test('a guest can eat, return to the Toilet and flush without using a saved meal
   await expect(panel).toBeHidden();
   expect(await meal(page)).toMatchObject({meal:'chilli',flush:true,egglets:7});
 });
+
+test('Music, the Rainbow Ridge keyboard and the Backpack share one piano',async({page})=>{
+  test.setTimeout(90000);
+  await page.goto('/#home');
+  await page.locator('#home [data-launch=music]').tap();
+  await expect(page).toHaveURL(/#music$/);
+  const view=page.locator('#meadow');
+  const piano=page.locator('#piano');
+  const keys=piano.locator('.key');
+  await expect(piano).toBeVisible();
+  await expect(page.locator('#entertainment')).toBeHidden();
+  const supported=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
+  if (supported) await expect(piano).toHaveClass(/projected/,{timeout:25000});
+  for (const [width,height] of [[320,568],[568,320],[540,390]]) {
+    await page.setViewportSize({width,height});
+    await expect(keys.first()).toBeInViewport({ratio:1});
+    await expect(keys.last()).toBeInViewport({ratio:1});
+    await keys.first().tap();
+    await keys.last().tap();
+    await expect(piano.locator('#replay')).toBeInViewport({ratio:1});
+  }
+  await expect(piano.locator('#melody')).toHaveText('Do · Do↑ · Do · Do↑ · Do · Do↑');
+  await piano.locator('#replay').tap();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#world$/);
+  await expect(piano).toBeHidden();
+  await expect(piano.locator('#replay')).toHaveText('Play back');
+  if (!supported) return;
+  await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
+  const canvas=view.locator('canvas');
+  await canvas.tap({position:{x:283,y:233}});
+  await expect(piano).toHaveClass(/projected/);
+  await page.keyboard.press('3');
+  await expect(piano.locator('#melody')).toHaveText(/Do↑ · Mi$/);
+  await canvas.tap({position:{x:25,y:135}});
+  await expect(piano).toBeHidden();
+  await page.keyboard.press('ArrowLeft');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  await shortcut(page,'piano');
+  await expect(piano).toHaveClass(/projected/);
+  await expect(piano.locator('#melody')).toHaveText(/Do↑ · Mi$/);
+  await page.locator('#leavePiano').tap();
+  await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
+  await expect(view.locator('#connect')).toBeVisible();
+});

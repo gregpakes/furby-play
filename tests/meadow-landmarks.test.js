@@ -6,6 +6,7 @@ import { landscape } from '../meadow/landscape.js';
 import { landmarks } from '../meadow/landmarks.js';
 import { cameraDepth, frameTrail } from '../meadow/framing.js';
 import { eggMachine } from '../meadow/egg-machine.js';
+import { rainbowPiano } from '../meadow/piano.js';
 import { eggX, trail, level, ridgeX, millX, groveX } from '../meadow/trail.js';
 
 function build() {
@@ -123,4 +124,41 @@ test('the Egg Machine finishes one roll per turn and skips animation for reduced
   machine.set('',egg);
   step(true);
   assert.equal(machine.busy,false);
+});
+
+test('the piano fits both phone orientations and lights the key under each label',()=>{
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.1,150);
+  const project=(x,y,z)=>new T.Vector3(x,y,z).project(camera);
+  let back,front;
+  const piano=rainbowPiano(scene,shapes(),project,(a,b)=>{back=a;front=b;});
+  scene.updateMatrixWorld();
+  const pointer=new T.Raycaster();
+  for(const aspect of [320/568,568/320,1024/768]) {
+    camera.aspect=aspect;
+    camera.updateProjectionMatrix();
+    piano.resize();
+    piano.update(camera,0,true);
+    assert.ok(back.x>0 && back.x<front.x && front.x<1);
+    assert.ok(back.y>front.y && front.y>-.56);
+    for(let i=0;i<8;i++){
+      const x=(i-3.5)/4*(back.x+front.x)/2;
+      pointer.setFromCamera(new T.Vector2(x,(front.y+back.y)/2),camera);
+      const key=pointer.intersectObject(scene)[0].object;
+      const y=key.position.y;
+      piano.strike(i);
+      assert.ok(key.position.y<y && key.material.emissiveIntensity>0);
+      piano.update(camera,.1,true);
+      assert.equal(Math.abs(piano.seat.roll),0);
+      piano.reset();
+      assert.equal(key.position.y,y);
+      assert.equal(key.material.emissiveIntensity,0);
+    }
+  }
+  // The instrument and the star above it are still separate trail targets.
+  frameTrail(camera,ridgeX,cameraDepth(camera.aspect,'wide'),0);
+  for(const [height,depth,hit] of [[1.3,-3.95,true],[4.1,-7.16,false]]) {
+    const pos=project(ridgeX,height,trail(ridgeX)+depth);
+    pointer.setFromCamera(pos,camera);
+    assert.equal(piano.hit(pointer),hit);
+  }
 });
