@@ -4,12 +4,12 @@ import { PerspectiveCamera, Scene, Vector3 } from 'three';
 import { cameraDepth, frameTrail } from '../meadow/framing.js';
 import { shapes } from '../meadow/shapes.js';
 import { toilet } from '../meadow/toilet.js';
-import { playground, trail, pathFloor, millX, theatreX, toiletX, toiletPath, cannonX, ridgeX, pond, tree, cottages, doorstep } from '../meadow/trail.js';
+import { playground, trail, pathFloor, millX, theatreX, toiletX, toiletPath, cannonX, eggX, ridgeX, pond, tree, cottages, doorstep } from '../meadow/trail.js';
 
 const tick=sim=>sim.step(1/120);
 
 test('landmarks wait for real steps, then leave the same friend on the local trail without care',()=>{
-  for(const x of [millX,theatreX,toiletX,cannonX,ridgeX]) {
+  for(const x of [millX,theatreX,toiletX,cannonX,eggX,ridgeX]) {
     const events=[];
     const sim=playground(kind=>events.push(kind),()=>.5);
     const {p}=sim;

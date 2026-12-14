@@ -35,8 +35,20 @@ export const updates = `
   </section>
   <section>${petArt(2)}
     <div><h4>Shower time in World</h4>
-      Tap the <b>Cleaning Station</b> past the <b>Food Cannon</b> in <b>World</b> and watch your friend walk up to the shower.
+      Tap the <b>Cleaning Station</b> past the <b>Egg Machine</b> in <b>World</b> and watch your friend walk up to the shower.
       Turn the dial, rub in shampoo, scrub with the toothbrush and try the hairdryer for a fluffy finish!
+    </div>
+  </section>
+  <section>${petArt(6)}
+    <div><h4>Turn the Egg Machine crank</h4>
+      In <b>World</b>, bounce into <b>Lily Pond</b> or try a <b>Food Cannon</b> challenge and flush at the <b>Toilet</b> to earn Egglets.
+      Tap the pink <b>Egglets</b> counter at the top of the trail to visit the <b>Egg Machine</b>, spend 10 Egglets and hatch a friend!
+    </div>
+  </section>
+  <section>${petArt(2)}
+    <div><h4>Back on the trail</h4>
+      In <b>World</b>, tap the cottage beside the <b>Egg Machine</b> to visit it.
+      Reload older tabs before playing again so your Egglets and new progress stay together.
     </div>
   </section>
   <section>${petArt(3)}

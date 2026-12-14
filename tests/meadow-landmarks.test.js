@@ -5,7 +5,8 @@ import { shapes } from '../meadow/shapes.js';
 import { landscape } from '../meadow/landscape.js';
 import { landmarks } from '../meadow/landmarks.js';
 import { cameraDepth, frameTrail } from '../meadow/framing.js';
-import { trail, level, ridgeX, millX, groveX } from '../meadow/trail.js';
+import { eggMachine } from '../meadow/egg-machine.js';
+import { eggX, trail, level, ridgeX, millX, groveX } from '../meadow/trail.js';
 
 function build() {
   const scene=new T.Scene(),kit=shapes();
@@ -69,4 +70,57 @@ test('reduced motion gives a single change on tap without continuous animation',
   const rotations=[wheel.rotation.toArray(),star.rotation.toArray()];
   places.animate(0,1,true);
   assert.deepEqual([wheel.rotation.toArray(),star.rotation.toArray()],rotations);
+});
+
+test('the Egg Machine accepts taps on its globe but leaves the hillside door clear',()=>{
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,390/844,.1,150);
+  const machine=eggMachine(scene,shapes());
+  frameTrail(camera,eggX,cameraDepth(camera.aspect,'wide'),0);
+  machine.update(camera,0,true);
+  scene.updateMatrixWorld();
+  const pointer=new T.Raycaster();
+  function tap(x,y) {
+    pointer.setFromCamera(new T.Vector2(2*x/390-1,1-2*y/844),camera);
+    return machine.hit(pointer);
+  }
+  assert.equal(tap(305,364),false); // Door of the cottage at x=78.
+  assert.equal(tap(195,380),true);
+});
+
+test('the Egg Machine finishes one roll per turn and skips animation for reduced motion',()=>{
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,390/844,.1,150);
+  const project=(x,y,z)=>new T.Vector3(x,y,z).project(camera);
+  const egg={tier:1,count:2,marks:1};
+  let deliveries=0;
+  const ui={
+    position(centre,radius,first) {
+      assert.ok(radius>0 && Number.isFinite(first.y) && Number.isFinite(centre.x));
+    },
+    settled(){deliveries++;machine.set('ready',egg);}
+  };
+  const machine=eggMachine(scene,shapes(),ui,project);
+  function step(quiet=false){
+    frameTrail(camera,eggX,cameraDepth(camera.aspect,'wide'),0);
+    machine.update(camera,.05,quiet);
+  }
+  machine.set('idle',egg);
+  step(true);
+  machine.set('roll',egg);
+  for(let i=0;i<10;i++)step();
+  assert.equal(deliveries,0);
+  for(let i=0;i<30;i++)step();
+  assert.equal(deliveries,1);
+  machine.set('roll',egg);
+  step(true);
+  assert.equal(deliveries,2);
+  machine.set('shell',egg);
+  step(true);
+  machine.set('welcome',egg);
+  step();
+  assert.ok(machine.revealing && machine.seat.size<1);
+  step(true);
+  assert.ok(machine.seat.size>=1);
+  machine.set('',egg);
+  step(true);
+  assert.equal(machine.busy,false);
 });

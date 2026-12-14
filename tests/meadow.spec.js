@@ -20,7 +20,7 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   let loaded=false;
-  page.on('request',req=>{if (req.url().endsWith('/meadow.min.js')) loaded=true;});
+  page.on('request',req=>{if (new URL(req.url()).pathname.endsWith('/meadow.min.js')) loaded=true;});
   await page.goto('/#remote');
   const enter=page.getByRole('button',{name:'World',exact:true});
   await expect(enter).toBeVisible();
@@ -30,7 +30,8 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   const view=page.locator('#meadow');
   if (supported) {
     await expect(view).toHaveAttribute('data-ready','true',{timeout:12000});
-    await expect(view.locator('button:visible')).toHaveCount(3);
+    await expect(view.locator('button:visible')).toHaveCount(4);
+    await expect(view.locator('[data-meadow=machine]')).toHaveText('0 Egglets');
     const picker=view.locator('.meadowPick');
     await expect(picker).toHaveText('Pip');
     await shortcut(page,'next');
@@ -318,11 +319,11 @@ test('the hillside Toilet keeps a surprise across reloads and pays out once on a
   await page.mouse.down();
   await page.mouse.move(270,253,{steps:4});
   await page.mouse.up();
-  await expect(panel).toContainText('Egg ready');
-  await panel.getByRole('button',{name:'Back to World'}).tap();
+  await expect(panel).toContainText('10 Egglets');
+  await panel.locator('[data-leave]').tap();
   await canvas.tap({position:{x:270,y:145}});
   await expect(panel).toContainText('Hungry!');
-  expect(await save()).toMatchObject({stars:3,play:{flush:false,meal:'',ready:1,found:['chilli']}});
+  expect(await save()).toMatchObject({stars:3,play:{flush:false,meal:'',ready:0,egglets:10,found:['chilli']}});
 });
 
 async function visitCounter(page) {
@@ -427,7 +428,7 @@ test('shake, tickle, change food and guest turns respect the shared Care save',a
   await expect(page.locator('#meadow output')).toHaveText('3');
 });
 
-test('Screen and With Furby tips follow all nine stops without blocking the trail',async({page})=>{
+test('Screen and With Furby tips follow all ten stops without blocking the trail',async({page})=>{
   test.setTimeout(80000);
   await page.goto('/#world');
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
@@ -436,7 +437,7 @@ test('Screen and With Furby tips follow all nine stops without blocking the trai
   await page.keyboard.press('ArrowLeft');
   await expect(view.locator('strong')).toHaveText('Movie Theatre');
   await page.keyboard.press('ArrowLeft');
-  for(const [i,part] of ['sails','TV','apple','mushroom','water','toilet','cannon','shower','rainbow'].entries()){
+  for(const [i,part] of ['sails','TV','apple','mushroom','water','toilet','cannon','Egg Machine','shower','rainbow'].entries()){
     if(i)await page.keyboard.press('ArrowRight');
     await expect(hints.locator('.screenHint')).toContainText(part);
     await expect(hints.locator('.toyHint b')).toHaveText('With Furby');
@@ -487,6 +488,8 @@ test('Cleaning Station follows each friend from the trail to Care and back',asyn
   await page.keyboard.press('l');
   await expect(title).toHaveText('Food Cannon');
   await shortcut(page,'right');
+  await expect(title).toHaveText('Egg Machine');
+  await shortcut(page,'right');
   await expect(title).toHaveText('Cleaning Station');
   await view.locator('canvas').tap({position:{x:270,y:169}});
   const meter=room.getByRole('meter',{name:'Cleanliness'});
@@ -506,9 +509,11 @@ test('Cleaning Station follows each friend from the trail to Care and back',asyn
   await tap('[data-switch]');
   await expect(room).toContainText('Guest');
   await expect(meter).toBeHidden();
+  const balance=(await save()).play.egglets;
   for(const selector of ['[data-drop=cool]','[data-bath=shampoo]','[data-bath=brush]','[data-bath=dry]'])await tap(selector);
   await expect(room).toContainText('squeaky clean');
   expect((await save()).stars).toBe(3);
+  expect((await save()).play.egglets).toBe(balance);
   expect((await save()).pets.map(p=>p.bath)).toEqual(['brush','shampoo']);
   await tap('[data-switch]');
   await expect(room).toContainText('Pip');
@@ -532,6 +537,7 @@ test('Cleaning Station follows each friend from the trail to Care and back',asyn
   await tap('[data-repeat]');
   await tap('[data-bath=dry]');
   await expect(room).toContainText('Pip is squeaky clean! +1');
+  expect((await save()).play.egglets).toBe(balance+7); // Bath, daily task and a fulfilled wish.
   await expect(meter).toHaveJSProperty('value',95);
   expect(await save()).toMatchObject({stars:4,today:['clean'],pets:[{bath:'',clean:95,hugs:1},{bath:'shampoo',clean:50}]});
   await page.keyboard.press('Escape');
@@ -683,9 +689,162 @@ test('tap a trail friend to inspect and care for just that friend, including on 
   expect(await save()).toEqual(s);
 });
 
+async function eggMachine(page,seed) {
+  if(seed) {
+    await page.goto('/#home');
+    await page.evaluate(([key,state])=>localStorage.setItem(key,JSON.stringify(state)),[worldKey,seed]);
+    await page.reload();
+    await page.goto('/#world');
+  }
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.keyboard.press('e');
+  await expect(view.locator('strong')).toHaveText('Egg Machine');
+  await view.locator('canvas').tap({position:{x:270,y:175}});
+  const panel=view.locator('.hatchery');
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+test('earn and hatch a first egg without leaving the same 3D World',async({page})=>{
+  test.setTimeout(90000);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow'),machine=view.locator('.hatchery');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  const canvas=await view.locator(':scope > canvas').elementHandle();
+  await shortcut(page,'next');
+  await expect(view.locator('.meadowPick')).toContainText('Guest');
+  await shortcut(page,'machine');
+  await expect(machine).toContainText('0 Egglets');
+  await machine.getByRole('button',{name:'World',exact:true}).tap();
+  await expect(machine).toBeHidden();
+  await expect(view.locator('strong')).toHaveText('Egg Machine');
+  expect(await canvas.evaluate(node=>node.isConnected)).toBe(true);
+  await expect(page).toHaveURL(/#world$/);
+  await shortcut(page,'machine');
+  await machine.getByRole('button',{name:'Food Cannon'}).tap();
+  await expect(view.locator('.meadowPick')).toHaveText('Pip');
+  await serve(page,'chilli');
+  await view.getByRole('button',{name:'Pull tail'}).tap();
+  await expect(view.locator('.meadowCounter')).toContainText('+6 Egglets · 6 total');
+  await view.locator('[data-toilet]').tap();
+  await view.getByRole('button',{name:'Help Furby go'}).tap();
+  await view.getByRole('button',{name:'Flush'}).tap();
+  await expect(view.locator('.meadowToilet')).toContainText('+4 Egglets');
+  await view.locator('.meadowToilet').getByRole('button',{name:'Egg Machine'}).tap();
+  await expect(machine).toContainText('10 Egglets');
+  await machine.locator('[data-spin]').tap();
+  await machine.getByRole('button',{name:/Lay egg/}).tap();
+  for(let tap=0;tap<3;tap++)await machine.locator('[data-shell]').tap();
+  await expect(machine).toContainText('Welcome, Pebble!');
+  await machine.getByRole('button',{name:'Play together'}).tap();
+  await expect(view.locator('.meadowPick')).toHaveText('Pebble');
+  await page.keyboard.press('i');
+  await expect(view.locator('.friendPanel').getByRole('meter',{name:'Cleanliness'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(view.locator('[data-meadow=machine]')).toHaveText('0 Egglets');
+  expect(await canvas.evaluate(node=>node.isConnected)).toBe(true);
+  await expect(page).toHaveURL(/#world$/);
+  expect(await meal(page)).toMatchObject({egglets:0,ready:0,eggs:[1,0,0]});
+});
+
+test('a mushroom ride pays on landing and repeats after the daily wash',async({page})=>{
+  test.setTimeout(100000);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow'),balance=view.locator('[data-meadow=machine]');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.setViewportSize({width:320,height:568});
+  await expect(balance).toBeInViewport({ratio:1});
+  await balance.tap();
+  await view.getByRole('button',{name:'Bounce +2',exact:true}).tap();
+  await expect(balance).toHaveText('5 Egglets',{timeout:40000});
+  await page.keyboard.press('b');
+  await expect(balance).toHaveText('7 Egglets',{timeout:30000});
+  await shortcut(page,'machine');
+  await expect(view.locator('.hatchery')).toContainText('7 Egglets');
+  expect((await meal(page)).egglets).toBe(7);
+});
+
+test('a circular turn pays once, a cancelled turn costs nothing and Care can finish the shell',async({page})=>{
+  test.setTimeout(90000);
+  const panel=await eggMachine(page,{play:{egglets:23}});
+  const wheel=panel.locator('[data-wheel]');
+  await expect(wheel).toBeVisible();
+  const box=await wheel.boundingBox();
+  const point=i=>page.mouse.move(box.x+box.width*(.5+.3*Math.cos(i*Math.PI/6)),box.y+box.height*(.5+.3*Math.sin(i*Math.PI/6)));
+  await point(0);
+  await page.mouse.down();
+  for(let i=1;i<=7;i++)await point(i);
+  await page.mouse.up();
+  expect((await meal(page)).egglets).toBe(23);
+  await point(0);
+  await page.mouse.down();
+  for(let i=1;i<=12;i++)await point(i);
+  await page.mouse.up();
+  await expect(panel).toContainText('Egg ready!');
+  await expect(panel).toContainText('13 Egglets');
+  await panel.locator('[data-spin]').evaluate(button=>button.click());
+  expect(await meal(page)).toMatchObject({egglets:13,ready:1,cracks:-1});
+  await panel.locator('[data-basket]').tap();
+  await panel.locator('[data-shell]').tap();
+  await expect(panel).toContainText('1/3');
+  await page.reload();
+  await eggMachine(page);
+  await panel.locator('[data-spin]').tap();
+  await expect(panel).toContainText('Finish your cracked shell');
+  await panel.locator('[data-nest]').tap();
+  await panel.locator('[data-shell]').tap();
+  await page.keyboard.press('Escape');
+  await page.goto('/#care');
+  await page.locator('[data-room=eggs]').tap();
+  await expect(page.locator('.careCall')).toContainText('2/3');
+  await page.locator('[data-do=crack]').tap();
+  await expect(page.locator('#petTitle')).toContainText('Pebble hatched');
+  expect(await meal(page)).toMatchObject({egglets:3,ready:1,cracks:-1,eggs:[1,0,0]});
+});
+
+test('an existing shell hatches on the trail without funds and survives leaving the reveal',async({page})=>{
+  test.setTimeout(90000);
+  const panel=await eggMachine(page,{stars:8,play:{ready:1,cracks:2,eggs:[1,1,0],egglets:9}});
+  await expect(panel.locator('[data-spin]')).toBeDisabled();
+  await expect(panel).toContainText('Hatch your egg or earn more Egglets');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await panel.locator('[data-nest]').press('Enter');
+  await expect(panel).toContainText('Diamond egg · 2/3');
+  await panel.locator('[data-shell]').tap();
+  await expect(panel).toContainText('Welcome, Frost! +3 ★ · Little Sprouts complete!');
+  await page.reload();
+  await expect(page.locator('.meadowPick')).toHaveText('Frost');
+  // The interrupted reveal uses full motion. Return to the usual instant
+  // navigation before checking the empty nest from the orchard.
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await eggMachine(page);
+  await expect(panel.locator('[data-nest]')).toBeHidden();
+  expect(await meal(page)).toMatchObject({egglets:9,ready:0,eggs:[1,1,1]});
+});
+
+test('a reunion keeps a nickname, awards one gift and brings the friend onto the trail',async({page})=>{
+  test.setTimeout(90000);
+  const panel=await eggMachine(page,{play:{eggs:[6,6,6],ready:1,cracks:2},pets:[{},{kind:6,name:'Rocky',away:true}]});
+  await panel.locator('[data-nest]').tap();
+  await panel.locator('[data-shell]').tap();
+  await expect(panel).toContainText('Welcome back, Rocky!');
+  await expect(panel).toContainText('Reunion gift · +2 supplies');
+  await panel.locator('[data-shell]').evaluate(button=>button.click());
+  await panel.getByRole('button',{name:'Play together'}).tap();
+  await expect(page.locator('.meadowPick')).toHaveText('Rocky');
+  const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey);
+  expect(saved.village.bag.fruit).toBe(2);
+  expect(saved.pets).toHaveLength(19);
+  expect(saved.pets[saved.active]).toMatchObject({kind:6,name:'Rocky',away:false});
+});
+
 test('a guest can eat, return to the Toilet and flush without using a saved meal',async({page})=>{
   test.setTimeout(90000);
-  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({play:{meal:'chilli',flush:true}})),worldKey);
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({play:{meal:'chilli',flush:true,egglets:7}})),worldKey);
   await page.goto('/#meadow');
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   const view=page.locator('#meadow');
@@ -713,5 +872,7 @@ test('a guest can eat, return to the Toilet and flush without using a saved meal
   await panel.locator('[data-use]').tap();
   await expect(panel).toContainText('All clean!');
   await expect(view.locator('output')).toHaveText('0');
-  expect(await meal(page)).toMatchObject({meal:'chilli',flush:true});
+  await panel.getByRole('button',{name:'Back to World'}).tap();
+  await expect(panel).toBeHidden();
+  expect(await meal(page)).toMatchObject({meal:'chilli',flush:true,egglets:7});
 });
