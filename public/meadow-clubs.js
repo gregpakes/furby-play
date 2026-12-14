@@ -39,8 +39,10 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
   }
   function show(id,travel=false){
     if(places[id].cost)goal=null;
+    // A repair updates the sign in place. Hiding it for even one frame
+    // would let a second tap pass through to the path behind it.
+    if(selected!==id)sign.style.visibility='hidden';
     selected=id;
-    sign.style.visibility='hidden';
     if(travel){
       root.querySelector('canvas').focus({preventScroll:true});
       scene().visit(id);
