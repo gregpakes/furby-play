@@ -398,7 +398,11 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   }
   showView();
   document.body.classList.add('inMeadow');
+  // Use the World button's tap before loading WebGL. Direct links can
+  // unlock on touch-up even if a swipe never generates a click.
+  if(!paused && navigator.userActivation?.isActive)sound.start();
   root.addEventListener('pointerdown',sound.start,{signal,capture:true});
+  root.addEventListener('touchend',sound.start,{signal,capture:true,passive:true});
   root.addEventListener('click',sound.start,{signal,capture:true});
   function say(text,delay=2100) {
     clearTimeout(toast);

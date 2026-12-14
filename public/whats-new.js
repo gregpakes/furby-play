@@ -3,6 +3,11 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(2)}
+    <div><h4>Music all along the trail</h4>
+      Tap <b>World</b> in Preview to hear the background tune change as you explore, even at <b>Lily Pond</b>. Use <b>World sounds</b> in Help to turn it off or on.
+    </div>
+  </section>
   <section>${petArt(1)}
     <div><h4>Play the rainbow</h4>
       In <b>World</b>, tap or swipe the rainbow from any angle to play music, drop a Furbling onto it for a slide or hold the golden star at <b>Rainbow Ridge</b> for a dance party.
