@@ -14,7 +14,7 @@ test('each nest family shares its meadow silhouette and keeps three distinct coa
   }
 });
 
-test('every friend has a complete model and the right forehead badge in both scenes',()=>{
+test('every friend has an antenna between the ears and the right forehead badge in both scenes',()=>{
   const kit=shapes();
   for (const kind of friends.keys()) {
     const scene=new T.Scene();
@@ -22,12 +22,18 @@ test('every friend has a complete model and the right forehead badge in both sce
     let stars=0;
     scene.traverse(mesh=>{if(mesh.geometry===kit.star) stars++;});
     assert.equal(stars,kind>=starCount?1:0);
+    const bulbs=scene.getObjectsByProperty('name','antennaBulb');
+    assert.equal(bulbs.length,1);
     for (const seated of [false,true]) {
       actor.pose({x:0,y:0,d:0,yaw:seated?Math.PI:0,roll:0,action:'idle',
         time:1,hop:0,blink:0,look:0,squash:0,delighted:0,seated},false,.3,false);
       const box=new T.Box3().setFromObject(scene);
       assert.ok(box.min.toArray().concat(box.max.toArray()).every(Number.isFinite));
       assert.ok(box.max.y>1 && box.max.y<(seated?1.5:2.25));
+      const bulb=bulbs[0].getWorldPosition(new T.Vector3());
+      const ears=[-1,1].map(side=>actor.earPoint(side,new T.Vector3()).x);
+      assert.ok(bulb.x>Math.min(...ears) && bulb.x<Math.max(...ears));
+      assert.ok(bulb.y>(seated?1:1.6));
     }
   }
 });
