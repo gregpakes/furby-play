@@ -6,6 +6,7 @@ export const updates = `
   <section>${petArt(0)}
     <div><h4>On the way to World</h4>
       If <b>World</b> takes a moment to open, your selected Furbling now keeps you company while the trail loads.
+      You can still tap <b>Connect Furby</b> and see pairing messages while you wait.
     </div>
   </section>
   <section>${petArt(0)}

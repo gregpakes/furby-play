@@ -312,8 +312,17 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     if (location.hash==='#library' || location.hash==='#furbish') history.replaceState(null,'','#world');
     scene?.library(false);
     sound.pause(paused);
-    canvas.focus({preventScroll:true});
     onLibraryExit();
+    if (!signal.aborted && !loading.isConnected) canvas.focus({preventScroll:true});
+  }
+  function finishLoading() {
+    if (!loading.isConnected) return;
+    loading.remove();
+    // Both an early Library exit and a rebuild after a save in another tab
+    // start at the door. Respect any control the player focused meanwhile.
+    if (startAtLibrary && !reading && document.activeElement===document.body) {
+      canvas.focus({preventScroll:true});
+    }
   }
   leaveLibrary.addEventListener('click',closeLibrary,{signal});
   const cinema=document.getElementById('cinema');
@@ -470,7 +479,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
   }
   function unavailable() {
     if (signal.aborted) return;
-    loading.remove();
+    finishLoading();
     clearTimeout(toast);
     if (profile.active) profile.close();
     if (watching) movies(false);
@@ -573,7 +582,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
       cue:sound.cue
     });
     if (!scene) return unavailable();
-    loading.remove();
+    finishLoading();
     root.dataset.ready='true';
     refreshMeters();
     balance.disabled=false;
