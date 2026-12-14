@@ -80,21 +80,21 @@ export function shapes() {
       }
     };
   }
-  function plant(shape,color,x,y,z,w,h=w,d=w,rz=0,ry=0,rx=0) {
-    const key=shape.id+':'+Math.floor((x+4)/8)+':'+(z<-6?'far':'near');
-    if (!squads.has(key)) squads.set(key,{shape,items:[]});
+  function add(batches,shape,color,x,y,z,w,h=w,d=w,rz=0,ry=0,rx=0) {
+    const key=batches===squads?shape.id+':'+Math.floor((x+4)/8)+':'+(z<-6?'far':'near'):shape.id;
+    if (!batches.has(key)) batches.set(key,{shape,items:[]});
     temp.position.set(x,y,z);
     temp.rotation.set(rx,ry,rz,'YXZ');
     temp.scale.set(w,h,d);
     temp.updateMatrix();
     const item={matrix:temp.matrix.clone(),color:new T.Color(color),animated:!!moving};
-    squads.get(key).items.push(item);
+    batches.get(key).items.push(item);
     moving?.push(item);
   }
-  function batch(scene) {
-    for (const {shape,items} of squads.values()) {
+  function batch(scene,batches=squads) {
+    for (const {shape,items} of batches.values()) {
       const mesh=new T.InstancedMesh(shape,shape.attributes.color?tinted:paint,items.length);
-      mesh.castShadow=true;
+      mesh.castShadow=batches===squads;
       mesh.receiveShadow=true;
       items.forEach((item,index)=>{
         mesh.setMatrixAt(index,item.matrix);
@@ -103,12 +103,30 @@ export function shapes() {
       });
       scene.add(mesh);
     }
-    squads.clear();
+    batches.clear();
   }
-  return {egg,round,leaf,bud,stem,box,cone,star,ring,part,group,plant,batch,spring};
+  // Batch the pieces of a moving prop in local space. Keep it out of
+  // the baked shadow map so it can't leave a shadow behind as it moves.
+  function assemble(parent,build) {
+    const pieces=new Map();
+    build(add.bind(null,pieces));
+    batch(parent,pieces);
+  }
+  return {egg,round,leaf,bud,stem,box,cone,star,ring,part,group,plant:add.bind(null,squads),batch,spring,assemble};
 }
 
-export function shadow(parent) {
+export function glint() {
+  const star=new T.Shape();
+  for (let i=0;i<8;i++) {
+    const a=i*Math.PI/4,r=i%2?.28:1;
+    if (!i) star.moveTo(1,0);
+    else star.lineTo(r*Math.cos(a),r*Math.sin(a));
+  }
+  star.closePath();
+  return new T.ShapeGeometry(star);
+}
+
+export function radialTexture() {
   const data=new Uint8Array(64*64*4);
   for(let i=0;i<4096;i++) {
     const r=Math.hypot(i%64-31.5,Math.floor(i/64)-31.5)/32;
@@ -117,6 +135,11 @@ export function shadow(parent) {
   const map=new T.DataTexture(data,64,64);
   map.magFilter=T.LinearFilter;
   map.needsUpdate=true;
+  return map;
+}
+
+export function shadow(parent) {
+  const map=radialTexture();
   const mesh=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({
     map,color:0x562234,transparent:true,depthWrite:false
   }));

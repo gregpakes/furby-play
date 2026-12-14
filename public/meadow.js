@@ -46,7 +46,7 @@ export function meadow(island,state,connection,store,showMovies) {
         <button data-view="far">Far</button>
       </fieldset>
       <p>Swipe to explore. Tap the path to walk. Hug a friend with a tap or flick them into the air.</p>
-      <p>Tap the big TV for Movie Theatre, an apple tree for a snack or a mushroom for a bounce.</p>
+      <p>Tap the TV for Movie Theatre, the apple tree for a snack or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
       <p>Tap the name to switch friends, the target to find them or the horn to call everyone. Guests don’t earn stars.</p>
       <div class="meadowOptions">
         <button data-meadow="hide">Hide buttons</button>

@@ -42,3 +42,10 @@ test('swipes still explore in stages and short hops leave the camera alone',()=>
   assert.equal(followAim(0,4,22),1.35);
   assert.ok(followAim(0,4,7)>3.5);
 });
+
+test('a friend in view can approach the grove without pulling the camera back to the orchard',()=>{
+  assert.equal(followAim(9,0,26,'spring'),9);
+  assert.equal(followAim(9,0,8,'spring'),2);
+  assert.equal(followAim(9,8.1,26),9);
+  assert.ok(followAim(9,14,26)>9);
+});

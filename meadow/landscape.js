@@ -55,6 +55,12 @@ export function landscape() {
       const t=.42+.68*y;
       return [t,t*.9,t*.64+.34];
     });
+  const stalk=paint(profile([[1.28,0],[1.14,.12],[.85,.29],[.68,.58],[.76,.8],[1,1]]),
+    (x,y,z,a,p,i)=>{
+      p.setX(i,x+.38*Math.sin(5*y));
+      const t=.8+.21*Math.sin(4*y)+.041*Math.sin(9*a+y*3);
+      return [t,t*.91,t*.88];
+    });
   const bluff=paint(profile([[.84,0],[.99,.32],[.94,.51],[1,.56],[.9,.78],[.99,.93],[.87,1],[0,1]],16),
     (x,y,z,a,p,i)=>{
       const seam=Math.sin(6*a+y);
@@ -62,7 +68,7 @@ export function landscape() {
       const t=.69+.12*seam+.07*Math.cos(y*13);
       return [t,t,.26+.8*t];
     });
-  return {peak,crown,wood,roof,mushroom,bluff};
+  return {peak,crown,wood,roof,mushroom,stalk,bluff};
 }
 
 // Tileable short brush marks. Wrapping the tips keeps neighbouring strips

@@ -22,7 +22,9 @@ export function panScale(width,pixelsPerMetre) {
 
 // Let a short hop play out inside the frame. Reserve room for the character
 // and the camera's easing distance during the fastest throw on a phone.
-export function followAim(previous,x,span) {
-  const room=clamp((span-5)*.2,0,2.65);
+export function followAim(previous,x,span,destination) {
+  // Keep a tapped cap in view while a visible friend walks towards it.
+  // Off-screen friends enter at the edge, then we track the actual bounce.
+  const room=destination==='spring'?Math.max(0,span*.5-2):clamp((span-5)*.2,0,2.65);
   return clamp(previous,x-room,x+room);
 }

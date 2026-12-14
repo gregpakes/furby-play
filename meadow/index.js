@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { shapes } from './shapes.js';
+import { shapes, glint } from './shapes.js';
 import { friend } from './friend.js';
 import { scenery } from './scenery.js';
 import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water } from './trail.js';
@@ -23,7 +23,7 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view,o
   const {members,step,gather}=company(cast.length,event);
   const actors=cast.map(member=>friend(scene,kit,member));
   const stage=theatre(scene,kit,actors);
-  const {animate,impact}=scenery(scene,kit);
+  const {animate,impact,places}=scenery(scene,kit);
   let current=0, {p,walk,greet,hold,launch}=members[0];
   function choose(index) {
     if (index===current) return;
@@ -159,6 +159,9 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view,o
         walk(x,-.35,'spring');follow=true;return;
       }
     }
+    if(places.tap(ray.ray,reduced.matches))return;
+    const target=places.groveTarget(ray.ray);
+    if(target!==undefined){walk(target,-.35,'spring');follow=true;return;}
     // Intersect the ray with the undulating path by refining its height.
     if (ray.ray.direction.y>-.06) return;
     let x=cam,d=0;
@@ -271,7 +274,7 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view,o
     for(let left=stage.busy?0:dt;left>0;left-=1/120)step(Math.min(left,1/120),reduced.matches);
     if (follow) {
       velocity=0;
-      aim=followAim(aim,p.x,w/scale());
+      aim=followAim(aim,p.x,w/scale(),members[current].destination);
       if (p.action==='idle'||p.action==='eating') follow=false;
     } else if (Math.abs(velocity)>.01) {
       aim=bounds(aim+velocity*dt);
@@ -290,7 +293,7 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view,o
     const night=stage.update(camera,dt,reduced.matches);
     scene.fog.near+=night*48;
     scene.fog.far+=night*48;
-    animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night);
+    animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
     look*=Math.exp(-dt*1.25);
     if (night>.5) stage.audience(reduced.matches);
     else for (let i=0;i<members.length;i++) {
@@ -359,14 +362,7 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view,o
 // Stars left behind on a throw live in the world, so the trail still
 // describes the arc when the camera catches up. One draw call per trail.
 function flightTrail(scene,camera) {
-  const star=new T.Shape();
-  for (let i=0;i<8;i++) {
-    const a=i*Math.PI/4,r=i%2?.28:1;
-    if (!i) star.moveTo(1,0);
-    else star.lineTo(r*Math.cos(a),r*Math.sin(a));
-  }
-  star.closePath();
-  const stars=new T.InstancedMesh(new T.ShapeGeometry(star),new T.MeshBasicMaterial({color:0xfffbd1}),18);
+  const stars=new T.InstancedMesh(glint(),new T.MeshBasicMaterial({color:0xfffbd1}),18);
   stars.frustumCulled=false;
   scene.add(stars);
   const temp=new T.Object3D();

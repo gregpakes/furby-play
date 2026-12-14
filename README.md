@@ -140,6 +140,8 @@ Open **World → 3D Meadow** and swipe sideways to explore six places from Windm
 
 Friends from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
+Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your friend to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
+
 The camera starts on **Wide**. Tap **?** to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
 
 From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or tap the TV beside **?** from anywhere on the trail. Choose a clip to watch with your friends. The orange arrow returns to the clips. **Meadow** brings you back to where you were on the trail.
