@@ -3018,3 +3018,63 @@ test('the World Toilet recognises an existing pickup or a fresh grip and still w
   await page.evaluate(()=>report([33,0,12,0,1]));
   await expect(panel).toContainText('Rainbow!');
 });
+
+async function readyForToiletTrip(page) {
+  await page.setViewportSize({width:390,height:320});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return null;
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  await page.keyboard.press('l');
+  await page.keyboard.press('l');
+  await view.locator('[data-treat=apple]').tap();
+  await view.locator('[data-meadow=fire]').tap();
+  await expect(view.locator('[data-toilet]')).toBeVisible();
+
+  // Animate only the trip under test, starting with a fully open counter.
+  // WebKit updates existing media queries on the next frame.
+  const motion=await page.evaluateHandle(()=>matchMedia('(prefers-reduced-motion: reduce)'));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.waitForFunction(query=>!query.matches,motion);
+  return view;
+}
+
+test('a pickup leaving the Food Cannon survives Find friend on the way to the Toilet',async({page})=>{
+  test.setTimeout(90000);
+  const view=await readyForToiletTrip(page);
+  if (!view) return;
+  // The toy reports a short pulse while the camera is still pulling back.
+  await view.locator('[data-toilet]').evaluate(button=>{
+    button.click();
+    report([33,0,0,64,1]);
+    report([33,0,0,0,1]);
+  });
+  await expect(view.locator('strong')).toHaveText('Toilet',{timeout:30000});
+  await expect(view.locator('.meadowToilet')).toBeHidden();
+  await page.keyboard.press('f');
+  await expect(view.locator('.meadowToilet')).toBeVisible({timeout:30000});
+  await expect(view.locator('.meadowToilet')).toContainText('squeeze a side');
+  await page.evaluate(()=>report([33,0,4,0,1]));
+  await expect(view.locator('.meadowToilet')).toContainText('Rainbow!',{timeout:10000});
+});
+
+test('Escape cancels the next destination while the camera leaves the Food Cannon',async({page})=>{
+  test.setTimeout(60000);
+  const view=await readyForToiletTrip(page);
+  if (!view) return;
+  await view.locator('[data-toilet]').evaluate(button=>{
+    button.click();
+    window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+  });
+  // Once the exit walk finishes, a head pat should reach the trail again.
+  // An uncancelled transfer suppresses these inputs until the Toilet opens.
+  await expect.poll(()=>view.locator('[role=status]').evaluate(status=>{
+    report([33,0,0]);
+    report([33,0,1]);
+    return status.textContent;
+  }),{timeout:15000}).toContain('Big hugs!');
+  await expect(view.locator('strong')).toHaveText('Food Cannon');
+  await expect(view.locator('.meadowToilet')).toBeHidden();
+});

@@ -264,7 +264,7 @@ export function meadow(island,state,connection,persist,showMovies,light) {
     // Earning shortcuts use a resident. A guest's own meal and trip to
     // the Toilet stay with that guest, including on the walk back.
     const index=hatchery.active?cast.findIndex(member=>member.slot===state.active):selected;
-    const enter=()=>scene.visit(place,index);
+    const enter=earlyPickup=>scene.visit(place,index,earlyPickup);
     hint.textContent='';
     if(counter.active)return counter.close(enter);
     if(loo.active)return loo.close(enter);
