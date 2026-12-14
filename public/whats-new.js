@@ -6,7 +6,7 @@ export const updates = `
   <section>${petArt(6)}
     <div><h4>Turn the Egg Machine crank</h4>
       In <b>World</b>, bounce into <b>Lily Pond</b> or try a <b>Food Cannon</b> challenge and flush at the <b>Toilet</b> to earn Egglets.
-      Tap your Egglet count to visit the <b>Egg Machine</b>, spend 10 Egglets and hatch a friend!
+      Tap the pink <b>Egglets</b> counter at the top of the trail to visit the <b>Egg Machine</b>, spend 10 Egglets and hatch a friend!
     </div>
   </section>
   <section><svg viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>

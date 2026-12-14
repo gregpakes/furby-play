@@ -234,10 +234,12 @@ test('a phone reaches Play and care from Home and still shares progress with Wor
   await expect(page.locator('.garden')).toBeVisible();
   await expect(page.locator('.valley,[data-place],#meadow')).toHaveCount(0);
   await page.locator('.careButtons [data-care=clean]').tap();
+  await expect(page.locator('#eggletNews')).toHaveText('+3 Egglets · 3 total');
   await page.goBack();
   await expect(page.locator('#home')).toBeVisible();
   await page.goBack();
   await expect(page.locator('#meadow output')).toHaveText('1');
+  await expect(page.locator('#meadow [data-meadow=machine]')).toHaveText('3 Egglets');
   await expect(page.locator('#worldMenu')).toBeHidden();
   await page.goForward();
   await expect(page.locator('#home')).toBeVisible();

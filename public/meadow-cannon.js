@@ -168,7 +168,8 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
     const reaction=recipes[dish]?.[3]??'Yum!';
     const opinion=taste?' '+taste.reply:'';
     const gain=pet?play.egglets-startBalance:0;
-    change('done',reaction+opinion+(gain?' +'+gain+' Egglets':'')+(earned?' +'+earned+' ★':''));
+    const reward=gain?' +'+gain+' Egglets · '+play.egglets+' total':'';
+    change('done',reaction+opinion+reward+(earned?' · +'+earned+' ★':''));
     light(4,signal);
   }
   get('[data-meadow=exitCannon]').addEventListener('click',()=>close(),{signal});

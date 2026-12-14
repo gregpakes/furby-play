@@ -110,6 +110,7 @@ function traitCard(p,solo) {
 export function world(connection, light, navigate, meadowMovies) {
   const root = el('world');
   let state = load();
+  let balance=state.play.egglets, rewardTimer;
   let discoveries=watchTraits(state);
   let newsTimer, giftTimer;
   const toy = connection.toy;
@@ -130,6 +131,7 @@ export function world(connection, light, navigate, meadowMovies) {
     `<button data-tab="${id}">${title}</button>`).join('')}
     </nav><h2 id="gamesTitle" hidden></h2><button data-page="games" hidden>‹ All games</button><b id="stars"></b></div>
     <div id="island"></div>
+    <div id="eggletNews" aria-live="polite"></div>
     <div id="traitNews" role="status" aria-atomic="true"></div>
     <p id="saveWarning" role="status" hidden>Progress lasts for this visit only. Safari couldn’t save it.</p>
     ${tripHelp()}`;
@@ -137,6 +139,7 @@ export function world(connection, light, navigate, meadowMovies) {
   const help = el('tripHelp');
   const queueBackup = backups(() => state, restored => {
     state = restored;
+    balance=state.play.egglets;
     discoveries=watchTraits(state);
     residents=gardenFriends(state);
     if (!root.hidden) show(tab,'Welcome back!');
@@ -169,6 +172,16 @@ export function world(connection, light, navigate, meadowMovies) {
     el('saveWarning').hidden = save(state);
     if (el('saveWarning').hidden) queueBackup();
     el('stars').textContent = '⭐ ' + state.stars;
+    // World shows rewards at the activity. Other screens share a short
+    // notice for all the rewards earned by this action, including daily goals.
+    const gain=state.play.egglets-balance;
+    balance=state.play.egglets;
+    if(gain>0 && !meadowView && !root.hidden) {
+      const notice=el('eggletNews');
+      notice.textContent='+'+gain+' Egglet'+(gain===1?'':'s')+' · '+balance+' total';
+      clearTimeout(rewardTimer);
+      rewardTimer=setTimeout(()=>notice.textContent='',2600);
+    }
   }
   function eggButton() {
     const count = nextStar(state);
@@ -418,6 +431,7 @@ export function world(connection, light, navigate, meadowMovies) {
       <p class="tip">Complete today’s three tasks for 2 bonus stars. Each task also earns a star.</p>`;
   }
   function show(next, text = '') {
+    el('eggletNews').textContent='';
     clearNews();
     help.close();
     pausedPlace=null;
@@ -721,6 +735,7 @@ export function world(connection, light, navigate, meadowMovies) {
   window.addEventListener('storage',event => {
     if (event.key !== worldKey) return;
     state = load();
+    balance=state.play.egglets;
     discoveries=watchTraits(state);
     residents=gardenFriends(state);
     if (!root.hidden && !game) show(tab);

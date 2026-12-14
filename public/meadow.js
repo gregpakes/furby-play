@@ -102,8 +102,9 @@ export function meadow(island,state,connection,persist,showMovies,light) {
   const balance=root.querySelector('[data-meadow=machine]');
   function showBalance() {
     const count=state.play.egglets;
-    balance.querySelector('span').textContent=count<eggCost?count+'/'+eggCost:String(count);
-    balance.title='Egg Machine · '+count+' Egglets';
+    balance.querySelector('span').textContent=count+' Egglet'+(count===1?'':'s');
+    balance.style.setProperty('--filled',Math.min(1,count/eggCost)*100+'%');
+    balance.title='Egg Machine · '+balance.textContent+' · '+eggCost+' per egg';
     balance.setAttribute('aria-label',balance.title);
   }
   function store() {
@@ -343,7 +344,9 @@ export function meadow(island,state,connection,persist,showMovies,light) {
   canvas.addEventListener('webglcontextlost',unavailable,{signal,once:true});
   canvas.addEventListener('pointerdown',()=>{if (scene) hint.textContent='';},{signal});
   controls.addEventListener('pointerdown',()=>{hint.textContent='';},{signal});
-  import('./meadow.min.js').then(({start})=>{
+  // Change the version when the interface between World and the cached
+  // renderer changes. This version adds direct visits to activities.
+  import('./meadow.min.js?v=2').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
       report,locationChanged,selectionChanged,view,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},

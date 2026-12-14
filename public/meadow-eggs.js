@@ -3,7 +3,7 @@ import { careStep, nextEgg, nextFamily, familyCount, treasures } from './progres
 
 export function hatcheryArt(icon) {
   return `<section class="hatchery" aria-label="Egg Machine" hidden>
-    <button data-back>${icon('left')} World</button>
+    <button data-exit-eggs>${icon('left')} World</button>
     <div class="eggBalance"><span></span><progress aria-label="Next egg" max="${eggCost}"></progress></div>
     <button data-wheel aria-label="Drag the crank in a circle"></button>
     <button data-basket aria-label="Bring first egg closer"></button>
@@ -22,7 +22,7 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
   const panel=root.querySelector('.hatchery'),toy=connection.toy;
   const get=s=>panel.querySelector(s);
   const wheel=get('[data-wheel]'),spin=get('[data-spin]'),nest=get('[data-nest]'),shell=get('[data-shell]');
-  const basket=get('[data-basket]'),back=get('[data-back]'),hint=get('p'),play=state.play;
+  const basket=get('[data-basket]'),back=get('[data-exit-eggs]'),hint=get('p'),play=state.play;
   const tau=2*Math.PI;
   let phase='',drag,paused=false;
   const contents=()=>({tier:nextEgg(play),count:play.ready,marks:play.cracks});
@@ -43,7 +43,9 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
     get('[data-station=bounce]').hidden=!low || !!play.ready;
     spin.hidden=!idle || low;
     spin.disabled=play.egglets<eggCost || play.ready>=maxEggs;
-    wheel.hidden=!idle || spin.disabled;
+    // The first frame projects the crank onto the screen. Until then the
+    // button would capture drags at the origin or its previous position.
+    wheel.hidden=true;
     shell.hidden=!close;
     basket.hidden=!(play.ready && (idle || ready));
     get('[data-rename]').hidden=!done;
@@ -164,7 +166,10 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
   return {open,close,settled,contents,get active(){return !!phase;},
     position({x,y},radius,first) {
       if(!basket.hidden)Object.assign(basket.style,{left:first.x+'px',top:first.y+'px',width:radius*1.4+'px',height:radius*1.4+'px'});
-      if(!drag && !wheel.hidden)Object.assign(wheel.style,{left:x+'px',top:y+'px',width:radius*2+'px',height:radius*2+'px'});
+      if(!drag && phase==='idle' && !spin.disabled) {
+        Object.assign(wheel.style,{left:x+'px',top:y+'px',width:radius*2+'px',height:radius*2+'px'});
+        wheel.hidden=false;
+      }
     },
     pause(value){paused=value;if(value)cancel();},
     touch(parts) {

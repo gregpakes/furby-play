@@ -20,7 +20,7 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   let loaded=false;
-  page.on('request',req=>{if (req.url().endsWith('/meadow.min.js')) loaded=true;});
+  page.on('request',req=>{if (new URL(req.url()).pathname.endsWith('/meadow.min.js')) loaded=true;});
   await page.goto('/#remote');
   const enter=page.getByRole('button',{name:'World',exact:true});
   await expect(enter).toBeVisible();
@@ -30,7 +30,8 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   const view=page.locator('#meadow');
   if (supported) {
     await expect(view).toHaveAttribute('data-ready','true',{timeout:12000});
-    await expect(view.locator('button:visible')).toHaveCount(4);
+    await expect(view.locator('button:visible')).toHaveCount(5);
+    await expect(view.locator('[data-meadow=machine]')).toHaveText('0 Egglets');
     const picker=view.locator('.meadowPick');
     await expect(picker).toHaveText('Pip');
     await shortcut(page,'next');
@@ -440,11 +441,17 @@ test('earn and hatch a first egg without leaving the same 3D World',async({page}
   await expect(view.locator('.meadowPick')).toContainText('Guest');
   await shortcut(page,'machine');
   await expect(machine).toContainText('0 Egglets');
+  await machine.getByRole('button',{name:'World',exact:true}).tap();
+  await expect(machine).toBeHidden();
+  await expect(view.locator('strong')).toHaveText('Egg Machine');
+  expect(await canvas.evaluate(node=>node.isConnected)).toBe(true);
+  await expect(page).toHaveURL(/#world$/);
+  await shortcut(page,'machine');
   await machine.getByRole('button',{name:'Food Cannon'}).tap();
   await expect(view.locator('.meadowPick')).toHaveText('Pip');
   await serve(page,'chilli');
   await view.getByRole('button',{name:'Pull tail'}).tap();
-  await expect(view.locator('.meadowCounter')).toContainText('+6 Egglets');
+  await expect(view.locator('.meadowCounter')).toContainText('+6 Egglets · 6 total');
   await view.locator('[data-toilet]').tap();
   await view.getByRole('button',{name:'Help Furby go'}).tap();
   await view.getByRole('button',{name:'Flush'}).tap();
@@ -457,7 +464,7 @@ test('earn and hatch a first egg without leaving the same 3D World',async({page}
   await expect(machine).toContainText('Welcome, Pebble!');
   await machine.getByRole('button',{name:'Play together'}).tap();
   await expect(view.locator('.meadowPick')).toHaveText('Pebble');
-  await expect(view.locator('[data-meadow=machine]')).toHaveText('0/10');
+  await expect(view.locator('[data-meadow=machine]')).toHaveText('0 Egglets');
   expect(await canvas.evaluate(node=>node.isConnected)).toBe(true);
   await expect(page).toHaveURL(/#world$/);
   expect(await meal(page)).toMatchObject({egglets:0,ready:0,eggs:[1,0,0]});
@@ -469,11 +476,13 @@ test('a mushroom ride pays on landing and repeats after the daily wash',async({p
   test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
   const view=page.locator('#meadow'),balance=view.locator('[data-meadow=machine]');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
-  await shortcut(page,'machine');
+  await page.setViewportSize({width:320,height:568});
+  await expect(balance).toBeInViewport({ratio:1});
+  await balance.tap();
   await view.getByRole('button',{name:'Bounce +2',exact:true}).tap();
-  await expect(balance).toHaveText('5/10',{timeout:40000});
+  await expect(balance).toHaveText('5 Egglets',{timeout:40000});
   await page.keyboard.press('b');
-  await expect(balance).toHaveText('7/10',{timeout:30000});
+  await expect(balance).toHaveText('7 Egglets',{timeout:30000});
   await shortcut(page,'machine');
   await expect(view.locator('.hatchery')).toContainText('7 Egglets');
   expect((await meal(page)).egglets).toBe(7);
@@ -483,6 +492,7 @@ test('a circular turn pays once, a cancelled turn costs nothing and Care can fin
   test.setTimeout(90000);
   const panel=await eggMachine(page,{play:{egglets:23}});
   const wheel=panel.locator('[data-wheel]');
+  await expect(wheel).toBeVisible();
   const box=await wheel.boundingBox();
   const point=i=>page.mouse.move(box.x+box.width*(.5+.3*Math.cos(i*Math.PI/6)),box.y+box.height*(.5+.3*Math.sin(i*Math.PI/6)));
   await point(0);

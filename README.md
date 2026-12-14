@@ -111,7 +111,7 @@ On a keyboard, use the left and right arrows to explore, N to switch friends, F 
 
 ### Egg Machine
 
-Tap the Egglet count in **World** (inside the **Backpack** on phones) or go one stop right of **Food Cannon** and tap the **Egg Machine**.
+Tap the pink **Egglets** counter at the top of **World** or go one stop right of **Food Cannon** and tap the **Egg Machine**.
 
 For a first egg with Pip, choose **Food Cannon** at the machine. Load the chilli, pull down and choose **Pull tail**. On a fresh save the challenge and first snack earn six Egglets. Choose **Toilet → Help Furby go → Flush** for four more from the flush and new surprise. Choose **Egg Machine** to return. You can also choose **Bounce +2** at the machine to ride the mushrooms into **Lily Pond** as often as you like. Guests play for fun, so these shortcuts use your own friend.
 
