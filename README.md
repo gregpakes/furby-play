@@ -68,7 +68,7 @@ Open **World** and swipe sideways to explore eight places from Windmill Hill to 
 
 Friends from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
-Try the winding paths that lead away from the main trail. Tap a cottage to send your selected friend up the hillside, then tap the grass in front of you to bring them back. Friends can also wander off the main path on their own.
+Try the winding paths that lead away from the main trail. Tap a cottage to send your selected friend up the hillside. They’ll pause at the door and walk back, or you can tap the grass to bring them back sooner. Friends can also wander off the main path on their own.
 
 Drag an apple from the tree into the basket to send a friend for fruit. You can also tap the basket, dew flowers or crystals. Tap a bottle or jar beside them for juice, shampoo or balm. When the timer finishes, tap the wrapped gift.
 
@@ -88,7 +88,7 @@ Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **M
 
 The camera starts on **Wide**. On phones choose **Help** in the backpack, or tap **?** on larger screens, to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
 
-From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or choose **TV** in the backpack on phones. On larger screens the TV sits beside **?**. Swipe across the posters or use the arrows to browse, then tap a poster to play. Your friends dance on the illuminated floor while the clip plays. The orange arrow returns to the clips. **World** brings you back to where you were on the trail.
+From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or choose **TV** in the backpack on phones. On larger screens the TV sits beside **?**. Swipe across the posters or use the arrows to browse, then tap a poster to play. Your friends dance on the illuminated floor while the clip plays. The orange arrow returns to the clips. **World** brings your friend back out onto the trail at the theatre.
 
 ![Movie Theatre with the meadow friends watching the screen](docs/meadow-theatre.webp)
 
@@ -113,9 +113,11 @@ Apple is a quick snack. The other seven treats lead to games. Use the on-screen 
 | Hot soup | Wipe away the steam. |
 | Juice | Rub the tummy to make juice spray. |
 
-**Change food** abandons the current challenge. **World** leaves it saved for the next visit to the cannon in either World or Care. Guests can play without changing your saved turn. **Another treat** starts a new round. **Toilet** takes you back to the hillside stop.
+**Change food** abandons the current challenge. **World** leaves it saved for the next visit to the cannon in either World or Care. Guests can play without changing your saved turn. **Another treat** starts a new round. **Toilet** takes your friend up the hillside and straight to the bowl.
 
-After feeding one of your friends, tap the **Toilet** and then the bowl to reveal a surprise. With a connected toy, lift Furby above the bowl, keeping the toy off the glass, then gently squeeze a side. If you’re already holding Furby, tap **I’m holding Furby**. Swipe down in the bowl, tap **Flush** or wiggle the antenna to earn a star and an egg in **Home → Play & care → Care → Egg nest**. You can leave a surprise and come back to it in either World or Care.
+If the **Toilet** says “Hungry!”, tap **Food Cannon**, tap **Apple**, then tap the red handle. One apple is enough. For other treats, finish the game first. Tap **Toilet**, then tap the bowl to reveal a surprise. Guests remember their own meals until you leave World. They can flush without earning stars or eggs or using a saved meal.
+
+With a connected toy, lift Furby away from the screen. The toy can report a pickup or grip but can’t tell where the bowl is. If the prompt stays on screen, tap **I’m holding Furby**. Then gently squeeze a side or tap the bowl. Swipe down in the bowl, tap **Flush** or wiggle the antenna to earn a star and an egg in **Home → Play & care → Care → Egg nest**. You can leave a surprise and come back to it in either World or Care.
 
 ![The Fireball surprise after a chilli snack in World](docs/meadow-toilet.webp)
 

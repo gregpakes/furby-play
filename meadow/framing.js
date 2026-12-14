@@ -15,7 +15,7 @@ export function frameTrail(camera,x,depth,lift) {
   const rise=hill*hill*(3-2*hill);
   camera.position.set(x+(1-rise)*3.94*Math.sin(x*.183),level(x)*.42+lift+.283*depth+1.38*rise,z*.39+depth);
   const marquee=clamp(1-Math.abs(x-theatreX)/7,0,1);
-  camera.lookAt(x,y+.154*depth+.93*marquee*marquee*(3-2*marquee)+2.39*rise,z);
+  camera.lookAt(x,y+.154*depth+.93*marquee*marquee*(3-2*marquee)+.96*rise,z);
   camera.updateMatrixWorld();
 }
 

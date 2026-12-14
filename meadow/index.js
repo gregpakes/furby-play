@@ -1,12 +1,12 @@
 import * as T from 'three';
 import { shapes, glint } from './shapes.js';
-import { friend } from './friend.js';
+import { friend, seatPose } from './friend.js';
 import { scenery } from './scenery.js';
 import { clubs } from './clubs.js';
 import { clubStage } from './club-stage.js';
 import { fishingSpot } from './fishing.js';
-import { clubSites, level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
-  cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
+import { clubSites, level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt, inPond,
+  millX, cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { theatre } from './theatre.js';
 import { company } from './company.js';
@@ -39,8 +39,11 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const {animate,impact,places,apples}=scenery(scene,kit);
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
+  let visitor=0,pickedUp=false;
+  const travelling=()=>['approach','depart'].includes(members[current].destination);
   function choose(index) {
     if (index===current) return;
+    members[current].cancelJourney();
     current=index;
     ({p,walk,greet,hold,launch}=members[index]);
     selectionChanged(index);
@@ -145,30 +148,57 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if(Object.values(village.trips).some(t=>t.helper===cast[current].slot))return;
     members[current].walk(x===pond?pond+2.95:x-2.65,.55,'errand');
   }
+  function browse(x) {
+    members[current].cancelJourney();
+    focus(x);
+  }
+  function visit(x,open,from) {
+    // A linked visit starts as soon as the player chooses the next room.
+    // A brief lift on the way out counts for the whole trip.
+    pickedUp=false;
+    function approach() {
+      focus(x);
+      // The TV shortcut can start anywhere in World.
+      if (x===theatreX && Math.abs(cam-x)>10) cam=x;
+      visitor=current;
+      members[current].journey(x,false,reduced.matches,()=>{
+        focus(x);
+        open(pickedUp);
+      });
+    }
+    if (from===undefined) approach();
+    else leave(from,approach);
+  }
+  function leave(x,then) {
+    focus(x);
+    members[visitor].journey(x,true,reduced.matches,then);
+  }
   function action(id) {
     if (gesture || stopped || paused) return;
+    if (id==='cancel') return members[current].cancelJourney();
     // The trail buttons return while the camera is still pulling back.
-    if (inRoom() && !['left','right','find','next','toilet','cannon'].includes(id)) return;
+    if (inRoom() && !['left','right','find','next','toilet','cannon','movies'].includes(id)) return;
     // Travel and selection don't interrupt the last part of a bite. The
     // snack keeps its original recipient even when switching quickly.
     if (food.busy && !['left','right','next','find'].includes(id)) return;
     dirty=true;
     if (id==='left'||id==='right') {
       const i=clamp(nearest(aim)+(id==='left'?-1:1),0,stops.length-1);
-      focus(stops[i][0]);
+      browse(stops[i][0]);
       if(aim===pond)invite(pond);
     } else if (id==='next') {
       choose((current+1)%members.length);
       focus(p.x);
-    } else if (id==='find') focus(p.x);
+    } else if (id==='find') {focus(p.x);follow=travelling();}
     else if (id==='call') {focus(cam);gather(cam,current);cue('call');}
+    else if (id==='movies') visit(theatreX,openMovies);
     else if (id==='toilet') {
-      if(Math.abs(cam-toiletX)<2)openToilet();
-      else focus(toiletX);
+      if(Math.abs(cam-toiletX)<2)visit(toiletX,openToilet);
+      else browse(toiletX);
     }
     else if (id==='cannon') {
-      if(Math.abs(cam-cannonX)<2)openCannon();
-      else focus(cannonX);
+      if(Math.abs(cam-cannonX)<2)visit(cannonX,openCannon);
+      else browse(cannonX);
     }
     else if (id==='hug') {focus(p.x);greet();}
     else if (id==='apple') {walk(tree+.82,.12,'apple');follow=true;}
@@ -199,7 +229,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   canvas.addEventListener('click',()=>{
     if (placeTap && !inRoom() && !paused) visits.tap(placeTap);
     placeTap=null;
-    if (screenTap && !stage.busy && !paused) openMovies();
+    if (screenTap) action('movies');
     screenTap=false;
   },{signal});
   function pointRay(q) {
@@ -210,8 +240,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   function tap(q) {
     pointRay(q);
     if (stage.hit(ray)) {screenTap=true;return;}
-    if (loo.hit(ray.ray)) return openToilet();
-    if (cannon.hit(ray.ray)) return openCannon();
+    if (loo.hit(ray.ray)) return visit(toiletX,openToilet);
+    if (cannon.hit(ray.ray)) return visit(cannonX,openCannon);
     const unit=scale();
     const apple=project(tree,pathFloor(tree,treeDepth)+3.05,trail(tree)+treeDepth+1.15);
     if (Math.hypot((q.x-apple.x)*.84,q.y-apple.y)<unit*2.64) return action('apple');
@@ -221,12 +251,17 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
         walk(x,-.35,'spring');follow=true;return;
       }
     }
-    if(places.tap(ray.ray,reduced.matches)){cue(cam<0?'spin':'shine');return;}
+    const landmark=places.target(ray.ray);
+    if(landmark!==undefined) return visit(landmark,()=>{
+      places.activate(landmark,reduced.matches);
+      cue(landmark===millX?'spin':'shine');
+    });
     const target=places.groveTarget(ray.ray);
     if(target!==undefined){walk(target,-.35,'spring');follow=true;return;}
     for(const x of cottages){
       const door=project(x,pathFloor(x,doorstep-2.17)+1.34,trail(x)+doorstep-2.17);
       if(Math.hypot(q.x-door.x,q.y-door.y)<Math.max(22,unit*1.04)){
+        focus(x);
         walk(x,doorstep,'visit');
         cue('call');
         return;
@@ -242,7 +277,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       else far=distance;
     }
     const x=bounds(projected.x);
-    walk(x,laneAt(x,projected.z-trail(x)));
+    const d=laneAt(x,projected.z-trail(x));
+    walk(x,d,inPond(x,d)?'swim':'walk');
   }
   function pickup(q,unit) {
     let index=hit(q),side=1,closest=Infinity;
@@ -291,7 +327,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if(button)draggedButton=false;
     e.currentTarget.setPointerCapture(e.pointerId);
     const q=point(e);
-    focus(cam);
+    browse(cam);
     if(!button)pointRay(q);
     const place=button?null:rod.hit(ray)?{rod:true}:destinations.hit(ray);
     const unit=scale(),{index:target,side}=button || place?{index:-1}:pickup(q,unit);
@@ -399,7 +435,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if (e.ctrlKey || gesture || inRoom() || course.active) return;
     e.preventDefault();
     visits.dismiss();
-    focus(aim+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/panScale(w,scale()));
+    browse(aim+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/panScale(w,scale()));
   },{passive:false,signal});
   function drawEffects(dt) {
     if (burst<=0) return;
@@ -438,7 +474,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if (!prepareFrame(elapsed)) return;
     dirty=false;
     // Substeps keep collisions stable when a frame runs late.
-    for(let left=inRoom()?0:dt;left>0;left-=1/120)step(Math.min(left,1/120),reduced.matches);
+    for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches);
     if (follow) {
       velocity=0;
       aim=followAim(aim,p.x,w/scale(),members[current].destination);
@@ -462,7 +498,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if (stop!==previousStop) { previousStop=stop;locationChanged(stops[stop][1],stop,stops.length); }
     const night=stage.update(camera,dt,reduced.matches);
     const counter=cannon.update(camera,dt,reduced.matches,night>.5);
-    loo.update(camera,dt,reduced.matches,night>.5 || counter);
+    loo.update(camera,dt,reduced.matches,night>.5 || counter>.46);
     destinations.frame(dt,reduced.matches);
     rod.frame(elapsed,reduced.matches);
     if(visits.anchor)visits.position(destinations.anchor(visits.anchor,project),w,h);
@@ -471,16 +507,20 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
     look*=Math.exp(-dt*1.25);
     food.draw(dt,reduced.matches);
-    if (night>.5) stage.audience(reduced.matches);
+    if (night) stage.audience(reduced.matches,visitor,members[visitor].p,night);
     else if(counter) {
-      actors.forEach((actor,i)=>{actor.visible=i===current;});
-      actors[current].pose(cannon.seat,reduced.matches,0,false);
+      actors.forEach((actor,i)=>{actor.visible=i===visitor;});
+      actors[visitor].pose(seatPose(members[visitor].p,cannon.seat,counter,.86),reduced.matches,0,false);
     }
     else for (let i=0;i<members.length;i++) {
       const {p}=members[i];
       const visible=Math.abs(p.x-cam)<depth*.38*camera.aspect+5;
       actors[i].visible=visible;
       if (visible) {
+        if (loo.busy && i===visitor) {
+          actors[i].pose(loo.perch(p),reduced.matches,0,false);
+          continue;
+        }
         const interest=i===current && look?look:Math.sin(p.time*1.16)*.55;
         actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current);
       }
@@ -494,7 +534,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   observer.observe(canvas);
   render(performance.now());
   return {action,
-    visit(id){focus(clubSites[id]);},
+    visit(id){browse(clubSites[id]);},
     invite(id){invite(clubSites[id]);},
     player(){return cast[current];},
     game(id,player){
@@ -534,23 +574,28 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       dirty=true;
     },
     redraw(){dirty=true;},
+    // A pickup can be a short pulse on the way up the hill.
+    pickupOnWalk(){pickedUp=true;},
+    get travelling(){return travelling();},
     setView(next){view=next;dirty=true;},
     toilet(phase,item,toFood){
-      focus(toFood?cannonX:cam);
+      dirty=true;
+      if(toFood)visit(cannonX,openCannon,toiletX);
+      else if(!phase)leave(toiletX);
       loo.set(phase,item);
     },
-    cannon(phase,item,taste,action){
-      focus(cam);
+    cannon(phase,item,taste,action,toToilet){
+      dirty=true;
+      if(toToilet)visit(toiletX,openToilet,cannonX);
+      else if(!phase)leave(cannonX);
       cannon.set(phase,item,taste,action);
     },
     counterDrag(value){cannon.drag(value);dirty=true;},
     movies(value){
       if (gesture) release({pointerId:gesture.id});
       food.reset();
-      focus(cam);
-      const far=Math.abs(cam-theatreX)>10;
-      stage.setOpen(value,far);
-      return far;
+      if(!value)leave(theatreX);
+      stage.setOpen(value);
     },
     playing(value){stage.play(value);},
     pause(value){

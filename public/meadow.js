@@ -39,6 +39,11 @@ export function meadow(island,state,connection,store,showMovies,light) {
   // Day visitors keep a new meadow lively without adding pets to the save.
   if (cast.length<2) cast.push({name:'Poppy',coat:'#ff95bd',accent:'#cb3879',style:1});
   if (cast.length<3) cast.push({name:'Splash',coat:'#79dfff',accent:'#2971ce',style:2});
+  // Guests can finish a meal and flush during this visit, independently
+  // of the shared Care save and of each other.
+  for (const friend of cast) {
+    if (friend.slot===undefined) friend.guestPlay={pending:'',step:0,meal:'',flush:false};
+  }
   island.innerHTML=`<section id="meadow" aria-label="World">
     <canvas aria-label="Swipe to explore. Tap the path to walk or fling your friend." tabindex="0"></canvas>
     <div class="meadowBar">
@@ -89,8 +94,8 @@ export function meadow(island,state,connection,store,showMovies,light) {
       <p>Tap a club or use Trips &amp; clubs in the Backpack to find one. Tap its sign for supplies, repairs and upgrades. Hold a friend over a club until the ring fills to play. For a helper trip, let go early and choose Send.</p>
       <p>Hold a friend over the open Fishing hut or the rod at Lily Pond until they cast. Tap the green float to hook a fish. Tap again when the fish is inside the green ring. Space or a tail pull works too. Catch three to win. Swipe away to leave.</p>
       <p>Hold to climb through the flying hoops and release to glide. In Diving, steer to pearls and dodge jellyfish. In Dance, tap the matching side as a star hits its pad.</p>
-      <p>Visit Food Cannon past the Toilet. Tap the cannon, drag in a treat and pull the red handle down. Follow the prompt to help your friend.</p>
-      <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn an egg.</p>
+      <p>At the Food Cannon, tap Apple and tap the red handle for a quick meal. With other treats, finish the game first.</p>
+      <p>After a meal, tap Toilet. Help Furby go, then flush. Guests can play too, but only your own friends earn eggs.</p>
       <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
       <p>Tap the name to switch friends. Use Find to locate them or Call to gather everyone. Guests don’t earn stars.</p>
       <button data-meadow="sound"></button>
@@ -168,7 +173,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     swipe=null;
     dragged=false;
     document.body.classList.toggle('meadowMovies',value);
-    cinema.classList.toggle('directEntry',scene.movies(value) && value);
+    scene.movies(value);
     hint.textContent='';
     showMovies(value);
     if (value) {
@@ -218,6 +223,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     if (kind==='ripple'||kind==='land') return;
     const action={apple:'food',hug:'joy',splash:'clean'}[kind];
     let earned=0;
+    if (kind==='apple' && slot===undefined) cast[index].guestPlay.meal ||= 'snack';
     if (action && slot!==undefined) {
       earned=careFor(state,action,kind==='apple'?'apple':undefined,slot);
       store();
@@ -245,7 +251,6 @@ export function meadow(island,state,connection,store,showMovies,light) {
     if(counter.active)return;
     if (watching) return id==='exitMovies' && movies(false);
     if(id!=='clubs' && id!=='cycle')clubs.dismiss();
-    if (id==='movies') return movies(true);
     if (id==='sound') {sound.toggle();showSound();return;}
     if (id==='restore' || id==='hide') {
       root.classList.toggle('meadowClear',id==='hide');
@@ -320,6 +325,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     }
     if (e.key==='Escape' && root.classList.contains('meadowClear')) return action('restore');
     if (e.key==='Escape' && !panel.hidden) return help(false);
+    if (e.key==='Escape' && scene?.travelling) return action('cancel');
     const id={k:'cycle',ArrowLeft:'left',ArrowRight:'right',a:'apple',l:'cannon',u:'toilet',b:'bounce',p:'pond',f:'find',c:'call',h:'heart',t:'toss',n:'next'}[e.key];
     if (id && !e.repeat) {e.preventDefault();sound.start();action(id);}
   },{signal,capture:true});
@@ -332,7 +338,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
       report,locationChanged,selectionChanged,view,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       village:state.village,visits:clubs,
-      openToilet:loo.open,settled:loo.settled,
+      openToilet:pickedUp=>{hint.textContent='';loo.open(cast[selected],pickedUp);},settled:loo.settled,
       fitMovies(frame){
         cinema.style.setProperty('--movie-width',frame.width+'px');
         cinema.style.setProperty('--movie-centre',frame.centre*100+'%');
@@ -347,7 +353,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     say(notice.textContent,3600);
   }).catch(error=>{console.error(error);unavailable();});
   return {
-    get inActivity() { return watching || counter.active || loo.active || clubs.fishing.active || clubs.games.active; },
+    get inActivity() { return watching || counter.active || loo.active || clubs.fishing.active || clubs.games.active || !!scene?.travelling; },
     touch(parts) {
       if(paused)return;
       if(counter.active)return counter.touch(parts);
@@ -355,6 +361,10 @@ export function meadow(island,state,connection,store,showMovies,light) {
       if(clubs.games.active)return;
       if(clubs.fishing.active){
         if(parts.includes('tail'))clubs.fishing.reel();
+        return;
+      }
+      if(scene?.travelling) {
+        if(parts.includes('lift'))scene.pickupOnWalk();
         return;
       }
       if (parts.includes('mouth')) action('apple');
@@ -378,7 +388,6 @@ export function meadow(island,state,connection,store,showMovies,light) {
       clearTimeout(toast);
       playing.disconnect();
       document.body.classList.remove('inMeadow','meadowMovies');
-      cinema.classList.remove('directEntry');
       cinema.style.removeProperty('--movie-width');
       cinema.style.removeProperty('--movie-centre');
       events.abort();

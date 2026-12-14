@@ -249,24 +249,28 @@ export function landmarks(scene,kit,art) {
   const plane=new T.Plane(new T.Vector3(0,0,1)),point=new T.Vector3();
   const temp=new T.Object3D();
   let wind=0,shine=0;
-  function tap(ray,still) {
+  function target(ray) {
     plane.constant=-wheel.position.z;
     if(ray.intersectPlane(plane,point) && point.distanceTo(wheel.position)<2.94) {
-      if(still)wheel.rotation.z+=Math.PI/4;
-      else wind=1;
-      return true;
+      return millX;
     }
     plane.constant=-pendant.position.z;
-    if(!ray.intersectPlane(plane,point))return false;
+    if(!ray.intersectPlane(plane,point))return;
     const dx=point.x-pendant.position.x,dy=point.y-pendant.position.y;
     const radius=Math.hypot(dx,dy+2.78);
     if(Math.hypot(dx,dy)<1.28 || (dy> -2.28 && radius>3.67 && radius<6.18)
         || Math.hypot(Math.abs(dx)-2.225,dy+.22)<.64) {
-      if(still)pendant.rotation.z+=Math.PI/5;
-      else if(!shine)shine=1;
-      return true;
+      return ridgeX;
     }
-    return false;
+  }
+  function activate(x,still) {
+    if(x===millX) {
+      if(still)wheel.rotation.z+=Math.PI/4;
+      else wind=1;
+    } else {
+      if(still)pendant.rotation.z+=Math.PI/5;
+      else shine=1;
+    }
   }
   function animate(t,dt,still) {
     if(still)wind=shine=0;
@@ -324,5 +328,5 @@ export function landmarks(scene,kit,art) {
       glitter.instanceMatrix.needsUpdate=true;
     }
   }
-  return {animate,tap,groveTarget};
+  return {animate,target,activate,groveTarget};
 }

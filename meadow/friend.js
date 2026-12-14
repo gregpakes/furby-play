@@ -4,6 +4,20 @@ import { shadow } from './shapes.js';
 import { eye } from './eyes.js';
 import { pinna, plush } from './plumage.js';
 
+// Interpolate in world space so the same actor reaches the seat and
+// retraces the hop when the camera pulls back, even on a quick exit.
+export function seatPose(p,seat,k,arc) {
+  if (k===1) return seat;
+  const x=p.x+(seat.x-p.x)*k;
+  const z=trail(p.x)+p.d;
+  const turn=seat.yaw-p.yaw;
+  return {...seat,x,d:z+(trail(seat.x)+seat.d-z)*k-trail(x),
+    y:p.y+(seat.y-p.y)*k+arc*Math.sin(Math.PI*k),
+    seatHeight:p.y+((seat.seatHeight??.634)-p.y)*k,
+    yaw:p.yaw+Math.atan2(Math.sin(turn),Math.cos(turn))*k,
+    pitch:(seat.pitch??0)*k,size:1+(seat.size-1)*k};
+}
+
 export function friend(scene,shapes,{coat,accent,style,nest}) {
   const {part,egg,group}=shapes;
   const character=group(scene),root=group(character),body=group(root);
@@ -99,7 +113,7 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     const size=p.seated?p.size??.64:1;
     root.scale.setScalar(size);
     root.position.set(p.x,p.y+.82*size+bob+(p.wet?.055*Math.sin(5*t):0),trail(p.x)+p.d);
-    root.rotation.set(0,p.yaw,p.roll,'ZXY');
+    root.rotation.set(p.pitch??0,p.yaw,p.roll,'ZXY');
     body.position.y=breath-p.squash*.69;
     body.scale.set(1+p.squash*.43,1+breath-p.squash,1+p.squash*.46);
     const curious=!p.offer && !quiet && p.action==='idle' && !p.look;
