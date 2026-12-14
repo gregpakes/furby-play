@@ -2937,7 +2937,7 @@ test('Connect Furby pairs on the trail and stays paired when returning Home',asy
   await page.goto('/#world');
   const connect=page.locator('#meadow #connect');
   const scene=await page.locator('#meadow canvas').elementHandle();
-  await expect(page.locator('#meadow button:visible')).toHaveCount(4);
+  await expect(page.locator('#meadow [data-page]')).toHaveCount(1);
   await expect(connect).toHaveAccessibleName('Connect Furby');
   await expect(connect).toBeInViewport({ratio:1});
   await connect.tap();

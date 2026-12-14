@@ -225,18 +225,21 @@ test('Play and Trips keep the chosen helper and care progress without the old ma
   expect(s.garden.bonds['0-1']).toBe(1);
 });
 
-test('a phone can reach care from the World backpack and return without a second map',async({page})=>{
+test('a phone reaches Play and care from Home and still shares progress with World',async({page})=>{
   await page.setViewportSize({width:320,height:568});
   await page.goto('/#world');
-  await page.locator('#worldMenuButton').tap();
-  await expect(page.getByRole('dialog',{name:'World activities'})).toBeVisible();
-  await page.locator('[data-destination=play]').tap();
+  await page.locator('#worldHome').tap();
+  await page.getByRole('button',{name:'Play & care'}).tap();
   await expect(page.locator('.garden')).toBeVisible();
   await expect(page.locator('.valley,[data-place],#meadow')).toHaveCount(0);
   await page.locator('.careButtons [data-care=clean]').tap();
   await page.goBack();
+  await expect(page.locator('#home')).toBeVisible();
+  await page.goBack();
   await expect(page.locator('#meadow output')).toHaveText('1');
   await expect(page.locator('#worldMenu')).toBeHidden();
+  await page.goForward();
+  await expect(page.locator('#home')).toBeVisible();
   await page.goForward();
   await expect(page.locator('.daily .done')).toHaveCount(1);
 });
@@ -246,11 +249,19 @@ test('the backpack keeps the same scene and Home leaves World directly',async({p
   await page.goto('/#world');
   const menu=page.locator('#worldMenu');
   const canvas=await page.locator('#meadow canvas').elementHandle();
-  await page.locator('#worldMenuButton').tap();
-  expect(await menu.locator('[data-destination]').allInnerTexts()).toEqual(['Play','Care','Trips','Friends','Stickers','Games']);
-  await expect(menu.locator('[data-destination=games]')).toBeInViewport({ratio:1});
-  await page.keyboard.press('Escape');
-  await expect(menu).toBeHidden();
+  if (await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
+    await page.locator('#worldMenuButton').tap();
+    await expect(menu).toHaveAccessibleName('Backpack');
+    await expect(menu.locator('[data-destination],[data-launch],[data-page],a')).toHaveCount(0);
+    await expect(menu.locator('[data-shortcut=movies]')).toBeInViewport({ratio:1});
+    await menu.locator('[data-shortcut=heart]').tap();
+    await expect(menu).toBeHidden();
+    await expect(page).toHaveURL(/#world$/);
+    await expect(page.locator('#primary')).toBeHidden();
+    await page.locator('#worldMenuButton').tap();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+  }
   expect(await canvas.evaluate(node=>node===document.querySelector('#meadow canvas'))).toBe(true);
   await page.getByRole('button',{name:'Home',exact:true}).tap();
   await expect(page.locator('#meadow')).toHaveCount(0);

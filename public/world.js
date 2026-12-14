@@ -713,7 +713,6 @@ export function world(connection, light, navigate, meadowMovies) {
   }
   el('backups').addEventListener('close',sync);
   function openSaves() {
-    el('worldMenu').close();
     pause();
     el('backups').showModal();
     el('backups').querySelector('.saveBody').scrollTop = 0;

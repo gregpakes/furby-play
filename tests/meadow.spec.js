@@ -74,8 +74,8 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
     await expect(view.locator('[role=status]')).toContainText('WebGL 2');
   }
   expect(loaded).toBe(true);
-  await view.getByRole('button',{name:'World activities',exact:true}).tap();
-  await page.locator('[data-destination=play]').tap();
+  await view.getByRole('button',{name:'Home',exact:true}).tap();
+  await page.locator('.careShortcut').tap();
   await expect(view).toHaveCount(0);
   await expect(enter).toBeVisible();
   if (supported) await expect(page.locator('#stars')).toContainText('1');
@@ -93,8 +93,9 @@ test('a browser without WebGL can reach Play from a legacy link',async({page})=>
   await page.locator('#meadow canvas').tap({position:{x:20,y:175}});
   await expect(page.locator('#meadow [role=status]')).toContainText('WebGL 2');
   await expect(page.locator('.meadowActions [data-meadow]:visible')).toHaveCount(0);
-  await expect(page.locator('#worldMenuButton')).toBeVisible();
-  await page.locator('#meadow [data-page=play]').tap();
+  await expect(page.locator('#worldMenuButton')).toBeHidden();
+  await page.locator('#worldHome').tap();
+  await page.locator('.careShortcut').tap();
   await expect(page.locator('.habitat')).toBeVisible();
 });
 

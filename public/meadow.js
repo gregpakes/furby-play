@@ -48,12 +48,11 @@ export function meadow(island,state,connection,store,showMovies,light) {
     <button class="meadowPick" data-meadow="next"><span></span>${icon('right')}</button>
     <div class="meadowActions">
       <div>
-        <button id="worldMenuButton" aria-label="World activities" title="World activities" aria-haspopup="dialog" aria-controls="worldMenu">${icon('bag')}</button>
+        <button id="worldMenuButton" disabled aria-label="Backpack" title="Backpack" aria-haspopup="dialog" aria-controls="worldMenu">${icon('bag')}</button>
         ${control('find','Find friend')}${control('call','Call everyone here')}</div>
       <div>${control('apple','Pick an apple')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
     </div>
     <p role="status">Opening World…</p>
-    <button class="worldFallback" data-page="play" hidden>Play with friends ›</button>
     <div class="meadowToilet" hidden>
       <button data-leave>${icon('left')} World</button>
       <div><p aria-live="polite"></p><button data-use></button></div>
@@ -66,7 +65,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
         <button data-view="wide">Wide</button>
         <button data-view="far">Far</button>
       </fieldset>
-      <p>Tap Connect Furby to play with your toy. Open the backpack for World activities, Cloud saves and extra controls on phones. Tap Home for the main menu.</p>
+      <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with friends. Tap Home for Play &amp; care and Cloud saves.</p>
       <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Tap for a hug or lift a friend by either ear. Flick to throw.</p>
       <p>Drag an apple from the tree or the apple button. Hover over a friend, then let go to feed them.</p>
       <p>Visit Food Cannon past the Toilet. Tap the cannon, drag in a treat and pull the red handle down. Follow the prompt to help your friend.</p>
@@ -247,14 +246,14 @@ export function meadow(island,state,connection,store,showMovies,light) {
     scene=null;
     delete root.dataset.ready;
     root.classList.remove('meadowClear');
-    for (const button of controls.querySelectorAll('[data-meadow]')) button.hidden=true;
-    root.querySelector('.worldFallback').hidden=false;
+    document.getElementById('worldMenu').close();
+    controls.hidden=true;
     picker.hidden=true;
     panel.hidden=true;
     root.querySelector('.meadowRoute').hidden=true;
     root.querySelector('[data-meadow=help]').hidden=true;
     root.querySelector('[data-meadow=movies]').hidden=true;
-    hint.textContent='World needs WebGL 2. Tap the backpack for World activities or Home for the main menu.';
+    hint.textContent='World needs WebGL 2. Tap Home for Play & care or Games.';
   }
   root.onclick=e=>{
     const next=e.target.closest('[data-view]')?.dataset.view;
@@ -306,6 +305,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     });
     if (!scene) return unavailable();
     root.dataset.ready='true';
+    root.querySelector('#worldMenuButton').disabled=false;
     scene.pause(paused || !panel.hidden);
     say(notice.textContent || 'Drag an apple to a friend',3600);
   }).catch(error=>{console.error(error);unavailable();});

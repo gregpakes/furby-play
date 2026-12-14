@@ -118,7 +118,7 @@
     <button data-page="furbish" aria-label="Furbish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Furbish</button>
   </nav>
   <dialog id="worldMenu" aria-labelledby="worldMenuTitle">
-    <form method="dialog"><h2 id="worldMenuTitle">World activities</h2><button aria-label="Close menu">×</button></form>
+    <form method="dialog"><h2 id="worldMenuTitle">Backpack</h2><button aria-label="Close menu">×</button></form>
     <div class="packControls" hidden>
       <div class="packRoute">
         <button data-shortcut="left"></button><b></b><button data-shortcut="right"></button>
@@ -133,8 +133,6 @@
       <button data-shortcut="movies">TV</button>
       <button data-shortcut="help">Help</button>
     </div>
-    <div class="destinations"></div>
-    <button class="saveTip" aria-controls="backups" aria-haspopup="dialog"></button>
   </dialog>
   <main>
     <div id="notice" role="status" hidden></div>
@@ -146,7 +144,12 @@
       <button data-launch="games"><span>Games</span></button>
       <button data-launch="furbish"><span>Furbish</span></button>
     </nav>
-    <button class="saveTip" aria-controls="backups" aria-haspopup="dialog"></button>
+    <div class="homeExtras">
+      <button class="careShortcut" data-launch="play">
+        <img src="paw.svg" alt=""><span><b>Play &amp; care</b><small>Trips, friends and stickers</small></span>
+      </button>
+      <button class="saveTip" aria-controls="backups" aria-haspopup="dialog"></button>
+    </div>
     <section id="welcome" aria-labelledby="welcomeTitle">
       <div class="introduction">
         <div class="introCopy">

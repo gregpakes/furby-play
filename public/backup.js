@@ -94,10 +94,8 @@ export function backups(current, apply) {
       </div>
     </dialog>`);
   let timer, deadline, nextCheck = 0, busy = false, conflict = false;
-  const tips = document.querySelectorAll('.saveTip');
-  for (const tip of tips) {
-    tip.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 26a7 7 0 0 1-1-14 9 9 0 0 1 17 1 6.5 6.5 0 0 1 0 13Z" fill="white"/><path d="M16 22V12m-4 4 4-4 4 4"/></svg><span><b></b><small></small></span>';
-  }
+  const tip = document.querySelector('.saveTip');
+  tip.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 26a7 7 0 0 1-1-14 9 9 0 0 1 17 1 6.5 6.5 0 0 1 0 13Z" fill="white"/><path d="M16 22V12m-4 4 4-4 4 4"/></svg><span><b></b><small></small></span>';
   const hints = {
     'Local only':'Back up your friends and stars.',
     'Cloud saved':'Keep your recovery code private.',
@@ -107,10 +105,8 @@ export function backups(current, apply) {
   };
   function status(text) {
     $('cloudState').textContent = text;
-    for (const tip of tips) {
-      tip.querySelector('b').textContent = text==='Local only' ? 'Cloud saves' : text;
-      tip.querySelector('small').textContent = hints[text];
-    }
+    tip.querySelector('b').textContent = text==='Local only' ? 'Cloud saves' : text;
+    tip.querySelector('small').textContent = hints[text];
   }
   const say = text => { $('saveFeedback').textContent = text; };
   const local = () => localStorage.getItem(worldKey);

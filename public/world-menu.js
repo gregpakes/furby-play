@@ -1,25 +1,9 @@
-import { petArt } from './art.js';
-import { landmark, supplyIcon } from './landmarks.js';
-
 export function worldMenu(playArea) {
   const menu=document.getElementById('worldMenu');
-  const choices=[
-    ['play','Play',petArt(0)],
-    ['care','Care',supplyIcon('shampoo')],
-    ['trips','Trips',landmark('tree')],
-    ['friends','Friends',petArt(1,true)],
-    ['stickers','Stickers','<img src="paw.svg" alt="">'],
-    ['games','Games',landmark('fishing',2)]
-  ];
-  menu.querySelector('.destinations').innerHTML=choices.map(([page,title,art])=>
-    `<button data-destination="${page}"><span aria-hidden="true">${art}</span>${title}</button>`
-  ).join('');
   const tools=menu.querySelector('.packControls');
-  // The phone layout keeps the secondary controls in the backpack. Read
-  // their current labels and availability from the paused scene.
+  // The backpack only operates the current scene. It never routes to another page.
   function packControls(view) {
-    tools.hidden=!view.dataset.ready;
-    if (tools.hidden) return;
+    tools.hidden=false;
     tools.querySelector('.packRoute b').textContent=view.querySelector('.meadowRoute strong').textContent;
     const score=view.querySelector('output');
     tools.querySelector('.packFriend span').replaceChildren(score.querySelector('svg').cloneNode(true),score.textContent);
@@ -42,10 +26,7 @@ export function worldMenu(playArea) {
     playArea.sync();
   });
   menu.addEventListener('click',event=>{
-    const button=event.target.closest('button');
-    if (!button) return;
-    const {destination,shortcut}=button.dataset;
-    if (destination) playArea.navigate(destination);
+    const shortcut=event.target.closest('[data-shortcut]')?.dataset.shortcut;
     if (shortcut) {
       menu.close();
       playArea.sync();

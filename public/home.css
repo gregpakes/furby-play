@@ -101,22 +101,41 @@
   #home [data-launch=world]::after {background-position:50% 55%}
 }
 
-#home[hidden]+.saveTip {display:none}
-.saveTip {background:#f9ffff;color:#523591;box-shadow:0 4px 0 #25547845;gap:12px;border-radius:24px;
-  margin:calc(var(--space,0px) + 6px) auto 0;padding:8px 16px;text-align:left;max-width:100%;min-height:51px}
-.saveTip svg {color:#326ed3;width:34px;height:34px;flex:none}
-.saveTip::after {content:'›';font-size:1.35em;margin-left:auto}
-.saveTip b {font:600 18px Fredoka,sans-serif}
-.saveTip small {display:block;color:#52456a;font:800 14px/1.2 Nunito,sans-serif}
-#worldMenu .saveTip {flex-shrink:0;width:100%;background:#dff6ff}
+#home[hidden]+.homeExtras {display:none}
+.homeExtras {display:grid;grid-template-columns:1fr 1.15fr;align-items:stretch;gap:var(--space);
+  max-width:665px;margin:calc(var(--space) + 6px) auto 0}
+.homeExtras .careShortcut {background:#fff0ef;color:#a72c6b}
+.homeExtras img {width:34px}
+.homeExtras button {background:#f9ffff;color:#523591;box-shadow:0 4px 0 #25547845;gap:12px;border-radius:24px;
+  margin:0;padding:8px 16px;text-align:left;max-width:100%;min-height:51px}
+.homeExtras button svg {color:#326ed3;width:34px;height:34px;flex:none}
+.homeExtras button::after {content:'›';font-size:1.35em;margin-left:auto}
+.homeExtras button b {font:600 18px Fredoka,sans-serif}
+.homeExtras button small {display:block;color:#52456a;font:800 14px/1.2 Nunito,sans-serif}
 #saveAdvice {background:#e8f7ff;border-radius:16px;padding:12px;color:#324570;font-size:16px}
 @media(max-width:540px), (max-height:540px) {
-  .saveTip {gap:8px;padding:7px 12px}
-  .saveTip svg {width:28px;height:28px}
-  .saveTip b {font-size:16px}
-  .saveTip small {font-size:13px}
+  .homeExtras button {gap:8px;padding:7px 12px}
+  .homeExtras :is(img,svg) {width:26px;height:26px}
+  .homeExtras button b {font-size:16px}
+  .homeExtras button small {font-size:13px}
   .atHome footer {font-size:11px;margin-top:12px}
 }
 @media(max-height:540px) and (min-width:480px) {
-  #home+.saveTip {margin-top:12px;min-height:44px;padding-block:4px}
+  .homeExtras {margin-top:12px}
+  .homeExtras button {min-height:46px;padding-block:4px}
+}
+
+@media (max-width:720px) {
+  .homeExtras {gap:9px;grid-template-columns:1fr 1.22fr}
+  .homeExtras button {border-radius:18px;padding-inline:8px;gap:5px}
+  .homeExtras button::after {display:none}
+}
+@media (max-width:485px) {
+  .homeExtras {grid-template-columns:.97fr 1.18fr}
+  .homeExtras button b {font-size:15px}
+  .homeExtras .careShortcut {line-height:1;white-space:nowrap}
+  .homeExtras button small {font-size:12px}
+  .homeExtras .careShortcut small {display:none}
+  .homeExtras button svg {width:21px}
+  .homeExtras button img {width:22px}
 }

@@ -4,6 +4,11 @@ import { landmark, supplyIcon } from './landmarks.js';
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${petArt(0)}
+    <div><h4>Stay on the trail</h4>
+      Everything in the <b>Backpack</b> now works inside <b>World</b>. For care, trips, friends and stickers, choose <b>Play &amp; care</b> on <b>Home</b>.
+    </div>
+  </section>
+  <section>${landmark('tree')}
     <div><h4>More room to explore</h4>
       On a phone, swipe through <b>World</b> with just four buttons around the edges.
       Open the backpack for your stars, the place arrows, friend controls, TV and Help.
@@ -12,7 +17,7 @@ export const updates = `
   <section>${petArt(1)}
     <div><h4>Bring your toy into World</h4>
       Tap <b>Connect Furby</b> at the top right of <b>World</b> to pair without leaving the trail.
-      Tap <b>Cloud saves</b> on <b>Home</b> or in the backpack to back up your friends and stars.
+      Tap <b>Cloud saves</b> on <b>Home</b> to back up your friends and stars.
     </div>
   </section>
   <section>${landmark('tree')}
@@ -33,7 +38,7 @@ export const updates = `
   </section>
   <section>${supplyIcon('shampoo')}
     <div><h4>Care bag</h4>
-      In <b>World</b>, tap the backpack for <b>Play</b>, <b>Care</b>, <b>Trips</b> and more. In <b>Play</b>, you can use a supply, scroll and tap another item straight away.
+      In <b>Home → Play &amp; care</b>, you can use a supply, scroll and tap another item straight away.
     </div>
   </section>
   <section>${petArt(0)}
@@ -58,24 +63,24 @@ export const updates = `
   <section>${supplyIcon('balm')}
     <div><h4>Fill your Care bag</h4>
       Gather juice, shampoo and balm on trips.
-      Open the <b>Care bag</b> in <b>World → Backpack → Play</b> to see what your friend likes and where to find more.
+      Open the <b>Care bag</b> in <b>Home → Play &amp; care</b> to see what your friend likes and where to find more.
     </div>
   </section>
   <section>${petArt(1,true)}
     <div><h4>Welcome a hatchling</h4>
       When a new friend hatches, fill three hearts with taps, strokes, tickles or cuddles.
-      Try the same touches in <b>World → Backpack → Play</b> under <b>Pet &amp; cuddle</b>.
+      Try the same touches in <b>Home → Play &amp; care</b> under <b>Pet &amp; cuddle</b>.
     </div>
   </section>
   <section>${petArt(0)}
     <div><h4>Discover your friends’ traits</h4>
       Play catch three times with Pip to unlock a sparkling ball.
-      Open <b>World → Backpack → Friends</b> and tap <b>Traits</b> for more hints.
+      Open <b>Home → Play &amp; care → Friends</b> and tap <b>Traits</b> for more hints.
     </div>
   </section>
   <section>${landmark('tree')}
     <div><h4>Open your first club</h4>
-      Open <b>World → Backpack → Trips</b> and tap <b>How to play</b>.
+      Open <b>Home → Play &amp; care → Trips</b> and tap <b>How to play</b>.
       Follow the pictures to pick fruit and repair Fishing club.
     </div>
   </section>
