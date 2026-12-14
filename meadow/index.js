@@ -668,7 +668,6 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
       if(id==='fishing')rod.set('');
       dirty=true;
     },
-    redraw(){dirty=true;},
     // A brief expression overlays the selected friend's movement without
     // replacing a walk, cancelling a bite or changing the flight path.
     react(part) {
