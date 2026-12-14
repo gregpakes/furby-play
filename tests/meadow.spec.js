@@ -429,6 +429,7 @@ test('Cleaning Station follows each friend from the trail to Care and back',asyn
   await expect(title).toHaveText('Cleaning Station');
   await view.locator('canvas').tap({position:{x:270,y:169}});
   await expect(room).toContainText('Keep the real Furby dry');
+  await tap('[data-buttons]');
   await tap('[data-drop=cold]');
   await expect(room).toContainText('warmer');
   await tap('[data-drop=hot]');
@@ -461,6 +462,7 @@ test('Cleaning Station follows each friend from the trail to Care and back',asyn
   await expect(title).toHaveText('Cleaning Station');
   await page.keyboard.press('w');
   await expect(room).toHaveAttribute('data-phase','dry');
+  await tap('[data-buttons]');
   await tap('[data-repeat]');
   await tap('[data-bath=dry]');
   await expect(room).toContainText('Pip is squeaky clean! +1');
@@ -470,4 +472,51 @@ test('Cleaning Station follows each friend from the trail to Care and back',asyn
   await expect(title).toHaveText('Cleaning Station');
   await page.keyboard.press('ArrowRight');
   await expect(title).toHaveText('Rainbow Ridge');
+});
+
+test('wash with the dial, lather, brush and dryer without opening Buttons',async({page})=>{
+  test.setTimeout(90000);
+  await page.goto('/#world');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow'),room=view.locator('.meadowBath');
+  const canvas=view.locator('canvas'),clean=room.getByRole('meter',{name:'Cleanliness'});
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.keyboard.press('w');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  await page.keyboard.press('w');
+  await expect(clean).toHaveJSProperty('value',50);
+  await expect(room.locator('.careOptions')).toBeHidden();
+  const drag=async(x,y,endX,endY,back=false)=>{
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(endX,endY,{steps:3});
+    if(back)await page.mouse.move(x,y,{steps:3});
+    await page.mouse.up();
+  };
+  await drag(155,195,105,195);
+  await expect(room).toContainText('warmer');
+  await drag(155,195,202,195);
+  await expect(room).toHaveAttribute('data-phase','shampoo');
+  await drag(250,110,295,112);
+  await expect(room).toHaveAttribute('data-phase','brush');
+  // Missing the brush, a single stroke and cancelled scrubs do not count.
+  await drag(81,168,35,168,true);
+  await drag(346,184,298,184);
+  await page.mouse.move(346,184);
+  await page.mouse.down();
+  await page.mouse.move(295,184);
+  await page.mouse.move(346,184);
+  await canvas.dispatchEvent('pointercancel',{pointerId:1});
+  await page.mouse.up();
+  await expect(room).toHaveAttribute('data-phase','brush');
+  await drag(346,184,298,184,true);
+  await expect(room).toContainText('hairdryer');
+  await expect(clean).toHaveJSProperty('value',50);
+  await drag(380,193,350,143);
+  await expect(room).toContainText('squeaky clean');
+  await expect(clean).toHaveJSProperty('value',95);
+  await expect(view.locator('output')).toHaveText('1');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('f');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
 });

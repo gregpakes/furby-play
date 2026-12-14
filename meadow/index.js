@@ -9,10 +9,11 @@ import { theatre } from './theatre.js';
 import { company } from './company.js';
 import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
+import { bathWalk } from './bath-walk.js';
 import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled,openBath}) {
+export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -30,8 +31,9 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const stage=theatre(scene,kit,actors);
   const cannon=foodCannon(scene,kit,served,leverPosition);
   const loo=toilet(scene,kit,settled);
-  const bath=cleaningStation(scene,kit);
-  const inRoom=()=>stage.busy || cannon.busy || loo.busy || bath.busy;
+  const bath=cleaningStation(scene,kit,bathAction);
+  const visit=bathWalk(members,bath.seat,bathReady);
+  const inRoom=()=>stage.busy || cannon.busy || loo.busy || visit.busy;
   const {animate,impact,places,apples}=scenery(scene,kit);
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
@@ -82,6 +84,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       if (!width || !height) return false;
       sizeDirty=false;
       if (width!==w || height!==h) {
+        bath.cancel();
         w=width; h=height;
         ratio=Math.min(devicePixelRatio,1.8,Math.sqrt(2100000/(w*h)));
         camera.aspect=w/h;
@@ -141,7 +144,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     } else if (id==='next') {
       choose((current+1)%members.length);
       focus(p.x);
-    } else if (id==='find') focus(p.x);
+    } else if (id==='find') focus(visit.index===current?bathX:p.x);
     else if (id==='call') {focus(cam);gather(cam,current);cue('call');}
     else if (id==='bath') {
       if(Math.abs(cam-bathX)<2)openBath();
@@ -248,7 +251,14 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   }
   let draggedButton=false;
   function press(e) {
-    if (!e.isPrimary || e.button!==0 || paused || inRoom() || gesture || food.busy) return;
+    if (!e.isPrimary || e.button!==0 || paused || gesture || food.busy) return;
+    if (inRoom()) {
+      if(visit.busy && bath.grab(e.pointerId,pointRay(point(e)))){
+        canvas.setPointerCapture(e.pointerId);
+        dirty=true;
+      }
+      return;
+    }
     screenTap=false;
     const button=e.currentTarget===appleButton;
     if(button)draggedButton=false;
@@ -262,7 +272,10 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   }
   function move(e) {
     const q=point(e),g=gesture;
-    if (inRoom()) return;
+    if (inRoom()) {
+      if(visit.busy && bath.move(e.pointerId,pointRay(q)))dirty=true;
+      return;
+    }
     if (!g) {look=clamp((q.x-feet().x)/160,-1,1);return;}
     if (g.id!==e.pointerId) return;
     const dx=q.x-g.q.x,dy=q.y-g.q.y;
@@ -295,6 +308,10 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     } else cam=aim=bounds(g.cam-dx/g.pan);
   }
   function release(e) {
+    if(visit.busy && bath.release(e.pointerId,e.type==='pointerup'?pointRay(point(e)):null)){
+      dirty=true;
+      return;
+    }
     const g=gesture;
     if (!g || g.id!==e.pointerId) return;
     gesture=null;
@@ -386,19 +403,25 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if (stop!==previousStop) { previousStop=stop;locationChanged(stops[stop][1],stop,stops.length); }
     const night=stage.update(camera,dt,reduced.matches);
     const counter=cannon.update(camera,dt,reduced.matches,night>.5);
-    const washing=bath.update(camera,dt,reduced.matches,night>.5 || counter);
-    loo.update(camera,dt,reduced.matches,night>.5 || counter || washing);
+    const zoom=visit.update(camera,dt,reduced.matches);
+    bath.update(camera,dt,reduced.matches,night>.5 || counter,zoom);
+    loo.update(camera,dt,reduced.matches,night>.5 || counter || zoom>0);
     scene.fog.near+=night*48;
     scene.fog.far+=night*48;
     animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
     look*=Math.exp(-dt*1.25);
     food.draw(dt,reduced.matches);
     if (night>.5) stage.audience(reduced.matches);
-    else if(counter || washing) {
+    else if(counter) {
       actors.forEach((actor,i)=>{actor.visible=i===current;});
-      actors[current].pose(washing?bath.seat:cannon.seat,reduced.matches,0,false);
+      actors[current].pose(cannon.seat,reduced.matches,0,false);
     }
     else for (let i=0;i<members.length;i++) {
+      if(i===visit.index){
+        actors[i].visible=true;
+        actors[i].pose(visit.pose,reduced.matches,0,false);
+        continue;
+      }
       const {p}=members[i];
       const visible=Math.abs(p.x-cam)<depth*.38*camera.aspect+5;
       actors[i].visible=visible;
@@ -418,9 +441,15 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   return {action,
     setView(next){view=next;dirty=true;},
     nextBather(){choose((current+1)%members.length);},
-    bath(phase,water){
-      focus(cam);
-      bath.set(phase,water);
+    visitBath(open){
+      // A shower tapped near the edge can put the return path out of shot.
+      focus(bathX);
+      bath.set('');
+      visit.select(open?current:-1);
+    },
+    bath(phase,water,setting){
+      dirty=true;
+      bath.set(phase,water,setting);
     },
     toilet(phase,item,toFood){
       focus(toFood?cannonX:cam);
@@ -444,6 +473,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       if (paused===value || stopped) return;
       paused=value;
       if (paused) {
+        bath.cancel();
         cancelAnimationFrame(frame);
         if (gesture) release({pointerId:gesture.id});
       } else { dirty=true; last=0; frame=requestAnimationFrame(render); }

@@ -94,7 +94,11 @@
 .bath[data-water=right] .spray {stroke:#43d6cf}
 .bath:is([data-phase=brush],[data-phase=dry],[data-phase=clean]) .spray,.bath[data-water=off] .spray {display:none}
 .bath .toothbrush {animation:scrub .65s ease-in-out infinite}
-.bath .towel {animation:soapFloat 1.4s ease-in-out infinite}
+@media(prefers-reduced-motion:no-preference) {
+ .bath .dryer {animation:soapFloat .68s ease-in-out infinite}
+ .bath[data-phase=dry] .bather {transform-origin:270px 178px;animation:blowDry .38s ease-in-out 4 alternate}
+}
+@keyframes blowDry {to {transform:rotate(-13deg) translateX(-12px)}}
 .bath[data-phase=clean] .bather {animation:cleanJump .85s ease-in-out}
 .bath[data-water=cold] .bather {animation:shiver .12s linear 7}
 .bath[data-water=hot] .bather {animation:cleanJump .5s ease-in-out}

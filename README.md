@@ -105,7 +105,7 @@ After feeding one of your friends, tap the **Toilet** and then the bowl to revea
 
 ![The Fireball surprise after a chilli snack in World](docs/meadow-toilet.webp)
 
-One stop past **Food Cannon**, tap the flower shower at the **Cleaning Station**. Pick a temperature, shampoo, brush teeth and dry off. Keep the real Furby dry. Tap the name to switch friends without leaving the shower. Each resident shares their bath progress and daily wash reward with **Care**. Guests play without earning stars.
+One stop past **Food Cannon**, tap the flower shower at the **Cleaning Station**. Turn the dial, rub the head or tap the shampoo pump, then drag the toothbrush back and forth. After the gargle, tap the virtual hairdryer or drag it up. Choose **Buttons** for tap and keyboard alternatives. Keep the real Furby dry. Tap the name to switch friends without leaving the shower. When you leave, your friend stays by the station. A finished bath raises **Cleanliness** by up to 45 points. Bath progress and the daily wash star are shared with **Care**. Guests play without earning stars.
 
 In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **World sounds** in **Help** or **?**. The sounds pause during movies. A connected toy supplies its own responses.
 

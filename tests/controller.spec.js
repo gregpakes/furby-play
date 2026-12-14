@@ -2970,6 +2970,7 @@ test('Meadow shower accepts fresh toy reports and buttons when a report is misse
   await expect(view.locator('strong')).toHaveText('Cleaning Station');
   await page.keyboard.press('w');
   await expect(bath).toContainText('antenna');
+  await bath.locator('[data-buttons]').tap();
   await bath.locator('[data-drop=cold]').tap();
   await page.evaluate(()=>{report([33,0,0]);report([33,0,64]);report([33,0,64]);});
   await expect(bath.locator('[data-drop=cool]')).toHaveAttribute('aria-pressed','true');

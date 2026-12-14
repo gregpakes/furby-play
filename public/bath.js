@@ -39,11 +39,13 @@ const brush = `<g class="toothbrush" stroke-linejoin="round" stroke-width="4">
   <path d="M370 151L453 154" stroke="#ffedfc" stroke-width="7" stroke-linecap="round"/>
   <g fill="#fff" stroke="#86cfea" stroke-width="2"><circle cx="244" cy="128" r="11"/><circle cx="231" cy="112" r="6"/><circle cx="311" cy="122" r="9"/></g>
  </g>`;
-const towel = `<g stroke="#8559c4" stroke-width="4" stroke-linejoin="round">
-  <path d="M200 172Q222 142 328 169L358 289Q321 307 237 295L224 198H185Z" fill="#c0a2ff"/>
-  <path d="M225 180L239 285" stroke="#fff" opacity=".65" stroke-linecap="round" stroke-width="8"/>
-  <path d="M233 267Q287 277 352 264" stroke="#fff1b1" stroke-width="12" fill="none"/>
-  <path d="M278 193L286 211L304 219L286 227L278 245L270 227L252 219L270 211Z" fill="#fff5ca"/>
+const dryer = `<g class="dryer" stroke="#552896" stroke-width="4" stroke-linejoin="round">
+  <path d="M431 119L446 201Q450 218 470 211Q480 209 476 192L459 110Z" fill="#9657ed"/>
+  <path d="M386 81L455 61C536 51 543 158 461 154L386 127Z" fill="#ab6afa"/>
+  <rect x="376" y="79" width="18" height="50" rx="7" fill="#50ede2"/>
+  <circle cx="462" cy="106" r="34" fill="#50ede2"/>
+  <g stroke-linecap="round" fill="none"><path d="M446 94V118M462 86V126M478 94V118"/>
+    <path stroke="#fff" stroke-width="7" d="M366 88L334 80M362 104H315M366 120L334 130"/></g>
  </g>`;
 
 function picture(index,phase) {
@@ -51,9 +53,9 @@ function picture(index,phase) {
     <ellipse cx="268" cy="282" rx="236" ry="26" fill="#6494bf" opacity=".23"/>
     ${shower}
     <g class="bather"><svg x="166" y="3" width="208" height="206">${petArt(index)}</svg></g>
-    ${phase==='brush'?brush:soap}
+    ${phase==='brush'?brush:phase==='dry'?dryer:soap}
     <image href="bath.svg" x="110" y="164" width="320" height="144"/>
-    ${phase==='shampoo'?foam:phase==='dry'?towel:''}
+    ${phase==='shampoo'?foam:''}
     ${phase==='clean'?'<path fill="#ffeb76" stroke="#ecad31" stroke-width="3" d="M135 54L146 84 173 94 146 104 135 134 124 104 97 94 124 84Z M397 16L408 46 435 56 408 66 397 96 386 66 359 56 386 46Z"/>':''}
    </svg>`;
 }
@@ -89,7 +91,8 @@ export function bathControls(room,state,connection,light,store,station) {
 
   function react() {
     if (repeat) toy.respond(repeat,signal);
-    station?.show(phase==='dry'?'gargle':phase,room.dataset.water,repeat);
+    const setting=phase==='shower'?drops.indexOf(pet.bath):target;
+    station?.show(phase==='dry'?'gargle':phase,room.dataset.water,repeat,setting);
     // The gargle can move the toy. Require a fresh input after it settles.
     if (phase==='dry' && (toy.readsTouches || station)) {
       clearTimeout(dryingTimer);
@@ -99,10 +102,11 @@ export function bathControls(room,state,connection,light,store,station) {
       if (toy.readsTouches) light(3,signal);
       dryingTimer = setTimeout(()=>{
         waitForLift = false;
-        call.textContent = toy.readsTouches?steps.dry[2]:'Time to dry off!';
+        call.textContent = toy.readsTouches?steps.dry[2]:station?'Tap the hairdryer or drag it up!':'Time to dry off!';
         hint.textContent = toy.readsTouches?'Or tap Furby’s tummy or either side.':'';
         if (toy.readsTouches) light(4,signal);
-        station?.show('dry');
+        if (station && toy.readsTouches) hint.textContent='Or tap the hairdryer on screen.';
+        station?.show('dry','right','',target);
       },1600);
     }
   }
@@ -136,11 +140,25 @@ export function bathControls(room,state,connection,light,store,station) {
       buttons = `<button data-bath="${phase}">${toy.readsTouches?label:phase==='shampoo'?'Shampoo':label}</button>`;
       if (phase==='brush' && toy.readsTouches) hint.textContent = 'Use a finger only.';
     }
+    if (station) {
+      if (phase==='shower') {
+        if (!pet.bath) call.textContent=toy.readsTouches?'Wiggle the antenna or turn the dial.':'Turn the dial on the left.';
+        hint.textContent=toy.readsTouches?'Wiggle for the next setting.':'Drag left for cold or right for hot.';
+      }
+      if (phase==='shampoo') {
+        if (!toy.readsTouches) call.textContent='Just right! Rub shampoo into the fur.';
+        hint.textContent=toy.readsTouches?'Or rub the head on screen.':'Rub the head or tap the pink pump.';
+      }
+      if (phase==='brush') {
+        if (!toy.readsTouches) call.textContent='Scrub with the toothbrush!';
+        hint.textContent=toy.readsTouches?'Use a finger only, or drag the brush.':'Drag it left and right across the mouth.';
+      }
+    }
     if (station && phase==='dry') buttons+='<button data-repeat>Gargle</button>';
     else if (repeat && connection.state==='connected' && phase!=='clean') buttons+='<button data-repeat>Hear again</button>';
     const focused = options.contains(document.activeElement);
     options.innerHTML = buttons;
-    if (focused) options.querySelector('[aria-pressed=true], [data-bath], [data-again], [data-page]')?.focus({preventScroll:true});
+    if (focused) (options.querySelector('[aria-pressed=true]') ?? options.querySelector('button'))?.focus({preventScroll:true});
     if (phase!=='dry' || !toy.readsTouches) light(colour,signal);
     react();
   }
@@ -174,7 +192,11 @@ export function bathControls(room,state,connection,light,store,station) {
     else if ('again' in d && phase==='clean') render();
   },{signal});
   render();
-  return {id:'bath',touch,connected:connection.state==='connected',stop(){
+  function gesture(step,setting) {
+    if (signal.aborted || step!==phase || step==='clean' || (step==='dry' && waitForLift)) return;
+    advance(step==='shower'?drops[setting]:steps[step][0]);
+  }
+  return {id:'bath',touch,gesture,connected:connection.state==='connected',stop(){
     clearTimeout(dryingTimer);
     lifetime.abort();
   }};

@@ -81,6 +81,15 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     wait=2.2+random()*2.8;
     goal=null;
   }
+  // A visit ends here, including when the friend had been walking
+  // somewhere else. Future idle walks stay close to the station.
+  function settle(x,d) {
+    rest();
+    home=x;
+    facing=0;
+    wait=5;
+    Object.assign(p,{x,d,y:floor(x,d),yaw:0,roll:0,wet:false,look:1.2,hop:0,squash:0,delighted:0});
+  }
   function walk(x,d=0,kind='walk') {
     goal={x:bounds(x),d:laneAt(x,d),kind};
     if (kind!=='wander' && kind!=='aside') home=goal.x;
@@ -265,5 +274,5 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     const turn=facing-p.yaw;
     p.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7.5));
   }
-  return {p,step,greet,feed,walk,hold,launch,notice,get destination(){return goal?.kind;}};
+  return {p,step,greet,feed,walk,settle,hold,launch,notice,get destination(){return goal?.kind;}};
 }

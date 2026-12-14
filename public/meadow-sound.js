@@ -84,6 +84,12 @@ export function meadowSound(enableSound,connection) {
     }
     switch(kind) {
       case 'open': bells([494,587,740],.086);break;
+      case 'hairdryer':
+        for(let i=0;i<6;i++)note(.21*i,.57,580+165*i,3200,.165,'noise');
+        voice(.23,294,735,.61);voice(.82,730,315,.49);
+        note(1.36,.32,240,977,.19,'triangle');
+        for(const [i,f] of [784,988,1319].entries())note(1.51+i*.09,.37,f,f,.081);
+        break;
       case 'cold':
         for(let i=0;i<5;i++)voice(.087*i,516,338,.11);
         break;
