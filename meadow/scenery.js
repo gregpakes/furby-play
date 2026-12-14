@@ -34,7 +34,23 @@ export function scenery(scene,shapes) {
   const grass=new T.Color(0x57c547), sunny=new T.Color(0xc0f04a);
   const sand=new T.Color(0xffc88a), bank=new T.Color(0xffea9b);
   const trunks=[tree,-10,5.9,-19,-30,13.3,25.8,35];
-  const meadowPaint=new T.MeshLambertMaterial({vertexColors:true});
+  // A tile of fine and broad colour variation on the ground. Both ends of
+  // each patch line up, with world-scale texture coordinates in metres.
+  const pixels=new Uint8Array(256*256*4);
+  for (let i=0;i<pixels.length;i+=4) {
+    const x=(i/4%256)*Math.PI/128,z=Math.floor(i/1024)*Math.PI/128;
+    const v=216+11*Math.sin(x*2+Math.cos(z*3))+7*Math.sin(x*8+z*6)
+      +5*Math.cos(z*16-x*11)+17*Math.sin(i*234.17+Math.cos(i*.41)*54);
+    pixels.set([v+5,v,v-5,255],i);
+  }
+  const grain=new T.DataTexture(pixels,256,256);
+  grain.wrapS=grain.wrapT=T.RepeatWrapping;
+  grain.repeat.set(2,6.75);
+  grain.magFilter=T.LinearFilter;
+  grain.minFilter=T.LinearMipmapLinearFilter;
+  grain.generateMipmaps=true;
+  grain.needsUpdate=true;
+  const meadowPaint=new T.MeshLambertMaterial({vertexColors:true,map:grain});
   function patch(cx){
     const ground=new T.PlaneGeometry(8,27,48,116);
     const pos=ground.attributes.position, colors=[];
@@ -45,10 +61,13 @@ export function scenery(scene,shapes) {
       const edge=Math.abs(d)-1.49+.09*Math.cos(x*1.8)+speckle*.075;
       color.lerp(sand,clamp(.92-edge*6,0,1));
       color.lerp(bank,clamp(1.6-Math.abs(shore(x,z)-1.2)*8,0,1));
-      const shade=trunks.some(tx=>Math.hypot((x-tx-.28)*.82,z-trail(tx)+1.9)<2);
-      color.multiplyScalar((.93+speckle*.07)*(shade?.69:1));
-      const near=caps.some(tx=>Math.hypot(x-tx,d+.35)<.86);
-      if (near) color.multiplyScalar(.67);
+      let shade=1;
+      for (const tx of trunks) {
+        const radius=((x-tx-.28)*.82)**2+(z-trail(tx)+1.9)**2;
+        shade*=1-.58*Math.exp(-radius*.37);
+      }
+      for (const tx of caps) shade*=1-.61*Math.exp(-1.85*((x-tx)**2+(d+.35)**2));
+      color.multiplyScalar((.98+speckle*.08)*shade);
       colors.push(color.r,color.g,color.b);
       pos.setXYZ(i,x,terrain(x,z),z);
     }
@@ -145,10 +164,15 @@ export function scenery(scene,shapes) {
       place(round,0x2ab277,.94*s,.13,1.16,.54,.49,.52);
     }
   }
+  const springs=new Map();
+  function responsive(x,z,strength,build) {
+    const deform=shapes.spring(x,terrain(x,z),z,build);
+    springs.set(x,{deform,strength,age:1});
+  }
   for(const tx of trunks){
     const z=trail(tx)-2.2, base=terrain(tx,z);
     if (tx===tree) {
-      orchard(tx,base,z);
+      responsive(tx,z,.068,()=>orchard(tx,base,z));
       continue;
     }
     const leaves=tx===-10 || tx===25.8 || tx===13.3?pink:green;
@@ -182,7 +206,7 @@ export function scenery(scene,shapes) {
     for(const side of [-1,1])plant(bud,0x623339,x+side*.102*s,h+.39*s,z+.279*s,.027*s,.06*s,.03*s);
   }
   for(const x of caps) {
-    mushroom(x,-.35,1,0xfa3648);
+    responsive(x,trail(x)-.35,.32,()=>mushroom(x,-.35,1,0xfa3648));
     mushroom(x-.61,-.02,.4,0xff8040);
   }
 
@@ -227,6 +251,23 @@ export function scenery(scene,shapes) {
     }
   }
 
+  // The trail edge catches the light on clumps of fine, curved grass.
+  const grassTips=new T.BufferGeometry();
+  const verts=[],hues=[];
+  for(let i=0;i<1800;i++) {
+    const x=-34+rand()*74,z=trail(x)+(i%2?-1:1)*(1.78+rand()*2.27);
+    if (shore(x,z)<1.29) continue;
+    for(let j=-1;j<=1;j++) {
+      const base=x+j*.046, y=terrain(base,z)-.022;
+      const h=.07+rand()*.131,bend=.078*j+rand()*.03;
+      verts.push(base-.025,y,z,base+.025,y,z,base+bend,y+h,z+.027);
+      hues.push(.09,.32,.04, .14,.38,.03, .75,.97,.11);
+    }
+  }
+  grassTips.setAttribute('position',new T.Float32BufferAttribute(verts,3));
+  grassTips.setAttribute('color',new T.Float32BufferAttribute(hues,3));
+  scene.add(new T.Mesh(grassTips,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
+
   // Lilies, reeds and a swimming duck mark the shallow swimming hole.
   part(scene,egg,0x22cfec,pond,water-.14,-1,5.41,.14,3.51,true);
   const ripples=[];
@@ -256,6 +297,15 @@ export function scenery(scene,shapes) {
   plant(stem,0xffeab9,millX,millY+1.72,millZ,1.44,3.84,1.44);
   plant(cone,0xf54870,millX,millY+4.49,millZ,1.57,2.05,1.57);
   plant(box,0xb56745,millX,millY+.68,millZ+1.32,.9,1.43,.2);
+  for(const side of [-1,1]) {
+    plant(round,0x8b4847,millX+side*.85,millY+1.91,millZ+.94,.31,.36,.32);
+    plant(round,0x83eff7,millX+side*.89,millY+1.91,millZ+.99,.26,.29,.296);
+    plant(box,0xffefcf,millX+side*.89,millY+1.91,millZ+1.29,.059,.6,.058);
+    plant(box,0xffefcf,millX+side*.89,millY+1.91,millZ+1.29,.51,.054,.055);
+    for(let j=0;j<3;j++)flower(millX+side*(.9+.28*j),millZ+1.67,.6+j*.14,petals[j]);
+  }
+  plant(round,0xffbb22,millX+.29,millY+.73,millZ+1.45,.093,.093,.093);
+  for(let j=0;j<6;j++)plant(round,0xebc38c,millX,millY+.095-j*.023,millZ+1.67+.31*j,.57,.12,.253);
   const blades=group(scene,millX,millY+3.27,millZ+1.39);
   for(let i=0;i<4;i++) {
     const arm=group(blades);
@@ -279,14 +329,42 @@ export function scenery(scene,shapes) {
     return wing;
   });
   part(butterfly,bud,0x452848,0,0,0,.041,.164,.045);
+  // Fireflies move in local clusters, each at its own height and phase.
+  const motes=new T.InstancedMesh(bud,new T.MeshBasicMaterial({color:0xfffbb7}),78);
+  motes.frustumCulled=false;
+  const temp=new T.Object3D();
+  scene.add(motes);
+  const glints=Array.from({length:motes.count},()=>{
+    const x=rand()*64-26,z=trail(x)-rand()*3.3;
+    return {x,y:terrain(x,z)+.32+rand()*2.13,z,phase:rand()*6.28};
+  });
   shapes.batch(scene);
-  return (t,x)=>{
+  function impact(target) {
+    const spring=springs.get(target);
+    if (spring) spring.age=0;
+  }
+  function animate(t,x,dt) {
+    for(const spring of springs.values()) {
+      if (spring.age>=1) continue;
+      spring.age+=dt;
+      const a=spring.age;
+      spring.deform(a>=1?0:spring.strength*Math.exp(-5*a)*Math.cos(19*a));
+    }
     sky.position.x=x;
+    glints.forEach(({x,y,z,phase},i)=>{
+      const wave=t*(.7+phase*.17)+phase;
+      temp.position.set(x+.26*Math.sin(wave),y+.194*Math.cos(wave*1.5),z+.34*Math.sin(wave*.77));
+      temp.scale.setScalar(.043*Math.max(0,Math.sin(wave*2))**2);
+      temp.updateMatrix();
+      motes.setMatrixAt(i,temp.matrix);
+    });
+    motes.instanceMatrix.needsUpdate=true;
     butterfly.position.set(1.6+Math.cos(t*.67)*1.35,2.04+.49*Math.sin(t*1.59),-.57+.7*Math.sin(t*.8));
     wings.forEach((wing,i)=>wing.rotation.y=(i?1:-1)*(.5+.64*Math.sin(16*t)));
     blades.rotation.z=t*.28;
     duck.position.set(pond+1.73*Math.cos(t*.41),water+.126+.04*Math.sin(t*3),-2.28+.5*Math.sin(t*.42));
     duck.rotation.y=.28+Math.PI*(1+Math.tanh(4*Math.sin(t*.41)))/2;
     ripples.forEach((r,i)=>r.scale.x=.18+.147*Math.sin(i+t*2));
-  };
+  }
+  return {animate,impact};
 }

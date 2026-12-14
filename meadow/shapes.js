@@ -56,6 +56,23 @@ export function shapes() {
   }
   const squads=new Map();
   const temp=new T.Object3D();
+  // Retain handles only for the instanced pieces that move on impact.
+  let moving;
+  function spring(x,y,z,build) {
+    const handles=[];
+    moving=handles;
+    build();
+    moving=null;
+    const back=new T.Matrix4().makeTranslation(-x,-y,-z);
+    const scale=new T.Matrix4(),matrix=new T.Matrix4();
+    return amount=>{
+      scale.makeScale(1+amount*.32,1-amount,1+amount*.32).setPosition(x,y,z).multiply(back);
+      for (const item of handles) {
+        item.mesh.setMatrixAt(item.index,matrix.multiplyMatrices(scale,item.matrix));
+        item.mesh.instanceMatrix.needsUpdate=true;
+      }
+    };
+  }
   function plant(shape,color,x,y,z,w,h=w,d=w,rz=0,ry=0,rx=0) {
     const key=shape.id+':'+Math.floor((x+4)/8)+':'+(z<-6?'far':'near');
     if (!squads.has(key)) squads.set(key,{shape,items:[]});
@@ -63,19 +80,25 @@ export function shapes() {
     temp.rotation.set(rx,ry,rz,'YXZ');
     temp.scale.set(w,h,d);
     temp.updateMatrix();
-    squads.get(key).items.push([temp.matrix.clone(),new T.Color(color)]);
+    const item={matrix:temp.matrix.clone(),color:new T.Color(color),animated:!!moving};
+    squads.get(key).items.push(item);
+    moving?.push(item);
   }
   function batch(scene) {
     for (const {shape,items} of squads.values()) {
       const mesh=new T.InstancedMesh(shape,shape.attributes.color?tinted:paint,items.length);
       mesh.castShadow=true;
       mesh.receiveShadow=true;
-      items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c);});
+      items.forEach((item,index)=>{
+        mesh.setMatrixAt(index,item.matrix);
+        mesh.setColorAt(index,item.color);
+        if (item.animated) Object.assign(item,{mesh,index});
+      });
       scene.add(mesh);
     }
     squads.clear();
   }
-  return {egg,round,leaf,bud,stem,box,cone,cap,ring,part,group,plant,batch};
+  return {egg,round,leaf,bud,stem,box,cone,cap,ring,part,group,plant,batch,spring};
 }
 
 export function shadow(parent) {

@@ -25,10 +25,10 @@ const floor=(x,d)=>inPond(x,d)?water-.22:pathFloor(x,d);
 const springAt=(x,d)=>caps.find(cx=>Math.hypot(cx-x,d+.35)<.76);
 
 // Decisions and physics never depend on rendering speed or camera position.
-export function playground(event,random=Math.random) {
-  const p={x:0,d:.55,y:floor(0,.55),vx:0,vy:0,yaw:-.42,roll:0,
-    action:'idle',stride:0,time:0,look:0,squash:0,blink:0,wet:false,delighted:0};
-  let goal, wait=3, home=0, facing=p.yaw, spin=0, nextBlink=1.3, hops=0;
+export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}={}) {
+  const p={x,d,y:floor(x,d),vx:0,vy:0,yaw,roll:0,
+    action:'idle',stride:0,time:phase,look:0,squash:0,blink:0,wet:inPond(x,d),delighted:0,hop:0};
+  let goal, wait=3+Math.sin(phase)*1.3, home=x, facing=p.yaw, spin=0, nextBlink=1.3+Math.sin(phase), hops=0;
   let wandering=false, lastCap, leftCap=false, waterTime=0;
   function rest() {
     p.action='idle';
@@ -38,8 +38,8 @@ export function playground(event,random=Math.random) {
   }
   function walk(x,d=0,kind='walk') {
     goal={x:bounds(x),d:clamp(d,-1.1,1.45),kind};
-    wandering=kind==='wander';
-    if (!wandering) home=goal.x;
+    if (kind!=='wander' && kind!=='aside') home=goal.x;
+    wandering=kind==='wander' || kind==='aside' || kind==='join';
     p.action='walking';
     p.look=0;
     p.roll=0;
@@ -52,6 +52,14 @@ export function playground(event,random=Math.random) {
     p.squash=.22;
     facing=0;
     event('hug');
+  }
+  function notice(x,z,excited) {
+    facing=Math.atan2(x-p.x,z-trail(p.x)-p.d);
+    if (excited) {
+      p.delighted=.78;
+      p.hop=.46;
+      wait=Math.max(wait,.72);
+    }
   }
   function hold(x,y) {
     goal=null;
@@ -78,11 +86,12 @@ export function playground(event,random=Math.random) {
     if (cap!==undefined) {
       p.delighted=1;
       p.squash=.28;
-      event('bounce');
+      event('bounce',cap);
     }
   }
   function step(dt,quiet=false) {
     p.time+=dt;
+    p.hop=p.action==='idle'?Math.max(0,p.hop-dt):0;
     p.squash*=Math.exp(-11*dt);
     p.delighted=Math.max(0,p.delighted-dt);
     p.look=Math.max(0,p.look-dt);
@@ -126,7 +135,7 @@ export function playground(event,random=Math.random) {
         }
         const dx=goal.x-p.x, dz=lane-p.d;
         const length=Math.hypot(dx,dz);
-        const move=Math.min(length,dt*(goal.kind==='wander'?1.05:goal.kind==='call'?5.6:3.35));
+        const move=Math.min(length,dt*(goal.kind==='wander'?1.05:(goal.kind==='call'||goal.kind==='join')?5.6:3.35));
         if (length>.02) {
           facing=Math.atan2(dx,dz+dx*(trail(p.x+.1)-trail(p.x-.1))*5);
           p.x+=dx*move/length;
@@ -135,12 +144,12 @@ export function playground(event,random=Math.random) {
         } else {
           const {kind}=goal;
           rest();
-          if (kind==='apple') { p.action='eating'; wait=1.15; facing=.1; p.delighted=1.25; event('apple'); }
+          if (kind==='apple') { p.action='eating'; wait=1.15; facing=.1; p.delighted=1.25; event('apple',tree); }
           if (kind==='spring') {
             p.y=floor(p.x,p.d)+1;
             launch(4.8,12.1,springAt(p.x,p.d));
           }
-          if (kind==='call') {p.look=1.2; facing=0;}
+          if (kind==='call' || kind==='join') {p.look=1.2; facing=0;}
         }
       } else if ((wait-=dt)<=0 && !quiet) {
         const x=bounds(home+(random()-.5)*3.6);
@@ -162,5 +171,5 @@ export function playground(event,random=Math.random) {
     const turn=facing-p.yaw;
     p.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7.5));
   }
-  return {p,step,greet,walk,hold,launch};
+  return {p,step,greet,walk,hold,launch,notice,get destination(){return goal?.kind;}};
 }

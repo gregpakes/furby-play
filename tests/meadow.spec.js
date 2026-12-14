@@ -4,6 +4,7 @@ import {worldKey} from '../public/progress.js';
 test.use({viewport:{width:540,height:390},reducedMotion:'reduce'});
 
 test('Village loads 3D on demand, pans independently and shares care progress',async({page})=>{
+  test.setTimeout(60000);
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   let loaded=false;
@@ -17,6 +18,15 @@ test('Village loads 3D on demand, pans independently and shares care progress',a
   const view=page.locator('#meadow');
   if (supported) {
     await expect(view).toHaveAttribute('data-ready','true',{timeout:12000});
+    const picker=view.locator('.meadowPick');
+    await expect(picker).toHaveText('Pip');
+    await page.keyboard.press('n');
+    await expect(picker).toContainText('Poppy · Guest');
+    await page.keyboard.press('h');
+    await expect(view.locator('[role=status]')).toHaveText('Big hugs!');
+    await page.keyboard.press('n');
+    await page.keyboard.press('n');
+    await expect(picker).toHaveText('Pip');
     await view.locator('[data-meadow=right]').tap();
     await expect(view.locator('strong')).toHaveText('Mushroom Grove');
     await view.locator('[data-meadow=find]').tap();
@@ -29,6 +39,8 @@ test('Village loads 3D on demand, pans independently and shares care progress',a
     await expect(view.locator('output')).toHaveText('1',{timeout:12000});
     const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey);
     expect(saved.today).toContain('food');
+    expect(saved.pets).toHaveLength(1);
+    expect(saved.pets[0].hugs).toBe(2);
   } else {
     await expect(view.locator('[role=status]')).toContainText('WebGL 2');
   }

@@ -1,4 +1,4 @@
-import { careFor, friends } from './progress.js';
+import { careFor, friends, gardenFriends } from './progress.js';
 import { enableSound, previewChime } from './sound.js';
 
 const paths={
@@ -14,7 +14,15 @@ const icon=id=>`<svg aria-hidden="true" viewBox="0 0 24 24">${paths[id]}</svg>`;
 const control=(id,label)=>`<button data-meadow="${id}" aria-label="${label}" title="${label}">${icon(id)}</button>`;
 
 export function meadow(island,state,connection,store) {
-  const pet=state.pets[state.active];
+  const slots=gardenFriends(state).filter(i=>i!==state.active);
+  const cast=[state.active,...slots].map(slot=>{
+    const {name,kind}=state.pets[slot];
+    const [coat,accent]=friends[kind].slice(4);
+    return {name,slot,coat,accent,style:kind%6};
+  });
+  // Day visitors keep a new meadow lively without adding pets to the save.
+  if (cast.length<2) cast.push({name:'Poppy',coat:'#ff95bd',accent:'#cb3879',style:1});
+  if (cast.length<3) cast.push({name:'Splash',coat:'#79dfff',accent:'#2971ce',style:2});
   island.innerHTML=`<section id="meadow" aria-label="3D Meadow">
     <canvas aria-label="Swipe to explore. Tap the path to walk or fling your friend." tabindex="0"></canvas>
     <div class="meadowBar">
@@ -22,16 +30,17 @@ export function meadow(island,state,connection,store) {
       <div class="meadowRoute">${control('left','Previous place')}<strong></strong>${control('right','Next place')}</div>
       <output>${icon('star')}<b>${state.stars}</b></output>
     </div>
+    <button class="meadowPick" data-meadow="next"><span></span>${icon('right')}</button>
     <div class="meadowActions">
-      <div>${control('find','Find friend')}${control('call','Call friend here')}</div>
+      <div>${control('find','Find friend')}${control('call','Call everyone here')}</div>
       <div>${control('apple','Pick an apple')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
     </div>
     <p role="status">Growing the meadow…</p>
     <div class="meadowHelp" hidden>
       <h2>3D Meadow</h2>
-      <p>Swipe to explore. Tap the ground to walk or pick up your friend and flick them sideways.</p>
+      <p>Swipe to explore. Tap a friend for a hug or pick them up and flick them sideways. Tap the path to walk.</p>
       <p>Tap the apple tree for a snack, a mushroom for a bounce or the pond for a splash.</p>
-      <p>Use the target to find your friend or the horn to call them over.</p>
+      <p>Tap the name to switch friends, the target to find them or the horn to call everyone. Guests play for fun and don’t earn stars.</p>
       <button data-meadow="close">Let’s play!</button>
     </div>
     <button data-meadow="help" aria-label="How to play in the meadow">?</button>
@@ -54,11 +63,27 @@ export function meadow(island,state,connection,store) {
     hint.textContent=text;
     toast=setTimeout(()=>hint.textContent='',delay);
   }
-  function report(kind) {
+  const picker=root.querySelector('.meadowPick');
+  function selectionChanged(i) {
+    const {slot,name}=cast[i];
+    const label=name+(slot===undefined?' · Guest':'');
+    picker.querySelector('span').textContent=label;
+    picker.setAttribute('aria-label',label+' · Switch friend');
+    if (slot!==undefined && slot!==state.active) {
+      state.active=slot;
+      store();
+    }
+  }
+  selectionChanged(0);
+  function report(kind,index) {
     if (kind==='ripple'||kind==='land') return;
     const action={apple:'food',hug:'joy',splash:'clean'}[kind];
-    const earned=action?careFor(state,action,kind==='apple'?'apple':undefined):0;
-    if (action) store();
+    const {slot}=cast[index];
+    let earned=0;
+    if (action && slot!==undefined) {
+      earned=careFor(state,action,kind==='apple'?'apple':undefined,slot);
+      store();
+    }
     root.querySelector('output b').textContent=state.stars;
     const message={apple:'Yum!',bounce:'Wheee!',splash:'Splish splash!',hug:'Big hugs!'}[kind];
     say(message+(earned?' +'+earned+' ★':''));
@@ -89,6 +114,7 @@ export function meadow(island,state,connection,store) {
     scene=null;
     delete root.dataset.ready;
     controls.hidden=true;
+    picker.hidden=true;
     panel.hidden=true;
     root.querySelector('.meadowRoute').hidden=true;
     root.querySelector('[data-meadow=help]').hidden=true;
@@ -101,18 +127,18 @@ export function meadow(island,state,connection,store) {
   window.addEventListener('keydown',e=>{
     if (paused || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key==='Escape' && !panel.hidden) return help(false);
-    const id={ArrowLeft:'left',ArrowRight:'right',a:'apple',b:'bounce',p:'pond',f:'find',c:'call',h:'heart',t:'toss'}[e.key];
+    const id={ArrowLeft:'left',ArrowRight:'right',a:'apple',b:'bounce',p:'pond',f:'find',c:'call',h:'heart',t:'toss',n:'next'}[e.key];
     if (id && !e.repeat) {e.preventDefault();enablePreview();action(id);}
   },{signal});
   canvas.addEventListener('webglcontextlost',unavailable,{signal,once:true});
   canvas.addEventListener('pointerdown',()=>{if (scene) hint.textContent='';},{signal});
   import('./meadow.min.js').then(({start})=>{
     if (signal.aborted) return;
-    scene=start(canvas,friends[pet.kind].slice(4),report,locationChanged);
+    scene=start(canvas,cast,report,locationChanged,selectionChanged);
     if (!scene) return unavailable();
     root.dataset.ready='true';
     scene.pause(paused || !panel.hidden);
-    say('Swipe to explore • Flick '+pet.name+' to fly',4600);
+    say('Swipe to explore • Flick a friend to fly',4000);
   }).catch(error=>{console.error(error);unavailable();});
   return {
     touch(parts) {

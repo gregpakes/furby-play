@@ -237,13 +237,13 @@ export function useSupply(state,item) {
   return {earned:applyCare(state,need,taste),taste};
 }
 
-export function careFor(state, action, snack) {
+export function careFor(state, action, snack, index=state.active) {
   refresh(state);
-  return applyCare(state,action,preference(state.pets[state.active],snack));
+  const pet=state.pets[index];
+  return applyCare(state,action,preference(pet,snack),pet);
 }
 
-function applyCare(state, action, taste) {
-  const p = state.pets[state.active];
+function applyCare(state, action, taste, p=state.pets[state.active]) {
   if (action === 'food' && !state.play.meal) state.play.meal = 'snack';
   const game = games.includes(action);
   const task = game ? 'game' : action;

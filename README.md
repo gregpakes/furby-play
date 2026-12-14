@@ -136,13 +136,15 @@ In the village, **Today’s list** gives one star each for giving a snack, washi
 
 ### 3D Meadow
 
-Open **World → 3D Meadow** to try a 3D playground with your active friend. Swipe sideways to explore six places from Windmill Hill to Rainbow Ridge. Your friend can wander nearby while you look around. Tap the target to find them or the horn to call them over.
+Open **World → 3D Meadow** and swipe sideways to explore six places from Windmill Hill to Rainbow Ridge. Up to six friends from your village wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends in the village, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
 
-Tap the path to walk, tap your friend for a hug or drag and flick them into the air. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the same care meters as Village. The preview uses one character model with your friend’s colours. Tap **Village** to get back to the map and clubs.
+Tap a friend or the name below **Village** to choose who plays next. Look for the golden ring at their feet. Tap the target to find them or the horn to gather everyone.
 
-On a keyboard, use the left and right arrows to explore, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. The meadow needs WebGL 2. The rest of World works without it.
+Tap the path to walk, tap your friend for a hug or drag and flick them into the air. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the same care meters as Village. Tap **Village** to get back to the map and clubs.
 
-![Pip between the apple tree and a springy mushroom in 3D Meadow](docs/meadow-3d.webp)
+On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. The meadow needs WebGL 2. The rest of World works without it.
+
+![Pip, Poppy and Splash by the apple tree in 3D Meadow](docs/meadow-3d.webp)
 
 ### Care
 
