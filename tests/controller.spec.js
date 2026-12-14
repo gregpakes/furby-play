@@ -1188,7 +1188,7 @@ test('Furby leads melon, toilet and egg play with simulated sensor packets, no t
   await expect(page.locator('.buddy span')).toHaveText(['Pip','Pebble']);
   await expect(page.locator('.name')).toContainText('Pebble');
   await tap('[data-tab=stickers]');
-  await expect(page.locator('.earned')).toContainText(['Hatch a friend','Pebble']);
+  await expect(page.locator('.earned')).toContainText(['Hatch a Furbling','Pebble']);
 });
 
 test('saved stage survives closing World, a reload, and resuming a part-hatched egg',async({page})=>{
@@ -3074,6 +3074,8 @@ test('the Meadow Cannon asks for a tail pull and accepts only the matching toy i
 });
 
 test('Connect Furby pairs on the trail and stays paired when returning Home',async({page})=>{
+  // This round trip starts the 3D world twice on software-rendered browsers.
+  test.setTimeout(60000);
   await installBluetooth(page);
   await page.setViewportSize({width:320,height:568});
   await page.goto('/#world');
@@ -3370,7 +3372,7 @@ async function readyForToiletTrip(page) {
   return view;
 }
 
-test('a pickup leaving the Food Cannon survives Find friend on the way to the Toilet',async({page})=>{
+test('a pickup leaving the Food Cannon survives Find Furbling on the way to the Toilet',async({page})=>{
   test.setTimeout(90000);
   const view=await readyForToiletTrip(page);
   if (!view) return;
