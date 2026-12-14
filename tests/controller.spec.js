@@ -3061,6 +3061,8 @@ test('the Meadow Cannon asks for a tail pull and accepts only the matching toy i
 });
 
 test('Connect Furby pairs on the trail and stays paired when returning Home',async({page})=>{
+  // This round trip starts the 3D world twice on software-rendered browsers.
+  test.setTimeout(60000);
   await installBluetooth(page);
   await page.setViewportSize({width:320,height:568});
   await page.goto('/#world');
