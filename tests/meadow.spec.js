@@ -532,16 +532,18 @@ test('shake, tickle, change food and guest turns respect the shared Care save',a
   await expect(page.locator('#meadow output')).toHaveText('3');
 });
 
-test('Screen and With Furby tips follow all ten stops without blocking the trail',async({page})=>{
+test('Screen and With Furby tips follow all eleven stops without blocking the trail',async({page})=>{
   test.setTimeout(80000);
   await page.goto('/#world');
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   const view=page.locator('#meadow'),hints=view.locator('.trailActions');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
   await page.keyboard.press('ArrowLeft');
+  await expect(view.locator('strong')).toHaveText('Library');
+  await page.keyboard.press('ArrowLeft');
   await expect(view.locator('strong')).toHaveText('Movie Theatre');
   await page.keyboard.press('ArrowLeft');
-  for(const [i,part] of ['sails','TV','apple','mushroom','water','toilet','cannon','Egg Machine','shower','rainbow'].entries()){
+  for(const [i,part] of ['sails','TV','Library','apple','mushroom','water','toilet','cannon','Egg Machine','shower','rainbow'].entries()){
     if(i)await page.keyboard.press('ArrowRight');
     await expect(hints.locator('.screenHint')).toContainText(part);
     await expect(hints.locator('.toyHint b')).toHaveText('With Furby');
