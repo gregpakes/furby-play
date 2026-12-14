@@ -279,7 +279,12 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
         line.at((z-line.origin.z)/line.direction.z,projected);
         x=bounds(projected.x);
       }
-      hold(x,projected.y-gripHeight,g.side);
+      // Average the last few samples by time, not by event count. Touch
+      // sampling rates vary, and a pause must not dilute a new sweep.
+      let from=g.samples.at(-2);
+      for(let i=g.samples.length-3;i>=0 && q.t-g.samples[i].t<=55;i--)from=g.samples[i];
+      const speed=(q.x-from.x)*1000/(g.unit*clamp(q.t-from.t,8,85));
+      hold(x,projected.y-gripHeight,g.side,speed);
     } else cam=aim=bounds(g.cam-dx/g.pan);
   }
   function release(e) {

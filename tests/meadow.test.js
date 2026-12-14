@@ -147,7 +147,7 @@ test('the selected ear holds its position through swings on every coat and ear s
     for(const side of [-1,1]){
       const {p,hold,launch,play}=meadow();
       hold(0,2,side);
-      hold(1.25,3,-side);
+      hold(1.25,3,-side,19);
       play(.05,false);
       assert.equal(p.ear,side);
       assert.ok(p.roll<side*.34);
@@ -159,7 +159,7 @@ test('the selected ear holds its position through swings on every coat and ear s
         assert.ok(model.earPoint(-side,tip).distanceTo(hand)>.6);
       }
       assert.ok(Math.abs(p.roll-side*.34)<.003);
-      hold(-1,3,side);
+      hold(-1,3,side,-24);
       play(.02,true);
       assert.equal(p.roll,side*.34);
       launch(0,0);
@@ -168,4 +168,30 @@ test('the selected ear holds its position through swings on every coat and ear s
       assert.equal(p.action,'idle');
     }
   }
+});
+
+test('faster lateral drags produce more lean, reverse through centre and settle after a pause',()=>{
+  const {p,hold,play}=meadow();
+  const drag=(speed,seconds,hz)=>{
+    for(let i=0;i<Math.round(hz*seconds);i++){
+      hold(p.x+speed/hz,3,1,speed);
+      play(1/hz,false);
+    }
+    return p.roll-.34;
+  };
+  const slow=drag(2,1,60);
+  play(2,false);
+  const fast=drag(20,.2,60);
+  assert.ok(slow<0 && slow>-.26);
+  assert.ok(fast<-.92 && Math.abs(fast)>4*Math.abs(slow));
+  const reverse=drag(-20,.2,60);
+  assert.ok(reverse>.91 && reverse<=1.23);
+  play(.35,false);
+  assert.ok(p.roll<.34);
+  play(2,false);
+  assert.ok(Math.abs(p.roll-.34)<.006);
+  const coarse=drag(20,.2,30);
+  play(2,false);
+  const fine=drag(20,.2,120);
+  assert.ok(Math.abs(coarse-fine)<.02);
 });

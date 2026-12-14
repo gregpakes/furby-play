@@ -112,18 +112,18 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
       wait=Math.max(wait,.72);
     }
   }
-  let swing=0,angularSpeed=0;
-  function hold(x,y,ear=1) {
+  let swing=0,angularSpeed=0,dragAngle=0,still=0;
+  function hold(x,y,ear=1,speed=0) {
     if(p.action!=='held'){
       p.ear=ear;
       p.yaw=clamp(p.yaw,-.6,.6);
       swing=angularSpeed=0;
       p.roll=ear*.34;
-    } else {
-      // A moving hand displaces the body behind the ear. A fixed-step
-      // spring then settles it under the grip, even when the hand stops.
-      swing=clamp(swing-(x-p.x)*.28,-.59,.59);
     }
+    // Speed is measured in projected metres per second. Limit the angle
+    // smoothly so a fast flick can lift the feet almost level with the ear.
+    dragAngle=-1.18*Math.tanh(speed/12);
+    still=0;
     goal=null;
     wandering=false;
     p.action='held';
@@ -175,9 +175,14 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
       return;
     }
     if (p.action==='held') {
-      if(quiet)swing=angularSpeed=0;
-      angularSpeed-=dt*(70*swing+6.4*angularSpeed);
-      swing+=dt*angularSpeed;
+      // A quick response under drag and a looser pendulum once the
+      // pointer stops. Retain angular velocity through direction changes.
+      still+=dt;
+      const moving=still<=.055 && Math.abs(dragAngle)>.02;
+      const torque=moving?215*(dragAngle-swing)-16*angularSpeed:-83*swing-5.6*angularSpeed;
+      angularSpeed+=dt*torque;
+      swing=clamp(swing+dt*angularSpeed,-1.23,1.23);
+      if(quiet)swing=angularSpeed=dragAngle=0;
       p.roll=.34*p.ear+swing;
       return;
     }

@@ -108,6 +108,7 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     const glance=curious?.13*Math.tanh(6*Math.sin(t*1.78+style)):0;
     const gaze=clamp((p.offer?.look??attention)*.22+glance,-.2,.2);
     const height=p.offer||held?.13:walk?-.09:curious?.091*Math.sin(t*2.1):-.025;
+    const swing=held?p.roll-.34*p.ear:0;
     ears.forEach((ear,i)=>{
       const s=i?1:-1;
       const twitch=quiet?0:Math.max(0,Math.cos(t*2.45+i*1.8))**24;
@@ -115,11 +116,13 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
       ear.rotation.x=-.08+.1*Math.sin(t*3+i);
       ear.rotation.y=s*(.34+.11*Math.sin(t*2+i));
       const pinned=held && p.ear===s;
-      ear.scale.y=pinned?1.17:1;
+      ear.scale.y=pinned?1.17+.17*Math.abs(swing):1;
       if(pinned)ear.rotation.set(-.035,s*.06,-s*.052);
+      else ear.rotation.z+=swing*.25;
       feet[i].position.y=-.69+Math.max(0,s*step)*.175;
       feet[i].position.z=walk?Math.cos(p.stride)*s*.195:0;
       feet[i].rotation.x=held?.39+s*.25*Math.sin(8*t):flying?.65:step*s*.35;
+      feet[i].rotation.z=.37*swing;
       eyes[i](gaze-s*.038,height,quiet?0:p.blink,happy && (p.look>0 || jump>.04));
     });
     if(held) {
