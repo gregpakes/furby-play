@@ -2544,7 +2544,7 @@ test('movie pack library shows space, checks downloads and confirms stored switc
   await movieInventory(page);
   const browse=page.locator('#browsePacks');
   await browse.tap();
-  await expect(page.locator('#packList article')).toHaveCount(11);
+  await expect(page.locator('#packList article')).toHaveCount(38);
   await expect(page.locator('#packSpace')).toContainText('12 of 14');
   await expect(page.locator('[data-pack=TU010950]')).toContainText('Active');
   await expect(page.locator('[data-pack=TU011010]')).toContainText('Stored');
@@ -2594,8 +2594,22 @@ test('World Movie Theatre previews packs, pairs, confirms sending and returns to
   await page.getByRole('button',{name:'Furby packs'}).tap();
   const panel=page.locator('#theatre');
   const cards=panel.locator('article');
-  await expect(cards).toHaveCount(11);
+  await expect(cards).toHaveCount(38);
   await expect(cards.first()).toContainText('Best Song');
+  const search=panel.getByRole('searchbox');
+  const filter=panel.getByRole('combobox');
+  const visible=panel.locator('article:visible');
+  await filter.selectOption('toy');
+  await expect(visible).toHaveCount(27);
+  await search.fill('nunchucks');
+  await expect(visible).toHaveCount(1);
+  await expect(visible).toContainText('TU002560');
+  await expect(visible).toContainText('1236 kB');
+  await expect(visible).toContainText('Reactions only');
+  await search.fill('');
+  await filter.selectOption('video');
+  await expect(visible).toHaveCount(11);
+  await filter.selectOption('');
   await expect(cards.locator('button')).toHaveCount(0);
   expect(await page.evaluate(()=>calls.picks)).toBe(0);
   // Simulate one complete stored copy. A fresh scan after closing the
@@ -2636,6 +2650,49 @@ test('World Movie Theatre previews packs, pairs, confirms sending and returns to
   await expect(page.locator('#moviePacks')).toBeHidden();
 });
 
+test('World can activate a renamed reactions-only pack and play it without a video',async({page})=>{
+  test.setTimeout(90000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:30000});
+  await page.evaluate(()=>{
+    let active=1;
+    window.beforeWrite=([command,index])=>{
+      if (command===114) report([114,0,0,0,3,0,0,0,active]);
+      if (command===115 && index===0) report([115,0,...new TextEncoder().encode('TU011010'),12,229,236,199,100,22,238]);
+      if (command===115 && index===1) report([115,1,...new TextEncoder().encode('TU981234'),6,237,46,253,175,180,232]);
+      if (command===97) active=2;
+      if (command===96 || command===97) report([220,0]);
+    };
+  });
+  await page.locator('[data-meadow=movies]').tap();
+  await page.locator('#moviePacks').tap();
+  const panel=page.locator('#theatre');
+  const large=panel.locator('[data-pack=TU002560]');
+  await expect(large).toContainText('Needs a free 2 MB slot');
+  await expect(large.locator('button')).toHaveCount(0);
+  await panel.getByRole('combobox').selectOption('installed');
+  await expect(panel.locator('article:visible')).toHaveCount(2);
+  await panel.getByRole('searchbox').fill('tu022120');
+  await panel.getByRole('button',{name:/Activate Dog Hand/}).tap();
+  await expect(panel.locator('#restorePlan')).toContainText('TU011010 stays stored');
+  await expect(panel.locator('#restorePlan')).toContainText('no synced video');
+  await expect(panel.locator('#packClips button:visible')).toHaveCount(0);
+  await panel.locator('#startRestore').tap();
+  await panel.getByRole('button',{name:'Try reactions'}).tap();
+  await panel.getByRole('button',{name:'Believer, reaction 2'}).tap();
+  await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>[80,96,97,19].includes(b[0]))))
+    .toEqual([[96,1],[97],[19,0,75,0,2,4]]);
+  await panel.locator('#browsePacks').tap();
+  await expect(panel.locator('[data-pack=TU022120]')).toContainText('Active');
+  await panel.locator('[data-close]').tap();
+  await expect(page.locator('.filmShelf select')).toHaveValue('TU011010');
+  await expect(page.locator('.posters .switchPack')).toHaveCount(3);
+  await expect(page.locator('#cinema video')).toHaveCount(0);
+});
+
 test('Movie Theatre keeps shared tracks, then switches stored packs before the opening cue',async({page})=>{
   await page.clock.install();
   await mockBluetooth(page);
@@ -2651,7 +2708,14 @@ test('Movie Theatre keeps shared tracks, then switches stored packs before the o
   await page.clock.runFor(100);
   expect(await writes()).toEqual([[19,0,75,0,4,3]]);
   await page.locator('#cinema [data-close]').tap();
-  await page.getByRole('button',{name:/Play Just Like Fire with Furby/}).tap();
+  const fire = page.getByRole('button',{name:/Play Just Like Fire with Furby/});
+  await fire.tap();
+  await expect(page.locator('.movieSwitch')).toContainText('TU010950 will stay stored');
+  await page.locator('.movieSwitch').getByRole('button',{name:'Cancel'}).tap();
+  await expect(fire).toBeVisible();
+  expect(await writes()).toEqual([[19,0,75,0,4,3]]);
+  await fire.tap();
+  await page.getByRole('button',{name:'Switch & play'}).tap();
   await expect(page.locator('.loadingFilm')).toContainText('Switching Furby');
   await movieInventory(page);
   await expect(page.locator('video')).toHaveCount(0);
@@ -2666,6 +2730,7 @@ test('Movie Theatre keeps shared tracks, then switches stored packs before the o
   await page.locator('#cinema [data-close]').tap();
   await page.locator('.filmShelf select').selectOption('TU010950');
   await page.locator('[data-film=dogsteals]').tap();
+  await page.getByRole('button',{name:'Switch & play'}).tap();
   await expect(page.locator('.loadingFilm')).toContainText('Switching Furby');
   await movieInventory(page,2);
   expect((await writes()).at(-1)).toEqual([96,0]);
@@ -2688,12 +2753,14 @@ test('Movie Theatre cancels a pending switch and refuses a changed inventory',as
   await page.locator('.filmShelf select').selectOption('TU011010');
   const film=page.locator('[data-film=justlikefire]');
   await film.tap();
+  await page.getByRole('button',{name:'Switch & play'}).tap();
   await expect(page.locator('.loadingFilm')).toContainText('Switching Furby');
   await page.clock.runFor(100);
   await page.locator('#cinema [data-close]').tap();
   await movieInventory(page);
   await expect(film).toHaveClass(/switchPack/);
   await film.tap();
+  await page.getByRole('button',{name:'Switch & play'}).tap();
   await expect(page.locator('.loadingFilm')).toContainText('Switching Furby');
   await page.clock.runFor(100);
   await sendPackReply(page,packSummary);

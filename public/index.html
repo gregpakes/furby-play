@@ -283,6 +283,10 @@
                 <p class="movieError" role="alert" hidden></p>
               </div>
               <div class="loadingFilm" role="status" hidden></div>
+              <div class="movieSwitch" role="group" aria-labelledby="switchQuestion" hidden>
+                <p id="switchQuestion"></p>
+                <div><button>Cancel</button><button>Switch &amp; play</button></div>
+              </div>
             </div>
           </div>
           <div class="audience" aria-hidden="true"></div>
@@ -370,6 +374,17 @@
         <button id="browsePacks" aria-controls="packLibrary" aria-expanded="false" hidden>Movie pack library</button>
         <section id="packLibrary" aria-label="Movie pack library" hidden>
           <p id="packSpace"></p>
+          <div class="packFilters">
+            <input id="packSearch" type="search" aria-label="Find a clip or pack ID" placeholder="Title or ID" autocomplete="off">
+            <select id="packFilter" aria-label="Filter packs">
+              <option value="">All packs</option>
+              <option value="video">With video</option>
+              <option value="toy">Reactions only</option>
+              <option value="installed">On Furby</option>
+              <option value="upload">Can send</option>
+            </select>
+          </div>
+          <p id="packCount" aria-live="polite"></p>
           <div id="packList"></div>
         </section>
         <div id="packInfo">

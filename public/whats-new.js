@@ -4,9 +4,9 @@ import { landmark, supplyIcon } from './landmarks.js';
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section><img src="menu/movies.webp" loading="lazy" alt="">
-    <div><h4>Give Furby a part in the show</h4>
-      In <b>World → Movie Theatre</b>, tap <b>Furby packs</b> to see which clips your toy can join.
-      Choose <b>Send to Furby</b> to review a pack, then <b>Send &amp; activate</b> to add its songs and reactions.
+    <div><h4>38 packs for your Furby</h4>
+      In <b>World → Movie Theatre</b>, open <b>Furby packs</b>, search for a title and tap <b>Send to Furby</b> to review a pack.
+      Once it’s active, tap <b>Try reactions</b> to hear your toy or <b>Show clips</b> for packs with video.
     </div>
   </section>
   <section>${petArt(6)}
