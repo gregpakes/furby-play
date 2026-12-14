@@ -5,6 +5,16 @@ export function playground(view,land,buttons,still,positions,count) {
   const width=()=>land.clientWidth;
   const height=()=>view.clientHeight;
   const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
+  // After a missed frame, stretch the motion instead of jumping straight
+  // to the end of a swipe. Keep the camera and friend on the same clock.
+  function frameClock() {
+    let last=performance.now();
+    return now=>{
+      const elapsed=clamp(now-last,0,1000/30);
+      last=now;
+      return elapsed;
+    };
+  }
   const visible=p=>p.x>=view.scrollLeft && p.x<=view.scrollLeft+view.clientWidth;
   const direction=dx=>dx<0?'left':'right';
   function draw(p,x) {
@@ -79,9 +89,11 @@ export function playground(view,land,buttons,still,positions,count) {
     const velocity=clamp(speed,-w*.004,w*.004);
     const distance=clamp(velocity*brakeTime/3,-w*.45,w*.45);
     const duration=3*distance/velocity;
-    const released=performance.now();
+    const tick=frameClock();
+    let elapsed=0;
     function glide(now) {
-      const t=clamp((now-released)/duration,0,1);
+      elapsed+=tick(now);
+      const t=Math.min(1,elapsed/duration);
       view.scrollLeft=start+distance*(1-(1-t)**3);
       if (t<1) frame=requestAnimationFrame(glide);
     }
@@ -175,7 +187,8 @@ export function playground(view,land,buttons,still,positions,count) {
     let camera=view.scrollLeft;
     let speed=clamp(vx*1.25,-w*2.25,w*2.25);
     let up=clamp(-vy+h*.52,h*.95,h*2.25);
-    let spin=0, bounces=0, trail=0, last=performance.now();
+    let spin=0, bounces=0, trail=0;
+    const tick=frameClock();
     let altitude=clamp(floor-y,0,h*.66);
     p.x=x+camera;
     node.style.left='0';
@@ -186,8 +199,7 @@ export function playground(view,land,buttons,still,positions,count) {
     }
     render();
     function move(now) {
-      const dt=clamp((now-last)/1000,0,.04);
-      last=now;
+      const dt=tick(now)/1000;
       up-=gravity*dt;
       p.x+=speed*dt;
       altitude+=up*dt;
