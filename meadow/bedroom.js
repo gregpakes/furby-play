@@ -1,67 +1,141 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { trail } from './trail.js';
+import { pinna } from './plumage.js';
+import { radialTexture } from './shapes.js';
 
 // A single reusable room above the trail. Keep the resident's actual plush
 // model, including its colours and markings, throughout the visit.
 const floor=60;
 const gap=2.82;
+const cream=0xffefce,gold=0xffc54a,pink=0xff77aa,plum=0x462362;
+
 function furnish(scene,kit) {
   const room=kit.group(scene,0,floor);
-  const {round,box,star,stem}=kit;
-  const cushion=new RoundedBoxGeometry(1,1,1,3,.22);
-  const wood=0xa95144,honey=0xfca659,cream=0xffedc2,gold=0xffce55;
+  const {round,egg,box,star,stem,leaf}=kit;
+  const cushion=new RoundedBoxGeometry(1,1,1,3,.3);
+  const moon=new T.Shape();
+  moon.moveTo(.45,.9);
+  moon.bezierCurveTo(-1.3,1.48,-1.42,-1.3,.29,-.96);
+  moon.quadraticCurveTo(.87,-.83,1,-.24);
+  moon.bezierCurveTo(.12,-.85,-.49,.46,.45,.9);
+  const crescent=new T.ExtrudeGeometry(moon,{depth:.16,bevelThickness:.06,bevelSize:.04,bevelSegments:2});
+  const glow=new T.MeshBasicMaterial({map:radialTexture(),color:0xffac5a,transparent:true,
+    opacity:.52,depthWrite:false,blending:T.AdditiveBlending});
+  const plane=new T.PlaneGeometry();
+  const shade=new T.MeshBasicMaterial({map:glow.map,color:0x48164d,transparent:true,
+    opacity:.72,depthWrite:false});
+  function shadow(x,z,width,depth){
+    const spot=new T.Mesh(plane,shade);
+    spot.rotation.x=-Math.PI/2;
+    spot.position.set(x,.07,z);
+    spot.scale.set(width,depth,1);
+    room.add(spot);
+  }
+  function light(x,y,z,size){
+    const halo=new T.Mesh(plane,glow);
+    halo.position.set(x,y,z);
+    halo.scale.set(size,size,1);
+    room.add(halo);
+  }
+  // The same rolled ears as the friends on the trail, sewn into the bedheads.
+  function ears(x,y,z,size,coat,lining,style) {
+    const {geometry,material}=pinna(coat,lining,style);
+    for(const s of [-1,1]) {
+      const ear=new T.Mesh(geometry,material);
+      ear.position.set(x+s*.57*size,y,z);
+      ear.rotation.z=-s*.84;
+      ear.scale.set(s*size,size,size);
+      room.add(ear);
+    }
+  }
+
   kit.assemble(room,add=>{
-    add(box,0x6552a0,0,9,-2.85,60,20,.2);
+    add(box,0x493180,0,9,-2.85,60,20,.2);
     for(let i=-12;i<=12;i++) {
-      add(box,0x7761b3,i*1.2,7,-2.73,.58,16,.05);
+      add(box,0x543c91,i*1.2,7,-2.73,.58,16,.05);
       add(box,i%2?0xcd8662:0xdf9769,i*1.2,-.1,8,1.19,.2,22);
     }
-    add(box,0x513667,0,.62,-2.64,60,1.24,.16);
-    add(cushion,honey,0,1.22,-2.51,60,.15,.17);
-    // Round moon window, a crescent and a garland of hanging stars.
-    for(const [r,z,c] of [[1.23,-2.54,wood],[1.14,-2.47,cream],[1.01,-2.38,0x27235c]])
-      add(round,c,0,3.42,z,r,r,.14);
-    add(round,gold,-.14,3.44,-2.19,.62,.62,.07);
-    add(round,0x27235c,.1,3.61,-2.11,.54,.54,.06);
-    for(const side of [-1,1]){
-      for(let j=0;j<7;j++){
-        const x=side*(1.51+.81*j),y=3.85-.53*Math.sin(j*1.4);
-        add(box,cream,x,y+3,-2.44,.016,6,.016);
-        add(star,j%2?0xffce62:0xffefb8,x,y,-2.33,.17,.17,.2,side*.3);
-      }
-      for(let j=0;j<4;j++){
-        const x=side*(4.72+.31*j);
-        add(round,j%2?0x97356b:0xbc4476,x,3.5,-2, .28,3.7,.38);
-      }
-      // Warm bedside lamps.
-      const x=side*4.87;
-      add(cushion,wood,x,.48,-.58,1.12,.96,1.1);
-      add(cushion,honey,x,.96,-.58,1.23,.17,1.21);
-      add(stem,cream,x,1.34,-.58,.1,.63,.1);
-      add(stem,gold,x,1.78,-.58,.5,.66,.5);
-      add(round,cream,x,1.49,-.58,.48,.1,.48);
+    add(box,plum,0,.62,-2.64,60,1.24,.16);
+    add(cushion,0xffaf66,0,1.22,-2.51,60,.15,.17);
+
+    // A sleeping face on the wall, with a star crest and a little orange beak.
+    light(0,3.32,-2.59,3.95);
+    ears(0,3.5,-2.31,1.08,0xffc47c,0xe6538f,1);
+    add(egg,gold,0,3.235,-2.3,1.04,.91,.26);
+    add(egg,cream,0,3.235,-2.17,.95,.83,.24);
+    const lid=new T.TorusGeometry(.18,.033,6,16,2.32);
+    for(const s of [-1,1]){
+      add(round,0xffcb92,s*.35,3.255,-1.99,.35,.33,.1);
+      add(lid,plum,s*.35,3.355,-1.86,1,1,1,Math.PI*1.5-1.16);
+      add(round,pink,s*.56,2.995,-1.93,.115,.063,.045);
+      add(leaf,0xff7c73,s*.12,3.825,-2,.12,.26,.1,-s*.69);
     }
-    for(const [r,y,c] of [[1,.01,0x69295e],[.96,.025,0xf2a86b],[.9,.04,0xb94772]])
-      add(round,c,0,y,1.4,5*r,.022,2.7*r);
-    for(let i=0;i<3;i++){
-      const x=(i-1)*gap,quilt=[0x179fae,0xd74877,0x7455c8][i],trim=[0x71ebd2,0xff98ae,0xc49bff][i];
-      add(cushion,wood,x,.38,0,2.49,.4,3.41);
-      add(cushion,honey,x,.55,0,2.52,.21,3.42);
-      add(cushion,wood,x,1.08,-1.54,2.46,1.93,.24);
-      add(cushion,honey,x,1.17,-1.4,2.24,1.48,.14);
-      for(const s of [-1,1]) for(const end of [-1,1]){
-        const top=end<0?2:.77;
-        add(stem,wood,x+s*1.13,top/2,end*1.52,.12,top,.12);
-        add(round,gold,x+s*1.13,top,end*1.52,.17,.17,.17);
+    add(star,gold,0,3.675,-1.87,.19,.19,.31);
+    add(round,0xe96124,0,2.955,-1.86,.145,.085,.13);
+    add(round,0xff9e17,0,3.055,-1.84,.19,.093,.17);
+    for(const s of [-1,1]){
+      // A garland of moons, stars and beads above the cloudy wainscot.
+      for(let i=0;i<8;i++){
+        const x=s*(1.83+.68*i),y=3.87-.54*Math.sin(i*1.43);
+        add(box,0xe5a7cd,x,y+3,-2.44,.018,6,.018);
+        add(round,i%2?pink:0x70eedf,x,y+.47,-2.4,.078);
+        if(i===1){
+          add(crescent,gold,x,y,-2.33,.38,.38,.38,.22*s);
+          light(x,y,-2.49,1.46);
+        }
+        else add(star,i%2?0xffce62:0xffefb8,x,y,-2.33,.2,.2,.2,s*.3);
       }
+      for(let i=0;i<24;i++){
+        const x=s*(.21+(i*1.41)%5.1),y=2.8+(i*2.31)%6.7;
+        if(x*s<1.58 && y<4.4)continue;
+        add(round,i%2?0xffceec:cream,x,y,-2.64,i%4?.024:.044);
+      }
+      for(let i=0;i<7;i++)
+        add(egg,0xa78de2,s*(.3+.76*i),1.36,-2.35,.77,.58+.32*Math.sin(i*2),.18);
+      for(let j=0;j<6;j++)
+        add(round,j%2?0xb73288:0xd44886,s*(4.78+.32*j),4.6,-2,.29,5.8,.38);
+      // Spotted mushroom night-lights like the ones by the path.
+      const x=s*4.87;
+      shadow(x,-.58,2.1,2.2);
+      add(stem,0x843454,x,.47,-.58,.56,.94,.56);
+      add(stem,0xff9762,x,.95,-.58,.65,.21,.65);
+      add(round,gold,x,.59,-.09,.095);
+      add(round,cream,x,1.4,-.58,.25,.48,.25);
+      add(round,0xff4868,x,1.78,-.58,.61,.42,.61);
+      add(round,0xffe394,x,1.59,-.58,.59,.2,.59);
+      for(const t of [-1,0,1])
+        add(round,cream,x+.385*t,1.94+.055*t*t,-.044-.206*t*t,.094,.075,.084);
+      light(x,1.53,.08,2.14);
+    }
+    for(const [r,y,c] of [[1,.01,0x75296e],[.97,.025,0xffbc7c],[.93,.04,0xb64288]])
+      add(egg,c,0,y,1.6,5.45*r,.022,3.57*r);
+    for(let i=0;i<3;i++){
+      const x=(i-1)*gap,quilt=[0x1399ab,0xe83e76,0x7951cc][i],trim=[0x6ee8ce,0xff92ad,0xc094ff][i];
+      shadow(x,.37,3.88,5.36);
+      ears(x,1.88,-1.49,1.04,trim,quilt,[2,1,4][i]);
+      add(cushion,plum,x,.36,0,2.49,.48,3.41);
+      add(cushion,trim,x,.56,0,2.52,.22,3.42);
+      add(egg,quilt,x,1.32,-1.55,1.265,1.06,.27);
+      add(egg,trim,x,1.33,-1.43,1.17,.97,.26);
       add(cushion,cream,x,.76,0,2.3,.36,3.18);
-      add(cushion,0xfff9ea,x,1.14,-.96,1.92,.91,.53,0,0,-.32);
-      add(cushion,quilt,x,.97,.79,2.35,.58,1.64);
+      add(cushion,0xfffbef,x,1.22,-1.02,1.99,1.12,.5,0,0,-.32);
+      add(cushion,quilt,x,.97,.79,2.38,.63,1.69);
       add(cushion,trim,x,1.24,.23,2.39,.28,.51);
-      for(const s of [-1,0,1])add(star,cream,x+.63*s,1.27,1,.14,.14,.13,s*.25,0,-Math.PI/2);
-      add(cushion,wood,x,.55,1.66,2.43,.53,.21);
-      add(star,gold,x,.57,1.79,.19,.19,.16);
+      add(cushion,cream,x,1.27,.47,2.29,.066,.09);
+      for(const s of [-1,1]){
+        add(star,cream,x+.68*s,1.29,.96,.128,.128,.13,s*.25,0,-Math.PI/2);
+        add(round,trim,x+.44*s,1.29,1.26,.06,.028,.06);
+      }
+      add(star,gold,x,1.29,1.07,.29,.29,.26,.15,0,-Math.PI/2);
+      // Pairs of little three-toed feet peep out below the quilt.
+      add(cushion,quilt,x,.65,1.61,2.43,.53,.27);
+      for(const s of [-1,1]){
+        const foot=x+.65*s;
+        add(round,trim,foot,.68,1.76,.43,.27,.23);
+        for(const toe of [-1,0,1])
+          add(round,trim,foot+.204*toe,.876-.049*toe*toe,1.82,.131,.14,.145);
+      }
     }
   });
   return room;
@@ -92,12 +166,12 @@ export function bedroom(scene,kit,project) {
     }
     room.visible=true;
     if(!quiet)clock+=dt;
-    const span=Math.max(7.2,9.85/camera.aspect);
+    const span=Math.max(7.6,9.85/camera.aspect);
     const distance=span/(2*Math.tan(camera.fov*Math.PI/360));
     scene.fog.near=distance+5;
     scene.fog.far=distance+55;
-    camera.position.set(0,floor+1.54+distance*Math.sin(.29),distance*Math.cos(.29));
-    camera.lookAt(0,floor+1.54,0);
+    camera.position.set(0,floor+1.84+distance*Math.sin(.29),distance*Math.cos(.29));
+    camera.lookAt(0,floor+1.84,0);
     camera.updateMatrixWorld();
     actors.forEach(a=>a.visible=false);
     beds.forEach(({button,kind,inside,sleeping},i)=>{
@@ -110,7 +184,7 @@ export function bedroom(scene,kit,project) {
       const index=cast.findIndex(m=>m.pet?.kind===kind);
       if(index<0)return;
       if(!sleeping && !inside)return;
-      const z=sleeping?-.47:.93;
+      const z=sleeping?-.18:.93;
       actors[index].visible=true;
       actors[index].pose({x,y:floor+(sleeping?.83:1.28),d:z-trail(x),seated:true,
         seatHeight:floor+(sleeping?.94:1.28),size:.91,action:sleeping?'sleeping':'idle',

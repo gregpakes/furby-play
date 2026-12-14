@@ -563,6 +563,6 @@
   #meadow .bedroom p {font-size:14px;padding:5px 9px;bottom:5px}
 }
 
-@media (max-height:350px) and (orientation:landscape) {
+@media (max-height:385px) and (orientation:landscape) {
   #meadow .bedroom p {display:none}
 }
