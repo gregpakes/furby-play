@@ -225,8 +225,8 @@ test('touch-only garden play survives encrypted recovery with friends and dances
     localStorage.setItem('furby.world.v4',JSON.stringify({stars:8,pets:[{},{},{}]}));
     window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v4'}));
   });
-  await page.locator('.worldTabs [data-tab=friends]').tap();
-  await page.getByRole('button',{name:'Send away · Fin'}).tap();
+  await page.locator('.gardenFoot .openCottages').tap();
+  await page.getByRole('button',{name:'Send home · Fin'}).tap();
   await page.locator('.worldTabs [data-tab=play]').tap();
   await page.locator('[data-pal="1"]').tap();
   await page.locator('[data-move=dance]').tap();
@@ -239,9 +239,9 @@ test('touch-only garden play survives encrypted recovery with friends and dances
   await expect(page.locator('.buddy')).toHaveCount(2);
   await expect(page.locator('.name')).toContainText('Mochi');
   await expect(page.locator('.palInfo')).toContainText('Pip ♡ 1');
-  await page.locator('.worldTabs [data-tab=friends]').tap();
+  await page.locator('.gardenFoot .openCottages').tap();
   await expect(page.locator('.friends')).toContainText('1 dance learned');
-  await expect(page.getByRole('button',{name:'Bring in · Fin'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Call out · Fin'})).toBeVisible();
 });
 
 test('an unfinished bath survives cloud recovery and can be finished without a toy',async({page})=>{
@@ -373,8 +373,14 @@ test('a full village and a pending trip survive encrypted backup and recovery',a
   expect(state.garden.bonds['0-23']).toBe(9999);
   expect(state.garden.learned[20]).toBe(1<<23);
   await expect(page.locator('#traitNews')).toBeEmpty();
-  await page.locator('.worldTabs [data-tab=friends]').tap();
-  await expect(page.locator('.traits summary').filter({hasText:'Explorer'})).toHaveCount(24);
+  await page.locator('.gardenFoot .openCottages').tap();
+  const explorers=page.locator('.traits summary').filter({hasText:'Explorer'});
+  await expect(explorers).toHaveCount(6);
+  for (let i=0;i<6;i++) {
+    await page.locator('.family').nth(i).tap();
+    await expect(explorers).toHaveCount(3);
+    await page.locator('[data-all]').tap();
+  }
   await expect(page.locator('.family.complete')).toHaveCount(6);
   await expect(page.locator('.familyAlbum')).toContainText('Friend 23');
   await expect(page.locator('.nestHint')).toHaveCount(0);
@@ -392,8 +398,9 @@ test('an older tab cannot replace a migrated village or re-link an unpaired back
   });
   await open(page);
   await expect(page.locator('.buddy span')).toHaveText(['Pip','Dot']);
-  await page.locator('.worldTabs [data-tab=friends]').tap();
-  await page.getByRole('button',{name:'Bring in · Pebble'}).tap();
+  await page.locator('.gardenFoot .openCottages').tap();
+  await page.locator('[data-house="0"]').tap();
+  await page.getByRole('button',{name:'Call out · Pebble'}).tap();
   await page.locator('[data-friend="2"]').tap();
   await page.locator('#nickname').fill('Rocky');
   await page.locator('#naming button').tap();
