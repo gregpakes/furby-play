@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="care.css">
   <link rel="stylesheet" href="cinema.css">
   <link rel="stylesheet" href="welcome.css">
+  <link rel="stylesheet" href="valley.css">
   <script type="module" src="app.js"></script>
 </head>
 <body class="starting">
@@ -86,6 +87,7 @@
       <h1><img src="paw.svg" alt="">Furby <span>Play</span></h1>
       <small>Bringing Furby Connect back to life</small>
     </div>
+    <button id="toValley" data-page="valley"><span class="valleyPip" aria-hidden="true"></span>Play Valley</button>
     <button id="welcomeHelp" aria-haspopup="dialog" aria-controls="connectGuide"><span aria-hidden="true">?</span> How to connect</button>
     <div class="headerInfo">
       <button id="whatsNewButton" aria-haspopup="dialog" aria-controls="whatsNew">
@@ -118,8 +120,8 @@
     <section id="welcome" aria-labelledby="welcomeTitle">
       <div class="introduction">
         <div class="introCopy">
-          <h2 id="welcomeTitle">Play with your<br><em>Furby again!</em></h2>
-          <p>Miss Furby Connect World? We’re bringing back favourites from the original app. Pair your <strong>2016 Furby Connect</strong> toy over Bluetooth to play along.</p>
+          <h2 id="welcomeTitle">Meet Pip in<br><em>Play Valley!</em></h2>
+          <p>Pick fruit, fix the fishing hut and hatch a friend. Play on screen or bring your <strong>2016 Furby Connect</strong> along.</p>
           <div class="startChoices">
             <button id="getStarted" aria-haspopup="dialog" aria-controls="connectGuide">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l13 12-6 5V1l6 5L5 18"/></svg>
@@ -137,6 +139,7 @@
             <path d="M369 65C316 53 341 14 358 37C368 9 392 24 369 65" fill="#ff6c9e"/>
           </svg>
           <img loading="lazy" src="furby-connect.webp" alt="Turquoise Furby Connect with a light-up ball antenna between its ears">
+          <div class="valleyPip" aria-hidden="true"></div>
           <div class="tablet" aria-hidden="true">
             <svg viewBox="0 0 410 365"><use href="#singer"/></svg>
             <div class="miniLights"></div>

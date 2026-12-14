@@ -91,6 +91,13 @@ test('first visit guides pairing, demonstrates both directions and skips the int
   await page.evaluate(()=>report([33,0,1]));
   await expect(hello).toContainText('You did it!');
   await hello.getByRole('button',{name:'Start playing'}).tap();
+  await expect(page.locator('#panorama')).toBeVisible();
+  await page.evaluate(()=>{report([33,0,0]);report([33,0,32]);});
+  await expect(page.locator('.valleyReply')).toContainText('Yum!');
+  await page.evaluate(()=>{report([33,0,0]);report([33,0,1]);});
+  await expect(page.locator('.valleyReply')).toHaveText('Big hugs!');
+  await page.locator('#panorama [data-page=world]').tap();
+  await page.locator('#primary [data-page=remote]').tap();
   await expect(page.getByRole('button',{name:'Blue'})).toHaveAttribute('aria-pressed','true');
   await page.reload();
   await expect(page.locator('#status')).toHaveText('Connected');
@@ -114,6 +121,9 @@ test('the welcome screen offers an iPad guide and remembers a playable preview',
   await expect(page.locator('#setup')).toBeVisible();
   await page.locator('#close').tap();
   await page.getByRole('button',{name:'Explore without a Furby'}).tap();
+  await expect(page.locator('#panorama')).toBeVisible();
+  await page.locator('#panorama [data-page=world]').tap();
+  await page.locator('#primary [data-page=remote]').tap();
   await expect(page.locator('#previewBanner')).toBeVisible();
   await page.locator('#tickle').tap();
   await expect(page.locator('#words')).toHaveText('Hee hee!');

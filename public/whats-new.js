@@ -2,6 +2,13 @@ import { petArt } from './art.js';
 import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
+  <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${landmark('tree')}
+    <div><h4>Explore Play Valley</h4>
+      Tap <b>Play Valley</b> and swipe along the trail to find all twelve places.
+      Flick a friend sideways to send them tumbling or drop them on a mushroom for a bounce!
+    </div>
+  </section>
   <h3><time datetime="2026-12-13">13 December 2026</time></h3>
   <section><svg viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>
     <div><h4>Play with your Furby again</h4>

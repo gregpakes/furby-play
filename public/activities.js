@@ -356,22 +356,23 @@ export function activities(connection, light, tones, restoreLight) {
   }
 
   const pages = el('primary').querySelectorAll('[data-page]');
-  const defaults = {remote:'play',world:'world',games:'games',entertainment:'piano',furbish:'furbish'};
+  const defaults = {valley:'world',remote:'play',world:'world',games:'games',entertainment:'piano',furbish:'furbish'};
   function route() {
     const hash = location.hash.slice(1);
     const page = Object.hasOwn(defaults,hash) ? hash : 'remote';
+    document.body.classList.toggle('inValley',page==='valley');
     for (const button of pages) {
       if (button.dataset.page===page) button.setAttribute('aria-current','page');
       else button.removeAttribute('aria-current');
     }
     chat.stop();
     personality.stop();
-    el('world').hidden = page!=='world' && page!=='games';
+    el('world').hidden = page!=='world' && page!=='games' && page!=='valley';
     el('world').setAttribute('aria-label',page==='games' ? 'Games' : 'Furby World');
     el('remote').hidden = page!=='remote';
     el('entertainment').hidden = page!=='entertainment';
     choose(defaults[page]);
-    island.show(page==='games' ? 'games' : 'home');
+    island.show(page==='games' ? 'games' : page==='valley' ? 'valley' : 'home');
     book.show(page==='furbish');
     chat.sync();
     window.scrollTo(0,0);

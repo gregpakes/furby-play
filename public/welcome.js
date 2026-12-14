@@ -7,7 +7,7 @@ const key = 'furby.welcome';
 
 export function welcome(connection, playArea, help, lightBlue) {
   const hello = el('firstHello');
-  let visited, savedWorld;
+  let visited, savedWorld, startInValley;
   try {
     visited = localStorage.getItem(key);
     savedWorld = localStorage.getItem(worldKey) !== null;
@@ -29,7 +29,7 @@ export function welcome(connection, playArea, help, lightBlue) {
   el('explore').onclick = () => {
     leave('preview');
     display();
-    el('connect').focus({preventScroll:true});
+    playArea.navigate('valley');
   };
   window.addEventListener('hashchange', () => {
     showing = location.hash === '#welcome' && !connection.remembered;
@@ -62,12 +62,19 @@ export function welcome(connection, playArea, help, lightBlue) {
     el('greet').hidden = true;
     el('startPlay').focus();
   };
-  hello.addEventListener('close', playArea.sync);
+  hello.addEventListener('close', () => {
+    if (startInValley && connection.state==='connected') playArea.navigate('valley');
+    startInValley=false;
+    playArea.sync();
+  });
 
   document.body.classList.remove('starting');
   return () => {
     if (connection.state === 'connected') {
-      if (!previouslyPaired && visited !== 'connected') hello.showModal();
+      if (!previouslyPaired && visited !== 'connected') {
+        startInValley=showing;
+        hello.showModal();
+      }
       leave('connected');
     } else if (hello.open) hello.close();
     display();

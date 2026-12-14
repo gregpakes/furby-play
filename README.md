@@ -4,10 +4,11 @@
 
 On your first visit, tap **Connect my Furby** for setup help or **Explore without a Furby** to play on screen. The browser remembers your choice. In Preview, use **Show me how** for connection help or **Settings → Welcome screen** to revisit the introduction before pairing. Direct links to activities skip the introduction.
 
-Use the navigation bar at the top on tablets or the bottom on phones. The links in the first column open the app. The second column links to this guide.
+Both welcome choices lead to [Play Valley](#play-valley). Tap **Village** in the top left to see the navigation bar at the top on tablets or the bottom on phones. The links in the first column open the app. The second column links to this guide.
 
 | Open in Furby Play | What to try |
 | --- | --- |
+| [Play Valley](https://furby-play.com/#valley) | [Swipe along the trail](#play-valley), fling a friend or send them to collect gifts. |
 | [Remote](https://furby-play.com/#remote) | Change the [antenna light](#remote), play reactions or [choose a personality](#choose-a-personality). |
 | [World](https://furby-play.com/#world) | [Explore the village](#village), [care for Pip](#care), hatch friends and [choose who joins the village](#friends). |
 | [Games](https://furby-play.com/#games) | [Earn stars in four games](#games) or play five rounds of Furby says. |
@@ -17,6 +18,16 @@ Use the navigation bar at the top on tablets or the bottom on phones. The links 
 Tap the gold **What’s new** button at the top of any page to see recent changes and where to try them. The gear opens [Settings](#settings) for connection help, **Save & restore** and **Inside Furby**. The last option appears when a toy is connected.
 
 **Hatch your first friend in Preview.** Open **Games → Fishing** and tap **Reel!** when the float dips. Catch three fish to earn two stars plus one for your first win of the day. Tap **Hatch an egg!** to welcome Mochi, then open **Entertainment → Movie Theatre** to see Pip and Mochi in the audience.
+
+## Play Valley
+
+Swipe left or right to explore twelve places. Try a fast sideways flick on a friend and follow the sparkles. Tap a mushroom, flower or geyser between stops for a bounce. The portrait in the lower left calls friends back or shows where your selected helper is working.
+
+- Drag Pip to the **Orchard** or tap the tree and choose **Pick fruit**. Tap the gift when it appears, then swipe right to **Fishing** and tap **Repair**. The yellow hint can take you to the next place.
+- Tap a friend to pet them. Tap a supply or drag it to the friend who needs it. The menu in the lower right opens **Care bag**, **Friends** and shortcuts to the care stations.
+- Tap **Village** for the compact map and the rest of the app. Tap **Play Valley** in the header to come back. Both views share the same friends, trips and rewards.
+
+![Pip, Mochi and Fin on the path at the Orchard](docs/play-valley.webp)
 
 ## Remote
 

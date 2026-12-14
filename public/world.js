@@ -1,3 +1,4 @@
+import { playValley } from './valley.js';
 import { supplyIcon } from './landmarks.js';
 import { villageHelp, villageView } from './village-view.js';
 import { supplies, places, sources, rank, specialty } from './village.js';
@@ -117,7 +118,8 @@ export function world(connection, light, navigate) {
   const announced = new WeakSet();
   const declined = new WeakSet();
   let residents = gardenFriends(state);
-  let petting;
+  let petting, panorama;
+  let viewpoint='tree';
   const needsBreak=pokeBreaks();
   let ignoreMotionUntil = 0;
   let message = '';
@@ -138,7 +140,7 @@ export function world(connection, light, navigate) {
     state = restored;
     discoveries=watchTraits(state);
     residents=gardenFriends(state);
-    if (!root.hidden) show(tab==='games' ? 'games' : 'home','Welcome back!');
+    if (!root.hidden) show(tab==='games' || tab==='valley' ? tab : 'home','Welcome back!');
   });
   function clearNews() {
     clearTimeout(newsTimer);
@@ -208,7 +210,27 @@ export function world(connection, light, navigate) {
       friendPanel(true);
     },petOnMap);
   }
+  function explore() {
+    panorama=playValley(island,state,connection,store,comfort,viewpoint,(destination,id)=>{
+      if (destination==='cinema') {
+        navigate('entertainment');
+        document.querySelector('[data-mode=cinema]').click();
+      } else if (destination==='game') {
+        navigate('games');
+        play(id);
+      } else {
+        navigate('world');
+        if (destination==='room') visit(id);
+        if (destination==='friends') show('friends');
+        if (destination==='hatch') hatchFriend();
+      }
+    });
+  }
   function leaveScene() {
+    if (panorama) {
+      viewpoint=panorama.stop();
+      panorama=null;
+    }
     petting?.stop();
     petting=null;
     clearTimeout(dailyTimer);
@@ -432,7 +454,7 @@ export function world(connection, light, navigate) {
     }
     root.querySelector('.worldTabs [data-page]').hidden = tab!=='games';
     el('gamesTitle').hidden = tab!=='games';
-    if (!root.hidden) ({home, care, games:menu, friends:collection, stickers})[tab]();
+    if (!root.hidden) ({home, valley:explore, care, games:menu, friends:collection, stickers})[tab]();
     else island.replaceChildren();
     if (switching && !root.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       island.firstElementChild?.animate([{opacity:.55},{opacity:1}],{duration:180,easing:'ease-out'});
@@ -615,21 +637,26 @@ export function world(connection, light, navigate) {
       toggleVisit(state,Number(d.visit));
       store();
       updateCollection(previous!==state.active);
-    } else if ('hatch' in d && hatch(state)) {
-      store();
-      light(3);
-      toy.play('hello');
-      previewChime(connection,'hatch');
-      residents=gardenFriends(state);
-      if (tab==='games') navigate('world');
-      else show('home');
-      openPetting(true);
-    } else if ('pet' in d) petOnMap('tap');
+    } else if ('hatch' in d) hatchFriend();
+    else if ('pet' in d) petOnMap('tap');
   });
+
+  function hatchFriend() {
+    if (!hatch(state)) return;
+    store();
+    light(3);
+    toy.play('hello');
+    previewChime(connection,'hatch');
+    residents=gardenFriends(state);
+    if (tab==='games') navigate('world');
+    else show('home');
+    openPetting(true);
+  }
 
   function touch(parts, words, side, styled) {
     if (root.hidden) return false;
-    if (petting) petting.touch(parts);
+    if (panorama) panorama.touch(parts,words);
+    else if (petting) petting.touch(parts);
     else if (room) room.touch(parts);
     else if (game) game.touch(parts,side);
     else if (styled) {
@@ -680,6 +707,9 @@ export function world(connection, light, navigate) {
   function sync() {
     if (root.hidden) return;
     if (document.hidden || document.querySelector('dialog[open]')) pause();
+    else if (tab==='valley') {
+      if (!panorama) show('valley');
+    }
     else if (petting) return;
     else if (room) {
       if (room.connected !== (connection.state === 'connected')) visit(room.id);
