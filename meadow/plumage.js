@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { mudMask } from './mud.js';
 import { clamp } from './trail.js';
 
 // Paint in the coordinates of the unposed body. Each tuft gets its colour
@@ -20,7 +21,9 @@ export function plush(coat,accent,style) {
   const paint=new T.Color(), n=new T.Vector3(), centre=new T.Vector3();
   const across=new T.Vector3(), down=new T.Vector3();
   const position=[],normal=[],color=[];
-  function surface(x,y,z) {
+  const mud=mudMask();
+  function surface(x,y,z,count) {
+    mud.sample(x,y,z,position.length/3,count);
     const r=1-.135*y;
     centre.set(.649*x*r,.676*y,.617*z*r);
     n.set(x,y+.14*(1-y*y),z).normalize();
@@ -42,7 +45,7 @@ export function plush(coat,accent,style) {
   const skin=new T.SphereGeometry(1,36,24);
   const pos=skin.attributes.position, index=Array.from(skin.index.array);
   for (let i=0;i<pos.count;i++) {
-    surface(pos.getX(i),pos.getY(i),pos.getZ(i));
+    surface(pos.getX(i),pos.getY(i),pos.getZ(i),1);
     vertex(centre.x,centre.y,centre.z,.95);
   }
   // Jitter the roots and comb the tips down and away from the face.
@@ -55,7 +58,7 @@ export function plush(coat,accent,style) {
     const a=i*2.39996+.046*random();
     const x=r*Math.sin(a),z=r*Math.cos(a);
     if (z>.66 && y>-.26 && y<.76) continue;
-    surface(x,y,z);
+    surface(x,y,z,3);
     const length=(.049+.069*random())*(1-.58*Math.max(z,0));
     across.set(z,0,-x).normalize();
     down.crossVectors(across,n);
@@ -74,7 +77,8 @@ export function plush(coat,accent,style) {
   geometry.setIndex(index);
   for (const [name,values] of Object.entries({position,normal,color}))
     geometry.setAttribute(name,new T.Float32BufferAttribute(values,3));
-  return new T.Mesh(geometry,new T.MeshLambertMaterial({vertexColors:true}));
+  const fleece=new T.Mesh(geometry,new T.MeshLambertMaterial({vertexColors:true}));
+  return {fleece,coatColour:mud.bind(geometry.attributes.color)};
 }
 
 // A folded pinna with a rolled edge, a darker inner cup and fine raised ribs.
