@@ -319,7 +319,7 @@ export function tripView(root,state,store,react) {
       if ([3,8].includes(p.trips)) news+=' Scout '+rank(p)+' · Faster trips!';
       if (p.sick) news+=' Needs '+requestedSupply(p)+'. Open Play to help.';
       react(p.sick?'poorly':'thanks');
-    } else if (action==='build' && build(v,selected)) {
+    } else if (action==='build' && build(state,selected)) {
       find('[data-place='+selected+']>svg').outerHTML=landmark(selected,v.levels[selected]);
       news=places[selected].name+' club '+(v.levels[selected]===1?'is open!':'levelled up!');
       react('cheer');

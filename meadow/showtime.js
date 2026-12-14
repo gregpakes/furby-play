@@ -36,8 +36,9 @@ export function music(hall,count) {
   return (rows,t,playing)=>{
     notes.visible=playing;
     if(!playing)return;
+    notes.count=rows.length*3;
     for(let i=0;i<notes.count;i++){
-      const seat=rows[i%count],side=i%2?1:-1;
+      const seat=rows[i%rows.length],side=i%2?1:-1;
       const phase=t*.72+i*.387;
       const life=phase%1;
       const wave=phase*4.2;
