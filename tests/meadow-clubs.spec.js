@@ -410,29 +410,32 @@ for(const action of ['swiping away','switching Furblings','pressing Escape']){
 }
 
 test('Dance lets the last beat finish before replay and awards the win just once',async({page})=>{
-  test.setTimeout(90000);
+  test.setTimeout(150000);
   await page.emulateMedia({reducedMotion:'no-preference'});
   await openCourse(page,4);
   await page.clock.fastForward(5000);
   await page.locator('.trailGuide button').tap();
   const hud=page.locator('.clubRound');
   const replay=hud.getByText('Play again');
-  const advance=async n=>{for(let i=0;i<n;i++)await page.clock.fastForward(100);};
+  // Use the full 150 ms game step to avoid extra WebGL frames on software renderers.
+  async function advance(ms){
+    for(;ms>0;ms-=150)await page.clock.fastForward(Math.min(ms,150));
+  }
   await page.touchscreen.tap(270,185);
-  for(const [i,n] of [18,8,8,8,8,7,7,7].entries()){
-    await advance(n);
+  for(const [i,ms] of [1800,800,800,800,800,700,700,700].entries()){
+    await advance(ms);
     await page.keyboard.press(i?'ArrowRight':'ArrowLeft');
   }
   await expect(hud).toHaveAttribute('data-result','won');
   await expect(replay).toBeHidden();
   await page.keyboard.press('ArrowRight');
-  await advance(15);
+  await advance(1500);
   await expect(replay).toBeVisible();
   expect((await saved(page)).wins.dance).toBe(1);
   await replay.tap();
   await expect(hud).toContainText('0/8 beats');
   await page.touchscreen.tap(270,185);
-  await advance(120);
+  await advance(12000);
   await expect(hud).toHaveAttribute('data-result','lost');
   await expect(hud).toContainText('pad turns gold');
   await expect(replay).toBeVisible();
