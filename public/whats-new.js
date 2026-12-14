@@ -5,12 +5,17 @@ export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${petArt(0)}
     <div><h4>On the way to World</h4>
-      If <b>World</b> takes a moment to open, your selected friend now keeps you company while the trail loads.
+      If <b>World</b> takes a moment to open, your selected Furbling now keeps you company while the trail loads.
     </div>
   </section>
   <section>${petArt(0)}
-    <div><h4>What’s on Furby’s mind?</h4>
-      Thought bubbles above your friends in <b>World</b> show what they need. Try a snack from <b>Apple Orchard</b> for a hungry friend or a shower at the <b>Cleaning Station</b> for a wash.
+    <div><h4>Meet your Furblings</h4>
+      Pip and the little ones you hatch are now called Furblings. Open <b>Home → Play &amp; care → Furblings</b> to name them and choose who plays.
+    </div>
+  </section>
+  <section>${petArt(0)}
+    <div><h4>What’s on your Furbling’s mind?</h4>
+      Thought bubbles above your Furblings in <b>World</b> show what they need. Try a snack from <b>Apple Orchard</b> for a hungry Furbling or a shower at the <b>Cleaning Station</b> for a wash.
     </div>
   </section>
   <section><img src="menu/furbish.webp" loading="lazy" alt="">
@@ -22,13 +27,13 @@ export const updates = `
   <section>${petArt(2)}
     <div><h4>Tickles on the trail</h4>
       In <b>World</b>, tap <b>Connect Furby</b> and tickle your toy’s tummy, squeeze a side or gently tilt it.
-      Even if you’ve explored further down the trail, your selected friend comes into view to giggle, snuggle up or lean with you!
+      Even if you’ve explored further down the trail, your selected Furbling comes into view to giggle, snuggle up or lean with you!
     </div>
   </section>
   <section>${petArt(2)}
     <div><h4>From bubbles to movies</h4>
       In <b>Care</b>, pat Furby’s head again after shampooing to grow the bubbles.
-      In <b>World</b>, you can head straight to the <b>Movie Theatre</b> while your friend walks out of the shower.
+      In <b>World</b>, you can head straight to the <b>Movie Theatre</b> while your Furbling walks out of the shower.
     </div>
   </section>
   <section>${petArt(1)}
@@ -39,32 +44,32 @@ export const updates = `
   </section>
   <section>${residentArt({kind:3,clean:100})}
     <div><h4>Back from the shower</h4>
-      All six friends have room to stand after a wash, and the <b>Cleaning Station</b> in <b>World</b> shows how clean they are after time away.
+      All six Furblings have room to stand after a wash, and the <b>Cleaning Station</b> in <b>World</b> shows how clean they are after time away.
       If you switch apps while Furby gargles, watch for the green light when you come back.
     </div>
   </section>
   <section>${petArt(0)}
-    <div><h4>Up close with a friend</h4>
-      Tap a friend in <b>World</b> to see how full, happy, clean and rested they are, then tap the scenery to go back.
-      You can also press <b>I</b> right after <b>Play together</b> at the <b>Egg Machine</b> to meet your new friend.
+    <div><h4>Up close with a Furbling</h4>
+      Tap a Furbling in <b>World</b> to see how full, happy, clean and rested they are, then tap the scenery to go back.
+      You can also press <b>I</b> right after <b>Play together</b> at the <b>Egg Machine</b> to meet your new Furbling.
     </div>
   </section>
   <section>${residentArt({kind:1,clean:28})}
-    <div><h4>Muddy friends</h4>
-      Each friend picks up mud slowly as their <b>Cleanliness</b> drops.
+    <div><h4>Muddy Furblings</h4>
+      Each Furbling picks up mud slowly as their <b>Cleanliness</b> drops.
       Take them to the <b>Cleaning Station</b> in <b>World</b> or <b>Care</b> and watch the shampoo rinse it away!
     </div>
   </section>
   <section>${petArt(2)}
     <div><h4>Shower time in World</h4>
-      Tap the <b>Cleaning Station</b> past the <b>Egg Machine</b> in <b>World</b> and watch your friend walk up to the shower.
+      Tap the <b>Cleaning Station</b> past the <b>Egg Machine</b> in <b>World</b> and watch your Furbling walk up to the shower.
       Turn the dial, rub in shampoo, scrub with the toothbrush and try the hairdryer for a fluffy finish!
     </div>
   </section>
   <section>${petArt(6)}
     <div><h4>Turn the Egg Machine crank</h4>
       In <b>World</b>, bounce into <b>Lily Pond</b> or try a <b>Food Cannon</b> challenge and flush at the <b>Toilet</b> to earn Egglets.
-      Tap the pink <b>Egglets</b> counter at the top of the trail to visit the <b>Egg Machine</b>, spend 10 Egglets and hatch a friend!
+      Tap the pink <b>Egglets</b> counter at the top of the trail to visit the <b>Egg Machine</b>, spend 10 Egglets and hatch a Furbling!
     </div>
   </section>
   <section>${petArt(2)}
@@ -75,12 +80,12 @@ export const updates = `
   </section>
   <section>${petArt(3)}
     <div><h4>More room to explore</h4>
-      The bottom right of <b>World</b> is clear for swiping. Drag an apple from the tree in <b>Apple Orchard</b> to a friend, or open the <b>Backpack</b> for <b>Hug</b> and <b>Bounce</b>.
+      The bottom right of <b>World</b> is clear for swiping. Drag an apple from the tree in <b>Apple Orchard</b> to a Furbling, or open the <b>Backpack</b> for <b>Hug</b> and <b>Bounce</b>.
     </div>
   </section>
   <section>${petArt(0)}
-    <div><h4>Find your friend on the way</h4>
-      In <b>World</b>, <b>Find friend</b> follows a walk without stopping it, and <b>Escape</b> cancels the next stop even as the camera pulls back.
+    <div><h4>Find your Furbling on the way</h4>
+      In <b>World</b>, <b>Find Furbling</b> follows a walk without stopping it, and <b>Escape</b> cancels the next stop even as the camera pulls back.
       You can lift your toy as soon as you choose <b>Toilet</b> at the <b>Food Cannon</b>.
     </div>
   </section>
@@ -91,24 +96,24 @@ export const updates = `
   </section>
   <section>${petArt(1)}
     <div><h4>Walk this way</h4>
-      In <b>World</b>, watch your friend walk up to each place and back to the trail.
+      In <b>World</b>, watch your Furbling walk up to each place and back to the trail.
       Tap the <b>Toilet</b> to see them climb the winding path and hop onto the seat.
     </div>
   </section>
   <section><svg viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>
     <div><h4>Antennas up!</h4>
-      Every Furby in <b>World</b> now has a pink light-up antenna between its ears.
+      Every Furbling in <b>World</b> now has a pink light-up antenna between its ears.
     </div>
   </section>
   <section>${petArt(0)}
     <div><h4>Stay on the trail</h4>
-      Everything in the <b>Backpack</b> now works inside <b>World</b>. For care, trips, friends and stickers, choose <b>Play &amp; care</b> on <b>Home</b>.
+      Everything in the <b>Backpack</b> now works inside <b>World</b>. For care, trips, Furblings and stickers, choose <b>Play &amp; care</b> on <b>Home</b>.
     </div>
   </section>
   <section>${petArt(1)}
     <div><h4>Bring your toy into World</h4>
       Tap <b>Connect Furby</b> at the top right of <b>World</b> to pair without leaving the trail.
-      Tap <b>Cloud saves</b> on <b>Home</b> to back up your friends and stars.
+      Tap <b>Cloud saves</b> on <b>Home</b> to back up your Furblings and stars.
     </div>
   </section>
   <section>${landmark('tree')}
@@ -124,7 +129,7 @@ export const updates = `
   </section>
   <section>${landmark('fishing')}
     <div><h4>Back to the Food Cannon</h4>
-      You can now press <b>L</b> to return straight after switching friends, even while the camera is moving.
+      You can now press <b>L</b> to return straight after switching Furblings, even while the camera is moving.
     </div>
   </section>
   <section>${supplyIcon('shampoo')}
@@ -134,7 +139,7 @@ export const updates = `
   </section>
   <section>${petArt(0)}
     <div><h4>Swings and snacks</h4>
-      In <b>World</b>, lift a friend by either ear and drag sideways for a swing that gets bigger as you move faster.
+      In <b>World</b>, lift a Furbling by either ear and drag sideways for a swing that gets bigger as you move faster.
       Load one of eight treats into the <b>Food Cannon</b> and pull the red handle down to see what happens, then visit the <b>Toilet</b> for a surprise.
     </div>
   </section>
@@ -154,19 +159,19 @@ export const updates = `
   <section>${supplyIcon('balm')}
     <div><h4>Fill your Care bag</h4>
       Gather juice, shampoo and balm on trips.
-      Open the <b>Care bag</b> in <b>Home → Play &amp; care</b> to see what your friend likes and where to find more.
+      Open the <b>Care bag</b> in <b>Home → Play &amp; care</b> to see what your Furbling likes and where to find more.
     </div>
   </section>
   <section>${petArt(1,true)}
-    <div><h4>Welcome a hatchling</h4>
-      When a new friend hatches, fill three hearts with taps, strokes, tickles or cuddles.
+    <div><h4>Welcome a Furbling</h4>
+      When a new Furbling hatches, fill three hearts with taps, strokes, tickles or cuddles.
       Try the same touches in <b>Home → Play &amp; care</b> under <b>Pet &amp; cuddle</b>.
     </div>
   </section>
   <section>${petArt(0)}
-    <div><h4>Discover your friends’ traits</h4>
+    <div><h4>Discover your Furblings’ traits</h4>
       Play catch three times with Pip to unlock a sparkling ball.
-      Open <b>Home → Play &amp; care → Friends</b> and tap <b>Traits</b> for more hints.
+      Open <b>Home → Play &amp; care → Furblings</b> and tap <b>Traits</b> for more hints.
     </div>
   </section>
   <section>${landmark('tree')}
