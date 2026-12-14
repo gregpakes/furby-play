@@ -1,3 +1,4 @@
+import { eggCost } from './egglets.js';
 import { careStep,recipes } from './progress.js';
 
 // Both entrances use the same meal, pending surprise and egg inventory as
@@ -9,10 +10,11 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
   const button=panel.querySelector('[data-use]');
   const canvas=root.querySelector('canvas');
   const toy=connection.toy;
-  let phase='',press,earned=0;
+  let phase='',press,earned=0,gain=0;
   function controls(next) {
     phase=next;
     const surprise=recipes[state.play.meal]?.[5] || 'Rainbow';
+    const funded=state.play.egglets>=eggCost || state.play.ready;
     const [message,label]={
       empty:['Hungry! Feed a friend first.','Food Cannon'],
       hold:['Lift Furby above the bowl. Keep Furby off the glass.', 'I’m holding Furby'],
@@ -20,8 +22,10 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
       reveal:['What’s in the bubbles?'],
       prize:[surprise+'! '+(toy.readsTouches?'Wiggle the antenna or tap Flush.':'Swipe down to flush.'),'Flush'],
       swirl:['Whoosh!'],
-      clean:['+'+earned+' ★ · '+state.play.egglets+' Egglets · Visit the Egg Machine past Food Cannon','Back to World']
+      clean:['+'+gain+' Egglets · '+state.play.egglets+' Egglets total · +'+earned+' ★',funded?'Egg Machine':'Food Cannon']
     }[next];
+    if(next==='clean')button.dataset.station=funded?'machine':'cannon';
+    else delete button.dataset.station;
     help.textContent=message;
     button.hidden=!label;
     button.textContent=label??'';
@@ -45,7 +49,6 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
     canvas.focus({preventScroll:true});
   }
   function use() {
-    if(phase==='clean')return close();
     if(phase==='empty')return close(true);
     if(phase==='hold') {
       controls('ready');
@@ -56,7 +59,9 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
     if(phase!=='ready' && phase!=='prize')return;
     const flushing=phase==='prize';
     const meal=state.play.meal;
+    const before=state.play.egglets;
     earned=careStep(state,flushing?'flush':'squeeze');
+    gain=state.play.egglets-before;
     store();
     root.querySelector('output b').textContent=state.stars;
     controls(flushing?'swirl':'reveal');

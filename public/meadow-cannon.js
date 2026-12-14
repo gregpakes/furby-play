@@ -24,7 +24,7 @@ export function counterArt(icon) {
     <div class="counterChoices">
       <button data-again>Change food</button>
       <button data-help></button>
-      <button data-toilet>Toilet ${icon('right')}</button>
+      <button data-toilet data-station="toilet">Toilet ${icon('right')}</button>
     </div>
     <div class="meadowDrag" hidden></div>
   </div>`;
@@ -39,7 +39,7 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
   const fire=get('[data-meadow=fire]'),again=get('[data-again]'),help=get('[data-help]'),toilet=get('[data-toilet]');
   const canvas=root.querySelector('canvas'),toy=connection.toy;
   const wipe=wipeGame(get('.smear'),()=>advance('wipe'),sound,signal);
-  let phase='',dish,friend,pet,taste,expected,drag,paused=false,play,timer,ignoreUntil,travel;
+  let phase='',dish,friend,pet,taste,expected,drag,paused=false,play,timer,ignoreUntil,travel,startBalance;
   const speak=move=>toy.respond(move,signal);
   function change(next,text='',button='') {
     clearTimeout(timer);
@@ -72,18 +72,18 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
     expected=taste=null;
     dish=play.pending;
     if(dish) {
+      startBalance=state.play.egglets;
       taste=preference(pet,dish);
       challenge();
     } else if(play.flush)change('full','Time to flush first!');
-    else change('pick','Drag a treat into the Food Cannon');
+    else pick();
     get('[data-meadow=exitCannon]').focus({preventScroll:true});
   }
-  function close(toToilet=false) {
+  function close() {
     if(!phase)return;
     change('');
     panel.hidden=true;
     root.classList.remove('atCounter');
-    if(toToilet)scene().action('toilet');
     canvas.focus({preventScroll:true});
   }
   function pick() {
@@ -93,7 +93,8 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
       if(pet)store();
     }
     dish=expected=taste=null;
-    change('pick','Drag a treat into the Food Cannon');
+    startBalance=state.play.egglets;
+    change('pick',pet?'Drag in a treat. Try chilli for Egglets!':'Drag in a treat. Guests play for fun!');
   }
   function load(food) {
     if(phase!=='pick' || paused)return;
@@ -166,12 +167,12 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
     expected=null;
     const reaction=recipes[dish]?.[3]??'Yum!';
     const opinion=taste?' '+taste.reply:'';
-    change('done',reaction+opinion+(earned?' +'+earned+' ★':''));
+    const gain=pet?play.egglets-startBalance:0;
+    change('done',reaction+opinion+(gain?' +'+gain+' Egglets':'')+(earned?' +'+earned+' ★':''));
     light(4,signal);
   }
   get('[data-meadow=exitCannon]').addEventListener('click',()=>close(),{signal});
   again.addEventListener('click',pick,{signal});
-  toilet.addEventListener('click',()=>close(true),{signal});
   help.addEventListener('click',()=>phase==='wipe'?wipe.assist():advance(expected),{signal});
   let dragged=false;
   panel.addEventListener('click',e=>{

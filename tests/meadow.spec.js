@@ -303,7 +303,7 @@ test('the hillside Toilet keeps a surprise across reloads and pays out once on a
   await page.mouse.move(270,253,{steps:4});
   await page.mouse.up();
   await expect(panel).toContainText('10 Egglets');
-  await panel.getByRole('button',{name:'Back to World'}).tap();
+  await panel.locator('[data-leave]').tap();
   await canvas.tap({position:{x:270,y:145}});
   await expect(panel).toContainText('Hungry!');
   expect(await save()).toMatchObject({stars:3,play:{flush:false,meal:'',ready:0,egglets:10,found:['chilli']}});
@@ -429,6 +429,56 @@ async function eggMachine(page,seed) {
   return panel;
 }
 
+test('earn and hatch a first egg without leaving the same 3D World',async({page})=>{
+  test.setTimeout(90000);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow'),machine=view.locator('.hatchery');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  const canvas=await view.locator(':scope > canvas').elementHandle();
+  await shortcut(page,'next');
+  await expect(view.locator('.meadowPick')).toContainText('Guest');
+  await shortcut(page,'machine');
+  await expect(machine).toContainText('0 Egglets');
+  await machine.getByRole('button',{name:'Food Cannon'}).tap();
+  await expect(view.locator('.meadowPick')).toHaveText('Pip');
+  await serve(page,'chilli');
+  await view.getByRole('button',{name:'Pull tail'}).tap();
+  await expect(view.locator('.meadowCounter')).toContainText('+6 Egglets');
+  await view.locator('[data-toilet]').tap();
+  await view.getByRole('button',{name:'Help Furby go'}).tap();
+  await view.getByRole('button',{name:'Flush'}).tap();
+  await expect(view.locator('.meadowToilet')).toContainText('+4 Egglets');
+  await view.locator('.meadowToilet').getByRole('button',{name:'Egg Machine'}).tap();
+  await expect(machine).toContainText('10 Egglets');
+  await machine.locator('[data-spin]').tap();
+  await machine.getByRole('button',{name:/Lay egg/}).tap();
+  for(let tap=0;tap<3;tap++)await machine.locator('[data-shell]').tap();
+  await expect(machine).toContainText('Welcome, Pebble!');
+  await machine.getByRole('button',{name:'Play together'}).tap();
+  await expect(view.locator('.meadowPick')).toHaveText('Pebble');
+  await expect(view.locator('[data-meadow=machine]')).toHaveText('0/10');
+  expect(await canvas.evaluate(node=>node.isConnected)).toBe(true);
+  await expect(page).toHaveURL(/#world$/);
+  expect(await meal(page)).toMatchObject({egglets:0,ready:0,eggs:[1,0,0]});
+});
+
+test('a mushroom ride pays on landing and repeats after the daily wash',async({page})=>{
+  test.setTimeout(100000);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow'),balance=view.locator('[data-meadow=machine]');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await shortcut(page,'machine');
+  await view.getByRole('button',{name:'Bounce +2',exact:true}).tap();
+  await expect(balance).toHaveText('5/10',{timeout:40000});
+  await page.keyboard.press('b');
+  await expect(balance).toHaveText('7/10',{timeout:30000});
+  await shortcut(page,'machine');
+  await expect(view.locator('.hatchery')).toContainText('7 Egglets');
+  expect((await meal(page)).egglets).toBe(7);
+});
+
 test('a circular turn pays once, a cancelled turn costs nothing and Care can finish the shell',async({page})=>{
   test.setTimeout(90000);
   const panel=await eggMachine(page,{play:{egglets:23}});
@@ -470,7 +520,7 @@ test('an existing shell hatches on the trail without funds and survives leaving 
   test.setTimeout(90000);
   const panel=await eggMachine(page,{stars:8,play:{ready:1,cracks:2,eggs:[1,1,0],egglets:9}});
   await expect(panel.locator('[data-spin]')).toBeDisabled();
-  await expect(panel).toContainText('Games, Trips and Care');
+  await expect(panel).toContainText('Hatch your egg or earn more Egglets');
   await page.emulateMedia({reducedMotion:'no-preference'});
   await panel.locator('[data-nest]').press('Enter');
   await expect(panel).toContainText('Diamond egg · 2/3');

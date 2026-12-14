@@ -6,13 +6,13 @@ export function worldMenu(playArea) {
     tools.hidden=false;
     tools.querySelector('.packRoute b').textContent=view.querySelector('.meadowRoute strong').textContent;
     const score=view.querySelector('output');
-    tools.querySelector('.packFriend span').replaceChildren(score.querySelector('svg').cloneNode(true),score.textContent);
+    tools.querySelector('.packFriend>span').replaceChildren(score.querySelector('svg').cloneNode(true),score.textContent);
     for (const button of tools.querySelectorAll('[data-shortcut]')) {
       const key=button.dataset.shortcut;
       const control=view.querySelector('[data-meadow='+key+']');
       button.disabled=control.disabled;
       button.setAttribute('aria-label',control.getAttribute('aria-label'));
-      if (key==='next') button.replaceChildren(...[...control.children].map(node=>node.cloneNode(true)));
+      if (key==='next' || key==='machine') button.replaceChildren(...[...control.children].map(node=>node.cloneNode(true)));
       else if (!button.querySelector('svg') && control.querySelector('svg')) {
         button.prepend(control.querySelector('svg').cloneNode(true));
       }

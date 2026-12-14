@@ -3,7 +3,7 @@ import { shapes, glint } from './shapes.js';
 import { friend } from './friend.js';
 import { scenery } from './scenery.js';
 import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
-  eggX, cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
+  eggX, cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap, pondSpring } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { theatre } from './theatre.js';
 import { company } from './company.js';
@@ -51,7 +51,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   fx.visible=false;
   let burst=0,splash=false;
   function event(kind,index,target) {
-    if (!reduced.matches && target!==undefined) impact(target);
+    if (!reduced.matches && kind!=='splash' && target!==undefined) impact(target);
     const p=members[index].p;
     if (kind==='ripple' && index!==current) return;
     if (kind==='apple' && target===tree) food.fromTree(index);
@@ -64,7 +64,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       s.material=splash?waterDrop:glitter;
       s.visible=kind!=='ripple';
     }
-    report(kind,index);
+    report(kind,index,kind==='splash' && target!==undefined);
   }
   const waterDrop=new T.MeshLambertMaterial({color:0xb5faff});
   const glitter=sparks[0].material;
@@ -422,6 +422,25 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   observer.observe(canvas);
   render(performance.now());
   return {action,
+    // Shortcuts enter a place immediately. The keyboard still lets players
+    // stop outside to explore before entering.
+    visit(place,resident) {
+      if (gesture) release({pointerId:gesture.id});
+      food.reset();
+      if (place==='cannon' || place==='bounce') choose(resident);
+      if (place==='bounce') {
+        focus(p.x);
+        cam=aim;
+        walk(pondSpring(p.x),-.35,'spring');
+        follow=true;
+        return;
+      }
+      focus({machine:eggX,cannon:cannonX,toilet:toiletX}[place]);
+      cam=aim;
+      if(place==='machine')hatchery.open();
+      else if(place==='cannon')openCannon();
+      else openToilet();
+    },
     setView(next){view=next;dirty=true;},
     eggs(phase,data){
       focus(eggX);

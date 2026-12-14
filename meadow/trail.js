@@ -60,6 +60,7 @@ export const caps=[-35,-15,orchardCap,15.6,19.9,27.6,54,81,88];
 // Three springs carry a friend across the longer valley. Calculate takeoff
 // speed from the actual landing height, including the drop to the pond.
 const chain=new Map([[orchardCap,15.6],[15.6,27.6],[27.6,pond]]);
+export const pondSpring=x=>[...chain.keys()].reduce((a,b)=>Math.abs(x-a)<Math.abs(x-b)?a:b);
 export const bounds=x=>clamp(x,millX-2,ridgeX+2);
 export const inPond=(x,d)=>shore(x,trail(x)+d)<1.24 && pathFloor(x,d)<water;
 const floor=(x,d)=>inPond(x,d)?water-.22:pathFloor(x,d);
@@ -186,6 +187,8 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
       p.roll=.34*p.ear+swing;
       return;
     }
+    // Landing can end the flight before the water check below.
+    const spring=p.action==='flying'?lastCap:undefined;
     if (p.action==='flying') {
       p.vy-=25*dt;
       p.y+=p.vy*dt;
@@ -255,7 +258,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
       }
     }
     const wet=inPond(p.x,p.d) && p.y<=water+.03;
-    if (wet && !p.wet) {waterTime=0;event(wandering?'ripple':'splash');}
+    if (wet && !p.wet) {waterTime=0;event(wandering?'ripple':'splash',spring);}
     if (wet && (waterTime+=dt)>.76) {waterTime=0;event('ripple');}
     p.wet=wet;
     const turn=facing-p.yaw;

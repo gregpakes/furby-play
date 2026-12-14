@@ -111,12 +111,17 @@ On a keyboard, use the left and right arrows to explore, N to switch friends, F 
 
 ### Egg Machine
 
-Go one stop right of **Food Cannon** in **World** and tap the **Egg Machine**. Drag the red handle in a circle in either direction, or choose **Turn crank**. A full turn spends 10 Egglets. For example, if you start with 13, you keep three. Let go early to cancel.
+Tap the Egglet count in **World** (inside the **Backpack** on phones) or go one stop right of **Food Cannon** and tap the **Egg Machine**.
+
+For a first egg with Pip, choose **Food Cannon** at the machine. Load the chilli, pull down and choose **Pull tail**. On a fresh save the challenge and first snack earn six Egglets. Choose **Toilet → Help Furby go → Flush** for four more from the flush and new surprise. Choose **Egg Machine** to return. You can also choose **Bounce +2** at the machine to ride the mushrooms into **Lily Pond** as often as you like. Guests play for fun, so these shortcuts use your own friend.
+
+Drag the red handle in a circle in either direction, or choose **Turn crank**. A full turn spends 10 Egglets. For example, if you start with 13, you keep three. Let go early to cancel.
 
 Eggs are ready right away. The three nests show the front of the queue. Tap the first egg or choose **Lay egg**, then tap the shell three times. On a connected toy, lift Furby and pat the head three times. You can switch to **Home → Play & care → Care → Egg nest** at any point. **Continue** brings a partly cracked egg back up close. The third tap saves your friend before the reveal. Choose **Play together** to meet on the trail or **Pet name** to open Friends.
 
 | How to earn Egglets | Egglets |
 | --- | ---: |
+| Bounce from a mushroom into Lily Pond in World | 2 |
 | Win Fishing, Flying, Diving or Dance | 5 |
 | Collect a gathering trip / club trip | 2 / 4 |
 | Repair or upgrade a club | 5 |
@@ -124,8 +129,6 @@ Eggs are ready right away. The three nests show the front of the queue. Tap the 
 | Finish a Food Cannon challenge or a bath | 3 |
 | Flush / discover a new toilet surprise | 2 / 2 extra |
 | Meet a friend's current care request | 1 |
-
-For a first egg, try two Fishing wins. Or finish a Food Cannon challenge for the first snack of the day and flush to discover a new surprise. Both routes work in Preview and connected play.
 
 ### Your first trip
 

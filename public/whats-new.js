@@ -5,8 +5,8 @@ export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${petArt(6)}
     <div><h4>Turn the Egg Machine crank</h4>
-      Earn Egglets in <b>Games</b>, <b>Trips</b> and <b>Care</b>, including two for each flush.
-      In <b>World</b>, go past <b>Food Cannon</b>, spend 10 Egglets at the <b>Egg Machine</b> and tap the shell three times to meet a friend.
+      In <b>World</b>, bounce into <b>Lily Pond</b> or try a <b>Food Cannon</b> challenge and flush at the <b>Toilet</b> to earn Egglets.
+      Tap your Egglet count to visit the <b>Egg Machine</b>, spend 10 Egglets and hatch a friend!
     </div>
   </section>
   <section><svg viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>

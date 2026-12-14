@@ -1,4 +1,4 @@
-import { eggCost, makeEgg, maxEggs } from './egglets.js';
+import { eggCost, makeEgg, maxEggs, rates } from './egglets.js';
 import { careStep, nextEgg, nextFamily, familyCount, treasures } from './progress.js';
 
 export function hatcheryArt(icon) {
@@ -10,7 +10,9 @@ export function hatcheryArt(icon) {
     <button data-shell aria-label="Tap egg"></button>
     <div class="eggChoices">
       <p aria-live="polite"></p>
-      <div><button data-spin>Turn crank</button><button data-nest></button>
+      <div><button data-spin>Turn crank</button>
+      <button data-station="bounce">Bounce +${rates.splash}</button>
+      <button data-earn></button><button data-nest></button>
       <button data-tab="friends" data-rename>Pet name</button></div>
     </div>
   </section>`;
@@ -32,7 +34,14 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
     hint.textContent=message;
     get('.eggBalance span').textContent=play.egglets+' Egglets · '+eggCost+' per egg';
     get('progress').value=play.egglets;
-    spin.hidden=!idle;
+    const low=idle && play.egglets<eggCost && play.ready<maxEggs;
+    const earn=get('[data-earn]');
+    earn.hidden=!low;
+    const toilet=play.flush || (play.meal && !play.pending);
+    earn.dataset.station=toilet?'toilet':'cannon';
+    earn.textContent=toilet?'Toilet':'Food Cannon';
+    get('[data-station=bounce]').hidden=!low || !!play.ready;
+    spin.hidden=!idle || low;
     spin.disabled=play.egglets<eggCost || play.ready>=maxEggs;
     wheel.hidden=!idle || spin.disabled;
     shell.hidden=!close;
@@ -53,7 +62,8 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
     panel.hidden=false;
     root.classList.add('atEggs');
     show('idle',play.ready>=maxEggs?'Nest full! Hatch an egg first.':
-      play.egglets<eggCost?'Earn Egglets in Games, Trips and Care.':
+      play.egglets<eggCost?(play.ready?'Hatch your egg or earn more Egglets.':
+        'Bounce into Lily Pond or finish a Food Cannon challenge and flush.'):
       'Drag the red handle in a circle or tap Turn crank.');
     if(play.ready && play.cracks>=0)hint.textContent+=' '+treasures[nextEgg(play)]+' egg · '+play.cracks+'/3.';
     if(play.ready && toy.readsTouches && play.cracks<0)hint.textContent+=' Lift Furby to lay an egg.';
