@@ -3045,3 +3045,54 @@ test('Escape cancels the next destination while the camera leaves the Food Canno
   await expect(view.locator('strong')).toHaveText('Food Cannon');
   await expect(view.locator('.meadowToilet')).toBeHidden();
 });
+
+test('Rainbow Ridge plays a sweep, lights a connected antenna and reacts to a party and slide',async({page})=>{
+  test.setTimeout(120000);
+  await page.setViewportSize({width:540,height:390});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  if(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')))return;
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:45000});
+  for(let i=0;i<5;i++)await page.keyboard.press('ArrowRight');
+  await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
+  const writes=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]!==32));
+  await page.evaluate(()=>{
+    calls.writes=[];
+    window.pitches=[];
+    const create=AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator=function(){
+      const source=create.call(this);
+      const set=source.frequency.setValueAtTime.bind(source.frequency);
+      source.frequency.setValueAtTime=(hz,t)=>{
+        pitches.push(hz);
+        return set(hz,t);
+      };
+      return source;
+    };
+  });
+  // In Wide, the crown of the arch is directly above the star.
+  await page.mouse.move(270,121);
+  await page.mouse.down();
+  await expect.poll(writes,{timeout:15000}).toContainEqual([20,255,0,90]);
+  await expect.poll(writes,{timeout:15000}).toContainEqual([19,0,71,0,0,0]);
+  await page.mouse.move(270,160);
+  await page.mouse.up();
+  await expect.poll(writes,{timeout:15000}).toContainEqual([20,145,0,255]);
+  expect(await page.evaluate(()=>pitches.filter(f=>f<=1046.5))).toEqual([523.25,587.33,659.25,784,880,1046.5]);
+  // Even if a slow frame lets the first note finish, one move cannot queue five voices.
+  expect((await writes()).filter(b=>b[2]===71).length).toBeLessThanOrEqual(2);
+  await page.mouse.move(270,193);
+  await page.mouse.down();
+  await expect.poll(writes,{timeout:15000}).toContainEqual([19,0,18,0,0,1]);
+  await page.mouse.up();
+  await expect.poll(writes,{timeout:15000}).toContainEqual([20,255,0,90]);
+  await page.mouse.move(270,298);
+  await page.mouse.down();
+  await page.mouse.move(270,126);
+  await page.mouse.up();
+  await expect.poll(writes,{timeout:15000}).toContainEqual([19,0,18,0,1,6]);
+  await expect(view.locator('output')).toHaveText('0');
+  await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
+});

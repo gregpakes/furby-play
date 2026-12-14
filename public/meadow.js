@@ -75,7 +75,8 @@ export function meadow(island,state,connection,store,showMovies,light) {
       <p>Tap the tree in Apple Orchard or drag an apple from a branch to a friend. Open the Backpack for Hug and Bounce.</p>
       <p>At the Food Cannon, tap Apple and tap the red handle for a quick meal. With other treats, finish the game first.</p>
       <p>After a meal, tap Toilet. Help Furby go, then flush. Guests can play too, but only your own friends earn eggs.</p>
-      <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
+      <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails too!</p>
+      <p>At Rainbow Ridge, tap or swipe the colours to make music. Drop a friend on the rainbow to slide. Hold the golden star for a dance party!</p>
       <p>Tap the name to switch friends. Use Find to locate them or Call to gather everyone. Guests don’t earn stars.</p>
       <button data-meadow="sound"></button>
       <div class="meadowOptions">
@@ -175,7 +176,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
   }
   showView();
   document.body.classList.add('inMeadow');
-  root.addEventListener('pointerdown',sound.start,{signal});
+  root.addEventListener('pointerdown',sound.start,{signal,capture:true});
   root.addEventListener('click',sound.start,{signal,capture:true});
   function say(text,delay=2100) {
     clearTimeout(toast);
@@ -211,7 +212,36 @@ export function meadow(island,state,connection,store,showMovies,light) {
     say(message+(earned?' +'+earned+' ★':''));
     connection.toy.respond({apple:'mouth',hug:'head',bounce:'giggle',splash:'spray'}[kind],signal);
   }
+  let singing=false,colour;
+  function stopLights() {colour?.abort();}
+  signal.addEventListener('abort',stopLights,{once:true});
+  function ridgeCue(kind,index) {
+    const {toy}=connection;
+    if(kind==='party') {
+      toy.respond('danceMove',signal);
+      return;
+    }
+    if(kind==='slide') {
+      sound.cue(kind,index);
+      toy.respond('giggle',signal);
+      return;
+    }
+    const stripe=kind==='beat'?[0,2,3,5,4,3,2,1,0,2,4,5,3,2,1,0][index]:index;
+    sound.cue(kind,stripe);
+    if(connection.state!=='connected')return;
+    // Discard superseded colours still waiting in the Bluetooth queue.
+    stopLights();
+    colour=new AbortController();
+    light([0,2,3,4,5,7][stripe],colour.signal);
+    if(kind==='beat') {
+      if(index===7 || index===13)toy.respond(index===7?'beatbox':'cheer',signal);
+    } else if(!singing && !toy.vocalDelay) {
+      singing=true;
+      toy.note([0,1,2,4,5,7][stripe],signal).finally(()=>singing=false);
+    }
+  }
   function locationChanged(title,index,length) {
+    if(title!=='Rainbow Ridge')stopLights();
     sound.location(index);
     root.querySelector('strong').textContent=title;
     root.querySelector('[data-meadow=left]').disabled=index===0;
@@ -300,7 +330,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
   import('./meadow.min.js').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
-      report,locationChanged,selectionChanged,view,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
+      report,locationChanged,selectionChanged,view,ridgeCue,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       openToilet:pickedUp=>{hint.textContent='';loo.open(cast[selected],pickedUp);},settled:loo.settled,
       fitMovies(frame){
@@ -334,6 +364,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
       if (notice.textContent && notice.textContent!==lastNotice) say(notice.textContent,5500);
       lastNotice=notice.textContent;
       paused=value;
+      if(paused)stopLights();
       counter.pause(value);
       sound.pause(value || !panel.hidden || watching);
       scene?.pause(value || !panel.hidden);

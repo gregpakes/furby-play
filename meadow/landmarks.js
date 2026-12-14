@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { arch, bands, radius } from './rainbow.js';
 import { glint, radialTexture } from './shapes.js';
 import { trail, terrain, clamp, caps, ridgeX, millX, groveX } from './trail.js';
 
@@ -156,12 +157,16 @@ function grove(kit,art,lights) {
 // rock candy. Flat facets catch the light as the view swings past them.
 function ridge(scene,kit) {
   const {plant,part,round,bud,stem,star}=kit;
-  const x=ridgeX,z=trail(x)-8.1,y=terrain(x,z);
-  const bands=[0xff4785,0xff8f28,0xffe12b,0x46e178,0x26c5ff,0x9561fe];
-  for(const [i,c] of bands.entries()){
-    const arc=new T.TorusGeometry(5.63-.316*i,.196,9,56,Math.PI);
-    part(scene,arc,c,x,y,z+i*.065,1);
-  }
+  const {x,y,z}=arch;
+  const stripes=bands.map((c,i)=>{
+    const arc=new T.TorusGeometry(radius(i),.196,9,56,Math.PI);
+    const stripe=part(scene,arc,c,x,y,z+i*.065,1);
+    stripe.material=stripe.material.clone();
+    stripe.material.emissive.set(c).lerp(new T.Color(0xffffff),.28);
+    stripe.material.emissiveIntensity=0;
+    stripe.updateMatrixWorld();
+    return stripe;
+  });
   const crystal=new T.LatheGeometry([[.58,0],[1,.79],[0,1]].map(([r,h])=>new T.Vector2(r,h)),6).toNonIndexed();
   crystal.computeVertexNormals();
   for (const s of [-1,1]) {
@@ -200,7 +205,7 @@ function ridge(scene,kit) {
     const face=part(pendant,star,0xffea3f,0,0,s*.166,.894,.894,.66,true);
     face.rotation.y=s<0?Math.PI:0;
   }
-  return pendant;
+  return {pendant,stripes};
 }
 
 function spray(scene,shape,count,colors){
@@ -225,7 +230,8 @@ function lanterns(scene,lights) {
 }
 
 export function landmarks(scene,kit,art) {
-  const wheel=windmill(scene,kit,art),pendant=ridge(scene,kit);
+  const wheel=windmill(scene,kit,art),{pendant,stripes}=ridge(scene,kit);
+  const lightsOnArch=ridgeLights(scene,kit,pendant,stripes);
   const flight=balloon(scene,kit);
   const lights=[];
   const groveTarget=grove(kit,art,lights);
@@ -328,5 +334,79 @@ export function landmarks(scene,kit,art) {
       glitter.instanceMatrix.needsUpdate=true;
     }
   }
-  return {animate,target,activate,groveTarget};
+  return {animate,target,activate,groveTarget,...lightsOnArch};
+}
+
+// Pick the visible tube, including the slight depth offset between colours.
+// Allow a little extra room at the edges for a fingertip or an ear drop.
+function ridgeLights(scene,kit,star,stripes) {
+  const plane=new T.Plane(new T.Vector3(0,0,1),-arch.z-.32),point=new T.Vector3();
+  function stripeAt(ray,drop=false) {
+    if(!ray.ray.intersectPlane(plane,point))return;
+    const dx=point.x-arch.x,dy=point.y-arch.y,r=Math.hypot(dx,dy);
+    const margin=drop?.7:.22;
+    if(dy<.86 || r<radius(5)-margin || r>radius(0)+margin)return;
+    const hit=ray.intersectObjects(stripes,false)[0];
+    const index=hit?stripes.indexOf(hit.object):r>5?0:5;
+    return {index,point:hit?.point??point.clone(),side:dx<0?-1:1};
+  }
+  const face=new T.Plane(new T.Vector3(0,0,1),-star.position.z);
+  function starAt(ray) {
+    return ray.intersectPlane(face,point) && point.distanceTo(star.position)<1.28;
+  }
+  const pulses=bands.map(()=>0);
+  const trail=spray(scene,glint(),60,bands);
+  const confetti=spray(scene,kit.box,108,bands);
+  const sparks=Array.from({length:trail.count},()=>({age:1,position:new T.Vector3()}));
+  const temp=new T.Object3D();
+  let cursor=0;
+  function sparkle(point) {
+    for(let i=0;i<3;i++){
+      const s=sparks[cursor];
+      s.position.copy(point);
+      s.age=0;
+      cursor=(cursor+1)%sparks.length;
+    }
+  }
+  function pulse(index) {pulses[index]=.48;}
+  function drawRidge(dt,party,held,quiet) {
+    const time=6.4-party;
+    star.scale.setScalar(held?1.15:party&&!quiet?1.08+.1*Math.sin(time*Math.PI*5):1);
+    stripes.forEach(({material},i)=>{
+      const wave=party&&!quiet?.36*(1+Math.cos(time*Math.PI*2.5-i)):0;
+      material.emissiveIntensity=wave+1.45*pulses[i];
+      pulses[i]=Math.max(0,pulses[i]-dt);
+    });
+    trail.count=0;
+    for(const [i,s] of sparks.entries()) {
+      if(quiet)s.age=1;
+      if(s.age>=.52)continue;
+      const a=s.age/.52;
+      temp.position.copy(s.position);
+      temp.position.x+=Math.cos(i*2.4)*(.11+a*.59);
+      temp.position.y+=Math.sin(i*2.4)*(.13+a*.54)+a*.48;
+      temp.position.z+=.28;
+      temp.rotation.set(0,0,i+a*3);
+      temp.scale.setScalar(.175*(1-a));
+      temp.updateMatrix();
+      trail.setMatrixAt(trail.count++,temp.matrix);
+      s.age+=dt;
+    }
+    trail.visible=trail.count>0;
+    if(trail.visible)trail.instanceMatrix.needsUpdate=true;
+    confetti.visible=party>0 && !quiet;
+    if(!confetti.visible)return;
+    for(let i=0;i<confetti.count;i++) {
+      const a=(time*.54+i*.618)%1;
+      temp.position.set(ridgeX+5.7*Math.sin(i*37)+.52*Math.sin(a*7+i),
+        arch.y+6.6-7.1*a,arch.z+4.1+(i%9)*.83);
+      temp.rotation.set(a*9+i,a*4,a*8+i);
+      const size=.16*Math.sin(Math.PI*a)*Math.min(1,party*3,time*4);
+      temp.scale.set(size,size*1.48,size*.19);
+      temp.updateMatrix();
+      confetti.setMatrixAt(i,temp.matrix);
+    }
+    confetti.instanceMatrix.needsUpdate=true;
+  }
+  return {stripeAt,starAt,pulse,sparkle,drawRidge,glowing(){return pulses.some(p=>p>0);}};
 }

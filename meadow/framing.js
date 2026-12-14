@@ -1,4 +1,4 @@
-import { clamp, level, trail, theatreX, toiletX } from './trail.js';
+import { clamp, level, trail, theatreX, toiletX, ridgeX } from './trail.js';
 
 // Keep the lens and the position of the ground underfoot consistent. Dolly
 // back on narrow screens so the three friends fit across the opening shot.
@@ -13,10 +13,15 @@ export function frameTrail(camera,x,depth,lift) {
   // come towards us. Ease round the hills instead of matching each bump.
   const hill=clamp(1-Math.abs(x-toiletX)/10,0,1);
   const rise=hill*hill*(3-2*hill);
-  camera.position.set(x+(1-rise)*3.94*Math.sin(x*.183),level(x)*.42+lift+.283*depth+1.38*rise,z*.39+depth);
+  // Face the arch head-on and leave space above it for a rider's ears.
+  const ridge=clamp(1-Math.abs(x-ridgeX)/10,0,1);
+  const arch=ridge*ridge*(3-2*ridge);
+  depth+=arch*Math.max(0,20-depth,21/camera.aspect-7-depth);
+  camera.position.set(x+(1-rise-arch)*3.94*Math.sin(x*.183),level(x)*.42+lift+.283*depth+1.38*rise,z*.39+depth);
   const marquee=clamp(1-Math.abs(x-theatreX)/7,0,1);
-  camera.lookAt(x,y+.154*depth+.93*marquee*marquee*(3-2*marquee)+.96*rise,z);
+  camera.lookAt(x,y+.154*depth+.93*marquee*marquee*(3-2*marquee)+.96*rise+arch*(.79-.14*Math.max(0,depth-20.5)),z);
   camera.updateMatrixWorld();
+  return depth;
 }
 
 // Limit how much of the trail one swipe can skip on wide displays.

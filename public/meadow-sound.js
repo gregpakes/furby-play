@@ -2,15 +2,17 @@
 // Disconnecting the meadow bus also silences notes scheduled ahead of time.
 export function meadowSound(enableSound,connection) {
   let ctx,bus,noise,timer,place=2,phrase=0,enabled=true,paused=false;
+  let nextNote=0;
   const key='furby.meadow.sound';
   try {enabled=localStorage.getItem(key)!=='off';} catch { /* Session only. */ }
   function silence() {
     clearTimeout(timer);
     bus?.disconnect();
     bus=null;
+    nextNote=0;
   }
   function start() {
-    if (!enabled || paused || document.hidden || connection.state!=='preview') return;
+    if (!enabled || paused || document.hidden || (connection.state!=='preview' && place!==7)) return;
     const audio=enableSound();
     if(!audio || (bus && ctx===audio))return;
     silence();
@@ -76,7 +78,23 @@ export function meadowSound(enableSound,connection) {
     timer=setTimeout(background,5200+Math.random()*3600);
   }
   function cue(kind,index=0) {
-    if (!bus || document.hidden || connection.state!=='preview')return;
+    if (!bus || document.hidden)return;
+    // The toy sings one pitch at a time. Keep the instrument and its backing
+    // beat playable on screen while it sings or dances along.
+    if(kind==='stripe' || kind==='beat') {
+      const f=[523.25,587.33,659.25,784,880,1046.5][index];
+      const delay=kind==='beat'?0:Math.max(0,nextNote-ctx.currentTime);
+      if(kind==='stripe')nextNote=ctx.currentTime+Math.min(.24,delay+.042);
+      note(delay,.64,f,f,.16);
+      note(delay,.21,2.01*f,2*f,.058);
+      if(kind==='beat') {
+        note(0,.24,f/4,f/4,.12,'triangle');
+        note(0,.14,168,63,.24);
+        note(.2,.08,5100,3200,.08,'noise');
+      }
+      return;
+    }
+    if(connection.state!=='preview')return;
     const pitch=[1,1.24,.84,1.12,.94,1.36][index]??1;
     function voice(t,f,g,length=.23) {
       note(t,length,f*pitch,g*pitch,.17,'triangle');
@@ -146,6 +164,11 @@ export function meadowSound(enableSound,connection) {
       case 'splash':
         note(0,.56,2600,350,.32,'noise');
         for(let i=0;i<7;i++)note(.05*i,.16,260+i*72,930+i*40,.094);
+        break;
+      case 'slide':
+        note(0,.62,360,1140,.13);
+        note(.64,1.22,1330,405,.1);
+        for(const t of [1.39,1.57,1.73,1.94])voice(t,710,429,.14);
         break;
       case 'shine': bells([659,784,988,1175,1319]);break;
       case 'spin': for(let i=0;i<4;i++)note(i*.163,.24,540,1630,.18,'noise');break;

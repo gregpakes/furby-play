@@ -70,7 +70,11 @@ Friends from the same nest family share ear shapes and coat patterns. Look for a
 
 Try the winding paths that lead away from the main trail. Tap a cottage to send your selected friend up the hillside. They’ll pause at the door and walk back, or you can tap the grass to bring them back sooner. Friends can also wander off the main path on their own.
 
-Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your friend to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
+Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your friend to a bouncy mushroom on the path. With reduced motion enabled, the sails turn a single step.
+
+At **Rainbow Ridge**, tap a stripe to light it up and play a note, or sweep across the colours to leave a sparkling tune. Drop a friend onto either side of the rainbow for a slide. Friends also take turns sliding on their own. Tap the golden star for sparkles or hold it to gather everyone for a dance party.
+
+A connected Furby lights its antenna to match the colours, sings along when its voice is free, giggles on the slide and joins the dance. **World sounds** controls the on-screen music. With reduced motion enabled, friends skip straight to their landing or party poses and take no automatic rides.
 
 The camera starts on **Wide**. On phones choose **Help** in the backpack, or tap **?** on larger screens, to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
 
