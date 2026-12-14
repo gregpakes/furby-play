@@ -638,7 +638,7 @@ test('phone cottage signs, visits and a seventh player stay in sync with an exis
   await page.goto('/#play');
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
-    stars:24,play:{eggs:[2,0,0]},pets:[{},{kind:9,name:'Nimbus'},{kind:1},{kind:2},{kind:3},{kind:4},{kind:6,away:true}]
+    stars:24,play:{eggs:[2,0,0]},pets:[{},{kind:9,name:'Nimbus'},{kind:1},{kind:2},{kind:3},{kind:4},{kind:6,away:true,clean:20}]
   })),worldKey);
   await page.reload();
   await page.goto('/#world');
@@ -678,6 +678,7 @@ test('phone cottage signs, visits and a seventh player stay in sync with an exis
   await dialog.locator('input').fill('Pebbles');
   await dialog.locator('input').press('Enter');
   await expect(meadow.locator('.meadowPick')).toHaveText('Pebbles');
+  await expect(meadow.getByRole('img',{name:/Pebbles/})).toHaveText('🫧');
   await page.reload();
   await expect(meadow).toHaveAttribute('data-ready','true',{timeout:20000});
   await expect(sign).toContainText('0 at home');
@@ -689,6 +690,7 @@ test('phone cottage signs, visits and a seventh player stay in sync with an exis
   await meadow.locator('[data-family]').tap();
   await dialog.getByRole('button',{name:'Send home · Pebbles'}).tap();
   await expect(sign).toContainText('1 at home');
+  await expect(meadow.getByRole('img',{name:/Pebbles/})).toHaveCount(0);
   await expect(meadow.locator('.meadowPick')).toHaveText('Pip');
   await shortcut(page,'cottages',true);
   await dialog.locator('[data-house="5"]').press('Enter');
@@ -1085,6 +1087,8 @@ test('a circular turn pays once, a cancelled turn costs nothing and Care can fin
 
 test('an existing shell hatches on the trail without funds and survives leaving the reveal',async({page})=>{
   test.setTimeout(90000);
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
   const panel=await eggMachine(page,{stars:8,play:{ready:1,cracks:2,eggs:[1,1,0],egglets:9}});
   await expect(panel.locator('[data-spin]')).toBeDisabled();
   await expect(panel).toContainText('Hatch your egg or earn more Egglets');
@@ -1101,6 +1105,7 @@ test('an existing shell hatches on the trail without funds and survives leaving 
   await eggMachine(page);
   await expect(panel.locator('[data-nest]')).toBeHidden();
   expect(await meal(page)).toMatchObject({egglets:9,ready:0,eggs:[1,1,1]});
+  expect(errors).toEqual([]);
 });
 
 test('a reunion keeps a nickname, awards one gift and brings the friend onto the trail',async({page})=>{

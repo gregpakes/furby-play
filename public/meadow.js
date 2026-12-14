@@ -691,7 +691,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   controls.addEventListener('pointerdown',()=>{hint.textContent='';},{signal});
   // Change the version when the interface between World and the cached
   // renderer changes. This version adds bedrooms and trail naps.
-  import('./meadow.min.js?v=9').then(({start})=>{
+  import('./meadow.min.js?v=10').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
       signs,placeThoughts,counts:lights(),openBedroom,wakeFriend,startAtLibrary,reading,openLibrary,
