@@ -581,6 +581,12 @@
 #piano #clear {background:linear-gradient(#ff72ac,#c21d69)}
 #piano .tune button:disabled {background:#e4d9ef;color:#6a5682;box-shadow:none;cursor:default}
 #piano #stopSinging {position:absolute;top:calc(var(--pad) + 60px);right:var(--pad);background:#a6195a}
+body:has(#piano:not([hidden])) #notice {
+  position:fixed;z-index:7;top:calc(max(2.5vmin,env(safe-area-inset-top)) + 60px);
+  left:0;right:0;margin:auto;width:max-content;max-width:94%;padding:7px 14px;
+  background:#fff8e6;color:#512779;border:2px solid white;border-radius:20px;
+  font-size:clamp(14px,2.4vmin,18px);line-height:1.25
+}
 body:has(#piano:not([hidden])) #audioHelp {position:fixed;top:20%;left:50%;transform:translateX(-50%);
   z-index:7;background:white;border-radius:22px;padding:8px}
 @media(max-width:480px) {

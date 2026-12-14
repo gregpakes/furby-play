@@ -1298,3 +1298,67 @@ test('a full-motion Music link handles an early first animation timestamp',async
   await expect(page.locator('.meadowRoute strong')).toHaveText('Rainbow Ridge');
   expect(errors).toEqual([]);
 });
+
+test('Bluetooth errors appear above the piano without covering its controls',async({page})=>{
+  test.setTimeout(60000);
+  await page.addInitScript(()=>{
+    let denied=true;
+    Object.defineProperty(navigator,'bluetooth',{value:{
+      async requestDevice(){
+        if (!denied) throw new Error('Connection failed');
+        denied=false;
+        throw new DOMException('Denied','NotAllowedError');
+      }
+    }});
+  });
+  await page.goto('/#music');
+  if(await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
+    await expect(page.locator('#piano')).toHaveClass(/projected/,{timeout:25000});
+  }
+  const notice=page.locator('#notice');
+  for(const [width,height,message] of [[320,568,'Bluetooth access was blocked'],[568,320,'We couldn’t connect']]){
+    await page.setViewportSize({width,height});
+    await page.locator('#connect').tap();
+    await expect(notice).toContainText(message);
+    await expect(notice).toBeInViewport({ratio:1});
+    // A visible status element can still be underneath the full-screen canvas.
+    expect(await notice.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el &&
+        r.top>=document.querySelector('#connect').getBoundingClientRect().bottom &&
+        r.bottom<=document.querySelector('#keys').getBoundingClientRect().top;
+    })).toBe(true);
+    await page.locator('.key').first().tap();
+  }
+  await expect(page.locator('#melody')).toHaveText('Do · Do');
+});
+
+test('another tab can save during piano replay and the updated trail opens at Rainbow Ridge',async({page,context})=>{
+  test.setTimeout(60000);
+  await page.goto('/#music');
+  const supported=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
+  const piano=page.locator('#piano');
+  if (supported) await expect(piano).toHaveClass(/projected/,{timeout:25000});
+  const other=await context.newPage();
+  await other.goto('/#play');
+  await page.bringToFront();
+  const canvas=await page.locator('#meadow canvas').elementHandle();
+  await piano.evaluate(el=>{
+    for(const key of el.querySelectorAll('.key')) key.click();
+    el.querySelector('#replay').click();
+  });
+  await other.evaluate(()=>document.querySelector('.careButtons [data-care=clean]').click());
+  await expect(page.locator('#stars')).toContainText('1');
+  await expect(page).toHaveURL(/#music$/);
+  await expect(piano).toBeVisible();
+  await expect(page.locator('#replay')).toHaveText('Stop');
+  expect(await canvas.evaluate(el=>el.isConnected)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#world$/);
+  await expect(piano).toBeHidden();
+  await expect(page.locator('#meadow output')).toHaveText('1');
+  if(supported){
+    await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:25000});
+    await expect(page.locator('.meadowRoute strong')).toHaveText('Rainbow Ridge');
+  }
+});

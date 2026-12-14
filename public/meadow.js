@@ -81,7 +81,7 @@ function players(state,previous=[]) {
   return cast;
 }
 
-export function meadow(island,state,connection,persist,showMovies,light,{openCottages,showLibrary,startAtLibrary,onLibraryExit,showPiano}) {
+export function meadow(island,state,connection,persist,showMovies,light,{openCottages,showLibrary,showPiano,startAt,onReturnToTrail}) {
   let cast=players(state);
   island.innerHTML=`<section id="meadow" aria-label="World">
     <canvas aria-label="Tap a Furbling to see their needs and play, or press I for your selected Furbling. Swipe to explore." tabindex="0"></canvas>
@@ -310,10 +310,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   const piano=document.getElementById('piano');
   const keys=document.getElementById('keys');
   const leavePiano=document.getElementById('leavePiano');
-  let atPiano=false,startAtPiano=false,releaseKey;
+  let atPiano=false,releaseKey;
   function openPiano() {
     atPiano=true;
-    if (!scene) startAtPiano=true;
+    if (!scene) startAt='piano';
     sound.pause(true);
     root.classList.add('atPiano');
     piano.querySelector('.pianoBar').append(connect);
@@ -336,6 +336,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     scene?.piano(false);
     sound.pause(paused);
     canvas.focus({preventScroll:true});
+    onReturnToTrail('piano');
   }
   leavePiano.addEventListener('click',closePiano,{signal});
   // Map the button grid onto the trapezoid formed by the sloping key tops.
@@ -354,7 +355,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     if (reading || watching || counter.active || loo.active || hatchery.active || profile.active || !station.hidden || !panel.hidden) return;
     reading=true;
     // Direct links can open and close before the renderer has loaded.
-    if (!scene) startAtLibrary=true;
+    if (!scene) startAt='library';
     if (scene) hint.textContent='';
     sound.pause(true);
     scene?.library(true);
@@ -372,7 +373,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     scene?.library(false);
     sound.pause(paused);
     canvas.focus({preventScroll:true});
-    onLibraryExit();
+    onReturnToTrail('library');
   }
   leaveLibrary.addEventListener('click',closeLibrary,{signal});
   const cinema=document.getElementById('cinema');
@@ -656,9 +657,9 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   import('./meadow.min.js?v=11').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
-      startAtPiano,atPiano,openPiano,fitKeys,
+      startAtPiano:startAt==='piano',atPiano,openPiano,fitKeys,
       signs,counts:lights(),openCottages,
-      startAtLibrary,reading,openLibrary,report,locationChanged,travelChanged:trailHints,selectionChanged,placeThoughts,view,
+      startAtLibrary:startAt==='library',reading,openLibrary,report,locationChanged,travelChanged:trailHints,selectionChanged,placeThoughts,view,
       openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       openFriend(){hint.textContent='';profile.open(cast[selected],selected);},
@@ -692,7 +693,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
         scene?.pianoNote(-1);
       },450);
     },
-    get reading(){return reading;},
+    get deferTrailRefresh(){return reading || atPiano;},
     eggs() {
       if (scene) visit('machine');
       else pendingEggs=true;
