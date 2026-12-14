@@ -74,7 +74,7 @@ async function backup(request, env) {
     return result(200,{revision:row.revision,snapshots});
   }
   const format = request.headers.get('X-Furby-Save-Version') ?? '1';
-  if (!['1','2','3'].includes(format)) return result(400);
+  if (!['1','2','3','4'].includes(format)) return result(400);
   const version = Number(format);
   // Legacy entries are ciphertext strings. New entries tag the format
   // outside the ciphertext, so D1 can reject a downgrade in the same atomic
