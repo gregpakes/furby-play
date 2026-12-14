@@ -1,3 +1,4 @@
+import { eggCost } from './egglets.js';
 import { careStep,recipes } from './progress.js';
 
 // Both entrances use the same meal, pending surprise and egg inventory as
@@ -9,12 +10,13 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
   const button=panel.querySelector('[data-use]');
   const canvas=root.querySelector('canvas');
   const toy=connection.toy;
-  let phase='',press,earned=0,play,guest;
+  let phase='',press,earned=0,gain=0,play,guest;
   function controls(next) {
     phase=next;
     const surprise=recipes[play.meal]?.[5] || 'Rainbow';
     const mealTip=play.pending?'Finish the '+recipes[play.pending][1]+' game in the Food Cannon.':
       'Hungry! Tap Apple in the Food Cannon, then tap the red handle.';
+    const funded=play.egglets>=eggCost || play.ready;
     const [message,label]={
       empty:[mealTip,'Food Cannon'],
       hold:['Lift Furby away from the screen or tap “I’m holding Furby”.', 'I’m holding Furby'],
@@ -22,8 +24,12 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
       reveal:['What’s in the bubbles?'],
       prize:[surprise+'! '+(toy.readsTouches?'Wiggle the antenna or tap Flush.':'Swipe down to flush.'),'Flush'],
       swirl:['Whoosh!'],
-      clean:[guest?'All clean! Guests play without earning eggs.':'+'+earned+' ★ · Egg ready in Care → Egg nest','Back to World']
+      clean:guest?['All clean! Guests play without earning Egglets.','Back to World']:
+        ['+'+gain+' Egglets · '+play.egglets+' Egglets total · +'+earned+' ★',funded?'Egg Machine':'Food Cannon']
     }[next];
+    if(next==='empty')button.dataset.station='cannon';
+    else if(next==='clean' && !guest)button.dataset.station=funded?'machine':'cannon';
+    else delete button.dataset.station;
     help.textContent=message;
     button.hidden=!label;
     button.textContent=label??'';
@@ -41,17 +47,16 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
     sound.cue('open');
     exit.focus({preventScroll:true});
   }
-  function close(toFood=false) {
+  function close(next) {
     phase='';
     press=null;
     panel.hidden=true;
     root.classList.remove('atToilet');
     canvas.focus({preventScroll:true});
-    setScene('',null,toFood);
+    setScene('',null,next);
   }
   function use() {
-    if(phase==='clean')return close();
-    if(phase==='empty')return close(true);
+    if(phase==='clean' && guest)return close();
     if(phase==='hold') {
       controls('ready');
       setScene(phase,play.meal);
@@ -65,7 +70,9 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
       play.flush=!flushing;
       if(flushing)play.meal='';
     } else {
+      const before=play.egglets;
       earned=careStep(state,flushing?'flush':'squeeze');
+      gain=play.egglets-before;
       store();
       root.querySelector('output b').textContent=state.stars;
     }

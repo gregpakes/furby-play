@@ -119,7 +119,7 @@ test('Home fits a phone in either orientation with all six choices in reach',asy
 
 test('Home only loads the World engine for World destinations',async({page})=>{
   const requests=[];
-  page.on('request',req=>{if(req.url().endsWith('/meadow.min.js')) requests.push(req.url());});
+  page.on('request',req=>{if(new URL(req.url()).pathname.endsWith('/meadow.min.js')) requests.push(req.url());});
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
   await page.locator('#explore').tap();

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Group,Vector3 } from 'three';
 import { friend } from '../meadow/friend.js';
 import { shapes } from '../meadow/shapes.js';
-import {playground,gripHeight,trail,tree,pathFloor,bounds,orchardCap,cottages,doorstep,pond} from '../meadow/trail.js';
+import {playground,gripHeight,trail,tree,pathFloor,bounds,orchardCap,pondSpring,cottages,doorstep,pond} from '../meadow/trail.js';
 import {company} from '../meadow/company.js';
 import {careFor,restore} from '../public/progress.js';
 
@@ -42,6 +42,26 @@ test('mushrooms launch a chain of rebounds into water, ripples never repeat care
   assert.equal(events.filter(e=>e==='bounce').length,3);
   assert.equal(events.filter(e=>e==='splash').length,1);
   assert.ok(events.includes('ripple'));
+});
+
+test('only a completed mushroom ride marks a pond splash for an Egglet bonus',()=>{
+  const splashes=[];
+  const sim=playground((kind,cap)=>{if(kind==='splash')splashes.push(cap);},()=>.8);
+  function play(seconds) {
+    for(let i=0;i<seconds*120;i++)sim.step(1/120,true);
+  }
+  sim.walk(orchardCap,-.35,'spring');
+  play(2);
+  assert.deepEqual(splashes,[]);
+  play(6);
+  const last=pondSpring(pond);
+  assert.deepEqual(splashes,[last]);
+  sim.walk(last,-.35,'spring');
+  play(3.6);
+  assert.equal(sim.p.action,'flying');
+  sim.walk(pond,0,'swim');
+  play(6);
+  assert.deepEqual(splashes,[last,undefined]);
 });
 
 test('a held friend stays put and a high-speed fling settles inside the world',()=>{

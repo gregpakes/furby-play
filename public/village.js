@@ -1,3 +1,5 @@
+import { earn } from './egglets.js';
+
 // A trip has one helper and one destination. Completion is derived from the
 // clock, so going offline needs no background writes or catch-up timer.
 export const supplies = {
@@ -47,11 +49,13 @@ export function price(v,id) {
   return Object.fromEntries((cost==='all'?clubMaterials:[cost]).map(k=>[k,amount]));
 }
 
-export function build(v,id) {
+export function build(state,id) {
+  const v=state.village;
   const bill = price(v,id);
   if (!bill || v.trips[id] || Object.entries(bill).some(([k,n])=>v.bag[k]<n)) return false;
   for (const [k,n] of Object.entries(bill)) v.bag[k]-=n;
   v.levels[id]++;
+  earn(state.play,'build');
   return true;
 }
 
@@ -86,6 +90,7 @@ export function gather(state,id,now=Date.now()) {
   const p = state.pets[trip.helper];
   const {item,amount} = outing(v,id,p);
   delete v.trips[id];
+  earn(state.play,places[id].cost?'club':'gather');
   v.bag[item] = count(v.bag[item]+amount);
   p.trips = count(p.trips+1);
   if (places[id].cost) {

@@ -1,3 +1,4 @@
+import { makeEgg } from '../public/egglets.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { friendTraits, watchTraits } from '../public/traits.js';
@@ -62,7 +63,7 @@ test('unlock boundaries, switching, safe bounds and recovery',()=>{
 });
 
 test('all snack challenges, rewards, nest and old saves survive serialisation',async()=>{
-  const {recipes,careStep,nextEgg} = await import('../public/progress.js');
+  const {recipes,careStep,nextEgg,bathStep,comfyDrop} = await import('../public/progress.js');
   let s = restore({pets:[{name:'Comet'}],stars:6});
   assert.equal(s.pets[0].name,'Comet');
   assert.equal(careStep(s,'flush'),0);
@@ -80,6 +81,9 @@ test('all snack challenges, rewards, nest and old saves survive serialisation',a
     careStep(s,'squeeze');
     assert.equal(careStep(s,'flush'),1);
     assert.equal(careStep(s,'flush'),0);
+    // A cannon snack and flush earn seven. Finish a bath for the other three.
+    for (const step of [comfyDrop(s.pets[s.active].kind),'head','mouth','lift']) bathStep(s,step);
+    assert.ok(makeEgg(s.play));
     assert.equal(nextEgg(s.play),i%3);
     careStep(s,'lay');
     assert.equal(careStep(s,'crack'),0);
@@ -96,11 +100,12 @@ test('all snack challenges, rewards, nest and old saves survive serialisation',a
 
 test('additional care earns another egg without overwriting a cracked shell',async()=>{
   const {careStep} = await import('../public/progress.js');
-  const s = restore();
+  const s = restore({play:{egglets:13}});
   for (let i=0;i<2;i++) {
     careFor(s,'food','apple');
     careStep(s,'squeeze');
     careStep(s,'flush');
+    assert.ok(makeEgg(s.play));
     if (!i) {
       careStep(s,'lay');
       careStep(s,'crack');
