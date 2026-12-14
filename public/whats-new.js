@@ -5,8 +5,8 @@ export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${petArt(2)}
     <div><h4>News on the trail</h4>
-      Look for the yellow <b>What’s new</b> button near <b>Home</b> in <b>World</b>.
-      Once you read the news, the button disappears until there’s another update.
+      In <b>World</b>, <b>What’s new</b> appears beside <b>Home</b> until you read the latest news.
+      Tap the little egg at the bottom right to check your <b>Egglets</b> and visit the <b>Egg Machine</b>.
     </div>
   </section>
   <section>${petArt(1)}
@@ -88,7 +88,7 @@ export const updates = `
   <section>${petArt(6)}
     <div><h4>Turn the Egg Machine crank</h4>
       In <b>World</b>, bounce into <b>Lily Pond</b> or try a <b>Food Cannon</b> challenge and flush at the <b>Toilet</b> to earn Egglets.
-      Tap the pink <b>Egglets</b> counter at the top of the trail to visit the <b>Egg Machine</b>, spend 10 Egglets and hatch a Furbling!
+      Tap the <b>Egglets</b> counter to visit the <b>Egg Machine</b>, spend 10 Egglets and hatch a Furbling!
     </div>
   </section>
   <section>${petArt(2)}
@@ -99,7 +99,7 @@ export const updates = `
   </section>
   <section>${petArt(3)}
     <div><h4>More room to explore</h4>
-      The bottom right of <b>World</b> is clear for swiping. Drag an apple from the tree in <b>Apple Orchard</b> to a Furbling, or open the <b>Backpack</b> for <b>Hug</b> and <b>Bounce</b>.
+      Drag an apple from the tree in <b>Apple Orchard</b> to a Furbling, or open the <b>Backpack</b> for <b>Hug</b> and <b>Bounce</b>.
     </div>
   </section>
   <section>${petArt(0)}

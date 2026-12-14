@@ -88,7 +88,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     <div class="meadowBar">
       <button id="worldHome" data-page="home" aria-label="Home">${icon('home')}<span>Home</span></button>
       <div class="meadowRoute">${control('left','Previous place')}<strong></strong>${control('right','Next place')}</div>
-      <button data-meadow="machine" disabled>${icon('egg')}<span></span></button>
+      <button data-meadow="machine" disabled>${icon('egg')}<span><b></b><small></small></span></button>
       <output>${icon('star')}<b>${state.stars}</b></output>
     </div>
     <button class="meadowPick" data-meadow="next"><span></span>${icon('right')}</button>
@@ -198,7 +198,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   const balance=root.querySelector('[data-meadow=machine]');
   function showBalance() {
     const count=state.play.egglets;
-    balance.querySelector('span').textContent=count+' Egglet'+(count===1?'':'s');
+    balance.querySelector('b').textContent=count;
+    balance.querySelector('small').textContent=count===1?' Egglet':' Egglets';
     balance.style.setProperty('--filled',Math.min(1,count/eggCost)*100+'%');
     balance.title='Egg Machine · '+balance.textContent+' · '+eggCost+' per egg';
     balance.setAttribute('aria-label',balance.title);
