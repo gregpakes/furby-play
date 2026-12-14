@@ -2575,6 +2575,64 @@ test('movie pack library shows space, checks downloads and confirms stored switc
   expect(await writes()).toEqual([[96,1],[97]]);
 });
 
+// Exercise the World dialog without requiring WebGL or a second scan by the cinema.
+test('Furby packs keeps the reading position through automatic Bluetooth retries',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.evaluate(()=>{
+    window.asleep=true;
+    toy.gatt.disconnect();
+    document.getElementById('moviePacks').click();
+  });
+  const panel=page.locator('#theatre');
+  await panel.getByRole('combobox').selectOption('toy');
+  const body=panel.locator('.guide-body');
+  await body.evaluate(el=>{el.scrollTop=1200;});
+  await page.clock.runFor(3200);
+  expect(await page.evaluate(()=>calls.connects.length)).toBeGreaterThanOrEqual(3);
+  await expect(panel.locator('#packConnect')).toHaveText('Cancel');
+  await expect(panel.locator('article:visible')).toHaveCount(27);
+  expect(await body.evaluate(el=>el.scrollTop)).toBe(1200);
+  await panel.locator('#packConnect').tap();
+  await expect(panel.locator('#packConnect')).toHaveText('Reconnect');
+});
+
+test('Furby packs stays searchable after an unclear scan and unlocks only after a good retry',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.evaluate(()=>document.getElementById('moviePacks').click());
+  const panel=page.locator('#theatre');
+  const retry=panel.getByRole('button',{name:'Check again'});
+  const filter=panel.getByRole('combobox');
+  await page.clock.runFor(3200);
+  await expect(panel.locator('[role=status]')).toContainText('No clear reply');
+  await expect(retry).toBeInViewport();
+  await expect(panel.locator('article:visible')).toHaveCount(38);
+  await expect(panel.locator('#packList button')).toHaveCount(0);
+  await panel.getByRole('searchbox').fill('Believer');
+  await expect(panel.locator('[data-pack=TU022120]')).toBeVisible();
+  await panel.getByRole('searchbox').clear();
+  await retry.tap();
+  await page.clock.runFor(100);
+  await sendPackReply(page,packSummary);
+  await sendPackReply(page,packSlot);
+  await filter.selectOption('installed');
+  await expect(panel.getByRole('button',{name:'Try reactions'})).toBeVisible();
+  await retry.tap();
+  await page.clock.runFor(100);
+  await sendPackReply(page,packSummary);
+  await sendPackReply(page,[115,12,...new TextEncoder().encode('TU011010'),2,164,164,182,27,246,227]);
+  await expect(panel.locator('[role=status]')).toContainText('incomplete');
+  await expect(panel.locator('summary')).toBeVisible();
+  await expect(retry).toBeInViewport();
+  await expect(filter).toHaveValue('');
+  await expect(filter.locator('option:disabled')).toHaveCount(2);
+  await expect(panel.locator('article:visible')).toHaveCount(38);
+  await expect(panel.locator('#packList button, #packClips button')).toHaveCount(0);
+  await expect(panel.locator('#packRestore')).toBeHidden();
+  expect(await page.evaluate(()=>calls.writes.every(w=>[32,114,115].includes(w[0])))).toBeTruthy();
+});
+
 test('World Movie Theatre previews packs, pairs, confirms sending and returns to verified clips',async({page})=>{
   test.setTimeout(90000);
   await page.setViewportSize({width:390,height:844});

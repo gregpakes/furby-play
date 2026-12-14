@@ -5,8 +5,8 @@ export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section><img src="menu/movies.webp" loading="lazy" alt="">
     <div><h4>38 packs for your Furby</h4>
-      In <b>World → Movie Theatre</b>, open <b>Furby packs</b>, search for a title and tap <b>Send to Furby</b> to review a pack.
-      Once it’s active, tap <b>Try reactions</b> to hear your toy or <b>Show clips</b> for packs with video.
+      In <b>World → Movie Theatre → Furby packs</b>, you can browse all 38 packs even while Furby reconnects or if a storage check fails.
+      Once Furby is ready, tap <b>Send to Furby</b> to review a pack, then <b>Try reactions</b> or <b>Show clips</b> after activation.
     </div>
   </section>
   <section>${petArt(1)}

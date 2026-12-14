@@ -122,9 +122,9 @@ export function theatre(connection,sync) {
   search.oninput = filter.onchange = filterCards;
 
   function showCards(items,preferred) {
-    filter.querySelector('[value=installed]').disabled = !inventory;
-    filter.querySelector('[value=upload]').disabled = !inventory;
-    if (!inventory && filter.selectedOptions[0].disabled) filter.value = '';
+    filter.querySelector('[value=installed]').disabled = !inventory?.library;
+    filter.querySelector('[value=upload]').disabled = !inventory?.library;
+    if (filter.selectedOptions[0].disabled) filter.value = '';
     // Keep the TV selection and active pack in easy reach.
     const chosen = items.find(item=>item.id===preferred);
     const active = items.find(item=>item.status==='Active');
@@ -199,6 +199,7 @@ export function theatre(connection,sync) {
     clips.replaceChildren();
     list.replaceChildren();
     cards.replaceChildren();
+    if (library.parentElement!==browser) info.before(library);
     inventory = selected = previous = null;
     running = interrupted = false;
     restore.hidden = progress.hidden = plan.hidden = browse.hidden = library.hidden = true;
@@ -277,15 +278,25 @@ export function theatre(connection,sync) {
     clips.append(row);
   }
 
+  function showCatalogue() {
+    title.textContent = 'Movie pack library';
+    space.hidden = true;
+    library.hidden = false;
+    showCards(Array.from(movieDigests.keys(),id=>({id,bytes:packs.get(id).bytes})),shelf.value);
+  }
+
   function preview() {
-    reset();
-    footer.hidden = space.hidden = true;
-    connect.hidden = library.hidden = false;
+    // Repeated connection attempts only change the notice and button.
+    if (connect.hidden) {
+      reset();
+      footer.hidden = true;
+      connect.hidden = false;
+      showCatalogue();
+    }
     connect.textContent = document.querySelector('#connect span').textContent;
     status.textContent = document.getElementById('notice').textContent || (connection.busy
       ? 'Connecting… Keep Furby awake and nearby.'
       : 'Connect your Furby to send songs and reactions for these clips. You can still watch without a toy.');
-    showCards(Array.from(movieDigests.keys(),id=>({id,bytes:packs.get(id).bytes})),shelf.value);
   }
   connect.onclick = ()=>document.getElementById('connect').click();
 
@@ -298,11 +309,7 @@ export function theatre(connection,sync) {
     const result = await connection.toy.checkPacks(signal);
     if (signal.aborted || !dialog.open) return;
     again.disabled = false;
-    if (!result) {
-      status.textContent = 'Couldn’t finish the check. Try again.';
-      return;
-    }
-    display(result);
+    display(result || {message:'Couldn’t finish the check. Try again.'});
   }
 
   function display(result) {
@@ -324,10 +331,15 @@ export function theatre(connection,sync) {
     if (result.slots?.length) {
       details.hidden = false;
       result.slots.forEach(showPack);
-      details.open = !result.id;
+      details.open = !result.id && !fromMovies;
     }
     if (!result.id && result.slots?.some(slot=>slot.pack?.shorter))
       footer.querySelector('small').textContent = 'Checking again reads Furby’s storage. It can’t resume a download.';
+    if (fromMovies) {
+      // Keep the warning, storage details and retry above the read-only list.
+      footer.after(library);
+      showCatalogue();
+    }
   }
 
   function updateProgress(message,sent,total,elapsed) {
