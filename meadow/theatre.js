@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { seatPose } from './friend.js';
 import { marquee } from './marquee.js';
 import { music } from './showtime.js';
 import { theatreX, trail } from './trail.js';
@@ -191,7 +192,7 @@ export function theatre(scene,kit,actors) {
   hall.add(floor);
   const front=marquee(stage,kit,titleCard());
   let frame,distance,rows;
-  let time=0,amount=0,active=false,playing=false,shortcut=false;
+  let time=0,amount=0,active=false,playing=false;
   const target=new T.Vector3(),rotation=new T.Quaternion();
   const seats=actors.map(()=>({seated:true,action:'idle',hop:0,blink:0,look:0,squash:0,delighted:0}));
   return {
@@ -203,8 +204,7 @@ export function theatre(scene,kit,actors) {
       rows=seating(frame,distance,actors.length);
       return frame;
     },
-    setOpen(value,far){
-      if(value)shortcut=far;
+    setOpen(value){
       active=value;
     },
     play(value){playing=value;},
@@ -212,7 +212,7 @@ export function theatre(scene,kit,actors) {
     update(camera,dt,quiet) {
       if(!frame)return 0;
       if (!quiet) time+=dt;
-      amount=quiet || shortcut?Number(active):T.MathUtils.clamp(amount+(active?1:-1)*dt*1.55,0,1);
+      amount=quiet?Number(active):T.MathUtils.clamp(amount+(active?1:-1)*dt*1.55,0,1);
       const k=amount*amount*(3-2*amount);
       const beat=playing && !quiet?Math.pow(Math.max(0,Math.sin(time*8.7)),4):0;
       hall.visible=k>=.95;
@@ -228,7 +228,7 @@ export function theatre(scene,kit,actors) {
       camera.updateMatrixWorld();
       return k;
     },
-    audience(quiet) {
+    audience(quiet,visitor,from,k) {
       actors.forEach((actor,i)=>{
         const p=seats[i],seat=rows[i];
         const t=quiet?0:time+i*.325;
@@ -240,8 +240,8 @@ export function theatre(scene,kit,actors) {
         p.yaw=Math.PI+Math.atan2(p.x-theatreX,5);
         p.roll=playing?.18*Math.sin(t*8.7):0;
         p.squash=playing && !quiet?.061*Math.max(0,-Math.sin(t*8.7)):0;
-        actor.visible=true;
-        actor.pose(p,quiet,0,false);
+        actor.visible=i===visitor || k>.5;
+        actor.pose(i===visitor?seatPose(from,p,k,.36):p,quiet,0,false);
       });
     }
   };

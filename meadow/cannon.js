@@ -92,7 +92,7 @@ export function foodCannon(scene,kit,served,leverPosition) {
     const open=!!phase;
     amount=quiet?Number(open):clamp(amount+(open?1:-1)*dt*1.53,0,1);
     root.visible=!inside && (amount>0 || Math.abs(camera.position.x-x)<camera.position.z*camera.aspect*.42+9);
-    if(!root.visible)return false;
+    if(!root.visible)return 0;
     const k=ease(amount);
     age=quiet?10:age+dt;
     const flight=phase==='flight',loaded=phase==='loaded';
@@ -122,7 +122,7 @@ export function foodCannon(scene,kit,served,leverPosition) {
       treat.scale.setScalar(loaded?1-.74*(drop/.42)**3:Math.min(1,.2+t*8));
     }
     effects(item,phase,age,quiet);
-    if(!k)return false;
+    if(!k)return 0;
     const wide=Math.max(1,.96/camera.aspect),near=Math.max(1,.72/camera.aspect);
     const arc=Math.sin(t*Math.PI)**4;
     const distance=(1-a-b)*10.64*wide+a*(1.6+6*near)+b*(1.28+5.71*near);
@@ -174,7 +174,7 @@ export function foodCannon(scene,kit,served,leverPosition) {
     seat.action=eating && !win?'eating':'idle';
     seat.offer=(loaded && taste!==0 || flight || step==='mouth')?{look:step==='mouth'?0:.68}:null;
     if(flight && t===1)served();
-    return k>.46;
+    return k;
   }
   return {set,update,seat,drag(value){drag=value;},hit:ray=>ray.intersectsSphere(target),
     get busy(){return !!phase || amount>0;},

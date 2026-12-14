@@ -5,6 +5,16 @@ export const trail=x=>3.08*Math.sin(Math.PI*x/20)+.82*Math.sin(.39*x);
 export const level=x=>.36*Math.sin(x*.25)+.16*Math.cos(x*.53);
 export const millX=-47, theatreX=-24, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, ridgeX=90;
 export const toiletZ=-16, toiletBase=1.65;
+export const toiletPath=d=>toiletX+1.8*Math.sin(2*Math.PI*d/(toiletZ-trail(toiletX)));
+
+// From the main trail to the foot of each interactive landmark. The final
+// steps can go beyond the lanes used for free play, along the painted path.
+function entrance(x) {
+  if (x===toiletX) return [-2,-4,-6,-8,-10,-12,-14].map(d=>[toiletPath(d),d]);
+  if (x===cannonX) return [[x-2.08,-1.54]];
+  if (x===theatreX) return [[x,-2.9]];
+  return [[x,-2.65]];
+}
 export const tree=-3.45, treeDepth=-4.3;
 export const gripHeight=2.03;
 export const cottages=[-39,-11,2.6,25,60,78];
@@ -70,20 +80,52 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
   const p={x,d,y:floor(x,d),vx:0,vy:0,yaw,roll:0,
     action:'idle',stride:0,time:phase,look:0,squash:0,blink:0,wet:inPond(x,d),delighted:0,hop:0};
   let goal, wait=3+Math.sin(phase)*1.3, home=x, facing=p.yaw, spin=0, nextBlink=1.3+Math.sin(phase), hops=0;
-  let wandering=false, lastCap, leftCap=false, waterTime=0;
+  let returnTo=null, wandering=false, lastCap, leftCap=false, waterTime=0;
   function rest() {
+    returnTo=null;
     p.action='idle';
     p.vx=p.vy=0;
     wait=2.2+random()*2.8;
     goal=null;
   }
   function walk(x,d=0,kind='walk') {
+    returnTo=null;
     goal={x:bounds(x),d:laneAt(x,d),kind};
     if (kind!=='wander' && kind!=='aside') home=goal.x;
     wandering=kind==='wander' || kind==='aside' || kind==='join';
     p.action='walking';
     p.look=0;
     p.roll=0;
+  }
+  function journey(x,leaving,quiet,done) {
+    const path=entrance(x);
+    const start=[x,.45];
+    if (leaving) {
+      path.reverse();
+      path.shift();
+      path.push(start);
+    } else if (Math.abs(p.x-x)>2.8 || p.d< -2) path.unshift(start);
+    walk(x,0,leaving?'depart':'approach');
+    wandering=true; // Crossing the pond on the way earns no care.
+    if (quiet) {
+      [p.x,p.d]=path.at(-1);
+      p.y=floor(p.x,p.d);
+      p.wet=inPond(p.x,p.d);
+      p.yaw=facing=leaving?0:Math.PI;
+      rest();
+      done?.();
+      return;
+    }
+    [goal.x,goal.d]=path.shift();
+    goal.path=path;
+    goal.done=done;
+    goal.place=x;
+  }
+  function cancelJourney() {
+    if (goal?.kind==='approach') {
+      home=p.x;
+      rest();
+    } else if (goal?.kind==='depart') goal.done=null;
   }
   function greet() {
     if (p.action==='held' || p.action==='flying') return;
@@ -126,6 +168,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     still=0;
     goal=null;
     wandering=false;
+    returnTo=null;
     p.action='held';
     p.wet=false;
     p.look=p.squash=p.hop=0;
@@ -136,6 +179,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
   }
   function launch(vx,vy,cap) {
     wandering=false;
+    returnTo=null;
     p.action='flying';
     p.ear=0;
     p.vx=clamp(vx,-17,17);
@@ -207,6 +251,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
         if (++hops>=3 || p.vy<1.25 || inPond(p.x,p.d)) {
           rest();
           home=p.x;
+          if (inPond(p.x,p.d)) returnTo=p.x;
           facing=p.roll>0?.8:-.8;
         } else event('land');
       }
@@ -216,7 +261,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
         // Pass in front of mushrooms on the way to a different destination.
         const visit=goal.kind==='visit';
         const approach=visit && Math.abs(p.x-goal.x)>2.5;
-        let lane=laneAt(p.x,approach?0:goal.d);
+        let lane=goal.path?goal.d:laneAt(p.x,approach?0:goal.d);
         for (const cap of caps) {
           if (lane< -1.85 || (goal.kind==='spring' && goal.x===cap)) continue;
           const proximity=clamp(2.2-Math.abs(p.x-cap),0,1);
@@ -224,27 +269,46 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
         }
         const dx=(visit && !approach?spur(goal.x,p.d):goal.x)-p.x, dz=lane-p.d;
         const length=Math.hypot(dx,dz);
-        const move=Math.min(length,dt*(goal.kind==='wander'?1.05:(goal.kind==='call'||goal.kind==='join')?8:Math.abs(dx)>10?7:3.35));
+        // Cover distant stretches briskly, then take readable steps at
+        // the landmark. Keep the gait legible even on a long crossing.
+        let speed=Math.abs(dx)>10?7:3.35;
+        if (goal.kind==='wander') speed=1.05;
+        if (goal.kind==='call' || goal.kind==='join') speed=8;
+        if (goal.path) speed=Math.max(goal.place===toiletX?6.4:3.45,Math.abs(dx)*3.6);
+        const move=Math.min(length,dt*speed);
         if (length>.02) {
           facing=Math.atan2(dx,dz+dx*(trail(p.x+.1)-trail(p.x-.1))*5);
           p.x+=dx*move/length;
           p.d+=dz*move/length;
-          p.stride+=move*6.3;
+          p.stride+=Math.min(move,dt*3.55)*6.3;
+        } else if (goal.path?.length) {
+          [goal.x,goal.d]=goal.path.shift();
         } else {
-          const {kind}=goal;
+          const {kind,place,done}=goal;
           rest();
+          if (kind==='approach') {
+            facing=Math.PI;
+            if (place===millX || place===ridgeX) {
+              p.hop=.46;
+              wait=1.85;
+              returnTo=place;
+            }
+          }
+          if (kind==='depart' || kind==='return') {facing=0;p.look=1.2;}
           if (kind==='apple') { p.action='eating'; wait=1.15; facing=.1; p.delighted=1.25; event('apple',tree); }
           if (kind==='spring') {
             p.y=floor(p.x,p.d)+1;
             launch(4.8,12.1,springAt(p.x,p.d));
           }
           if (kind==='visit') {p.look=2; facing=.1; p.hop=.46; wait=4;}
+          if (kind==='apple' || kind==='visit' || kind==='swim') returnTo=p.x;
+          done?.();
           if (kind==='call' || kind==='join') {p.look=1.2; facing=0;}
         }
       } else if ((wait-=dt)<=0 && !quiet) {
-        const x=bounds(home+(random()-.5)*3.6);
-        walk(x,-3.9+random()*6.52,'wander');
-      } else if (p.action==='eating' && wait<.1) rest();
+        if (returnTo!==null) walk(returnTo,p.wet?3.35:1.52,'return');
+        else walk(bounds(home+(random()-.5)*3.6),-3.9+random()*6.52,'wander');
+      } else if (p.action==='eating' && wait<.1 && (quiet || returnTo===null)) rest();
       if (p.action!=='flying') {
         p.y=floor(p.x,p.d);
         // Hop up onto the cap during the final stride.
@@ -261,5 +325,5 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     const turn=facing-p.yaw;
     p.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7.5));
   }
-  return {p,step,greet,feed,walk,hold,launch,notice,get destination(){return goal?.kind;}};
+  return {p,step,greet,feed,walk,journey,cancelJourney,hold,launch,notice,get destination(){return goal?.kind;}};
 }
