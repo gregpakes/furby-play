@@ -294,13 +294,20 @@
 .packControls>button {background:linear-gradient(#f8ffff,#98e7ff);color:#3e367d;
   box-shadow:0 4px #427ecb;flex-direction:column;padding-block:6px}
 .packControls>button svg {width:28px;height:28px;stroke-width:1.9}
-.packControls>button:nth-last-child(-n+3) {background:linear-gradient(#fff9e0,#ffd77a);box-shadow:0 4px #e98d4b}
+.packControls>button:nth-last-child(-n+4) {background:linear-gradient(#fff9e0,#ffd77a);box-shadow:0 4px #e98d4b}
+#worldMenu [data-shortcut=library] {grid-column:1/-1;flex-direction:row;background:#adffe4;box-shadow:0 4px #28b2a0}
+#meadow[inert] > :not(canvas),#meadow [data-meadow=library] {display:none}
 .packControls [data-shortcut=help]::before {content:'?';font-size:27px;line-height:28px}
 @media (max-height:440px) {
   #worldMenu {padding-block:6px 12px;width:min(90vw,465px)}
   .packControls {margin-top:7px;gap:8px}
   .packControls>button {flex-direction:row}
   .packControls>button svg {width:24px;height:24px}
+}
+@media (max-height:380px) and (min-width:500px) {
+  .packControls {grid-template-columns:repeat(4,minmax(0,1fr))}
+  #worldMenu .packControls>button {font-size:15px}
+  #worldMenu [data-shortcut=library] {grid-column:span 2}
 }
 @media (max-width:600px), (max-width:1000px) and (max-height:500px) {
   #meadow .meadowRoute,#meadow .meadowPick,#meadow output,#worldHome span,
