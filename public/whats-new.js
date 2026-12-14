@@ -5,8 +5,8 @@ export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${petArt(18)}
     <div><h4>Spot your Furbling</h4>
-      All 24 Furblings have their own look in <b>World</b> and <b>Friends</b>.
-      Look for Maple’s tiger stripes, Honey’s golden bands and Moon’s bright blue spots!
+      Look for Pip’s round glasses, Honey’s chef hat and Maple’s tiger stripes in <b>Furblings</b>.
+      Tap any of the 24 Furblings in <b>World</b> to discover their role and see what they say!
     </div>
   </section>
   <section>${petArt(0)}

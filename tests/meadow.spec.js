@@ -815,6 +815,8 @@ test('tap a trail friend to inspect and care for just that friend, including on 
   const meter=(name,value)=>expect(card.getByRole('meter',{name})).toHaveJSProperty('value',value);
   await tap(270);
   await expect(card.getByRole('heading')).toHaveText('Pip');
+  await expect(card.locator('.friendType')).toHaveText('Bookworm');
+  await expect(card.locator('.friendWords')).toContainText('please!');
   await meter('Fullness',17);
   await meter('Happiness',19);
   await meter('Cleanliness',31);
@@ -841,6 +843,9 @@ test('tap a trail friend to inspect and care for just that friend, including on 
   expect(s.active).toBe(1);
   expect(s.pets).toMatchObject([{hugs:0,joy:19,food:17},{hugs:4,food:58,energy:74}]);
   await page.keyboard.press('i');
+  // Renaming Mochi to Peach doesn't change the outfit or greeting.
+  await expect(card.locator('.friendType')).toHaveText('Dreamer');
+  await expect(card.locator('.friendWords')).toHaveText('Five more minutes…');
   await meter('Energy',74);
   await card.getByRole('heading').tap();
   await expect(card).toBeVisible();

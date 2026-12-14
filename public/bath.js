@@ -1,4 +1,4 @@
-import { residentArt } from './art.js';
+import { bathArt } from './art.js';
 import { bathStep, comfyDrop, drops } from './progress.js';
 import { showActions } from './action-hints.js';
 
@@ -53,7 +53,7 @@ function picture(pet,phase) {
   return `<svg viewBox="0 0 540 318" aria-hidden="true">
     <ellipse cx="268" cy="282" rx="236" ry="26" fill="#6494bf" opacity=".23"/>
     ${shower}
-    <g class="bather"><svg x="166" y="3" width="208" height="206">${residentArt(pet)}</svg></g>
+    <g class="bather"><svg x="166" y="3" width="208" height="206">${bathArt(pet)}</svg></g>
     ${phase==='brush'?brush:phase==='dry'?dryer:soap}
     <image href="bath.svg" x="110" y="164" width="320" height="144"/>
     ${phase==='brush'?foam:''}

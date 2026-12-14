@@ -72,8 +72,10 @@ export function friend(scene,shapes,look) {
   // Crest pieces move with the existing blow-dry and petting poses.
   const crown=group(body,0,.42,.434);
   crown.rotation.x=-.66;
+  const plumes=group(crown);
+  const costume=shapes.dress(body,look.outfit);
   const tuft=(x,y,width,height,tilt,c=trim)=>{
-    const mesh=part(crown,shapes.leaf,c,x,y,0,width,height,.066);
+    const mesh=part(plumes,shapes.leaf,c,x,y,0,width,height,.066);
     mesh.rotation.z=tilt;
   };
   for (const s of [-1,1]) {
@@ -82,7 +84,7 @@ export function friend(scene,shapes,look) {
         tuft(.098*s,.113,.09,s<0?.16:.21,-s*.84,s<0?accent:trim);
         break;
       case 'puffs':
-        ball(crown,trim,.13*s,.085,0,.105);
+        ball(plumes,trim,.13*s,.085,0,.105);
         break;
       case 'flower':
         tuft(.112*s,.079,.077,.141,-s*1.46);
@@ -93,12 +95,12 @@ export function friend(scene,shapes,look) {
         tuft(.126*s,.026,.059,.137,-s*1.34,accent);
         break;
       case 'tufts':
-        part(crown,shapes.cone,accent,.206*s,.124,0,.134,.315,.114).rotation.z=-s*.38;
+        part(plumes,shapes.cone,accent,.206*s,.124,0,.134,.315,.114).rotation.z=-s*.38;
         tuft(.202*s,.11,.061,.101,-s*.38);
         break;
       case 'crown':
       case 'crystal':
-        part(crown,shapes.cone,trim,.13*s,.115,0,.1,.29,.095).rotation.z=-s*.48;
+        part(plumes,shapes.cone,trim,.13*s,.115,0,.1,.29,.095).rotation.z=-s*.48;
         break;
       case 'sun':
         tuft(.16*s,.057,.068,.158,-s*1.13);
@@ -112,10 +114,10 @@ export function friend(scene,shapes,look) {
         break;
     }
   }
-  if (crest==='puffs') ball(crown,trim,0,.174,0,.14);
-  if (crest==='flower') ball(crown,accent,0,.108,.054,.086);
+  if (crest==='puffs') ball(plumes,trim,0,.174,0,.14);
+  if (crest==='flower') ball(plumes,accent,0,.108,.054,.086);
   if (crest==='crown' || crest==='crystal')
-    part(crown,shapes.cone,crest==='crown'?trim:accent,0,.16,0,.123,.39,.112);
+    part(plumes,shapes.cone,crest==='crown'?trim:accent,0,.16,0,.123,.39,.112);
   if (crest==='fin' || crest==='flame' || crest==='sun')
     tuft(.012,.15,.101,.202,crest==='fin'?-.62:crest==='flame'?-.23:0);
   if (nest) part(crown,shapes.star,0xffe459,0,-.028,.118,.102,.102,.102,true);
@@ -138,6 +140,8 @@ export function friend(scene,shapes,look) {
     const bob=walk?Math.abs(step)*.095:jump;
     const breath=.019*Math.sin(3.1*t);
     const wind=p.wind||0, puff=p.puff||0;
+    costume.visible=!p.bathing;
+    plumes.visible=!look.outfit.coversCrest || !!p.bathing;
     if(pet)coatColour(pet.clean,p.rinse);
     fleece.scale.set(1+.18*puff,1+.17*puff,1);
     crown.scale.setScalar(1+.34*wind+.46*puff);

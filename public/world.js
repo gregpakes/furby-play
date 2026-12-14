@@ -10,6 +10,7 @@ import { askForShower } from './conversations.js';
 import { friends, starCount, nextStar, families, familyCount, treasures, nextEgg, nextFamily,
   games, worldKey, load, save, refresh, refreshDay, hatch, careFor, playTogether, gardenFriends,
   toggleVisit, meters, chores, need, wish, friendshipLevel, useSupply, canUse, preference, requestedSupply } from './progress.js';
+import { outfits } from './outfits.js';
 import { petArt, residentArt, silhouette } from './art.js';
 import { petReaction, pokeBreaks, startPetting } from './petting.js';
 import { friendTraits, watchTraits } from './traits.js';
@@ -371,7 +372,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
         const ready = canHatch() && i === state.pets.length;
         return `<div class="friendCard">
           <button ${p ? 'data-friend="'+i+'"' : ready ? 'data-hatch' : 'disabled'}>
-            ${p?residentArt(p):petArt(kind,true)}<b></b><small>${p ? f[1]+' · '+cafe[f[2]].icon : ready ? 'Ready!' : f[3]+' ★'}</small>
+            ${p?residentArt(p):petArt(kind,true)}<b></b><small>${p ? outfits[f[0]].role+' · '+cafe[f[2]].icon : ready ? 'Ready!' : f[3]+' ★'}</small>
             ${p?`<small>Scout ${rank(p)} · +1 ${supplyIcon(specialty(p))}${p.sick?' · Poorly':''}</small>`:''}
           </button>
           ${p ? '<button data-visit="'+i+'"></button><details class="traits"></details>' : ''}

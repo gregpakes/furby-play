@@ -2,7 +2,16 @@
 
 ![All 24 Furby Play residents, from Pip to Splash, rendered with the World models](furbling-looks.png)
 
-Find a friend by their markings as well as their colour. Honey has wide bands and a flower, Maple has broken tiger stripes and pointed tufts, and Moon has bright spots and a winged crest. Nest siblings share an ear shape and a gold star. The same colours, markings and crests follow a friend through World, Friends and Care.
+Find a friend by their markings as well as their colour. Honey has wide bands and a flower, Maple has broken tiger stripes and pointed tufts, and Moon has bright spots and a winged crest. Nest siblings share an ear shape and a gold star. Open **Furblings** to see who’s who. In **World**, tap a Furbling to read their greeting. If they need care, they’ll ask for it first. Outfits come off for a wash and go back on afterwards.
+
+| Star Furbling | Signature look | Nest family | Siblings |
+| --- | --- | --- | --- |
+| Pip the bookworm | Round glasses and a red bow tie | Little Sprouts | Pebble the trail scout, Honey the baker, Frost the skier |
+| Mochi the dreamer | Nightcap and purple pyjamas | Cloud Hoppers | Cloud the snow angel, Buttercup the gardener, Lagoon the diver |
+| Fin the captain | Sailor hat and red neckerchief | Wild Whiskers | Dusk the magician, Maple the rancher, Mint the matchmaker |
+| Sunny the beach bum | Cat-eye glasses and a lei | Royal Stars | Misty the wizard, Marigold the queen, Skye the superhero |
+| Plum the DJ | Headphones and a music note pendant | Moon Moths | Moon the stargazer, Saffron the ballerina, Snow the conductor |
+| Pepper the slugger | Baseball cap and jersey | Fire Fuzzies | Ash the inventor, Peach the painter, Splash the lifeguard |
 
 ## The five retail Furby Connect toys
 
@@ -52,4 +61,4 @@ The table groups those entries by family ID. It uses readable names for the char
 | Hungry | Tan Meat Eater, purple Junk Food fan, yellow Greedy with red trim, lilac Sweet Tooth with pink trim |
 | Youthful | Lime Happy, red Bouncy, green Hyper and deep pink Giggly |
 
-Furby Play uses original artwork. The roster in [looks.js](../public/looks.js) pairs a coat and trim with a pattern, crest and iris colour. The game selects them by permanent kind, so nicknames, arrival order and washing cannot change a friend's design.
+Furby Play uses original artwork. The roster in [looks.js](../public/looks.js) pairs a coat and trim with a pattern, crest and iris colour. The [outfit list](../public/outfits.js) adds a role, a greeting and matching clothing. The game selects them by permanent kind, so nicknames, arrival order and washing cannot change a friend's design.

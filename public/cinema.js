@@ -1,3 +1,4 @@
+import { outfitArt } from './outfit-art.js';
 import { meadowAppearance, headArt, coatArt } from './art.js';
 import { programmes, movies } from './movie-library.js';
 
@@ -100,6 +101,7 @@ function spectator(index) {
       <path d="M31 77Q55 15 124 45Q58 26 31 77" fill="#ccffff" opacity=".8"/>
       <path d="M39 130Q76 162 139 138Q74 166 39 130" fill="${coat}" opacity=".42"/>
       <path d="m56 80 7 6 4-10m22 26 6 6 5-8m14-36 6 5 2-7m1 54 5 5 5-8m-81 0 7 6 2-7" stroke="white" stroke-width="4" stroke-linecap="round" fill="none" opacity=".17"/>
+      ${outfitArt(look.outfit,true)}
     </svg><i>♫</i><i>♪</i></div>`;
 }
 

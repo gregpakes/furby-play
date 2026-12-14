@@ -1,5 +1,6 @@
 import { earn, eggCost } from './egglets.js';
 import { careFor, gardenFriends, nextMeterUpdate, refresh } from './progress.js';
+import { outfits } from './outfits.js';
 import { looks } from './looks.js';
 import { meadowAppearance } from './art.js';
 import { enableSound } from './sound.js';
@@ -66,8 +67,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     return {name,slot,pet:state.pets[slot],...meadowAppearance(kind)};
   });
   // Day visitors keep a new meadow lively without adding pets to the save.
-  if (cast.length<2) cast.push({name:'Poppy',...looks.Mochi,style:1,crest:'flower'});
-  if (cast.length<3) cast.push({name:'Splash',...looks.Splash,style:2});
+  if (cast.length<2) cast.push({name:'Poppy',...looks.Mochi,style:1,crest:'flower',outfit:outfits.Saffron});
+  if (cast.length<3) cast.push({name:'Splash',...looks.Splash,style:2,outfit:outfits.Splash});
   // Guests can finish a meal and flush during this visit, independently
   // of the shared Care save and of each other.
   for (const friend of cast) {

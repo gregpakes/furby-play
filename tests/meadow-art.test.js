@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import { families, friends, starCount } from '../public/progress.js';
-import { meadowAppearance, petArt, residentArt, silhouette } from '../public/art.js';
+import { bathArt, meadowAppearance, petArt, residentArt, silhouette } from '../public/art.js';
 import { friend } from '../meadow/friend.js';
 import { shapes } from '../meadow/shapes.js';
 import { playground } from '../meadow/trail.js';
@@ -47,6 +47,32 @@ test('all friends keep their individual colours and markings in portraits, even 
   }
   assert.equal(palettes.size,friends.length);
   assert.equal(portraits.size,friends.length);
+});
+
+test('all 24 signature outfits follow the resident and come off only for a bath',()=>{
+  const roles=new Set(),greetings=new Set(),costumes=new Set(),kit=shapes();
+  for(const kind of friends.keys()) {
+    const look=meadowAppearance(kind);
+    const {role,greeting,hat,frames,wear}=look.outfit;
+    roles.add(role);
+    greetings.add(greeting);
+    costumes.add([hat,frames,wear].join());
+    const resident={kind,name:'Pip',clean:15};
+    assert.match(residentArt(resident),/class="costume"/);
+    assert.match(bathArt(resident),/class="mud"/);
+    for(const hidden of [bathArt(resident),silhouette(kind),petArt(kind,true)])
+      assert.doesNotMatch(hidden,/class="costume"/);
+    const scene=new T.Scene();
+    const actor=friend(scene,kit,look);
+    const pieces=scene.getObjectByName('costume');
+    assert.ok(pieces.children.length);
+    const {p}=playground(()=>{});
+    for(const bathing of [false,true,false]) {
+      actor.pose({...p,bathing},true,0,false);
+      assert.equal(pieces.visible,!bathing);
+    }
+  }
+  for(const set of [roles,greetings,costumes])assert.equal(set.size,friends.length);
 });
 
 test('each nest family shares its meadow silhouette and keeps three distinct coats',()=>{

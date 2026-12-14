@@ -1,5 +1,7 @@
 import { friends, families } from './progress.js';
 import { dirtLevel } from './cleanliness.js';
+import { outfitArt } from './outfit-art.js';
+import { outfits } from './outfits.js';
 import { looks } from './looks.js';
 
 // The family sets the ear shape. Each member has its own plumage.
@@ -10,7 +12,8 @@ for (const [row,family] of families.entries()) {
 
 export function meadowAppearance(kind) {
   const family=familyStyles[kind];
-  return {...looks[friends[kind][0]],style:family??kind,nest:family!==undefined};
+  const name=friends[kind][0];
+  return {...looks[name],outfit:outfits[name],style:family??kind,nest:family!==undefined};
 }
 
 // Mirror the left ear and cheek. Paths stay inside the coat so multiple
@@ -53,11 +56,11 @@ function mirror(shape) {
 }
 const bodyPath='M90 40C40 40 28 66 22 99Q9 154 90 151Q171 154 158 99C152 66 140 40 90 40Z';
 
-export function headArt({style,crest,trim,accent}) {
+export function headArt({style,crest,trim,accent,outfit}) {
   const ear=ears[style];
   const inner=trim?`<path d="${ear}" transform="translate(11 14) scale(.69)" fill="${trim}" stroke="${accent}" stroke-width="3"/>`:'';
   return mirror(`<path d="${ear}"/>${inner}`)+
-    `<path d="${tufts[crest]}" fill="${trim||'currentColor'}"/>`;
+    (outfit?.coversCrest?'':`<path d="${tufts[crest]}" fill="${trim||'currentColor'}"/>`);
 }
 
 export function coatArt({pattern,ink}) {
@@ -75,6 +78,7 @@ export function silhouette(index) {
 // Keep eggs, instructions and sample drawings independent of the save.
 export const petArt = (index,egg=false) => draw(index,egg,100);
 export const residentArt = ({kind,clean}) => draw(kind,false,clean);
+export const bathArt = ({kind,clean}) => draw(kind,false,clean,true);
 
 function mud(clean) {
   const level=dirtLevel(clean);
@@ -97,9 +101,10 @@ function mud(clean) {
   </g>`;
 }
 
-function draw(index,egg,clean) {
+function draw(index,egg,clean,bathing=false) {
   const look=meadowAppearance(index);
-  const {coat,accent,iris,trim,nest}=look;
+  if(bathing)look.outfit=null;
+  const {coat,accent,iris,trim,nest,outfit}=look;
   const body = egg ? `<path d="M90 15C39 15 5 153 90 153S141 15 90 15" fill="${coat}" stroke="${accent}" stroke-width="5"/>
     <path d="M39 94L60 78L90 94L117 78L141 94" stroke="${trim}" stroke-width="10" fill="none"/>
     <g fill="white"><circle cx="81" cy="49" r="10"/><circle cx="68" cy="119" r="7"/><circle cx="110" cy="113" r="11"/></g>` :
@@ -119,6 +124,7 @@ function draw(index,egg,clean) {
     <path fill="#70243f" d="M78 109Q90 101 102 109Q99 128 90 128Q81 128 78 109"/>
     <path d="M83 120Q90 114 97 120Q90 130 83 120" fill="#ff7891"/>
     <path d="M78 109Q90 95 102 109Q90 120 78 109" fill="#ffcb39" stroke="#de751d" stroke-width="2"/>
-    <g fill="#ff969f">${mirror('<ellipse cx="49" cy="122" rx="8" ry="4"/>')}</g>${mud(clean)}`;
+    <g fill="#ff969f">${mirror('<ellipse cx="49" cy="122" rx="8" ry="4"/>')}</g>
+    ${outfit?outfitArt(outfit):''}${mud(clean)}`;
   return `<svg viewBox="0 0 180 178" aria-hidden="true" stroke-linejoin="round"><ellipse cx="90" cy="155" rx="72" ry="12" fill="#204869" opacity=".16"/>${body}</svg>`;
 }
