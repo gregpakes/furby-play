@@ -80,24 +80,39 @@ export function playground(view,land,buttons,still,positions,count) {
     look(flight,interest(flight));
     flight=null;
   }
-  // Continue at release velocity and decelerate to rest, without starting
-  // another ease-in. Pointer down cancels this on the very next frame.
-  function coast(speed,brakeTime=465) {
-    if (still() || Math.abs(speed)<.3) return;
+  // Share one cancellable animation between swipes and landmark navigation.
+  // A new destination can interrupt a move even while the first is in view.
+  function travel(to,duration,ease) {
     settle();
-    const start=view.scrollLeft, w=view.clientWidth;
-    const velocity=clamp(speed,-w*.004,w*.004);
-    const distance=clamp(velocity*brakeTime/3,-w*.45,w*.45);
-    const duration=3*distance/velocity;
+    const start=view.scrollLeft;
+    const distance=clamp(to,0,width()-view.clientWidth)-start;
+    if (!duration || still() || Math.abs(distance)<1) {
+      view.scrollLeft=start+distance;
+      return;
+    }
     const tick=frameClock();
     let elapsed=0;
     function glide(now) {
       elapsed+=tick(now);
       const t=Math.min(1,elapsed/duration);
-      view.scrollLeft=start+distance*(1-(1-t)**3);
+      view.scrollLeft=start+distance*ease(t);
       if (t<1) frame=requestAnimationFrame(glide);
     }
     frame=requestAnimationFrame(glide);
+  }
+  function centre(x,smooth) {
+    const target=x-view.clientWidth/2;
+    const screens=Math.abs(target-view.scrollLeft)/view.clientWidth;
+    const duration=clamp(500*Math.sqrt(screens),160,1100);
+    travel(target,smooth?duration:0,t=>t*t*(3-2*t));
+  }
+  // Continue at release velocity and decelerate without a second ease-in.
+  function coast(speed,brakeTime=465) {
+    if (still() || Math.abs(speed)<.3) return;
+    const w=view.clientWidth;
+    const velocity=clamp(speed,-w*.004,w*.004);
+    const distance=clamp(velocity*brakeTime/3,-w*.45,w*.45);
+    travel(view.scrollLeft+distance,3*distance/velocity,t=>1-(1-t)**3);
   }
   function walk(p,dx) {
     if (still() || Math.abs(dx)<4) return;
@@ -240,7 +255,7 @@ export function playground(view,land,buttons,still,positions,count) {
     frame=requestAnimationFrame(move);
   }
   const wandering=setInterval(wander,2900);
-  return {arrange,arrive,coast,greet,toss,settle,stop(){
+  return {arrange,arrive,centre,coast,greet,toss,settle,stop(){
     clearInterval(wandering);
     settle();
     pals.forEach(p=>clearTimeout(p.glance));

@@ -94,10 +94,9 @@ export function playValley(root,state,connection,store,comfort,start,positions,o
     spark.addEventListener('animationend',()=>spark.remove(),{once:true});
   }
   function centre(id,smooth=true) {
-    motion.settle();
     focus=id;
     edges();
-    view.scrollTo({left:stop(id).offsetLeft-view.clientWidth/2,behavior:smooth && !still()?'smooth':'instant'});
+    motion.centre(stop(id).offsetLeft,smooth);
   }
   function edges() {
     find('[data-shift="-1"]').disabled=focus===stops[0];

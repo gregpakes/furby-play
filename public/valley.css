@@ -53,7 +53,9 @@ body.inValley {width:100%;padding:0;overflow:hidden}
 .viewfinder:active {cursor:grabbing}
 /* Adjacent landscapes share a feathered edge along the path. The three
    rows in each atlas have a small overscan to avoid sampling the next row. */
-.lakeside {width:calc(var(--count)*clamp(96dvh,100vw,148dvh));min-width:100%;overflow:hidden;background:#9fe4ff}
+/* Only the viewfinder scrolls. WebKit can otherwise pan this inner layer
+   separately during a drag because the foreground extends past its edge. */
+.lakeside {width:calc(var(--count)*clamp(96dvh,100vw,148dvh));min-width:100%;overflow:clip;background:#9fe4ff}
 .district {position:absolute;inset-block:0;width:calc(120% / var(--count));transform:translateX(-50%);pointer-events:none;
   background-size:100% 312%;background-position:center 1%;
   mask-image:linear-gradient(to right,transparent,#000 16%)}

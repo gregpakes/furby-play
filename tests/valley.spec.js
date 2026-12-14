@@ -145,6 +145,11 @@ test('friends stay put when the camera moves, even across a visit and a rotation
   const pip=page.locator('[data-traveller="0"]');
   const worldX=()=>pip.evaluate(node=>node.offsetLeft);
   const start=await worldX();
+  // Oversized parallax artwork must not create a second camera during drag.
+  expect(await page.locator('.lakeside').evaluate(land=>{
+    land.scrollLeft=100;
+    return land.scrollLeft;
+  })).toBe(0);
   await tap(page,'[data-shift="1"]');
   await page.clock.fastForward(2400);
   expect(await worldX()).toBe(start);
