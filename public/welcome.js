@@ -27,6 +27,7 @@ export function welcome(connection, playArea, help, lightBlue) {
     el('getStarted').focus();
   };
   el('explore').onclick = () => {
+    if (connection.busy) connection.pause();
     leave('preview');
     display();
     el('connect').focus({preventScroll:true});
@@ -67,7 +68,7 @@ export function welcome(connection, playArea, help, lightBlue) {
   document.body.classList.remove('starting');
   return () => {
     if (connection.state === 'connected') {
-      if (!previouslyPaired && visited !== 'connected') hello.showModal();
+      if (!previouslyPaired && visited !== 'connected') playArea.offerFirstHello();
       leave('connected');
     } else if (hello.open) hello.close();
     display();
