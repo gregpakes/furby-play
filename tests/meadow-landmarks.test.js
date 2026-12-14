@@ -73,7 +73,7 @@ test('reduced motion gives a single change on tap without continuous animation',
   assert.deepEqual([wheel.rotation.toArray(),star.rotation.toArray()],rotations);
 });
 
-test('the Egg Machine accepts taps on its globe but leaves the hillside door clear',()=>{
+test('the Egg Machine accepts taps on its globe but leaves the hillside beside it clear',()=>{
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,390/844,.1,150);
   const machine=eggMachine(scene,shapes());
   frameTrail(camera,eggX,cameraDepth(camera.aspect,'wide'),0);
@@ -84,7 +84,7 @@ test('the Egg Machine accepts taps on its globe but leaves the hillside door cle
     pointer.setFromCamera(new T.Vector2(2*x/390-1,1-2*y/844),camera);
     return machine.hit(pointer);
   }
-  assert.equal(tap(305,364),false); // Door of the cottage at x=78.
+  assert.equal(tap(305,364),false); // Exposed hillside beside the globe.
   assert.equal(tap(195,380),true);
 });
 

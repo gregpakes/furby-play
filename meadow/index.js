@@ -3,7 +3,7 @@ import { shapes, glint } from './shapes.js';
 import { friend, seatPose } from './friend.js';
 import { scenery } from './scenery.js';
 import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt, inPond,
-  millX, ridgeX, libraryX, eggX, cannonX, toiletX, bathX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap, pondSpring } from './trail.js';
+  millX, ridgeX, libraryX, eggX, cannonX, toiletX, bathX, theatreX, gripHeight, treeDepth, cottages, doorstep, playground, orchardCap, pondSpring } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { rainbowPiano } from './piano.js';
 import { theatre } from './theatre.js';
@@ -17,7 +17,7 @@ import { bathWalk } from './bath-walk.js';
 import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,travelChanged,selectionChanged,placeThoughts,view,startAtPiano,atPiano,openPiano,fitKeys,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
+export function start(canvas,cast,{signs,counts,openCottages,report,locationChanged,travelChanged,selectionChanged,placeThoughts,view,startAtPiano,atPiano,openPiano,fitKeys,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -30,9 +30,16 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(33,1,.1,150);
   const sparkles=flightTrail(scene,camera);
   const kit=shapes();
-  const {members,step,gather,arrive}=company(cast.length,event);
-  const actors=cast.map(member=>friend(scene,kit,member));
-  const residents=new Map(cast.flatMap(({slot},i)=>slot===undefined?[]:[[slot,actors[i]]]));
+  const group=company(cast.length,event);
+  const {members,step,gather}=group;
+  // Only build a plush model the first time this friend comes out.
+  const models=new Map();
+  const key=m=>m.slot ?? m.name;
+  function model(m) {
+    if (!models.has(key(m))) models.set(key(m),friend(scene,kit,m));
+    return models.get(key(m));
+  }
+  const actors=cast.map(model);
   const piano=rainbowPiano(scene,kit,project,fitKeys);
   const stage=theatre(scene,kit,actors);
   const cannon=foodCannon(scene,kit,served,leverPosition);
@@ -44,7 +51,9 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   const bather=bathWalk(members,bath.seat,bathReady);
   const profile=closeUp();
   const inRoom=()=>atPiano || reading || profile.busy || stage.busy || cannon.busy || loo.busy || machine.busy || bather.busy;
-  const {animate,impact,places,apples}=scenery(scene,kit);
+  const {animate,impact,places,apples,homes}=scenery(scene,kit);
+  homes.forEach((home,i)=>home.light(counts[i]));
+  let departure;
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
   let visitor=0,pickedUp=false,wasTravelling=false;
@@ -153,6 +162,58 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     velocity=0;
     aim=bounds(x);
     if(reduced.matches)cam=aim;
+  }
+  function regroup(next,counts,{index,returning,hatch}) {
+    const door=cottages[index];
+    const order=next.map(m=>cast.findIndex(old=>key(old)===key(m)));
+    cancelReaction();
+    // A snack already in flight must never feed a replacement in the same slot.
+    members[current].cancelJourney();
+    food.reset();
+    if (departure) departure.actor.visible=false;
+    departure=null;
+    if (door!==undefined) {
+      // Jump straight to the cottage even if it was chosen in the backpack.
+      focus(door);
+      cam=aim;
+      if (returning && !reduced.matches) {
+        const i=cast.findIndex((m,i)=>m.slot!==undefined && !order.includes(i));
+        const from=members[i].p;
+        // An off-screen friend arrives at the foot of the hill. This walk
+        // is purely visual: the friend already rests in the saved world.
+        const start=Math.abs(from.x-door)<5 ? from : {x:door,d:0};
+        const sim=playground(()=>{},Math.random,start);
+        sim.walk(door,doorstep,'rest');
+        departure={actor:actors[i],sim};
+      }
+    }
+    homes.forEach((home,i)=>home.light(counts[i]));
+    actors.forEach(actor=>actor.visible=false);
+    actors.splice(0,actors.length,...next.map(model));
+    const arrival=hatch==='nest'?eggX:hatch==='star'?cam:undefined;
+    // Walk the original visitor back from the machine, unless that friend
+    // went home or is the hatchling already standing on the trail.
+    if (hatch==='nest') {
+      visitor=order.indexOf(visitor);
+      if (visitor===0) visitor=-1;
+    }
+    group.regroup(order,returning?undefined:door,reduced.matches,arrival);
+    cast=next;
+    current=0;
+    ({p,walk,greet,hold,launch}=members[0]);
+    if (door===undefined) focus(returning || hatch ? p.x : members[order.indexOf(-1)].p.x);
+  }
+  function placeSigns() {
+    homes.forEach(({x,y,z,size},i)=>{
+      const roof=project(x,y+4*size,z);
+      const sign=signs[i];
+      const hidden=inRoom() || roof.x<0 || roof.x>w;
+      if (sign.hidden!==hidden) sign.hidden=hidden;
+      if (hidden) return;
+      const left=clamp(roof.x,70,w-70);
+      // The sign's bottom follows the roof, keeping its full height below the controls.
+      sign.style.transform=`translate(${Math.round(left)}px,max(${Math.round(roof.y-6)}px,calc(var(--sign-clearance) + 100%)))`;
+    });
   }
   function frameReaction() {
     // A long pan can outlast the entire pose. Cut to an off-screen friend
@@ -267,6 +328,11 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     if (loo.hit(ray.ray)) return visit(toiletX,openToilet);
     if (machine.hit(ray)) return visit(eggX,hatchery.open);
     if (cannon.hit(ray.ray)) return visit(cannonX,openCannon);
+    for (const [i,{x,y,z,size}] of homes.entries()) {
+      const centre=project(x,y+1.8*size,z);
+      const radius=Math.max(22,centre.y-project(x,y+3.8*size,z).y);
+      if (Math.hypot(q.x-centre.x,(q.y-centre.y)*.89)<radius) return openCottages(i);
+    }
     const unit=scale();
     const apple=project(tree,pathFloor(tree,treeDepth)+3.05,trail(tree)+treeDepth+1.15);
     if (Math.hypot((q.x-apple.x)*.84,q.y-apple.y)<unit*2.64) return action('apple');
@@ -283,15 +349,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     });
     const target=places.groveTarget(ray.ray);
     if(target!==undefined){walk(target,-.35,'spring');follow=true;return;}
-    for(const x of cottages){
-      const door=project(x,pathFloor(x,doorstep-2.17)+1.34,trail(x)+doorstep-2.17);
-      if(Math.hypot(q.x-door.x,q.y-door.y)<Math.max(22,unit*1.04)){
-        focus(x);
-        walk(x,doorstep,'visit');
-        cue('call');
-        return;
-      }
-    }
+
     // Refine the tap on the hillside. A flat plane would overshoot it at a shallow angle.
     if (ray.ray.direction.y>-.06) return;
     let near=0,far=depth+25;
@@ -495,6 +553,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     bath.update(camera,dt,reduced.matches,night>.5 || counter>.46,zoom);
     loo.update(camera,dt,reduced.matches,night>.5 || counter>.46 || zoom>0);
     machine.update(camera,dt,reduced.matches);
+    placeSigns();
     scene.fog.near+=night*48;
     scene.fog.far+=night*48;
     animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
@@ -537,6 +596,17 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
         actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current,i===current?reaction:null);
       }
     }
+    if (departure) {
+      const {actor,sim}=departure;
+      for (let left=dt;left>0;left-=1/120) sim.step(Math.min(left,1/120),true);
+      if (reduced.matches || inRoom() || !sim.destination) {
+        actor.visible=false;
+        departure=null;
+      } else {
+        actor.visible=true;
+        actor.pose(sim.p,false,0,false);
+      }
+    }
     sparkles(p,dt,reduced.matches || inRoom());
     drawEffects(dt);
     const indoors=inRoom();
@@ -547,13 +617,22 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
       const point=show && project(p.x,p.y+2.05,trail(p.x)+p.d);
       anchors[i]=point && point.x>=0 && point.x<=w && point.y>=0 && point.y<=h ? point : null;
     }
-    placeThoughts(anchors,w,h);
+    anchors.length=members.length;
+    placeThoughts(anchors,w,h,cast);
     renderer.render(scene,camera);
   }
   const observer=new ResizeObserver(()=>{dirty=sizeDirty=true;});
   observer.observe(canvas);
-  render(performance.now());
-  return {action,
+  // Paint immediately, then start timing on the first animation frame.
+  // Its timestamp can precede performance.now() during a slow startup.
+  render(0);
+  return {action,regroup,
+    select(i){choose(i);focus(p.x);},
+    walkToCottage(i){
+      focus(cottages[i]);
+      walk(cottages[i],doorstep,'visit');
+      cue('call');
+    },
     // A brief expression overlays the selected friend's movement without
     // replacing a walk, cancelling a bite or changing the flight path.
     react(part) {
@@ -606,20 +685,10 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     bathExtra(kind,level){dirty=true;bath.extra(kind,level);},
     eggs(phase,data,next){
       dirty=true;
-      if(!phase)leave(eggX,next);
+      if(!phase && visitor>=0)leave(eggX,next);
       machine.set(phase,data);
     },
     turn(angle){machine.drag(angle);dirty=true;},
-    welcome(index,joined) {
-      if(joined) {
-        if(actors[index])actors[index].visible=false;
-        const member=cast[index];
-        if(!residents.has(member.slot))residents.set(member.slot,friend(scene,kit,member));
-        actors[index]=residents.get(member.slot);
-      }
-      arrive(index,eggX);
-      choose(index);
-    },
     toilet(phase,item,next){
       dirty=true;
       if(!phase)leave(toiletX,next);

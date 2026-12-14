@@ -3,7 +3,7 @@ import { previewChime } from './sound.js';
 import { startBath } from './bath.js';
 import { showActions } from './action-hints.js';
 import { residentArt } from './art.js';
-import { careStep, recipes, treasures, nextEgg, nextFamily, familyCount } from './progress.js';
+import { careStep, recipes, treasures, nextEgg, nextFamily, familyCount, gardenFriends } from './progress.js';
 
 const titles = {cannon:'Food Cannon', toilet:'Toilet', eggs:'Egg nest', bath:'Cleaning station'};
 const colours = [['#e1edff','#8295ce'],['#ffe27a','#d58428'],['#92ffff','#399bdb']];
@@ -232,6 +232,7 @@ export function startCare(root, id, state, connection, light, store, welcome) {
   function crack() {
     if (phase!=='nest') return;
     const count=state.pets.length;
+    const before=gardenFriends(state);
     commit('crack');
     if (p.cracks >= 0) {
       speak('crack');
@@ -240,6 +241,7 @@ export function startCare(root, id, state, connection, light, store, welcome) {
     }
     speak(['silverEgg','goldEgg','diamondEgg'][tier]);
     light(4,signal);
+    const resting=before.find(i=>state.pets[i].away);
     const baby = state.pets[state.active];
     previewChime(connection,'hatch');
     const next=p.ready ? link('eggs','Next egg') : link('cannon','Play again');
@@ -247,12 +249,13 @@ export function startCare(root, id, state, connection, light, store, welcome) {
       phase='hatched';
       const complete=familyCount(state,family)===family.kinds.length;
       const label=treasures[tier]+(p.eggs[tier]===1?' sticker':'')+' · +'+earn+' ★';
-      return welcome({label,next,family:complete?family:null});
+      return welcome({label,next,family:complete?family:null},resting);
     }
     scene('hatched',baby.name+' hatched! +'+earn+' ★',
       `<div class="baby">${residentArt(baby)}</div><div class="basket">${icon('nest')}</div>`+sparkles(),
       '<button data-page="world">Play together</button>'+next,
       `${treasures[tier]} · Back with your Furblings! Reunion gift · +2 supplies`);
+    if (resting!==undefined) foot.append(' '+state.pets[resting].name+' went home to rest.');
   }
   function touch(parts) {
     if (signal.aborted) return;
