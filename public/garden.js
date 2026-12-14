@@ -1,4 +1,3 @@
-import { mapMarkup } from './village-view.js';
 import { petArt } from './art.js';
 import { favouritePal, gardenFriends, need, wish } from './progress.js';
 import { assignment, familiarPlaces, places, sources, specialty } from './village.js';
@@ -35,16 +34,8 @@ export function gardenMarkup(state,connected) {
   const count = present.length;
   const split = Math.floor(count/2);
   const rows = count>3 ? [present.slice(0,split),present.slice(split)] : [present];
-  return `<div class="garden" role="group" aria-label="Village map">
-    <div class="trail" hidden>
-      <div class="route" aria-hidden="true"></div>
-      <div class="goal"><b></b><button data-step></button></div>
-    </div>
-    <div class="sky">
-      <div class="bubble" role="status"></div>
-      <button data-how-to-play aria-haspopup="dialog" aria-controls="villageHelp">How to play</button>
-    </div>
-    <div class="valley">${mapMarkup(state.village)}
+  return `<div class="garden" role="group" aria-label="Play together">
+    <div class="sky"><div class="bubble" role="status"></div></div>
     <div class="lawn" data-count="${count}">
       ${rows.map(row=>`<div class="playmates">${row.map(i=>
         `<button class="buddy" data-pal="${i}" aria-pressed="${i===state.active}"
@@ -52,7 +43,7 @@ export function gardenMarkup(state,connected) {
       ).join('')}</div>`).join('')}
       <div class="beachBall" aria-hidden="true"></div>
       <div class="gardenEffect" aria-hidden="true"></div>
-    </div></div>
+    </div>
     <div class="gardenMoves">${moves.map(([key,hint,label])=>
       `<button data-move="${key}">${count===1 && key==='hug' ? 'Hug' : label}${connected?`<small>${hint}</small>`:''}</button>`
     ).join('')}</div>
@@ -67,7 +58,7 @@ export function bondText(state,i,candidates) {
 
 // All animation and idle activity belong to one visible garden. Only a gesture
 // or button press can send Bluetooth commands or change the world save.
-export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
+export function gardenView(root,state,initial,{quiet,arrival,declined}) {
   const {pets,active} = state;
   const present = gardenFriends(state);
   const n = present.length;
@@ -78,7 +69,6 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
   const pals = Object.fromEntries([...lawn.querySelectorAll('.buddy')].map(pal=>[pal.dataset.pal,pal]));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const animations = [];
-  const map=root.querySelector('.valley');
   let idleTimer, replyTimer, invitationTimer, holder=active, lastPosition=-1;
   let busyUntil=0, disposed=false;
   const name = i=>pets[i].name;
@@ -191,7 +181,7 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
     sparkle('♫',caption ? lead : undefined);
   }
   function sparkle(symbol,from,to=from) {
-    // Centre a personal reaction on its owner, even in a two-row village.
+    // Centre a personal reaction on its owner, even with two rows of friends.
     const above=i=>{
       if (i===undefined) return '';
       const {x,y}=centre(i);
@@ -222,29 +212,8 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
     }
     replyTimer=setTimeout(()=>lawn.classList.remove('hugging'),2140);
   }
-  // Move the whole hit target with the friend. Stay in the clearing so
-  // an invitation never covers a landmark or takes a friend off the map.
-  function walk(i,id,visitor) {
-    const pal=pals[i];
-    const {x,y}=centre(i);
-    const width=lawn.clientWidth, height=lawn.clientHeight;
-    const target=id && map.querySelector('[data-place='+id+']');
-    const {x:tx,y:ty}=visitor || (target ?
-      {x:target.offsetLeft-lawn.offsetLeft,y:target.offsetTop-lawn.offsetTop} :
-      {x:x>width/2 ? 0 : width,y:y>height/2 ? 0 : height});
-    const room=n===1 ? .2 : n===2 ? .1 : .055;
-    const dx=Math.sign(tx-x)*Math.min(Math.abs(tx-x),width*room);
-    const dy=Math.sign(ty-y)*Math.min(Math.abs(ty-y),height*(n<4 ? .095 : .045));
-    const there=`translate(${dx}px,${dy}px)`;
-    ball.hidden=true;
-    animate(pal,[{transform:'none'},{transform:there,offset:.28},
-      {transform:there,offset:.72},{transform:'none'}],4600);
-    const hops=['none','translateY(-8%) rotate(-6deg)','none','translateY(-8%) rotate(6deg)','none'];
-    pose(i,hops,1250);
-    pose(i,hops,1250,3300);
-  }
   function offer(i,id) {
-    walk(i,id);
+    pose(i,jump,480);
     bubble.classList.add('question');
     const accept=document.createElement('button');
     accept.dataset.offer=id;
@@ -277,7 +246,7 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
     const free=i=>!assignment(state.village,i);
     const poorly=present.find(i=>pets[i].sick && free(i));
     if (has('caring') && poorly!==undefined) {
-      walk(lead,null,centre(poorly));
+      pose(lead,jump,720);
       pose(poorly,['none','rotate(-8deg)','none'],900,1200);
       sparkle('💝',lead,poorly);
       bubble.textContent=name(lead)+' visits '+name(poorly)+'!';
@@ -285,7 +254,7 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
     }
     const spot=sources[specialty(pets[lead])];
     if (has('explorer') && !state.village.trips[spot] && pick(3)===2) {
-      walk(lead,spot);
+      pose(lead,jump,720);
       sparkle('🧭',lead);
       bubble.textContent=name(lead)+' explores the '+places[spot].name+'!';
       return true;
@@ -307,7 +276,6 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
   }
   function idle() {
     if (!root.isConnected || document.hidden || document.querySelector('dialog[open]') || reduced.matches) return;
-    if (map.classList.contains('handling')) return schedule();
     stop();
     // Alternate initiators. Friends tend to seek out their favourite playmate.
     lastPosition=n===1?0:lastPosition<0?pick(n):(lastPosition+1+pick(n-1))%n;
@@ -315,7 +283,7 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
     if (need(pets[lead])) return ask(lead);
     const busy=assignment(state.village,lead);
     if (!busy && actOnTrait(lead)) {
-      invitationTimer=setTimeout(()=>{bubble.textContent=hint() || initial;},4600);
+      invitationTimer=setTimeout(()=>{bubble.textContent=initial;},4600);
       return schedule();
     }
     if (!declined.has(pets[lead])) {
@@ -323,12 +291,7 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
       if (familiar.length) return offer(lead,familiar[pick(familiar.length)]);
     }
     if (n===1 && busy) {
-      bubble.textContent=hint() || initial;
-      return schedule();
-    }
-    if (!busy && pick(3)===2) {
-      walk(lead);
-      bubble.textContent=hint() || initial;
+      bubble.textContent=initial;
       return schedule();
     }
     const {x,y}=centre(lead);
@@ -343,7 +306,7 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
     else if (lead===0 || lead===2) toss(lead,partner);
     else dance(lead,lead,pair);
     invitationTimer=setTimeout(()=>{
-      bubble.textContent=(n===1 && hint()) || invitations[pets[lead].kind%6];
+      bubble.textContent=invitations[pets[lead].kind%6];
     },2400);
     schedule();
   }
@@ -385,7 +348,7 @@ export function gardenView(root,state,initial,{quiet,arrival,declined,hint}) {
     return ()=>{
       if (cue) cue.textContent=moves[0][1];
       if (!disposed && root.isConnected && bubble.contains(node)) {
-        bubble.textContent=hint() || initial;
+        bubble.textContent=initial;
         schedule();
       }
     };

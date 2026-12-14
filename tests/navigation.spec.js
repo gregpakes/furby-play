@@ -75,7 +75,7 @@ test('the whole movie screen is reachable above the navigation on landscape phon
 });
 
 test('history follows the active destination and stops the activity being left', async ({page})=>{
-  await page.goto('/#world');
+  await page.goto('/#play');
   const current = page.locator('#primary [aria-current=page]');
   await page.locator('.daily [data-tab=games]').tap();
   await expect(current).toHaveAccessibleName('Games');

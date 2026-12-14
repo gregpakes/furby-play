@@ -3,14 +3,14 @@ import {worldKey} from '../public/progress.js';
 
 test.use({viewport:{width:540,height:390},reducedMotion:'reduce'});
 
-test('Village loads 3D on demand, pans independently and shares care progress',async({page})=>{
+test('World loads 3D on demand, pans independently and shares care progress',async({page})=>{
   test.setTimeout(60000);
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   let loaded=false;
   page.on('request',req=>{if (req.url().endsWith('/meadow.min.js')) loaded=true;});
-  await page.goto('/#world');
-  const enter=page.getByRole('button',{name:'3D Meadow'});
+  await page.goto('/#remote');
+  const enter=page.getByRole('button',{name:'World',exact:true});
   await expect(enter).toBeVisible();
   expect(loaded).toBe(false);
   const supported=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
@@ -61,14 +61,15 @@ test('Village loads 3D on demand, pans independently and shares care progress',a
     await expect(view.locator('[role=status]')).toContainText('WebGL 2');
   }
   expect(loaded).toBe(true);
-  await view.locator('[data-page=world]').tap();
+  await view.getByRole('button',{name:'Menu',exact:true}).tap();
+  await page.locator('[data-destination=play]').tap();
   await expect(view).toHaveCount(0);
   await expect(enter).toBeVisible();
   if (supported) await expect(page.locator('#stars')).toContainText('1');
   expect(errors).toEqual([]);
 });
 
-test('a browser without WebGL can return from a direct link to Village',async({page})=>{
+test('a browser without WebGL can reach Play from a legacy link',async({page})=>{
   await page.addInitScript(()=>{
     const get=HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext=function(type,...args){
@@ -76,10 +77,10 @@ test('a browser without WebGL can return from a direct link to Village',async({p
     };
   });
   await page.goto('/#meadow');
-  await page.locator('#meadow canvas').tap();
+  await page.locator('#meadow canvas').tap({position:{x:20,y:175}});
   await expect(page.locator('#meadow [role=status]')).toContainText('WebGL 2');
   await expect(page.locator('.meadowActions')).toBeHidden();
-  await page.locator('#meadow [data-page=world]').tap();
+  await page.locator('#meadow [data-page=play]').tap();
   await expect(page.locator('.habitat')).toBeVisible();
 });
 
@@ -287,7 +288,7 @@ test('the hillside Toilet keeps a surprise across reloads and pays out once on a
   await page.mouse.move(270,253,{steps:4});
   await page.mouse.up();
   await expect(panel).toContainText('Egg ready');
-  await panel.getByRole('button',{name:'Back to Meadow'}).tap();
+  await panel.getByRole('button',{name:'Back to World'}).tap();
   await canvas.tap({position:{x:270,y:145}});
   await expect(panel).toContainText('Hungry!');
   expect(await save()).toMatchObject({stars:3,play:{flush:false,meal:'',ready:1,found:['chilli']}});

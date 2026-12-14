@@ -1,8 +1,3 @@
-.worldTabs .meadowOpen {background:linear-gradient(#abf5bf,#70deae);box-shadow:0 4px #38aa84;color:#194e49}
-@media(max-width:740px) {
-  .worldTabs:has(.meadowOpen:not([hidden])) {flex-wrap:wrap}
-  .worldTabs .meadowOpen {order:1;flex:1 0 100%;min-height:44px;padding:5px 10px}
-}
 .inMeadow {overflow:hidden}
 .inMeadow :is(header,#previewBanner,#primary,footer,.worldTabs) {display:none}
 #meadow {position:fixed;inset:0;background:linear-gradient(#62d4fa,#e2fff5 50%,#99d451);z-index:5;
@@ -18,8 +13,8 @@
 #meadow .meadowBar,.meadowActions {display:flex;align-items:center;justify-content:space-between;
   position:absolute;left:max(var(--gap),env(safe-area-inset-left));right:max(var(--gap),env(safe-area-inset-right));pointer-events:none}
 .meadowBar {top:max(var(--gap),env(safe-area-inset-top))}
-#meadow .meadowBar>[data-page] {padding:0 18px 0 4px;height:calc(var(--unit)*.82)}
-#meadow .meadowBar>[data-page] svg {width:1.45em}
+#meadow .meadowBar>#worldMenuButton {padding:0 14px 0 10px;height:calc(var(--unit)*.82)}
+#meadow .meadowBar>#worldMenuButton svg {width:1.45em}
 #meadow output {padding:0 17px 0 2px;height:calc(var(--unit)*.82);min-width:84px}
 #meadow output svg {width:2.1em;height:108%;margin-left:-.38em;transform:rotate(-12deg);stroke-width:1.2}
 .meadowRoute {background:#fff8df;color:#52306e;left:50%;transform:translateX(-50%);position:absolute;gap:8px;height:calc(var(--unit)*.82)}
@@ -279,4 +274,30 @@
 #meadow .meadowToilet [data-use] {background:linear-gradient(#32dada,#067dbf);padding:8px 18px;white-space:nowrap}
 @media(max-aspect-ratio:4/5) {
   #meadow .meadowToilet>div {flex-direction:column;bottom:max(6%,env(safe-area-inset-bottom))}
+}
+
+#meadow #worldMenuButton {gap:6px}
+#meadow #worldMenuButton svg {width:1.15em}
+#meadow .worldFallback {position:absolute;top:44%;left:50%;translate:-50%;padding:10px 18px;white-space:nowrap}
+#worldMenu {width:min(94vw,470px);padding:14px clamp(12px,3.5vw,24px);background:#fffaf1;
+  border:4px solid white;box-shadow:0 8px #bba4ed,0 18px 54px #32246256;overflow:auto;overscroll-behavior:contain}
+#worldMenu form,.worldTools {display:flex;align-items:center;justify-content:space-between;gap:10px}
+#worldMenu button {min-height:44px;border-radius:22px;font-size:clamp(16px,4.8vw,20px)}
+#worldMenu form button {width:44px;background:#ede3ff;color:#613497;font-size:28px}
+.destinations {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 9px;margin:12px 0 18px}
+.destinations button {background:#e7d9ff;box-shadow:0 4px #ceb4fb;flex-direction:column;gap:2px;padding:6px 2px 8px}
+.destinations button:nth-child(3n+1) {background:#ffe0ed;box-shadow:0 4px #ffb1ce}
+.destinations button:nth-child(3n) {background:#c0f4ed;box-shadow:0 4px #74d8ce}
+.destinations button:nth-child(5) {background:#ffecb1;box-shadow:0 4px #ffc85b}
+.destinations span {display:grid;place-items:center;height:clamp(40px,9dvh,76px);aspect-ratio:1}
+.destinations :is(svg,img) {width:92%;height:95%;stroke:none;fill:initial;overflow:visible}
+.destinations button:nth-child(n+7) svg {height:70%;stroke:currentColor;fill:none;stroke-width:2}
+.worldTools button {flex:1;padding-inline:4px;background:#743bea;color:white;box-shadow:0 4px #4c28ac}
+.worldTools button+button {background:white;color:#5f318f;box-shadow:0 4px #e3d8fa}
+#worldMenu p {font-size:15px;color:#674b8d;text-align:center;margin:12px 0 0}
+@media (max-height:500px) and (min-width:490px) {
+  #worldMenu {width:min(94vw,620px);padding-block:6px}
+  .destinations {margin:6px 0 12px;gap:9px}
+  .destinations button {flex-direction:row;gap:7px;padding-block:2px}
+  .destinations span {height:36px}
 }

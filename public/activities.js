@@ -3,7 +3,7 @@ import { dictionary } from './dictionary.js';
 import { personalities } from './personalities.js';
 import { songPlayer } from './songs.js';
 import { conversations } from './conversations.js';
-import { world } from './world.js';
+import { world, tabs } from './world.js';
 import { pianoSound, silence } from './sound.js';
 import { actions, cafe, care, vocalInterval } from './furby.js';
 
@@ -371,28 +371,30 @@ export function activities(connection, light, tones, restoreLight) {
   const pages = el('primary').querySelectorAll('[data-page]');
   const defaults = {remote:'play',world:'world',games:'games',entertainment:'piano',furbish:'furbish'};
   function route() {
-    const hash = location.hash==='#meadow'?'world':location.hash.slice(1);
-    const page = Object.hasOwn(defaults,hash) ? hash : 'remote';
+    const hash = location.hash.slice(1);
+    const tab = Object.hasOwn(tabs,hash) ? hash : 'world';
+    const page = Object.hasOwn(defaults,hash) ? hash : 'world';
+    el('worldMenu').close();
     for (const button of pages) {
       if (button.dataset.page===page) button.setAttribute('aria-current','page');
       else button.removeAttribute('aria-current');
     }
     chat.stop();
     personality.stop();
-    el('world').hidden = page!=='world' && page!=='games';
+    el('world').hidden = (page!=='world' && page!=='games') || document.body.classList.contains('welcoming');
     el('world').setAttribute('aria-label',page==='games' ? 'Games' : 'Furby World');
     el('remote').hidden = page!=='remote';
     el('entertainment').hidden = page!=='entertainment';
     choose(defaults[page]);
-    island.show(page==='games' ? 'games' : 'home');
+    island.show(page==='games' ? 'games' : tab);
     book.show(page==='furbish');
     if (page === 'remote' && helloPending) offerFirstHello();
     chat.sync();
     window.scrollTo(0,0);
   }
   function navigate(page) {
-    const hash = page==='remote' ? '' : '#'+page;
-    if (location.hash!==hash) history.pushState(null,'',hash || location.pathname+location.search);
+    const hash = '#'+page;
+    if (location.hash!==hash) history.pushState(null,'',hash);
     route();
   }
   document.addEventListener('click',event=>{
@@ -409,7 +411,5 @@ export function activities(connection, light, tones, restoreLight) {
     // In landscape the persistent navigation can cover the player controls.
     if (mode==='cinema') el('cinema').querySelector('.screen').scrollIntoView({block:'nearest'});
   });
-  window.addEventListener('hashchange',route);
-  route();
-  return {sync, pause, stopMusic, navigate, offerFirstHello};
+  return {route, sync, pause, stopMusic, navigate, offerFirstHello};
 }

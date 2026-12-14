@@ -105,7 +105,7 @@ export function personalities(connection,island,light,restoreLight,sync) {
     el('applyStyle').textContent = (style===active()?'Keep ':'Choose ')+style.name;
     preview.hidden = !connected();
     status.textContent = !connected() ? 'Connect Furby to hear a preview.' :
-      'Preview a dream. Try head and tummy taps in Reactions or the village.';
+      'Preview a dream. Try head and tummy taps in Reactions or Play.';
   }
 
   for (const style of styles) {

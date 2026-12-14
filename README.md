@@ -2,20 +2,24 @@
 
 [Open Furby Play](https://furby-play.com/) to play with a 2016 Furby Connect or try the activities on screen in **Preview**. You can raise friends, earn stars, make music, watch movies and practise Furbish without pairing a toy. To hear Furby sing and respond to your touch, [connect it over Bluetooth](#use-it-on-an-ipad).
 
-On your first visit, tap **Connect my Furby** for setup help or **Explore without a Furby** to play on screen. Choosing **Explore without a Furby** also cancels any connection in progress. The browser remembers your choice. In Preview, use **Show me how** for connection help or **Settings → Welcome screen** to revisit the introduction before pairing. Direct links to activities skip the introduction.
+On your first visit, tap **Connect my Furby** for setup help or **Explore without a Furby** to play on screen. Choosing **Explore without a Furby** also cancels any connection in progress. The browser remembers your choice. In Preview, use **Menu → Settings → How to connect** for connection help or **Settings → Welcome screen** to revisit the introduction before pairing. Direct links to activities skip the introduction.
 
-Use the navigation bar at the top on tablets or the bottom on phones. The links in the first column open the app. The second column links to this guide.
+Both welcome choices lead to **World**. Swipe to explore. Tap **Menu** in the top left for the other activities, settings and connection controls. Tap **World** in the navigation bar to come back. The links in the first column open the app. The second column links to this guide.
 
 | Open in Furby Play | What to try |
 | --- | --- |
 | [Remote](https://furby-play.com/#remote) | Change the [antenna light](#remote), play reactions or [choose a personality](#choose-a-personality). |
-| [World](https://furby-play.com/#world) | [Explore the village](#village), [care for Pip](#care), hatch friends and [choose who joins the village](#friends). |
-| [3D Meadow](https://furby-play.com/#meadow) | [Explore the trail](#3d-meadow), fling your friend and bounce into Lily Pond. |
+| [World](https://furby-play.com/#world) | [Explore the trail](#explore-world), meet friends and visit the Food Cannon and Movie Theatre. |
+| [Play](https://furby-play.com/#play) | [Look after Pip](#what-does-my-friend-need), check supplies and play with friends. |
+| [Care](https://furby-play.com/#care) | [Visit the stations](#care) and hatch new friends. |
+| [Trips](https://furby-play.com/#trips) | [Gather supplies and repair clubs](#trips-and-clubs). |
+| [Friends](https://furby-play.com/#friends) | [Choose who plays](#friends) and see which families you’ve collected. |
+| [Stickers](https://furby-play.com/#stickers) | [Check your rewards](#stickers-and-daily-stars). |
 | [Games](https://furby-play.com/#games) | [Earn stars in four games](#games) or play five rounds of Furby says. |
 | [Entertainment](https://furby-play.com/#entertainment) | Play the [Piano](#rainbow-piano), join in with [Songs](#sing-along-with-furby) or visit [Movie Theatre](#movie-theatre). On phones, tap **Media**. |
 | [Furbish](https://furby-play.com/#furbish) | Search the [Dictionary](#furbish-dictionary) or guess the meaning of a word in [Practice](#practice). |
 
-Tap the gold **What’s new** button at the top of any page to see recent changes and where to try them. The gear opens [Settings](#settings) for connection help, **Save & restore** and **Inside Furby**. The last option appears when a toy is connected.
+In World, open **Menu → Settings → What’s new** to see recent changes and where to try them. On other screens, tap the gold **What’s new** button. The gear opens [Settings](#settings) for connection help, **Save & restore** and **Inside Furby**. The last option appears when a toy is connected.
 
 **Hatch your first friend in Preview.** Open **Games → Fishing** and tap **Reel!** when the float dips. Catch three fish to earn two stars plus one for your first win of the day. Tap **Hatch an egg!** to welcome Mochi, then open **Entertainment → Movie Theatre** to see Pip and Mochi in the audience.
 
@@ -37,7 +41,7 @@ Try a gentle tail pull or press the tongue with a finger. Look for **Toot!** or 
 
 ### Choose a personality
 
-Open **Remote → Reactions → Personality** under the antenna colours, or use the same button in **World → Village**. Pick **DJ**, **Princess**, **Ninja**, **Pirate**, **Cat** or **Popstar**. Tap **Preview** to hear a built-in dream and see the antenna colour on a connected toy. To save your choice, tap the button with its name, such as **Choose Pirate**. Closing the picker leaves your choice unchanged.
+Open **Remote → Reactions → Personality** under the antenna colours, or use the same button in **Menu → Play**. Pick **DJ**, **Princess**, **Ninja**, **Pirate**, **Cat** or **Popstar**. Tap **Preview** to hear a built-in dream and see the antenna colour on a connected toy. To save your choice, tap the button with its name, such as **Choose Pirate**. Closing the picker leaves your choice unchanged.
 
 Try **Say hi** in Reactions, then pat Furby’s head. Release it and tap the tummy within six seconds to find a surprise. The personality button gives a hint for the next one. Each personality has two surprises. You can repeat them, and **Default** restores the usual reactions while keeping your discoveries. Your choice and discoveries are part of Furby World saves.
 
@@ -47,96 +51,11 @@ These styles use existing recordings and lights. Some clips include a yawn or a 
 
 ## Furby World
 
-### Village
+### Explore World
 
-Open **World → Village**. Tap **How to play** above the map for a picture guide, even after you’ve opened every club. To start with Pip, follow these steps or explore in any order.
+Open **World** and swipe sideways to explore eight places from Windmill Hill to Rainbow Ridge. Up to six of your friends wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends playing, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
 
-1. Tap **Pick fruit** to send Pip to the Orchard. The yellow arrow shows the place on the map.
-2. When Pip comes back, tap **Collect gifts** to put the fruit in your bag.
-3. Tap **Repair** to spend one fruit and open Fishing club. Now try **Play Fishing**. Your first win of the day earns enough stars to hatch Mochi.
-
-Already have fruit? The guide skips to the repair. Tap another closed club to see what it needs.
-
-![The guide shows Pip’s first trip from the Orchard to Fishing club](docs/world.png)
-
-#### What does my friend need?
-
-Tap a friend or their request to see which care button lights up. Choose **Feed**, **Wash**, **Hug** or **Nap**. Tap the selected friend again to pet them. The bars show fullness, happiness, cleanliness and energy. **Feed** shows their favourite snack. With Furby connected, a tongue press also feeds the selected friend.
-
-**Feed** and **Wash** are always free. Open the **Care bag** to see how many supplies you have and how your friend feels about each one. Tap a place name to gather more. Tap an item to use one. If a friend asks for something you don’t have, the other item in the same row works too.
-
-| Need | Where to go | What to gather |
-| --- | --- | --- |
-| Fullness | Orchard | Fruit or juice |
-| Cleanliness | Dew flowers | Soap or shampoo |
-| Health | Crystals | Medicine for sneezes or balm for itchy fur |
-
-Food and cleaning supplies fill the whole bar and count towards today’s list. A favourite gives the biggest happiness boost. Even a strongly disliked item still meets the need.
-
-![Pip wants a snack and Fin needs a nap. Feed is highlighted for Pip.](docs/village.png)
-
-Choose **Pet & cuddle** under the care buttons for a bigger picture of your friend. Tap to say hello, slide slowly across them to stroke, swipe quickly across to tickle or hold still and release for a cuddle. The four buttons do the same things. After a few quick pokes your friend may ask for a moment to rest.
-
-You can also use those gestures on the selected friend in the village. Keep your finger on the friend as you stroke or tickle. Drag them to a landmark to send a helper.
-
-Tap **Play catch**, **Dance** or **Group hug**. With a toy, lift Furby to pass the ball, wiggle the antenna to teach the group the selected friend’s dance or pat the head for a hug. Friends wander around, greet arrivals and play with nearby friends. These little moments stay quiet and leave progress unchanged.
-
-#### Trips and clubs
-
-Drag a friend to a gathering spot to start a trip. You can also tap the spot, choose a friend under **My helper** and tap the activity button.
-
-After you collect two gifts from the same spot with the same friend, they may offer to go back while you watch the village. Tap the offer to send them or **Not now** to quiet their offers until you reload. Trips never start on their own. With reduced motion on, you can still use the guide and start trips by hand.
-
-- Tap a gathering spot to choose a supply. Dragging a friend or accepting their offer gathers the usual club material (fruit, soap or medicine). Different friends can visit different places at the same time. The portrait shows who is on the selected trip. Choose **Next helper** to send someone else to another destination. Each helper can take one trip at a time and still play with you. Tap any friend to return to care and play without interrupting a trip.
-- **Fishing**, **Flying**, **Diving** and **Dance** each have three levels. Each upgrade changes the building and earns more per trip. Select a club to see exactly what supplies you still need. Tap a hint to visit the right place. The four games are always available, including while a friend is out. Each win also earns one supply.
-- **Scout** shows a friend’s skill. The icon marks their speciality. They bring back one extra item on trips for that supply. Gathering takes 10 seconds and a club trip takes 30 seconds. At three and eight completed trips, that friend gets two seconds faster.
-- **Collect gifts** when you return. The trip finishes even if you close the app. Nothing goes into the bag until you collect it. Tap the green collection button in the village to jump to a finished trip.
-- Club trips make friends hungry and dirty. A friend who finishes a club trip with cleanliness at 25 or less feels poorly. They can still gather supplies. Visit **Crystals** and bring back medicine or balm. Give them either treatment from the **Care bag** before their next club trip.
-
-### Friends
-
-Open **World → Friends** to see who’s in the village. Pip starts there. Five more friends unlock at 3, 8, 15, 24 and 35 total stars. Tap a ready egg to hatch it. The [Egg nest](#care) adds 18 other friends, bringing the collection to 24. Existing hatchling stickers unlock their friends automatically. Tap **Bring in** to invite them to the village.
-
-**Nest families** groups the 18 hatchlings into six trios. Each silhouette shows which egg colour to look for. Follow the hint above the families to earn an egg in **Care** or finish a waiting egg in the **Egg nest**. Tap **Nest families** to fold the album away and reach the friend cards.
-
-Collect all three friends in a family to earn its sticker in **World → Stickers**. Resting friends and earlier hatches count too. A reunion brings supplies and keeps your sticker.
-
-When a new friend hatches, a resident says hello. Follow the purple ring or choose any of the four touches to fill three hearts. Tap **Play together** to visit the village, or **Skip** to go straight there. The friend is saved as soon as the egg hatches, even if you leave the welcome early. Returning friends keep their names and progress.
-
-![Pip welcomes Mochi. Three empty hearts and a purple ring around Tap show where to start.](docs/welcome.png)
-
-- **Send away** gives a friend a break. If you send away the selected friend, another takes their place. At least one friend stays in the village.
-- **Bring in** returns a friend with their progress intact. When six friends are already playing, a new arrival gives another friend a break. Only friends in the village join group play and the [Movie Theatre](#movie-theatre) audience.
-- To rename a friend, bring them in, tap their portrait, edit **Pet name** and choose **Save & play**. You can also tap the name beside the egg in the village to open this screen.
-
-The cards show favourite playmates and dances learned. Your save remembers which friends are away. A pair becomes **Close pals** after five shared turns and **Best friends** after twelve.
-
-Each card shows a hint for the next discovery. Tap **Traits** to see all three. You can unlock them in any order, and earlier play counts.
-
-- Select the friend, tap **Save & play**, then use the move in their hint three times under the village map. Pip becomes a **Ball star** who throws a sparkling ball. Mochi becomes a **Cuddle bug** who invites friends for a group hug. Sunny becomes a **Music lover** who starts dance parties.
-- Look after a friend until they reach level 2. A **Caring** friend visits a poorly pal. The pal still needs treatment.
-- Collect three trip gifts with the same helper to reach Scout 2. An **Explorer** points out where to find their Scout speciality.
-
-Friends keep their traits when you rename them, send them away or restore a save. Their reactions in the village cost nothing and give no rewards. The toy keeps the personality you chose for it.
-
-![Pip’s three traits, Mochi’s Cuddle bug badge and a hint to play catch once more with Fin](docs/friends.png)
-
-<details>
-<summary>See how Pip and Sunny react while Plum is poorly in Preview</summary>
-
-| Pip visits Plum | Sunny starts a dance |
-| --- | --- |
-| ![A heart travels from Pip to Plum](docs/caring.png) | ![Sunny and Pip dance while Plum rests](docs/music-lover.png) |
-
-</details>
-
-### Stickers and daily stars
-
-In the village, **Today’s list** gives one star each for giving a snack, washing a friend and winning one of the [four games that award stars](#games). Complete all three for two bonus stars. The list resets each local day. **World → Stickers** tracks longer goals, including game wins, hatchlings and words mastered in Furbish.
-
-### 3D Meadow
-
-Open **World → 3D Meadow** and swipe sideways to explore eight places from Windmill Hill to Rainbow Ridge. Up to six friends from your village wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends in the village, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
+![Pip, Poppy and Splash by the apple tree in World](docs/meadow-3d.webp)
 
 Friends from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
@@ -146,19 +65,19 @@ Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **M
 
 The camera starts on **Wide**. Tap **?** to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
 
-From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or tap the TV beside **?** from anywhere on the trail. Swipe across the posters or use the arrows to browse, then tap a poster to play. Your friends dance on the illuminated floor while the clip plays. The orange arrow returns to the clips. **Meadow** brings you back to where you were on the trail.
+From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or tap the TV beside **?** from anywhere on the trail. Swipe across the posters or use the arrows to browse, then tap a poster to play. Your friends dance on the illuminated floor while the clip plays. The orange arrow returns to the clips. **World** brings you back to where you were on the trail.
 
 ![Movie Theatre with the meadow friends watching the screen](docs/meadow-theatre.webp)
 
-Tap a friend or the name below **Village** to choose who plays next. Look for the golden ring at their feet. Tap the target to find them or the horn to gather everyone.
+Tap a friend or the name below **Menu** to choose who plays next. Look for the golden ring at their feet. Tap the target to find them or the horn to gather everyone.
 
-Tap the path to walk or tap your friend for a hug. Lift a friend by either ear. Move slowly for a gentle sway or sweep sideways and reverse direction for a bigger swing. Let go to drop them or flick to throw. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the same care meters as Village. Tap **Village** to get back to the map and clubs.
+Tap the path to walk or tap your friend for a hug. Lift a friend by either ear. Move slowly for a gentle sway or sweep sideways and reverse direction for a bigger swing. Let go to drop them or flick to throw. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the care meters in **Menu → Play**. Tap **Menu → Trips** to send a helper or repair a club.
 
 Drag fruit from the tree in **Apple Orchard** or from the apple button anywhere on the trail. Hold it over a friend until they look up, then let go. Drag away to cancel. Tapping the button still sends the selected friend to the tree.
 
 Past the jetty at **Lily Pond**, follow the pink path to the **Toilet** or move one stop further to the **Food Cannon**. Tap a treat or drag it into the opening. When the camera tilts up, pull the red handle down the spring and release. You can also tap the handle. A short pull springs back. Watch the fullness meter and see how your friend reacts to a favourite or a food they dislike.
 
-![Melon loaded in the 3D Meadow Food Cannon with a red pull handle](docs/meadow-lever.webp)
+![Melon loaded in the World Food Cannon with a red pull handle](docs/meadow-lever.webp)
 
 Apple is a quick snack. The other seven treats lead to games. Use the on-screen friend, the matching button or a connected toy. Wipe on the screen in every mode.
 
@@ -171,32 +90,113 @@ Apple is a quick snack. The other seven treats lead to games. Use the on-screen 
 | Hot soup | Wipe away the steam. |
 | Juice | Rub the tummy to make juice spray. |
 
-**Change food** abandons the current challenge. **Meadow** leaves it saved for the next visit to the cannon in either Meadow or Care. Guests can play without changing your saved turn. **Another treat** starts a new round. **Toilet** takes you back to the hillside stop.
+**Change food** abandons the current challenge. **World** leaves it saved for the next visit to the cannon in either World or Care. Guests can play without changing your saved turn. **Another treat** starts a new round. **Toilet** takes you back to the hillside stop.
 
-After feeding a village friend, tap the **Toilet** and then the bowl to reveal a surprise. With a connected toy, lift Furby above the bowl, keeping the toy off the glass, then gently squeeze a side. If you’re already holding Furby, tap **I’m holding Furby**. Swipe down in the bowl, tap **Flush** or wiggle the antenna to earn a star and an egg in **World → Care → Egg nest**. You can leave a surprise and come back to it in either Meadow or Care.
+After feeding one of your friends, tap the **Toilet** and then the bowl to reveal a surprise. With a connected toy, lift Furby above the bowl, keeping the toy off the glass, then gently squeeze a side. If you’re already holding Furby, tap **I’m holding Furby**. Swipe down in the bowl, tap **Flush** or wiggle the antenna to earn a star and an egg in **Menu → Care → Egg nest**. You can leave a surprise and come back to it in either World or Care.
 
-![The Fireball surprise after a chilli snack in 3D Meadow](docs/meadow-toilet.webp)
+![The Fireball surprise after a chilli snack in World](docs/meadow-toilet.webp)
 
-In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **Meadow sounds** under **?**. The sounds pause during movies. A connected toy supplies its own responses.
+In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **World sounds** under **?**. The sounds pause during movies. A connected toy supplies its own responses.
 
-On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press U to find the Toilet or L to find the Food Cannon. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The meadow needs WebGL 2. The rest of World works without it.
+On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press U to find the Toilet or L to find the Food Cannon. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The 3D scene needs WebGL 2. **Menu** still opens without it, so you can use **Play**, **Care**, **Trips**, games and the other activities.
 
-![Pip, Poppy and Splash by the apple tree in 3D Meadow](docs/meadow-3d.webp)
+### Your first trip
+
+Open **Menu → Trips**. Tap **How to play** for a picture guide, even after you’ve opened every club. To start with Pip, follow these steps or explore in any order.
+
+1. Tap **Pick fruit** to send Pip to the Orchard. A yellow star marks the next step.
+2. When Pip comes back, tap **Collect gifts** to put the fruit in your bag.
+3. Tap **Repair** to spend one fruit and open Fishing club. Now try **Play Fishing**. Your first win of the day earns enough stars to hatch Mochi.
+
+Already have fruit? The guide skips to the repair. Tap another closed club to see what it needs.
+
+![Pip can gather fruit in Trips to repair Fishing club](docs/trips.webp)
+
+#### What does my friend need?
+
+In **Menu → Play**, tap a friend or their request to see which care button lights up. Choose **Feed**, **Wash**, **Hug** or **Nap**. Tap the selected friend again to pet them. The bars show fullness, happiness, cleanliness and energy. **Feed** shows their favourite snack. With Furby connected, a tongue press also feeds the selected friend.
+
+**Feed** and **Wash** are always free. Open the **Care bag** to see how many supplies you have and how your friend feels about each one. Tap a place name to gather more. Tap an item to use one. If a friend asks for something you don’t have, the other item in the same row works too.
+
+| Need | Where to go | What to gather |
+| --- | --- | --- |
+| Fullness | Orchard | Fruit or juice |
+| Cleanliness | Dew flowers | Soap or shampoo |
+| Health | Crystals | Medicine for sneezes or balm for itchy fur |
+
+Food and cleaning supplies fill the whole bar and count towards today’s list. A favourite gives the biggest happiness boost. Even a strongly disliked item still meets the need.
+
+Choose **Pet & cuddle** under the care buttons for a bigger picture of your friend. Tap to say hello, slide slowly across them to stroke, swipe quickly across to tickle or hold still and release for a cuddle. The four buttons do the same things. After a few quick pokes your friend may ask for a moment to rest.
+
+Tap **Play catch**, **Dance** or **Group hug**. With a toy, lift Furby to pass the ball, wiggle the antenna to teach the group the selected friend’s dance or pat the head for a hug. Friends wander around, greet arrivals and play with nearby friends. These little moments stay quiet and leave progress unchanged.
+
+#### Trips and clubs
+
+In **Menu → Trips**, tap a gathering spot, choose a friend under **My helper** and tap the activity button.
+
+After you collect two gifts from the same spot with the same friend, they may offer to go back in **Play**. Tap the offer to send them or **Not now** to quiet their offers until you reload. Trips never start on their own. With reduced motion on, you can still use the guide and start trips by hand.
+
+- Tap a gathering spot to choose a supply. Accepting their offer gathers the usual club material (fruit, soap or medicine). Different friends can visit different places at the same time. The portrait shows who is on the selected trip. Choose **Next helper** to send someone else to another destination. Each helper can take one trip at a time and still play with you. Tap any friend to return to care and play without interrupting a trip.
+- **Fishing**, **Flying**, **Diving** and **Dance** each have three levels. Each upgrade changes the building and earns more per trip. Select a club to see exactly what supplies you still need. Tap a hint to visit the right place. The four games are always available, including while a friend is out. Each win also earns one supply.
+- **Scout** shows a friend’s skill. The icon marks their speciality. They bring back one extra item on trips for that supply. Gathering takes 10 seconds and a club trip takes 30 seconds. At three and eight completed trips, that friend gets two seconds faster.
+- **Collect gifts** when you return. The trip finishes even if you close the app. Nothing goes into the bag until you collect it. Tap the green collection button in **Play** to jump to a finished trip.
+- Club trips make friends hungry and dirty. A friend who finishes a club trip with cleanliness at 25 or less feels poorly. They can still gather supplies. Visit **Crystals** and bring back medicine or balm. Give them either treatment from the **Care bag** before their next club trip.
+
+### Friends
+
+Open **Menu → Friends** to see who’s playing. Pip starts there. Five more friends unlock at 3, 8, 15, 24 and 35 total stars. Tap a ready egg to hatch it. The [Egg nest](#care) adds 18 other friends, bringing the collection to 24. Existing hatchling stickers unlock their friends automatically. Tap **Bring in** to invite them back.
+
+**Nest families** groups the 18 hatchlings into six trios. Each silhouette shows which egg colour to look for. Follow the hint above the families to earn an egg in **Care** or finish a waiting egg in the **Egg nest**. Tap **Nest families** to fold the album away and reach the friend cards.
+
+Collect all three friends in a family to earn its sticker in **Menu → Stickers**. Resting friends and earlier hatches count too. A reunion brings supplies and keeps your sticker.
+
+When a new friend hatches, a resident says hello. Follow the purple ring or choose any of the four touches to fill three hearts. Tap **Play together** to return to **World**, or **Skip** to go straight there. The friend is saved as soon as the egg hatches, even if you leave the welcome early. Returning friends keep their names and progress.
+
+![Pip welcomes Mochi. Three empty hearts and a purple ring around Tap show where to start.](docs/welcome.png)
+
+- **Send away** gives a friend a break. If you send away the selected friend, another takes their place. At least one friend stays in **World**.
+- **Bring in** returns a friend with their progress intact. When six friends are already playing, a new arrival gives another friend a break. Only active friends join group play and the [Movie Theatre](#movie-theatre) audience.
+- To rename a friend, bring them in, tap their portrait, edit **Pet name** and choose **Save & play**. You can also tap the name beside the egg in **Play** to open this screen.
+
+The cards show favourite playmates and dances learned. Your save remembers which friends are away. A pair becomes **Close pals** after five shared turns and **Best friends** after twelve.
+
+Each card shows a hint for the next discovery. Tap **Traits** to see all three. You can unlock them in any order, and earlier play counts.
+
+- Select the friend, tap **Save & play**, then use the move in their hint three times in **Menu → Play**. Pip becomes a **Ball star** who throws a sparkling ball. Mochi becomes a **Cuddle bug** who invites friends for a group hug. Sunny becomes a **Music lover** who starts dance parties.
+- Look after a friend until they reach level 2. A **Caring** friend visits a poorly pal. The pal still needs treatment.
+- Collect three trip gifts with the same helper to reach Scout 2. An **Explorer** points out where to find their Scout speciality.
+
+Friends keep their traits when you rename them, send them away or restore a save. Their reactions in **Play** cost nothing and give no rewards. The toy keeps the personality you chose for it.
+
+![Pip’s three traits, Mochi’s Cuddle bug badge and a hint to play catch once more with Fin](docs/friends.png)
+
+<details>
+<summary>See how Pip and Sunny react while Plum is poorly in Preview</summary>
+
+| Pip visits Plum | Sunny starts a dance |
+| --- | --- |
+| ![Pip notices Plum needs help](docs/caring.png) | ![Sunny and Pip dance while Plum rests](docs/music-lover.png) |
+
+</details>
+
+### Stickers and daily stars
+
+In **Play**, **Today’s list** gives one star each for giving a snack, washing a friend and winning one of the [four games that award stars](#games). Complete all three for two bonus stars. The list resets each local day. **Menu → Stickers** tracks longer goals, including game wins, hatchlings and words mastered in Furbish.
 
 ### Care
 
 ![Melon loaded in the Food Cannon](docs/cannon.png)
 
-**Food Cannon**, **Toilet**, **Egg nest** and **Cleaning station** are in **World → Care**. The village also suggests a next step based on your progress. Use the tabs to leave an activity. There is no countdown. When available, **Hear again** repeats the toy’s prompt. **Show button** lets you help if a sensor misses a move. In Preview, short chimes mark feeding, hatching, collecting gifts and improving clubs. When connected, Furby makes the sounds instead.
+**Food Cannon**, **Toilet**, **Egg nest** and **Cleaning station** are in **Menu → Care**. **Play** also suggests a next step based on your progress. Use the tabs to leave an activity. There is no countdown. When available, **Hear again** repeats the toy’s prompt. **Show button** lets you help if a sensor misses a move. In Preview, short chimes mark feeding, hatching, collecting gifts and improving clubs. When connected, Furby makes the sounds instead.
 
 1. **Food Cannon** — Tap or drag a snack, then tap Launch or pull the launch button down. Shake Furby gently for fizzy pop, pull the tail for beans or chilli, or tickle the tummy for juice. For melon, press the tongue with a finger and wipe the splats. Wipe steam away for soup. Clear the frost and pat the head for ice cream. Only virtual food goes in the cannon.
-2. **Toilet** — Feed Furby first. Lift Furby above the toilet picture, keeping the toy off the glass. You can also tap the tummy, either side or the picture to see which surprise appears. Wiggle the antenna or tap Flush. Each flush earns an egg. The seven cannon foods unlock different surprises. Using **Feed** in the village gives a rainbow.
-3. **Egg nest** — Lift Furby again to lay an egg. A tap on the tummy, either side or the nest works too. Pat the head three times or tap the shell to hatch it. Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Meet Pebble, Honey and Frost first. Each egg colour has six friends who join the village and can be named, cared for and sent on trips. Later eggs of that colour bring a familiar friend back with two supplies.
+2. **Toilet** — Feed Furby first. Lift Furby above the toilet picture, keeping the toy off the glass. You can also tap the tummy, either side or the picture to see which surprise appears. Wiggle the antenna or tap Flush. Each flush earns an egg. The seven cannon foods unlock different surprises. Using **Feed** in **Play** gives a rainbow.
+3. **Egg nest** — Lift Furby again to lay an egg. A tap on the tummy, either side or the nest works too. Pat the head three times or tap the shell to hatch it. Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Meet Pebble, Honey and Frost first. Each egg colour has six friends who join your collection and can be named, cared for and sent on trips. Later eggs of that colour bring a familiar friend back with two supplies.
 4. **Cleaning station** — Keep the real toy dry. Tap a coloured drop or wiggle the antenna to adjust the virtual shower. Each friend has a favourite temperature. Follow Furby’s hot or cold clues, pat the head to shampoo and press the tongue with a finger to brush teeth. Wait for the antenna to turn green after gargling, then lift Furby to dry off. If you’re already holding Furby, tap the tummy or either side. Use the matching buttons whenever needed.
 
 ![Pip with shampoo bubbles in the cleaning station](docs/bath.png)
 
-Finishing a bath counts towards **Wash a friend** once per day, just like the quick **Wash** button in the village. Each friend remembers their own bath step. Select that friend and open **Cleaning station** to continue.
+Finishing a bath counts towards **Wash a friend** once per day, just like the quick **Wash** button in **Play**. Each friend remembers their own bath step. Select that friend and open **Cleaning station** to continue.
 
 The latest feeding challenge, toilet stage, waiting eggs, shell cracks and collections are part of the world save. Reopening a partly cleared screen starts that wipe step again.
 
@@ -222,7 +222,7 @@ The browser generates a random 128-bit recovery code and derives separate keys f
 
 ## Games
 
-Open **Games** from the main navigation. Each win in the four games below earns two stars for your World. Your first win in each game also unlocks a sticker.
+Open **Menu → Games** or tap **Games** on the navigation bar. Each win in the four games below earns two stars for your World. Your first win in each game also unlocks a sticker.
 
 | Game | In Preview | With Furby connected |
 | --- | --- | --- |
@@ -259,7 +259,7 @@ Tap the highlighted key or gently wiggle the antenna once per cue. Let go before
 
 ### Movie Theatre
 
-Open **Entertainment → Movie Theatre**. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The friends currently in your village dance along. Choose who comes to the show in **World → Friends**.
+From World, tap the TV. From **Menu**, choose **Media → Movie Theatre**. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The friends currently in your group dance along. Choose who comes to the show in **Menu → Friends**.
 
 Use the video controls to pause or rewind. If Safari waits for a second tap, press Play on the video. Tap the orange back arrow to stop a clip and return to the posters. The posters reappear automatically when a clip ends.
 
@@ -307,20 +307,20 @@ You can also open **What’s new** from Settings.
 
 ### Let Furby start conversations
 
-Tap **Connected** at the top of the screen, turn on **Let Furby start conversations**, then close the panel. The switch starts off and is remembered in this browser. Turn it off in the same place to cancel pending invitations. It leaves manual controls and the village’s silent animations available.
+Open **Menu → Settings → Connection & conversations**, turn on **Let Furby start conversations**, then close the panel. The switch starts off and is remembered in this browser. Turn it off in the same place to cancel pending invitations. It leaves manual controls and the silent animations in **Play** available.
 
-With conversations on, Furby can celebrate a discovery while you look at a landmark or call your attention to a finished trip during a quiet moment with a friend. Tap the speech bubble to open the right landmark. The toy uses its built-in recordings. The names and details appear on screen.
+With conversations on, Furby can celebrate a discovery while you’re in **Trips** or call your attention to a finished trip during a quiet moment with a friend. Tap the speech bubble to open the right landmark. The toy uses its built-in recordings. The names and details appear on screen.
 
-Furby greets once per page session, including when you first enable the switch. A Bluetooth retry keeps that session. Leave **Remote → Reactions** or **World → Village** open for about a minute to hear the first request. Furby waits for 45 seconds of quiet, leaves at least 90 seconds between invitations and stops after two unanswered requests until you interact again. Other activities, open dialogs, hidden tabs and lost connections pause the feature.
+Furby greets once per page session, including when you first enable the switch. A Bluetooth retry keeps that session. Leave **Remote → Reactions** or **Menu → Play** open for about a minute to hear the first request. Furby waits for 45 seconds of quiet, leaves at least 90 seconds between invitations and stops after two unanswered requests until you interact again. Other activities, open dialogs, hidden tabs and lost connections pause the feature.
 
 | Invitation | How to answer |
 | --- | --- |
 | Snack | Press the tongue with a finger. Keep real food away. |
 | Cuddle | Pat Furby’s head. |
-| Catch | Tap the tummy during the invitation. Lifting still plays catch in the village outside invitations. |
+| Catch | Tap the tummy during the invitation. Lifting still plays catch in **Play** outside invitations. |
 | Dance | Wiggle the antenna once Furby has asked. |
 
-You can also tap the yellow speech bubble. In the village, answering counts as the usual activity for the selected friend. Remote answers play the reaction only. Suggestions take account of hunger, happiness, energy and the activities you play together. Each friend’s counts for catch, cuddles and dancing are included in the world save. An ignored prompt never awards stars or changes the friend’s needs.
+You can also tap the yellow speech bubble. In **Play**, answering counts as the usual activity for the selected friend. Remote answers play the reaction only. Suggestions take account of hunger, happiness, energy and the activities you play together. Each friend’s counts for catch, cuddles and dancing are included in the world save. An ignored prompt never awards stars or changes the friend’s needs.
 
 ### Inside Furby
 
@@ -436,7 +436,7 @@ npm run dev
 
 Run `npm run icons` after changing the mascot to regenerate the Home Screen PNGs.
 
-`npm ci` and `npm run check` build the Three.js module for 3D Meadow. Run `npm run build:meadow` after editing files in `meadow/` and reload `/#meadow`. Only that view requests the generated `public/meadow.min.js` bundle.
+`npm ci` and `npm run check` build the Three.js module for World. Run `npm run build:meadow` after editing files in `meadow/` and reload `/#world`. Only that view requests the generated `public/meadow.min.js` bundle.
 
 The test suite runs Node tests and exercises the local Worker in Chromium and WebKit with simulated Bluetooth. Localhost works for development. An ordinary HTTP address on a home network does not give an iPad the secure context required for Web Bluetooth.
 

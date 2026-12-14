@@ -85,7 +85,7 @@ export function startPetting(root,p,comfort,{host,reward}) {
   let hearts=0;
   root.innerHTML=`<section class="petPlay" aria-labelledby="petTitle">
     <div class="petHeader"><h2 id="petTitle"></h2>
-      <button data-tab="home">${hello?'Skip':'Back'}</button>
+      <button ${hello?'data-page="world"':'data-tab="play"'}>${hello?'Skip':'Back'}</button>
     </div>
     ${reward?.family?`<div class="familyPrize" role="status"><span>${reward.family.icon}</span>
       <div><strong>${reward.family.name} complete!</strong>See your reward in Stickers.</div></div>`:''}

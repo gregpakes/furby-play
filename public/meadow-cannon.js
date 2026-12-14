@@ -14,7 +14,7 @@ const mess={iceCream:'frost',soup:'steam',melon:'melon'};
 export function counterArt(icon) {
   return `<div class="meadowCounter" hidden>
     <div class="smear"></div>
-    <button data-meadow="exitCannon">${icon('left')} Meadow</button>
+    <button data-meadow="exitCannon">${icon('left')} World</button>
     <p aria-live="polite"></p>
     <div class="meadowTray">
       ${Object.entries(treats).map(([id,label])=>`<button data-treat="${id}" aria-label="${label}" title="${label}">${icon(id)}</button>`).join('')}

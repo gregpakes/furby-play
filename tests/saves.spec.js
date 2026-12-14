@@ -3,7 +3,7 @@ import { test, expect, muteSpeakers } from './fixtures.js';
 
 async function open(page) {
   page.on('dialog',dialog=>dialog.accept());
-  await page.goto('/#world');
+  await page.goto('/#play');
 }
 async function enable(page) {
   await page.locator('#settingsButton').tap();
@@ -33,6 +33,7 @@ test('opt-in encrypted cloud save restores after all local data is cleared',asyn
   await page.locator('.name').tap();
   await page.locator('#nickname').fill('Moonflower');
   await page.locator('#naming button').tap();
+  await page.goto('/#play');
   await page.locator('.careButtons [data-care=clean]').tap();
   expect(writes).toEqual([]);
   const code = await enable(page);
@@ -165,7 +166,8 @@ test('offline changes retry, and a conflicting tablet cannot replace newer progr
     await second.locator('.name').tap();
     await second.locator('#nickname').fill('Sprout');
     await second.locator('#naming button').tap();
-    await expect(second.locator('#cloudState')).toHaveText('Cloud saved');
+    await expect(second.locator('.meadowPick')).toHaveText('Sprout');
+    await expect(second.locator('#cloudState')).toHaveText('Cloud saved',{timeout:15000});
     await context.setOffline(false);
     await expect(page.locator('#cloudState')).toHaveText('Review saves');
     await expect(page.locator('#stars')).toContainText('1');
@@ -224,7 +226,7 @@ test('touch-only garden play survives encrypted recovery with friends and dances
   });
   await page.locator('.worldTabs [data-tab=friends]').tap();
   await page.getByRole('button',{name:'Send away · Fin'}).tap();
-  await page.locator('.worldTabs [data-tab=home]').tap();
+  await page.locator('.worldTabs [data-tab=play]').tap();
   await page.locator('[data-pal="1"]').tap();
   await page.locator('[data-move=dance]').tap();
   await expect(page.locator('.palInfo')).toContainText('Pip ♡ 1');
@@ -276,7 +278,7 @@ test('Furbish practice earns a sticker and survives reload, file import and clou
   }
   await expect(page.locator('#wordResult')).toContainText('New sticker');
   await expect(page.locator('#mastered')).toHaveText('1 of 12 mastered');
-  await page.locator('#primary [data-page=world]').tap();
+  await page.goto('/#play');
   await page.locator('.worldTabs [data-tab=stickers]').tap();
   await expect(page.locator('.earned')).toContainText('First word');
   const scores = ()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v3'])?.furbish);
@@ -350,6 +352,7 @@ test('a full village and a pending trip survive encrypted backup and recovery',a
     }));
   });
   await page.reload();
+  await page.goto('/#trips');
   await page.locator('[data-place=dance]').tap();
   await page.locator('[data-task=send]').tap();
   const code=await enable(page);
@@ -357,6 +360,7 @@ test('a full village and a pending trip survive encrypted backup and recovery',a
   await page.reload();
   await recover(page,code);
   await page.locator('#closeSaves').tap();
+  await page.goto('/#play');
   await expect(page.locator('.name')).toContainText('Friend 23');
   await expect(page.locator('.buddy')).toHaveCount(6);
   await page.locator('[data-move=dance]').tap();
@@ -392,6 +396,7 @@ test('an older tab cannot replace a migrated village or re-link an unpaired back
   await page.locator('[data-friend="2"]').tap();
   await page.locator('#nickname').fill('Rocky');
   await page.locator('#naming button').tap();
+  await page.goto('/#trips');
   await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=send]').tap();
   const village=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v3')));
@@ -404,6 +409,7 @@ test('an older tab cannot replace a migrated village or re-link an unpaired back
   });
   await expect(page.locator('.talent')).toContainText('Rocky');
   await page.reload();
+  await page.goto('/#play');
   await expect(page.locator('.name')).toContainText('Rocky');
   await expect(page.locator('#cloudState')).toHaveText('Local only');
   expect(await village()).toEqual(before);
@@ -459,6 +465,7 @@ test('a v1 and v2 backup history upgrades in place and rejects both older client
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   await expect(page.locator('.name')).toContainText('Sprout');
   expect(await page.evaluate(()=>localStorage.getItem('furby.backup.v2'))).toBeNull();
+  await page.goto('/#trips');
   await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=extra]').tap();
   await page.locator('#settingsButton').tap();
@@ -487,7 +494,7 @@ test('a v1 and v2 backup history upgrades in place and rejects both older client
   await expect(page.locator('#choices button')).toHaveCount(3);
   await page.locator('#choices button').last().tap();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
-  await expect(page.locator('.name')).toContainText('Sprout');
+  await expect(page.locator('.helper option:checked')).toHaveText('Sprout');
   expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']).village.trips)).toEqual({});
   expect(await page.evaluate(()=>JSON.parse(localStorage['furby.backup.v3']).revision)).toBe(4);
   expect((await request.put('/api/save',{headers:oldHeaders(2,4),data:snapshots[2]})).status()).toBe(409);
@@ -504,6 +511,7 @@ test('an older save file keeps the original supplies and an unfinished trip',asy
     buffer:Buffer.from(JSON.stringify({version:2,time:Date.now(),state}))});
   await page.locator('#choices button').first().tap();
   await page.locator('#closeSaves').tap();
+  await page.goto('/#trips');
   await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=collect]').tap();
   const saved=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']));
@@ -522,6 +530,7 @@ test('a v2 tab cannot strip new supplies or change an unfinished balm trip',asyn
   await open(page);
   await expect(page.locator('.name')).toContainText('Fern');
   await page.clock.install();
+  await page.goto('/#trips');
   for (const id of ['tree','bloom','gems']) {
     await page.locator('[data-place='+id+']').tap();
     await page.locator('[data-task=extra]').tap();

@@ -4,6 +4,7 @@ import { colours } from './furby.js';
 import { Connection, bluetoothAPI } from './connection.js';
 import { diagnostics } from './diagnostics.js';
 import { welcome } from './welcome.js';
+import { worldMenu } from './world-menu.js';
 import { updates } from './whats-new.js';
 
 const el = id => document.getElementById(id);
@@ -43,6 +44,7 @@ function render(state, remembered) {
   el('notice').textContent = note || '';
   if (dialog.open) updateHelp();
   syncWelcome();
+  syncMenu();
   playArea.sync();
   syncTheatre();
   if (live) {
@@ -187,7 +189,8 @@ for (const button of document.querySelectorAll('[aria-controls="whatsNew"]')) {
   };
 }
 whatsNew.addEventListener('close', playArea.sync);
-el('villageHelp').addEventListener('close', playArea.sync);
+const syncMenu = worldMenu(playArea);
+el('tripHelp').addEventListener('close', playArea.sync);
 dialog.addEventListener('close', playArea.sync);
 document.addEventListener('visibilitychange', playArea.sync);
 window.addEventListener('pagehide', playArea.pause);

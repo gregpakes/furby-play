@@ -21,26 +21,30 @@ export function welcome(connection, playArea, help, lightBlue) {
   el('welcomeHelp').onclick = el('previewHelp').onclick = help;
   el('getStarted').onclick = () => connection.busy ? connection.pause() : help();
   el('revisit').onclick = () => {
-    playArea.navigate('remote');
     showing = true;
     display();
+    playArea.navigate('welcome');
     el('getStarted').focus();
   };
   el('explore').onclick = () => {
     if (connection.busy) connection.pause();
     leave('preview');
     display();
-    el('connect').focus({preventScroll:true});
+    el('worldMenuButton')?.focus({preventScroll:true});
   };
   window.addEventListener('hashchange', () => {
     showing = location.hash === '#welcome' && !connection.remembered;
     display();
+    playArea.route();
   });
 
   function leave(choice) {
-    if (showing) window.scrollTo(0,0);
-    showing = false;
-    if (location.hash === '#welcome') history.replaceState(null,'',location.pathname+location.search);
+    if (showing) {
+      showing = false;
+      if (location.hash === '#welcome') history.replaceState(null,'',location.pathname+location.search);
+      display();
+      playArea.route();
+    }
     if (visited === 'connected' || choice === visited) return;
     visited = choice;
     try { localStorage.setItem(key, choice); } catch { /* Pairing still works. */ }
@@ -65,6 +69,8 @@ export function welcome(connection, playArea, help, lightBlue) {
   };
   hello.addEventListener('close', playArea.sync);
 
+  display();
+  playArea.route();
   document.body.classList.remove('starting');
   return () => {
     if (connection.state === 'connected') {

@@ -4,8 +4,13 @@ import { landmark, supplyIcon } from './landmarks.js';
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${landmark('tree')}
-    <div><h4>3D Meadow</h4>
-      In <b>World → 3D Meadow</b>, lift a friend by either ear and drag sideways for a swing that gets bigger as you move faster.
+    <div><h4>Welcome to World</h4>
+      You now start in the apple orchard. Tap <b>Menu</b> for <b>Play</b>, <b>Care</b>, <b>Trips</b> and your other activities, then tap <b>World</b> to come back.
+    </div>
+  </section>
+  <section>${petArt(0)}
+    <div><h4>Swings and snacks</h4>
+      In <b>World</b>, lift a friend by either ear and drag sideways for a swing that gets bigger as you move faster.
       Load one of eight treats into the <b>Food Cannon</b> and pull the red handle down to see what happens, then visit the <b>Toilet</b> for a surprise.
     </div>
   </section>
@@ -25,24 +30,24 @@ export const updates = `
   <section>${supplyIcon('balm')}
     <div><h4>Fill your Care bag</h4>
       Gather juice, shampoo and balm on trips.
-      Open the <b>Care bag</b> in <b>World</b> to see what your friend likes and where to find more.
+      Open the <b>Care bag</b> in <b>Menu → Play</b> to see what your friend likes and where to find more.
     </div>
   </section>
   <section>${petArt(1,true)}
     <div><h4>Welcome a hatchling</h4>
       When a new friend hatches, fill three hearts with taps, strokes, tickles or cuddles.
-      Try the same touches in the village under <b>Pet &amp; cuddle</b>.
+      Try the same touches in <b>Menu → Play</b> under <b>Pet &amp; cuddle</b>.
     </div>
   </section>
   <section>${petArt(0)}
     <div><h4>Discover your friends’ traits</h4>
       Play catch three times with Pip to unlock a sparkling ball.
-      Open <b>World → Friends</b> and tap <b>Traits</b> for more hints.
+      Open <b>Menu → Friends</b> and tap <b>Traits</b> for more hints.
     </div>
   </section>
   <section>${landmark('tree')}
     <div><h4>Open your first club</h4>
-      In <b>World</b>, tap <b>How to play</b> above the village map.
+      Open <b>Menu → Trips</b> and tap <b>How to play</b>.
       Follow the pictures to pick fruit and repair Fishing club.
     </div>
   </section>

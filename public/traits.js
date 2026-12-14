@@ -4,7 +4,7 @@ import { rank, specialty, places, sources } from './village.js';
 const play = {
   catch:{name:'Ball star',icon:'🏐',action:'Play catch',effect:'Throws a sparkling ball.'},
   hug:{name:'Cuddle bug',icon:'🤗',action:'Tap Group hug',effect:'Invites everyone for a hug.'},
-  dance:{name:'Music lover',icon:'🎵',action:'Tap Dance',effect:'Starts dances with the whole village.'}
+  dance:{name:'Music lover',icon:'🎵',action:'Tap Dance',effect:'Starts dances with all your friends.'}
 };
 
 // These counters never fall. Deriving discoveries from them also credits
@@ -12,7 +12,7 @@ const play = {
 export function friendTraits(p,solo=false) {
   const move=signatureMove(p.kind);
   const game=play[move];
-  const action=solo && move==='hug'?'Tap Hug under the map':game.action;
+  const action=solo && move==='hug'?'Tap Hug in Play':game.action;
   const left=3-p.moves[move];
   const item=specialty(p);
   return [

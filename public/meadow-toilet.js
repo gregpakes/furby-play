@@ -20,7 +20,7 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
       reveal:['What’s in the bubbles?'],
       prize:[surprise+'! '+(toy.readsTouches?'Wiggle the antenna or tap Flush.':'Swipe down to flush.'),'Flush'],
       swirl:['Whoosh!'],
-      clean:['+'+earned+' ★ · Egg ready in Care → Egg nest','Back to Meadow']
+      clean:['+'+earned+' ★ · Egg ready in Care → Egg nest','Back to World']
     }[next];
     help.textContent=message;
     button.hidden=!label;

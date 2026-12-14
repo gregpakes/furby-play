@@ -36,10 +36,10 @@ export function meadow(island,state,connection,store,showMovies,light) {
   // Day visitors keep a new meadow lively without adding pets to the save.
   if (cast.length<2) cast.push({name:'Poppy',coat:'#ff95bd',accent:'#cb3879',style:1});
   if (cast.length<3) cast.push({name:'Splash',coat:'#79dfff',accent:'#2971ce',style:2});
-  island.innerHTML=`<section id="meadow" aria-label="3D Meadow">
+  island.innerHTML=`<section id="meadow" aria-label="World">
     <canvas aria-label="Swipe to explore. Tap the path to walk or fling your friend." tabindex="0"></canvas>
     <div class="meadowBar">
-      <button data-page="world">${icon('left')} Village</button>
+      <button id="worldMenuButton" aria-haspopup="dialog" aria-controls="worldMenu">${icon('restore')} Menu</button>
       <div class="meadowRoute">${control('left','Previous place')}<strong></strong>${control('right','Next place')}</div>
       <output>${icon('star')}<b>${state.stars}</b></output>
     </div>
@@ -48,14 +48,15 @@ export function meadow(island,state,connection,store,showMovies,light) {
       <div>${control('find','Find friend')}${control('call','Call everyone here')}</div>
       <div>${control('apple','Pick an apple')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
     </div>
-    <p role="status">Growing the meadow…</p>
+    <p role="status">Opening World…</p>
+    <button class="worldFallback" data-page="play" hidden>Play with friends ›</button>
     <div class="meadowToilet" hidden>
-      <button data-leave>${icon('left')} Meadow</button>
+      <button data-leave>${icon('left')} World</button>
       <div><p aria-live="polite"></p><button data-use></button></div>
     </div>
     ${counterArt(icon)}
     <div class="meadowHelp" hidden>
-      <h2>3D Meadow</h2>
+      <h2>World</h2>
       <fieldset><legend>Camera distance</legend>
         <button data-view="close">Close</button>
         <button data-view="wide">Wide</button>
@@ -74,9 +75,9 @@ export function meadow(island,state,connection,store,showMovies,light) {
       </div>
     </div>
     ${control('movies','Movie Theatre')}
-    <button data-meadow="exitMovies">${icon('left')} Meadow</button>
+    <button data-meadow="exitMovies">${icon('left')} World</button>
     ${control('restore','Show buttons')}
-    <button data-meadow="help" aria-label="How to play in the meadow">?</button>
+    <button data-meadow="help" aria-label="How to play in World">?</button>
   </section>`;
   const root=island.firstElementChild;
   const canvas=root.querySelector('canvas');
@@ -87,12 +88,12 @@ export function meadow(island,state,connection,store,showMovies,light) {
   const soundButton=panel.querySelector('[data-meadow=sound]');
   function showSound(){
     soundButton.setAttribute('aria-pressed',String(sound.enabled));
-    soundButton.textContent='Meadow sounds '+(sound.enabled?'on':'off');
+    soundButton.textContent='World sounds '+(sound.enabled?'on':'off');
   }
   showSound();
   const events=new AbortController();
   const {signal}=events;
-  let scene,toast,paused=false,watching=false,selected=0;
+  let scene,toast,paused=document.hidden || !!document.querySelector('dialog[open]'),watching=false,selected=0;
   const counter=meadowCannon(root,state,connection,store,sound,light,()=>scene,signal);
   const loo=meadowToilet(root,state,connection,store,sound,(...args)=>scene.toilet(...args),signal);
   const cinema=document.getElementById('cinema');
@@ -237,12 +238,13 @@ export function meadow(island,state,connection,store,showMovies,light) {
     delete root.dataset.ready;
     root.classList.remove('meadowClear');
     controls.hidden=true;
+    root.querySelector('.worldFallback').hidden=false;
     picker.hidden=true;
     panel.hidden=true;
     root.querySelector('.meadowRoute').hidden=true;
     root.querySelector('[data-meadow=help]').hidden=true;
     root.querySelector('[data-meadow=movies]').hidden=true;
-    hint.textContent='3D Meadow needs WebGL 2. Return to Village to keep playing.';
+    hint.textContent='World needs WebGL 2. Open Menu to play games or care for friends.';
   }
   root.onclick=e=>{
     const next=e.target.closest('[data-view]')?.dataset.view;
@@ -298,6 +300,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     say('Drag an apple to a friend',3600);
   }).catch(error=>{console.error(error);unavailable();});
   return {
+    get inActivity() { return watching || counter.active || loo.active; },
     touch(parts) {
       if(paused)return;
       if(counter.active)return counter.touch(parts);

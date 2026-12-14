@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="world.css">
   <link rel="stylesheet" href="meadow.css">
   <link rel="stylesheet" href="petting.css">
-  <link rel="stylesheet" href="village.css">
+  <link rel="stylesheet" href="trips.css">
   <link rel="stylesheet" href="care.css">
   <link rel="stylesheet" href="cinema.css">
   <link rel="stylesheet" href="welcome.css">
@@ -114,6 +114,15 @@
     <button data-page="entertainment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l12-3v12M9 10l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Zm12-2a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Z"/></svg><span>Entertainment</span><span>Media</span></button>
     <button data-page="furbish" aria-label="Furbish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Furbish</button>
   </nav>
+  <dialog id="worldMenu" aria-labelledby="worldMenuTitle">
+    <form method="dialog"><h2 id="worldMenuTitle">World</h2><button aria-label="Close menu">×</button></form>
+    <div class="destinations"></div>
+    <div class="worldTools">
+      <button data-tool="connect"></button>
+      <button data-tool="settingsButton">Settings</button>
+    </div>
+    <p role="status"></p>
+  </dialog>
   <main>
     <div id="notice" role="status" hidden></div>
     <section id="welcome" aria-labelledby="welcomeTitle">
@@ -176,7 +185,7 @@
       </section>
       <section aria-label="Activities">
         <div id="actions"></div>
-        <p class="remoteHint">These buttons make Furby react. <button data-page="world">Care for a friend in World ›</button></p>
+        <p class="remoteHint">These buttons make Furby react. <button data-page="play">Care for a friend in Play ›</button></p>
         <div id="game" hidden>
           <div class="challenge">
             <div>
@@ -408,7 +417,7 @@
         <div id="liveHelp" hidden>
           <label class="chatSetting">
             <span><b>Let Furby start conversations</b>
-              <small>Furby can say hello and ask for a snack, a cuddle or a game during quiet moments in Reactions and the village. Furby can also celebrate village discoveries.</small>
+              <small>Furby can say hello and ask for a snack, a cuddle or a game during quiet moments in Reactions and Play. Furby can also celebrate trip discoveries.</small>
               <small id="chatWarning" hidden>This choice only lasts until you reload.</small>
             </span>
             <input id="chatty" type="checkbox" role="switch" aria-label="Let Furby start conversations" autocomplete="off">
