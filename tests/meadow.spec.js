@@ -30,7 +30,7 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   const view=page.locator('#meadow');
   if (supported) {
     await expect(view).toHaveAttribute('data-ready','true',{timeout:12000});
-    await expect(view.locator('button:visible')).toHaveCount(4);
+    await expect(view.locator('button:visible')).toHaveCount(5);
     await expect(view.locator('[data-meadow=machine]')).toHaveText('0 Egglets');
     const picker=view.locator('.meadowPick');
     await expect(picker).toHaveText('Pip');
@@ -81,6 +81,44 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   await expect(enter).toBeVisible();
   if (supported) await expect(page.locator('#stars')).toContainText('1');
   expect(errors).toEqual([]);
+});
+
+test('World offers unread news on launch and again for a new entry on the same day',async({page})=>{
+  test.setTimeout(60000);
+  await page.addInitScript(()=>localStorage.setItem('furby.startScreen','world'));
+  await page.goto('/');
+  const view=page.locator('#meadow');
+  const shortcut=view.getByRole('button',{name:'What’s new'});
+  const news=page.getByRole('dialog',{name:'What’s new'});
+  await expect(shortcut).toBeInViewport({ratio:1});
+  await expect(news).toBeHidden();
+  await page.reload();
+  await page.setViewportSize({width:320,height:568});
+  await shortcut.tap();
+  await expect(news.getByRole('heading',{level:4}).first()).toBeInViewport({ratio:1});
+  await page.keyboard.press('Escape');
+  await expect(view.locator('canvas')).toBeFocused();
+  await expect(shortcut).toBeHidden();
+  await page.reload();
+  await expect(view).toBeVisible();
+  await expect(shortcut).toBeHidden();
+
+  await page.route('**/whats-new.js',async route=>{
+    const response=await route.fetch();
+    const entry='<section><div><h4>Later today</h4></div></section>';
+    const body=(await response.text()).replace('<section>',entry+'<section>');
+    await route.fulfill({response,body});
+  });
+  await page.reload();
+  await page.setViewportSize({width:1024,height:768});
+  await expect(shortcut).toBeInViewport({ratio:1});
+  await view.locator('#worldHome').tap();
+  await page.locator('header #whatsNewButton').tap();
+  await expect(news.getByRole('heading',{name:'Later today'})).toBeVisible();
+  await news.getByRole('button',{name:'Close what’s new'}).tap();
+  await page.locator('#home [data-launch=world]').tap();
+  await expect(view).toBeVisible();
+  await expect(shortcut).toBeHidden();
 });
 
 test('World keeps thought bubbles with each friend and updates them after care',async({page})=>{

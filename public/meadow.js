@@ -155,7 +155,9 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     <button data-meadow="help" aria-label="How to play in World">?</button>
   </section><div class="libraryBackdrop"></div>`;
   const root=island.firstElementChild;
-  // Keep one pairing button and its user-gesture handler across screens.
+  // Reuse the header buttons and their handlers while World fills the screen.
+  const news=document.getElementById('whatsNewButton');
+  root.querySelector('#worldHome').after(news);
   const connect=document.getElementById('connect');
   root.querySelector('.meadowBar').append(connect);
   const notice=document.getElementById('notice');
@@ -649,6 +651,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
       clearTimeout(meterTimer);
       if(reading)showLibrary(false);
       bath?.stop();
+      document.getElementById('status').before(news);
       document.getElementById('settingsButton').before(connect);
       sound.silence();
       clearTimeout(toast);

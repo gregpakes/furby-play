@@ -28,6 +28,13 @@
 .meadowBar {top:max(var(--gap),env(safe-area-inset-top))}
 #meadow .meadowBar>#worldHome {padding:0 14px 0 10px;height:calc(var(--unit)*.82)}
 #meadow .meadowBar>#worldHome svg {width:1.45em}
+#meadow #whatsNewButton {margin-left:10px;padding:0 13px;height:calc(var(--unit)*.82);font-size:clamp(15px,2.4vmin,19px);
+  color:#592e78;background:linear-gradient(#fff298,#ffc341)}
+#meadow #whatsNewButton svg {width:1.35em}
+#meadow #whatsNewButton:not([data-unread]) {display:none}
+@media(max-width:1000px) {
+  #meadow #whatsNewButton {position:absolute;left:0;margin:0;top:calc(var(--unit) + 2 * var(--gap) + 44px)}
+}
 #meadow #connect {gap:5px;white-space:nowrap;padding:0 13px 0 8px;height:calc(var(--unit)*.82);
   font-size:clamp(15px,2.6vmin,22px);background:linear-gradient(#228cef,#2351c8)}
 #meadow #connect svg {display:block;width:1.24em}
@@ -329,6 +336,7 @@
   #meadow [data-meadow=movies],#meadow [data-meadow=help],
   #meadow .meadowActions [data-meadow] {display:none}
   #meadow .meadowBar>#worldHome {padding:0;width:44px;height:44px}
+  #meadow #whatsNewButton {top:calc(44px + var(--gap));height:44px;font-size:15px}
   #meadow #connect {font-size:14px;height:44px}
   #meadow [data-meadow=machine] {position:static;transform:none;font-size:14px;padding:0 9px 0 6px}
   #meadow .meadowActions button {width:48px;height:48px}

@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(2)}
+    <div><h4>News on the trail</h4>
+      Look for the yellow <b>What’s new</b> button near <b>Home</b> in <b>World</b>.
+      Once you read the news, the button disappears until there’s another update.
+    </div>
+  </section>
   <section>${petArt(6)}
     <div><h4>Tap the scenery to head back</h4>
       Short on Egglets? Tap the scenery around the <b>Egg Machine</b> to return to <b>World</b>.
