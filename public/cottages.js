@@ -86,14 +86,14 @@ export function cottages(root,state,{family,store,select,play,visit,walk}) {
       <div class="houseBody">
         <div class="houseLinks">
           <span id="gardenCount"></span>
-          ${f ? (walk?'<button data-walk>Walk up the hill</button>':'') : '<button data-stars>⭐ Star friends ↓</button>'}
+          ${f ? (walk?'<button data-walk>Walk up the hill</button>':'') : '<button data-stars>⭐ Star Furblings ↓</button>'}
         </div>
         <div class="visitNews" role="status"></div>
-        ${f?'':`${album(state)}<h3 tabindex="-1">Star friends · ${nextStar(state)}/${starCount}</h3>`}
+        ${f?'':`${album(state)}<h3 tabindex="-1">Star Furblings · ${nextStar(state)}/${starCount}</h3>`}
         <div class="friends${f?' residents':''}">${kinds.map((kind,tier)=>card(state,kind,tier)).join('')}</div>
         ${f ? familyCount(state,f)===f.kinds.length ? '<p>✓ Family complete · Collected in Stickers</p>' : nestHint(state.play) : ''}
-        <p class="tip">Tap a playing friend to choose them. Up to six can play together.</p>
-        <form id="naming"><label for="nickname">Pet name</label><input id="nickname" maxlength="18" autocomplete="off" required>
+        <p class="tip">Tap a playing Furbling to choose them. Up to six can play together.</p>
+        <form id="naming"><label for="nickname">Furbling name</label><input id="nickname" maxlength="18" autocomplete="off" required>
           <button>Save &amp; play</button></form>
       </div>
     </section>`;
@@ -104,7 +104,7 @@ export function cottages(root,state,{family,store,select,play,visit,walk}) {
     function update(resetName=true) {
       const count=gardenFriends(state).length;
       panel.querySelector('#gardenCount').textContent=(f?occupancy(state,f)+' at home · ':'')+
-        (count===1?'Keep one friend playing':count+' playing');
+        (count===1?'Keep one Furbling playing':count+' playing');
       for (const member of panel.querySelectorAll('[data-member]')) {
         const p=state.pets[member.dataset.member];
         member.querySelector('b').textContent=p.name;

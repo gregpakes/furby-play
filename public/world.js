@@ -25,9 +25,9 @@ export const tabs = {play:'Play', care:'Care', trips:'Trips', stickers:'Stickers
 const rewards = [
   ...games.map(g => [clubs[g][1],clubs[g][0],s => s.wins[g] > 0]),
   ['🌈','Finish a daily list',s => s.days > 0],
-  ['🐣','Hatch a friend',s => s.pets.length > 1],
+  ['🐣','Hatch a Furbling',s => s.pets.length > 1],
   ['💞','Reach friendship 3',s => s.pets.some(p=>p.hugs >= 10)],
-  ['👑','Six star friends',s => nextStar(s)===starCount],
+  ['👑','Six star Furblings',s => nextStar(s)===starCount],
   ['🏡','Reopen all clubs',s => games.every(id=>s.village.levels[id])],
   ['🏅','Raise a top scout',s => s.pets.some(p=>rank(p)===3)],
   ['🎉','Meet all 24',s => s.pets.length===friends.length],
@@ -148,7 +148,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
   }
   function eggButton() {
     const count = nextStar(state);
-    if (count === starCount) return '<button data-tab="cottages">All six star friends!</button>';
+    if (count === starCount) return '<button data-tab="cottages">All six star Furblings!</button>';
     return `<button class="egg" data-${canHatch() ? 'hatch' : 'tab="cottages"'}>${petArt(count,true)}
       ${canHatch() ? 'Hatch an egg!' : (friends[count][3]-state.stars) + ' ★ to hatch'}</button>`;
   }
@@ -256,7 +256,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
         ${snacks?'':'<button data-petting>💗 Pet &amp; cuddle</button>'}
         <button data-room="${next[0]}" class="nextCare">${next[1]} <span>›</span></button>
         <div class="palInfo" hidden></div>
-        <p class="playHint">Club trips and games earn stars. Stars hatch new friends!</p>`;
+        <p class="playHint">Club trips and games earn stars. Stars hatch new Furblings!</p>`;
     panel.querySelector('h2').textContent=snacks?'Snack time':p.name;
     if (!snacks) highlightCare(panel);
     updateBond();
