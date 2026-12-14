@@ -66,18 +66,22 @@ function rehearse(stage,{part,group,assemble,round,egg,box,cone,ring,star,leaf,s
       const book=prop(),page=group(book);
       for(const s of [-1,1]) {
         const half=group(book);
-        half.rotation.y=-s*.36;
+        half.rotation.y=s*.36;
         part(half,box,0xcd294b,s*.207,0,0,.416,.446,.065);
         part(half,box,paper,s*.203,.014,-.039,.387,.402,.057);
         for(const y of [-.1,.1])part(half,box,gold,s*.211,y,.035,.294,.022,.009);
         part(half,box,gold,s*.211,0,.038,.092,.092,.013).rotation.z=.785;
       }
-      part(page,box,paper,.19,.03,0,.38,.396,.012);
+      part(page,box,paper,.19,.011,0,.38,.396,.012);
+      for(const y of [.075,.14])part(page,box,0x986042,.19,y,0,.254,.018,.018);
       part(book,stem,gold,0,0,.02,.032,.46,.032);
       return (t,k)=>{
-        place(book,0,-.36+.04*Math.sin(t*tau),.89,k);
-        book.rotation.x=-.56;
-        page.rotation.y=.12+2.91*ease((t-.33)/.36);
+        // Dip the covers while the page lifts so it clears the spine in the trail camera.
+        const turn=ease((t-.24)/.52),lift=Math.sin(Math.PI*turn);
+        place(book,0,-.343+.04*Math.sin(t*tau)-.103*lift,.985,k);
+        book.rotation.x=-.21+.68*lift;
+        page.position.y=.112*lift;
+        page.rotation.y=.56+(Math.PI-1.12)*turn;
         return {pitch:.24,turn:.19*Math.sin(2*tau*t),gaze:.16*Math.sin(2*tau*t),eyes:-.14,
           ears:.22-.42*Math.sin(Math.PI*t)**8};
       };
