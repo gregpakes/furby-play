@@ -68,9 +68,43 @@ export function meadow(island,state,connection,store,showMovies) {
   let scene,toast,paused=false,watching=false;
   const cinema=document.getElementById('cinema');
   const playing=new MutationObserver(()=>scene?.playing(cinema.classList.contains('dancing')));
+  const bill=cinema.querySelector('.bill');
+  let swipe,dragged=false;
+  bill.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary || e.button!==0)return;
+    dragged=false;
+    if(!watching || e.target.closest('select'))return;
+    swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
+  },{signal});
+  bill.addEventListener('pointermove',e=>{
+    if(swipe?.id!==e.pointerId || dragged)return;
+    if(Math.abs(e.clientX-swipe.x)>10){
+      dragged=true;
+      bill.setPointerCapture(e.pointerId);
+    }
+  },{signal});
+  bill.addEventListener('pointercancel',()=>{swipe=null;},{signal});
+  bill.addEventListener('pointerup',e=>{
+    if(swipe?.id!==e.pointerId)return;
+    const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+    swipe=null;
+    if(Math.abs(dx)<Math.max(32,bill.clientWidth*.105,Math.abs(dy)*1.4))return;
+    dragged=true;
+    bill.querySelector(dx<0?'.nextFilm':'.prevFilm').click();
+  },{signal});
+  // A browser can send a final click to the same poster after pointerup,
+  // including when a swipe was against the first or last page.
+  bill.addEventListener('click',e=>{
+    if(watching && dragged && e.detail){
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  },{capture:true,signal});
   function movies(value) {
     if (!scene || watching===value || (value && (paused || !panel.hidden))) return;
     watching=value;
+    swipe=null;
+    dragged=false;
     document.body.classList.toggle('meadowMovies',value);
     scene.movies(value);
     hint.textContent='';
@@ -201,7 +235,10 @@ export function meadow(island,state,connection,store,showMovies) {
   canvas.addEventListener('pointerdown',()=>{if (scene) hint.textContent='';},{signal});
   import('./meadow.min.js').then(({start})=>{
     if (signal.aborted) return;
-    scene=start(canvas,cast,report,locationChanged,selectionChanged,view,()=>movies(true));
+    scene=start(canvas,cast,report,locationChanged,selectionChanged,view,()=>movies(true),frame=>{
+      cinema.style.setProperty('--movie-width',frame.width+'px');
+      cinema.style.setProperty('--movie-centre',frame.centre*100+'%');
+    });
     if (!scene) return unavailable();
     root.dataset.ready='true';
     scene.pause(paused || !panel.hidden);
@@ -219,6 +256,8 @@ export function meadow(island,state,connection,store,showMovies) {
       clearTimeout(toast);
       playing.disconnect();
       document.body.classList.remove('inMeadow','meadowMovies');
+      cinema.style.removeProperty('--movie-width');
+      cinema.style.removeProperty('--movie-centre');
       events.abort();
       scene?.stop();
     }

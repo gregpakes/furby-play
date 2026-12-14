@@ -91,21 +91,93 @@
 #meadow [data-meadow=exitMovies] svg {width:24px}
 .meadowMovies #cinema {
   position:fixed;inset:0;z-index:6;height:100%;width:100%;background:none;box-shadow:none;
-  border-radius:0;pointer-events:none;animation:screenArrival .7s both;
+  border-radius:0;pointer-events:none;
 }
 .meadowMovies #cinema :is(.cinemaBody,.television) {background:none;filter:none}
 .meadowMovies #cinema :is(.danceFloor,.audience,.speaker) {display:none}
 .meadowMovies .cinemaBody::before,.meadowMovies .cinemaBody::after {content:none}
 .meadowMovies #cinema .television {
-  top:43%;left:50%;bottom:auto;width:min(89.49cqw,103.23cqh);aspect-ratio:16/9;transform:translate(-50%,-50%);
+  top:var(--movie-centre);left:50%;bottom:auto;width:var(--movie-width);aspect-ratio:16/9;transform:translate(-50%,-50%);
 }
 .meadowMovies #cinema .screen {inset:0;width:100%;pointer-events:auto}
 .meadowMovies #cinema [data-close] {pointer-events:auto;right:max(10px,env(safe-area-inset-right))}
-.meadowMovies #cinema .movieMode {top:1%;max-width:60%}
-@media(max-aspect-ratio:5/4) {
-  .meadowMovies #cinema .movieMode {top:14%;max-width:84%}
+.meadowMovies #cinema .movieMode {top:1%;max-width:60%;background:#161244ea}
+@media(max-aspect-ratio:4/5) {
+  .meadowMovies #cinema .movieMode {top:max(57px,9%);max-width:84%}
+}
+@media(max-width:520px) and (aspect-ratio > 4/5) {
+  .meadowMovies #cinema .movieMode {left:auto;right:6px;top:6px;transform:none;max-width:calc(100% - 135px)}
 }
 @keyframes screenArrival {0%,88% {opacity:0;visibility:hidden} 100% {opacity:1;visibility:visible}}
-@media(prefers-reduced-motion:reduce) {
-  .meadowMovies #cinema {animation:none}
+
+/* The Meadow's programme is inside the glass. Keep the same native pack
+   selector, captions and video controls as the Entertainment player. */
+.meadowMovies #cinema .bill,.meadowMovies #cinema .loadingFilm {
+  background:
+    radial-gradient(ellipse at 50% 117%,#04b5dc88,transparent 38%),
+    radial-gradient(ellipse at 50% -7%,#4357d8,#191052 56%,#0c103e);
+}
+.meadowMovies #cinema .bill::before {
+  background:
+    radial-gradient(circle,#94ffff99 .2cqw,transparent .36cqw) 0 0/13cqw 14cqw,
+    radial-gradient(circle,#fdc6ff55 .15cqw,transparent .37cqw) 5cqw 7cqw/11cqw 10cqw,
+    conic-gradient(from 156deg at 11% -5%,#72cdff50,transparent 42deg,#adbcff29 43deg,transparent 63deg),
+    conic-gradient(from 149deg at 91% -10%,transparent,#ff52f327 20deg,transparent 36deg);
+}
+.meadowMovies #cinema .bill {touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.meadowMovies #cinema .filmShelf {top:4%;font-size:clamp(12px,3cqw,22px)}
+.meadowMovies #cinema .filmShelf select {
+  appearance:none;min-height:clamp(32px,7.8cqw,46px);
+  background:linear-gradient(45deg,transparent 50%,white 50%) right 3.93cqw center / 1.3cqw 1.3cqw no-repeat,
+    linear-gradient(-45deg,transparent 50%,white 50%) right 2.73cqw center / 1.3cqw 1.3cqw no-repeat,#181448;
+  border:.38cqw solid #82edff;border-radius:5cqw;padding:1cqw 7.6cqw 1cqw 2.7cqw;
+  box-shadow:0 .53cqw #12083177,inset 0 .6cqw #524094
+}
+.meadowMovies #cinema .filmShelf span {color:#fff7ae}
+.meadowMovies #cinema .posters {margin-top:12%;gap:4.5%}
+.meadowMovies #cinema .posters button {font-size:clamp(10px,3.18cqw,26px);text-shadow:0 .38cqw .2cqw #120e3a}
+.meadowMovies #cinema .posters span {
+  border-radius:19%;border:.73cqw solid #efffff;
+  background:
+    radial-gradient(ellipse at 53% -20%,#fff7,transparent 54%),
+    repeating-conic-gradient(from 8deg,#ffffff0e 0deg 11deg,transparent 12deg 26deg),
+    radial-gradient(circle at 50% 29%,var(--sky),var(--base) 94%);
+  box-shadow:inset 0 0 0 .72cqw #75e9ff,0 .86cqw #512d95,0 0 1.54cqw #30d3ff;
+}
+.meadowMovies #cinema .posters span::before {
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(159deg,#fff5,transparent 38%,transparent 72%,#67337f44);
+}
+.meadowMovies #cinema .posters button:is(:focus-visible,:active) span {
+  transform:scale(1.052);box-shadow:0 0 0 .8cqw #ffbf2c,0 0 3cqw #ff83d1
+}
+.meadowMovies #cinema :is(.nextFilm,.prevFilm) {
+  color:#fff7b1;text-shadow:0 .44cqw #c2444c,0 0 1.8cqw #fc972d;font-size:11cqw;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .meadowMovies #cinema .cinemaBody {animation:screenArrival .7s both}
+  /* Cover the camera move from any part of the trail, including the TV
+     shortcut from the far side of the pond. Leave the exit usable. */
+  .meadowMovies #cinema::before,.meadowMovies #cinema::after {
+    content:"";position:absolute;top:0;bottom:0;width:51%;z-index:2;
+    background:
+      linear-gradient(#31114b9e,transparent 34%,transparent 76%,#3108399e),
+      linear-gradient(90deg,transparent 96%,#a53052 96% 97%,#f9b929 97% 98%,#fff0ac 98% 98.5%,#b5431c 99%,#61092c),
+      repeating-linear-gradient(88deg,#580b3c,#b51650 3%,#ed3364 6%,#fb4975 7%,#c81748 9%,#62072e 14%);
+    box-shadow:0 0 4vmin #22033199;
+    animation:openCurtains 1.13s both;
+  }
+  .meadowMovies #cinema::before {left:0}
+  .meadowMovies #cinema::after {right:0;scale:-1 1}
+  @keyframes openCurtains {
+    0%,100% {transform:translateX(-109%)}
+    23%,61% {transform:translateX(0)}
+  }
+  .meadowMovies #cinema .posters button {animation:revealPoster .29s backwards}
+  .meadowMovies #cinema .posters button:nth-child(2) {animation-delay:.046s}
+  .meadowMovies #cinema .posters button:nth-child(3) {animation-delay:.092s}
+}
+@keyframes revealPoster {
+  from {opacity:0;transform:translateY(8%) scale(.86)}
+  75% {transform:translateY(-1%) scale(1.03)}
 }

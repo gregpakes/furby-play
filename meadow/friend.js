@@ -82,7 +82,7 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46);
     const bob=walk?Math.abs(step)*.095:jump;
     const breath=.019*Math.sin(3.1*t);
-    const size=p.seated?.64:1;
+    const size=p.seated?p.size??.64:1;
     root.scale.setScalar(size);
     root.position.set(p.x,p.y+.82*size+bob+(p.wet?.055*Math.sin(5*t):0),trail(p.x)+p.d);
     root.rotation.set(0,p.yaw,p.roll,'ZXY');

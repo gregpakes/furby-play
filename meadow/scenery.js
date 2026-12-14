@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { trail, terrain, level, shore, pond, water, tree, caps, clamp } from './trail.js';
+import { trail, terrain, level, shore, pond, water, tree, caps, clamp, theatreX } from './trail.js';
 import { pool } from './water.js';
 import { landscape, groundTexture } from './landscape.js';
 import { landmarks } from './landmarks.js';
@@ -45,7 +45,7 @@ export function scenery(world,shapes) {
   const grass=new T.Color(0x34bf69), sunny=new T.Color(0xc0f635);
   const wheat=new T.Color(0xf7bc35),mint=new T.Color(0x22cfb8);
   const sand=new T.Color(0xffc27e), bank=new T.Color(0xffea9b);
-  const trunks=[tree,-17.6,5.05,-30,14.25,25.8,38.4];
+  const trunks=[tree,-19.1,5.05,-30,14.25,25.8,38.4];
   const meadowPaint=new T.MeshLambertMaterial({vertexColors:true,map:groundTexture()});
   function patch(cx){
     // Keep 25 cm steps across the trail and shore. Stretch the outer
@@ -103,7 +103,7 @@ export function scenery(world,shapes) {
     const size=.41+rand()*.88;
     if (Math.abs(x-pond)<3 || (Math.abs(x-2.4)<2.8 && z> -11)) continue;
     const tint=pick(i%3===0?pink:green);
-    if (Math.abs(x+26)<1.84 && z> -11)continue;
+    if ((Math.abs(x+26)<1.84 || Math.abs(x-theatreX)<6.9) && z> -11)continue;
     plant(stem,0x936040,x,h+.52,z,.17,2.56,.17);
     plant(i%2?leaf:round,tint,x,h+1.05+size*.89,z,size*.8,size*1.1,size*.8);
   }
@@ -144,7 +144,7 @@ export function scenery(world,shapes) {
     }
     plant(round,0xf69843,x+.39,y+1.34,z+.69,.361,.485,.131,-.3);
     plant(round,0x633442,x+.39,y+1.34,z+.77,.254,.362,.087,-.3);
-    for(const [dx,dy,dz,r] of [[-1.9,3.1,0,1.26],[1.83,3.23,0,1.38],[-.87,4.36,-.33,1.62],
+    for(const [dx,dy,dz,r] of [[-1.47,3.56,0,1.04],[1.83,3.23,0,1.38],[-.76,4.36,-.33,1.51],
       [1,4.65,-.3,1.23],[0,3.79,.87,1.26]]) {
       const cx=x+dx,cy=y+dy,cz=z+dz;
       plant(round,0x609a25,cx,cy,cz,r,r*.69,r);
@@ -199,7 +199,7 @@ export function scenery(world,shapes) {
       responsive(tx,z,.068,()=>orchard(tx,base,z));
       continue;
     }
-    const colors=tx===-17.6 || tx===25.8 ? [0xff639b,0xff94ab,0xffc869] :
+    const colors=tx===-19.1 || tx===25.8 ? [0xff639b,0xff94ab,0xffc869] :
       tx===14.25 || tx===-30 ? [0xb36ce1,0xff8ecb,0xffadcd] : [0x10be9a,0x82dd3b,0xd3ef49];
     const height=3.1+.46*Math.cos(tx*2.7);
     plant(art.wood,0xd28352,tx,base-.08,z,.46,height,.46,-.047);

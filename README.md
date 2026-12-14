@@ -144,7 +144,7 @@ Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **M
 
 The camera starts on **Wide**. Tap **?** to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
 
-From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or tap the TV beside **?** from anywhere on the trail. Choose a clip to watch with your friends. The orange arrow returns to the clips. **Meadow** brings you back to where you were on the trail.
+From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or tap the TV beside **?** from anywhere on the trail. Swipe across the posters or use the arrows to browse, then tap a poster to play. Your friends dance on the illuminated floor while the clip plays. The orange arrow returns to the clips. **Meadow** brings you back to where you were on the trail.
 
 ![Movie Theatre with the meadow friends watching the screen](docs/meadow-theatre.webp)
 

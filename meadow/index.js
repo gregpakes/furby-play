@@ -7,7 +7,7 @@ import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { theatre } from './theatre.js';
 import { company } from './company.js';
 
-export function start(canvas,cast,report,locationChanged,selectionChanged,view,openMovies) {
+export function start(canvas,cast,report,locationChanged,selectionChanged,view,openMovies,fitMovies) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -75,6 +75,7 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view,o
     ratio= Math.min(devicePixelRatio,1.8,Math.sqrt(2100000/(w*h)));
     renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
     camera.aspect=w/h;
+    fitMovies(stage.resize(w,h,camera));
     depth=cameraDepth(camera.aspect,view);
     camera.updateProjectionMatrix();
     positionCamera();

@@ -101,6 +101,24 @@ test('the trail screen opens Movie Theatre without selecting a clip and returns 
   await expect(room.locator('.bill')).toBeVisible();
   await expect(room.locator('[data-close]')).toBeHidden();
   await expect(view.locator('.meadowBar')).toBeHidden();
+  // Start and end over the same poster. Even a swipe against the first
+  // page must not turn into a tap that downloads a movie.
+  const poster=await room.locator('.posters button').first().boundingBox();
+  const swipe=async direction=>{
+    const x=poster.x+poster.width/2,y=poster.y+poster.width/2;
+    await page.mouse.move(x-direction*poster.width*.36,y);
+    await page.mouse.down();
+    await page.mouse.move(x+direction*poster.width*.36,y,{steps:4});
+    await page.mouse.up();
+    await expect(room.locator('.bill')).toBeVisible();
+    await expect(room.locator('[data-close]')).toBeHidden();
+  };
+  await swipe(1);
+  await expect(room.locator('.filmShelf span')).toContainText('1 /');
+  await swipe(-1);
+  await expect(room.locator('.filmShelf span')).toContainText('2 /');
+  await swipe(1);
+  await expect(room.locator('.filmShelf span')).toContainText('1 /');
   await room.getByRole('button',{name:'More clips'}).tap();
   await expect(room.locator('.filmShelf span')).toContainText('2 /');
   await view.locator('[data-meadow=exitMovies]').tap();
