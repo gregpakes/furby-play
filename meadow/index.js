@@ -121,7 +121,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
         positionCamera();
         // On a narrow phone the basket can start beyond the left edge.
         // Frame it alongside the friends, keeping the chosen lens.
-        if(opening && !village.levels.fishing && !village.bag.fruit){
+        if(opening && !startAtLibrary && !village.levels.fishing && !village.bag.fruit){
           const basket=destinations.anchor('tree',project);
           cam=aim=clamp((basket.x-w*.16)*1.55/scale(),-3.5,0);
           for(const friend of members.slice(0,3))friend.p.x+=cam;
