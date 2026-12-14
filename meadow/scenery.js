@@ -46,8 +46,9 @@ export function scenery(world,shapes) {
   const grass=new T.Color(0x34bf69), sunny=new T.Color(0xc0f635);
   const wheat=new T.Color(0xf7bc35),mint=new T.Color(0x22cfb8);
   const sand=new T.Color(0xffc27e), bank=new T.Color(0xffea9b), peach=new T.Color(0xffaf91);
+  // Keep the foreground canopies clear of the cottage windows and paths.
   const lilacTree=millX-10,peachTree=millX+12;
-  const trunks=[tree,lilacTree,peachTree,9.7,29,57,79.5,101];
+  const trunks=[tree,lilacTree,peachTree,9.7,29,55.5,72,101];
   const left=millX-11, width=ridgeX-millX+22;
   const randomX=()=>left+width*rand();
   function sideRoad(x,d) {
@@ -191,7 +192,8 @@ export function scenery(world,shapes) {
   }
 
   // Each cottage has a winding footpath and room for a visitor at the door.
-  const roofs=[0xff557f,0xff576d,0xffab29,0xff6291,0xffb425];
+  const roofs=[0x39ba75,0x16cace,0xffab29,0xff557f,0xb676ef,0xff5730];
+  const homes=[];
   for (const [i,x] of cottages.entries()) {
     const size=.92+.09*Math.sin(x),tint=roofs[i];
     const z=trail(x)+doorstep-2.17,y=terrain(x,z)-.17;
@@ -213,7 +215,12 @@ export function scenery(world,shapes) {
       plant(round,step%2?0xffcb83:0xf3b367,x,terrain(x,front)+.025,front,.59,.085,.29);
     }
     place(round,0x904834,0,2.59,1.81,.426,.43,.19);
-    place(round,0x52cfff,0,2.59,1.928,.335,.333,.119);
+    const pane=part(scene,round,0x52cfff,x,y+2.59*size,z+1.928*size,.335*size,.333*size,.119*size);
+    pane.material=pane.material.clone();
+    homes.push({x,y,z,size,light(on) {
+      pane.material.color.set(on?0xffeb75:0x52cfff);
+      pane.material.emissive.set(on?0xffb631:0x000000);
+    }});
     place(box,0xfff6cc,0,2.59,2.043,.061,.68,.051);
     place(box,0xfff6cc,0,2.59,2.043,.68,.061,.051);
     for(const s of [-1,1]) {
@@ -235,7 +242,7 @@ export function scenery(world,shapes) {
       responsive(tx,z,.068,()=>orchard(tx,base,z));
       continue;
     }
-    const colors=tx===peachTree || tx===57 ? [0xff639b,0xff94ab,0xffc869] :
+    const colors=tx===peachTree || tx===55.5 ? [0xff639b,0xff94ab,0xffc869] :
       tx===29 || tx===lilacTree ? [0xb36ce1,0xff8ecb,0xffadcd] : [0x10be9a,0x82dd3b,0xd3ef49];
     const height=3.1+.46*Math.cos(tx*2.7);
     plant(art.wood,0xd28352,tx,base-.08,z,.46,height,.46,-.047);
@@ -481,5 +488,5 @@ export function scenery(world,shapes) {
     duck.rotation.y=Math.atan2(-.21*Math.cos(t*.42),-.7093*Math.sin(t*.41));
     flow(t,duck.position);
   }
-  return {animate,impact,places,apples};
+  return {animate,impact,places,apples,homes};
 }

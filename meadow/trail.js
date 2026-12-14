@@ -27,7 +27,8 @@ function entrance(x) {
 }
 export const tree=-3.45, treeDepth=-4.3;
 export const gripHeight=2.03;
-export const cottages=[millX+8,2.6,25,60,78];
+// Nest family order, starting at the orchard.
+export const cottages=[2.6,-11,25,millX+8,60,83.5];
 export const doorstep=-12.8;
 export const spur=(x,d)=>x+1.08*Math.sin(2*Math.PI*clamp(d/doorstep,0,1));
 export const water=-.35;
@@ -307,7 +308,8 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
       p.roll-=Math.atan2(Math.sin(p.roll),Math.cos(p.roll))*Math.min(1,dt*15);
       if (goal) {
         // Pass in front of mushrooms on the way to a different destination.
-        const visit=goal.kind==='visit';
+        const arriving=goal.kind==='arrive';
+        const visit=goal.kind==='visit' || goal.kind==='rest';
         const approach=visit && Math.abs(p.x-goal.x)>2.5;
         let lane=goal.path?goal.d:laneAt(p.x,approach?0:goal.d);
         for (const cap of caps) {
@@ -315,13 +317,17 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
           const proximity=clamp(2.2-Math.abs(p.x-cap),0,1);
           if (proximity>0) lane=Math.max(lane,-1.8+2.86*proximity);
         }
-        const dx=(visit && !approach?spur(goal.x,p.d):goal.x)-p.x, dz=lane-p.d;
+        // Aim a short stride ahead so the walker follows each bend of the
+        // painted path instead of cutting straight across the hillside.
+        const hillside=arriving || (visit && !approach);
+        const dz=hillside?clamp(lane-p.d,-.45,.45):lane-p.d;
+        const dx=(hillside?spur(goal.x,p.d+dz):goal.x)-p.x;
         const length=Math.hypot(dx,dz);
         // Cover distant stretches briskly, then take readable steps at
         // the landmark. Keep the gait legible even on a long crossing.
         let speed=Math.abs(dx)>10?7:3.35;
         if (goal.kind==='wander') speed=1.05;
-        if (goal.kind==='call' || goal.kind==='join') speed=8;
+        if (arriving || goal.kind==='rest' || goal.kind==='call' || goal.kind==='join') speed=8;
         if (goal.kind==='dance'||goal.kind==='slide')speed=Math.max(6,Math.abs(dx)*3.8);
         if (goal.path) speed=Math.max(goal.place===toiletX?6.4:3.45,Math.abs(dx)*3.6);
         const move=Math.min(length,dt*speed);
@@ -351,7 +357,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
             p.y=floor(p.x,p.d)+1;
             launch(4.8,12.1,springAt(p.x,p.d));
           }
-          if (kind==='visit') {p.look=2; facing=.1; p.hop=.46; wait=4;}
+          if (kind==='visit' || kind==='arrive') {p.look=2; facing=.1; p.hop=.46; wait=4;}
           if (kind==='apple' || kind==='visit' || kind==='swim') returnTo=p.x;
           done?.();
           if (kind==='call' || kind==='join') {p.look=1.2; facing=0;}

@@ -360,25 +360,29 @@ for (const width of [320,768]) test('nest families show resting friends and lock
   await page.setViewportSize({width,height:width===320?640:1024});
   const name='W'.repeat(18);
   await openPlay(page,{stars:3,play:{eggs:[1,1,0]},pets:[{},{kind:6,name,away:true},{kind:1},{kind:7}]});
-  await page.locator('.worldTabs [data-tab=friends]').tap();
+  await page.locator('.gardenFoot .openCottages').tap();
   const first=page.locator('.family').first();
-  await expect(page.getByRole('button',{name:'Furblings',exact:true})).toBeInViewport();
-  await expect(page.locator('.pageTitle h2')).toHaveText('My Furblings · 4/24');
+  await expect(page.locator('#houseTitle')).toHaveText('Cottages · 4/24');
   await expect(page.getByLabel('Furbling name')).toBeVisible();
   await expect(page.locator('.family')).toHaveCount(6);
-  await expect(first.locator('h3')).toContainText('Little Sprouts 2/3');
+  await expect(first.locator('.familyTitle')).toContainText('Little Sprouts 2/3');
   await expect(first.locator('[data-member="1"]')).toContainText(name+'Resting');
   await expect(first.locator('.missing')).toContainText('Diamond');
   await expect(page.locator('.missing svg')).toHaveCount(16);
   await expect(page.locator('.nestHint')).toContainText('Diamond · Little Sprouts');
-  await expect(page.locator('.nestHint button')).toContainText('Go to Care');
+  await expect(page.locator('.nestHint button')).toContainText('Egg Machine');
+  await first.tap();
   await page.locator('[data-visit="1"]').tap();
+  await page.locator('[data-all]').tap();
   await expect(first.locator('[data-member="1"]')).toContainText(name+'Playing');
   await expect(page.locator('#gardenCount')).toHaveText('4 playing');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-  expect(await page.locator('.trio>div').evaluateAll(cards=>cards.every(c=>c.scrollWidth<=c.clientWidth))).toBe(true);
+  expect(await page.locator('.trio>span').evaluateAll(cards=>cards.every(c=>c.scrollWidth<=c.clientWidth))).toBe(true);
   await page.locator('.nestHint button').tap();
-  await expect(page.locator('.stations')).toBeVisible();
+  await expect(page).toHaveURL(/#world$/);
+  if (await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
+    await expect(page.locator('.hatchery')).toBeVisible({timeout:20000});
+  }
 });
 
 test('a final crack celebrates one sticker and advances the hint after rename and reload',async({page})=>{
@@ -388,8 +392,9 @@ test('a final crack celebrates one sticker and advances the hint after rename an
   const stickers=page.locator('.earned').filter({hasText:'Little Sprouts family'});
   await tap('.worldTabs [data-tab=stickers]');
   await expect(stickers).toHaveCount(0);
-  await tap('.worldTabs [data-tab=friends]');
-  await tap('.nestHint [data-room=eggs]');
+  await tap('.pageTitle .openCottages');
+  await tap('.worldTabs [data-tab=care]');
+  await tap('[data-room=eggs]');
   await tap('[data-do=crack]');
   await expect(page.locator('#petTitle')).toContainText('Frost hatched!');
   await expect(page.locator('.familyPrize')).toBeInViewport({ratio:1});
@@ -397,12 +402,12 @@ test('a final crack celebrates one sticker and advances the hint after rename an
   await expect(page.locator('.familyPrize')).toContainText('Stickers');
   await tap('.worldTabs [data-tab=stickers]');
   await expect(stickers).toHaveCount(1);
-  await tap('.worldTabs [data-tab=friends]');
+  await tap('.pageTitle .openCottages');
   await page.locator('#nickname').fill('<b>Snowdrop</b>');
   await tap('#naming button');
   await page.reload();
   await page.goto('/#friends');
-  await expect(page.locator('.family.complete h3')).toContainText('Little Sprouts 3/3');
+  await expect(page.locator('.family.complete .familyTitle')).toContainText('Little Sprouts 3/3');
   await expect(page.locator('.family.complete [data-member] b')).toHaveText(['Pebble','Honey','<b>Snowdrop</b>']);
   await expect(page.locator('.nestHint')).toContainText('Silver · Cloud Hoppers');
   await tap('.worldTabs [data-tab=stickers]');
@@ -485,7 +490,7 @@ test('friends show their own needs and greet returning residents',async({page})=
     await page.locator('[data-pal="'+i+'"]').tap();
     await expect(page.locator('.requested')).toContainText(label);
   }
-  await page.locator('.worldTabs [data-tab=friends]').tap();
+  await page.locator('.gardenFoot .openCottages').tap();
   await page.locator('[data-visit="4"]').tap();
   await page.locator('.worldTabs [data-tab=play]').tap();
   await expect(page.locator('.bubble')).toHaveText('Pip says hi to Plum!');
@@ -500,7 +505,7 @@ test('offers pause in dialogs, outside Play and with reduced motion',async({page
   await page.clock.fastForward(12000);
   await expect(offer).toHaveCount(0);
   await page.locator('#settings [data-close]').tap();
-  await page.locator('.worldTabs [data-tab=friends]').tap();
+  await page.locator('.gardenFoot .openCottages').tap();
   await page.clock.fastForward(12000);
   await expect(offer).toHaveCount(0);
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -537,7 +542,8 @@ test('collecting a third trip gift unlocks Explorer for the helper who went',asy
   await page.locator('[data-task=collect]').tap();
   await expect(page.locator('#traitNews')).toContainText('Mochi unlocked Explorer!');
   await expect(page.locator('#traitNews')).toContainText('Explores the Dew flowers for soap.');
-  await page.locator('.worldTabs [data-tab=friends]').tap();
+  await page.locator('.worldTabs [data-tab=play]').tap();
+  await page.locator('.gardenFoot .openCottages').tap();
   await expect(page.locator('.badges').nth(0)).toBeEmpty();
   await expect(page.locator('.badges').nth(1)).toContainText('Explorer');
 });
@@ -555,7 +561,7 @@ for (const [width,height] of [[320,640],[1024,768]]) {
     await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
     await expect(notice).toBeEmpty({timeout:1000});
     await expect(play).toBeVisible();
-    await page.locator('.worldTabs [data-tab=friends]').tap();
+    await page.locator('.gardenFoot .openCottages').tap();
     await expect(page.locator('.badges')).toContainText('Ball star');
   });
 }
@@ -580,7 +586,7 @@ test('a friend’s next hint, discovery and badge follow them through a visit an
   const tap=selector=>page.locator(selector).tap();
   const card=page.locator('.friendCard').first();
   const news=page.locator('#traitNews');
-  await tap('.worldTabs [data-tab=friends]');
+  await tap('.gardenFoot .openCottages');
   const mochi=page.locator('.friendCard').nth(1).locator('summary');
   await expect(card.locator('summary')).toContainText('Play catch once more');
   await expect(mochi).toContainText('Tap Group hug');
@@ -593,7 +599,7 @@ test('a friend’s next hint, discovery and badge follow them through a visit an
   await page.clock.fastForward(6500);
   await tap('[data-move=catch]');
   await expect(news).toBeEmpty();
-  await tap('.worldTabs [data-tab=friends]');
+  await tap('.gardenFoot .openCottages');
   await tap('[data-visit="0"]');
   await expect(card.locator('summary')).toContainText('Ball star');
   await expect(mochi).toContainText('Tap Hug in Play');
@@ -704,4 +710,33 @@ test('the guide shows fruit for Fishing while the Orchard trip brings juice',asy
   await expect(step).toHaveText('Pick fruit');
   await expect(page.locator('[data-stock=juice] b')).toHaveText('1');
   await expect(page.locator('[data-stock=fruit] b')).toHaveText('0');
+});
+
+test('old Friends links open Cottages, including full houses, the last player and star eggs',async({page})=>{
+  await openPlay(page,{stars:3,play:{eggs:[1,1,1]}});
+  await page.goto('/#friends');
+  await expect(page).toHaveURL(/#cottages$/);
+  await expect(page.locator('[data-tab=friends]')).toHaveCount(0);
+  await page.locator('[data-house="0"]').press('Enter');
+  await expect(page.locator('#gardenCount')).toContainText('3 at home');
+  await expect(page.locator('.residents [data-visit]')).toHaveText(['Call out','Call out','Call out']);
+  await page.locator('[data-all]').press('Enter');
+  await page.getByRole('button',{name:/Star Furblings/}).press('Enter');
+  await expect(page.locator('[data-visit="0"]')).toBeDisabled();
+  await page.locator('[data-hatch]').press('Enter');
+  await expect(page.locator('#petTitle')).toContainText('Mochi hatched!');
+});
+
+test('a hatchling joins the right cottage and names the friend who went home',async({page})=>{
+  await openPlay(page,{stars:35,pets:[{},{},{},{},{},{}],play:{ready:1,cracks:2}});
+  await page.locator('.worldTabs [data-tab=care]').tap();
+  await page.locator('[data-room=eggs]').tap();
+  await page.locator('[data-do=crack]').tap();
+  await expect(page.locator('#petTitle')).toContainText('Mochi went home to rest.');
+  await page.goto('/#cottages');
+  await page.reload();
+  await expect(page.locator('[data-house="0"]')).toContainText('PebblePlaying');
+  await expect(page.locator('[data-friend="1"]')).toContainText('Resting');
+  await page.locator('[data-house="0"]').tap();
+  await expect(page.locator('[data-friend="6"]')).toHaveAttribute('aria-pressed','true');
 });
