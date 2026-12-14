@@ -47,7 +47,7 @@ function album(state) {
         <span class="trio">${f.kinds.map((kind,tier)=>{
           const slot=state.pets.findIndex(p=>p.kind===kind);
           return slot<0 ? `<span class="missing">${silhouette(kind)}<b>${treasures[tier]}</b>Unhatched</span>` :
-            `<span data-member="${slot}">${residentArt(p)}<b></b><span></span></span>`;
+            `<span data-member="${slot}">${residentArt(state.pets[slot])}<b></b><span></span></span>`;
         }).join('')}</span>
         <small>${occupancy(state,f)} at home · Visit ›</small>
       </button>`;
