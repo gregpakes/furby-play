@@ -16,9 +16,8 @@ export const cottageThemes=[
 const cream=0xfff3d5,gold=0xffc54a,rose=0xff7099,mint=0x66efd7;
 const sides=[-1,1];
 
-// Build the curved pieces once. All of the ornaments are batched with the
-// furniture in the active cottage, including the coloured glass on the lamps.
-export function ornaments({round,leaf,star,box,ring}) {
+// Shared ornament shapes for the rooflines and the bedrooms.
+export function cottageShapes(round) {
   const bow=new T.TorusGeometry(1,.108,8,32,Math.PI);
   const jewel=new T.OctahedronGeometry();
   const flame=new T.Shape();
@@ -37,6 +36,25 @@ export function ornaments({round,leaf,star,box,ring}) {
   moon.bezierCurveTo(.12,-.85,-.49,.46,.45,.9);
   const crescent=new T.ExtrudeGeometry(moon,{depth:.16,bevelThickness:.06,bevelSize:.04,bevelSegments:2});
 
+  function flameCharm(add,u,v,w,r,colour) {
+    add(ember,colour,u,v,w,r,r,r);
+    add(ember,gold,u,v-r*.22,w+.2*r,r*.72,r*.7,r*.72);
+    add(ember,cream,u,v-r*.47,w+.41*r,r*.37,r*.42,r*.37);
+  }
+  function cloud(add,u,v,w,r) {
+    add(round,cream,u,v,w,r,r*.45,r*.48);
+    add(round,cream,u-.2*r,v+.26*r,w,.51*r,.54*r,.46*r);
+    add(round,cream,u+.42*r,v+.16*r,w,.4*r,.47*r,.44*r);
+  }
+  function rainbow(add,u,v,w,r,spacing) {
+    for(const [i,c] of [rose,gold,mint,0xbfa1ff].entries())
+      add(bow,c,u,v,w,r-spacing*i);
+  }
+  return {rainbow,jewel,flameCharm,crescent,cloud};
+}
+
+export function ornaments({round,leaf,star,box,ring}) {
+  const {rainbow,jewel,flameCharm,crescent,cloud}=cottageShapes(round);
   return function decorate(add,{motif,roof,trim},side) {
     const x=side*2.77,y=3.35,z=-2.22;
     // The central ornament hangs between two smaller charms.
@@ -77,12 +95,9 @@ export function ornaments({round,leaf,star,box,ring}) {
           add(round,cream,lamp+.385*t,1.94+.055*t*t,-.044-.206*t*t,.094,.075,.084);
         break;
       case 'cloud':
-        for(const [i,c] of [rose,gold,mint,0xbfa1ff].entries()){
-          const r=.82-.145*i;
-          add(bow,c,x,y-.24,z,r,r,r);
-        }
-        for(const s of sides)cloud(x+.66*s,y-.29,z+.1,.38);
-        cloud(lamp,1.72,-.58,.63);
+        rainbow(add,x,y-.24,z,.82,.145);
+        for(const s of sides)cloud(add,x+.66*s,y-.29,z+.1,.38);
+        cloud(add,lamp,1.72,-.58,.63);
         break;
       case 'paw':
         for(const [u,v,w,r] of [[x,y,z,.75],[lamp,1.75,-.58,.56]]){
@@ -118,11 +133,8 @@ export function ornaments({round,leaf,star,box,ring}) {
         add(star,cream,lamp+.2,1.94,-.49,.17,.17,.17);
         break;
       case 'flame':
-        for(const [u,v,w,r] of [[x,y,z,.83],[lamp,1.78,-.66,.64]]){
-          add(ember,roof,u,v,w,r,r,r);
-          add(ember,gold,u,v-r*.22,w+.2*r,r*.72,r*.7,r*.72);
-          add(ember,cream,u,v-r*.47,w+.41*r,r*.37,r*.42,r*.37);
-        }
+        flameCharm(add,x,y,z,.83,roof);
+        flameCharm(add,lamp,1.78,-.66,.64,roof);
         break;
       case 'planet':
         add(round,side<0?0x9d81ff:0xff76a9,x,y,z+.2,.62,.62,.48);
@@ -139,11 +151,6 @@ export function ornaments({round,leaf,star,box,ring}) {
           add(round,0xffdd4a,u,v,w,.61*r,.61*r,.25*r);
           add(round,cream,u,v,w+.18*r,.41*r,.41*r,.12*r);
         }
-    }
-    function cloud(u,v,w,r){
-      add(round,cream,u,v,w,r,r*.45,r*.48);
-      add(round,cream,u-.2*r,v+.26*r,w,.51*r,.54*r,.46*r);
-      add(round,cream,u+.42*r,v+.16*r,w,.4*r,.47*r,.44*r);
     }
   };
 }

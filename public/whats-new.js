@@ -4,8 +4,8 @@ import { landmark, supplyIcon } from './landmarks.js';
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${petArt(6)}
-    <div><h4>Eight family bedrooms</h4>
-      Visit a cottage in <b>World</b> to find matching quilts and family decorations, from the Little Sprouts’ vines to the Cloud Hoppers’ rainbows.
+    <div><h4>Eight family cottages</h4>
+      Spot the Cloud Hoppers’ rainbow roof or the Wild Whiskers’ cat ears in <b>World</b>, then tap a cottage to see its matching bedroom and each Furbling’s own quilt.
       Tap a Furbling and choose <b>Go to bed</b>, or try <b>Walk in</b> and <b>Tuck in</b> inside their cottage.
     </div>
   </section>

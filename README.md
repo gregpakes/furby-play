@@ -68,7 +68,7 @@ Open **World** and swipe sideways to explore eleven places from Windmill Hill to
 
 Furblings from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
-Tap a cottage or its sign to zoom through the door. Each family has its own decorations, from the Royal Stars’ jewelled crowns to the Moon Moths’ crescent lamps. The three quilts match the colours of the Furblings who sleep there. The six star Furblings live in **Star Buds** and **Sunbeams**. Choose **Family** for **Call out**, **Send home** and names. A lit window means someone is home. A purple sign with 💤 shows how many are asleep.
+Follow the family decorations along the trail. Look for the Wild Whiskers’ cat ears, the Royal Stars’ jewelled crown or the Moon Moths’ wings. Tap a cottage or its sign to zoom through the door into a matching bedroom. The three quilts match the colours of the Furblings who sleep there. The six star Furblings live in **Star Buds** and **Sunbeams**. Choose **Family** for **Call out**, **Send home** and names. A lit window means someone is home. A purple sign with 💤 shows how many are asleep.
 
 **Bedtime** · Tap a Furbling or press **I**, then choose **Go to bed**. Your Furbling walks home and gets tucked in automatically. To do it yourself, tap their cottage, choose **Walk in** on their bed and then **Tuck in**. You can also choose your Furbling’s cottage in **Backpack → Cottages** and use **Walk up the hill**.
 

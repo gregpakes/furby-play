@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { trail } from './trail.js';
 import { pinna } from './plumage.js';
 import { radialTexture } from './shapes.js';
-import { ornaments } from './bedroom-themes.js';
+import { ornaments } from './cottage-themes.js';
 
 // A single reusable room above the trail. Keep the resident's actual plush
 // model, including its colours and markings, throughout the visit.

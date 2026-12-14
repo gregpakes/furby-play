@@ -40,6 +40,16 @@ export const terrain=(x,z)=>{
   const bank=clamp((hill-4)/7,0,1);
   let h=level(x)+.027*depth+hill*(.149+.10*bank)*
     (1+.37*Math.sin(x*.34+z*.31)+.19*Math.sin(x*.66-z*.21));
+  // A gentle approach keeps both sides of the doorway above ground and
+  // leaves room for the family sign above the roof on shorter screens.
+  if(z<-4)for(const centre of cottages){
+    const dx=Math.abs(x-centre);
+    if(dx>=4)continue;
+    const dz=z-trail(centre)-doorstep+1;
+    const garden=clamp((4-dx)/2.4,0,1)*clamp((7-Math.abs(dz))/5,0,1);
+    h+=(level(centre)+1.55-.21*dz-h)*garden*garden*(3-2*garden);
+    break;
+  }
   // Level the terrace under the stage and blend the lip into the bank.
   const terrace=clamp(8.2-Math.abs(x-theatreX),0,1)*clamp(-z-.48,0,1)*clamp(z+8.9,0,1);
   h+=(.06-h)*terrace;

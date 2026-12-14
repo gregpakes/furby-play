@@ -4,7 +4,7 @@ import { trail, terrain, level, shore, pond, water, tree, caps, clamp, libraryX,
 import { pool } from './water.js';
 import { landscape, groundTexture } from './landscape.js';
 import { landmarks } from './landmarks.js';
-import { cottageThemes } from './bedroom-themes.js';
+import { buildCottages } from './cottages.js';
 
 export function scenery(world,shapes) {
   const {plant,round,leaf,bud,stem,box,cone,part,group,egg}=shapes;
@@ -66,11 +66,11 @@ export function scenery(world,shapes) {
   function patch(cx){
     // Keep the central grid fine for feet and shadows. Stretch the last
     // rows over the distant slopes instead of tessellating empty pastures.
-    const ground=new T.PlaneGeometry(8,20,36,80);
+    const ground=new T.PlaneGeometry(8,22,36,88);
     const pos=ground.attributes.position, colors=[];
     for(let i=0;i<pos.count;i++){
-      const x=pos.getX(i)+cx, row=-pos.getY(i);
-      const z=row-.5+2*Math.max(0,row-6)+1.5*Math.min(0,row+5)+16*Math.min(0,row+9);
+      const x=pos.getX(i)+cx, row=-1-pos.getY(i);
+      const z=row-.5+2*Math.max(0,row-6)+1.5*Math.min(0,row+5)+10*Math.min(0,row+11);
       const d=z-trail(x);
       ground.attributes.uv.setY(i,(17.5-z)/36);
       const color=grass.clone().lerp(sunny,.27+.15*Math.cos(x*1.9-z)+.15*Math.sin(z*2));
@@ -192,45 +192,7 @@ export function scenery(world,shapes) {
     }
   }
 
-  // Each cottage has a winding footpath and room for a visitor at the door.
-  const homes=[];
-  for (const [i,x] of cottages.entries()) {
-    const size=.92+.09*Math.sin(x),theme=cottageThemes[i];
-    const z=trail(x)+doorstep-2.17,y=terrain(x,z)-.17;
-    const place=(shape,c,dx,dy,dz,w,h,d,rz=0)=>plant(shape,c,x+dx*size,y+dy*size,z+dz*size,w*size,h*size,d*size,rz);
-    place(stem,0xffedba,0,1,0,1.18,2.28,1.18);
-    place(round,0xffd38d,0,2,0,1.65,.21,1.65);
-    place(art.roof,theme.roof,0,2.08,0,1.68,1.54,1.68);
-    for(const side of [-1,1]) {
-      place(leaf,side===1?0x99df35:0x2bc28b,.22*side,3.68,0,.18,.49,.17,-side*.97);
-    }
-    place(stem,0xffb166,-.84,3.03,-.39,.21,1.23,.21);
-    place(stem,0xfff4cd,-.84,3.67,-.39,.28,.17,.28);
-    place(round,0xd77642,0,.65,1.115,.53,.87,.139);
-    place(round,0xffbd41,-.235,.62,1.315,.084,.084,.085);
-    place(round,0xffe48d,0,2.59,1.72,.493,.5,.235);
-    place(round,0x9e5333,0,.56,1.186,.41,.74,.125);
-    for(let step=0;step<3;step++){
-      const front=z+1.41+step*.46;
-      plant(round,step%2?0xffcb83:0xf3b367,x,terrain(x,front)+.025,front,.59,.085,.29);
-    }
-    place(round,0x904834,0,2.59,1.81,.426,.43,.19);
-    const pane=part(scene,round,0x52cfff,x,y+2.59*size,z+1.928*size,.335*size,.333*size,.119*size);
-    pane.material=pane.material.clone();
-    homes.push({x,y,z,size,theme,light(on) {
-      pane.material.color.set(on?0xffeb75:0x52cfff);
-      pane.material.emissive.set(on?0xffb631:0x000000);
-    }});
-    place(box,0xfff6cc,0,2.59,2.043,.061,.68,.051);
-    place(box,0xfff6cc,0,2.59,2.043,.68,.061,.051);
-    for(const s of [-1,1]) {
-      place(round,0xfff5bb,.91*s,2.56,1.23,.21,.177,.182);
-      place(round,0xfff5bb,.49*s,3.22,1.01,.154,.17,.19);
-      place(round,0x39c989,.94*s,.13,1.16,.54,.49,.52);
-      place(round,0x883b36,.86*s,1.21,.79,.29,.325,.177);
-      place(round,0x72e3ff,.863*s,1.21,.825,.245,.276,.171);
-    }
-  }
+  const homes=buildCottages(scene,shapes,art.roof);
   const springs=new Map();
   function responsive(x,z,strength,build) {
     const deform=shapes.spring(x,terrain(x,z),z,build);

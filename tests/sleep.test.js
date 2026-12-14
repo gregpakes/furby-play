@@ -1,7 +1,8 @@
 import test from 'node:test';
 import * as T from 'three';
 import { bedroom } from '../meadow/bedroom.js';
-import { cottageThemes } from '../meadow/bedroom-themes.js';
+import { buildCottages } from '../meadow/cottages.js';
+import { landscape } from '../meadow/landscape.js';
 import { shapes } from '../meadow/shapes.js';
 import { meadowAppearance } from '../public/art.js';
 import assert from 'node:assert/strict';
@@ -69,7 +70,26 @@ test('tiredness builds slowly and stays with the selected resident',()=>{
   assert.equal(a.energy,25);
 });
 
-test('switching cottages changes the decor and keeps all 24 quilts matched to their owners',()=>{
+test('each family has matching decor outside and inside, a visible light and three personalised quilts',()=>{
+  const world=new T.Scene(),kit=shapes();
+  const houses=buildCottages(world,kit,landscape().roof);
+  kit.batch(world);
+  world.updateMatrixWorld();
+  assert.deepEqual(houses.map(({theme},i)=>[homes[i].icon,theme.motif]),[
+    ['🌱','sprout'],['☁️','cloud'],['🐾','paw'],['🌟','crown'],
+    ['🦋','moth'],['🔥','flame'],['⭐','planet'],['☀️','sun']
+  ]);
+  for(const {x,y,z,size,theme,light} of houses){
+    // Look through the top right quarter of the attic window from the path.
+    const origin=new T.Vector3(x+.14*size,y+2.73*size,z+6*size);
+    const ray=new T.Raycaster(origin,new T.Vector3(0,0,-1));
+    const [hit]=ray.intersectObjects(world.children,false);
+    light(true);
+    assert.equal(hit.object.material.emissive.getHex(),0xffb631,theme.motif);
+    light(false);
+    assert.equal(hit.object.material.emissive.getHex(),0,theme.motif);
+  }
+
   const scene=new T.Scene(),camera=new T.PerspectiveCamera();
   scene.fog=new T.Fog();
   const room=bedroom(scene,shapes(),(x,y)=>({x,y}));
@@ -82,13 +102,9 @@ test('switching cottages changes the decor and keeps all 24 quilts matched to th
     return colour.getHexString();
   }
   const fabric=(meshes,x,z)=>colourAt(meshes,new T.Vector3(x,100,z),new T.Vector3(0,-1,0));
-  const cottages=homes.map((home,i)=>({...home,theme:cottageThemes[i]}));
-  assert.deepEqual(cottages.map(({icon,theme})=>[icon,theme.motif]),[
-    ['🌱','sprout'],['☁️','cloud'],['🐾','paw'],['🌟','crown'],
-    ['🦋','moth'],['🔥','flame'],['⭐','planet'],['☀️','sun']
-  ]);
-  for(const home of [...cottages,cottages[0]]){
-    const beds=home.kinds.map(kind=>({kind,...meadowAppearance(kind),button:{style:{}}}));
+  for(const i of [...houses.keys(),0]){
+    const home=houses[i];
+    const beds=homes[i].kinds.map(kind=>({kind,...meadowAppearance(kind),button:{style:{}}}));
     room.enter(home,beds,true);
     room.update(camera,[],[],0,true);
     scene.updateMatrixWorld();

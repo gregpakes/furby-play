@@ -228,7 +228,7 @@ export function start(canvas,cast,{signs,placeThoughts,counts,openBedroom,wakeFr
   }
   function placeSigns() {
     homes.forEach(({x,y,z,size},i)=>{
-      const roof=project(x,y+4*size,z);
+      const roof=project(x,y+4.35*size,z);
       const sign=signs[i];
       const hidden=inRoom() || roof.x<0 || roof.x>w;
       if (sign.hidden!==hidden) sign.hidden=hidden;
@@ -354,7 +354,7 @@ export function start(canvas,cast,{signs,placeThoughts,counts,openBedroom,wakeFr
     if (cannon.hit(ray.ray)) return visit(cannonX,openCannon);
     for (const [i,{x,y,z,size}] of homes.entries()) {
       const centre=project(x,y+1.8*size,z);
-      const radius=Math.max(22,centre.y-project(x,y+3.8*size,z).y);
+      const radius=Math.max(22,centre.y-project(x,y+4.05*size,z).y);
       if (Math.hypot(q.x-centre.x,(q.y-centre.y)*.89)<radius) return openBedroom(i);
     }
     rouse();
