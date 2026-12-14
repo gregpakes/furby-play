@@ -367,7 +367,7 @@ export function activities(connection, light, tones, restoreLight) {
   const pages = el('primary').querySelectorAll('[data-page]');
   const defaults = {remote:'play',world:'world',games:'games',entertainment:'piano',furbish:'furbish'};
   function route() {
-    const hash = location.hash.slice(1);
+    const hash = location.hash==='#meadow'?'world':location.hash.slice(1);
     const page = Object.hasOwn(defaults,hash) ? hash : 'remote';
     for (const button of pages) {
       if (button.dataset.page===page) button.setAttribute('aria-current','page');

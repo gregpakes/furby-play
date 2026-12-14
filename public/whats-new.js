@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${landmark('tree')}
+    <div><h4>3D Meadow</h4>
+      Open <b>World → 3D Meadow</b> to explore a winding path with your friend.
+      Pick an apple, bounce on a mushroom or splash in Lily Pond!
+    </div>
+  </section>
   <section>${landmark('fishing')}
     <div><h4>Connect during a game</h4>
       If you connect for the first time during a game, the greeting waits until you open <b>Remote</b>.

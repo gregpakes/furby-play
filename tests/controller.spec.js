@@ -2854,3 +2854,17 @@ test('connected care plays one matching prompt per supply and accepts a differen
   expect(s.pets[0].sick).toBe(false);
   expect(s.today).toEqual(['food','clean']);
 });
+
+test('a connected head pat gives the active friend a hug in 3D Meadow',async({page})=>{
+  await page.setViewportSize({width:540,height:390});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  await page.locator('.meadowOpen').tap();
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
+    await expect(page.locator('#meadow [role=status]')).toContainText('WebGL 2');
+    return;
+  }
+  await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:12000});
+  await page.evaluate(()=>{report([33,0,0]);report([33,0,1]);});
+  await expect(page.locator('#meadow [role=status]')).toHaveText('Big hugs!');
+});

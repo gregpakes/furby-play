@@ -10,6 +10,7 @@ Use the navigation bar at the top on tablets or the bottom on phones. The links 
 | --- | --- |
 | [Remote](https://furby-play.com/#remote) | Change the [antenna light](#remote), play reactions or [choose a personality](#choose-a-personality). |
 | [World](https://furby-play.com/#world) | [Explore the village](#village), [care for Pip](#care), hatch friends and [choose who joins the village](#friends). |
+| [3D Meadow](https://furby-play.com/#meadow) | [Explore the trail](#3d-meadow), fling your friend and bounce into Lily Pond. |
 | [Games](https://furby-play.com/#games) | [Earn stars in four games](#games) or play five rounds of Furby says. |
 | [Entertainment](https://furby-play.com/#entertainment) | Play the [Piano](#rainbow-piano), join in with [Songs](#sing-along-with-furby) or visit [Movie Theatre](#movie-theatre). On phones, tap **Media**. |
 | [Furbish](https://furby-play.com/#furbish) | Search the [Dictionary](#furbish-dictionary) or guess the meaning of a word in [Practice](#practice). |
@@ -132,6 +133,16 @@ Friends keep their traits when you rename them, send them away or restore a save
 ### Stickers and daily stars
 
 In the village, **Today’s list** gives one star each for giving a snack, washing a friend and winning one of the [four games that award stars](#games). Complete all three for two bonus stars. The list resets each local day. **World → Stickers** tracks longer goals, including game wins, hatchlings and words mastered in Furbish.
+
+### 3D Meadow
+
+Open **World → 3D Meadow** to try a 3D playground with your active friend. Swipe sideways to explore six places from Windmill Hill to Rainbow Ridge. Your friend can wander nearby while you look around. Tap the target to find them or the horn to call them over.
+
+Tap the path to walk, tap your friend for a hug or drag and flick them into the air. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the same care meters as Village. The preview uses one character model with your friend’s colours. Tap **Village** to get back to the map and clubs.
+
+On a keyboard, use the left and right arrows to explore, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. The meadow needs WebGL 2. The rest of World works without it.
+
+![Pip between the apple tree and a springy mushroom in 3D Meadow](docs/meadow-3d.webp)
 
 ### Care
 
@@ -385,6 +396,8 @@ npm run dev
 ```
 
 Run `npm run icons` after changing the mascot to regenerate the Home Screen PNGs.
+
+`npm ci` and `npm run check` build the Three.js module for 3D Meadow. Run `npm run build:meadow` after editing files in `meadow/` and reload `/#meadow`. Only that view requests the generated `public/meadow.min.js` bundle.
 
 The test suite runs Node tests and exercises the local Worker in Chromium and WebKit with simulated Bluetooth. Localhost works for development. An ordinary HTTP address on a home network does not give an iPad the secure context required for Web Bluetooth.
 

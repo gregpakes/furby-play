@@ -15,6 +15,7 @@ import { gardenMarkup, gardenView, bondText } from './garden.js';
 import { clubs, startGame } from './games.js';
 import { enableSound, previewChime } from './sound.js';
 import { stations, startCare } from './care.js';
+import { meadow } from './meadow.js';
 
 const el = id => document.getElementById(id);
 const tabs = {home:'Village', care:'Care', friends:'Friends', stickers:'Stickers'};
@@ -113,7 +114,7 @@ export function world(connection, light, navigate) {
   let newsTimer;
   const toy = connection.toy;
   let tab = 'home';
-  let game, room, garden, valley, reactions, pausedPlace, dailyTimer;
+  let game, room, garden, valley, meadowView, reactions, pausedPlace, dailyTimer;
   const announced = new WeakSet();
   const declined = new WeakSet();
   let residents = gardenFriends(state);
@@ -127,7 +128,7 @@ export function world(connection, light, navigate) {
 
   root.innerHTML = `<div class="worldTabs"><nav class="subnav" aria-label="Furby World">${Object.entries(tabs).map(([id,title]) =>
     `<button data-tab="${id}">${title}</button>`).join('')}
-    </nav><h2 id="gamesTitle" hidden></h2><button data-page="games" hidden>‹ All games</button><b id="stars"></b></div>
+    </nav><h2 id="gamesTitle" hidden></h2><button data-page="games" hidden>‹ All games</button><button class="meadowOpen" data-page="meadow" hidden>3D Meadow</button><b id="stars"></b></div>
     <div id="island"></div>
     <div id="traitNews" role="status" aria-atomic="true"></div>
     <p id="saveWarning" role="status" hidden>Progress lasts for this visit only. Safari couldn’t save it.</p>
@@ -211,6 +212,8 @@ export function world(connection, light, navigate) {
   function leaveScene() {
     petting?.stop();
     petting=null;
+    meadowView?.stop();
+    meadowView=null;
     clearTimeout(dailyTimer);
     reactions?.abort();
     valley?.stop();
@@ -219,6 +222,10 @@ export function world(connection, light, navigate) {
     garden = null;
   }
   function home() {
+    if (location.hash==='#meadow') {
+      meadowView=meadow(island,state,connection,store);
+      return;
+    }
     if (!valley) mount();
     else valley.select(null);
     friendPanel(false);
@@ -430,7 +437,8 @@ export function world(connection, light, navigate) {
     for (const button of root.querySelectorAll('.worldTabs [data-tab]')) {
       button.setAttribute('aria-pressed',String(button.dataset.tab === tab));
     }
-    root.querySelector('.worldTabs [data-page]').hidden = tab!=='games';
+    root.querySelector('.meadowOpen').hidden = tab!=='home';
+    root.querySelector('.worldTabs [data-page=games]').hidden = tab!=='games';
     el('gamesTitle').hidden = tab!=='games';
     if (!root.hidden) ({home, care, games:menu, friends:collection, stickers})[tab]();
     else island.replaceChildren();
@@ -629,6 +637,7 @@ export function world(connection, light, navigate) {
 
   function touch(parts, words, side, styled) {
     if (root.hidden) return false;
+    if (meadowView) {meadowView.touch(parts);return true;}
     if (petting) petting.touch(parts);
     else if (room) room.touch(parts);
     else if (game) game.touch(parts,side);
@@ -660,6 +669,7 @@ export function world(connection, light, navigate) {
 
   function pause() {
     clearNews();
+    if (meadowView) return meadowView.pause(true);
     if (petting) return petting.cancel();
     if (valley) pausedPlace=valley.selected;
     leaveScene();
@@ -679,6 +689,7 @@ export function world(connection, light, navigate) {
   }
   function sync() {
     if (root.hidden) return;
+    if (meadowView) return meadowView.pause(document.hidden || !!document.querySelector('dialog[open]'));
     if (document.hidden || document.querySelector('dialog[open]')) pause();
     else if (petting) return;
     else if (room) {
@@ -740,7 +751,7 @@ export function world(connection, light, navigate) {
     gardenFriends:()=>gardenFriends(state).map(i=>state.pets[i].kind),
     get style(){ return state.style; },
     get visible(){ return !root.hidden; },
-    get inActivity(){ return !!(game || room || petting); },
+    get inActivity(){ return !!(game || room || petting || meadowView); },
     get garden(){ return snacks || valley?.selected ? null : garden; },
     get index(){ return friend().kind; },
     pose: direction => game?.pose?.(direction)};

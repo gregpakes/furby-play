@@ -1,0 +1,56 @@
+import {test,expect} from './fixtures.js';
+import {worldKey} from '../public/progress.js';
+
+test.use({viewport:{width:540,height:390},reducedMotion:'reduce'});
+
+test('Village loads 3D on demand, pans independently and shares care progress',async({page})=>{
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  let loaded=false;
+  page.on('request',req=>{if (req.url().endsWith('/meadow.min.js')) loaded=true;});
+  await page.goto('/#world');
+  const enter=page.getByRole('button',{name:'3D Meadow'});
+  await expect(enter).toBeVisible();
+  expect(loaded).toBe(false);
+  const supported=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
+  await enter.tap();
+  const view=page.locator('#meadow');
+  if (supported) {
+    await expect(view).toHaveAttribute('data-ready','true',{timeout:12000});
+    await view.locator('[data-meadow=right]').tap();
+    await expect(view.locator('strong')).toHaveText('Mushroom Grove');
+    await view.locator('[data-meadow=find]').tap();
+    await expect(view.locator('strong')).toHaveText('Apple Orchard');
+    await view.locator('[data-meadow=help]').tap();
+    await page.keyboard.press('a');
+    await expect(view.locator('.meadowHelp')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await view.locator('[data-meadow=apple]').tap();
+    await expect(view.locator('output')).toHaveText('1',{timeout:12000});
+    const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey);
+    expect(saved.today).toContain('food');
+  } else {
+    await expect(view.locator('[role=status]')).toContainText('WebGL 2');
+  }
+  expect(loaded).toBe(true);
+  await view.locator('[data-page=world]').tap();
+  await expect(view).toHaveCount(0);
+  await expect(enter).toBeVisible();
+  if (supported) await expect(page.locator('#stars')).toContainText('1');
+  expect(errors).toEqual([]);
+});
+
+test('a browser without WebGL can return from a direct link to Village',async({page})=>{
+  await page.addInitScript(()=>{
+    const get=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...args){
+      return type==='webgl2'?null:get.call(this,type,...args);
+    };
+  });
+  await page.goto('/#meadow');
+  await page.locator('#meadow canvas').tap();
+  await expect(page.locator('#meadow [role=status]')).toContainText('WebGL 2');
+  await expect(page.locator('.meadowActions')).toBeHidden();
+  await page.locator('#meadow [data-page=world]').tap();
+  await expect(page.locator('.habitat')).toBeVisible();
+});

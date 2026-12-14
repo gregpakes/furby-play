@@ -1,0 +1,96 @@
+import * as T from 'three';
+
+// Shared smooth primitives. Scenery is batched by shape and stretch of trail.
+export function shapes() {
+  const egg=new T.SphereGeometry(1,18,12);
+  const round=new T.SphereGeometry(1,14,10);
+  const leaf=new T.SphereGeometry(1,9,6);
+  const pos=leaf.attributes.position;
+  for (let i=0;i<pos.count;i++) {
+    const y=pos.getY(i);
+    pos.setXYZ(i,pos.getX(i)*(1-y*.42),y,pos.getZ(i)+.27*y*y);
+  }
+  leaf.computeVertexNormals();
+  const bud=new T.SphereGeometry(1,7,5);
+  const stem=new T.CylinderGeometry(.78,1,1,12);
+  const box=new T.BoxGeometry();
+  const cone=new T.ConeGeometry(1,1,14);
+  const cap=new T.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2);
+  const ring=new T.TorusGeometry(1,.06,6,48);
+  // Tint the underside of the larger forms and warm their sunlit edges.
+  for (const geometry of [round,leaf,egg,cap]) {
+    const heights=geometry.attributes.position, tints=[];
+    for(let i=0;i<heights.count;i++) {
+      const y=heights.getY(i);
+      const light=geometry===leaf?.91-.3*y:.88+.34*y;
+      tints.push(light,light,light*.76+.18);
+    }
+    geometry.setAttribute('color',new T.Float32BufferAttribute(tints,3));
+  }
+  const paint=new T.MeshPhongMaterial({shininess:19,specular:0x3e342c});
+  const tinted=paint.clone();
+  tinted.vertexColors=true;
+  const gloss=new T.MeshPhongMaterial({shininess:42,specular:0x47413c});
+  const palette=new Map();
+  function material(color,shiny) {
+    const key=color+':'+shiny;
+    if (!palette.has(key)) {
+      const m=(shiny?gloss:paint).clone();
+      m.color.set(color);
+      palette.set(key,m);
+    }
+    return palette.get(key);
+  }
+  function group(parent,x=0,y=0,z=0) {
+    const obj=new T.Group();
+    obj.position.set(x,y,z);
+    parent.add(obj);
+    return obj;
+  }
+  function part(parent,shape,color,x,y,z,w,h=w,d=w,shiny=false) {
+    const obj=new T.Mesh(shape,material(color,shiny));
+    obj.position.set(x,y,z);
+    obj.scale.set(w,h,d);
+    parent.add(obj);
+    return obj;
+  }
+  const squads=new Map();
+  const temp=new T.Object3D();
+  function plant(shape,color,x,y,z,w,h=w,d=w,rz=0,ry=0,rx=0) {
+    const key=shape.id+':'+Math.floor((x+4)/8)+':'+(z<-6?'far':'near');
+    if (!squads.has(key)) squads.set(key,{shape,items:[]});
+    temp.position.set(x,y,z);
+    temp.rotation.set(rx,ry,rz,'YXZ');
+    temp.scale.set(w,h,d);
+    temp.updateMatrix();
+    squads.get(key).items.push([temp.matrix.clone(),new T.Color(color)]);
+  }
+  function batch(scene) {
+    for (const {shape,items} of squads.values()) {
+      const mesh=new T.InstancedMesh(shape,shape.attributes.color?tinted:paint,items.length);
+      mesh.castShadow=true;
+      mesh.receiveShadow=true;
+      items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c);});
+      scene.add(mesh);
+    }
+    squads.clear();
+  }
+  return {egg,round,leaf,bud,stem,box,cone,cap,ring,part,group,plant,batch};
+}
+
+export function shadow(parent) {
+  const data=new Uint8Array(64*64*4);
+  for(let i=0;i<4096;i++) {
+    const r=Math.hypot(i%64-31.5,Math.floor(i/64)-31.5)/32;
+    data.set([255,255,255,Math.round(255*Math.max(0,1-r*r)**2)],i*4);
+  }
+  const map=new T.DataTexture(data,64,64);
+  map.magFilter=T.LinearFilter;
+  map.needsUpdate=true;
+  const mesh=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({
+    map,color:0x562234,transparent:true,depthWrite:false
+  }));
+  mesh.rotation.order='YXZ';
+  parent.add(mesh);
+  return mesh;
+}
