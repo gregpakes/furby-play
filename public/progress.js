@@ -301,15 +301,16 @@ const bathSteps = [...drops,'shampoo','brush','dry'];
 const favouriteTemperatures = ['mild','warm','cool','mild','cool','warm'];
 export const comfyDrop = index => favouriteTemperatures[index%6];
 
-export function bathStep(state,action) {
-  const p = state.pets[state.active];
+export function bathStep(state,action,p=state.pets[state.active]) {
   if ((!p.bath || drops.includes(p.bath)) && drops.includes(action)) {
     p.bath = action===comfyDrop(p.kind) ? 'shampoo' : action;
   } else if (p.bath==='shampoo' && action==='head') p.bath='brush';
   else if (p.bath==='brush' && action==='mouth') p.bath='dry';
   else if (p.bath==='dry' && action==='lift') {
     p.bath='';
-    return {done:true, stars:careFor(state,'clean')};
+    // Day visitors can play the same steps without washing a resident.
+    const slot=state.pets.indexOf(p);
+    return {done:true, stars:slot<0?0:careFor(state,'clean',undefined,slot)};
   } else return null;
   return {done:false};
 }

@@ -60,7 +60,7 @@ These styles use existing recordings and lights. Some clips include a yawn or a 
 
 ### Explore World
 
-Open **World** and swipe sideways to explore eight places from Windmill Hill to Rainbow Ridge. Up to six of your friends wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends playing, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
+Open **World** and swipe sideways to explore nine places from Windmill Hill to Rainbow Ridge. Up to six of your friends wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends playing, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
 
 ![Pip, Poppy and Splash by the apple tree in World](docs/meadow-3d.webp)
 
@@ -105,9 +105,11 @@ After feeding one of your friends, tap the **Toilet** and then the bowl to revea
 
 ![The Fireball surprise after a chilli snack in World](docs/meadow-toilet.webp)
 
+One stop past **Food Cannon**, tap the flower shower at the **Cleaning Station**. Pick a temperature, shampoo, brush teeth and dry off. Keep the real Furby dry. Tap the name to switch friends without leaving the shower. Each resident shares their bath progress and daily wash reward with **Care**. Guests play without earning stars.
+
 In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **World sounds** in **Help** or **?**. The sounds pause during movies. A connected toy supplies its own responses.
 
-On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press U to find the Toilet or L to find the Food Cannon. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The 3D scene needs WebGL 2. If WebGL 2 is unavailable, tap **Home** for **Play & care**, **Games** and the other activities.
+On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press U to find the Toilet, L for the Food Cannon or W for the Cleaning Station. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The 3D scene needs WebGL 2. If WebGL 2 is unavailable, tap **Home** for **Play & care**, **Games** and the other activities.
 
 ### Your first trip
 

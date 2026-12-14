@@ -67,7 +67,7 @@ export function meadowSound(enableSound,connection) {
         for(let i=0;i<5;i++)note(.12*i,.14,310+Math.random()*300,1290,.043);
       } else if(phrase++%2===0) {
         const tunes=[[392,494,587,784],[440,523,659,523],[523,659,784,659,587],
-          [587,784,988,880],[392,523,587],[494,587,740,587],[523,659,784,1046],[659,784,988,1175,784]];
+          [587,784,988,880],[392,523,587],[494,587,740,587],[523,659,784,1046],[587,740,880,1175],[659,784,988,1175,784]];
         bells(tunes[place],.26,.039);
       } else {
         for(const i of [0,1,3])note(.16*i,.19,1330+Math.random()*220,2410,.025);
@@ -84,6 +84,16 @@ export function meadowSound(enableSound,connection) {
     }
     switch(kind) {
       case 'open': bells([494,587,740],.086);break;
+      case 'cold':
+        for(let i=0;i<5;i++)voice(.087*i,516,338,.11);
+        break;
+      case 'steam':
+        note(0,.55,810,4750,.35,'noise');voice(.09,394,925);voice(.29,911,486);break;
+      case 'comfy':
+        note(0,.53,3600,1630,.21,'noise');voice(.1,441,668);voice(.31,665,832);break;
+      case 'gargle':
+        for(let i=0;i<11;i++)note(.085*i,.13,215+(i%3)*65,539,.18,'triangle');
+        break;
       case 'bubbles':
         for(let i=0;i<7;i++)note(.079*i,.14,145+i*32,492+i*94,.141);
         break;

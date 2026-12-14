@@ -3,15 +3,16 @@ import { shapes, glint } from './shapes.js';
 import { friend } from './friend.js';
 import { scenery } from './scenery.js';
 import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
-  cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
+  cannonX, toiletX, bathX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { theatre } from './theatre.js';
 import { company } from './company.js';
 import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
+import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled}) {
+export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled,openBath}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -29,7 +30,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const stage=theatre(scene,kit,actors);
   const cannon=foodCannon(scene,kit,served,leverPosition);
   const loo=toilet(scene,kit,settled);
-  const inRoom=()=>stage.busy || cannon.busy || loo.busy;
+  const bath=cleaningStation(scene,kit);
+  const inRoom=()=>stage.busy || cannon.busy || loo.busy || bath.busy;
   const {animate,impact,places,apples}=scenery(scene,kit);
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
@@ -128,7 +130,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   function action(id) {
     if (gesture || stopped || paused) return;
     // The trail buttons return while the camera is still pulling back.
-    if (inRoom() && !['left','right','find','next','toilet','cannon'].includes(id)) return;
+    if (inRoom() && !['left','right','find','next','toilet','cannon','bath'].includes(id)) return;
     // Travel and selection don't interrupt the last part of a bite. The
     // snack keeps its original recipient even when switching quickly.
     if (food.busy && !['left','right','next','find'].includes(id)) return;
@@ -141,6 +143,10 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       focus(p.x);
     } else if (id==='find') focus(p.x);
     else if (id==='call') {focus(cam);gather(cam,current);cue('call');}
+    else if (id==='bath') {
+      if(Math.abs(cam-bathX)<2)openBath();
+      else focus(bathX);
+    }
     else if (id==='toilet') {
       if(Math.abs(cam-toiletX)<2)openToilet();
       else focus(toiletX);
@@ -187,6 +193,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   function tap(q) {
     pointRay(q);
     if (stage.hit(ray)) {screenTap=true;return;}
+    if (bath.hit(ray.ray)) return openBath();
     if (loo.hit(ray.ray)) return openToilet();
     if (cannon.hit(ray.ray)) return openCannon();
     const unit=scale();
@@ -379,16 +386,17 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if (stop!==previousStop) { previousStop=stop;locationChanged(stops[stop][1],stop,stops.length); }
     const night=stage.update(camera,dt,reduced.matches);
     const counter=cannon.update(camera,dt,reduced.matches,night>.5);
-    loo.update(camera,dt,reduced.matches,night>.5 || counter);
+    const washing=bath.update(camera,dt,reduced.matches,night>.5 || counter);
+    loo.update(camera,dt,reduced.matches,night>.5 || counter || washing);
     scene.fog.near+=night*48;
     scene.fog.far+=night*48;
     animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
     look*=Math.exp(-dt*1.25);
     food.draw(dt,reduced.matches);
     if (night>.5) stage.audience(reduced.matches);
-    else if(counter) {
+    else if(counter || washing) {
       actors.forEach((actor,i)=>{actor.visible=i===current;});
-      actors[current].pose(cannon.seat,reduced.matches,0,false);
+      actors[current].pose(washing?bath.seat:cannon.seat,reduced.matches,0,false);
     }
     else for (let i=0;i<members.length;i++) {
       const {p}=members[i];
@@ -409,6 +417,11 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   render(performance.now());
   return {action,
     setView(next){view=next;dirty=true;},
+    nextBather(){choose((current+1)%members.length);},
+    bath(phase,water){
+      focus(cam);
+      bath.set(phase,water);
+    },
     toilet(phase,item,toFood){
       focus(toFood?cannonX:cam);
       loo.set(phase,item);

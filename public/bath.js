@@ -67,35 +67,42 @@ function mixer(current) {
 }
 
 export function startBath(root,state,connection,light,store) {
-  const {toy} = connection;
-  const pet = state.pets[state.active];
-  const target = drops.indexOf(comfyDrop(pet.kind));
-  const lifetime = new AbortController();
-  const {signal} = lifetime;
-  let phase, repeat, dryingTimer, waitForLift;
   root.innerHTML = `<section class="careRoom bath" aria-label="Cleaning station">
     <div class="careScene"><div class="careCall" role="status"></div><div class="props"></div></div>
     <div class="careOptions"></div>
     <div class="careFoot"><span></span> Keep the real Furby dry.</div></section>`;
-  const room = root.querySelector('.bath');
+  return bathControls(root.querySelector('.bath'),state,connection,light,store);
+}
+
+// Share the mixer, toy prompts, lift guard and save transitions with World.
+// Only Care paints the SVG. World supplies a seated actor and preview sounds.
+export function bathControls(room,state,connection,light,store,station) {
+  const pet=station?.pet ?? state.pets[state.active];
+  const {toy} = connection;
+  const target = drops.indexOf(comfyDrop(pet.kind));
+  const lifetime = new AbortController();
+  const {signal} = lifetime;
+  let phase, repeat, dryingTimer, waitForLift;
   const call = room.querySelector('.careCall');
   const options = room.querySelector('.careOptions');
   const hint = room.querySelector('.careFoot span');
 
   function react() {
     if (repeat) toy.respond(repeat,signal);
+    station?.show(phase==='dry'?'gargle':phase,room.dataset.water,repeat);
     // The gargle can move the toy. Require a fresh input after it settles.
-    if (phase==='dry' && toy.readsTouches) {
+    if (phase==='dry' && (toy.readsTouches || station)) {
       clearTimeout(dryingTimer);
       waitForLift = true;
-      call.textContent = 'Gargling… wait for green!';
+      call.textContent = toy.readsTouches?'Gargling… wait for green!':'Gargling…';
       hint.textContent = '';
-      light(3,signal);
+      if (toy.readsTouches) light(3,signal);
       dryingTimer = setTimeout(()=>{
         waitForLift = false;
-        call.textContent = steps.dry[2];
-        hint.textContent = 'Or tap Furby’s tummy or either side.';
-        light(4,signal);
+        call.textContent = toy.readsTouches?steps.dry[2]:'Time to dry off!';
+        hint.textContent = toy.readsTouches?'Or tap Furby’s tummy or either side.':'';
+        if (toy.readsTouches) light(4,signal);
+        station?.show('dry');
       },1600);
     }
   }
@@ -103,14 +110,14 @@ export function startBath(root,state,connection,light,store) {
     clearTimeout(dryingTimer);
     phase = result?.done ? 'clean' : steps[pet.bath] ? pet.bath : 'shower';
     room.dataset.phase = phase;
-    room.querySelector('.props').innerHTML = picture(pet.kind,phase);
+    if (!station) room.querySelector('.props').innerHTML = picture(pet.kind,phase);
     let colour, buttons;
     hint.textContent = '';
     if (phase==='clean') {
       call.textContent = pet.name+' is squeaky clean!'+(result.stars?' +'+result.stars+' ★':'');
       colour = 4;
       repeat = 'whistle';
-      buttons = '<button data-page="world">World</button><button data-room="bath">Wash again</button>';
+      buttons = station?'<button data-again>Wash again</button>':'<button data-page="world">World</button><button data-room="bath">Wash again</button>';
     } else if (phase==='shower') {
       const setting = drops.indexOf(pet.bath);
       const cold = setting<target;
@@ -129,13 +136,16 @@ export function startBath(root,state,connection,light,store) {
       buttons = `<button data-bath="${phase}">${toy.readsTouches?label:phase==='shampoo'?'Shampoo':label}</button>`;
       if (phase==='brush' && toy.readsTouches) hint.textContent = 'Use a finger only.';
     }
-    options.innerHTML = buttons+(repeat && connection.state==='connected' && phase!=='clean' ?
-      '<button data-repeat>Hear again</button>':'');
+    if (station && phase==='dry') buttons+='<button data-repeat>Gargle</button>';
+    else if (repeat && connection.state==='connected' && phase!=='clean') buttons+='<button data-repeat>Hear again</button>';
+    const focused = options.contains(document.activeElement);
+    options.innerHTML = buttons;
+    if (focused) options.querySelector('[aria-pressed=true], [data-bath], [data-again], [data-page]')?.focus({preventScroll:true});
     if (phase!=='dry' || !toy.readsTouches) light(colour,signal);
     react();
   }
   function advance(key) {
-    const result = bathStep(state,key);
+    const result = bathStep(state,key,pet);
     if (!result) return;
     store();
     render(result);
@@ -161,6 +171,7 @@ export function startBath(root,state,connection,light,store) {
     if (d.drop) advance(d.drop);
     else if (d.bath && d.bath===phase) advance(steps[phase][0]);
     else if ('repeat' in d) react();
+    else if ('again' in d && phase==='clean') render();
   },{signal});
   render();
   return {id:'bath',touch,connected:connection.state==='connected',stop(){

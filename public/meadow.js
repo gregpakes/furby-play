@@ -3,6 +3,7 @@ import { meadowAppearance } from './art.js';
 import { enableSound } from './sound.js';
 import { meadowSound } from './meadow-sound.js';
 import { meadowCannon, counterArt } from './meadow-cannon.js';
+import { bathControls } from './bath.js';
 import { meadowToilet } from './meadow-toilet.js';
 
 const paths={
@@ -57,6 +58,15 @@ export function meadow(island,state,connection,store,showMovies,light) {
       <button data-leave>${icon('left')} World</button>
       <div><p aria-live="polite"></p><button data-use></button></div>
     </div>
+    <section class="meadowBath" aria-label="Cleaning Station" hidden>
+      <button data-leave>${icon('left')} World</button>
+      <button data-switch><span></span>${icon('right')}</button>
+      <div class="bathPanel">
+        <div class="careCall" aria-live="polite"></div>
+        <div class="careOptions"></div>
+        <div class="careFoot"><span></span> Keep the real Furby dry.</div>
+      </div>
+    </section>
     ${counterArt(icon)}
     <div class="meadowHelp" hidden>
       <h2>World</h2>
@@ -70,6 +80,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
       <p>Drag an apple from the tree or the apple button. Hover over a friend, then let go to feed them.</p>
       <p>Visit Food Cannon past the Toilet. Tap the cannon, drag in a treat and pull the red handle down. Follow the prompt to help your friend.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn an egg.</p>
+      <p>Past Food Cannon, tap the shower at the Cleaning Station. Tap a drop to start. Keep the real Furby dry.</p>
       <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
       <p>Tap the name to switch friends. Use Find to locate them or Call to gather everyone. Guests don’t earn stars.</p>
       <button data-meadow="sound"></button>
@@ -105,6 +116,39 @@ export function meadow(island,state,connection,store,showMovies,light) {
   let scene,toast,paused=document.hidden || !!document.querySelector('dialog[open]'),watching=false,selected=0;
   const counter=meadowCannon(root,state,connection,store,sound,light,()=>scene,signal);
   const loo=meadowToilet(root,state,connection,store,sound,(...args)=>scene.toilet(...args),signal);
+  const station=root.querySelector('.meadowBath');
+  const switcher=station.querySelector('[data-switch]');
+  let bath;
+  function openBath() {
+    bath?.stop();
+    hint.textContent='';
+    root.classList.add('atBath');
+    station.hidden=false;
+    const friend=cast[selected];
+    const pet=state.pets[friend.slot];
+    switcher.querySelector('span').textContent=picker.querySelector('span').textContent;
+    switcher.setAttribute('aria-label',picker.getAttribute('aria-label'));
+    bath=bathControls(station,state,connection,light,()=>{
+      if (pet) store();
+      root.querySelector('output b').textContent=state.stars;
+    },{
+      pet:pet ?? (friend.guest ??= {kind:friend.style,name:friend.name,bath:''}),
+      show(phase,water,voice){
+        scene.bath(phase,water);
+        sound.cue(phase==='clean'?'shine':voice==='shampoo'?'bubbles':voice,selected);
+      }
+    });
+  }
+  function closeBath() {
+    bath.stop();
+    bath=null;
+    station.hidden=true;
+    root.classList.remove('atBath');
+    scene.bath('');
+    canvas.focus({preventScroll:true});
+  }
+  station.querySelector('[data-leave]').addEventListener('click',closeBath,{signal});
+  switcher.addEventListener('click',()=>{scene.nextBather();openBath();},{signal});
   const cinema=document.getElementById('cinema');
   const playing=new MutationObserver(()=>scene?.playing(cinema.classList.contains('dancing')));
   const bill=cinema.querySelector('.bill');
@@ -140,7 +184,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     }
   },{capture:true,signal});
   function movies(value) {
-    if (!scene || watching===value || counter.active || loo.active || (value && (paused || !panel.hidden))) return;
+    if (!scene || watching===value || counter.active || loo.active || bath || (value && (paused || !panel.hidden))) return;
     watching=value;
     sound.pause(value || paused);
     swipe=null;
@@ -219,7 +263,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     else canvas.focus({preventScroll:true});
   }
   function action(id) {
-    if(loo.active)return;
+    if(loo.active || bath)return;
     if(counter.active)return;
     if (watching) return id==='exitMovies' && movies(false);
     if (id==='movies') return movies(true);
@@ -241,6 +285,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     if (watching) movies(false);
     if (counter.active) counter.close();
     if (loo.active) loo.close();
+    if (bath) closeBath();
     sound.silence();
     scene?.stop();
     scene=null;
@@ -270,6 +315,11 @@ export function meadow(island,state,connection,store,showMovies,light) {
   };
   window.addEventListener('keydown',e=>{
     if (paused || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (bath) {
+      if (e.key==='Escape') closeBath();
+      if (e.key==='n' && !e.repeat) switcher.click();
+      return;
+    }
     if(loo.active) {
       if(e.key==='Escape')loo.close();
       return;
@@ -285,7 +335,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     }
     if (e.key==='Escape' && root.classList.contains('meadowClear')) return action('restore');
     if (e.key==='Escape' && !panel.hidden) return help(false);
-    const id={ArrowLeft:'left',ArrowRight:'right',a:'apple',l:'cannon',u:'toilet',b:'bounce',p:'pond',f:'find',c:'call',h:'heart',t:'toss',n:'next'}[e.key];
+    const id={ArrowLeft:'left',ArrowRight:'right',a:'apple',l:'cannon',u:'toilet',w:'bath',b:'bounce',p:'pond',f:'find',c:'call',h:'heart',t:'toss',n:'next'}[e.key];
     if (id && !e.repeat) {e.preventDefault();sound.start();action(id);}
   },{signal,capture:true});
   canvas.addEventListener('webglcontextlost',unavailable,{signal,once:true});
@@ -296,6 +346,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     scene=start(canvas,cast,{
       report,locationChanged,selectionChanged,view,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
+      openBath(){openBath();station.querySelector('[data-leave]').focus({preventScroll:true});},
       openToilet:loo.open,settled:loo.settled,
       fitMovies(frame){
         cinema.style.setProperty('--movie-width',frame.width+'px');
@@ -310,9 +361,10 @@ export function meadow(island,state,connection,store,showMovies,light) {
     say(notice.textContent || 'Drag an apple to a friend',3600);
   }).catch(error=>{console.error(error);unavailable();});
   return {
-    get inActivity() { return watching || counter.active || loo.active; },
+    get inActivity() { return watching || counter.active || loo.active || !!bath; },
     touch(parts) {
       if(paused)return;
+      if(bath)return bath.touch(parts);
       if(counter.active)return counter.touch(parts);
       if(loo.active)return loo.touch(parts);
       if (parts.includes('mouth')) action('apple');
@@ -324,11 +376,13 @@ export function meadow(island,state,connection,store,showMovies,light) {
       if (notice.textContent && notice.textContent!==lastNotice) say(notice.textContent,5500);
       lastNotice=notice.textContent;
       paused=value;
+      if (!value && bath && station.dataset.phase!=='clean' && bath.connected!==(connection.state==='connected')) openBath();
       counter.pause(value);
       sound.pause(value || !panel.hidden || watching);
       scene?.pause(value || !panel.hidden);
     },
     stop(){
+      bath?.stop();
       document.getElementById('settingsButton').before(connect);
       sound.silence();
       clearTimeout(toast);

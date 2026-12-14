@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(2)}
+    <div><h4>Shower time in World</h4>
+      Tap the <b>Cleaning Station</b> past the <b>Food Cannon</b> in <b>World</b> and find your friend’s favourite shower temperature.
+      Finish the bath here or in <b>Care</b> to earn your daily wash star.
+    </div>
+  </section>
   <section>${petArt(0)}
     <div><h4>Stay on the trail</h4>
       Everything in the <b>Backpack</b> now works inside <b>World</b>. For care, trips, friends and stickers, choose <b>Play &amp; care</b> on <b>Home</b>.

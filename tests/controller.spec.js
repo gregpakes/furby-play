@@ -2956,3 +2956,35 @@ test('Connect Furby pairs on the trail and stays paired when returning Home',asy
   await expect(page.locator('#status')).toHaveText('Connected');
   await expect(page.locator('#connect')).toHaveCount(1);
 });
+
+test('Meadow shower accepts fresh toy reports and buttons when a report is missed',async({page})=>{
+  test.setTimeout(80000);
+  await page.setViewportSize({width:568,height:320});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow'),bath=view.locator('.meadowBath');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.keyboard.press('w');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  await page.keyboard.press('w');
+  await expect(bath).toContainText('antenna');
+  await bath.locator('[data-drop=cold]').tap();
+  await page.evaluate(()=>{report([33,0,0]);report([33,0,64]);report([33,0,64]);});
+  await expect(bath.locator('[data-drop=cool]')).toHaveAttribute('aria-pressed','true');
+  await page.evaluate(()=>{report([33,0,0]);report([33,0,64]);});
+  await expect(bath).toContainText('Pat Furby');
+  await bath.locator('[data-bath=shampoo]').tap();
+  await expect(bath).toContainText('tongue');
+  await page.evaluate(()=>{report([33,0,32]);report([33,0,32]);report([33,0,0,64,1]);});
+  await expect(bath).toContainText('Lift Furby');
+  await page.evaluate(()=>report([33,0,0,64,1]));
+  await expect(bath).toHaveAttribute('data-phase','dry');
+  await page.evaluate(()=>{
+    for(let i=0;i<2;i++){report([33,0,0,0,1]);report([33,0,0,64,1]);}
+  });
+  await expect(bath).toContainText('squeaky clean');
+  await expect(view.locator('output')).toHaveText('1');
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v3')).pets[0].hugs)).toBe(1);
+});
