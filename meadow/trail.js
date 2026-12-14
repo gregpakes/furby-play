@@ -1,10 +1,16 @@
 // Metres along the meadow, vertical height and depth relative to the path.
 // Rendering, picking and the fixed-step simulation share these surfaces.
 export const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
-export const trail=x=>3.08*Math.sin(Math.PI*x/20)+.82*Math.sin(.39*x);
+// Stretch the orchard bend to give the Library its own clearing. The path
+// still passes the theatre and mill at their original depths.
+const extraTrail=30;
+export const trail=x=>{
+  const bend=x+extraTrail*clamp((-x-6)/(12+extraTrail),0,1);
+  return 3.08*Math.sin(Math.PI*bend/20)+.82*Math.sin(.39*bend);
+};
 export const level=x=>.36*Math.sin(x*.25)+.16*Math.cos(x*.53);
-export const millX=-47, theatreX=-24, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, ridgeX=90;
-export const libraryX=-12, libraryZ=-8.2, libraryBase=.54;
+export const millX=-47-extraTrail, theatreX=-24-extraTrail, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, ridgeX=90;
+export const libraryX=theatreX/2, libraryZ=-8.2, libraryBase=.54;
 export const toiletZ=-16, toiletBase=1.65;
 export const toiletPath=d=>toiletX+1.8*Math.sin(2*Math.PI*d/(toiletZ-trail(toiletX)));
 
@@ -19,7 +25,7 @@ function entrance(x) {
 }
 export const tree=-3.45, treeDepth=-4.3;
 export const gripHeight=2.03;
-export const cottages=[-39,2.6,25,60,78];
+export const cottages=[millX+8,2.6,25,60,78];
 export const doorstep=-12.8;
 export const spur=(x,d)=>x+1.08*Math.sin(2*Math.PI*clamp(d/doorstep,0,1));
 export const water=-.35;
@@ -70,7 +76,7 @@ export const stops=[
   [groveX,'Mushroom Grove'],[pond,'Lily Pond'],[toiletX,'Toilet'],[cannonX,'Food Cannon'],[ridgeX,'Rainbow Ridge']
 ];
 export const orchardCap=5.2;
-export const caps=[-35,-15,orchardCap,15.6,19.9,27.6,54,81,88];
+export const caps=[millX+12,theatreX+13,libraryX+13,orchardCap,15.6,19.9,27.6,54,81,88];
 // Three springs carry a friend across the longer valley. Calculate takeoff
 // speed from the actual landing height, including the drop to the pond.
 const chain=new Map([[orchardCap,15.6],[15.6,27.6],[27.6,pond]]);

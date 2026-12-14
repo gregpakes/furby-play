@@ -4,9 +4,20 @@ import { PerspectiveCamera, Scene, Vector3 } from 'three';
 import { cameraDepth, frameTrail } from '../meadow/framing.js';
 import { shapes } from '../meadow/shapes.js';
 import { toilet } from '../meadow/toilet.js';
-import { playground, trail, pathFloor, millX, theatreX, libraryX, toiletX, toiletPath, cannonX, ridgeX, pond, tree, cottages, doorstep } from '../meadow/trail.js';
+import { playground, trail, pathFloor, millX, theatreX, libraryX, libraryZ, toiletX, toiletPath, cannonX, ridgeX, pond, tree, cottages, doorstep } from '../meadow/trail.js';
 
 const tick=sim=>sim.step(1/120);
+
+test('the Library stays out of the orchard and theatre views on a landscape phone',()=>{
+  const aspect=844/390;
+  const camera=new PerspectiveCamera(33,aspect,.1,150);
+  for(const [stop,side] of [[0,-1],[theatreX,1]]) {
+    frameTrail(camera,stop,cameraDepth(aspect,'wide'),0);
+    // The back corner of the book roof extends furthest into the frame.
+    const corner=new Vector3(libraryX-side*4.4,5,libraryZ-5).project(camera);
+    assert.ok(side*corner.x>1);
+  }
+});
 
 test('landmarks wait for real steps, then leave the same friend on the local trail without care',()=>{
   for(const x of [millX,theatreX,libraryX,toiletX,cannonX,ridgeX]) {
