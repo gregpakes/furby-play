@@ -15,6 +15,17 @@ export const updates = `
       Reload older tabs before playing again so your Egglets and new progress stay together.
     </div>
   </section>
+  <section>${landmark('tree')}
+    <div><h4>Ready after one apple</h4>
+      Tap <b>Food Cannon</b> at the <b>Toilet</b>, choose <b>Apple</b> and tap the red handle. Guests can go too, and the Toilet now recognises a grip if you’re already holding your toy.
+    </div>
+  </section>
+  <section>${petArt(1)}
+    <div><h4>Walk this way</h4>
+      In <b>World</b>, watch your friend walk up to each place and back to the trail.
+      Tap the <b>Toilet</b> to see them climb the winding path and hop onto the seat.
+    </div>
+  </section>
   <section><svg viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>
     <div><h4>Antennas up!</h4>
       Every Furby in <b>World</b> now has a pink light-up antenna between its ears.

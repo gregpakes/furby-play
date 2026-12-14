@@ -162,7 +162,8 @@ export function startCare(root, id, state, connection, light, store, welcome) {
     const surprise = recipes[p.meal]?.slice(4) || ['🌈','Rainbow'];
     const seat = `<div class="seat">${icon('potty')}</div>`;
     if (!p.meal) {
-      scene('empty','I need a snack first!',seat,link('cannon'));
+      scene('empty',p.pending?'Finish the '+recipes[p.pending][1]+' game!':'I need a snack first!',seat,link('cannon'),
+        p.pending?'Return to the Food Cannon and follow the prompt.':'Pick a treat, tap Launch and finish the game.');
     } else if (p.flush) {
       scene('flush',surprise[1]+'!',seat+`<div class="surprise">${surprise[0]}</div>`,
         action('flush','Flush!'),'Tap Flush or wiggle Furby’s antenna.');

@@ -2989,3 +2989,32 @@ test('connected Egg Machine accepts one lift and three fresh pats then opens the
   await panel.locator('[data-rename]').tap();
   await expect(page.locator('#nickname')).toHaveValue('Pebble');
 });
+
+test('the World Toilet recognises an existing pickup or a fresh grip and still waits for a separate squeeze',async({page})=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:540,height:390});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(()=>localStorage.setItem('furby.world.v4',JSON.stringify({play:{meal:'snack'}})));
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow');
+  const panel=view.locator('.meadowToilet');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  await page.keyboard.press('u');
+  await page.keyboard.press('u');
+  await expect(panel).toContainText('Lift Furby');
+  await page.evaluate(()=>report([33,0,0,64,1]));
+  await expect(panel).toContainText('squeeze a side');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('u');
+  await expect(panel).toContainText('squeeze a side');
+  await page.evaluate(()=>report([33,0,0,0,1]));
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('u');
+  await expect(panel).toContainText('Lift Furby');
+  await page.evaluate(()=>{report([33,0,4,0,1]);report([33,0,4,0,1]);});
+  await expect(panel).toContainText('squeeze a side');
+  await page.evaluate(()=>report([33,0,12,0,1]));
+  await expect(panel).toContainText('Rainbow!');
+});

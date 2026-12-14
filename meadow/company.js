@@ -65,7 +65,7 @@ export function company(size,emit,random=Math.random) {
       m.clock-=dt;
       if (!near) continue;
       const q=near.p;
-      if (distance<1.66 && ['apple','walk','spring','swim'].includes(near.destination) && !p.look) {
+      if (distance<1.66 && ['apple','walk','spring','swim','approach','depart','visit','return'].includes(near.destination) && !p.look) {
         // Give an approaching friend room, even if we're already standing at
         // their destination. Sidesteps are ambient and never earn care.
         const sign=p.x>=q.x?1:-1;

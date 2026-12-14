@@ -73,13 +73,13 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
     sound.cue('open');
     back.focus({preventScroll:true});
   }
-  function close() {
+  function close(next) {
     phase='';
     drag=null;
     panel.hidden=true;
     root.classList.remove('atEggs');
-    scene().eggs('',contents());
     root.querySelector('canvas').focus({preventScroll:true});
+    scene().eggs('',contents(),next);
   }
   function dispense(turn=0) {
     if(paused || phase!=='idle' || !makeEgg(play))return;
@@ -125,7 +125,7 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
     show('shell',treasures[data.tier]+' egg · '+play.cracks+'/3 · '+(toy.readsTouches?'Pat Furby’s head or tap the shell.':'Tap the shell!'));
     nest.focus({preventScroll:true});
   }
-  back.addEventListener('click',close,{signal});
+  back.addEventListener('click',()=>close(),{signal});
   spin.addEventListener('click',()=>dispense(),{signal});
   nest.addEventListener('click',useNest,{signal});
   basket.addEventListener('click',useNest,{signal});

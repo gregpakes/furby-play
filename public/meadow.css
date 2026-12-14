@@ -155,7 +155,6 @@
 }
 @media(prefers-reduced-motion:no-preference) {
   .meadowMovies #cinema .cinemaBody {animation:screenArrival .7s both}
-  .meadowMovies #cinema.directEntry .cinemaBody {animation:none}
   .meadowMovies #cinema .posters button {animation:revealPoster .29s backwards}
   .meadowMovies #cinema .posters button:nth-child(2) {animation-delay:.046s}
   .meadowMovies #cinema .posters button:nth-child(3) {animation-delay:.092s}

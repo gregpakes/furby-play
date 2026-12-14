@@ -41,6 +41,11 @@ export function meadow(island,state,connection,persist,showMovies,light) {
   // Day visitors keep a new meadow lively without adding pets to the save.
   if (cast.length<2) cast.push({name:'Poppy',coat:'#ff95bd',accent:'#cb3879',style:1});
   if (cast.length<3) cast.push({name:'Splash',coat:'#79dfff',accent:'#2971ce',style:2});
+  // Guests can finish a meal and flush during this visit, independently
+  // of the shared Care save and of each other.
+  for (const friend of cast) {
+    if (friend.slot===undefined) friend.guestPlay={pending:'',step:0,meal:'',flush:false};
+  }
   island.innerHTML=`<section id="meadow" aria-label="World">
     <canvas aria-label="Swipe to explore. Tap the path to walk or fling your friend." tabindex="0"></canvas>
     <div class="meadowBar">
@@ -73,7 +78,7 @@ export function meadow(island,state,connection,persist,showMovies,light) {
       <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with friends. Tap Home for Play &amp; care and Cloud saves.</p>
       <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Tap for a hug or lift a friend by either ear. Flick to throw.</p>
       <p>Drag an apple from the tree or the apple button. Hover over a friend, then let go to feed them.</p>
-      <p>Visit Food Cannon past the Toilet. Tap the cannon, drag in a treat and pull the red handle down. Follow the prompt to help your friend.</p>
+      <p>At the Food Cannon, tap Apple and tap the red handle for a quick meal. With other treats, finish the game first.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn Egglets.</p>
       <p>Bounce from a mushroom into Lily Pond to earn Egglets. Tap the Egglet count to visit the Egg Machine. Spend ${eggCost} Egglets, lay the egg and tap the shell three times.</p>
       <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
@@ -178,7 +183,7 @@ export function meadow(island,state,connection,persist,showMovies,light) {
     swipe=null;
     dragged=false;
     document.body.classList.toggle('meadowMovies',value);
-    cinema.classList.toggle('directEntry',scene.movies(value) && value);
+    scene.movies(value);
     hint.textContent='';
     showMovies(value);
     if (value) {
@@ -229,6 +234,7 @@ export function meadow(island,state,connection,persist,showMovies,light) {
     const action={apple:'food',hug:'joy',splash:'clean'}[kind];
     const before=state.play.egglets;
     let earned=0;
+    if (kind==='apple' && slot===undefined) cast[index].guestPlay.meal ||= 'snack';
     if (action && slot!==undefined) {
       if(springSplash)earn(state.play,'splash');
       earned=careFor(state,action,kind==='apple'?'apple':undefined,slot);
@@ -255,18 +261,21 @@ export function meadow(island,state,connection,persist,showMovies,light) {
   }
   function visit(place) {
     if(!scene || paused || watching || !panel.hidden)return;
-    if(counter.active)counter.close();
-    if(loo.active)loo.close();
-    if(hatchery.active)hatchery.close();
+    // Earning shortcuts use a resident. A guest's own meal and trip to
+    // the Toilet stay with that guest, including on the walk back.
+    const index=hatchery.active?cast.findIndex(member=>member.slot===state.active):selected;
+    const enter=()=>scene.visit(place,index);
     hint.textContent='';
-    scene.visit(place,cast.findIndex(member=>member.slot===state.active));
+    if(counter.active)return counter.close(enter);
+    if(loo.active)return loo.close(enter);
+    if(hatchery.active)return hatchery.close(enter);
+    enter();
   }
   function action(id) {
     if(loo.active || hatchery.active)return;
     if(counter.active)return;
     if (watching) return id==='exitMovies' && movies(false);
     if (id==='machine')return visit(id);
-    if (id==='movies') return movies(true);
     if (id==='sound') {sound.toggle();showSound();return;}
     if (id==='restore' || id==='hide') {
       root.classList.toggle('meadowClear',id==='hide');
@@ -338,6 +347,7 @@ export function meadow(island,state,connection,persist,showMovies,light) {
     }
     if (e.key==='Escape' && root.classList.contains('meadowClear')) return action('restore');
     if (e.key==='Escape' && !panel.hidden) return help(false);
+    if (e.key==='Escape' && scene?.travelling) return action('cancel');
     const id={ArrowLeft:'left',ArrowRight:'right',a:'apple',l:'cannon',u:'toilet',e:'eggs',b:'bounce',p:'pond',f:'find',c:'call',h:'heart',t:'toss',n:'next'}[e.key];
     if (id && !e.repeat) {e.preventDefault();sound.start();action(id);}
   },{signal,capture:true});
@@ -345,13 +355,13 @@ export function meadow(island,state,connection,persist,showMovies,light) {
   canvas.addEventListener('pointerdown',()=>{if (scene) hint.textContent='';},{signal});
   controls.addEventListener('pointerdown',()=>{hint.textContent='';},{signal});
   // Change the version when the interface between World and the cached
-  // renderer changes. This version adds direct visits to activities.
-  import('./meadow.min.js?v=2').then(({start})=>{
+  // renderer changes. This version chains activities after the walk back.
+  import('./meadow.min.js?v=3').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
       report,locationChanged,selectionChanged,view,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
-      hatchery,openToilet:loo.open,settled:loo.settled,
+      hatchery,openToilet:pickedUp=>{hint.textContent='';loo.open(cast[selected],pickedUp);},settled:loo.settled,
       fitMovies(frame){
         cinema.style.setProperty('--movie-width',frame.width+'px');
         cinema.style.setProperty('--movie-centre',frame.centre*100+'%');
@@ -366,12 +376,16 @@ export function meadow(island,state,connection,persist,showMovies,light) {
     say(notice.textContent || 'Drag an apple to a friend',3600);
   }).catch(error=>{console.error(error);unavailable();});
   return {
-    get inActivity() { return watching || counter.active || loo.active || hatchery.active; },
+    get inActivity() { return watching || counter.active || loo.active || hatchery.active || !!scene?.travelling; },
     touch(parts) {
       if(paused)return;
       if(counter.active)return counter.touch(parts);
       if(loo.active)return loo.touch(parts);
       if(hatchery.active)return hatchery.touch(parts);
+      if(scene?.travelling) {
+        if(parts.includes('lift'))scene.pickupOnWalk();
+        return;
+      }
       if (parts.includes('mouth')) action('apple');
       else if (parts.includes('head')||parts.includes('tummy')) action('heart');
       else if (parts.includes('antenna')) action('bounce');
@@ -392,7 +406,6 @@ export function meadow(island,state,connection,persist,showMovies,light) {
       clearTimeout(toast);
       playing.disconnect();
       document.body.classList.remove('inMeadow','meadowMovies');
-      cinema.classList.remove('directEntry');
       cinema.style.removeProperty('--movie-width');
       cinema.style.removeProperty('--movie-centre');
       events.abort();
