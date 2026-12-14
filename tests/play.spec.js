@@ -315,8 +315,8 @@ test('a first visit leads from the Orchard to playing Fishing using one button',
   const guide=page.getByRole('dialog',{name:'How to play'});
   await expect(guide).toContainText('Pick fruit');
   await expect(guide).toContainText('Play Fishing');
-  await guide.getByText('Hatch a friend').scrollIntoViewIfNeeded();
-  await expect(guide.getByText('Hatch a friend')).toBeInViewport();
+  await guide.getByText('Hatch a Furbling').scrollIntoViewIfNeeded();
+  await expect(guide.getByText('Hatch a Furbling')).toBeInViewport();
   await guide.getByRole('button',{name:'Close how to play'}).tap();
   await expect(step).toHaveText('Play Fishing');
   await step.tap();
@@ -362,7 +362,9 @@ for (const width of [320,768]) test('nest families show resting friends and lock
   await openPlay(page,{stars:3,play:{eggs:[1,1,0]},pets:[{},{kind:6,name,away:true},{kind:1},{kind:7}]});
   await page.locator('.worldTabs [data-tab=friends]').tap();
   const first=page.locator('.family').first();
-  await expect(page.locator('.pageTitle h2')).toHaveText('My friends · 4/24');
+  await expect(page.getByRole('button',{name:'Furblings',exact:true})).toBeInViewport();
+  await expect(page.locator('.pageTitle h2')).toHaveText('My Furblings · 4/24');
+  await expect(page.getByLabel('Furbling name')).toBeVisible();
   await expect(page.locator('.family')).toHaveCount(6);
   await expect(first.locator('h3')).toContainText('Little Sprouts 2/3');
   await expect(first.locator('[data-member="1"]')).toContainText(name+'Resting');

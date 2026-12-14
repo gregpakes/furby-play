@@ -163,7 +163,7 @@ test('cloud tips open Save & restore in place and leave cloud saves opt-in',asyn
   page.on('request',r=>{if(r.url().endsWith('/api/save'))requests.push(r.method());});
   await page.goto('/#home');
   const homeTip=page.locator('.homeExtras .saveTip');
-  await expect(homeTip).toContainText('Back up your friends');
+  await expect(homeTip).toContainText('Back up your Furblings');
   await homeTip.tap();
   await expect(page.locator('#saveAdvice')).toContainText('Enable cloud saves');
   await expect(page.locator('#cloudState')).toHaveText('Local only');

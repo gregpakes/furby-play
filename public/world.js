@@ -20,13 +20,13 @@ import { stations, startCare } from './care.js';
 import { meadow } from './meadow.js';
 
 const el = id => document.getElementById(id);
-export const tabs = {play:'Play', care:'Care', trips:'Trips', friends:'Friends', stickers:'Stickers'};
+export const tabs = {play:'Play', care:'Care', trips:'Trips', friends:'Furblings', stickers:'Stickers'};
 const rewards = [
   ...games.map(g => [clubs[g][1],clubs[g][0],s => s.wins[g] > 0]),
   ['🌈','Finish a daily list',s => s.days > 0],
-  ['🐣','Hatch a friend',s => s.pets.length > 1],
+  ['🐣','Hatch a Furbling',s => s.pets.length > 1],
   ['💞','Reach friendship 3',s => s.pets.some(p=>p.hugs >= 10)],
-  ['👑','Six star friends',s => nextStar(s)===starCount],
+  ['👑','Six star Furblings',s => nextStar(s)===starCount],
   ['🏡','Reopen all clubs',s => games.every(id=>s.village.levels[id])],
   ['🏅','Raise a top scout',s => s.pets.some(p=>rank(p)===3)],
   ['🎉','Meet all 24',s => s.pets.length===friends.length],
@@ -186,7 +186,7 @@ export function world(connection, light, navigate, meadowMovies) {
   }
   function eggButton() {
     const count = nextStar(state);
-    if (count === starCount) return '<button data-tab="friends">All six star friends!</button>';
+    if (count === starCount) return '<button data-tab="friends">All six star Furblings!</button>';
     return `<button class="egg" data-${canHatch() ? 'hatch' : 'tab="friends"'}>${petArt(count,true)}
       ${canHatch() ? 'Hatch an egg!' : (friends[count][3]-state.stars) + ' ★ to hatch'}</button>`;
   }
@@ -284,7 +284,7 @@ export function world(connection, light, navigate, meadowMovies) {
         ${snacks?'':'<button data-petting>💗 Pet &amp; cuddle</button>'}
         <button data-room="${next[0]}" class="nextCare">${next[1]} <span>›</span></button>
         <div class="palInfo" hidden></div>
-        <p class="playHint">Club trips and games earn stars. Stars hatch new friends!</p>`;
+        <p class="playHint">Club trips and games earn stars. Stars hatch new Furblings!</p>`;
     panel.querySelector('h2').textContent=snacks?'Snack time':p.name;
     if (!snacks) highlightCare(panel);
     updateBond();
@@ -350,12 +350,12 @@ export function world(connection, light, navigate, meadowMovies) {
   function collection() {
     const kinds = state.pets.map(p=>p.kind);
     for (let i=nextStar(state);i<starCount;i++) kinds.push(i);
-    island.innerHTML = `<div class="pageTitle"><h2>My friends · ${state.pets.length}/${friends.length}</h2>
+    island.innerHTML = `<div class="pageTitle"><h2>My Furblings · ${state.pets.length}/${friends.length}</h2>
       <span id="gardenCount" role="status"></span>${nextStar(state)<starCount ? eggButton() : ''}</div>
       ${familyAlbum(state)}
-      <form id="naming"><label for="nickname">Pet name</label><input id="nickname" maxlength="18" autocomplete="off" required>
+      <form id="naming"><label for="nickname">Furbling name</label><input id="nickname" maxlength="18" autocomplete="off" required>
         <button>Save &amp; play</button></form>
-      <p class="tip">Six friends can play together. Bringing another in gives one a rest.</p>
+      <p class="tip">Six Furblings can play together. Bringing another in gives one a rest.</p>
       <div class="friends">${kinds.map((kind,i) => {
         const f=friends[kind], p=state.pets[i];
         const ready = canHatch() && i === state.pets.length;
@@ -388,7 +388,7 @@ export function world(connection, light, navigate, meadowMovies) {
   }
   function updateCollection(resetName = true) {
     const count = gardenFriends(state).length;
-    el('gardenCount').textContent = count===1 ? 'Keep one friend playing' : count+' playing';
+    el('gardenCount').textContent = count===1 ? 'Keep one Furbling playing' : count+' playing';
     island.querySelectorAll('[data-member]').forEach(member=>{
       const p=state.pets[member.dataset.member];
       member.querySelector('b').textContent=p.name;

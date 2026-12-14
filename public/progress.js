@@ -38,7 +38,7 @@ export const families = [
 export const familyCount = (state,family) => family.kinds.filter(kind=>state.pets.some(p=>p.kind===kind)).length;
 export const nextStar = state => state.pets.filter(p=>p.kind<starCount).length;
 export const games = ['fishing','flying','diving','dance'];
-export const chores = {food:'Give a snack', clean:'Wash a friend', game:'Win a game'};
+export const chores = {food:'Give a snack', clean:'Wash a Furbling', game:'Win a game'};
 export const meters = {food:'Fullness', joy:'Happiness', clean:'Cleanliness', energy:'Energy'};
 export const saveVersion = 4;
 export const worldKey = 'furby.world.v'+saveVersion;

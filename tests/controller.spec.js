@@ -1181,7 +1181,7 @@ test('Furby leads melon, toilet and egg play with simulated sensor packets, no t
   await expect(page.locator('.buddy span')).toHaveText(['Pip','Pebble']);
   await expect(page.locator('.name')).toContainText('Pebble');
   await tap('[data-tab=stickers]');
-  await expect(page.locator('.earned')).toContainText(['Hatch a friend','Pebble']);
+  await expect(page.locator('.earned')).toContainText(['Hatch a Furbling','Pebble']);
 });
 
 test('saved stage survives closing World, a reload, and resuming a part-hatched egg',async({page})=>{
@@ -3259,7 +3259,7 @@ async function readyForToiletTrip(page) {
   return view;
 }
 
-test('a pickup leaving the Food Cannon survives Find friend on the way to the Toilet',async({page})=>{
+test('a pickup leaving the Food Cannon survives Find Furbling on the way to the Toilet',async({page})=>{
   test.setTimeout(90000);
   const view=await readyForToiletTrip(page);
   if (!view) return;
