@@ -270,7 +270,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
       return false;
     }
     if(!places[id].cost && friend.slot===undefined){
-      hint('Choose one of your own friends');
+      hint('Choose one of your own Furblings');
       return false;
     }
     const action=v.levels[id]===0?'Inspect '+places[id].name:

@@ -4,7 +4,7 @@ import { rank, specialty, places, sources } from './village.js';
 const play = {
   catch:{name:'Ball star',icon:'🏐',action:'Play catch',effect:'Throws a sparkling ball.'},
   hug:{name:'Cuddle bug',icon:'🤗',action:'Tap Group hug',effect:'Invites everyone for a hug.'},
-  dance:{name:'Music lover',icon:'🎵',action:'Tap Dance',effect:'Starts dances with all your friends.'}
+  dance:{name:'Music lover',icon:'🎵',action:'Tap Dance',effect:'Starts dances with all your Furblings.'}
 };
 
 // These counters never fall. Deriving discoveries from them also credits
@@ -19,7 +19,7 @@ export function friendTraits(p,solo=false) {
     {id:move,...game,earned:left<=0,
       hint:action+(left===1?' once more':left===2?' twice more':' 3 times')},
     {id:'caring',name:'Caring',icon:'💝',earned:friendshipLevel(p)>=2,
-      hint:'Reach level 2 with snacks and hugs',effect:'Visits a poorly friend to cheer them up.'},
+      hint:'Reach level 2 with snacks and hugs',effect:'Visits a poorly Furbling to cheer them up.'},
     {id:'explorer',name:'Explorer',icon:'🧭',earned:rank(p)>=2,
       hint:p.trips>=2?'Collect 1 more trip gift':'Collect '+(3-p.trips)+' trip gifts',
       effect:'Explores the '+places[sources[item]].name+' for '+item+'.'}
