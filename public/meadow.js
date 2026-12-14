@@ -56,11 +56,11 @@ export function meadow(island,state,connection,persist,showMovies,light) {
     </div>
     <button class="meadowPick" data-meadow="next"><span></span>${icon('right')}</button>
     <div class="meadowActions">
-      <div>
-        <button id="worldMenuButton" disabled aria-label="Backpack" title="Backpack" aria-haspopup="dialog" aria-controls="worldMenu">${icon('bag')}</button>
-        ${control('find','Find friend')}${control('call','Call everyone here')}</div>
-      <div>${control('apple','Pick an apple')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
+      <button id="worldMenuButton" disabled aria-label="Backpack" title="Backpack" aria-haspopup="dialog" aria-controls="worldMenu">${icon('bag')}</button>
+      ${control('find','Find friend')}${control('call','Call everyone here')}
     </div>
+    <!-- The Backpack copies the icons and labels and forwards clicks here. -->
+    <div hidden>${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
     <p role="status">Opening World…</p>
     <div class="meadowToilet" hidden>
       <button data-leave>${icon('left')} World</button>
@@ -77,7 +77,7 @@ export function meadow(island,state,connection,persist,showMovies,light) {
       </fieldset>
       <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with friends. Tap Home for Play &amp; care and Cloud saves.</p>
       <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Tap for a hug or lift a friend by either ear. Flick to throw.</p>
-      <p>Drag an apple from the tree or the apple button. Hover over a friend, then let go to feed them.</p>
+      <p>Tap the tree in Apple Orchard or drag an apple from a branch to a friend. Open the Backpack for Hug and Bounce.</p>
       <p>At the Food Cannon, tap Apple and tap the red handle for a quick meal. With other treats, finish the game first.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn Egglets.</p>
       <p>Bounce from a mushroom into Lily Pond to earn Egglets. Tap the Egglet count to visit the Egg Machine. Spend ${eggCost} Egglets, lay the egg and tap the shell three times.</p>
@@ -355,8 +355,8 @@ export function meadow(island,state,connection,persist,showMovies,light) {
   canvas.addEventListener('pointerdown',()=>{if (scene) hint.textContent='';},{signal});
   controls.addEventListener('pointerdown',()=>{hint.textContent='';},{signal});
   // Change the version when the interface between World and the cached
-  // renderer changes. This version chains activities after the walk back.
-  import('./meadow.min.js?v=3').then(({start})=>{
+  // renderer changes. This version handles apple drags on the canvas only.
+  import('./meadow.min.js?v=4').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
       report,locationChanged,selectionChanged,view,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
@@ -366,7 +366,7 @@ export function meadow(island,state,connection,persist,showMovies,light) {
         cinema.style.setProperty('--movie-width',frame.width+'px');
         cinema.style.setProperty('--movie-centre',frame.centre*100+'%');
       },
-      appleButton:controls.querySelector('[data-meadow=apple]'),cue:sound.cue
+      cue:sound.cue
     });
     if (!scene) return unavailable();
     root.dataset.ready='true';
