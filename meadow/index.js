@@ -358,6 +358,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     if (!e.isPrimary || e.button!==0 || paused || gesture || food.busy) return;
     if (inRoom()) {
       if(bather.busy && bath.grab(e.pointerId,pointRay(point(e)))){
+        e.preventDefault();
         canvas.setPointerCapture(e.pointerId);
         dirty=true;
       }

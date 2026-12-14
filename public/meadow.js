@@ -154,7 +154,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     <button data-meadow="exitMovies">${icon('left')} World</button>
     ${control('restore','Show buttons')}
     <button data-meadow="help" aria-label="How to play in World">?</button>
-  </section>`;
+  </section><div class="libraryBackdrop"></div>`;
   const root=island.firstElementChild;
   // Keep one pairing button and its user-gesture handler across screens.
   const connect=document.getElementById('connect');
@@ -579,9 +579,40 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
   canvas.addEventListener('webglcontextlost',unavailable,{signal,once:true});
   canvas.addEventListener('pointerdown',()=>{if (scene) hint.textContent='';},{signal});
   controls.addEventListener('pointerdown',()=>{hint.textContent='';},{signal});
+  // The Library makes the whole trail inert, so its backdrop sits beside it.
+  const libraryBackdrop=island.querySelector('.libraryBackdrop');
+  const leaveMovies=()=>movies(false);
+  function sceneryExit(target) {
+    if(paused)return;
+    if(reading && target===libraryBackdrop)return closeLibrary;
+    if(target!==canvas)return;
+    if(hatchery.active)return hatchery.close;
+    if(loo.active)return loo.close;
+    if(counter.active)return counter.close;
+    if(!station.hidden)return closeBath;
+    if(watching && !bill.hidden)return leaveMovies;
+  }
+  // The bowl, food challenges and shower tools claim pointerdown with
+  // preventDefault. Only dismiss on a completed tap in the same destination.
+  let scenery;
+  island.addEventListener('pointerdown',e=>{
+    scenery=null;
+    if(!e.isPrimary || e.button!==0 || e.defaultPrevented)return;
+    const exit=sceneryExit(e.target);
+    if(exit)scenery={exit,id:e.pointerId,x:e.clientX,y:e.clientY};
+  },{signal});
+  island.addEventListener('pointermove',e=>{
+    if(scenery?.id===e.pointerId && Math.hypot(e.clientX-scenery.x,e.clientY-scenery.y)>=7)scenery=null;
+  },{signal});
+  island.addEventListener('pointercancel',()=>{scenery=null;},{signal});
+  island.addEventListener('click',e=>{
+    const exit=scenery?.exit;
+    scenery=null;
+    if(exit && e.detail && exit===sceneryExit(e.target))exit();
+  },{signal});
   // Change the version when the interface between World and the cached
-  // renderer changes. Version 9 adds Rainbow Ridge gestures alongside thought bubbles.
-  import('./meadow.min.js?v=9').then(({start})=>{
+  // renderer changes. Version 10 supports Rainbow Ridge gestures and scenery exits.
+  import('./meadow.min.js?v=10').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
       startAtLibrary,reading,openLibrary,report,locationChanged,travelChanged:trailHints,selectionChanged,placeThoughts,view,ridgeCue,stopRidge,
