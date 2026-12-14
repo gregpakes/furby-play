@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(0)}
+    <div><h4>Find your friend on the way</h4>
+      In <b>World</b>, <b>Find friend</b> follows a walk without stopping it, and <b>Escape</b> cancels the next stop even as the camera pulls back.
+      You can lift your toy as soon as you choose <b>Toilet</b> at the <b>Food Cannon</b>.
+    </div>
+  </section>
   <section>${landmark('tree')}
     <div><h4>Ready after one apple</h4>
       Tap <b>Food Cannon</b> at the <b>Toilet</b>, choose <b>Apple</b> and tap the red handle. Guests can go too, and the Toilet now recognises a grip if you’re already holding your toy.
