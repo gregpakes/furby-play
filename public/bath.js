@@ -1,5 +1,6 @@
-import { petArt } from './art.js';
+import { residentArt } from './art.js';
 import { bathStep, comfyDrop, drops } from './progress.js';
+import { showActions } from './action-hints.js';
 
 const steps = {
   shampoo:['head','Pat head','Just right! Pat Furby’s head to shampoo.','comfy',4],
@@ -28,7 +29,7 @@ const soap = `<g class="soap" stroke="#b0447c" stroke-width="4" stroke-linejoin=
   <circle cx="450" cy="206" r="23" fill="#fff0da"/>
   <path d="M450 190L455 201 466 206 455 211 450 222 445 211 434 206 445 201Z" stroke="none" fill="#f69829"/>
  </g>`;
-const foam = `<g fill="white" stroke="#92cbe8" stroke-width="3">
+const foam = `<g class="foam" fill="white" stroke="#92cbe8" stroke-width="3">
   <path d="M202 73Q188 44 219 42Q222 17 251 26Q269 -1 291 25Q322 13 324 45Q355 56 333 77Q313 92 292 71Q268 91 247 72Q224 88 202 73Z"/>
   <circle cx="212" cy="16" r="10"/><circle cx="346" cy="31" r="13"/><circle cx="371" cy="6" r="6"/>
  </g>`;
@@ -39,21 +40,27 @@ const brush = `<g class="toothbrush" stroke-linejoin="round" stroke-width="4">
   <path d="M370 151L453 154" stroke="#ffedfc" stroke-width="7" stroke-linecap="round"/>
   <g fill="#fff" stroke="#86cfea" stroke-width="2"><circle cx="244" cy="128" r="11"/><circle cx="231" cy="112" r="6"/><circle cx="311" cy="122" r="9"/></g>
  </g>`;
-const towel = `<g stroke="#8559c4" stroke-width="4" stroke-linejoin="round">
-  <path d="M200 172Q222 142 328 169L358 289Q321 307 237 295L224 198H185Z" fill="#c0a2ff"/>
-  <path d="M225 180L239 285" stroke="#fff" opacity=".65" stroke-linecap="round" stroke-width="8"/>
-  <path d="M233 267Q287 277 352 264" stroke="#fff1b1" stroke-width="12" fill="none"/>
-  <path d="M278 193L286 211L304 219L286 227L278 245L270 227L252 219L270 211Z" fill="#fff5ca"/>
+const dryer = `<g class="dryer" stroke="#552896" stroke-width="4" stroke-linejoin="round">
+  <path d="M431 119L446 201Q450 218 470 211Q480 209 476 192L459 110Z" fill="#9657ed"/>
+  <path d="M386 81L455 61C536 51 543 158 461 154L386 127Z" fill="#ab6afa"/>
+  <rect x="376" y="79" width="18" height="50" rx="7" fill="#50ede2"/>
+  <circle cx="462" cy="106" r="34" fill="#50ede2"/>
+  <g stroke-linecap="round" fill="none"><path d="M446 94V118M462 86V126M478 94V118"/>
+    <path stroke="#fff" stroke-width="7" d="M366 88L334 80M362 104H315M366 120L334 130"/></g>
  </g>`;
 
-function picture(index,phase) {
+function picture(pet,phase) {
   return `<svg viewBox="0 0 540 318" aria-hidden="true">
     <ellipse cx="268" cy="282" rx="236" ry="26" fill="#6494bf" opacity=".23"/>
     ${shower}
-    <g class="bather"><svg x="166" y="3" width="208" height="206">${petArt(index)}</svg></g>
-    ${phase==='brush'?brush:soap}
+    <g class="bather"><svg x="166" y="3" width="208" height="206">${residentArt(pet)}</svg></g>
+    ${phase==='brush'?brush:phase==='dry'?dryer:soap}
     <image href="bath.svg" x="110" y="164" width="320" height="144"/>
-    ${phase==='shampoo'?foam:phase==='dry'?towel:''}
+    ${phase==='brush'?foam:''}
+    <g class="bathSplash" fill="#8beaff" stroke="#fff" stroke-width="3">
+      <circle cx="160" cy="133" r="12"/><circle cx="180" cy="111" r="7"/>
+      <circle cx="380" cy="93" r="13"/><circle cx="358" cy="81" r="6"/>
+    </g>
     ${phase==='clean'?'<path fill="#ffeb76" stroke="#ecad31" stroke-width="3" d="M135 54L146 84 173 94 146 104 135 134 124 104 97 94 124 84Z M397 16L408 46 435 56 408 66 397 96 386 66 359 56 386 46Z"/>':''}
    </svg>`;
 }
@@ -67,50 +74,91 @@ function mixer(current) {
 }
 
 export function startBath(root,state,connection,light,store) {
-  const {toy} = connection;
-  const pet = state.pets[state.active];
-  const target = drops.indexOf(comfyDrop(pet.kind));
-  const lifetime = new AbortController();
-  const {signal} = lifetime;
-  let phase, repeat, dryingTimer, waitForLift;
   root.innerHTML = `<section class="careRoom bath" aria-label="Cleaning station">
     <div class="careScene"><div class="careCall" role="status"></div><div class="props"></div></div>
     <div class="careOptions"></div>
     <div class="careFoot"><span></span> Keep the real Furby dry.</div></section>`;
-  const room = root.querySelector('.bath');
+  return bathControls(root.querySelector('.bath'),state,connection,light,store);
+}
+
+// Share the mixer, toy prompts, lift guard and save transitions with World.
+// Only Care paints the SVG. World supplies a seated actor and preview sounds.
+export function bathControls(room,state,connection,light,store,station) {
+  const pet=station?.pet ?? state.pets[state.active];
+  const {toy} = connection;
+  const target = drops.indexOf(comfyDrop(pet.kind));
+  const lifetime = new AbortController();
+  const {signal} = lifetime;
+  let phase, repeat, dryingTimer, waitForLift, paused=false;
   const call = room.querySelector('.careCall');
   const options = room.querySelector('.careOptions');
   const hint = room.querySelector('.careFoot span');
+  let suds=0,splashTimer;
+  function hints() {
+    const [screen,physical]={
+      shower:[station?'Turn the dial on the left':'Tap a coloured drop','Move antenna ← cooler · → warmer'+(pet.bath?' · tickle the tummy':'')],
+      shampoo:[station?'Rub the head or tap the pump':toy.readsTouches?'Tap Pat head':'Tap Shampoo','Pat Furby’s head · tickle the tummy'],
+      brush:[station?'Scrub across the mouth':'Tap Brush teeth',
+        'Press the tongue with a finger'+(suds<3?' · pat for more foam':'')+' · tickle the tummy'],
+      dry:[station?'Tap or lift the hairdryer':'Tap Dry off','Lift, shake gently or tap a side or tummy'],
+      clean:[]
+    }[phase];
+    showActions(hint,connection,screen,physical);
+  }
+  function splash() {
+    if(splashTimer)return;
+    toy.respond('giggle',signal);
+    station?.extra('splash');
+    room.classList.add('splashing');
+    splashTimer=setTimeout(()=>{
+      room.classList.remove('splashing');
+      splashTimer=undefined;
+    },850);
+  }
 
+  function readyToDry() {
+    dryingTimer=undefined;
+    // World suspends touch reports in the background. Wait for them to
+    // resume before choosing the prompt and unlocking the lift.
+    if (paused) return;
+    waitForLift=false;
+    call.textContent = toy.readsTouches?'Green! Lift Furby to dry off!':'Time to dry off!';
+    hints();
+    if (toy.readsTouches) light(4,signal);
+    station?.show('dry','right','',target);
+  }
   function react() {
     if (repeat) toy.respond(repeat,signal);
+    const setting=phase==='shower'?drops.indexOf(pet.bath):target;
+    station?.show(phase==='dry'?'gargle':phase,room.dataset.water,repeat,setting);
     // The gargle can move the toy. Require a fresh input after it settles.
-    if (phase==='dry' && toy.readsTouches) {
+    if (phase==='dry' && (toy.readsTouches || station)) {
       clearTimeout(dryingTimer);
       waitForLift = true;
-      call.textContent = 'Gargling… wait for green!';
-      hint.textContent = '';
-      light(3,signal);
-      dryingTimer = setTimeout(()=>{
-        waitForLift = false;
-        call.textContent = steps.dry[2];
-        hint.textContent = 'Or tap Furby’s tummy or either side.';
-        light(4,signal);
-      },1600);
+      call.textContent = toy.readsTouches?'Gargling… wait for green!':'Gargling…';
+      showActions(hint,connection);
+      if (toy.readsTouches) light(3,signal);
+      dryingTimer = setTimeout(readyToDry,1600);
     }
   }
   function render(result) {
     clearTimeout(dryingTimer);
+    waitForLift=false;
     phase = result?.done ? 'clean' : steps[pet.bath] ? pet.bath : 'shower';
+    suds=phase==='brush'?1:0;
+    room.dataset.suds=suds;
+    clearTimeout(splashTimer);
+    splashTimer=undefined;
+    room.classList.remove('splashing');
     room.dataset.phase = phase;
-    room.querySelector('.props').innerHTML = picture(pet.kind,phase);
+    if (!station) room.querySelector('.props').innerHTML = picture(pet,phase);
     let colour, buttons;
-    hint.textContent = '';
+    hints();
     if (phase==='clean') {
       call.textContent = pet.name+' is squeaky clean!'+(result.stars?' +'+result.stars+' ★':'');
       colour = 4;
       repeat = 'whistle';
-      buttons = '<button data-page="world">World</button><button data-room="bath">Wash again</button>';
+      buttons = station?'<button data-again>Wash again</button>':'<button data-page="world">World</button><button data-room="bath">Wash again</button>';
     } else if (phase==='shower') {
       const setting = drops.indexOf(pet.bath);
       const cold = setting<target;
@@ -119,7 +167,6 @@ export function startBath(root,state,connection,light,store) {
       buttons = mixer(pet.bath);
       colour = setting<0?5:cold?6:1;
       repeat = setting<0?'':cold?'cold':'steam';
-      hint.textContent = toy.readsTouches?'Tap a drop or wiggle the antenna.':'Tap a drop to adjust the water.';
     } else {
       room.dataset.water = 'right';
       const [,label,title,voice,led] = steps[phase];
@@ -127,32 +174,49 @@ export function startBath(root,state,connection,light,store) {
       colour = led;
       repeat = voice;
       buttons = `<button data-bath="${phase}">${toy.readsTouches?label:phase==='shampoo'?'Shampoo':label}</button>`;
-      if (phase==='brush' && toy.readsTouches) hint.textContent = 'Use a finger only.';
     }
-    options.innerHTML = buttons+(repeat && connection.state==='connected' && phase!=='clean' ?
-      '<button data-repeat>Hear again</button>':'');
+    if (station) {
+      if(phase==='shampoo')call.textContent='Just right! Shampoo time!';
+      if(phase==='brush')call.textContent='Time to brush teeth!';
+    }
+    if (station && phase==='dry') buttons+='<button data-repeat>Gargle</button>';
+    else if (repeat && connection.state==='connected' && phase!=='clean') buttons+='<button data-repeat>Hear again</button>';
+    const focused = options.contains(document.activeElement);
+    options.innerHTML = buttons;
+    if (focused) (options.querySelector('[aria-pressed=true]') ?? options.querySelector('button'))?.focus({preventScroll:true});
     if (phase!=='dry' || !toy.readsTouches) light(colour,signal);
     react();
   }
   function advance(key) {
-    const result = bathStep(state,key);
+    const result = bathStep(state,key,pet);
     if (!result) return;
     store();
     render(result);
   }
-  function touch(parts) {
-    if (signal.aborted || phase==='clean') return;
+  function touch(parts,antenna=0) {
+    if (signal.aborted || paused || phase==='clean') return;
     if (phase==='shower') {
-      if (!parts.includes('antenna')) return;
+      if (!parts.includes('antenna')) {
+        if(pet.bath && parts.includes('tummy'))splash();
+        return;
+      }
       const i = drops.indexOf(pet.bath);
-      advance(drops[i+(i<target?1:-1)]);
+      const next=antenna?(i<0?2:i)+antenna:i+(i<target?1:-1);
+      if(drops[next])advance(drops[next]);
       return;
     }
     if (phase==='dry' && waitForLift) return;
     const action = steps[phase][0];
     // Like the toilet and egg nest, accept a new grip without a pickup report.
-    const grip = phase==='dry' && (parts.includes('side') || parts.includes('tummy'));
-    if (parts.includes(action) || grip) advance(action);
+    const grip = phase==='dry' && ['side','tummy','shake'].some(part=>parts.includes(part));
+    if (parts.includes(action) || grip) return advance(action);
+    if (phase==='brush' && parts.includes('head') && suds<3) {
+      room.dataset.suds=++suds;
+      toy.respond('shampoo',signal);
+      station?.extra('foam',suds);
+      if(station)call.textContent=suds===2?'More bubbles!':'Foam party!';
+      hints();
+    } else if (parts.includes('tummy')) splash();
   }
   room.addEventListener('click',event=>{
     const button = event.target.closest('button');
@@ -161,10 +225,21 @@ export function startBath(root,state,connection,light,store) {
     if (d.drop) advance(d.drop);
     else if (d.bath && d.bath===phase) advance(steps[phase][0]);
     else if ('repeat' in d) react();
+    else if ('again' in d && phase==='clean') render();
   },{signal});
   render();
-  return {id:'bath',touch,connected:connection.state==='connected',stop(){
+  function gesture(step,setting) {
+    if (signal.aborted || step!==phase || step==='clean' || (step==='dry' && waitForLift)) return;
+    advance(step==='shower'?drops[setting]:steps[step][0]);
+  }
+  function pause(value) {
+    paused=value;
+    if (!paused && waitForLift && dryingTimer===undefined) readyToDry();
+  }
+  return {id:'bath',touch,gesture,pause,connected:connection.state==='connected',stop(){
     clearTimeout(dryingTimer);
+    clearTimeout(splashTimer);
+    room.classList.remove('splashing');
     lifetime.abort();
   }};
 }

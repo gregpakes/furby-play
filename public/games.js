@@ -1,5 +1,5 @@
 import { music } from './sound.js';
-import { petArt } from './art.js';
+import { residentArt } from './art.js';
 
 export const clubs = {
   fishing: ['Fishing', '🎣', 'Pull the tail or tap Reel when the float dips. Catch 3 fish.'],
@@ -174,7 +174,7 @@ export function startGame(root, game, active, setLight, connection, complete) {
   }
 
   if (game === 'flying') {
-    stage.innerHTML = `<div class="pilot">${petArt(active)}</div><div class="fall">⭐</div>`;
+    stage.innerHTML = `<div class="pilot">${residentArt(active)}</div><div class="fall">⭐</div>`;
     const pilot = stage.firstElementChild;
     const star = stage.lastElementChild;
     let lane = 1;
@@ -307,7 +307,7 @@ export function startGame(root, game, active, setLight, connection, complete) {
       ['side','Squeeze my sides!', 'askSqueeze', 3],
       ['tail','Pull my tail!', 'askTail', 6]
     ];
-    stage.innerHTML = `<div class="dancer">${petArt(active)}</div>`;
+    stage.innerHTML = `<div class="dancer">${residentArt(active)}</div>`;
     controls.innerHTML = moves.map(([part,label]) =>
       `<button data-input="${part}">${label}</button>`).join('');
     const order = [0,1,2];
@@ -346,7 +346,7 @@ export function startGame(root, game, active, setLight, connection, complete) {
     let next = 0;
     let watching;
     const notes = [0,2,4];
-    stage.innerHTML = `<div class="dancer">${petArt(active)}</div>`;
+    stage.innerHTML = `<div class="dancer">${residentArt(active)}</div>`;
     controls.innerHTML = steps.map((label,i) =>
       `<button data-input="${pads[i]}">${label}</button>`).join('');
     function flash(i) {

@@ -94,7 +94,7 @@ export function gather(state,id,now=Date.now()) {
   v.bag[item] = count(v.bag[item]+amount);
   p.trips = count(p.trips+1);
   if (places[id].cost) {
-    p.clean = Math.max(0,p.clean-15);
+    p.clean = Math.max(0,p.clean-2);
     p.food = Math.max(0,p.food-10);
     if (p.clean<=25) p.sick=true;
     state.stars++;
