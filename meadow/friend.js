@@ -4,6 +4,20 @@ import { shadow } from './shapes.js';
 import { eye } from './eyes.js';
 import { pinna, plush } from './plumage.js';
 
+// Interpolate in world space so the same actor reaches the seat and
+// retraces the hop when the camera pulls back, even on a quick exit.
+export function seatPose(p,seat,k,arc) {
+  if (k===1) return seat;
+  const x=p.x+(seat.x-p.x)*k;
+  const z=trail(p.x)+p.d;
+  const turn=seat.yaw-p.yaw;
+  return {...seat,x,d:z+(trail(seat.x)+seat.d-z)*k-trail(x),
+    y:p.y+(seat.y-p.y)*k+arc*Math.sin(Math.PI*k),
+    seatHeight:p.y+((seat.seatHeight??.634)-p.y)*k,
+    yaw:p.yaw+Math.atan2(Math.sin(turn),Math.cos(turn))*k,
+    pitch:(seat.pitch??0)*k,size:1+(seat.size-1)*k};
+}
+
 export function friend(scene,shapes,{coat,accent,style,nest}) {
   const {part,egg,group}=shapes;
   const character=group(scene),root=group(character),body=group(root);
@@ -12,6 +26,15 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
   const marker=part(character,shapes.ring,0xffe55c,0,0,0,.81,.59,.65);
   const fleece=plush(coat,accent,style);
   body.add(fleece);
+  // Root the antenna in the fleece, behind the forehead crest.
+  part(body,shapes.stem,0xffd4ef,0,.78,0,.052,.3,.052,true);
+  const bulb=new T.Mesh(shapes.round,new T.MeshPhongMaterial({
+    color:0xff70ac,emissive:0xb42158,specular:0xffffff,shininess:24
+  }));
+  bulb.name='antennaBulb';
+  bulb.position.y=.95;
+  bulb.scale.setScalar(.12);
+  body.add(bulb);
   const {angle,grip,geometry,material}=pinna(coat,accent,style);
   const ears=[],eyes=[],feet=[];
   const iris=[0x42d398,0x9167e8,0xffb629,0x1bc5cb,0xfa7b47,0x84cf29][style];
@@ -90,7 +113,7 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     const size=p.seated?p.size??.64:1;
     root.scale.setScalar(size);
     root.position.set(p.x,p.y+.82*size+bob+(p.wet?.055*Math.sin(5*t):0),trail(p.x)+p.d);
-    root.rotation.set(0,p.yaw,p.roll,'ZXY');
+    root.rotation.set(p.pitch??0,p.yaw,p.roll,'ZXY');
     body.position.y=breath-p.squash*.69;
     body.scale.set(1+p.squash*.43,1+breath-p.squash,1+p.squash*.46);
     const curious=!p.offer && !quiet && p.action==='idle' && !p.look;

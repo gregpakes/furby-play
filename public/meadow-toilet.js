@@ -1,3 +1,4 @@
+import { eggCost } from './egglets.js';
 import { careStep,recipes } from './progress.js';
 
 // Both entrances use the same meal, pending surprise and egg inventory as
@@ -9,56 +10,72 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
   const button=panel.querySelector('[data-use]');
   const canvas=root.querySelector('canvas');
   const toy=connection.toy;
-  let phase='',press,earned=0;
+  let phase='',press,earned=0,gain=0,play,guest;
   function controls(next) {
     phase=next;
-    const surprise=recipes[state.play.meal]?.[5] || 'Rainbow';
+    const surprise=recipes[play.meal]?.[5] || 'Rainbow';
+    const mealTip=play.pending?'Finish the '+recipes[play.pending][1]+' game in the Food Cannon.':
+      'Hungry! Tap Apple in the Food Cannon, then tap the red handle.';
+    const funded=play.egglets>=eggCost || play.ready;
     const [message,label]={
-      empty:['Hungry! Feed a friend first.','Food Cannon'],
-      hold:['Lift Furby above the bowl. Keep Furby off the glass.', 'I’m holding Furby'],
-      ready:[toy.readsTouches?'Gently squeeze a side or tap the bowl.':'Tap the bowl to help Furby go.','Help Furby go'],
+      empty:[mealTip,'Food Cannon'],
+      hold:['Lift Furby away from the screen or tap “I’m holding Furby”.', 'I’m holding Furby'],
+      ready:[toy.readsTouches?'Now squeeze a side or tap the bowl.':'Tap the bowl to help Furby go.','Help Furby go'],
       reveal:['What’s in the bubbles?'],
       prize:[surprise+'! '+(toy.readsTouches?'Wiggle the antenna or tap Flush.':'Swipe down to flush.'),'Flush'],
       swirl:['Whoosh!'],
-      clean:['+'+earned+' ★ · '+state.play.egglets+' Egglets · Visit the Egg Machine past Food Cannon','Back to World']
+      clean:guest?['All clean! Guests play without earning Egglets.','Back to World']:
+        ['+'+gain+' Egglets · '+play.egglets+' Egglets total · +'+earned+' ★',funded?'Egg Machine':'Food Cannon']
     }[next];
+    if(next==='empty')button.dataset.station='cannon';
+    else if(next==='clean' && !guest)button.dataset.station=funded?'machine':'cannon';
+    else delete button.dataset.station;
     help.textContent=message;
     button.hidden=!label;
     button.textContent=label??'';
   }
-  function open() {
+  function open(friend,pickedUp) {
+    guest=!!friend.guestPlay;
+    play=friend.guestPlay??state.play;
     root.classList.add('atToilet');
     panel.hidden=false;
-    const start=toy.readsTouches?'hold':'ready';
-    controls(state.play.flush?'prize':state.play.meal?start:'empty');
-    setScene(phase,state.play.meal);
+    const start=toy.readsTouches && !pickedUp && !toy.holding?'hold':'ready';
+    controls(play.flush?'prize':play.meal?start:'empty');
+    setScene(phase,play.meal);
     if(phase==='hold')toy.respond('toiletTime',signal);
+    if(phase==='ready' && toy.readsTouches)toy.respond('squeezePlease',signal);
     sound.cue('open');
     exit.focus({preventScroll:true});
   }
-  function close(toFood=false) {
+  function close(next) {
     phase='';
     press=null;
     panel.hidden=true;
     root.classList.remove('atToilet');
-    setScene('',null,toFood);
     canvas.focus({preventScroll:true});
+    setScene('',null,next);
   }
   function use() {
-    if(phase==='clean')return close();
-    if(phase==='empty')return close(true);
+    if(phase==='clean' && guest)return close();
     if(phase==='hold') {
       controls('ready');
-      setScene(phase,state.play.meal);
+      setScene(phase,play.meal);
       toy.respond('squeezePlease',signal);
       return;
     }
     if(phase!=='ready' && phase!=='prize')return;
     const flushing=phase==='prize';
-    const meal=state.play.meal;
-    earned=careStep(state,flushing?'flush':'squeeze');
-    store();
-    root.querySelector('output b').textContent=state.stars;
+    const meal=play.meal;
+    if(guest) {
+      play.flush=!flushing;
+      if(flushing)play.meal='';
+    } else {
+      const before=play.egglets;
+      earned=careStep(state,flushing?'flush':'squeeze');
+      gain=play.egglets-before;
+      store();
+      root.querySelector('output b').textContent=state.stars;
+    }
     controls(flushing?'swirl':'reveal');
     setScene(phase,meal);
     sound.cue(flushing?'flush':'bubbles');
@@ -87,10 +104,11 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
       if(next==='prize')toy.respond('finished',signal);
     },
     touch(parts) {
-      // A pickup is only a cue to ask for a squeeze. It cannot tell us
-      // where the toy is, so players can confirm with the button as well.
-      if(phase==='hold' && parts.includes('lift'))use();
-      else if(phase==='ready' && (parts.includes('side') || parts.includes('tummy')))use();
+      // Some pickups only register a grip. One packet can confirm the
+      // pickup OR help Furby go, never both.
+      const grip=parts.includes('side') || parts.includes('tummy');
+      if(phase==='hold' && (parts.includes('lift') || grip))use();
+      else if(phase==='ready' && grip)use();
       else if(phase==='prize' && parts.includes('antenna'))use();
     }
   };

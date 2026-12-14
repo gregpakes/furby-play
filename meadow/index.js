@@ -1,9 +1,9 @@
 import * as T from 'three';
 import { shapes, glint } from './shapes.js';
-import { friend } from './friend.js';
+import { friend, seatPose } from './friend.js';
 import { scenery } from './scenery.js';
-import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
-  eggX, cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, playground, orchardCap } from './trail.js';
+import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt, inPond,
+  millX, eggX, cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, playground, orchardCap, pondSpring } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { theatre } from './theatre.js';
 import { company } from './company.js';
@@ -12,7 +12,7 @@ import { foodCannon } from './cannon.js';
 import { eggMachine } from './egg-machine.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{signs,counts,openCottages,report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled,hatchery}) {
+export function start(canvas,cast,{signs,counts,openCottages,report,locationChanged,selectionChanged,view,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,hatchery}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -46,8 +46,11 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
   let departure;
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
+  let visitor=0,pickedUp=false;
+  const travelling=()=>['approach','depart'].includes(members[current].destination);
   function choose(index) {
-    if (index===current) return;
+    if (index===current && members[index].p===p) return;
+    members[current].cancelJourney();
     current=index;
     ({p,walk,greet,hold,launch}=members[index]);
     selectionChanged(index);
@@ -60,7 +63,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
   fx.visible=false;
   let burst=0,splash=false;
   function event(kind,index,target) {
-    if (!reduced.matches && target!==undefined) impact(target);
+    if (!reduced.matches && kind!=='splash' && target!==undefined) impact(target);
     const p=members[index].p;
     if (kind==='ripple' && index!==current) return;
     if (kind==='apple' && target===tree) food.fromTree(index);
@@ -73,7 +76,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
       s.material=splash?waterDrop:glitter;
       s.visible=kind!=='ripple';
     }
-    report(kind,index);
+    report(kind,index,kind==='splash' && target!==undefined);
   }
   const waterDrop=new T.MeshLambertMaterial({color:0xb5faff});
   const glitter=sparks[0].material;
@@ -142,6 +145,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     const door=cottages[index];
     const order=next.map(m=>cast.findIndex(old=>key(old)===key(m)));
     // A snack already in flight must never feed a replacement in the same slot.
+    members[current].cancelJourney();
     food.reset();
     if (departure) departure.actor.visible=false;
     departure=null;
@@ -156,7 +160,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
         // is purely visual: the friend already rests in the saved world.
         const start=Math.abs(from.x-door)<5 ? from : {x:door,d:0};
         const sim=playground(()=>{},Math.random,start);
-        sim.walk(door,doorstep,'depart');
+        sim.walk(door,doorstep,'rest');
         departure={actor:actors[i],sim};
       }
     }
@@ -164,6 +168,12 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     actors.forEach(actor=>actor.visible=false);
     actors.splice(0,actors.length,...next.map(model));
     const arrival=hatch==='nest'?eggX:hatch==='star'?cam:undefined;
+    // Walk the original visitor back from the machine, unless that friend
+    // went home or is the hatchling already standing on the trail.
+    if (hatch==='nest') {
+      visitor=order.indexOf(visitor);
+      if (visitor===0) visitor=-1;
+    }
     group.regroup(order,returning?undefined:door,reduced.matches,arrival);
     cast=next;
     current=0;
@@ -184,33 +194,57 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
       sign.style.transform=`translate(${Math.round(left)}px,${Math.round(Math.max(inset,roof.y-6))}px)`;
     });
   }
+  function browse(x) {
+    members[current].cancelJourney();
+    focus(x);
+  }
+  function visit(x,open,earlyPickup=false) {
+    pickedUp=earlyPickup;
+    focus(x);
+    // Shortcuts can start anywhere in World. Cut to the destination
+    // for long trips so the friend walks into view on the correct trail.
+    if ((x===theatreX || x===eggX || caps.includes(x)) && Math.abs(cam-x)>10) cam=x;
+    visitor=current;
+    members[current].journey(x,false,reduced.matches,()=>{
+      focus(x);
+      open(pickedUp);
+    });
+  }
+  function leave(x,next) {
+    // A brief lift on the walk out counts for the linked trip to the Toilet.
+    pickedUp=false;
+    focus(x);
+    members[visitor].journey(x,true,reduced.matches,next && (()=>next(pickedUp)));
+  }
   function action(id) {
     if (gesture || stopped || paused) return;
+    if (id==='cancel') return members[current].cancelJourney();
     // The trail buttons return while the camera is still pulling back.
-    if (inRoom() && !['left','right','find','next','toilet','cannon','eggs'].includes(id)) return;
+    if (inRoom() && !['left','right','find','next','toilet','cannon','movies','eggs'].includes(id)) return;
     // Travel and selection don't interrupt the last part of a bite. The
     // snack keeps its original recipient even when switching quickly.
     if (food.busy && !['left','right','next','find'].includes(id)) return;
     dirty=true;
     if (id==='left'||id==='right') {
       const i=clamp(nearest(aim)+(id==='left'?-1:1),0,stops.length-1);
-      focus(stops[i][0]);
+      browse(stops[i][0]);
     } else if (id==='next') {
       choose((current+1)%members.length);
       focus(p.x);
-    } else if (id==='find') focus(p.x);
+    } else if (id==='find') {focus(p.x);follow=travelling();}
     else if (id==='call') {focus(cam);gather(cam,current);cue('call');}
+    else if (id==='movies') visit(theatreX,openMovies);
     else if (id==='toilet') {
-      if(Math.abs(cam-toiletX)<2)openToilet();
-      else focus(toiletX);
+      if(Math.abs(cam-toiletX)<2)visit(toiletX,openToilet);
+      else browse(toiletX);
     }
     else if (id==='eggs') {
-      if(Math.abs(cam-eggX)<2)hatchery.open();
-      else focus(eggX);
+      if(Math.abs(cam-eggX)<2)visit(eggX,hatchery.open);
+      else browse(eggX);
     }
     else if (id==='cannon') {
-      if(Math.abs(cam-cannonX)<2)openCannon();
-      else focus(cannonX);
+      if(Math.abs(cam-cannonX)<2)visit(cannonX,openCannon);
+      else browse(cannonX);
     }
     else if (id==='hug') {focus(p.x);greet();}
     else if (id==='apple') {walk(tree+.82,.12,'apple');follow=true;}
@@ -239,7 +273,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
   // tap to a poster and start a movie without a separate choice.
   let screenTap=false;
   canvas.addEventListener('click',()=>{
-    if (screenTap && !stage.busy && !paused) openMovies();
+    if (screenTap) action('movies');
     screenTap=false;
   },{signal});
   function pointRay(q) {
@@ -250,9 +284,9 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
   function tap(q) {
     pointRay(q);
     if (stage.hit(ray)) {screenTap=true;return;}
-    if (loo.hit(ray.ray)) return openToilet();
-    if (machine.hit(ray.ray)) return hatchery.open();
-    if (cannon.hit(ray.ray)) return openCannon();
+    if (loo.hit(ray.ray)) return visit(toiletX,openToilet);
+    if (machine.hit(ray)) return visit(eggX,hatchery.open);
+    if (cannon.hit(ray.ray)) return visit(cannonX,openCannon);
     for (const [i,{x,y,z,size}] of homes.entries()) {
       const centre=project(x,y+1.8*size,z);
       const radius=Math.max(22,centre.y-project(x,y+3.8*size,z).y);
@@ -267,7 +301,11 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
         walk(x,-.35,'spring');follow=true;return;
       }
     }
-    if(places.tap(ray.ray,reduced.matches)){cue(cam<0?'spin':'shine');return;}
+    const landmark=places.target(ray.ray);
+    if(landmark!==undefined) return visit(landmark,()=>{
+      places.activate(landmark,reduced.matches);
+      cue(landmark===millX?'spin':'shine');
+    });
     const target=places.groveTarget(ray.ray);
     if(target!==undefined){walk(target,-.35,'spring');follow=true;return;}
 
@@ -281,7 +319,8 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
       else far=distance;
     }
     const x=bounds(projected.x);
-    walk(x,laneAt(x,projected.z-trail(x)));
+    const d=laneAt(x,projected.z-trail(x));
+    walk(x,d,inPond(x,d)?'swim':'walk');
   }
   function pickup(q,unit) {
     let index=hit(q),side=1,closest=Infinity;
@@ -301,18 +340,15 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     }
     return {index,side};
   }
-  let draggedButton=false;
   function press(e) {
     if (!e.isPrimary || e.button!==0 || paused || inRoom() || gesture || food.busy) return;
     screenTap=false;
-    const button=e.currentTarget===appleButton;
-    if(button)draggedButton=false;
     e.currentTarget.setPointerCapture(e.pointerId);
     const q=point(e);
-    focus(cam);
-    const unit=scale(),{index:target,side}=button?{index:-1}:pickup(q,unit);
+    browse(cam);
+    const unit=scale(),{index:target,side}=pickup(q,unit);
     if (target!==-1) choose(target);
-    const snack=button?'button':target<0?food.pick(q,unit):null;
+    const snack=target<0?food.pick(q,unit):null;
     gesture={id:e.pointerId,q,cam,pick:target!==-1,side,snack,unit,pan:panScale(w,unit),samples:[q]};
   }
   function move(e) {
@@ -324,10 +360,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     g.samples.push(q);
     while(g.samples.length>2 && q.t-g.samples[1].t>85)g.samples.shift();
     if (!g.drag && Math.hypot(dx,dy)<7) return;
-    if(!g.drag && g.snack) {
-      food.begin(g.snack);
-      draggedButton=g.snack==='button';
-    }
+    if(!g.drag && g.snack) food.begin(g.snack);
     if(!g.drag && g.pick)cue('lift',current);
     g.drag=true;
     if(g.snack) return food.aim(q,hit(q),pointRay(q),g.unit);
@@ -361,7 +394,6 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     }
     const q=point(e);
     if (!g.drag) {
-      if(g.snack==='button')return;
       if(g.snack)return action('apple');
       if (g.pick) greet();
       else tap(q);
@@ -382,16 +414,13 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
       follow=true;
     } else if (!reduced.matches) velocity=clamp(-vx,-19,19);
   }
-  for (const surface of [canvas,appleButton]) {
-    surface.addEventListener('pointerdown',press,{signal});
-    surface.addEventListener('pointermove',move,{signal});
-    for (const name of ['pointerup','pointercancel','lostpointercapture']) surface.addEventListener(name,release,{signal});
-  }
-  appleButton.addEventListener('click',e=>{if(draggedButton && e.detail)e.stopPropagation();},{signal});
+  canvas.addEventListener('pointerdown',press,{signal});
+  canvas.addEventListener('pointermove',move,{signal});
+  for (const name of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(name,release,{signal});
   canvas.addEventListener('wheel',e=>{
     if (e.ctrlKey || gesture || inRoom()) return;
     e.preventDefault();
-    focus(aim+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/panScale(w,scale()));
+    browse(aim+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/panScale(w,scale()));
   },{passive:false,signal});
   function drawEffects(dt) {
     if (burst<=0) return;
@@ -420,7 +449,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     if (!prepareFrame(elapsed)) return;
     dirty=false;
     // Substeps keep collisions stable when a frame runs late.
-    for(let left=inRoom()?0:dt;left>0;left-=1/120)step(Math.min(left,1/120),reduced.matches);
+    for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches);
     if (follow) {
       velocity=0;
       aim=followAim(aim,p.x,w/scale(),members[current].destination);
@@ -441,7 +470,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     if (stop!==previousStop) { previousStop=stop;locationChanged(stops[stop][1],stop,stops.length); }
     const night=stage.update(camera,dt,reduced.matches);
     const counter=cannon.update(camera,dt,reduced.matches,night>.5);
-    loo.update(camera,dt,reduced.matches,night>.5 || counter);
+    loo.update(camera,dt,reduced.matches,night>.5 || counter>.46);
     placeSigns();
     machine.update(camera,dt,reduced.matches);
     scene.fog.near+=night*48;
@@ -449,20 +478,24 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
     look*=Math.exp(-dt*1.25);
     food.draw(dt,reduced.matches);
-    if (night>.5) stage.audience(reduced.matches);
+    if (night) stage.audience(reduced.matches,visitor,members[visitor].p,night);
     else if(machine.busy) {
       actors.forEach((actor,i)=>{actor.visible=i===current && machine.revealing;});
       if(machine.revealing)actors[current].pose(machine.seat,reduced.matches,0,false);
     }
     else if(counter) {
-      actors.forEach((actor,i)=>{actor.visible=i===current;});
-      actors[current].pose(cannon.seat,reduced.matches,0,false);
+      actors.forEach((actor,i)=>{actor.visible=i===visitor;});
+      actors[visitor].pose(seatPose(members[visitor].p,cannon.seat,counter,.86),reduced.matches,0,false);
     }
     else for (let i=0;i<members.length;i++) {
       const {p}=members[i];
       const visible=Math.abs(p.x-cam)<depth*.38*camera.aspect+5;
       actors[i].visible=visible;
       if (visible) {
+        if (loo.busy && i===visitor) {
+          actors[i].pose(loo.perch(p),reduced.matches,0,false);
+          continue;
+        }
         const interest=i===current && look?look:Math.sin(p.time*1.16)*.55;
         actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current);
       }
@@ -488,35 +521,51 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
   render(performance.now());
   return {action,regroup,
     select(i){choose(i);focus(p.x);},
-    visit(i){
+    walkToCottage(i){
       focus(cottages[i]);
       walk(cottages[i],doorstep,'visit');
       cue('call');
     },
+    visit(place,index,earlyPickup) {
+      if (gesture) release({pointerId:gesture.id});
+      food.reset();
+      choose(index);
+      if(place==='bounce') {
+        const cap=pondSpring(p.x);
+        visit(cap,()=>{
+          walk(cap,-.35,'spring');
+          follow=true;
+        });
+      } else if(place==='machine')visit(eggX,hatchery.open);
+      else if(place==='cannon')visit(cannonX,openCannon);
+      else if(place==='toilet')visit(toiletX,openToilet,earlyPickup);
+    },
+    // A pickup can be a short pulse on the way up the hill.
+    pickupOnWalk(){pickedUp=true;},
+    get travelling(){return travelling();},
     setView(next){view=next;dirty=true;},
-    eggs(phase,data){
-      // Keep the hatchling in view as the machine zooms back out.
-      if (phase) focus(phase==='welcome'?p.x:eggX);
-      else dirty=true;
+    eggs(phase,data,next){
+      dirty=true;
+      if(!phase && visitor>=0)leave(eggX,next);
       machine.set(phase,data);
     },
     turn(angle){machine.drag(angle);dirty=true;},
-    toilet(phase,item,toFood){
-      focus(toFood?cannonX:cam);
+    toilet(phase,item,next){
+      dirty=true;
+      if(!phase)leave(toiletX,next);
       loo.set(phase,item);
     },
-    cannon(phase,item,taste,action){
-      focus(cam);
+    cannon(phase,item,taste,action,next){
+      dirty=true;
+      if(!phase)leave(cannonX,next);
       cannon.set(phase,item,taste,action);
     },
     counterDrag(value){cannon.drag(value);dirty=true;},
     movies(value){
       if (gesture) release({pointerId:gesture.id});
       food.reset();
-      focus(cam);
-      const far=Math.abs(cam-theatreX)>10;
-      stage.setOpen(value,far);
-      return far;
+      if(!value)leave(theatreX);
+      stage.setOpen(value);
     },
     playing(value){stage.play(value);},
     pause(value){

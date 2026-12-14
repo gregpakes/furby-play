@@ -1,6 +1,7 @@
 import * as T from 'three';
+import { seatPose } from './friend.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { toiletX as x, toiletBase as y, toiletZ as z, terrain, clamp } from './trail.js';
+import { toiletX as x, toiletBase as y, toiletZ as z, terrain, trail, clamp } from './trail.js';
 
 const cream=0xfff9ef, pink=0xff5587, gold=0xffba23;
 const flavours={
@@ -107,9 +108,18 @@ export function toilet(scene,kit,settled) {
   const bubbles=new T.InstancedMesh(kit.round,new T.MeshPhongMaterial({color:0xe0ffff,shininess:60}),33);
   bubbles.frustumCulled=false;
   root.add(bubbles);
-  const ball=new T.Object3D(),destination=new T.Vector3(),aim=new T.Quaternion();
-  const axis=new T.Vector3(1,0,0),target=new T.Sphere(new T.Vector3(x,y+4.6,z),4.66);
+  const ball=new T.Object3D(),destination=new T.Vector3(),aim=new T.Vector3();
+  const target=new T.Sphere(new T.Vector3(x,y+4.6,z),4.66);
   let active=false,amount=0,phase='',age=0,time=0;
+  // Face the overhead camera from the near rim, clear of the prize.
+  const seat={seated:true,size:1.2,seatHeight:y+5.03,
+    x:x-3.3,d:z+1.72-trail(x-3.3),y:y+5.02,yaw:.09,pitch:-.91,
+    action:'idle',hop:0,roll:0,blink:0,squash:0,look:1};
+  function perch(p) {
+    seat.time=time;
+    seat.delighted=phase==='clean'?1:0;
+    return seatPose(p,seat,amount*amount*(3-2*amount),1.73);
+  }
   function set(next,meal) {
     active=!!next;
     phase=next;
@@ -136,11 +146,16 @@ export function toilet(scene,kit,settled) {
     const tilt=1.17+.158*arc;
     const reach=18.7*Math.max(1,.97/camera.aspect);
     // Sweep over the rim rather than moving through the porcelain.
-    destination.set(x+1.71*arc,y+3.74+Math.sin(tilt)*reach,z+Math.cos(tilt)*reach);
+    // Track a point near the bowl throughout the sweep. Blending the
+    // two camera angles directly would look down at the path mid-hop.
+    camera.getWorldDirection(aim);
+    aim.multiplyScalar((z-camera.position.z)/aim.z).add(camera.position);
+    aim.lerp(destination.set(x-1.71*arc,y+3.74,z),k);
+    destination.y+=Math.sin(tilt)*reach;
+    destination.z+=Math.cos(tilt)*reach;
     camera.position.lerp(destination,k);
     camera.position.z+=Math.sin(Math.PI*k)*6;
-    aim.setFromAxisAngle(axis,-tilt);
-    camera.quaternion.slerp(aim,k);
+    camera.lookAt(aim);
     camera.updateMatrixWorld();
     pool.visible=true;
     pool.material.uniforms.time.value=time;
@@ -168,6 +183,6 @@ export function toilet(scene,kit,settled) {
       settled(phase);
     }
   }
-  return {set,update,hit:ray=>ray.intersectsSphere(target),get busy(){return active || amount>0;},
+  return {set,update,perch,hit:ray=>ray.intersectsSphere(target),get busy(){return active || amount>0;},
     get moving(){return amount!==Number(active) || phase==='swirl' || phase==='reveal';}};
 }

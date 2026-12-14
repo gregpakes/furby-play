@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { trail, terrain, level, shore, pond, water, tree, caps, clamp, theatreX, pathWidth,
-  jetty, deck, millX, cannonX, ridgeX, treeDepth, cottages, doorstep, spur, toiletX, toiletZ } from './trail.js';
+  jetty, deck, millX, cannonX, ridgeX, treeDepth, cottages, doorstep, spur, toiletPath, toiletX, toiletZ } from './trail.js';
 import { pool } from './water.js';
 import { landscape, groundTexture } from './landscape.js';
 import { landmarks } from './landmarks.js';
@@ -85,7 +85,7 @@ export function scenery(world,shapes) {
       color.lerp(bank,.82*(1-road)*sideRoad(x,d));
       color.lerp(bank,clamp(1.6-Math.abs(shore(x,z)-1.2)*8,0,1));
       if(x>toiletX-6 && x<toiletX+6 && d<0 && z>toiletZ) {
-        const bend=toiletX+1.8*Math.sin(6.28*d/(toiletZ-trail(toiletX)));
+        const bend=toiletPath(d);
         color.lerp(peach,clamp((1.83-Math.abs(x-bend))*3,0,1)*(1-road));
       }
       const stripe=Math.floor(x*1.73+speckle*.12);

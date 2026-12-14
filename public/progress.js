@@ -40,7 +40,7 @@ export const nextStar = state => state.pets.filter(p=>p.kind<starCount).length;
 export const games = ['fishing','flying','diving','dance'];
 export const chores = {food:'Give a snack', clean:'Wash a friend', game:'Win a game'};
 export const meters = {food:'Fullness', joy:'Happiness', clean:'Cleanliness', energy:'Energy'};
-export const saveVersion = 3;
+export const saveVersion = 4;
 export const worldKey = 'furby.world.v'+saveVersion;
 export const linkKey = 'furby.backup.v'+saveVersion;
 const clamp = n => Math.min(100, Math.max(0, n));
@@ -117,10 +117,10 @@ export function load() {
   try {
     const value = localStorage.getItem(worldKey);
     if (value !== null) return restore(JSON.parse(value));
-    // Older tabs drop unknown supplies and trip choices when they save.
+    // Older tabs drop unknown fields such as Egglets when they save.
     // Copy the newest world once, keeping the exact bytes used to distinguish
     // pending cloud edits from a clean save. Only move its matching link.
-    for (const version of [2,1]) {
+    for (let version=saveVersion-1; version>=1; version--) {
       const legacy = localStorage.getItem('furby.world.v'+version);
       if (legacy === null) continue;
       const state = restore(JSON.parse(legacy));

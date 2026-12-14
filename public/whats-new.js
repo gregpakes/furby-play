@@ -11,19 +11,46 @@ export const updates = `
   </section>
   <section>${petArt(6)}
     <div><h4>Turn the Egg Machine crank</h4>
-      Earn Egglets in <b>Games</b>, <b>Trips</b> and <b>Care</b>, including two for each flush.
-      In <b>World</b>, go past <b>Food Cannon</b>, spend 10 Egglets at the <b>Egg Machine</b> and tap the shell three times to meet a friend.
+      In <b>World</b>, bounce into <b>Lily Pond</b> or try a <b>Food Cannon</b> challenge and flush at the <b>Toilet</b> to earn Egglets.
+      Tap the pink <b>Egglets</b> counter at the top of the trail to visit the <b>Egg Machine</b>, spend 10 Egglets and hatch a friend!
+    </div>
+  </section>
+  <section>${petArt(2)}
+    <div><h4>Back on the trail</h4>
+      In <b>World</b>, tap the cottage beside the <b>Egg Machine</b> to visit it.
+      Reload older tabs before playing again so your Egglets and new progress stay together.
+    </div>
+  </section>
+  <section>${petArt(3)}
+    <div><h4>More room to explore</h4>
+      The bottom right of <b>World</b> is clear for swiping. Drag an apple from the tree in <b>Apple Orchard</b> to a friend, or open the <b>Backpack</b> for <b>Hug</b> and <b>Bounce</b>.
+    </div>
+  </section>
+  <section>${petArt(0)}
+    <div><h4>Find your friend on the way</h4>
+      In <b>World</b>, <b>Find friend</b> follows a walk without stopping it, and <b>Escape</b> cancels the next stop even as the camera pulls back.
+      You can lift your toy as soon as you choose <b>Toilet</b> at the <b>Food Cannon</b>.
+    </div>
+  </section>
+  <section>${landmark('tree')}
+    <div><h4>Ready after one apple</h4>
+      Tap <b>Food Cannon</b> at the <b>Toilet</b>, choose <b>Apple</b> and tap the red handle. Guests can go too, and the Toilet now recognises a grip if you’re already holding your toy.
+    </div>
+  </section>
+  <section>${petArt(1)}
+    <div><h4>Walk this way</h4>
+      In <b>World</b>, watch your friend walk up to each place and back to the trail.
+      Tap the <b>Toilet</b> to see them climb the winding path and hop onto the seat.
+    </div>
+  </section>
+  <section><svg viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>
+    <div><h4>Antennas up!</h4>
+      Every Furby in <b>World</b> now has a pink light-up antenna between its ears.
     </div>
   </section>
   <section>${petArt(0)}
     <div><h4>Stay on the trail</h4>
       Everything in the <b>Backpack</b> now works inside <b>World</b>. For care, trips and stickers, choose <b>Play &amp; care</b> on <b>Home</b>.
-    </div>
-  </section>
-  <section>${landmark('tree')}
-    <div><h4>More room to explore</h4>
-      On a phone, swipe through <b>World</b> with just four buttons around the edges.
-      Open the backpack for your stars, the place arrows, friend controls, TV and Help.
     </div>
   </section>
   <section>${petArt(1)}

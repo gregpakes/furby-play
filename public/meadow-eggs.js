@@ -1,16 +1,18 @@
-import { eggCost, makeEgg, maxEggs } from './egglets.js';
+import { eggCost, makeEgg, maxEggs, rates } from './egglets.js';
 import { careStep, nextEgg, nextFamily, familyCount, treasures } from './progress.js';
 
 export function hatcheryArt(icon) {
   return `<section class="hatchery" aria-label="Egg Machine" hidden>
-    <button data-back>${icon('left')} World</button>
+    <button data-exit-eggs>${icon('left')} World</button>
     <div class="eggBalance"><span></span><progress aria-label="Next egg" max="${eggCost}"></progress></div>
     <button data-wheel aria-label="Drag the crank in a circle"></button>
     <button data-basket aria-label="Bring first egg closer"></button>
     <button data-shell aria-label="Tap egg"></button>
     <div class="eggChoices">
       <p aria-live="polite"></p>
-      <div><button data-spin>Turn crank</button><button data-nest></button>
+      <div><button data-spin>Turn crank</button>
+      <button data-station="bounce">Bounce +${rates.splash}</button>
+      <button data-earn></button><button data-nest></button>
       <button data-rename>Pet name</button></div>
     </div>
   </section>`;
@@ -20,7 +22,7 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
   const panel=root.querySelector('.hatchery'),toy=connection.toy;
   const get=s=>panel.querySelector(s);
   const wheel=get('[data-wheel]'),spin=get('[data-spin]'),nest=get('[data-nest]'),shell=get('[data-shell]');
-  const basket=get('[data-basket]'),back=get('[data-back]'),hint=get('p'),play=state.play;
+  const basket=get('[data-basket]'),back=get('[data-exit-eggs]'),hint=get('p'),play=state.play;
   const tau=2*Math.PI;
   let phase='',drag,paused=false;
   const contents=()=>({tier:nextEgg(play),count:play.ready,marks:play.cracks});
@@ -32,9 +34,18 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
     hint.textContent=message;
     get('.eggBalance span').textContent=play.egglets+' Egglets · '+eggCost+' per egg';
     get('progress').value=play.egglets;
-    spin.hidden=!idle;
+    const low=idle && play.egglets<eggCost && play.ready<maxEggs;
+    const earn=get('[data-earn]');
+    earn.hidden=!low;
+    const toilet=play.flush || (play.meal && !play.pending);
+    earn.dataset.station=toilet?'toilet':'cannon';
+    earn.textContent=toilet?'Toilet':'Food Cannon';
+    get('[data-station=bounce]').hidden=!low || !!play.ready;
+    spin.hidden=!idle || low;
     spin.disabled=play.egglets<eggCost || play.ready>=maxEggs;
-    wheel.hidden=!idle || spin.disabled;
+    // The first frame projects the crank onto the screen. Until then the
+    // button would capture drags at the origin or its previous position.
+    wheel.hidden=true;
     shell.hidden=!close;
     basket.hidden=!(play.ready && (idle || ready));
     get('[data-rename]').hidden=!done;
@@ -53,7 +64,8 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
     panel.hidden=false;
     root.classList.add('atEggs');
     show('idle',play.ready>=maxEggs?'Nest full! Hatch an egg first.':
-      play.egglets<eggCost?'Earn Egglets in Games, Trips and Care.':
+      play.egglets<eggCost?(play.ready?'Hatch your egg or earn more Egglets.':
+        'Bounce into Lily Pond or finish a Food Cannon challenge and flush.'):
       'Drag the red handle in a circle or tap Turn crank.');
     if(play.ready && play.cracks>=0)hint.textContent+=' '+treasures[nextEgg(play)]+' egg · '+play.cracks+'/3.';
     if(play.ready && toy.readsTouches && play.cracks<0)hint.textContent+=' Lift Furby to lay an egg.';
@@ -61,13 +73,13 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
     sound.cue('open');
     back.focus({preventScroll:true});
   }
-  function close() {
+  function close(next) {
     phase='';
     drag=null;
     panel.hidden=true;
     root.classList.remove('atEggs');
-    scene().eggs('',contents());
     root.querySelector('canvas').focus({preventScroll:true});
+    scene().eggs('',contents(),next);
   }
   function dispense(turn=0) {
     if(paused || phase!=='idle' || !makeEgg(play))return;
@@ -113,7 +125,7 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
     nest.focus({preventScroll:true});
   }
   get('[data-rename]').addEventListener('click',()=>{close();rename();},{signal});
-  back.addEventListener('click',close,{signal});
+  back.addEventListener('click',()=>close(),{signal});
   spin.addEventListener('click',()=>dispense(),{signal});
   nest.addEventListener('click',useNest,{signal});
   basket.addEventListener('click',useNest,{signal});
@@ -154,7 +166,10 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
   return {open,close,settled,contents,get active(){return !!phase;},
     position({x,y},radius,first) {
       if(!basket.hidden)Object.assign(basket.style,{left:first.x+'px',top:first.y+'px',width:radius*1.4+'px',height:radius*1.4+'px'});
-      if(!drag && !wheel.hidden)Object.assign(wheel.style,{left:x+'px',top:y+'px',width:radius*2+'px',height:radius*2+'px'});
+      if(!drag && phase==='idle' && !spin.disabled) {
+        Object.assign(wheel.style,{left:x+'px',top:y+'px',width:radius*2+'px',height:radius*2+'px'});
+        wheel.hidden=false;
+      }
     },
     pause(value){paused=value;if(value)cancel();},
     touch(parts) {

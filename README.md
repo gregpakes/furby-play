@@ -8,7 +8,7 @@ Both welcome choices take you to the [main menu](https://furby-play.com/#home). 
 
 ![Furby Play main menu with World, Remote, Music, Entertainment, Games and Furbish](docs/home.webp)
 
-In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. On phones, look for **Home**, the backpack and the draggable apple around the edges of the trail. The **Backpack** opens over the current scene. Use it to switch friends, see your stars, move between places or open Movie Theatre. Choose **Cottages** to visit a family or find **Star friends**.
+In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. The **Backpack** at the bottom left opens over the current scene. Use it to switch friends, see your stars, move between places or open Movie Theatre. Choose **Cottages** to visit a family or find **Star friends**.
 
 On the main menu, choose **Play & care** for **Play**, **Care**, **Trips** and **Stickers**. Tap **Games** for the games library. These activities share the same progress with World.
 
@@ -64,17 +64,17 @@ Open **World** and swipe sideways to explore nine places from Windmill Hill to R
 
 ![Pip, Poppy and Splash by the apple tree in World](docs/meadow-3d.webp)
 
-![Phone view with Home and Connect Furby above the trail and the backpack and apple below](docs/world-phone.webp)
+![Phone view with Home and Connect Furby above the trail and the backpack at the bottom left](docs/world-phone.webp)
 
 Friends from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
-Each cottage has a family sign showing how many friends are at home. Look for the lit window when someone is resting inside. Tap the cottage or its sign to meet the family. Choose **Walk up the hill** to visit the door while still playing, then tap the grass to walk back.
+Each cottage has a family sign showing how many friends are at home. Look for the lit window when someone is resting inside. Tap the cottage or its sign to meet the family. Choose **Walk up the hill** to visit the door while still playing, then wait for your friend to walk back or tap the grass to bring them back sooner.
 
 Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your friend to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
 
 The camera starts on **Wide**. On phones choose **Help** in the backpack, or tap **?** on larger screens, to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
 
-From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or choose **TV** in the backpack on phones. On larger screens the TV sits beside **?**. Swipe across the posters or use the arrows to browse, then tap a poster to play. Your friends dance on the illuminated floor while the clip plays. The orange arrow returns to the clips. **World** brings you back to where you were on the trail.
+From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or choose **TV** in the backpack on phones. On larger screens the TV sits beside **?**. Swipe across the posters or use the arrows to browse, then tap a poster to play. Your friends dance on the illuminated floor while the clip plays. The orange arrow returns to the clips. **World** brings your friend back out onto the trail at the theatre.
 
 ![Movie Theatre with the meadow friends watching the screen](docs/meadow-theatre.webp)
 
@@ -82,7 +82,7 @@ Tap a friend or the name in the backpack on phones, or below **Home** on larger 
 
 Tap the path to walk or tap your friend for a hug. Lift a friend by either ear. Move slowly for a gentle sway or sweep sideways and reverse direction for a bigger swing. Let go to drop them or flick to throw. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the care meters in **Home → Play & care**. Tap **Home → Play & care → Trips** to send a helper or repair a club.
 
-Drag fruit from the tree in **Apple Orchard** or from the apple button anywhere on the trail. Hold it over a friend until they look up, then let go. Drag away to cancel. Tapping the button still sends the selected friend to the tree.
+Tap the tree in **Apple Orchard** to send your selected friend for a snack. You can also drag an apple from a branch, hold it over a friend until they look up and let go. Drag away to cancel. For a quick **Hug** or **Bounce** anywhere on the trail, open the **Backpack**.
 
 Past the jetty at **Lily Pond**, follow the pink path to the **Toilet** or move one stop further to the **Food Cannon**. Tap a treat or drag it into the opening. When the camera tilts up, pull the red handle down the spring and release. You can also tap the handle. A short pull springs back. Watch the fullness meter and see how your friend reacts to a favourite or a food they dislike.
 
@@ -99,9 +99,11 @@ Apple is a quick snack. The other seven treats lead to games. Use the on-screen 
 | Hot soup | Wipe away the steam. |
 | Juice | Rub the tummy to make juice spray. |
 
-**Change food** abandons the current challenge. **World** leaves it saved for the next visit to the cannon in either World or Care. Guests can play without changing your saved turn. **Another treat** starts a new round. **Toilet** takes you back to the hillside stop.
+**Change food** abandons the current challenge. **World** leaves it saved for the next visit to the cannon in either World or Care. Guests can play without changing your saved turn. **Another treat** starts a new round. **Toilet** takes your friend up the hillside and straight to the bowl.
 
-After feeding one of your friends, tap the **Toilet** and then the bowl to reveal a surprise. With a connected toy, lift Furby above the bowl, keeping the toy off the glass, then gently squeeze a side. If you’re already holding Furby, tap **I’m holding Furby**. Swipe down in the bowl, tap **Flush** or wiggle the antenna to earn a star and two Egglets. You can leave a surprise and come back to it in either World or Care.
+If the **Toilet** says “Hungry!”, tap **Food Cannon**, tap **Apple**, then tap the red handle. One apple is enough. For other treats, finish the game first. Tap **Toilet**, then tap the bowl to reveal a surprise. Guests remember their own meals until you leave World. They can flush without earning stars or Egglets or using a saved meal.
+
+With a connected toy, lift Furby away from the screen. The toy can report a pickup or grip but can’t tell where the bowl is. If the prompt stays on screen, tap **I’m holding Furby**. Then gently squeeze a side or tap the bowl. Swipe down in the bowl, tap **Flush** or wiggle the antenna to earn a star and two Egglets, plus two more for a new surprise. You can leave a surprise and come back to it in either World or Care.
 
 ![The Fireball surprise after a chilli snack in World](docs/meadow-toilet.webp)
 
@@ -111,12 +113,17 @@ On a keyboard, use the left and right arrows to explore, N to switch friends, F 
 
 ### Egg Machine
 
-Go one stop right of **Food Cannon** in **World** and tap the **Egg Machine**. Drag the red handle in a circle in either direction, or choose **Turn crank**. A full turn spends 10 Egglets. For example, if you start with 13, you keep three. Let go early to cancel.
+Tap the pink **Egglets** counter at the top of **World** or go one stop right of **Food Cannon** and tap the **Egg Machine**.
+
+For a first egg with Pip, choose **Food Cannon** at the machine. Load the chilli, pull down and choose **Pull tail**. On a fresh save the challenge and first snack earn six Egglets. Choose **Toilet → Help Furby go → Flush** for four more from the flush and new surprise. Choose **Egg Machine** to return. You can also choose **Bounce +2** at the machine to ride the mushrooms into **Lily Pond** as often as you like. Guests play for fun, so these shortcuts use your own friend.
+
+Drag the red handle in a circle in either direction, or choose **Turn crank**. A full turn spends 10 Egglets. For example, if you start with 13, you keep three. Let go early to cancel.
 
 Eggs are ready right away. The three nests show the front of the queue. Tap the first egg or choose **Lay egg**, then tap the shell three times. On a connected toy, lift Furby and pat the head three times. You can switch to **Home → Play & care → Care → Egg nest** at any point. **Continue** brings a partly cracked egg back up close. The third tap saves your friend before the reveal. Choose **Play together** to meet on the trail or **Pet name** to open Friends.
 
 | How to earn Egglets | Egglets |
 | --- | ---: |
+| Bounce from a mushroom into Lily Pond in World | 2 |
 | Win Fishing, Flying, Diving or Dance | 5 |
 | Collect a gathering trip / club trip | 2 / 4 |
 | Repair or upgrade a club | 5 |
@@ -124,8 +131,6 @@ Eggs are ready right away. The three nests show the front of the queue. Tap the 
 | Finish a Food Cannon challenge or a bath | 3 |
 | Flush / discover a new toilet surprise | 2 / 2 extra |
 | Meet a friend's current care request | 1 |
-
-For a first egg, try two Fishing wins. Or finish a Food Cannon challenge for the first snack of the day and flush to discover a new surprise. Both routes work in Preview and connected play.
 
 ### Your first trip
 
@@ -229,7 +234,7 @@ The latest feeding challenge, toilet stage, Egglets, waiting eggs, shell cracks 
 
 Progress saves automatically in the current browser profile on the tablet. Clearing website data removes this local copy and any saved recovery code. Progress is separate from Bluetooth permission and does not change the toy’s saved state.
 
-When you first open the Care bag update, it copies your latest world and moves its cloud link to save version 3. Reload older tabs before playing again. Changes made in those tabs after the upgrade stay separate. Existing recovery codes and downloaded files still work in the updated app. Once it uploads a new save, older versions of the app can no longer overwrite or delete that backup.
+When you first open the Egg Machine update, it copies your latest world and moves its cloud link to save version 4. Reload older tabs before playing again. Changes made in those tabs after the upgrade stay separate. Existing recovery codes and downloaded files still work in the updated app. Once it uploads a new save, older versions of the app can no longer overwrite or delete that backup.
 
 Tap the **Cloud saves** tip on **Home**, or open **Settings → Save & restore**. The default is **Local only**. The tip changes to show sync progress after you opt in.
 

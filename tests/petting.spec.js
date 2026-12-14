@@ -1,10 +1,10 @@
 import { test, expect } from './fixtures.js';
 
-const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v3')));
+const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v4')));
 async function open(page,state={}) {
   await page.clock.install();
   await page.goto('/#play');
-  await page.evaluate(data=>localStorage.setItem('furby.world.v3',JSON.stringify(data)),state);
+  await page.evaluate(data=>localStorage.setItem('furby.world.v4',JSON.stringify(data)),state);
   await page.reload();
   await page.evaluate(()=>document.fonts.ready);
   await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+500)));
