@@ -5,8 +5,8 @@ export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${landmark('fishing',3)}
     <div><h4>Reopen clubs in World</h4>
-      Tap a boarded-up club or open <b>Backpack → Trips &amp; clubs</b> in <b>World</b>.
-      Follow a missing supply to its source, then bring back gifts to repair and upgrade the club.
+      In <b>World</b>, drag an apple into the basket and tap the wrapped gift when it’s ready.
+      Tap a club on the trail to repair or upgrade it, then drop a friend there to start a trip.
     </div>
   </section>
   <section>${petArt(0)}

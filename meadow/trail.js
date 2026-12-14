@@ -81,7 +81,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
   function walk(x,d=0,kind='walk') {
     goal={x:bounds(x),d:laneAt(x,d),kind};
     if (kind!=='wander' && kind!=='aside') home=goal.x;
-    wandering=kind==='wander' || kind==='aside' || kind==='join';
+    wandering=kind==='wander' || kind==='aside' || kind==='join' || kind==='errand';
     p.action='walking';
     p.look=0;
     p.roll=0;
@@ -225,7 +225,10 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
         }
         const dx=(visit && !approach?spur(goal.x,p.d):goal.x)-p.x, dz=lane-p.d;
         const length=Math.hypot(dx,dz);
-        const move=Math.min(length,dt*(goal.kind==='wander'?1.05:(goal.kind==='call'||goal.kind==='join')?8:Math.abs(dx)>10?7:3.35));
+        // Catch up from a distant bend, then slow down beside the stop.
+        const speed=goal.kind==='errand'?Math.max(5,Math.abs(dx)*1.25):
+          goal.kind==='wander'?1.05:(goal.kind==='call'||goal.kind==='join')?8:Math.abs(dx)>10?7:3.35;
+        const move=Math.min(length,dt*speed);
         if (length>.02) {
           facing=Math.atan2(dx,dz+dx*(trail(p.x+.1)-trail(p.x-.1))*5);
           p.x+=dx*move/length;
@@ -239,6 +242,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
             p.y=floor(p.x,p.d)+1;
             launch(4.8,12.1,springAt(p.x,p.d));
           }
+          if (kind==='errand') {p.look=2; facing=.15; p.hop=.46; wait=31;}
           if (kind==='visit') {p.look=2; facing=.1; p.hop=.46; wait=4;}
           if (kind==='call' || kind==='join') {p.look=1.2; facing=0;}
         }

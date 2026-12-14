@@ -2,170 +2,190 @@ import { gardenFriends, refresh } from './progress.js';
 import { supplyIcon } from './landmarks.js';
 import { places, sources, outing, assignment, price, build, send, gather } from './village.js';
 
-const goods=(item,n)=>`<span>${supplyIcon(item)} ${n}</span>`;
-
-export function meadowClubs(root,state,store,sound,scene,signal) {
+// The trail never stops for a trip. One sign follows the object being
+// inspected. The timers and physical gifts outlive that selection.
+export function meadowClubs(root,state,store,sound,scene,say,signal) {
   const {village:v,pets}=state;
-  const panel=document.createElement('section');
-  panel.className='meadowClubs';
-  panel.hidden=true;
-  panel.setAttribute('aria-label','Trips & clubs');
-  panel.innerHTML=`
-    <div class="clubHead">
-      <button data-leave>‹ World</button>
-      <select aria-label="Visit a place"></select>
-    </div>
-    <div class="clubBody">
-      <div class="clubBag" aria-label="Bag"></div>
-      <p aria-live="polite"></p>
-      <div class="clubTrip"></div>
-      <div class="clubBill"></div>
-      <button data-return></button>
-    </div>`;
-  root.append(panel);
-  const find=selector=>panel.querySelector(selector);
-  const picker=find('select'),exit=find('[data-leave]'),back=find('[data-return]');
-  const ids=[...Object.keys(v.levels),...Object.keys(places).filter(id=>!places[id].cost)];
-  for(const id of ids)picker.add(new Option(places[id].name,id));
-  let selected,helper,alarm,lastTap;
-  const route=[];
-  const present=gardenFriends(state);
+  const clubs=Object.keys(v.levels);
+  const sign=document.createElement('button');
+  sign.className='trailSign';
+  sign.hidden=true;
+  root.querySelector('canvas').after(sign);
+  const bag=document.querySelector('#worldMenu .packStock');
+  let selected,goal,alarm,lastChange,followSign;
+  const ready=new Set();
 
-  function tick() {
+  function stock(){
+    bag.innerHTML=Object.entries(v.bag).map(([item,n])=>`<span>${supplyIcon(item)} ${n}</span>`).join('');
+  }
+  root.querySelector('#worldMenuButton').addEventListener('click',stock,{signal});
+  function dismiss(){
+    sign.hidden=true;
+    selected=followSign=null;
+  }
+  function label(title,detail,action){
+    sign.removeAttribute('aria-label');
+    sign.textContent=title;
+    if(detail)sign.insertAdjacentHTML('beforeend','<small>'+detail+'</small>');
+    sign.disabled=!action;
+    sign.hidden=false;
+    followSign=action;
+  }
+  function position({x,y},width,height){
+    // This anchor is projected from the roof using the normal trail camera.
+    sign.style.left=Math.round(Math.max(90,Math.min(width-90,x)))+'px';
+    sign.style.top=Math.round(Math.max(127,Math.min(height-80,y)))+'px';
+    sign.style.visibility=x<0 || x>width?'hidden':'';
+  }
+  function show(id,travel=false){
+    if(places[id].cost)goal=null;
+    selected=id;
+    sign.style.visibility='hidden';
+    if(travel){
+      root.querySelector('canvas').focus({preventScroll:true});
+      scene().visit(id);
+    } else scene().redraw();
+    if(v.trips[id])return tick();
+    const {name,cost,action}=places[id];
+    if(!cost){
+      label('',supplyIcon(places[id].item),()=>tap({id}));
+      sign.setAttribute('aria-label',action);
+      say(id==='tree'?'Drag an apple into the basket':'Tap the '+name.toLowerCase());
+      return;
+    }
+    const bill=price(v,id);
+    const level=v.levels[id];
+    if(bill){
+      const costs=Object.entries(bill);
+      const missing=costs.find(([item,n])=>v.bag[item]<n);
+      const counts=costs.map(([item,n])=>supplyIcon(item)+' '+v.bag[item]+'/'+n).join(' ');
+      const verb=level?'Upgrade':'Repair';
+      if(missing){
+        const [item,n]=missing,source=sources[item];
+        const title=costs.length===1?verb+' '+name:name+' · '+places[source].name+' ›';
+        const detail=costs.length===1?counts+' '+places[source].name+' ›':counts;
+        label(title,detail,()=>{
+          goal=id;
+          show(source,true);
+        });
+        say((n-v.bag[item])+' more '+item+' · '+places[source].name);
+      } else {
+        const detail=costs.length===1?supplyIcon(costs[0][0])+' '+costs[0][1]+' · Have '+v.bag[costs[0][0]]:counts;
+        label(verb+' '+name,detail,()=>repair(id));
+      }
+    } else label(name+' · Lv '+level,'',()=>tap({id}));
+    if(level){
+      const helper=available(id);
+      if(helper!==undefined)say('Tap '+name+' to send '+pets[helper].name,3900);
+      else say('Tap the club to check your helper');
+    }
+  }
+
+  // Wake for visible countdown seconds and for the next present, even
+  // after the player has swiped away or returned to a saved trip.
+  function tick(){
     clearTimeout(alarm);
     const now=Date.now();
     let next=Infinity;
-    for(const option of picker.options){
-      const id=option.value,trip=v.trips[id],level=v.levels[id];
-      const left=trip?Math.max(0,Math.ceil((trip.end-now)/1000)):0;
-      const badge=trip?(left?left+'s':'Ready!'):level===0?'Repair':level?'Lv '+level:'';
-      const title=places[id].name+(badge?' · '+badge:'');
-      if(option.text!==title)option.text=title;
-      if(left)next=Math.min(next,trip.end-(left-1)*1000);
-      if(trip && id===selected) {
-        const collect=find('[data-task=collect]');
-        collect.disabled=!!left;
-        collect.textContent=left?'Back in '+left+'s':'Collect gifts';
+    for(const [id,trip] of Object.entries(v.trips)){
+      const left=Math.max(0,Math.ceil((trip.end-now)/1000));
+      if(!left && !ready.has(id)){
+        ready.add(id);
+        scene().ready(id,true);
       }
+      if(left)next=Math.min(next,trip.end-(id===selected?left-1:0)*1000);
+      if(id!==selected)continue;
+      const p=pets[trip.helper],{item,amount}=outing(v,id,p);
+      label(left?p.name+' · '+left+'s':'Collect gifts','+'+amount+' '+supplyIcon(item)+(places[id].cost?' +1 ★':''),left?null:()=>collect(id));
     }
     if(Number.isFinite(next))alarm=setTimeout(tick,Math.max(1,next-now));
   }
-  function draw(news='') {
-    const {cost,action,extra}=places[selected],trip=v.trips[selected];
-    const level=v.levels[selected],bill=price(v,selected);
-    find('.clubBag').innerHTML=Object.entries(v.bag).map(([k,n])=>goods(k,n)).join('');
-    find('p').textContent=news || (level===0?'Repair the club to send a friend.':
-      level?places[selected].name+' club · Level '+level:'');
-    const tasks=find('.clubTrip');
-    tasks.replaceChildren();
-    if(level!==0) {
-      const {item,amount,seconds}=outing(v,selected,pets[trip?.helper ?? helper]);
-      const reward='+'+amount+' '+item+(cost?' · +1 ★':'');
-      if(trip) {
-        const title=document.createElement('span');
-        title.textContent=pets[trip.helper].name+' · '+reward;
-        tasks.append(title);
-        tasks.insertAdjacentHTML('beforeend','<button data-task="collect"></button>');
-      } else {
-        const choose=document.createElement('select');
-        choose.setAttribute('aria-label','My helper');
-        for(const slot of present){
-          const busy=assignment(v,slot);
-          const reason=busy?'Helping at '+places[busy].name:cost && pets[slot].sick?'Poorly':'';
-          choose.add(new Option(pets[slot].name+(reason?' · '+reason:''),slot));
-        }
-        choose.value=String(helper);
-        choose.onchange=()=>{
-          helper=Number(choose.value);
-          draw();
-          find('.clubTrip select').focus({preventScroll:true});
-        };
-        tasks.append(choose);
-        const busy=assignment(v,helper);
-        if(busy)tasks.insertAdjacentHTML('beforeend',`<button data-travel="${busy}">Visit ${places[busy].name} ›</button>`);
-        else if(cost && pets[helper].sick)tasks.insertAdjacentHTML('beforeend','<span>Choose another friend or help them recover in Play.</span>');
-        else {
-          tasks.insertAdjacentHTML('beforeend',`<button data-task="send">${action} · ${reward} · ${seconds}s</button>`);
-          if(extra)tasks.insertAdjacentHTML('beforeend',`<button data-task="extra">Gather ${extra} · +${outing(v,selected,pets[helper],extra).amount} · ${seconds}s</button>`);
-        }
-      }
+  function available(id){
+    const can=i=>!assignment(v,i) && !(places[id].cost && pets[i].sick);
+    return can(state.active)?state.active:gardenFriends(state).find(can);
+  }
+  function explain(id,slot=state.active){
+    const busy=assignment(v,slot);
+    if(busy){
+      label('Find '+pets[slot].name,places[busy].name+' ›',()=>show(busy,true));
+      say(pets[slot].name+' is helping at '+places[busy].name);
+    } else say(pets[slot].name+' needs care before visiting '+places[id].name);
+  }
+  function commit(id,action){
+    lastChange={id,action,time:performance.now()};
+    store();
+    root.querySelector('output b').textContent=state.stars;
+    sound.cue({repair:'shine',collect:'prize',send:'call'}[action]);
+  }
+  const repeated=id=>lastChange?.id===id && performance.now()-lastChange.time<450;
+  function repair(id){
+    if(repeated(id) || !build(v,id))return;
+    commit(id,'repair');
+    scene().rebuild(id);
+    show(id);
+    say(places[id].name+(v.levels[id]===1?' is open!':' · Level '+v.levels[id])+' Tap to send a friend.');
+  }
+  function collect(id){
+    refresh(state);
+    const reward=gather(state,id);
+    if(!reward)return;
+    commit(id,'collect');
+    ready.delete(id);
+    scene().ready(id,false);
+    if(places[id].cost)show(id);
+    else {
+      const back=goal || clubs.find(key=>price(v,key)?.[reward.item]);
+      if(back)label(places[back].name+' ›','',()=>show(back,true));
+      else dismiss();
+      goal=null;
     }
-    const repairs=find('.clubBill');
-    repairs.replaceChildren();
-    if(bill) {
-      const entries=Object.entries(bill);
-      const missing=entries.filter(([k,n])=>v.bag[k]<n);
-      const label=level?'Upgrade':'Repair';
-      repairs.innerHTML=`<button data-task="build" ${missing.length || trip?'disabled':''}>${label} · ${entries.map(([k,n])=>goods(k,n)).join(' + ')}</button>`+
-        (trip?'<span>Collect gifts before upgrading.</span>':'')+
-        missing.map(([k,n])=>`<button data-travel="${sources[k]}">${n-v.bag[k]} more ${k} · ${places[sources[k]].name} ›</button>`).join('');
-    }
-    back.hidden=!route.length;
-    back.textContent=route.length?'‹ Back to '+places[route.at(-1)].name:'';
+    say('+'+reward.amount+' '+reward.item+(places[id].cost?' · +1 ★':''));
     tick();
   }
-  function visit(id) {
-    selected=id;
-    picker.value=id;
-    const available=i=>!assignment(v,i) && !(places[id].cost && pets[i].sick);
-    helper=available(state.active)?state.active:present.find(available) ?? state.active;
-    root.classList.add('atClub');
-    panel.hidden=false;
-    scene().visit(id);
-    draw();
-    find('.clubBody').scrollTop=0;
-    picker.focus({preventScroll:true});
-  }
-  function open(id='fishing') {
-    route.length=0;
-    visit(id);
-  }
-  function close() {
-    clearTimeout(alarm);
-    selected=null;
-    panel.hidden=true;
-    root.classList.remove('atClub');
-    scene().visit(null);
-    root.querySelector('canvas').focus({preventScroll:true});
-  }
-  picker.onchange=()=>open(picker.value);
-  panel.addEventListener('click',event=>{
-    const button=event.target.closest('button');
-    if(!button || button.disabled || !selected)return;
-    if(button===exit)return close();
-    // A tap can replace Repair with Upgrade or Collect with Send in
-    // exactly the same spot. Require a new gesture before spending again.
-    if(event.detail && lastTap && event.timeStamp-lastTap.time<420 &&
-        Math.hypot(event.clientX-lastTap.x,event.clientY-lastTap.y)<26)return;
-    if(button===back)return visit(route.pop());
-    const {task,travel:destination}=button.dataset;
-    if(destination){
-      if(route.includes(destination))route.length=route.indexOf(destination);
-      else route.push(selected);
-      return visit(destination);
-    }
+  function start(id,extra,slot){
+    if(slot===undefined)return explain(id);
     refresh(state);
-    let news;
-    if(task==='build'){
-      if(!build(v,selected))return;
-      news=places[selected].name+' club '+(v.levels[selected]===1?'is open!':'reached level '+v.levels[selected]+'!');
-    } else if(task==='collect'){
-      const reward=gather(state,selected);
-      if(!reward)return;
-      news='Collected '+reward.amount+' '+reward.item+(places[selected].cost?' and 1 ★':'')+'!';
-    } else {
-      const item=task==='extra'?places[selected].extra:places[selected].item;
-      if(!send({...state,active:helper},selected,Date.now(),item))return;
-      news=pets[helper].name+' is on the way!';
+    if(!send({...state,active:slot},id,Date.now(),extra?places[id].extra:places[id].item))return explain(id,slot);
+    commit(id,'send');
+    scene().dispatch(id,slot);
+    if(id==='tree' && !extra)scene().pickFruit();
+    show(id);
+    say(pets[slot].name+' → '+places[id].name);
+  }
+  function tap({id,extra}){
+    if(repeated(id) && lastChange.action==='collect')return;
+    if(v.trips[id]){
+      show(id);
+      if(ready.has(id))collect(id);
+    } else if(v.levels[id]===0 || (places[id].cost && selected!==id))show(id);
+    else {
+      if(selected!==id)show(id);
+      start(id,extra,available(id));
     }
-    store();
-    lastTap={time:event.timeStamp,x:event.clientX,y:event.clientY};
-    root.querySelector('output b').textContent=state.stars;
-    scene().refreshPlace(task==='build');
-    sound.cue(task==='build'?'shine':task==='collect'?'prize':'call');
-    draw(news);
-    find('.clubBody').scrollTop=0;
+  }
+  function drop({id,extra},slot){
+    if(slot===undefined)return say('Guests can’t go on trips');
+    if(v.trips[id] || v.levels[id]===0 || repeated(id))return show(id);
+    show(id);
+    start(id,extra,slot);
+  }
+  function find(cycle=false){
+    const readyTrip=Object.keys(v.trips).find(key=>v.trips[key].end<=Date.now());
+    const id=(cycle || selected)?clubs[(clubs.indexOf(selected)+1)%clubs.length]:
+      readyTrip || assignment(v,state.active) || 'fishing';
+    show(id,true);
+  }
+  sign.addEventListener('click',()=>{
+    if(repeated(selected) && lastChange.action==='repair')return;
+    followSign?.();
   },{signal});
   signal.addEventListener('abort',()=>clearTimeout(alarm));
-  return {open,close,get active(){return !!selected;}};
+  return {tap,drop,dismiss,position,find,
+    get target(){return selected;},
+    stop(){clearTimeout(alarm);dismiss();},
+    restore(){
+      for(const [id,{helper}] of Object.entries(v.trips))scene().dispatch(id,helper);
+      tick();
+    }
+  };
 }

@@ -74,7 +74,7 @@ test('reduced motion gives a single change on tap without continuous animation',
 });
 
 test('club taps ignore foreground scenery and reduced motion shows each tier immediately',()=>{
-  const scene=new T.Scene(),kit=shapes(),camera=new T.PerspectiveCamera(33,1,.1,150);
+  const scene=new T.Scene(),kit=shapes();
   const {levels}=restore().village;
   const destinations=clubs(scene,kit,levels);
   for(const id of Object.keys(levels)){
@@ -84,7 +84,7 @@ test('club taps ignore foreground scenery and reduced motion shows each tier imm
     for(let tier=0;tier<=3;tier++){
       levels[id]=tier;
       destinations.update(id,true);
-      destinations.frame(camera,id,.05,true);
+      destinations.frame(.05,true);
       scene.updateMatrixWorld();
       assert.equal(root.getObjectByName('Boards').visible,!tier);
       for(let n=1;n<=3;n++)assert.equal(root.getObjectByName('Level '+n).visible,n<=tier);
@@ -93,8 +93,29 @@ test('club taps ignore foreground scenery and reduced motion shows each tier imm
         const ray=aim(point.x,point,aspect);
         assert.ok(ray.intersectsSphere(new T.Sphere(obstruction.position,3)));
         const pointer=new T.Raycaster(ray.origin,ray.direction);
-        assert.equal(destinations.hit(pointer),id);
+        assert.deepEqual(destinations.hit(pointer),{id});
       }
     }
+  }
+});
+
+test('the supply, the extra item and the wrapped gift have separate trail hits',()=>{
+  const scene=new T.Scene(),kit=shapes();
+  const destinations=clubs(scene,kit,restore().village.levels);
+  for(const id of ['tree','bloom','gems']){
+    const root=scene.getObjectByName(id);
+    const x=root.position.x;
+    const pick=(dx,dy,dz)=>{
+      const ray=aim(x,root.position.clone().add(new T.Vector3(dx,dy,dz)),540/390);
+      return destinations.hit(new T.Raycaster(ray.origin,ray.direction));
+    };
+    scene.updateMatrixWorld();
+    assert.deepEqual(pick(0,id==='tree'?.61:1.48,0),{id});
+    assert.deepEqual(pick(id==='tree'?-1.41:1.91,.42,1.02),{id,extra:true});
+    destinations.ready(id,true);
+    scene.updateMatrixWorld();
+    assert.deepEqual(pick(0,1.3,2.4),{id,gift:true});
+    destinations.ready(id,false);
+    assert.ok(!pick(0,1.3,2.4)?.gift);
   }
 });

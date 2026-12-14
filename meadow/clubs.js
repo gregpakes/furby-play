@@ -85,14 +85,46 @@ function supplies(id,kit,add) {
   }
 }
 
+// A small second object beside each source gathers the other supply.
+function bonus(id,kit,add) {
+  const {stem,round,box}=kit;
+  if(id==='gems'){
+    add(stem,0x16ba94,0,.31,0,.48,.69,.48);
+    add(stem,0xffc438,0,.67,0,.54,.17,.54);
+    for(const s of [-1,1])add(box,0xffffff,0,.34,.44,.11,.42,.08,s>0?0:Math.PI/2);
+  } else {
+    const juice=id==='tree';
+    add(stem,juice?0xff912d:0x9656f2,0,.47,0,.37,1.04,.37);
+    add(stem,juice?0xffe280:0xff9bee,0,1.02,0,.33,.17,.33);
+    add(stem,0xffffff,0,1.24,0,.07,.47,.07,-.24);
+    add(stem,0xffffff,.16,1.44,0,.07,.34,.07,Math.PI/2);
+    add(round,juice?0xffec4c:0xffe9ff,0,.5,.31,.22,.24,.07);
+  }
+}
+
+function present(kit,add){
+  const {box,round}=kit;
+  add(box,0xf62767,0,0,0,1.16,.96,.96);
+  add(box,0xff6e94,0,.43,0,1.29,.28,1.1);
+  add(box,0xffdb29,0,.07,0,.24,1.06,1.13);
+  add(box,0xffdb29,0,0,0,1.2,.19,1);
+  for(const s of [-1,1])add(round,0xffca14,s*.26,.74,0,.35,.16,.19,s*.48);
+}
+
 export function clubs(scene,kit,levels) {
   const sites={};
   for(const [id,x] of Object.entries(clubSites)) {
     const z=trail(x)-5.7,root=kit.group(scene,x,terrain(x,z),z);
     root.name=id;
-    sites[id]={root};
+    const gift=kit.group(root,0,1.3,2.4);
+    gift.visible=false;
+    kit.assemble(gift,add=>present(kit,add));
+    sites[id]={root,gift};
     if(!Object.hasOwn(levels,id)) {
       kit.assemble(root,add=>supplies(id,kit,add));
+      const extra=kit.group(root,id==='tree'?-1.41:1.91,0,1.02);
+      kit.assemble(extra,add=>bonus(id,kit,add));
+      sites[id].extra=extra;
       continue;
     }
     kit.assemble(root,add=>clubhouse(id,kit,add));
@@ -144,39 +176,28 @@ export function clubs(scene,kit,levels) {
   // Only the destination meshes take part in this pick. Foliage and
   // passing friends can't intercept a tap intended for the building.
   function hit(ray) {
-    let found;
-    for(const [id,{root}] of Object.entries(sites)){
+    for(const [id,{root,extra,gift}] of Object.entries(sites)){
+      if(gift.visible && ray.intersectObject(gift).length)return {id,gift:true};
+      if(extra && ray.intersectObject(extra).length)return {id,extra:true};
+      let found=false;
       root.traverseVisible(mesh=>{
-        if(!found && mesh.isMesh && ray.intersectObject(mesh,false).length)found=id;
+        if(!found && mesh.isMesh && ray.intersectObject(mesh,false).length)found=true;
       });
-      if(found)return found;
+      if(found)return {id};
     }
   }
-  function frame(camera,id,dt,quiet) {
-    if(bounce){
-      age=quiet?1:Math.min(1,age+dt*1.45);
-      const k=age===1?0:Math.sin(age*Math.PI*3)*(1-age)*.22;
-      bounce.scale.set(1-k*.5,1+k,1-k*.5);
-      if(age===1)bounce=null;
-    }
-    if(!id)return;
+  function frame(dt,quiet) {
+    if(!bounce)return;
+    age=quiet?1:Math.min(1,age+dt*1.45);
+    const k=age===1?0:Math.sin(age*Math.PI*3)*(1-age)*.22;
+    bounce.scale.set(1-k*.5,1+k,1-k*.5);
+    if(age===1)bounce=null;
+  }
+  function anchor(id,project) {
     const {x,y,z}=sites[id].root.position;
-    const distance=Math.max(10.6,11.5/camera.aspect);
-    camera.position.set(x+distance*.16,y+2+distance*.24,z+distance);
-    camera.lookAt(x,y+2,z);
-    camera.updateMatrixWorld();
+    return project(x,y+(id==='tree'?2.15:id==='gems'?3.8:4.56),z);
   }
-  // Pose the assigned friend at this stop without moving their trail
-  // simulation or changing which friend the player controls.
-  const guest={action:'idle',time:0,roll:0,yaw:.52,hop:0,blink:0,squash:0,seated:true,size:.8};
-  function welcome(actor,id,dt,quiet) {
-    const {x,z}=sites[id].root.position;
-    guest.x=x-1.19;
-    guest.d=z+2.23-trail(guest.x);
-    guest.y=terrain(guest.x,z+2.23);
-    guest.seatHeight=guest.y+.04;
-    guest.time+=dt;
-    actor.pose(guest,quiet,0,false);
-  }
-  return {hit,frame,update,welcome};
+  const basket=sites.tree.root.position.clone();
+  basket.y+=1.15;
+  return {hit,frame,update,anchor,basket,ready(id,value){sites[id].gift.visible=value;}};
 }

@@ -12,7 +12,7 @@ import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled,village,openPlace}) {
+export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled,village,visits}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -31,8 +31,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const cannon=foodCannon(scene,kit,served,leverPosition);
   const loo=toilet(scene,kit,settled);
   const destinations=clubs(scene,kit,village.levels);
-  let visiting;
-  const inRoom=()=>visiting || stage.busy || cannon.busy || loo.busy;
+  const inRoom=()=>stage.busy || cannon.busy || loo.busy;
   const {animate,impact,places,apples}=scenery(scene,kit);
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
@@ -179,7 +178,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   // tap to a poster and start a movie without a separate choice.
   let screenTap=false,placeTap;
   canvas.addEventListener('click',()=>{
-    if (placeTap && !inRoom() && !paused) openPlace(placeTap);
+    if (placeTap && !inRoom() && !paused) visits.tap(placeTap);
     placeTap=null;
     if (screenTap && !stage.busy && !paused) openMovies();
     screenTap=false;
@@ -257,6 +256,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if(!button)pointRay(q);
     const place=button?null:destinations.hit(ray);
     const unit=scale(),{index:target,side}=button || place?{index:-1}:pickup(q,unit);
+    if (!place) visits.dismiss();
     if (target!==-1) choose(target);
     const snack=button?'button':!place && target<0?food.pick(q,unit):null;
     gesture={id:e.pointerId,q,cam,place,pick:target!==-1,side,snack,unit,pan:panScale(w,unit),samples:[q]};
@@ -270,6 +270,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     g.samples.push(q);
     while(g.samples.length>2 && q.t-g.samples[1].t>85)g.samples.shift();
     if (!g.drag && Math.hypot(dx,dy)<7) return;
+    if(!g.drag)visits.dismiss();
     if(!g.drag && g.snack) {
       food.begin(g.snack);
       draggedButton=g.snack==='button';
@@ -314,6 +315,20 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       else tap(q);
       return;
     }
+    if(g.snack || g.pick) {
+      pointRay(q);
+      const drop=destinations.hit(ray);
+      if(g.snack && drop?.id==='tree' && !drop.extra){
+        food.reset();
+        visits.tap(drop);
+        return;
+      }
+      if(g.pick && drop){
+        launch(0,0);
+        visits.drop(drop,cast[current].slot);
+        return;
+      }
+    }
     if(g.snack) {
       const index=hit(q);
       food.aim(q,index,pointRay(q),g.unit);
@@ -338,6 +353,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   canvas.addEventListener('wheel',e=>{
     if (e.ctrlKey || gesture || inRoom()) return;
     e.preventDefault();
+    visits.dismiss();
     focus(aim+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/panScale(w,scale()));
   },{passive:false,signal});
   function drawEffects(dt) {
@@ -389,21 +405,14 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     const night=stage.update(camera,dt,reduced.matches);
     const counter=cannon.update(camera,dt,reduced.matches,night>.5);
     loo.update(camera,dt,reduced.matches,night>.5 || counter);
-    destinations.frame(camera,visiting,dt,reduced.matches);
+    destinations.frame(dt,reduced.matches);
+    if(visits.target)visits.position(destinations.anchor(visits.target,project),w,h);
     scene.fog.near+=night*48;
     scene.fog.far+=night*48;
     animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
     look*=Math.exp(-dt*1.25);
     food.draw(dt,reduced.matches);
-    if (visiting) {
-      const trip=village.trips[visiting];
-      actors.forEach((actor,i)=>{
-        const helping=trip && cast[i].slot===trip.helper;
-        actor.visible=!!helping;
-        if(helping)destinations.welcome(actor,visiting,dt,reduced.matches);
-      });
-    }
-    else if (night>.5) stage.audience(reduced.matches);
+    if (night>.5) stage.audience(reduced.matches);
     else if(counter) {
       actors.forEach((actor,i)=>{actor.visible=i===current;});
       actors[current].pose(cannon.seat,reduced.matches,0,false);
@@ -426,17 +435,22 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   observer.observe(canvas);
   render(performance.now());
   return {action,
-    visit(id){
-      if(gesture)release({pointerId:gesture.id});
-      visiting=id;
-      focus(clubSites[id] ?? cam);
-      cam=aim;
-      sizeDirty=true;
-    },
-    refreshPlace(built){
-      if(built)destinations.update(visiting,!reduced.matches);
+    visit(id){focus(clubSites[id]);},
+    dispatch(id,slot){
+      const i=cast.findIndex(friend=>friend.slot===slot);
+      if(i<0)return;
+      members[i].walk(clubSites[id]+(id==='tree'?1.2:-1.14),-.85,'errand');
       dirty=true;
     },
+    pickFruit(){
+      if(!reduced.matches){
+        impact(tree);
+        food.harvest(destinations.basket);
+      }
+    },
+    ready(id,value){destinations.ready(id,value);dirty=true;},
+    rebuild(id){destinations.update(id,!reduced.matches);dirty=true;},
+    redraw(){dirty=true;},
     setView(next){view=next;dirty=true;},
     toilet(phase,item,toFood){
       focus(toFood?cannonX:cam);

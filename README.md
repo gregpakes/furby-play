@@ -70,7 +70,9 @@ Friends from the same nest family share ear shapes and coat patterns. Look for a
 
 Try the winding paths that lead away from the main trail. Tap a cottage to send your selected friend up the hillside, then tap the grass in front of you to bring them back. Friends can also wander off the main path on their own.
 
-Tap a boarded-up club or choose **Backpack → Trips & clubs** to visit **Fishing**. Need fruit? Follow the **Orchard** link, choose a helper and tap **Pick fruit**. When the timer ends, tap **Collect gifts**, **Back to Fishing** and **Repair**. Tap **Cast a line** to send a friend fishing. Use the place list to check other trips or visit **Flying**, **Diving** and **Dance**. Upgrades earn bigger gifts.
+Drag an apple from the tree into the basket to send a friend for fruit. You can also tap the basket, dew flowers or crystals. Tap a bottle or jar beside them for juice, shampoo or balm. When the timer finishes, tap the wrapped gift.
+
+Tap a boarded-up club or choose **Backpack → Trips & clubs**. The sign above the roof shows what you have and what you need. Tap it to find missing supplies or pay for a repair or upgrade. Tap an open club again to send a friend, or drop a friend onto it. Swipe away to keep exploring. **K** cycles through the four clubs.
 
 Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your friend to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
 

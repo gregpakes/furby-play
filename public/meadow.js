@@ -70,7 +70,8 @@ export function meadow(island,state,connection,store,showMovies,light) {
       <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with friends. Tap Home for Play &amp; care and Cloud saves.</p>
       <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Tap for a hug or lift a friend by either ear. Flick to throw.</p>
       <p>Drag an apple from the tree or the apple button. Hover over a friend, then let go to feed them.</p>
-      <p>Tap a boarded-up club or choose Trips &amp; clubs in the Backpack. Follow a missing supply to its source, send a friend and collect their gifts. Return to repair or upgrade the club.</p>
+      <p>Drag an apple into the basket, or tap the basket, dew flowers or crystals. Tap a bottle or jar for the other supply. Tap a wrapped gift to collect it.</p>
+      <p>Tap a club or use Trips &amp; clubs in the Backpack to find one. Tap its sign for supplies, repairs and upgrades. Tap an open club again to send a friend, or drop them on it.</p>
       <p>Visit Food Cannon past the Toilet. Tap the cannon, drag in a treat and pull the red handle down. Follow the prompt to help your friend.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn an egg.</p>
       <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
@@ -108,7 +109,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
   let scene,toast,paused=document.hidden || !!document.querySelector('dialog[open]'),watching=false,selected=0;
   const counter=meadowCannon(root,state,connection,store,sound,light,()=>scene,signal);
   const loo=meadowToilet(root,state,connection,store,sound,(...args)=>scene.toilet(...args),signal);
-  const clubs=meadowClubs(root,state,store,sound,()=>scene,signal);
+  const clubs=meadowClubs(root,state,store,sound,()=>scene,say,signal);
   const cinema=document.getElementById('cinema');
   const playing=new MutationObserver(()=>scene?.playing(cinema.classList.contains('dancing')));
   const bill=cinema.querySelector('.bill');
@@ -223,9 +224,10 @@ export function meadow(island,state,connection,store,showMovies,light) {
     else canvas.focus({preventScroll:true});
   }
   function action(id) {
-    if(loo.active || clubs.active)return;
+    if(loo.active)return;
     if(counter.active)return;
     if (watching) return id==='exitMovies' && movies(false);
+    if(id!=='clubs' && id!=='cycle')clubs.dismiss();
     if (id==='movies') return movies(true);
     if (id==='sound') {sound.toggle();showSound();return;}
     if (id==='restore' || id==='hide') {
@@ -237,7 +239,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     if (id==='help'||id==='close') return help(panel.hidden);
     if (!panel.hidden || !scene || paused) return;
     hint.textContent='';
-    if(id==='clubs')return clubs.open();
+    if(id==='clubs' || id==='cycle')return clubs.find(id==='cycle');
     scene.action(id==='heart'?'hug':id);
   }
   function unavailable() {
@@ -246,7 +248,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     if (watching) movies(false);
     if (counter.active) counter.close();
     if (loo.active) loo.close();
-    if (clubs.active) clubs.close();
+    clubs.stop();
     sound.silence();
     scene?.stop();
     scene=null;
@@ -276,9 +278,10 @@ export function meadow(island,state,connection,store,showMovies,light) {
   };
   window.addEventListener('keydown',e=>{
     if (paused || e.metaKey || e.ctrlKey || e.altKey) return;
-    if(clubs.active) {
-      if(e.key==='Escape')clubs.close();
-      return;
+    if(clubs.target && e.key==='Escape')return clubs.dismiss();
+    if(clubs.target && e.key==='Enter' && e.target===canvas && !e.repeat){
+      e.preventDefault();
+      return clubs.tap({id:clubs.target});
     }
     if(loo.active) {
       if(e.key==='Escape')loo.close();
@@ -295,7 +298,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     }
     if (e.key==='Escape' && root.classList.contains('meadowClear')) return action('restore');
     if (e.key==='Escape' && !panel.hidden) return help(false);
-    const id={ArrowLeft:'left',ArrowRight:'right',a:'apple',l:'cannon',u:'toilet',b:'bounce',p:'pond',f:'find',c:'call',h:'heart',t:'toss',n:'next'}[e.key];
+    const id={k:'cycle',ArrowLeft:'left',ArrowRight:'right',a:'apple',l:'cannon',u:'toilet',b:'bounce',p:'pond',f:'find',c:'call',h:'heart',t:'toss',n:'next'}[e.key];
     if (id && !e.repeat) {e.preventDefault();sound.start();action(id);}
   },{signal,capture:true});
   canvas.addEventListener('webglcontextlost',unavailable,{signal,once:true});
@@ -306,7 +309,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     scene=start(canvas,cast,{
       report,locationChanged,selectionChanged,view,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
-      village:state.village,openPlace:clubs.open,
+      village:state.village,visits:clubs,
       openToilet:loo.open,settled:loo.settled,
       fitMovies(frame){
         cinema.style.setProperty('--movie-width',frame.width+'px');
@@ -315,15 +318,16 @@ export function meadow(island,state,connection,store,showMovies,light) {
       appleButton:controls.querySelector('[data-meadow=apple]'),cue:sound.cue
     });
     if (!scene) return unavailable();
+    clubs.restore();
     root.dataset.ready='true';
     root.querySelector('#worldMenuButton').disabled=false;
     scene.pause(paused || !panel.hidden);
-    say(notice.textContent || 'Drag an apple to a friend',3600);
+    say(notice.textContent || 'Drag an apple to a friend or the basket',3600);
   }).catch(error=>{console.error(error);unavailable();});
   return {
-    get inActivity() { return watching || counter.active || loo.active || clubs.active; },
+    get inActivity() { return watching || counter.active || loo.active; },
     touch(parts) {
-      if(paused || clubs.active)return;
+      if(paused)return;
       if(counter.active)return counter.touch(parts);
       if(loo.active)return loo.touch(parts);
       if (parts.includes('mouth')) action('apple');
