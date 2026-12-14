@@ -49,11 +49,11 @@ export function snacks(scene,kit,apples,members,project,cue) {
   }
   function begin(from) {
     source=from;
-    source.show?.(false);
+    source.show(false);
     cue('pick');
   }
   function reset() {
-    source?.show?.(true);
+    source?.show(true);
     if(recipient)recipient.p.offer=null;
     recipient=source=flight=null;
     treat.visible=false;
