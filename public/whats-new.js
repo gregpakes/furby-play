@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(1)}
+    <div><h4>Play the rainbow</h4>
+      In <b>World</b>, tap or swipe the rainbow from any angle to play music, drop a Furbling onto it for a slide or hold the golden star at <b>Rainbow Ridge</b> for a dance party.
+      Furblings slide on their own too, and a connected Furby lights up, sings, giggles and dances along!
+    </div>
+  </section>
   <section>${petArt(6)}
     <div><h4>Eight family cottages</h4>
       Spot the Cloud Hoppers’ rainbow roof or the Wild Whiskers’ cat ears in <b>World</b>, then tap a cottage to see its matching bedroom and each Furbling’s own quilt.
