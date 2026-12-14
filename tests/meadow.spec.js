@@ -166,9 +166,9 @@ test('leaving the Library before the renderer loads starts outside its door',asy
   const request=page.waitForRequest('**/meadow.min.js*');
   await page.goto('/#library',{waitUntil:'domcontentloaded'});
   try {
-    // Versions 4 and 5 are already cached by players and have no Library API.
+    // Cached versions through 6 have no Library API.
     const url=new URL((await request).url());
-    expect(Number(url.searchParams.get('v'))).toBeGreaterThan(5);
+    expect(Number(url.searchParams.get('v'))).toBeGreaterThan(6);
     await page.locator('#leaveLibrary').tap();
     await expect(page).toHaveURL(/#world$/);
   } finally {
