@@ -30,7 +30,7 @@ export function welcome(connection, playArea, help, lightBlue) {
     if (connection.busy) connection.pause();
     leave('preview');
     display();
-    el('worldMenuButton')?.focus({preventScroll:true});
+    el('home').querySelector('button').focus({preventScroll:true});
   };
   window.addEventListener('hashchange', () => {
     showing = location.hash === '#welcome' && !connection.remembered;

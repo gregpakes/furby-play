@@ -44,7 +44,6 @@ function render(state, remembered) {
   el('notice').textContent = note || '';
   if (dialog.open) updateHelp();
   syncWelcome();
-  syncMenu();
   playArea.sync();
   syncTheatre();
   if (live) {
@@ -189,7 +188,7 @@ for (const button of document.querySelectorAll('[aria-controls="whatsNew"]')) {
   };
 }
 whatsNew.addEventListener('close', playArea.sync);
-const syncMenu = worldMenu(playArea);
+worldMenu(playArea);
 el('tripHelp').addEventListener('close', playArea.sync);
 dialog.addEventListener('close', playArea.sync);
 document.addEventListener('visibilitychange', playArea.sync);

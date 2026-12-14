@@ -201,7 +201,7 @@ export function activities(connection, light, tones, restoreLight) {
       lastTouch.textContent = 'Detected ' + pressed.map(p => p === 'heldTail' ? 'held tail' : p).join(' + ');
       return;
     }
-    if (mode==='cinema' || mode==='furbish' || chat.touch(pressed)) return;
+    if (mode==='home' || mode==='cinema' || mode==='furbish' || chat.touch(pressed)) return;
     const freePlay = island.visible ? island.garden : mode==='play';
     const styled = freePlay && personality.touch(pressed);
     if (island.touch(pressed,touchWords,side,styled)) {
@@ -369,11 +369,23 @@ export function activities(connection, light, tones, restoreLight) {
   }
 
   const pages = el('primary').querySelectorAll('[data-page]');
-  const defaults = {remote:'play',world:'world',games:'games',entertainment:'piano',furbish:'furbish'};
+  const defaults = {home:'home',remote:'play',world:'world',games:'games',entertainment:'piano',furbish:'furbish'};
+  const start = el('startScreen');
+  try {
+    const saved = localStorage.getItem('furby.startScreen');
+    if (saved==='remote' || saved==='world') start.value = saved;
+  } catch { /* Main menu works without storage. */ }
+  start.onchange = () => {
+    try { localStorage.setItem('furby.startScreen',start.value); } catch { /* This visit only. */ }
+  };
   function route() {
-    const hash = location.hash.slice(1);
+    const welcoming = document.body.classList.contains('welcoming');
+    const hash = welcoming ? 'home' : location.hash.slice(1) || start.value;
     const tab = Object.hasOwn(tabs,hash) ? hash : 'world';
-    const page = Object.hasOwn(defaults,hash) ? hash : 'world';
+    const media = hash==='music' || hash==='movies';
+    const page = media ? 'entertainment' :
+      tab!=='world' || hash==='meadow' ? 'world' :
+      Object.hasOwn(defaults,hash) ? hash : 'home';
     el('worldMenu').close();
     for (const button of pages) {
       if (button.dataset.page===page) button.setAttribute('aria-current','page');
@@ -381,16 +393,18 @@ export function activities(connection, light, tones, restoreLight) {
     }
     chat.stop();
     personality.stop();
-    el('world').hidden = (page!=='world' && page!=='games') || document.body.classList.contains('welcoming');
+    el('home').hidden = page!=='home' || welcoming;
+    document.body.classList.toggle('atHome', !el('home').hidden);
+    el('world').hidden = page!=='world' && page!=='games';
     el('world').setAttribute('aria-label',page==='games' ? 'Games' : 'Furby World');
     el('remote').hidden = page!=='remote';
     el('entertainment').hidden = page!=='entertainment';
-    choose(defaults[page]);
+    choose(hash==='movies' ? 'cinema' : defaults[page]);
     island.show(page==='games' ? 'games' : tab);
     book.show(page==='furbish');
     if (page === 'remote' && helloPending) offerFirstHello();
     chat.sync();
-    window.scrollTo(0,0);
+    scrollToActivity();
   }
   function navigate(page) {
     const hash = '#'+page;
@@ -398,18 +412,21 @@ export function activities(connection, light, tones, restoreLight) {
     route();
   }
   document.addEventListener('click',event=>{
-    const button = event.target.closest('[data-page],[data-mode]');
+    const button = event.target.closest('[data-page],[data-mode],[data-launch]');
     if (!button) return;
-    const {page,mode} = button.dataset;
-    if (page) return navigate(page);
+    const {page,mode,launch} = button.dataset;
+    if (page || launch) return navigate(page || launch);
     if (mode==='game') {
       el('world').hidden = true;
       el('remote').hidden = false;
     }
     choose(mode);
+    scrollToActivity();
+  });
+  function scrollToActivity() {
     window.scrollTo(0,0);
     // In landscape the persistent navigation can cover the player controls.
     if (mode==='cinema') el('cinema').querySelector('.screen').scrollIntoView({block:'nearest'});
-  });
+  }
   return {route, sync, pause, stopMusic, navigate, offerFirstHello};
 }

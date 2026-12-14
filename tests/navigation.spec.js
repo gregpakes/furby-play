@@ -28,23 +28,23 @@ test('What’s new opens directly from the header and from Settings without leav
   await expect(page.locator('#primary [aria-current=page]')).toHaveAccessibleName('Furbish');
 });
 
-test('all five destinations fit on phones and tablets and stay in view while scrolling', async ({page})=>{
+test('all six navigation buttons fit on phones and tablets and stay in view while scrolling', async ({page})=>{
   await page.goto('/#furbish');
   const nav = page.getByRole('navigation',{name:'Main'});
-  await expect(nav.locator('button svg')).toHaveCount(5);
+  await expect(nav.locator('button svg')).toHaveCount(6);
   for (const [width,height] of [[320,568],[390,844],[741,600],[1024,768]]) {
     await page.setViewportSize({width,height});
     await page.evaluate(()=>document.fonts.ready);
-    const labels = ['Remote','World','Games',width<=740?'Media':'Entertainment','Furbish'];
+    const labels = ['Home','Remote','World','Games',width<=740?'Media':'Entertainment','Furbish'];
     expect(await nav.locator('button').allInnerTexts()).toEqual(labels);
     await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
     await expect(nav).toBeInViewport({ratio:1});
     expect(await nav.locator('button').evaluateAll(buttons=>buttons.every(b=>
       b.scrollWidth<=b.clientWidth && b.getBoundingClientRect().height>=44
     ))).toBe(true);
-    await nav.getByRole('button',{name:labels[3]}).tap();
+    await nav.getByRole('button',{name:labels[4]}).tap();
     await expect(page.locator('#piano')).toBeVisible();
-    await expect(nav.locator('[aria-current=page]')).toHaveAccessibleName(labels[3]);
+    await expect(nav.locator('[aria-current=page]')).toHaveAccessibleName(labels[4]);
     await page.locator('[data-mode=songs]').tap();
     await expect(page.locator('#songs')).toBeVisible();
     const activities = page.getByRole('navigation',{name:'Entertainment activities'});
@@ -95,4 +95,64 @@ test('history follows the active destination and stops the activity being left',
   await expect(page.locator('.garden')).toBeVisible();
   await page.goForward();
   await expect(page.locator('.clubs')).toBeVisible();
+});
+
+test('Home fits a phone in either orientation with all six choices in reach',async({page})=>{
+  await page.goto('/#home');
+  const menu=page.getByRole('navigation',{name:'Main menu'});
+  await expect(menu).toBeVisible();
+  await expect(page.locator('#primary')).toBeHidden();
+  expect(await menu.locator('button').allInnerTexts()).toEqual(['World','Remote','Music','Entertainment','Games','Furbish']);
+  for(const [width,height] of [[320,568],[390,844],[568,320],[844,390],[768,1024],[1024,768]]) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(()=>document.fonts.ready);
+    await expect(page.locator('#settingsButton')).toBeInViewport({ratio:1});
+    const bounds=await menu.locator('button').evaluateAll(buttons=>buttons.map(b=>{
+      const rect=b.getBoundingClientRect();
+      return rect.left>=0 && rect.right<=innerWidth && rect.top>=0 && rect.bottom<=innerHeight &&
+        b.scrollWidth<=b.clientWidth && b.clientHeight>=44;
+    }));
+    expect(bounds,width+'px').toEqual(Array(6).fill(true));
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('Home launches the advertised activities without downloading the World engine',async({page})=>{
+  const requests=[];
+  page.on('request',req=>{if(req.url().endsWith('/meadow.min.js')) requests.push(req.url());});
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await page.locator('#explore').tap();
+  for(const [name,selector] of [['Remote','#tickle'],['Music','#piano'],['Entertainment','#cinema .screen'],['Games','.clubs'],['Furbish','#dictionary']]){
+    await page.locator('#home').getByRole('button',{name}).tap();
+    await expect(page.locator(selector)).toBeVisible();
+    await expect(page.locator('#home')).toBeHidden();
+    await page.locator('#primary [data-page=home]').tap();
+    await expect(page.locator('#home')).toBeVisible();
+  }
+  expect(requests).toEqual([]);
+  await page.goBack();
+  await expect(page.locator('#dictionary')).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('#home')).toBeVisible();
+});
+
+test('the start screen is a local preference and explicit links always win',async({page})=>{
+  await page.setViewportSize({width:568,height:320});
+  await page.goto('/');
+  await page.locator('#explore').tap();
+  for(const [mode,selector] of [['remote','#remote'],['world','#meadow'],['home','#home']]){
+    await page.locator('#settingsButton').tap();
+    await page.getByLabel('Start screen').selectOption(mode);
+    await page.keyboard.press('Escape');
+    await page.goto('/');
+    await expect(page.locator(selector)).toBeVisible();
+    if (mode==='world') await page.locator('#worldHome').tap();
+    if (mode==='remote') await page.locator('#primary [data-page=home]').tap();
+    await expect(page.locator('#home')).toBeVisible();
+    await page.reload();
+    await expect(page.locator('#home')).toBeVisible();
+  }
+  await page.goto('/#remote');
+  await expect(page.locator('#remote')).toBeVisible();
 });

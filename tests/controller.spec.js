@@ -91,16 +91,16 @@ test('first visit guides pairing, demonstrates both directions and skips the int
   await page.evaluate(()=>report([33,0,1]));
   await expect(hello).toContainText('You did it!');
   await hello.getByRole('button',{name:'Start playing'}).tap();
-  await expect(page.locator('#worldMenuButton')).toBeVisible();
+  await expect(page.locator('#home')).toBeVisible();
   await expect(page.locator('#palette [aria-label=Blue]')).toHaveAttribute('aria-pressed','true');
   await page.reload();
   await expect(page.locator('#status')).toHaveText('Connected');
   await expect(hello).toBeHidden();
   await expect(page.locator('#welcome')).toBeHidden();
   expect(await page.evaluate(()=>calls.picks)).toBe(0);
-  await page.locator('#worldMenuButton').tap();
-  await page.locator('[data-tool=connect]').tap();
-  await expect(page.locator('#worldMenu [role=status]')).toHaveText('Preview');
+  await expect(page.locator('#home')).toBeVisible();
+  await page.locator('#connect').tap();
+  await expect(page.locator('#status')).toHaveText('Preview');
 });
 
 test('the welcome screen offers an iPad guide and remembers a playable preview',async({page})=>{
@@ -116,8 +116,7 @@ test('the welcome screen offers an iPad guide and remembers a playable preview',
   await expect(page.locator('#setup')).toBeVisible();
   await page.locator('#close').tap();
   await page.getByRole('button',{name:'Explore without a Furby'}).tap();
-  await page.locator('#worldMenuButton').tap();
-  await page.locator('[data-destination=remote]').tap();
+  await page.locator('#home [data-launch=remote]').tap();
   await expect(page.locator('#previewBanner')).toBeVisible();
   await page.locator('#tickle').tap();
   await expect(page.locator('#words')).toHaveText('Hee hee!');
@@ -143,6 +142,7 @@ test('cancelling the picker keeps the welcome choices and saved worlds skip them
   await expect(page.locator('#explore')).toBeVisible();
   await page.evaluate(()=>localStorage.setItem('furby.world.v3',JSON.stringify({stars:4})));
   await page.reload();
+  await page.locator('#home [data-launch=world]').tap();
   await expect(page.locator('#meadow output')).toHaveText('4');
   await expect(page.locator('#welcome')).toBeHidden();
 });
@@ -162,12 +162,11 @@ test('exploring cancels a pending connection even if Bluetooth finishes late',as
   await page.locator('#explore').tap();
   await page.evaluate(()=>finishConnection());
   await expect(page.locator('#status')).toHaveText('Preview');
-  await expect(page.locator('#worldMenuButton')).toBeVisible();
+  await expect(page.locator('#home')).toBeVisible();
   await expect(page.locator('#firstHello')).toBeHidden();
   expect(await page.evaluate(()=>[toy.gatt.connected,localStorage.getItem('furby.device')])).toEqual([false,null]);
   await page.reload();
-  await page.locator('#worldMenuButton').tap();
-  await page.locator('[data-destination=remote]').tap();
+  await page.locator('#home [data-launch=remote]').tap();
   expect(await page.evaluate(()=>calls.connects)).toEqual([]);
   await page.locator('#connect').tap();
   await expect(page.locator('#firstHello')).toBeVisible();

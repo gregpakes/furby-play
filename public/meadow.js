@@ -7,6 +7,8 @@ import { meadowToilet } from './meadow-toilet.js';
 
 const paths={
   movies:'<path d="M2 6h20v14H2z" fill="#38d7ee"/><path d="m10 10 5 3-5 3z" fill="white"/><path d="m9 6-3-4m9 4 3-4"/>',
+  home:'<path d="m2 11 10-9 10 9m-18-1v11h6v-7h4v7h6V10"/>',
+  bag:'<g stroke="#63287b" stroke-width="1.65"><path d="M9 7V5a3 3 0 1 1 6 0v2" fill="#ffe79a"/><rect x="2" y="12" width="20" height="9" rx="3" fill="#ff954d"/><rect x="4.3" y="5" width="15.4" height="17" rx="5" fill="#ffcb47"/><rect x="7" y="13" width="10" height="6.5" rx="2" fill="#ff748d"/><path d="M10 9h4"/></g>',
   restore:'<path d="M5 6h14M5 12h14M5 18h14"/>',
   heart:'<path fill="#ff5587" d="M12 21 3.7 12.4C-2 5.9 6.3 0 12 6.2 17.7 0 26 5.9 20.3 12.4Z"/>',
   fizz:'<path d="M5 6h14l-2 16H7z" fill="#40cfe6"/><path d="M4 6h16v3H4z" fill="#fe5191"/><path d="m12 6 2-4 4-1"/><circle fill="white" cx="12" cy="15" r="3.4"/>',
@@ -39,13 +41,15 @@ export function meadow(island,state,connection,store,showMovies,light) {
   island.innerHTML=`<section id="meadow" aria-label="World">
     <canvas aria-label="Swipe to explore. Tap the path to walk or fling your friend." tabindex="0"></canvas>
     <div class="meadowBar">
-      <button id="worldMenuButton" aria-haspopup="dialog" aria-controls="worldMenu">${icon('restore')} Menu</button>
+      <button id="worldHome" data-page="home">${icon('home')} Home</button>
       <div class="meadowRoute">${control('left','Previous place')}<strong></strong>${control('right','Next place')}</div>
       <output>${icon('star')}<b>${state.stars}</b></output>
     </div>
     <button class="meadowPick" data-meadow="next"><span></span>${icon('right')}</button>
     <div class="meadowActions">
-      <div>${control('find','Find friend')}${control('call','Call everyone here')}</div>
+      <div>
+        <button id="worldMenuButton" aria-label="World activities" title="World activities" aria-haspopup="dialog" aria-controls="worldMenu">${icon('bag')}</button>
+        ${control('find','Find friend')}${control('call','Call everyone here')}</div>
       <div>${control('apple','Pick an apple')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
     </div>
     <p role="status">Opening World…</p>
@@ -62,6 +66,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
         <button data-view="wide">Wide</button>
         <button data-view="far">Far</button>
       </fieldset>
+      <p>Tap the backpack for Play, Care, Trips, Friends, Stickers and Games. Tap Home for the main menu.</p>
       <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Tap for a hug or lift a friend by either ear. Flick to throw.</p>
       <p>Drag an apple from the tree or the apple button. Hover over a friend, then let go to feed them.</p>
       <p>Visit Food Cannon past the Toilet. Tap the cannon, drag in a treat and pull the red handle down. Follow the prompt to help your friend.</p>
@@ -237,14 +242,14 @@ export function meadow(island,state,connection,store,showMovies,light) {
     scene=null;
     delete root.dataset.ready;
     root.classList.remove('meadowClear');
-    controls.hidden=true;
+    for (const button of controls.querySelectorAll('[data-meadow]')) button.hidden=true;
     root.querySelector('.worldFallback').hidden=false;
     picker.hidden=true;
     panel.hidden=true;
     root.querySelector('.meadowRoute').hidden=true;
     root.querySelector('[data-meadow=help]').hidden=true;
     root.querySelector('[data-meadow=movies]').hidden=true;
-    hint.textContent='World needs WebGL 2. Open Menu to play games or care for friends.';
+    hint.textContent='World needs WebGL 2. Tap the backpack for World activities or Home for the main menu.';
   }
   root.onclick=e=>{
     const next=e.target.closest('[data-view]')?.dataset.view;

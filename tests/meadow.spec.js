@@ -61,7 +61,7 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
     await expect(view.locator('[role=status]')).toContainText('WebGL 2');
   }
   expect(loaded).toBe(true);
-  await view.getByRole('button',{name:'Menu',exact:true}).tap();
+  await view.getByRole('button',{name:'World activities',exact:true}).tap();
   await page.locator('[data-destination=play]').tap();
   await expect(view).toHaveCount(0);
   await expect(enter).toBeVisible();
@@ -79,7 +79,8 @@ test('a browser without WebGL can reach Play from a legacy link',async({page})=>
   await page.goto('/#meadow');
   await page.locator('#meadow canvas').tap({position:{x:20,y:175}});
   await expect(page.locator('#meadow [role=status]')).toContainText('WebGL 2');
-  await expect(page.locator('.meadowActions')).toBeHidden();
+  await expect(page.locator('.meadowActions [data-meadow]:visible')).toHaveCount(0);
+  await expect(page.locator('#worldMenuButton')).toBeVisible();
   await page.locator('#meadow [data-page=play]').tap();
   await expect(page.locator('.habitat')).toBeVisible();
 });
@@ -380,10 +381,15 @@ test('shake, tickle, change food and guest turns respect the shared Care save',a
   expect(await meal(page)).toMatchObject({pending:'',meal:'juice'});
   await serve(page,'melon');
   await expect(counter).toContainText('Press the tongue');
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('n');
+  // The controls return before the camera has finished leaving the counter.
+  // Switch to a guest and travel back within one frame.
+  await page.evaluate(()=>{
+    for (const key of ['Escape','n','l']) window.dispatchEvent(new KeyboardEvent('keydown',{key}));
+  });
   await expect(page.locator('.meadowPick')).toContainText('Guest');
-  await visitCounter(page);
+  await expect(page.locator('#meadow strong')).toHaveText('Food Cannon');
+  await page.keyboard.press('l');
+  await expect(counter).toBeVisible();
   await serve(page,'beans');
   await counter.getByRole('button',{name:'Pull tail'}).tap();
   await expect(counter).toContainText('Poooot!');

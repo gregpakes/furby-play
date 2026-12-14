@@ -4,13 +4,24 @@ import { landmark, supplyIcon } from './landmarks.js';
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${landmark('tree')}
-    <div><h4>Welcome to World</h4>
-      You now start in the apple orchard. Tap <b>Menu</b> for <b>Play</b>, <b>Care</b>, <b>Trips</b> and your other activities, then tap <b>World</b> to come back.
+    <div><h4>Pick where to play</h4>
+      Tap <b>World</b> to visit the orchard or <b>Remote</b> to play with your toy straight from the main menu.
+      Tap <b>Home</b> to come back, or choose your favourite in <b>Settings → Start screen</b>.
+    </div>
+  </section>
+  <section><img src="menu/music.webp" loading="lazy" alt="">
+    <div><h4>Music and movies</h4>
+      On the main menu, <b>Music</b> opens the piano and <b>Entertainment</b> takes you straight to <b>Movie Theatre</b>.
+    </div>
+  </section>
+  <section>${landmark('fishing')}
+    <div><h4>Back to the Food Cannon</h4>
+      You can now press <b>L</b> to return straight after switching friends, even while the camera is moving.
     </div>
   </section>
   <section>${supplyIcon('shampoo')}
     <div><h4>Care bag</h4>
-      In <b>Menu → Play</b>, you can use a supply, scroll and tap another item straight away.
+      In <b>World</b>, tap the backpack for <b>Play</b>, <b>Care</b>, <b>Trips</b> and more. In <b>Play</b>, you can use a supply, scroll and tap another item straight away.
     </div>
   </section>
   <section>${petArt(0)}
@@ -35,24 +46,24 @@ export const updates = `
   <section>${supplyIcon('balm')}
     <div><h4>Fill your Care bag</h4>
       Gather juice, shampoo and balm on trips.
-      Open the <b>Care bag</b> in <b>Menu → Play</b> to see what your friend likes and where to find more.
+      Open the <b>Care bag</b> in <b>World → Backpack → Play</b> to see what your friend likes and where to find more.
     </div>
   </section>
   <section>${petArt(1,true)}
     <div><h4>Welcome a hatchling</h4>
       When a new friend hatches, fill three hearts with taps, strokes, tickles or cuddles.
-      Try the same touches in <b>Menu → Play</b> under <b>Pet &amp; cuddle</b>.
+      Try the same touches in <b>World → Backpack → Play</b> under <b>Pet &amp; cuddle</b>.
     </div>
   </section>
   <section>${petArt(0)}
     <div><h4>Discover your friends’ traits</h4>
       Play catch three times with Pip to unlock a sparkling ball.
-      Open <b>Menu → Friends</b> and tap <b>Traits</b> for more hints.
+      Open <b>World → Backpack → Friends</b> and tap <b>Traits</b> for more hints.
     </div>
   </section>
   <section>${landmark('tree')}
     <div><h4>Open your first club</h4>
-      Open <b>Menu → Trips</b> and tap <b>How to play</b>.
+      Open <b>World → Backpack → Trips</b> and tap <b>How to play</b>.
       Follow the pictures to pick fruit and repair Fishing club.
     </div>
   </section>
