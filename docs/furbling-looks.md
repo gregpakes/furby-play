@@ -62,3 +62,24 @@ The table groups those entries by family ID. It uses readable names for the char
 | Youthful | Lime Happy, red Bouncy, green Hyper and deep pink Giggly |
 
 Furby Play uses original artwork. The roster in [looks.js](../public/looks.js) pairs a coat and trim with a pattern, crest and iris colour. The [outfit list](../public/outfits.js) adds a role, a greeting and matching clothing. The game selects them by permanent kind, so nicknames, arrival order and washing cannot change a friend's design.
+
+## What to watch for in World
+
+During a pause on the trail, each Furbling can perform a short [3D animation](../meadow/routines.js). The movements also carry through to their walks. Look for Mochi’s sleepy sway, Plum’s bounce and Fin’s high steps.
+
+| Furbling | Favourite pastime | Furbling | Favourite pastime |
+| --- | --- | --- | --- |
+| Pip | Follows the lines in a book and turns a page | Mochi | Nods off until a sleep bubble pops |
+| Fin | Scans the horizon through a telescope | Sunny | Keeps a beach ball in the air with both feet |
+| Plum | Bounces to a beat as notes float up | Pepper | Kicks a baseball high and watches it fall |
+| Pebble | Searches the ground with a magnifying glass | Honey | Flips a buttered pancake |
+| Frost | Slaloms and lands in a spray of snow | Cloud | Catches a snowflake on the beak and sneezes |
+| Buttercup | Smells a flower as it opens | Lagoon | Blows a trail of bubbles |
+| Dusk | Fans and flips three cards | Maple | Dances a two-step and winks |
+| Mint | Blows a heart-shaped kiss | Misty | Conjures a ring of stars |
+| Marigold | Greets the crowd with a curtsy | Skye | Leaps into the air and lands with a puff |
+| Moon | Follows a shooting star | Saffron | Spins on one foot and takes a bow |
+| Snow | Conducts with a baton | Ash | Startles when a spinning gear starts smoking |
+| Peach | Paints a colourful arch | Splash | Scans the water and signals with a whistle |
+
+The routines give way to play and care. They earn no rewards, make no sound and stay off with reduced motion enabled.

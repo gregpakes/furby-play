@@ -628,6 +628,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
       if (part==='tail') tailPending=true;
       frameReaction();
       members[current].stopRoutine();
+      members[current].due=Math.max(2,members[current].due);
       reaction={part,age:0,duration:part==='rock'||part==='heldTail'?1.8:1.2};
       return true;
     },

@@ -285,3 +285,42 @@ test('a hatchling has its own place on a still trail, even after successive hatc
     assert.ok(others.every(m=>Math.abs(m.p.x-baby.p.x)>1.8));
   }
 });
+
+test('outdoor routines take turns, repeat between walks and give no rewards',()=>{
+  const events=[],starts=[],walking=new Set();
+  const {members,step,regroup}=company(3,kind=>events.push(kind),()=>.65);
+  for(let tick=0;tick<45*120;tick++) {
+    const before=members.map(m=>m.routine);
+    step(1/120,false);
+    members.forEach((m,i)=>{
+      if(m.routine && !before[i])starts.push({i,tick});
+      if(m.destination==='wander')walking.add(i);
+      if(m.routine)assert.equal(m.p.action,'idle');
+    });
+  }
+  for(const i of members.keys())assert.ok(starts.filter(s=>s.i===i).length>=2);
+  for(let j=1;j<starts.length;j++)assert.ok(starts[j].tick-starts[j-1].tick>=1.39*120);
+  assert.equal(walking.size,3);
+  assert.deepEqual(events,[]);
+  regroup([2,0,-1],undefined,false);
+  for(let tick=0;tick<600;tick++) {
+    step(1/120,true);
+    assert.ok(members.every(m=>!m.routine));
+  }
+  for(let tick=0;tick<1800 && !members[2].routine;tick++)step(1/120,false);
+  assert.ok(members[2].routine);
+});
+
+test('interruptions and reduced motion end a routine immediately',()=>{
+  for(const interrupt of [
+    m=>m.greet(),m=>m.feed(),m=>m.walk(1),m=>m.hold(0,2),m=>m.notice(1,1,true),
+    m=>m.step(.01,true),m=>{m.p.offer={look:1};m.step(.01);}
+  ]) {
+    const m=playground(()=>{});
+    assert.ok(m.perform());
+    m.step(.1);
+    assert.ok(m.routine>0);
+    interrupt(m);
+    assert.equal(m.routine,0);
+  }
+});

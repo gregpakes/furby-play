@@ -3,9 +3,14 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(7)}
+    <div><h4>Catch Honey flipping a pancake</h4>
+      Watch your Furblings wander in <b>World</b>. Pip turns a page, Plum bops to the beat and each of the 24 has a little trick to spot!
+    </div>
+  </section>
   <section>${petArt(18)}
     <div><h4>Spot your Furbling</h4>
-      Look for Pip’s round glasses, Honey’s chef hat and Maple’s tiger stripes in <b>Furblings</b>.
+      Look for Pip’s round glasses, Honey’s chef hat and Maple’s tiger stripes in <b>Cottages</b>.
       Tap any of the 24 Furblings in <b>World</b> to discover their role and see what they say!
     </div>
   </section>

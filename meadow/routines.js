@@ -40,6 +40,7 @@ export function routine(root,kit,name) {
     const t=clamp((phase-.12)/.76,0,1);
     const motion=play(t,weight);
     for(const key in motion)if(key!=='spin')motion[key]*=weight;
+    motion.weight=weight;
     return motion;
   };
 }
@@ -115,7 +116,7 @@ function rehearse(stage,{part,group,assemble,round,egg,box,cone,ring,star,leaf,s
       return (t,k)=>{
         const a=t*(beach?3:1),x=Math.cos(Math.PI*a);
         const height=arc(a%1);
-        place(ball,.47*x,-.465+height*(beach?.67:1.43),1,k*(beach?.229:.153));
+        place(ball,.55*x,-.505+height*(beach?.434:1.56),1,k*(beach?.229:.153));
         ball.rotation.set(4*t,7*t,2*t);
         return {lean:-.18*x,gaze:.17*x,eyes:-.14+.32*height,kick:x**5,
           mouth:.48*height,ears:.27-.53*height};
@@ -157,7 +158,7 @@ function rehearse(stage,{part,group,assemble,round,egg,box,cone,ring,star,leaf,s
         const carve=Math.sin(t*tau*1.5);
         const sprayTime=clamp((t-.735)/.265,0,1);
         skis.forEach((o,i)=>{
-          place(o,i?.26:-.26,-.78,.095,k);
+          o.position.set(i?.26:-.26,-.78,.095);
           o.scale.set(.128*k,.035*k,.596*k);
           o.rotation.y=.53*carve;
         });
@@ -247,7 +248,7 @@ function rehearse(stage,{part,group,assemble,round,egg,box,cone,ring,star,leaf,s
       for(const s of [-1,1])part(heart,round,pink,s*.072,0,0,.106,.171,.082).rotation.z=-s*.61;
       return (t,k)=>{
         const kiss=ease((t-.14)/.7);
-        place(heart,.28*Math.sin(t*tau),-.07+.81*kiss,.905,k*(.42+kiss));
+        place(heart,-.63*Math.sin(kiss*Math.PI),-.105+.94*kiss,.905,k*(.42+kiss));
         return {mouth:.46*(1-kiss),wink:Math.sin(t*Math.PI),lean:.19,ears:-.26+.36*kiss,eyes:.12*kiss};
       };
     }

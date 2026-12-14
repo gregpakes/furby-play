@@ -140,7 +140,7 @@ export function friend(scene,shapes,look) {
     const step=walk?Math.sin(p.stride):0;
     // Only the outdoor pass supplies a trail member. Activities and direct
     // interactions always own the whole pose, even during a camera blend.
-    const free=member && !quiet && !p.offer && !reaction && !p.wet && !p.seated;
+    const free=member && !quiet && !p.offer && !reaction && !p.wet && !p.seated && !p.bathing;
     const act=perform(free && p.action==='idle'?member.routine:0);
     const motion=act || (free && walk && member.destination==='wander'?gait(look.identity,step):null);
     const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46)+(motion?.bounce??0);
@@ -158,10 +158,11 @@ export function friend(scene,shapes,look) {
     root.rotation.set(p.pitch??0,p.yaw,p.roll,'ZXY');
     body.position.y=breath-p.squash*.69;
     body.scale.set(1+p.squash*.43,1+breath-p.squash,1+p.squash*.46);
-    const curious=!act && !p.offer && !quiet && p.action==='idle' && !p.look;
-    const tiltHead=curious?.11*Math.sin(t*1.71):0;
+    const idle=1-(act?.weight??0);
+    const curious=!p.offer && !quiet && p.action==='idle' && !p.look;
+    const tiltHead=curious?idle*.11*Math.sin(t*1.71):0;
     body.rotation.set(p.offer?-.26:held?-.24:walk?.13:-.096+.037*Math.sin(t*2),
-      curious?.16*Math.sin(t*1.13):0,tiltHead+step*.066);
+      curious?idle*.16*Math.sin(t*1.13):0,tiltHead+step*.066);
     if(motion){
       root.position.x+=motion.side??0;
       root.rotation.y+=motion.spin??0;
@@ -184,8 +185,8 @@ export function friend(scene,shapes,look) {
     jaw.rotation.x=wind?.91:p.offer?.91:p.action==='eating'?.41+.38*Math.sin(t*18):happy||held||flying?.56:.04;
     jaw.rotation.x+=act?.mouth??0;
     const glance=curious?.13*Math.tanh(6*Math.sin(t*1.78+style)):0;
-    const gaze=act?act.gaze??0:clamp((p.offer?.look??attention)*.22+glance,-.2,.2);
-    const height=act?act.eyes??0:p.offer||held?.13:walk?-.09:curious?.091*Math.sin(t*2.1):-.025;
+    const gaze=(act?.gaze??0)+idle*clamp((p.offer?.look??attention)*.22+glance,-.2,.2);
+    const height=(act?.eyes??0)+idle*(p.offer||held?.13:walk?-.09:curious?.091*Math.sin(t*2.1):-.025);
     const swing=held?p.roll-.34*p.ear:0;
     ears.forEach((ear,i)=>{
       const s=i?1:-1;
@@ -204,7 +205,7 @@ export function friend(scene,shapes,look) {
       feet[i].position.z=walk?Math.cos(p.stride)*s*.195:.56*kick;
       feet[i].rotation.x=held?.39+s*.25*Math.sin(8*t):flying?.65:step*s*.35-.74*kick;
       feet[i].rotation.z=.37*swing;
-      const lid=Math.max(p.blink,act?.blink??0,i===0?act?.wink??0:0);
+      const lid=Math.max(p.blink??0,act?.blink??0,i===0?act?.wink??0:0);
       eyes[i](gaze-s*.038,height,part==='rock'?1:quiet?0:lid,
         smiling || happy && (p.look>0 || jump>.04));
     });

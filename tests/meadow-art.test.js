@@ -106,3 +106,43 @@ test('every friend has an antenna between the ears and the right forehead badge 
     }
   }
 });
+
+test('all 24 acts have unique motion, repeatable poses and reusable props',()=>{
+  const tracks=new Set(),kit=shapes();
+  for(const [kind,[identity]] of friends.entries()) {
+    const scene=new T.Scene();
+    const look=meadowAppearance(kind);
+    assert.equal(look.identity,identity);
+    const actor=friend(scene,kit,{...look,name:'A nickname'});
+    const stage=scene.getObjectByName('routine');
+    const {p}=playground(()=>{});
+    function sample(routine) {
+      actor.pose(p,false,0,false,null,{routine});
+      const pos=actor.earPoint(1,new T.Vector3()).toArray();
+      assert.ok(pos.every(Number.isFinite));
+      return pos;
+    }
+    const rest=sample(0);
+    assert.equal(stage.children.length,0);
+    const track=[.15,.27,.48,.72,.87].map(sample);
+    tracks.add(JSON.stringify(track));
+    assert.notDeepEqual(track[0],track[3],identity);
+    const count=stage.children.length;
+    assert.ok(stage.visible && count,identity);
+    assert.deepEqual(sample(0),rest);
+    assert.ok(!stage.visible);
+    assert.deepEqual(sample(.48),track[2]);
+    assert.equal(stage.children.length,count);
+    for(const state of [{wet:true},{offer:{look:0}},{seated:true},{bathing:true},{action:'held',ear:1}]) {
+      actor.pose({...p,...state},false,0,false,null,{routine:.48});
+      assert.ok(!stage.visible);
+    }
+    actor.pose(p,true,0,false,null,{routine:.48});
+    assert.ok(!stage.visible);
+    actor.pose(p,false,0,false,{part:'left',age:.6,duration:1.2},{routine:.48});
+    assert.ok(!stage.visible);
+    actor.pose(p,false,0,false);
+    assert.ok(!stage.visible);
+  }
+  assert.equal(tracks.size,friends.length);
+});
