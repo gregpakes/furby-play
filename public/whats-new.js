@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(6)}
+    <div><h4>Tap the scenery to head back</h4>
+      Short on Egglets? Tap the scenery around the <b>Egg Machine</b> to return to <b>World</b>.
+      It works at the <b>Food Cannon</b>, <b>Toilet</b> and <b>Cleaning Station</b> too, or while browsing the <b>Library</b> and <b>Movie Theatre</b>.
+    </div>
+  </section>
   <section><img src="menu/furbish.webp" loading="lazy" alt="">
     <div><h4>Visit the Library</h4>
       In <b>World</b>, go one stop left from <b>Apple Orchard</b> to find the Library in its own clearing.

@@ -98,6 +98,7 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
     if(!e.isPrimary || e.button!==0 || !['hold','ready','prize'].includes(phase))return;
     const {width,height}=canvas.getBoundingClientRect();
     if(Math.hypot(e.clientX-width/2,e.clientY-height/2)>.42*Math.min(width,height))return;
+    e.preventDefault();
     press={id:e.pointerId,y:e.clientY,phase};
     canvas.setPointerCapture(e.pointerId);
   },{signal});
