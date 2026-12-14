@@ -150,18 +150,23 @@ export function refreshDay(state, now) {
   }
 }
 
+const meterHour=3600000;
+export function nextMeterUpdate(state) {
+  return Math.min(...state.pets.map(p=>p.updated))+meterHour;
+}
+
 export function refresh(state, now = Date.now()) {
   refreshDay(state,now);
   // Absences never cost a pet or stars. A long rest restores energy.
   for (const p of state.pets) {
-    const hours = Math.floor((now - p.updated) / 3600000);
+    const hours = Math.floor((now - p.updated) / meterHour);
     if (hours < 1) continue;
     for (const k of ['food','joy']) p[k] = Math.max(Math.min(20,p[k]), p[k] - hours * 3);
     // Keep quarter points so short visits and a single long absence cost
     // the same. Time alone never drives a meter below its resting floor.
     p.clean = Math.max(Math.min(20,p.clean),p.clean-hours/4);
     p.energy = clamp(p.energy + hours * 4);
-    p.updated += hours * 3600000;
+    p.updated += hours * meterHour;
   }
 }
 
@@ -284,6 +289,8 @@ function applyCare(state, action, taste, p=state.pets[state.active]) {
   state.stars += earned;
   return earned;
 }
+
+export const thoughts = {medicine:'💊',clean:'🫧',energy:'💤',food:'🍎',joy:'💕'};
 
 export function need(p) {
   if (p.sick) return 'medicine';

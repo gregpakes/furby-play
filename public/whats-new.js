@@ -8,6 +8,11 @@ export const updates = `
       Pip and the little ones you hatch are now called Furblings. Open <b>Home → Play &amp; care → Furblings</b> to name them and choose who plays.
     </div>
   </section>
+  <section>${petArt(0)}
+    <div><h4>What’s on your Furbling’s mind?</h4>
+      Thought bubbles above your Furblings in <b>World</b> show what they need. Try a snack from <b>Apple Orchard</b> for a hungry Furbling or a shower at the <b>Cleaning Station</b> for a wash.
+    </div>
+  </section>
   <section><img src="menu/furbish.webp" loading="lazy" alt="">
     <div><h4>Visit the Library</h4>
       In <b>World</b>, go one stop left from <b>Apple Orchard</b> to find the Library in its own clearing.
