@@ -34,6 +34,18 @@ test('the dryer stays off the trail before and after a reduced-motion wash',()=>
   assert.equal(visible(),false);
 });
 
+test('rim suds stay visible throughout a full bobbing cycle',()=>{
+  const {station,frame,mesh}=setup();
+  station.set('shower','off',-1);
+  frame();
+  const foam=mesh('lather'),count=foam.count;
+  assert.ok(count>0);
+  for(let i=0;i<2*Math.PI*60;i++){
+    frame();
+    assert.equal(foam.count,count);
+  }
+});
+
 test('foam grows, the rinse stops and even a mid-rinse splash fits the particle batches',()=>{
   const {station,frame,mesh}=setup();
   station.set('shampoo','right',2,10);

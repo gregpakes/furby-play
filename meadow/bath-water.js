@@ -104,6 +104,14 @@ export function bathWater(root,kit,duck) {
   spray.name='shower';
   bubbles.name='bubbles';
   const layers=[foam,spray,bubbles];
+  // Leave the landing clear. Pick suds by their resting positions so
+  // bobbing across the edge of the gap never removes a visible bead.
+  const rim=[],radius=1.99;
+  for(let i=0;i<42;i++){
+    const s=Math.sin(i*2.4),c=Math.cos(i*2.4);
+    if(radius*c>1.77 || radius*s<-.72 && radius*c>.55)continue;
+    rim.push({i,s,c,size:.088+.052*Math.cos(13*i)});
+  }
   function update(t,{flow,water,splash,soap,lather,offset,scrub,gargle,shine}) {
     for(const layer of layers)layer.count=0;
     pool(t,flow,Math.sin(Math.PI*splash));
@@ -134,12 +142,9 @@ export function bathWater(root,kit,duck) {
           .056*(1-u*u),.094*(1-u*u),side*(u-.5)*2.8);
       }
     }
-    // Rafts of suds hug the rim, leaving a clear landing in the middle.
-    for(let i=0;i<42;i++){
-      const a=i*2.4,r=1.99+.107*Math.sin(19*i+t);
-      const x=r*Math.sin(a),z=r*Math.cos(a);
-      if(z>1.76 || x<-.72 && z>.55)continue;
-      const size=.088+.052*Math.cos(13*i);
+    for(const {i,s,c,size} of rim){
+      const r=radius+.107*Math.sin(19*i+t);
+      const x=r*s,z=r*c;
       bead(foam,x,.434+.026*Math.sin(i+t*3),z,size);
       if(i%4===0)bead(bubbles,x,.51+size,z,size*.79);
     }
