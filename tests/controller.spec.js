@@ -2868,3 +2868,28 @@ test('a connected head pat gives the active friend a hug in 3D Meadow',async({pa
   await page.evaluate(()=>{report([33,0,0]);report([33,0,1]);});
   await expect(page.locator('#meadow [role=status]')).toHaveText('Big hugs!');
 });
+
+test('connected pickup, squeeze and antenna touches are separate steps in the Meadow Toilet',async({page})=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:540,height:390});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(()=>localStorage.setItem('furby.world.v3',JSON.stringify({play:{meal:'snack'}})));
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  await page.locator('.meadowOpen').tap();
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow');
+  const panel=view.locator('.meadowToilet');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  await page.keyboard.press('u');
+  await expect(view.locator('strong')).toHaveText('Toilet');
+  await page.keyboard.press('u');
+  await expect(panel).toContainText('Lift Furby');
+  await page.evaluate(()=>{report([33,0,0,0,1]);report([33,0,4,64,1]);});
+  await expect(panel).toContainText('squeeze a side');
+  await page.evaluate(()=>{report([33,0,0]);report([33,0,4]);});
+  await expect(panel).toContainText('Rainbow!');
+  await page.evaluate(()=>{report([33,0,0]);report([33,1,0]);});
+  await expect(panel).toContainText('Egg ready');
+  await expect(view.locator('output')).toHaveText('1');
+});

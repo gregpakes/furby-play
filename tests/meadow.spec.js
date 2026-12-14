@@ -166,7 +166,7 @@ test('drag a snack from the tray or tree and use the separate Food Cannon',async
   await page.keyboard.press('n');
   await page.keyboard.press('n');
   await expect(view.locator('.meadowPick')).toHaveText('Pip');
-  for(const place of ['Mushroom Grove','Lily Pond','Food Cannon']) {
+  for(const place of ['Mushroom Grove','Lily Pond','Toilet','Food Cannon']) {
     await page.keyboard.press('ArrowRight');
     await expect(view.locator('strong')).toHaveText(place);
   }
@@ -230,4 +230,49 @@ test('resizing never ends a slow frame with a cleared WebGL buffer',async({page}
   const counts=await page.evaluate(()=>window.frameCheck);
   expect(counts.changes).toBeGreaterThan(1);
   expect(counts.blank).toBe(0);
+});
+
+test('the hillside Toilet keeps a surprise across reloads and pays out once on a downward swipe',async({page})=>{
+  test.setTimeout(90000);
+  await page.goto('/#meadow');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow');
+  const canvas=view.locator('canvas');
+  const panel=view.locator('.meadowToilet');
+  const title=view.locator('strong');
+  const save=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey);
+  async function visit() {
+    await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+    await page.keyboard.press('u');
+    await expect(title).toHaveText('Toilet');
+    await canvas.tap({position:{x:270,y:145}});
+    await expect(panel).toBeVisible();
+  }
+  await visit();
+  await panel.getByRole('button',{name:'Food Cannon'}).tap();
+  await expect(title).toHaveText('Food Cannon');
+  await canvas.tap({position:{x:270,y:199}});
+  await view.locator('[data-treat=chilli]').tap();
+  await view.locator('[data-meadow=fire]').tap();
+  await expect.poll(async()=>(await save())?.play.meal,{timeout:12000}).toBe('chilli');
+  await view.locator('[data-meadow=exitCannon]').tap();
+  await view.locator('[data-meadow=left]').tap();
+  await expect(title).toHaveText('Toilet');
+  await canvas.tap({position:{x:270,y:145}});
+  await expect(panel).toContainText('Help Furby go');
+  await canvas.tap({position:{x:270,y:195}});
+  await expect(panel).toContainText('Fireball');
+  expect((await save()).play).toMatchObject({flush:true,ready:0});
+  await page.reload();
+  await visit();
+  await expect(panel).toContainText('Fireball');
+  await page.mouse.move(270,162);
+  await page.mouse.down();
+  await page.mouse.move(270,253,{steps:4});
+  await page.mouse.up();
+  await expect(panel).toContainText('Egg ready');
+  await panel.getByRole('button',{name:'Back to Meadow'}).tap();
+  await canvas.tap({position:{x:270,y:145}});
+  await expect(panel).toContainText('Hungry!');
+  expect(await save()).toMatchObject({stars:2,play:{flush:false,meal:'',ready:1,found:['chilli']}});
 });

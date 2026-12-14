@@ -3,9 +3,10 @@
 export const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 export const trail=x=>3.08*Math.sin(Math.PI*x/20)+.82*Math.sin(.39*x);
 export const level=x=>.36*Math.sin(x*.25)+.16*Math.cos(x*.53);
-export const millX=-47, theatreX=-24, groveX=17.5, pond=38.5, cannonX=59, ridgeX=81;
+export const millX=-47, theatreX=-24, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, ridgeX=90;
+export const toiletZ=-16, toiletBase=1.65;
 export const tree=-3.45, treeDepth=-4.3;
-export const cottages=[-39,-11,2.6,25,52,67];
+export const cottages=[-39,-11,2.6,25,60,78];
 export const doorstep=-12.8;
 export const spur=(x,d)=>x+1.08*Math.sin(2*Math.PI*clamp(d/doorstep,0,1));
 export const water=-.35;
@@ -20,6 +21,9 @@ export const terrain=(x,z)=>{
   // Level the terrace under the stage and blend the lip into the bank.
   const terrace=clamp(8.2-Math.abs(x-theatreX),0,1)*clamp(-z-.48,0,1)*clamp(z+8.9,0,1);
   h+=(.06-h)*terrace;
+  // Keep the porcelain level on a grassy shelf above the jetty.
+  const shelf=clamp((10-Math.hypot(x-toiletX,z-toiletZ))/5,0,1);
+  h+=(toiletBase-h)*shelf*shelf*(3-2*shelf);
   return h+(-.94-h)*clamp((1.32-shore(x,z))/.53,0,1);
 };
 export const jetty=[pond+1.7,pond+6.8];
@@ -48,10 +52,10 @@ export function laneAt(x,d) {
 }
 export const stops=[
   [millX,'Windmill Hill'],[theatreX,'Movie Theatre'],[0,'Apple Orchard'],
-  [groveX,'Mushroom Grove'],[pond,'Lily Pond'],[cannonX,'Food Cannon'],[ridgeX,'Rainbow Ridge']
+  [groveX,'Mushroom Grove'],[pond,'Lily Pond'],[toiletX,'Toilet'],[cannonX,'Food Cannon'],[ridgeX,'Rainbow Ridge']
 ];
 export const orchardCap=5.2;
-export const caps=[-35,-15,orchardCap,15.6,19.9,27.6,48,71,79];
+export const caps=[-35,-15,orchardCap,15.6,19.9,27.6,54,81,88];
 // Three springs carry a friend across the longer valley. Calculate takeoff
 // speed from the actual landing height, including the drop to the pond.
 const chain=new Map([[orchardCap,15.6],[15.6,27.6],[27.6,pond]]);

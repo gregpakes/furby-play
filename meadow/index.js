@@ -3,14 +3,15 @@ import { shapes, glint } from './shapes.js';
 import { friend } from './friend.js';
 import { scenery } from './scenery.js';
 import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
-  cannonX, theatreX, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
+  cannonX, toiletX, theatreX, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { theatre } from './theatre.js';
 import { company } from './company.js';
 import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
+import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon}) {
+export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,openToilet,settled}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -27,6 +28,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const actors=cast.map(member=>friend(scene,kit,member));
   const stage=theatre(scene,kit,actors);
   const cannon=foodCannon(scene,kit,cue,item=>report('meal',current,item));
+  const loo=toilet(scene,kit,settled);
+  const inRoom=()=>stage.busy || cannon.busy || loo.busy;
   const {animate,impact,places,apples}=scenery(scene,kit);
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
@@ -123,7 +126,9 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if(reduced.matches)cam=aim;
   }
   function action(id) {
-    if (gesture || stopped || paused || stage.busy || cannon.busy) return;
+    if (gesture || stopped || paused) return;
+    // The trail buttons return while the camera is still pulling back.
+    if (inRoom() && !['left','right','find'].includes(id)) return;
     // Travel and selection don't interrupt the last part of a bite. The
     // snack keeps its original recipient even when switching quickly.
     if (food.busy && !['left','right','next','find'].includes(id)) return;
@@ -136,6 +141,10 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       focus(p.x);
     } else if (id==='find') focus(p.x);
     else if (id==='call') {focus(cam);gather(cam,current);cue('call');}
+    else if (id==='toilet') {
+      if(Math.abs(cam-toiletX)<2)openToilet();
+      else focus(toiletX);
+    }
     else if (id==='cannon') {
       if(Math.abs(cam-cannonX)<2)openCannon();
       else focus(cannonX);
@@ -178,6 +187,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   function tap(q) {
     pointRay(q);
     if (stage.hit(ray)) {screenTap=true;return;}
+    if (loo.hit(ray.ray)) return openToilet();
     if (cannon.hit(ray.ray)) return openCannon();
     const unit=scale();
     const apple=project(tree,pathFloor(tree,treeDepth)+3.05,trail(tree)+treeDepth+1.15);
@@ -213,7 +223,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   }
   let draggedButton=false;
   function press(e) {
-    if (!e.isPrimary || e.button!==0 || paused || stage.busy || gesture || food.busy || cannon.busy) return;
+    if (!e.isPrimary || e.button!==0 || paused || inRoom() || gesture || food.busy) return;
     screenTap=false;
     const button=e.currentTarget===appleButton;
     if(button)draggedButton=false;
@@ -227,7 +237,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   }
   function move(e) {
     const q=point(e),g=gesture;
-    if (stage.busy || cannon.busy) return;
+    if (inRoom()) return;
     if (!g) {look=clamp((q.x-feet().x)/160,-1,1);return;}
     if (g.id!==e.pointerId) return;
     const dx=q.x-g.q.x,dy=q.y-g.q.y;
@@ -294,7 +304,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   }
   appleButton.addEventListener('click',e=>{if(draggedButton && e.detail)e.stopPropagation();},{signal});
   canvas.addEventListener('wheel',e=>{
-    if (e.ctrlKey || gesture || stage.busy || cannon.busy) return;
+    if (e.ctrlKey || gesture || inRoom()) return;
     e.preventDefault();
     focus(aim+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/panScale(w,scale()));
   },{passive:false,signal});
@@ -319,13 +329,13 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     frame=requestAnimationFrame(render);
     // Reduced motion leaves the audience still. Let the native video play
     // without repainting the entire theatre behind each frame.
-    if (reduced.matches && !dirty && !cannon.moving && (stage.busy || cannon.busy ||
+    if (reduced.matches && !dirty && !cannon.moving && !loo.moving && (inRoom() ||
         (!gesture && !follow && lift<.001 && !food.busy && members.every(({p})=>
           p.action==='idle' && !p.delighted && p.squash<.001)))) return;
     if (!prepareFrame(elapsed)) return;
     dirty=false;
     // Substeps keep collisions stable when a frame runs late.
-    for(let left=stage.busy || cannon.busy?0:dt;left>0;left-=1/120)step(Math.min(left,1/120),reduced.matches);
+    for(let left=inRoom()?0:dt;left>0;left-=1/120)step(Math.min(left,1/120),reduced.matches);
     if (follow) {
       velocity=0;
       aim=followAim(aim,p.x,w/scale(),members[current].destination);
@@ -346,6 +356,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if (stop!==previousStop) { previousStop=stop;locationChanged(stops[stop][1],stop,stops.length); }
     const night=stage.update(camera,dt,reduced.matches);
     const counter=cannon.update(camera,dt,reduced.matches,night>.5);
+    loo.update(camera,dt,reduced.matches,night>.5 || counter);
     scene.fog.near+=night*48;
     scene.fog.far+=night*48;
     animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
@@ -365,9 +376,9 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
         actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current);
       }
     }
-    sparkles(p,dt,reduced.matches || stage.busy || cannon.busy);
+    sparkles(p,dt,reduced.matches || inRoom());
     drawEffects(dt);
-    if (stage.busy || cannon.busy) fx.visible=false;
+    if (inRoom()) fx.visible=false;
     renderer.render(scene,camera);
   }
   const observer=new ResizeObserver(()=>{dirty=sizeDirty=true;});
@@ -375,6 +386,10 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   render(performance.now());
   return {action,
     setView(next){view=next;dirty=true;},
+    toilet(phase,item,toFood){
+      focus(toFood?cannonX:cam);
+      loo.set(phase,item);
+    },
     cannon(value){
       focus(cam);
       cannon.setOpen(value);

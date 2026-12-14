@@ -5,8 +5,8 @@ export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${landmark('tree')}
     <div><h4>3D Meadow</h4>
-      In <b>World → 3D Meadow</b>, tap a cottage to walk up the hill, drag an apple to a friend or visit the <b>Food Cannon</b> past <b>Lily Pond</b>.
-      Tap the TV at <b>Movie Theatre</b>, swipe through the posters and pick a clip to get your friends dancing.
+      In <b>World → 3D Meadow</b>, drag an apple to a friend or launch a treat at the <b>Food Cannon</b>, then visit the <b>Toilet</b> past <b>Lily Pond</b>.
+      Tap the bowl to reveal a surprise and swipe down to flush for an egg in <b>Care → Egg nest</b>.
     </div>
   </section>
   <section>${landmark('fishing')}

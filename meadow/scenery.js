@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { trail, terrain, level, shore, pond, water, tree, caps, clamp, theatreX, pathWidth,
-  jetty, deck, millX, cannonX, ridgeX, treeDepth, cottages, doorstep, spur } from './trail.js';
+  jetty, deck, millX, cannonX, ridgeX, treeDepth, cottages, doorstep, spur, toiletX, toiletZ } from './trail.js';
 import { pool } from './water.js';
 import { landscape, groundTexture } from './landscape.js';
 import { landmarks } from './landmarks.js';
@@ -32,7 +32,7 @@ export function scenery(world,shapes) {
   key.position.set(-42,75,56);
   key.castShadow=true;
   key.shadow.mapSize.set(2048,1024);
-  Object.assign(key.shadow.camera,{left:-56,right:80,top:53,bottom:-43,near:1,far:166});
+  Object.assign(key.shadow.camera,{left:-56,right:90,top:58,bottom:-43,near:1,far:166});
   key.shadow.normalBias=.042;
   key.shadow.bias=-.00031;
   key.shadow.radius=2.7;
@@ -45,8 +45,8 @@ export function scenery(world,shapes) {
   // the same curved surface. A finer grid along the walk keeps edges soft.
   const grass=new T.Color(0x34bf69), sunny=new T.Color(0xc0f635);
   const wheat=new T.Color(0xf7bc35),mint=new T.Color(0x22cfb8);
-  const sand=new T.Color(0xffc27e), bank=new T.Color(0xffea9b);
-  const trunks=[tree,-57,-35,9.7,29,50,70.5,92];
+  const sand=new T.Color(0xffc27e), bank=new T.Color(0xffea9b), peach=new T.Color(0xffaf91);
+  const trunks=[tree,-57,-35,9.7,29,57,79.5,101];
   const left=millX-11, width=ridgeX-millX+22;
   const randomX=()=>left+width*rand();
   function sideRoad(x,d) {
@@ -71,7 +71,7 @@ export function scenery(world,shapes) {
       ground.attributes.uv.setY(i,(17.5-z)/36);
       const color=grass.clone().lerp(sunny,.27+.15*Math.cos(x*1.9-z)+.15*Math.sin(z*2));
       color.lerp(wheat,T.MathUtils.smoothstep(-x,36,47)*.62);
-      color.lerp(mint,T.MathUtils.smoothstep(x,68,81)*.78);
+      color.lerp(mint,T.MathUtils.smoothstep(x,77,90)*.78);
       const speckle=.5+.5*Math.sin(x*91+z*22);
       const edge=Math.abs(d)-pathWidth(x)+.095*Math.cos(x*1.8)+speckle*.075;
       // Sunlit centre, a warm worn strip and the lip of turf at each edge.
@@ -83,6 +83,10 @@ export function scenery(world,shapes) {
       color.b*=1-.28*road*clamp(1+edge*1.51,0,1);
       color.lerp(bank,.82*(1-road)*sideRoad(x,d));
       color.lerp(bank,clamp(1.6-Math.abs(shore(x,z)-1.2)*8,0,1));
+      if(x>toiletX-6 && x<toiletX+6 && d<0 && z>toiletZ) {
+        const bend=toiletX+1.8*Math.sin(6.28*d/(toiletZ-trail(toiletX)));
+        color.lerp(peach,clamp((1.83-Math.abs(x-bend))*3,0,1)*(1-road));
+      }
       const stripe=Math.floor(x*1.73+speckle*.12);
       let shade=1-road*(.034+.035*Math.sin(stripe*32.1))-.163*clamp(1-Math.abs(edge)*4,0,1);
       for (const tx of trunks) {
@@ -100,11 +104,11 @@ export function scenery(world,shapes) {
     section.receiveShadow=true;
     scene.add(section);
   }
-  for(let x=-72;x<=104;x+=8)patch(x);
+  for(let x=-72;x<=120;x+=8)patch(x);
 
   // Two rows of tapered peaks overlap at different depths. Keep the valleys
   // between them open so the horizon changes as the trail bends.
-  for(let i=0;i<34;i++) {
+  for(let i=0;i<36;i++) {
     const x=-96+i*7, y=rand()*5.35;
     plant(art.peak,pick([0xaa79db,0x448dee,0x77bef2]),x,-3,-37-rand()*6,9+Math.sin(i),10+y*1.7,8,.18*Math.sin(i*1.9));
     plant(art.peak,pick([0x2fd6bc,0x7bd878,0x28c9be]),x,-2,-27-rand()*5,8,7.8+rand()*4.9,6.5,.13*Math.cos(i));
@@ -115,7 +119,7 @@ export function scenery(world,shapes) {
   for(let i=0;i<37;i++){
     const x=randomX(),z=-12-rand()*13,h=terrain(x,z);
     const size=.41+rand()*.88;
-    if (Math.abs(x-pond)<3 || (Math.abs(x-2.4)<2.8 && z> -11) || Math.abs(x-cannonX)<3.5) continue;
+    if (Math.abs(x-toiletX)<7 || Math.abs(x-pond)<3 || (Math.abs(x-2.4)<2.8 && z> -11) || Math.abs(x-cannonX)<3.5) continue;
     const tint=pick(i%3===0?pink:green);
     if ((Math.abs(x-millX+3)<1.84 || Math.abs(x-theatreX)<6.9) && z> -11)continue;
     plant(stem,0x936040,x,h+.52,z,.17,2.56,.17);
@@ -228,7 +232,7 @@ export function scenery(world,shapes) {
       responsive(tx,z,.068,()=>orchard(tx,base,z));
       continue;
     }
-    const colors=tx===-35 || tx===50 ? [0xff639b,0xff94ab,0xffc869] :
+    const colors=tx===-35 || tx===57 ? [0xff639b,0xff94ab,0xffc869] :
       tx===29 || tx===-57 ? [0xb36ce1,0xff8ecb,0xffadcd] : [0x10be9a,0x82dd3b,0xd3ef49];
     const height=3.1+.46*Math.cos(tx*2.7);
     plant(art.wood,0xd28352,tx,base-.08,z,.46,height,.46,-.047);
@@ -310,7 +314,7 @@ export function scenery(world,shapes) {
     const x=randomX();
     const d=(i%2?-1:1)*(pathWidth(x)+.47+rand()*2.8);
     const z=trail(x)+d;
-    if (sideRoad(x,d) || shore(x,z)<1.32 || (Math.abs(x-theatreX)<6.8 && z< -2.6)) continue;
+    if ((d<0 && Math.abs(x-toiletX)<3.8) || sideRoad(x,d) || shore(x,z)<1.32 || (Math.abs(x-theatreX)<6.8 && z< -2.6)) continue;
     const s=.105+rand()*.21;
     const h=terrain(x,z);
     if(i%4===0) flower(x,z,s*1.82,pick(petals));
@@ -339,7 +343,7 @@ export function scenery(world,shapes) {
   const verts=[],hues=[];
   for(let i=0;i<1080;i++) {
     const x=randomX(),z=trail(x)+(i%2?-1:1)*(pathWidth(x)+.34+rand()*2.75);
-    if (sideRoad(x,z-trail(x)) || shore(x,z)<1.29 || (Math.abs(x-theatreX)<6.8 && z< -2.6)) continue;
+    if ((z<trail(x) && Math.abs(x-toiletX)<3.8) || sideRoad(x,z-trail(x)) || shore(x,z)<1.29 || (Math.abs(x-theatreX)<6.8 && z< -2.6)) continue;
     for(let j=-1;j<=1;j++) {
       const base=x+j*.046, y=terrain(base,z)-.022;
       const h=.07+rand()*.131,bend=.078*j+rand()*.03;
@@ -447,7 +451,7 @@ export function scenery(world,shapes) {
     scene.visible=night<.95;
     dusk.value=night;
     dawn.value=T.MathUtils.smoothstep(-x,34,47);
-    violet.value=T.MathUtils.smoothstep(x,65,81);
+    violet.value=T.MathUtils.smoothstep(x,74,90);
     key.intensity=2.52-1.78*night;
     rim.intensity=1.58+night*1.15;
     world.fog.color.copy(daylight).lerp(morning,dawn.value).lerp(evening,violet.value).lerp(twilight,night);
