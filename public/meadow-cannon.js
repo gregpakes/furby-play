@@ -207,6 +207,7 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
     const unit=Math.min(width,height);
     const x=(e.clientX-width/2)/unit,y=(e.clientY-height/2)/unit;
     if(game && (Math.abs(x)>.34 || Math.abs(y)>.29))return;
+    if(game)e.preventDefault();
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,food,handle,unit,width,height,dx:x,dy:y,last:0,direction:0,turns:0};
     (food||e.target).setPointerCapture(e.pointerId);
   },{signal});
