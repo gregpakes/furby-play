@@ -133,10 +133,30 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     returnTo=null;
     goal={x:bounds(x),d:laneAt(x,d),kind};
     if (kind!=='wander' && kind!=='aside') home=goal.x;
-    wandering=kind==='wander' || kind==='aside' || kind==='join';
+    wandering=kind==='wander' || kind==='aside' || kind==='join' || kind==='dance' || kind==='slide';
     p.action='walking';
     p.look=0;
     p.roll=0;
+  }
+  function poseAtRidge(x,d,action) {
+    rest();
+    home=p.x=x;
+    p.d=d;
+    p.y=floor(x,d);
+    p.wet=false;
+    p.yaw=facing=p.hop=p.roll=p.squash=p.look=0;
+    p.action=action;
+  }
+  function finishPose() {
+    if(p.action==='sliding' || p.action==='dancing' || p.action==='ready') {
+      rest();
+      p.delighted=.82;
+      p.hop=.46;
+      p.squash=.21;
+    } else if(goal?.kind==='dance'||goal?.kind==='slide') {
+      home=p.x;
+      rest();
+    }
   }
   function journey(x,leaving,quiet,done) {
     const path=entrance(x);
@@ -263,6 +283,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
       p.yaw+=Math.atan2(Math.sin(angle),Math.cos(angle))*(quiet?1:1-Math.exp(-dt*13));
       return;
     }
+    if (p.action==='sliding' || p.action==='dancing' || p.action==='ready')return;
     if (p.action==='held') {
       // A quick response under drag and a looser pendulum once the
       // pointer stops. Retain angular velocity through direction changes.
@@ -326,6 +347,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
         let speed=Math.abs(dx)>10?7:3.35;
         if (goal.kind==='wander') speed=1.05;
         if (arriving || goal.kind==='rest' || goal.kind==='call' || goal.kind==='join') speed=8;
+        if (goal.kind==='dance'||goal.kind==='slide')speed=Math.max(6,Math.abs(dx)*3.8);
         if (goal.path) speed=Math.max(goal.place===toiletX?6.4:3.45,Math.abs(dx)*3.6);
         const move=Math.min(length,dt*speed);
         if (length>.02) {
@@ -338,6 +360,8 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
         } else {
           const {kind,place,done}=goal;
           rest();
+          if (kind==='dance')poseAtRidge(p.x,p.d,'dancing');
+          if (kind==='slide')poseAtRidge(p.x,p.d,'ready');
           if (kind==='approach') {
             facing=Math.PI;
             if (place===millX || place===ridgeX) {
@@ -377,7 +401,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     const turn=facing-p.yaw;
     p.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7.5));
   }
-  return {p,step,greet,feed,walk,settle,journey,cancelJourney,hold,launch,notice,perform,stopRoutine,
+  return {p,step,greet,feed,walk,settle,poseAtRidge,finishPose,journey,cancelJourney,hold,launch,notice,perform,stopRoutine,
     get routine(){return remaining?1-remaining/duration:0;},
     get destination(){return goal?.kind;}};
 }
