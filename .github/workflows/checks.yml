@@ -46,4 +46,5 @@ jobs:
       - *checkout
       - *setup-node
       - run: npm ci
-      - run: npx playwright test --fully-parallel --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      # Mix consecutive WebGL tests with lighter cases in a reproducible order.
+      - run: npx playwright test --fully-parallel --shuffle=1 --shard=${{ matrix.shard }}/${{ strategy.job-total }}
