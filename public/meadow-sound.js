@@ -83,6 +83,13 @@ export function meadowSound(enableSound,connection) {
       note(t,length*.84,2*f*pitch,2*g*pitch,.052);
     }
     switch(kind) {
+      case 'beat': {
+        const f=[392,494,587,784,659,587,494,440,523,659,784,988][index%12];
+        note(0,.15,178,54,.21);
+        note(0,.32,f,f,.12,'triangle');
+        note(.08,.16,2*f,2*f,.052);
+        break;
+      }
       case 'open': bells([494,587,740],.086);break;
       case 'bubbles':
         for(let i=0;i<7;i++)note(.079*i,.14,145+i*32,492+i*94,.141);

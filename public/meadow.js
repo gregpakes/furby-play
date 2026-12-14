@@ -62,6 +62,13 @@ export function meadow(island,state,connection,store,showMovies,light) {
       <path d="M4 6 Q5 2 10 4 L20 10 30 4 Q35 2 36 6 L36 15 23 29 Q20 32 17 29 L4 15Z"
         fill="#ffdd36" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
     </svg></span>
+    <div class="holdRing" role="progressbar" aria-label="Hold to start" hidden></div>
+    <div class="clubRound" hidden>
+      <button data-leave>‹ World</button>
+      <div class="clubScore"><b></b><span></span></div>
+      <div class="clubPrompt" aria-live="polite"><p></p><small></small>
+        <button data-again hidden>Play again</button></div>
+    </div>
     <div class="meadowToilet" hidden>
       <button data-leave>${icon('left')} World</button>
       <div><p aria-live="polite"></p><button data-use></button></div>
@@ -79,8 +86,9 @@ export function meadow(island,state,connection,store,showMovies,light) {
       <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Tap for a hug or lift a friend by either ear. Flick to throw.</p>
       <p>Drag an apple from the tree or the apple button. Hover over a friend, then let go to feed them.</p>
       <p>Drag an apple into the basket, or tap the basket, dew flowers or crystals. Tap a bottle or jar for the other supply. Tap a wrapped gift to collect it.</p>
-      <p>Tap a club or use Trips &amp; clubs in the Backpack to find one. Tap its sign for supplies, repairs and upgrades. Drop a friend on an open club to send them on a trip.</p>
+      <p>Tap a club or use Trips &amp; clubs in the Backpack to find one. Tap its sign for supplies, repairs and upgrades. Hold a friend over a club until the ring fills to play. For a helper trip, let go early and choose Send.</p>
       <p>Hold a friend over the open Fishing hut or the rod at Lily Pond until they cast. Tap the green float to hook a fish. Tap again when the fish is inside the green ring. Space or a tail pull works too. Catch three to win. Swipe away to leave.</p>
+      <p>Hold to climb through the flying hoops and release to glide. In Diving, steer to pearls and dodge jellyfish. In Dance, tap the matching side as a star hits its pad.</p>
       <p>Visit Food Cannon past the Toilet. Tap the cannon, drag in a treat and pull the red handle down. Follow the prompt to help your friend.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn an egg.</p>
       <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
@@ -287,6 +295,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
   };
   window.addEventListener('keydown',e=>{
     if (paused || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(clubs.games.active)return clubs.games.key(e);
     if((clubs.target || clubs.fishing.active) && e.key==='Escape')return clubs.dismiss();
     if(clubs.fishing.active && e.key===' ' && !e.repeat){
       e.preventDefault();
@@ -338,11 +347,12 @@ export function meadow(island,state,connection,store,showMovies,light) {
     say(notice.textContent,3600);
   }).catch(error=>{console.error(error);unavailable();});
   return {
-    get inActivity() { return watching || counter.active || loo.active || clubs.fishing.active; },
+    get inActivity() { return watching || counter.active || loo.active || clubs.fishing.active || clubs.games.active; },
     touch(parts) {
       if(paused)return;
       if(counter.active)return counter.touch(parts);
       if(loo.active)return loo.touch(parts);
+      if(clubs.games.active)return;
       if(clubs.fishing.active){
         if(parts.includes('tail'))clubs.fishing.reel();
         return;
@@ -358,6 +368,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
       paused=value;
       counter.pause(value);
       clubs.fishing.pause(value);
+      if(value)clubs.games.release();
       sound.pause(value || !panel.hidden || watching);
       scene?.pause(value || !panel.hidden);
     },

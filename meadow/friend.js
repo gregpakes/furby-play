@@ -162,5 +162,5 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     marker.quaternion.copy(shade.quaternion);
   }
   const normal=new T.Vector3(),slope=new T.Vector3();
-  return {pose,earPoint,set visible(value) {character.visible=value;}};
+  return {model:character,pose,earPoint,set visible(value) {character.visible=value;}};
 }

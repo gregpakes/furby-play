@@ -341,10 +341,24 @@
 }
 #meadow.meadowClear :is(.trailGuide,.trailPointer),
 #meadow [role=status]:not(:empty) ~ .trailGuide {display:none}
-#meadow .trailGuide.fishHover p {background:#452076;overflow:hidden;position:relative}
-#meadow .trailGuide.fishHover p::after {content:'';position:absolute;bottom:0;left:0;right:0;
-  height:5px;background:#ffdd36;transform-origin:left}
-@media (prefers-reduced-motion:no-preference) {
-  #meadow .trailGuide.fishHover p::after {animation:holdToFish .6s linear}
-  @keyframes holdToFish {from {transform:scaleX(0)}}
-}
+#meadow .holdRing {position:absolute;width:38px;height:38px;border:2px solid white;z-index:2;
+  pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;box-shadow:var(--shade);
+  background:conic-gradient(#ffdd36 var(--fill,0%),#49206baf 0)}
+#meadow .holdRing::before {content:'';position:absolute;inset:6px;border-radius:50%;background:#51217c}
+#meadow .holdRing::after {content:'★';position:absolute;inset:0;color:white;text-align:center;font:18px/34px sans-serif}
+#meadow.playingClub > :not(canvas,.clubRound) {display:none}
+#meadow.playingClub canvas {cursor:pointer}
+.clubRound {position:absolute;inset:0;pointer-events:none;color:white;font-size:clamp(15px,2.3vmin,22px)}
+#meadow .clubRound [data-leave],.clubScore {position:absolute;top:max(var(--gap),env(safe-area-inset-top))}
+#meadow .clubRound [data-leave] {left:max(var(--gap),env(safe-area-inset-left));padding:0 13px}
+.clubScore,.clubPrompt {border-radius:26px;background:#3b196fe8;box-shadow:var(--shade);
+  border:3px solid white;line-height:1.15;text-align:center}
+.clubScore {right:max(var(--gap),env(safe-area-inset-right));display:flex;align-items:center;gap:10px;
+  min-height:44px;padding:6px 14px}
+.clubScore span,.clubPrompt small {color:#ffea74}
+.clubPrompt {position:absolute;left:50%;bottom:max(var(--gap),env(safe-area-inset-bottom));
+  transform:translateX(-50%);max-width:94%;width:max-content;padding:6px 19px}
+.clubPrompt p {margin:0}
+.clubPrompt small {font-size:.91em}
+#meadow .clubPrompt button {margin:6px auto 0;background:#ffcf39;color:#45206f;padding:0 14px}
+@media(max-width:360px){.clubScore {font-size:14px;gap:6px;padding:6px 9px}}

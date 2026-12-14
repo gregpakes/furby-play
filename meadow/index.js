@@ -3,6 +3,7 @@ import { shapes, glint } from './shapes.js';
 import { friend } from './friend.js';
 import { scenery } from './scenery.js';
 import { clubs } from './clubs.js';
+import { clubStage } from './club-stage.js';
 import { fishingSpot } from './fishing.js';
 import { clubSites, level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
   cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
@@ -33,6 +34,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const loo=toilet(scene,kit,settled);
   const destinations=clubs(scene,kit,village.levels);
   const rod=fishingSpot(scene,kit,village.levels);
+  const course=clubStage(scene,kit);
   const inRoom=()=>stage.busy || cannon.busy || loo.busy;
   const {animate,impact,places,apples}=scenery(scene,kit);
   const food=snacks(scene,kit,apples,members,project,cue);
@@ -138,8 +140,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     aim=bounds(x);
     if(reduced.matches)cam=aim;
   }
-  function inviteAngler(x){
-    if(!village.levels.fishing || (x!==pond && x!==clubSites.fishing))return;
+  function invite(x){
+    if(x===pond && !village.levels.fishing)return;
     if(Object.values(village.trips).some(t=>t.helper===cast[current].slot))return;
     members[current].walk(x===pond?pond+2.95:x-2.65,.55,'errand');
   }
@@ -154,7 +156,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if (id==='left'||id==='right') {
       const i=clamp(nearest(aim)+(id==='left'?-1:1),0,stops.length-1);
       focus(stops[i][0]);
-      inviteAngler(stops[i][0]);
+      if(aim===pond)invite(pond);
     } else if (id==='next') {
       choose((current+1)%members.length);
       focus(p.x);
@@ -261,22 +263,28 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     return {index,side};
   }
   let draggedButton=false;
-  // A short drop still sends a helper. Holding over the rod or the hut
-  // commits the gesture once, even if the finger stays down as we pan.
-  function hoverFishing(g,spot){
-    if(g.spot===spot)return;
+  // Keep the timer and the ring tied to the same uninterrupted hover.
+  // Switching targets, releasing or pausing cancels the pending action.
+  const dwellMs=1500;
+  function hover(g,place,q){
+    g.point=q;
+    if(g.over?.id===place?.id && g.over?.extra===place?.extra && g.over?.rod===place?.rod)return;
     clearTimeout(g.dwell);
-    if(g.spot)visits.hover(null);
-    g.spot=spot;
-    if(!spot || !visits.hover(cast[current]))return;
+    if(g.over)visits.hover(null);
+    g.over=place;
+    g.since=null;
+    if(!place || !visits.hover(cast[current],place))return;
+    g.since=performance.now();
+    visits.progress(q,0);
     g.dwell=setTimeout(()=>{
-      if(gesture!==g || paused || stopped)return;
-      g.casting=true;
-      visits.startFishing(cast[current]);
-    },600);
+      if(gesture!==g || paused || stopped || g.over!==place)return;
+      g.committed=true;
+      launch(0,0);
+      visits.arrive(place,cast[current]);
+    },dwellMs);
   }
   function press(e) {
-    if (!e.isPrimary || e.button!==0 || paused || inRoom() || gesture || food.busy) return;
+    if (!e.isPrimary || e.button!==0 || paused || course.active || inRoom() || gesture || food.busy) return;
     screenTap=false;
     placeTap=null;
     const button=e.currentTarget===appleButton;
@@ -296,7 +304,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     const q=point(e),g=gesture;
     if (inRoom()) return;
     if (!g) {look=clamp((q.x-feet().x)/160,-1,1);return;}
-    if (g.id!==e.pointerId || g.casting) return;
+    if (g.id!==e.pointerId || g.committed) return;
     const dx=q.x-g.q.x,dy=q.y-g.q.y;
     g.samples.push(q);
     while(g.samples.length>2 && q.t-g.samples[1].t>85)g.samples.shift();
@@ -313,10 +321,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       // Intersect the finger ray with the bend of the path at the
       // friend's depth. The point on the ray is the ear, above the feet.
       const line=pointRay(q);
-      if(village.levels.fishing){
-        const spot=rod.near(ray)?'rod':destinations.hit(ray)?.id==='fishing'?'hut':null;
-        hoverFishing(g,spot);
-      }
+      hover(g,rod.near(ray)?{id:'fishing',rod:true}:destinations.hit(ray),q);
       let x=p.x;
       for(let i=0;i<5;i++){
         const z=trail(x)+p.d;
@@ -336,8 +341,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if (!g || g.id!==e.pointerId) return;
     gesture=null;
     dirty=true;
-    if(g.casting)return;
-    if(g.spot)hoverFishing(g,null);
+    if(g.committed)return;
+    if(g.over)hover(g,null);
     if (e.type!=='pointerup') {
       if (g.snack) food.reset();
       if (g.pick && g.drag) launch(0,0);
@@ -362,7 +367,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       }
       if(g.pick && drop){
         launch(0,0);
-        visits.drop(drop,cast[current].slot);
+        visits.offerTrip(drop,cast[current]);
         return;
       }
     }
@@ -381,6 +386,9 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       follow=true;
     } else if (!reduced.matches) velocity=clamp(-vx,-19,19);
   }
+  window.addEventListener('blur',()=>{
+    if(gesture)release({pointerId:gesture.id});
+  },{signal});
   for (const surface of [canvas,appleButton]) {
     surface.addEventListener('pointerdown',press,{signal});
     surface.addEventListener('pointermove',move,{signal});
@@ -388,7 +396,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   }
   appleButton.addEventListener('click',e=>{if(draggedButton && e.detail)e.stopPropagation();},{signal});
   canvas.addEventListener('wheel',e=>{
-    if (e.ctrlKey || gesture || inRoom()) return;
+    if (e.ctrlKey || gesture || inRoom() || course.active) return;
     e.preventDefault();
     visits.dismiss();
     focus(aim+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/panScale(w,scale()));
@@ -412,6 +420,16 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     last=now;
     const dt=Math.min(elapsed,.1);
     frame=requestAnimationFrame(render);
+    if(course.active){
+      if(!prepareFrame(elapsed))return;
+      const state=visits.games.update(Math.min(elapsed,.15));
+      course.draw(camera,depth,state,reduced.matches);
+      renderer.render(scene,camera);
+      return;
+    }
+    if(gesture?.since!=null && !gesture.committed){
+      visits.progress(gesture.point,clamp((now-gesture.since)/dwellMs,0,1));
+    }
     // Reduced motion leaves the audience still. Let the native video play
     // without repainting the entire theatre behind each frame.
     if (reduced.matches && !dirty && !cannon.moving && !loo.moving && (inRoom() ||
@@ -477,7 +495,20 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   render(performance.now());
   return {action,
     visit(id){focus(clubSites[id]);},
-    inviteAngler(){inviteAngler(clubSites.fishing);},
+    invite(id){invite(clubSites[id]);},
+    player(){return cast[current];},
+    game(id,player){
+      const i=cast.indexOf(player);
+      focus(clubSites[id]);
+      cam=aim;
+      if(!Object.values(village.trips).some(t=>t.helper===player.slot)){
+        members[i].walk(cam-2.65,.55,'errand');
+      }
+      for(const actor of actors)actor.visible=false;
+      course.start(id,actors[i]);
+    },
+    gamePoint(q){return course.point(q,w,h);},
+    endGame(){course.stop();positionCamera();dirty=true;},
     cast(slot,guest){
       focus(pond);
       const i=guest?cast.indexOf(guest):cast.findIndex(friend=>friend.slot===slot);

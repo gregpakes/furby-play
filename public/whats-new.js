@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${landmark('dance',3)}
+    <div><h4>Fly, dive and dance in World</h4>
+      Hold a friend over an open club until the little ring fills, then steer through hoops, dodge jellyfish or tap to the beat.
+      Upgrade <b>Flying</b> for wider hoops, <b>Diving</b> for more air and <b>Dance</b> for more time to hit each beat.
+    </div>
+  </section>
   <section>${landmark('fishing',2)}
     <div><h4>Catch fish at Lily Pond</h4>
       In <b>World</b>, hold a friend over the open Fishing hut or the rod at Lily Pond to cast.
@@ -12,7 +18,7 @@ export const updates = `
   <section>${landmark('fishing',3)}
     <div><h4>Reopen clubs in World</h4>
       In <b>World</b>, drag an apple into the basket and tap the wrapped gift when it’s ready.
-      Tap a club on the trail to repair or upgrade it, then drop a friend there to start a trip.
+      Tap a club on the trail to repair or upgrade it, then drop a friend there and confirm to send them on a trip.
     </div>
   </section>
   <section><svg viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>

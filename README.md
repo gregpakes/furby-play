@@ -72,11 +72,17 @@ Try the winding paths that lead away from the main trail. Tap a cottage to send 
 
 Drag an apple from the tree into the basket to send a friend for fruit. You can also tap the basket, dew flowers or crystals. Tap a bottle or jar beside them for juice, shampoo or balm. When the timer finishes, tap the wrapped gift.
 
-Tap a boarded-up club or choose **Backpack → Trips & clubs**. The sign above the roof shows what you have and what you need. Tap it to find missing supplies or pay for a repair or upgrade. Drop a friend onto an open club to send them on a trip. Swipe away to keep exploring. **K** cycles through the four clubs. With the trail focused, **Enter** sends an available friend to the selected open club.
+Tap a boarded-up club or choose **Backpack → Trips & clubs**. The sign above the roof shows what you have and what you need. Tap it to find missing supplies or pay for a repair or upgrade. Hold a friend over a club or supply spot for 1.5 seconds until the ring fills. Move away to cancel. A quick drop on an open club lets you choose whether to send a helper on a trip. Swipe away to keep exploring. **K** cycles through the four clubs. With the trail focused, **Enter** sends an available friend to the selected open club.
 
-To try **Fishing**, follow the arrow to the basket in Apple Orchard. Tap the wrapped gift when it appears, then **Go to Fishing** and **Repair Fishing**. Hold a friend over the open hut or rod until the cast starts. A quick drop on the hut still starts a helper trip. You can also choose **Go fishing** or tap the rod at Lily Pond.
+To try **Fishing**, follow the arrow to the basket in Apple Orchard. Tap the wrapped gift when it appears, then **Go to Fishing** and **Repair Fishing**. Hold a friend over the open hut or rod until the cast starts. You can also choose **Go fishing** or tap the rod at Lily Pond.
 
 Tap the green float to hook a fish. Tap again when the fish is inside the green ring. **Space** or a tail pull works for both actions. You get three passes, but tapping outside the ring loses the fish. Each fish swims faster than the last. Catch three to win. The first rod gives you three seconds to hook a fish and one fruit per win. Each upgrade adds a second to hook, a little more time inside the ring and one more fruit. Guests play for fun. Swipe away or press **Escape** to leave the pond.
+
+Hold a friend over another open club to play, or tap the club and choose its play button. Each upgrade adds one extra supply per win. Choose **World** or press **Escape** to return to the trail.
+
+- **Flying** — Hold the screen or **Space** to climb and release to glide. Fly through five hoops before missing three. Each upgrade widens the hoops by 20% of their original size.
+- **Diving** — Tap or drag to swim, or use the arrow keys. Find five pearls before running out of air. Each jellyfish sting costs three seconds. Upgrades raise your air supply from 18 to 24 to 30 seconds.
+- **Dance** — Tap to start. Tap the left or right half of the screen or press the matching arrow when a star reaches its pad. Hit eight of twelve beats. Each upgrade gives you another 50 ms on either side of the beat.
 
 Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your friend to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
 

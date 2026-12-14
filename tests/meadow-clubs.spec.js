@@ -210,7 +210,21 @@ test('hover a friend over the hut or rod to cast, then release without throwing'
     await page.mouse.down();
     await page.mouse.move(tx,ty,{steps:5});
     await expect(guide).toContainText('Hold here to fish',{useInnerText:true});
-    await page.clock.fastForward(650);
+    const ring=page.getByRole('progressbar',{name:'Hold here to fish'});
+    await page.clock.fastForward(750);
+    await expect(ring).toBeVisible();
+    expect(Number(await ring.getAttribute('aria-valuenow'))).toBeCloseTo(50,-1);
+    if(x===190){
+      await page.mouse.move(80,110);
+      await page.clock.fastForward(1600);
+      await expect(ring).toBeHidden();
+      await expect(guide).not.toContainText('Wait for green');
+      await page.mouse.move(tx,ty);
+      await page.clock.fastForward(750);
+      await expect(ring).toBeVisible();
+    }
+    await page.clock.fastForward(800);
+    await expect(ring).toBeHidden();
     await expect(guide).toContainText('Wait for green',{useInnerText:true});
     await page.mouse.up();
     await expect(sign).toBeHidden();
@@ -219,4 +233,110 @@ test('hover a friend over the hut or rod to cast, then release without throwing'
     await page.keyboard.press('Escape');
     expect((await saved(page)).village.trips).toEqual({});
   }
+});
+
+async function openCourse(page,number){
+  await page.clock.install();
+  await page.goto('/#home');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
+    pets:[{}],village:{levels:{fishing:1,flying:1,diving:1,dance:1},trips:{},bag:{fruit:3,soap:3,medicine:6}}
+  })),worldKey);
+  await page.reload();
+  await page.goto('/#world');
+  await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.clock.pauseAt(new Date(Date.now()+120000));
+  for(let i=0;i<number;i++)await page.keyboard.press('k');
+  await page.clock.fastForward(100);
+  await page.evaluate(()=>{Math.random=()=>.5;});
+  return page.locator('.trailSign');
+}
+
+test('Flying starts after a full hover and needs steering to stay in the air',async({page})=>{
+  test.setTimeout(120000);
+  const sign=await openCourse(page,2);
+  await expect(sign).toContainText('20% wider hoops');
+  await sign.tap();
+  for(let i=0;i<44;i++)await page.clock.fastForward(100);
+  await page.mouse.move(185,260);
+  await page.mouse.down();
+  await page.mouse.move(265,184,{steps:5});
+  const ring=page.getByRole('progressbar',{name:'Go flying'});
+  await expect(ring).toBeVisible();
+  const hud=page.locator('.clubRound');
+  await page.clock.fastForward(1400);
+  await expect(hud).toBeHidden();
+  await page.clock.fastForward(150);
+  await page.mouse.up();
+  await expect(hud).toContainText('Hold to take off');
+  await expect(ring).toBeHidden();
+  await page.keyboard.down('Space');
+  for(let i=0;i<20;i++)await page.clock.fastForward(100);
+  await expect(hud).toContainText('2 lives');
+  await page.keyboard.up('Space');
+  await page.keyboard.press('Escape');
+  await expect(hud).toBeHidden();
+  expect((await saved(page)).village).toMatchObject({levels:{flying:2},trips:{},bag:{soap:0}});
+});
+
+test('Diving and Dance pay the upgraded supply reward once per win on the trail',async({page})=>{
+  test.setTimeout(150000);
+  const sign=await openCourse(page,3);
+  const play=page.locator('.trailGuide button');
+  const hud=page.locator('.clubRound');
+  const advance=async n=>{for(let i=0;i<n;i++)await page.clock.fastForward(100);};
+  await expect(sign).toContainText('24s of air');
+  await sign.tap();
+  await expect(play).toBeVisible();
+  await play.tap();
+  await expect(hud).toContainText('24s air');
+  for(let i=0;i<5;i++){
+    await page.touchscreen.tap(i%2?134:406,195);
+    await advance(16);
+    await expect(hud).toContainText((i+1)+'/5 pearls');
+  }
+  await expect(hud).toContainText('+2 soap');
+  await hud.getByText('Play again').tap();
+  await expect(hud).toContainText('0/5 pearls');
+  await hud.getByText('World').tap();
+  await expect(hud).toBeHidden();
+  for(let i=0;i<4;i++)await page.keyboard.press('k');
+  await advance(1);
+  await expect(sign).toContainText('±220 ms');
+  await sign.tap();
+  await expect(play).toBeVisible();
+  await play.tap();
+  await page.touchscreen.tap(270,185);
+  // The first star lands on the left, followed by right stars at a rising tempo.
+  for(const [i,n] of [18,8,8,8,8,7,7,7].entries()){
+    await advance(n);
+    if(i===0)await page.touchscreen.tap(165,245);
+    else await page.keyboard.press('ArrowRight');
+  }
+  await advance(2);
+  await expect(hud).toContainText('8/8 beats');
+  await expect(hud).toContainText('+2 fruit');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  expect(await saved(page)).toMatchObject({wins:{diving:1,dance:1},village:{
+    levels:{diving:2,dance:2},bag:{fruit:2,soap:2,medicine:0},trips:{}
+  }});
+});
+
+test('a quick drop cancels the ring and waits for permission to send the helper',async({page})=>{
+  test.setTimeout(75000);
+  await openCourse(page,2);
+  for(let i=0;i<44;i++)await page.clock.fastForward(100);
+  await page.mouse.move(185,260);
+  await page.mouse.down();
+  await page.mouse.move(265,184,{steps:5});
+  await page.clock.fastForward(700);
+  await expect(page.getByRole('progressbar')).toBeVisible();
+  await page.mouse.up();
+  await page.clock.fastForward(2000);
+  await expect(page.getByRole('progressbar')).toBeHidden();
+  await expect(page.locator('.clubRound')).toBeHidden();
+  expect((await saved(page)).village.trips).toEqual({});
+  await page.getByRole('button',{name:/Send Pip on a trip/}).tap();
+  expect((await saved(page)).village.trips.flying.helper).toBe(0);
 });
