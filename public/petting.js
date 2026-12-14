@@ -47,7 +47,13 @@ export function petReaction(kind) {
   return {icon,text,voice};
 }
 
-function listen(target,react,signal) {
+export function petTouch(parts) {
+  if (parts.includes('head')) return 'tap';
+  if (parts.includes('tummy')) return 'tickle';
+  if (parts.includes('side')) return 'cuddle';
+}
+
+export function listenForPetting(target,react,signal) {
   let touch;
   function cancel() {
     touch=null;
@@ -148,7 +154,7 @@ export function startPetting(root,p,comfort,{host,reward}) {
       iterations:kind==='tickle'?4:1,easing:'ease-in-out'
     });
   }
-  const cancel=listen(target,react,signal);
+  const cancel=listenForPetting(target,react,signal);
   for (const button of card.querySelectorAll('[data-comfort]')) {
     button.onclick=()=>react(button.dataset.comfort);
   }
@@ -156,9 +162,8 @@ export function startPetting(root,p,comfort,{host,reward}) {
   card.scrollIntoView({block:'start'});
   return {
     touch(parts) {
-      if (parts.includes('head')) react('tap');
-      else if (parts.includes('tummy')) react('tickle');
-      else if (parts.includes('side')) react('cuddle');
+      const kind=petTouch(parts);
+      if (kind) react(kind);
     },
     cancel,stop:()=>lifetime.abort()
   };

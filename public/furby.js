@@ -389,7 +389,7 @@ export class Furby {
   }
 
   colour(name, signal) { return this.#write([0x14, ...colours[name]], signal); }
-  play(name) { return this.#write([0x13, 0, ...reactions[name].code]); }
+  play(name, signal) { return this.#write([0x13, 0, ...reactions[name].code], signal); }
   personality(id,cue,signal) {
     const style = findStyle(id);
     if (style.id==='default') return this.#speak(actions.hello.code,signal,2000);

@@ -154,6 +154,10 @@ export function meadowSound(enableSound,connection) {
       case 'lift': voice(0,257,670,.32);break;
       case 'throw': note(0,.43,460,2450,.24,'noise');voice(.07,814,310,.47);break;
       case 'land': note(0,.13,169,62,.16);break;
+      case 'tickle':
+        for(let i=0;i<5;i++)voice(i*.126,540+i*58,890-i*19,.115);
+        break;
+      case 'nap': voice(0,460,285,.52);voice(.54,285,196,.68);break;
       case 'hug': voice(0,480,640);voice(.16,580,380,.4);bells([784,988],.16,.058);break;
       case 'bounce':
         note(0,.4,128,850,.26,'triangle');

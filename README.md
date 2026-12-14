@@ -80,7 +80,11 @@ From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or
 
 Tap a friend or the name in the backpack on phones, or below **Home** on larger screens, to choose who plays next. Look for the golden ring at their feet. Tap the target (**Find**) to locate them or the horn (**Call**) to gather everyone.
 
-Tap the path to walk or tap your friend for a hug. Lift a friend by either ear. Move slowly for a gentle sway or sweep sideways and reverse direction for a bigger swing. Let go to drop them or flick to throw. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the care meters in **Home → Play & care**. Tap **Home → Play & care → Trips** to send a helper or repair a club.
+Tap a friend on the trail, or press **I** for the selected friend. Their card shows **Fullness**, **Happiness**, **Cleanliness**, **Energy** and friendship level. Give them their favourite food or a nap. Guests can play too, without changing a resident’s progress.
+
+Tap the close-up to pat them, slide slowly across them to stroke, swipe quickly to tickle or hold and release to cuddle. Each gesture has a matching button. A connected Furby plays its built-in reactions. Pat the real toy’s head, tickle its tummy or squeeze a side to play along. A tongue press feeds the selected resident. **Nap** plays a yawn and restores energy in the game. Choose **World** or press Escape to return.
+
+Tap the path to walk. Lift a friend by either ear. Move slowly for a gentle sway or sweep sideways and reverse direction for a bigger swing. Let go to drop them or flick to throw. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the care meters in **Home → Play & care**. Tap **Home → Play & care → Trips** to send a helper or repair a club.
 
 Drag fruit from the tree in **Apple Orchard** or from the apple button anywhere on the trail. Hold it over a friend until they look up, then let go. Drag away to cancel. Tapping the button still sends the selected friend to the tree.
 

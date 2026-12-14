@@ -1,0 +1,116 @@
+import { careFor, friends, friendshipLevel, meters, refresh, wish } from './progress.js';
+import { cafe } from './furby.js';
+import { listenForPetting, petReaction, petTouch, pokeBreaks } from './petting.js';
+
+const moves=['tap','stroke','tickle','cuddle'];
+const labels=['Pat','Stroke','Tickle','Cuddle'];
+
+export function friendPanel(root,state,connection,store,sound,scene,signal) {
+  const panel=root.querySelector('.friendPanel');
+  const get=s=>panel.querySelector(s);
+  const needsBreak=pokeBreaks();
+  const back=get('[data-return]');
+  const target=get('.friendTarget');
+  const bubble=get('.friendWords');
+  const toy=connection.toy;
+  const fields=Object.entries(meters);
+  get('.friendStats').innerHTML=fields.map(([key,label])=>
+    `<div data-stat="${key}"><span>${label}</span><b></b>
+       <meter aria-label="${label}" max="100"></meter></div>`).join('');
+  get('.friendMoves').innerHTML=moves.map((kind,i)=>
+    `<button data-pet-action="${kind}"><span aria-hidden="true">${petReaction(kind).icon}</span>${labels[i]}</button>`).join('');
+  let visitor,index,snack,lifetime,paused=false;
+  function update() {
+    const p=visitor.pet;
+    if(!p)return;
+    get('.friendLevel').textContent='♥ Level '+friendshipLevel(p);
+    get('.friendStats').querySelectorAll('meter').forEach((bar,i)=>{
+      const value=Math.round(p[fields[i][0]]);
+      bar.value=value;
+      bar.previousElementSibling.textContent=value+'%';
+    });
+    root.querySelector('output b').textContent=state.stars;
+  }
+  function hints() {
+    get('.friendTip').textContent=toy.readsTouches?
+      'On Furby, pat the head, tickle the tummy or squeeze a side.':
+      'Swipe fast to tickle, slowly to stroke or hold for a cuddle.';
+  }
+  function open(friend,i) {
+    refresh(state);
+    visitor=friend;
+    index=i;
+    lifetime=new AbortController();
+    const p=friend.pet;
+    root.classList.add('meeting');
+    panel.hidden=false;
+    get('h2').textContent=friend.name;
+    get('.friendLevel').hidden=get('.friendStats').hidden=get('.friendCare').hidden=!p;
+    get('.friendType').textContent=p?friends[p.kind][1]+(p.sick?' · Poorly':''):'Guest · Here to play';
+    if(p) {
+      snack=friends[p.kind][2];
+      get('[data-pet-action=feed]').textContent=cafe[snack].icon+' Feed '+cafe[snack].label.toLowerCase();
+    }
+    target.setAttribute('aria-label','Pet '+friend.name);
+    bubble.textContent=p?wish(p):'Let’s play!';
+    update();
+    hints();
+    scene().inspect(target);
+    back.focus({preventScroll:true});
+  }
+  function react(kind) {
+    if(!visitor || paused)return;
+    const p=visitor.pet;
+    const {signal}=lifetime;
+    if(needsBreak(p??visitor,kind)){
+      bubble.textContent='A little break, please!';
+      toy.respond('look',signal);
+      return;
+    }
+    let message,cue,earned=0;
+    if(kind==='feed' || kind==='nap') {
+      if(!p)return;
+      const feed=kind==='feed';
+      earned=careFor(state,feed?'food':'energy',feed?snack:undefined,visitor.slot);
+      message=feed?'My favourite!':'Zzz…';
+      cue=feed?'apple':'nap';
+      toy.play(feed?snack:'sleepy',signal);
+    } else {
+      const reaction=petReaction(kind);
+      message=reaction.text;
+      cue={tap:'call',stroke:'comfy',tickle:'tickle',cuddle:'hug'}[kind];
+      if(kind==='tickle')toy.play('tickle',signal);
+      else toy.respond(reaction.voice,signal);
+      if(p)careFor(state,'joy',undefined,visitor.slot);
+    }
+    if(p){store();update();}
+    scene().pet(kind);
+    sound.cue(cue,index);
+    bubble.textContent=message+(earned?' +'+earned+' ★':'');
+  }
+  const cancel=listenForPetting(target,react,signal);
+  function close() {
+    if(!visitor)return;
+    cancel();
+    lifetime.abort();
+    visitor=null;
+    panel.hidden=true;
+    root.classList.remove('meeting');
+    scene().inspect(null);
+    root.querySelector('canvas').focus({preventScroll:true});
+  }
+  back.addEventListener('click',close,{signal});
+  panel.addEventListener('click',e=>{
+    const kind=e.target.closest('[data-pet-action]')?.dataset.petAction;
+    if(kind)react(kind);
+  },{signal});
+  signal.addEventListener('abort',()=>lifetime?.abort(),{once:true});
+  return {open,close,get active(){return !!visitor;},
+    pause(value){paused=value;if(value)cancel();else if(visitor)hints();},
+    touch(parts){
+      const kind=petTouch(parts);
+      if(kind)react(kind);
+      else if(parts.includes('mouth') && visitor.pet)react('feed');
+    }
+  };
+}

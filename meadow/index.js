@@ -9,11 +9,12 @@ import { theatre } from './theatre.js';
 import { company } from './company.js';
 import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
+import { closeUp } from './close-up.js';
 import { bathWalk } from './bath-walk.js';
 import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction}) {
+export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -33,7 +34,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const loo=toilet(scene,kit,settled);
   const bath=cleaningStation(scene,kit,bathAction);
   const visit=bathWalk(members,bath.seat,bathReady);
-  const inRoom=()=>stage.busy || cannon.busy || loo.busy || visit.busy;
+  const profile=closeUp();
+  const inRoom=()=>profile.busy || stage.busy || cannon.busy || loo.busy || visit.busy;
   const {animate,impact,places,apples}=scenery(scene,kit);
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
@@ -85,6 +87,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       sizeDirty=false;
       if (width!==w || height!==h) {
         bath.cancel();
+        profile.resize();
         w=width; h=height;
         ratio=Math.min(devicePixelRatio,1.8,Math.sqrt(2100000/(w*h)));
         camera.aspect=w/h;
@@ -131,7 +134,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if(reduced.matches)cam=aim;
   }
   function action(id) {
-    if (gesture || stopped || paused) return;
+    if (gesture || stopped || paused || profile.busy) return;
     // The trail buttons return while the camera is still pulling back.
     if (inRoom() && !['left','right','find','next','toilet','cannon','bath'].includes(id)) return;
     // Travel and selection don't interrupt the last part of a bite. The
@@ -144,7 +147,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     } else if (id==='next') {
       choose((current+1)%members.length);
       focus(p.x);
-    } else if (id==='find') focus(visit.index===current?bathX:p.x);
+    } else if (id==='inspect') openFriend();
+    else if (id==='find') focus(visit.index===current?bathX:p.x);
     else if (id==='call') {focus(cam);gather(cam,current);cue('call');}
     else if (id==='bath') {
       if(Math.abs(cam-bathX)<2)openBath();
@@ -181,12 +185,13 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     }
     return index;
   }
-  // Wait for the completed click. Opening on pointerup can send that same
-  // tap to a poster and start a movie without a separate choice.
-  let screenTap=false;
+  // Wait for the completed click or its synthetic touch click can also
+  // hit a poster or a care button that was just revealed.
+  let screenTap=false,friendTap=false;
   canvas.addEventListener('click',()=>{
     if (screenTap && !stage.busy && !paused) openMovies();
-    screenTap=false;
+    if (friendTap && !inRoom() && !paused) openFriend();
+    screenTap=friendTap=false;
   },{signal});
   function pointRay(q) {
     cursor.set(q.x/w*2-1,1-q.y/h*2);
@@ -259,7 +264,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       }
       return;
     }
-    screenTap=false;
+    screenTap=friendTap=false;
     const button=e.currentTarget===appleButton;
     if(button)draggedButton=false;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -325,7 +330,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if (!g.drag) {
       if(g.snack==='button')return;
       if(g.snack)return action('apple');
-      if (g.pick) greet();
+      if (g.pick) friendTap=true;
       else tap(q);
       return;
     }
@@ -401,6 +406,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     positionCamera();
     const stop=nearest(cam);
     if (stop!==previousStop) { previousStop=stop;locationChanged(stops[stop][1],stop,stops.length); }
+    profile.update(camera,p,dt,reduced.matches,w,h);
     const night=stage.update(camera,dt,reduced.matches);
     const counter=cannon.update(camera,dt,reduced.matches,night>.5);
     const zoom=visit.update(camera,dt,reduced.matches);
@@ -417,6 +423,11 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       actors[current].pose(cannon.seat,reduced.matches,0,false);
     }
     else for (let i=0;i<members.length;i++) {
+      if(profile.visible && i===current){
+        actors[i].visible=true;
+        actors[i].pose(profile.pose,reduced.matches,0,false);
+        continue;
+      }
       if(i===visit.index){
         actors[i].visible=true;
         actors[i].pose(visit.pose,reduced.matches,0,false);
@@ -440,6 +451,12 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   render(performance.now());
   return {action,
     setView(next){view=next;dirty=true;},
+    inspect(button){
+      focus(cam);
+      profile.inspect(button,reduced.matches);
+      if(!button && reduced.matches)positionCamera();
+    },
+    pet(kind){profile.react(kind);dirty=true;},
     nextBather(){choose((current+1)%members.length);},
     visitBath(open){
       // A shower tapped near the edge can put the return path out of shot.

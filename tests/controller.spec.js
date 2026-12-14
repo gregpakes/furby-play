@@ -2989,3 +2989,36 @@ test('Meadow shower accepts fresh toy reports and buttons when a report is misse
   await expect(view.locator('output')).toHaveText('1');
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v3')).pets[0].hugs)).toBe(1);
 });
+
+test('World friend panel sends one reaction for each gesture and fresh toy touch',async({page})=>{
+  test.setTimeout(80000);
+  await page.setViewportSize({width:540,height:390});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow'),card=view.locator('.friendPanel');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  const reactions=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
+  const before=(await reactions()).length;
+  await view.locator('canvas').tap({position:{x:270,y:270}});
+  await expect(card).toContainText('tickle the tummy');
+  await expect(card.getByRole('meter',{name:'Happiness'})).toHaveJSProperty('value',65);
+  expect((await reactions()).length).toBe(before);
+  const target=card.locator('.friendTarget');
+  const box=await target.boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
+  await page.mouse.move(x-62,y);
+  await page.mouse.down();
+  await page.mouse.move(x+62,y);
+  await page.mouse.up();
+  await expect(card).toContainText('Hee hee!');
+  await card.getByRole('button',{name:'Stroke'}).tap();
+  await card.getByRole('button',{name:'Cuddle'}).tap();
+  for (const bit of [1,2,4]) {
+    await page.evaluate(bit=>{report([33,0,0]);report([33,0,bit]);report([33,0,bit]);},bit);
+  }
+  await expect.poll(async()=>(await reactions()).slice(before)).toEqual([
+    [2,0,0,2],[56,1,4,0],[12,1,0,6],[1,0,0,0],[2,0,0,2],[12,1,0,6]
+  ]);
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']).pets[0].hugs)).toBe(6);
+});

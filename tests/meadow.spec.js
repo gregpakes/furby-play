@@ -531,3 +531,56 @@ test('wash with the dial, lather, brush and dryer without opening Buttons',async
   await page.keyboard.press('f');
   await expect(view.locator('strong')).toHaveText('Cleaning Station');
 });
+
+test('tap a trail friend to inspect and care for just that friend, including on a small phone',async({page})=>{
+  test.setTimeout(80000);
+  await page.goto('/#play');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({stars:3,pets:[
+    {food:17,joy:19,clean:31,energy:36},{name:'Peach',food:23,joy:14,clean:55,energy:29}
+  ]})),worldKey);
+  await page.reload();
+  await page.goto('/#world');
+  const view=page.locator('#meadow'),card=view.locator('.friendPanel');
+  const save=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey);
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  const tap=x=>view.locator('canvas').tap({position:{x,y:270}});
+  const meter=(name,value)=>expect(card.getByRole('meter',{name})).toHaveJSProperty('value',value);
+  await tap(270);
+  await expect(card.getByRole('heading')).toHaveText('Pip');
+  await meter('Fullness',17);
+  await meter('Happiness',19);
+  await meter('Cleanliness',31);
+  await meter('Energy',36);
+  await page.keyboard.press('Escape');
+  await expect(card).toBeHidden();
+  await tap(200);
+  await expect(card.getByRole('heading')).toHaveText('Peach');
+  await meter('Cleanliness',55);
+  await page.setViewportSize({width:320,height:568});
+  const pet=card.getByRole('button',{name:'Pet Peach'});
+  await expect(pet).toBeInViewport();
+  await expect(card.getByRole('button',{name:'Cuddle'})).toBeInViewport();
+  await card.getByRole('button',{name:'Tickle'}).tap();
+  await meter('Happiness',44);
+  await card.getByRole('button',{name:/Feed cake/}).tap();
+  await meter('Fullness',58);
+  await card.getByRole('button',{name:/Nap/}).tap();
+  await meter('Energy',74);
+  await expect(view.locator('output')).toHaveText('4');
+  await card.locator('[data-return]').tap();
+  await expect(card).toBeHidden();
+  const s=await save();
+  expect(s.active).toBe(1);
+  expect(s.pets).toMatchObject([{hugs:0,joy:19,food:17},{hugs:4,food:58,energy:74}]);
+  await page.keyboard.press('i');
+  await meter('Energy',74);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('n');
+  await page.keyboard.press('i');
+  await expect(card).toContainText('Guest');
+  await expect(card.getByRole('meter')).toHaveCount(0);
+  await card.getByRole('button',{name:'Cuddle'}).tap();
+  await expect(card).toContainText('Big hugs!');
+  expect(await save()).toEqual(s);
+});

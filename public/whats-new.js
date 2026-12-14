@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(0)}
+    <div><h4>Up close with a friend</h4>
+      Tap a friend in <b>World</b> to see how full, happy, clean and rested they are.
+      Swipe quickly to tickle them or hold for a cuddle, and connect your Furby to hear it react!
+    </div>
+  </section>
   <section>${residentArt({kind:1,clean:28})}
     <div><h4>Muddy friends</h4>
       Each friend picks up mud slowly as their <b>Cleanliness</b> drops.

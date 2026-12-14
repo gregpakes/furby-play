@@ -361,3 +361,82 @@
   #meadow .mixer button {min-width:44px;width:44px;height:44px}
   #meadow .bathPanel {padding-inline:8px}
 }
+
+/* The transparent touch surface frames the selected 3D friend. */
+#meadow.meeting > :not(canvas,.friendPanel,.meadowBar),
+#meadow.meeting .meadowBar > :not(#connect) {display:none}
+#meadow.meeting .meadowBar {justify-content:flex-end;z-index:2}
+#meadow.meeting canvas {pointer-events:none}
+#meadow .friendPanel {
+  position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) min(47%,450px);
+  padding:max(calc(var(--gap) + 62px),calc(env(safe-area-inset-top) + 62px)) max(4vw,env(safe-area-inset-right)) max(4vh,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left));
+  gap:var(--gap);color:#522e71;text-align:center;background:linear-gradient(110deg,transparent 34%,#40157c32)}
+#meadow .friendPanel [data-return] {position:absolute;top:max(var(--gap),env(safe-area-inset-top));
+  left:max(var(--gap),env(safe-area-inset-left));padding:0 16px 0 5px;gap:2px}
+#meadow .friendPanel [data-return] svg {width:24px}
+.friendStage {display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;align-self:center;height:min(100%,620px)}
+.friendWords {justify-self:center;position:relative;align-self:start;border:3px solid white;border-radius:32px;
+  padding:8px 18px;background:#fff9e5;box-shadow:var(--shade);max-width:100%;overflow-wrap:anywhere}
+.friendWords::after {content:'';position:absolute;left:45%;top:100%;border:11px solid transparent;border-top:13px solid white}
+.friendSpace {container-type:size;display:grid;place-items:center;min-height:0}
+#meadow .friendTarget {width:min(100cqw,100cqh);height:min(100cqw,100cqh);background:transparent;
+  border:0;box-shadow:none;cursor:pointer;touch-action:none;border-radius:43%;transform:none}
+#meadow .friendTarget:focus-visible {outline:4px dashed white}
+#meadow .friendCardWorld {
+  display:grid;align-self:center;gap:clamp(12px,2.35vmin,21px);padding:clamp(16px,3.4vmin,30px);
+  background:#fffcf4f7;border-radius:34px;border:4px solid white;box-shadow:0 6px 0 #8867c4,0 14px 38px #2914453d;
+  font-size:clamp(16px,2.1vmin,20px);max-height:100%;overflow:auto;overscroll-behavior:contain}
+.friendHeading,.friendStats div {display:flex;justify-content:space-between;align-items:center;gap:4px 8px}
+.friendHeading {text-align:left;line-height:1.12}
+#meadow .friendHeading h2 {font:600 1.7em/1 Fredoka;margin:0 0 3px;color:#462064;overflow-wrap:anywhere}
+.friendType {color:#805f9a;font-weight:500}
+.friendLevel {background:#ffe1ec;color:#b02567;font-weight:600;padding:7px 11px;border-radius:20px;white-space:nowrap}
+.friendStats,.friendCare,.friendMoves {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.friendStats div {flex-wrap:wrap;line-height:1.12}
+.friendStats b {font-weight:500;color:#72568b;font-size:.92em}
+.friendStats [data-stat=food] {--ink:#ff9d38}
+.friendStats [data-stat=joy] {--ink:#fa619a}
+.friendStats [data-stat=clean] {--ink:#0bbda6}
+.friendStats [data-stat=energy] {--ink:#9870ed}
+.friendStats meter {appearance:none;width:100%;height:12px;border:0;background:#e9e1f5;border-radius:14px;overflow:hidden}
+.friendStats meter::-webkit-meter-bar {height:12px;border:0;background:#e9e1f5}
+.friendStats meter::-webkit-meter-optimum-value {background:var(--ink);border-radius:15px}
+.friendStats meter::-moz-meter-bar {background:var(--ink);border-radius:15px}
+.friendMoves {grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#meadow .friendCardWorld button {font-size:.94em;min-width:0;border:0;line-height:1.1}
+#meadow .friendCare button {padding:5px;background:#ffedaf;color:#77431b;box-shadow:0 4px #f3be5a}
+#meadow .friendCare button+button {background:#dedfff;color:#513990;box-shadow:0 4px #b3aafa}
+#meadow .friendMoves button {flex-direction:column;border-radius:18px;background:#f0e4ff;color:#5c2b92;
+  box-shadow:0 4px #d2b6f5;padding:8px 0;gap:4px}
+.friendMoves span {font-size:1.7em}
+#meadow .friendTip {font:500 .92em/1.2 Fredoka;margin:0;color:#6c527d}
+@media (max-aspect-ratio:1/1),(max-width:489px) {
+  #meadow .friendPanel {grid-template-columns:min(100%,470px);justify-content:center;grid-template-rows:minmax(0,1fr) auto;
+    padding:calc(max(var(--gap),env(safe-area-inset-top)) + 52px) 3vw max(16px,env(safe-area-inset-bottom));gap:4px}
+  #meadow .friendCardWorld {padding:16px;gap:14px}
+}
+@media (max-height:650px),(max-width:690px) {
+  #meadow .friendCardWorld {font-size:15px;gap:12px;padding:14px;border-radius:24px}
+  .friendStats,.friendCare {gap:9px 12px}
+  .friendWords {padding:5px 12px;font-size:16px}
+  #meadow .friendHeading h2 {font-size:1.45em}
+  #meadow .friendMoves button {padding:6px 0;font-size:14px}
+}
+@media (max-height:500px) and (min-width:490px) {
+  #meadow .friendPanel {grid-template-columns:minmax(0,1fr) min(56%,380px);padding:60px max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left))}
+}
+@media (max-height:500px),(max-height:680px) and (max-width:489px) {
+  #meadow .friendCardWorld {padding:9px 12px;gap:9px;font-size:14px;border-width:3px}
+  #meadow .friendHeading h2 {font-size:1.4em;display:inline;margin-right:6px}
+  .friendLevel {padding:5px 8px}
+  .friendStats div {gap:3px}
+  .friendStats meter {height:9px}
+  .friendStats meter::-webkit-meter-bar {height:9px}
+  #meadow .friendMoves button {font-size:13px;gap:2px;padding:3px 0}
+  #meadow .friendTip {font-size:13px}
+  .friendMoves span {font-size:1.45em}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .friendStats meter::-webkit-meter-optimum-value {transition:width .3s ease-out}
+  .friendCardWorld {animation:revealPoster .24s ease-out}
+}
