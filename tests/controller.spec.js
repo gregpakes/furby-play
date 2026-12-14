@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures.js';
+import { stops } from '../meadow/trail.js';
 
 async function installBluetooth(page) {
   await page.addInitScript(() => {
@@ -1428,11 +1429,11 @@ test('Toy gestures return to play from a landmark without interrupting the trip'
 test('send friends away and bring them back without changing who gets care or plays catch',async({page})=>{
   await page.addInitScript(()=>{ Math.random=()=>0; });
   await openGarden(page);
-  const friends = page.locator('.worldTabs [data-tab=friends]');
+  const friends = page.locator('.gardenFoot .openCottages');
   const home = page.locator('.worldTabs [data-tab=play]');
   await page.locator('[data-move=catch]').tap();
   await friends.tap();
-  await page.getByRole('button',{name:'Send away · Mochi'}).tap();
+  await page.getByRole('button',{name:'Send home · Mochi'}).tap();
   await expect(page.locator('[data-friend="1"]')).toBeDisabled();
   await home.tap();
   await expect(page.locator('.buddy span')).toHaveText(['Pip','Fin']);
@@ -1442,7 +1443,7 @@ test('send friends away and bring them back without changing who gets care or pl
   await page.clock.runFor(1100);
   await expect(page.locator('.bubble')).toHaveText('Pip caught it!');
   await friends.tap();
-  await page.getByRole('button',{name:'Send away · Pip'}).tap();
+  await page.getByRole('button',{name:'Send home · Pip'}).tap();
   await expect(page.locator('#nickname')).toHaveValue('Fin');
   await expect(page.locator('[data-visit="2"]')).toBeDisabled();
   await page.reload();
@@ -1457,7 +1458,7 @@ test('send friends away and bring them back without changing who gets care or pl
   await expect(page.locator('.spectator #coat2')).toHaveCount(1);
   await page.goto('/#play');
   await friends.tap();
-  await page.getByRole('button',{name:'Bring in · Mochi'}).tap();
+  await page.getByRole('button',{name:'Call out · Mochi'}).tap();
   await home.tap();
   await expect(page.locator('.buddy span')).toHaveText(['Mochi','Fin']);
   await expect(page.locator('.name')).toContainText('Fin');
@@ -2821,7 +2822,7 @@ test('trip discoveries speak once with conversations on and keep quiet after lea
   expect(await treasure()).toHaveLength(1);
   await tap('[data-task=collect]');
   await tap('[data-task=send]');
-  await tap('.worldTabs [data-tab=friends]');
+  await tap('.worldTabs [data-tab=stickers]');
   await page.clock.runFor(15000);
   expect(await treasure()).toHaveLength(1);
   await tap('.worldTabs [data-tab=trips]');
@@ -3407,4 +3408,95 @@ test('Escape cancels the next destination while the camera leaves the Food Canno
   }),{timeout:15000}).toContain('Big hugs!');
   await expect(view.locator('strong')).toHaveText('Food Cannon');
   await expect(view.locator('.meadowToilet')).toBeHidden();
+});
+
+async function connectedRainbow(page,width,stop='Rainbow Ridge') {
+  test.setTimeout(120000);
+  await page.setViewportSize({width,height:390});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'World requires WebGL 2');
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:45000});
+  const steps=stops.findIndex(([,title])=>title===stop)-stops.findIndex(([x])=>x===0);
+  for(let i=0;i<steps;i++)await page.keyboard.press('ArrowRight');
+  await expect(view.locator('strong')).toHaveText(stop);
+  const writes=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]!==32));
+  await page.evaluate(()=>{
+    calls.writes=[];
+    window.pitches=[];
+    const create=AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator=function(){
+      const source=create.call(this);
+      const set=source.frequency.setValueAtTime.bind(source.frequency);
+      source.frequency.setValueAtTime=(hz,t)=>{
+        pitches.push(hz);
+        return set(hz,t);
+      };
+      return source;
+    };
+  });
+  return {view,writes};
+}
+
+test('a connected rainbow sweep plays every pitch from the Cleaning Station view',async({page})=>{
+  const {view,writes}=await connectedRainbow(page,844,'Cleaning Station');
+  // The left side of the arch is visible before the camera reaches the ridge.
+  await page.mouse.move(673,109);
+  await page.mouse.down();
+  await page.mouse.move(696,129);
+  await page.mouse.up();
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  await expect.poll(writes,{timeout:15000}).toContainEqual([20,145,0,255]);
+  expect(await page.evaluate(()=>pitches.filter(f=>f<=1046.5))).toEqual([523.25,587.33,659.25,784,880,1046.5]);
+});
+
+test('leaving Rainbow Ridge drops singing queued behind a slow antenna write',async({page})=>{
+  const {view,writes}=await connectedRainbow(page,540);
+  await page.evaluate(()=>{
+    window.beforeWrite=([command])=>{
+      if(command===20)return new Promise(resolve=>{window.releaseLight=resolve;});
+    };
+  });
+  await page.mouse.click(270,122);
+  await page.waitForFunction(()=>!!window.releaseLight);
+  await page.keyboard.press('ArrowLeft');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  // A head pat goes through the same GATT queue, after any lingering notes.
+  await page.evaluate(()=>{
+    window.beforeWrite=undefined;
+    releaseLight();
+    report([33,0,0]);
+    report([33,0,1]);
+  });
+  await expect.poll(writes,{timeout:15000}).toContainEqual([19,0,1,0,0,0]);
+  expect((await writes()).some(b=>b[0]===19 && b[2]===71)).toBe(false);
+});
+
+test('Rainbow Ridge plays a sweep, lights a connected antenna and reacts to a party and slide',async({page})=>{
+  const {view,writes}=await connectedRainbow(page,540);
+  // In Wide, the crown of the arch is directly above the star.
+  await page.mouse.move(270,122);
+  await page.mouse.down();
+  await expect.poll(writes,{timeout:15000}).toContainEqual([20,255,0,90]);
+  await expect.poll(writes,{timeout:15000}).toContainEqual([19,0,71,0,0,0]);
+  await page.mouse.move(270,156);
+  await page.mouse.up();
+  await expect.poll(writes,{timeout:15000}).toContainEqual([20,145,0,255]);
+  expect(await page.evaluate(()=>pitches.filter(f=>f<=1046.5))).toEqual([523.25,587.33,659.25,784,880,1046.5]);
+  // Even if a slow frame lets the first note finish, one move cannot queue five voices.
+  expect((await writes()).filter(b=>b[2]===71).length).toBeLessThanOrEqual(2);
+  await page.mouse.move(270,184);
+  await page.mouse.down();
+  await expect.poll(writes,{timeout:15000}).toContainEqual([19,0,18,0,0,1]);
+  await page.mouse.up();
+  await expect.poll(writes,{timeout:15000}).toContainEqual([20,255,0,90]);
+  await page.mouse.move(270,288);
+  await page.mouse.down();
+  await page.mouse.move(270,126);
+  await page.mouse.up();
+  await expect.poll(writes,{timeout:15000}).toContainEqual([19,0,18,0,1,6]);
+  await expect(view.locator('output')).toHaveText('0');
+  await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
 });

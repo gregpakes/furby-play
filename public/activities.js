@@ -377,8 +377,12 @@ export function activities(connection, light, tones, restoreLight) {
   const defaults = {home:'home',remote:'play',world:'world',games:'games',entertainment:'piano'};
   function route() {
     const welcoming = document.body.classList.contains('welcoming');
-    const hash = welcoming ? 'home' : location.hash.slice(1) || el('startScreen').value;
-    const tab = Object.hasOwn(tabs,hash) ? hash : 'world';
+    let hash = welcoming ? 'home' : location.hash.slice(1) || el('startScreen').value;
+    if (hash==='friends') {
+      hash='cottages';
+      history.replaceState(null,'','#cottages');
+    }
+    const tab = hash==='cottages' || Object.hasOwn(tabs,hash) ? hash : 'world';
     const media = hash==='music' || hash==='movies';
     const library = hash==='library' || hash==='furbish';
     const page = media ? 'entertainment' :

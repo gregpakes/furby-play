@@ -8,6 +8,18 @@ export const updates = `
       In <b>World</b>, visit the <b>Cleaning Station</b> for a daisy shower. Rub your Furbling’s head to build up the bubbles and watch the duck bob in the ripples.
     </div>
   </section>
+  <section>${petArt(1)}
+    <div><h4>Play the rainbow</h4>
+      In <b>World</b>, tap or swipe the rainbow from any angle to play music, drop a Furbling onto it for a slide or hold the golden star at <b>Rainbow Ridge</b> for a dance party.
+      Furblings slide on their own too, and a connected Furby lights up, sings, giggles and dances along!
+    </div>
+  </section>
+  <section>${petArt(6)}
+    <div><h4>Who’s home?</h4>
+      Tap a cottage sign in <b>World</b> to call a Furbling out or send one home.
+      Signs stay clear of the controls when you leave the <b>Egg Machine</b>, and Furblings have room to stand when you call them from <b>Backpack → Cottages</b>.
+    </div>
+  </section>
   <section>${petArt(6)}
     <div><h4>Tap the scenery to head back</h4>
       Short on Egglets? Tap the scenery around the <b>Egg Machine</b> to return to <b>World</b>.
@@ -16,7 +28,7 @@ export const updates = `
   </section>
   <section>${petArt(0)}
     <div><h4>Meet your Furblings</h4>
-      Pip and the little ones you hatch are now called Furblings. Open <b>Home → Play &amp; care → Furblings</b> to name them and choose who plays.
+      Pip and the little ones you hatch are now called Furblings. Open <b>Home → Play &amp; care → Cottages</b> to name them and choose who plays.
     </div>
   </section>
   <section>${petArt(0)}
@@ -113,7 +125,7 @@ export const updates = `
   </section>
   <section>${petArt(0)}
     <div><h4>Stay on the trail</h4>
-      Everything in the <b>Backpack</b> now works inside <b>World</b>. For care, trips, Furblings and stickers, choose <b>Play &amp; care</b> on <b>Home</b>.
+      Everything in the <b>Backpack</b> now works inside <b>World</b>. For care, trips and stickers, choose <b>Play &amp; care</b> on <b>Home</b>.
     </div>
   </section>
   <section>${petArt(1)}
@@ -177,7 +189,7 @@ export const updates = `
   <section>${petArt(0)}
     <div><h4>Discover your Furblings’ traits</h4>
       Play catch three times with Pip to unlock a sparkling ball.
-      Open <b>Home → Play &amp; care → Furblings</b> and tap <b>Traits</b> for more hints.
+      Open <b>Home → Play &amp; care → Cottages</b> and tap <b>Traits</b> for more hints.
     </div>
   </section>
   <section>${landmark('tree')}

@@ -3,9 +3,10 @@ import { shapes, glint } from './shapes.js';
 import { friend, seatPose } from './friend.js';
 import { scenery } from './scenery.js';
 import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt, inPond,
-  millX, libraryX, eggX, cannonX, toiletX, bathX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap, pondSpring } from './trail.js';
+  ridgeX, millX, libraryX, eggX, cannonX, toiletX, bathX, theatreX, gripHeight, treeDepth, cottages, doorstep, playground, orchardCap, pondSpring } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { theatre } from './theatre.js';
+import { rainbow } from './rainbow.js';
 import { company } from './company.js';
 import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
@@ -16,7 +17,7 @@ import { bathWalk } from './bath-walk.js';
 import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,travelChanged,selectionChanged,placeThoughts,view,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
+export function start(canvas,cast,{signs,counts,openCottages,report,locationChanged,travelChanged,selectionChanged,placeThoughts,view,ridgeCue,stopRidge,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -26,12 +27,28 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   renderer.shadowMap.autoUpdate=false;
   renderer.shadowMap.needsUpdate=true;
   renderer.shadowMap.type=T.PCFShadowMap;
-  const scene=new T.Scene(), camera=new T.PerspectiveCamera(33,1,.1,150);
+  // Keep the far side of the sky sphere visible after a portrait dolly.
+  const scene=new T.Scene(), camera=new T.PerspectiveCamera(33,1,.1,220);
   const sparkles=flightTrail(scene,camera);
   const kit=shapes();
-  const {members,step,gather,arrive}=company(cast.length,event);
-  const actors=cast.map(member=>friend(scene,kit,member));
-  const residents=new Map(cast.flatMap(({slot},i)=>slot===undefined?[]:[[slot,actors[i]]]));
+  const group=company(cast.length,event);
+  const {members,step,gather}=group;
+  const ridge=rainbow(members,(kind,index)=>{
+    if(kind==='landing') {
+      const p=members[index].p;
+      event('land',index);
+      for(const m of members)if(m.p.action==='idle' && m.p!==p && Math.abs(m.p.x-p.x)<6)
+        m.notice(p.x,trail(p.x)+p.d,true);
+    } else ridgeCue(kind,index);
+  });
+  // Only build a plush model the first time this friend comes out.
+  const models=new Map();
+  const key=m=>m.slot ?? m.name;
+  function model(m) {
+    if (!models.has(key(m))) models.set(key(m),friend(scene,kit,m));
+    return models.get(key(m));
+  }
+  const actors=cast.map(model);
   const stage=theatre(scene,kit,actors);
   const cannon=foodCannon(scene,kit,served,leverPosition);
   const loo=toilet(scene,kit,settled);
@@ -42,7 +59,9 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   const bather=bathWalk(members,bath.seat,bathReady);
   const profile=closeUp();
   const inRoom=()=>reading || profile.busy || stage.busy || cannon.busy || loo.busy || machine.busy || bather.busy;
-  const {animate,impact,places,apples}=scenery(scene,kit);
+  const {animate,impact,places,apples,homes}=scenery(scene,kit);
+  homes.forEach((home,i)=>home.light(counts[i]));
+  let departure;
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
   let visitor=0,pickedUp=false,wasTravelling=false;
@@ -125,9 +144,9 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     return true;
   }
   function positionCamera() {
-    scene.fog.near=depth+2;
-    scene.fog.far=depth+55;
-    frameTrail(camera,cam,depth,lift);
+    const distance=frameTrail(camera,cam,depth,lift);
+    scene.fog.near=distance+2;
+    scene.fog.far=distance+55;
   }
   function project(x,y,z) {
     projected.set(x,y,z).project(camera);
@@ -144,11 +163,69 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     return closest;
   }
   function focus(x) {
+    // Cancel pending Bluetooth writes as soon as navigation starts.
+    if(x!==cam && Math.abs(x-ridgeX)>=4)stopRidge();
     dirty=true;
     follow=false;
     velocity=0;
     aim=bounds(x);
     if(reduced.matches)cam=aim;
+  }
+  function regroup(next,counts,{index,returning,hatch}) {
+    const door=cottages[index];
+    const order=next.map(m=>cast.findIndex(old=>key(old)===key(m)));
+    cancelReaction();
+    // Rides use cast indices. Finish them before a cottage visit or hatch
+    // can put another Furbling in the same slot.
+    ridge.stop();
+    stopRidge();
+    // A snack already in flight must never feed a replacement in the same slot.
+    members[current].cancelJourney();
+    food.reset();
+    if (departure) departure.actor.visible=false;
+    departure=null;
+    if (door!==undefined) {
+      // Jump straight to the cottage even if it was chosen in the backpack.
+      focus(door);
+      cam=aim;
+      if (returning && !reduced.matches) {
+        const i=cast.findIndex((m,i)=>m.slot!==undefined && !order.includes(i));
+        const from=members[i].p;
+        // An off-screen friend arrives at the foot of the hill. This walk
+        // is purely visual: the friend already rests in the saved world.
+        const start=Math.abs(from.x-door)<5 ? from : {x:door,d:0};
+        const sim=playground(()=>{},Math.random,start);
+        sim.walk(door,doorstep,'rest');
+        departure={actor:actors[i],sim};
+      }
+    }
+    homes.forEach((home,i)=>home.light(counts[i]));
+    actors.forEach(actor=>actor.visible=false);
+    actors.splice(0,actors.length,...next.map(model));
+    const arrival=hatch==='nest'?eggX:hatch==='star'?cam:undefined;
+    // Walk the original visitor back from the machine, unless that friend
+    // went home or is the hatchling already standing on the trail.
+    if (hatch==='nest') {
+      visitor=order.indexOf(visitor);
+      if (visitor===0) visitor=-1;
+    }
+    group.regroup(order,returning?undefined:door,reduced.matches,arrival);
+    cast=next;
+    current=0;
+    ({p,walk,greet,hold,launch}=members[0]);
+    if (door===undefined) focus(returning || hatch ? p.x : members[order.indexOf(-1)].p.x);
+  }
+  function placeSigns() {
+    homes.forEach(({x,y,z,size},i)=>{
+      const roof=project(x,y+4*size,z);
+      const sign=signs[i];
+      const hidden=inRoom() || roof.x<0 || roof.x>w;
+      if (sign.hidden!==hidden) sign.hidden=hidden;
+      if (hidden) return;
+      const left=clamp(roof.x,70,w-70);
+      // The sign's bottom follows the roof, keeping its full height below the controls.
+      sign.style.transform=`translate(${Math.round(left)}px,max(${Math.round(roof.y-6)}px,calc(var(--sign-clearance) + 100%)))`;
+    });
   }
   function frameReaction() {
     // A long pan can outlast the entire pose. Cut to an off-screen friend
@@ -161,6 +238,9 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     focus(x);
   }
   function visit(x,open,earlyPickup=false) {
+    // The player can touch the rainbow and enter the Cleaning Station without
+    // moving the camera far enough to change the current place.
+    if(x!==ridgeX)stopRidge();
     cancelReaction();
     pickedUp=earlyPickup;
     focus(x);
@@ -231,6 +311,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   function hit(q) {
     let distance=Infinity,index=-1;
     for (const [i,{p}] of members.entries()) {
+      if(p.action==='sliding')continue;
       const z=trail(p.x)+p.d;
       const a=project(p.x,p.y,z), b=project(p.x,p.y+1.78,z);
       const r=Math.max(26,(a.y-b.y)*.54);
@@ -261,6 +342,11 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     if (loo.hit(ray.ray)) return visit(toiletX,openToilet);
     if (machine.hit(ray)) return visit(eggX,hatchery.open);
     if (cannon.hit(ray.ray)) return visit(cannonX,openCannon);
+    for (const [i,{x,y,z,size}] of homes.entries()) {
+      const centre=project(x,y+1.8*size,z);
+      const radius=Math.max(22,centre.y-project(x,y+3.8*size,z).y);
+      if (Math.hypot(q.x-centre.x,(q.y-centre.y)*.89)<radius) return openCottages(i);
+    }
     const unit=scale();
     const apple=project(tree,pathFloor(tree,treeDepth)+3.05,trail(tree)+treeDepth+1.15);
     if (Math.hypot((q.x-apple.x)*.84,q.y-apple.y)<unit*2.64) return action('apple');
@@ -277,18 +363,10 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     });
     const target=places.groveTarget(ray.ray);
     if(target!==undefined){walk(target,-.35,'spring');follow=true;return;}
-    for(const x of cottages){
-      const door=project(x,pathFloor(x,doorstep-2.17)+1.34,trail(x)+doorstep-2.17);
-      if(Math.hypot(q.x-door.x,q.y-door.y)<Math.max(22,unit*1.04)){
-        focus(x);
-        walk(x,doorstep,'visit');
-        cue('call');
-        return;
-      }
-    }
+
     // Refine the tap on the hillside. A flat plane would overshoot it at a shallow angle.
     if (ray.ray.direction.y>-.06) return;
-    let near=0,far=depth+25;
+    let near=0,far=camera.position.z+25;
     for(let i=0;i<14;i++) {
       const distance=(near+far)/2;
       const hit=ray.ray.at(distance,projected);
@@ -304,6 +382,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     // Ears can extend beyond the body hit area. Give the visible tip a
     // small touch target without enlarging the target for a food drop.
     for(const [i,actor] of actors.entries()) {
+      if(members[i].p.action==='sliding')continue;
       if(Math.abs(members[i].p.x-cam)>depth*.38*camera.aspect+5)continue;
       for(const sign of [-1,1]) {
         const tip=actor.earPoint(sign,projected).project(camera);
@@ -316,6 +395,26 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
       }
     }
     return {index,side};
+  }
+  function stripeAt(q,drop) {
+    pointRay(q);
+    return places.stripeAt(ray,drop);
+  }
+  function playStripe(g,stripe) {
+    if(!stripe) {g.note=null;return;}
+    if(!reduced.matches)places.sparkle(stripe.point);
+    if(stripe.index===g.note)return;
+    g.note=stripe.index;
+    dirty=true;
+    places.pulse(g.note);
+    ridgeCue('stripe',g.note);
+  }
+  const partyHold=600;
+  function startParty(g) {
+    g.party=true;
+    focus(ridgeX);
+    places.activate(ridgeX,reduced.matches);
+    ridge.dance(reduced.matches);
   }
   function press(e) {
     if (!e.isPrimary || e.button!==0 || paused || gesture || food.busy) return;
@@ -336,7 +435,18 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     const unit=scale(),{index:target,side}=pickup(q,unit);
     if (target!==-1) choose(target);
     const snack=target<0?food.pick(q,unit):null;
-    gesture={id:e.pointerId,q,cam,pick:target!==-1,side,snack,unit,pan:panScale(w,unit),samples:[q]};
+    const g=gesture={id:e.pointerId,q,cam,pick:target!==-1,side,snack,unit,pan:panScale(w,unit),samples:[q]};
+    if(g.pick || snack)return;
+    const stripe=stripeAt(q);
+    if(!stripe && !places.starAt(ray.ray))return;
+    cue('rainbow');
+    if(stripe) {
+      g.playing=true;
+      playStripe(g,stripe);
+    } else {
+      g.star=true;
+      g.timer=setTimeout(()=>startParty(g),partyHold);
+    }
   }
   function move(e) {
     const q=point(e),g=gesture;
@@ -346,10 +456,22 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     }
     if (!g) {look=clamp((q.x-feet().x)/160,-1,1);return;}
     if (g.id!==e.pointerId) return;
+    if(g.party)return;
+    if(g.playing) {
+      // Sample between pointer events so even a quick sweep plays every stripe.
+      const prev=g.samples[0];
+      const steps=Math.min(96,Math.ceil(Math.hypot(q.x-prev.x,q.y-prev.y)/3));
+      for(let i=1;i<=steps;i++)playStripe(g,stripeAt({
+        x:prev.x+(q.x-prev.x)*i/steps,y:prev.y+(q.y-prev.y)*i/steps
+      }));
+      g.samples[0]=q;
+      return;
+    }
     const dx=q.x-g.q.x,dy=q.y-g.q.y;
     g.samples.push(q);
     while(g.samples.length>2 && q.t-g.samples[1].t>85)g.samples.shift();
-    if (!g.drag && Math.hypot(dx,dy)<7) return;
+    if (!g.drag && Math.hypot(dx,dy)<(g.star?14:7)) return;
+    if(g.star) {clearTimeout(g.timer);g.star=false;}
     if(!g.drag && g.snack) food.begin(g.snack);
     if(!g.drag && g.pick)cue('lift',current);
     g.drag=true;
@@ -379,8 +501,13 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     }
     const g=gesture;
     if (!g || g.id!==e.pointerId) return;
+    clearTimeout(g.timer);
+    if(g.playing && e.type==='pointerup')move(e);
+    // Slow frames can queue the release ahead of the hold timer.
+    if(g.star && !g.party && e.type==='pointerup' && e.timeStamp-g.q.t>=partyHold)startParty(g);
     gesture=null;
     dirty=true;
+    if(g.playing || g.party)return;
     if (e.type!=='pointerup') {
       if (g.snack) food.reset();
       if (g.pick && g.drag) launch(0,0);
@@ -403,6 +530,13 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     const interval=Math.max(45,q.t-a.t)*(g.pick?g.unit:g.pan)/1000;
     const vx=(q.x-a.x)/interval,vy=(a.y-q.y)/interval;
     if (g.pick) {
+      const stripe=stripeAt(q,true);
+      if(stripe) {
+        focus(ridgeX);
+        places.pulse(stripe.index);
+        ridge.slide(current,stripe.side,reduced.matches);
+        return;
+      }
       if(Math.hypot(vx,vy)>=1)cue('throw',current);
       launch(vx,Math.hypot(vx,vy)<1?0:Math.max(3.7,vy+4));
       follow=true;
@@ -439,12 +573,15 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     if (reading && !dirty) return;
     // Reduced motion leaves the audience still. Let the native video play
     // without repainting the entire theatre behind each frame.
-    if (reduced.matches && !dirty && !reaction && !cannon.moving && !loo.moving && (inRoom() ||
+    if (reduced.matches && !dirty && !reaction && !places.glowing() && !ridge.party && !cannon.moving && !loo.moving && (inRoom() ||
         (!gesture && !follow && lift<.001 && !food.busy && members.every(({p})=>
           p.action==='idle' && !p.delighted && p.squash<.001)))) return;
     if (!prepareFrame(elapsed)) return;
     dirty=false;
     if (reaction && (reaction.age+=dt)>=reaction.duration) reaction=null;
+    const atRidge=!inRoom() && Math.abs(aim-ridgeX)<4 &&
+      (Math.abs(cam-ridgeX)<4 || ridge.party || ridge.riding);
+    ridge.step(dt,atRidge,reduced.matches,gesture || reaction || food.busy || travelling());
     // Substeps keep collisions stable when a frame runs late.
     for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches);
     if (follow) {
@@ -483,6 +620,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     bath.update(camera,dt,reduced.matches,night>.5 || counter>.46,zoom);
     loo.update(camera,dt,reduced.matches,night>.5 || counter>.46 || zoom>0);
     machine.update(camera,dt,reduced.matches);
+    placeSigns();
     scene.fog.near+=night*48;
     scene.fog.far+=night*48;
     animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
@@ -517,9 +655,24 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
           continue;
         }
         const interest=i===current && look?look:Math.sin(p.time*1.16)*.55;
-        actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current,i===current?reaction:null);
+        const pose=ridge.pose(p,i,reduced.matches);
+        if(pose.action==='sliding' && !reduced.matches)
+          places.sparkle(projected.set(pose.x,pose.y+.23,trail(pose.x)+pose.d));
+        actors[i].pose(pose,reduced.matches,p.look || reduced.matches?0:interest,i===current,i===current?reaction:null);
       }
     }
+    if (departure) {
+      const {actor,sim}=departure;
+      for (let left=dt;left>0;left-=1/120) sim.step(Math.min(left,1/120),true);
+      if (reduced.matches || inRoom() || !sim.destination) {
+        actor.visible=false;
+        departure=null;
+      } else {
+        actor.visible=true;
+        actor.pose(sim.p,false,0,false);
+      }
+    }
+    places.drawRidge(dt,ridge.party,gesture?.star && !gesture.party,reduced.matches);
     sparkles(p,dt,reduced.matches || inRoom());
     drawEffects(dt);
     const indoors=inRoom();
@@ -530,13 +683,22 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
       const point=show && project(p.x,p.y+2.05,trail(p.x)+p.d);
       anchors[i]=point && point.x>=0 && point.x<=w && point.y>=0 && point.y<=h ? point : null;
     }
-    placeThoughts(anchors,w,h);
+    anchors.length=members.length;
+    placeThoughts(anchors,w,h,cast);
     renderer.render(scene,camera);
   }
   const observer=new ResizeObserver(()=>{dirty=sizeDirty=true;});
   observer.observe(canvas);
-  render(performance.now());
-  return {action,
+  // Paint immediately, then start timing on the first animation frame.
+  // Its timestamp can precede performance.now() during a slow startup.
+  render(0);
+  return {action,regroup,
+    select(i){choose(i);focus(p.x);},
+    walkToCottage(i){
+      focus(cottages[i]);
+      walk(cottages[i],doorstep,'visit');
+      cue('call');
+    },
     // A brief expression overlays the selected friend's movement without
     // replacing a walk, cancelling a bite or changing the flight path.
     react(part) {
@@ -589,20 +751,10 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     bathExtra(kind,level){dirty=true;bath.extra(kind,level);},
     eggs(phase,data,next){
       dirty=true;
-      if(!phase)leave(eggX,next);
+      if(!phase && visitor>=0)leave(eggX,next);
       machine.set(phase,data);
     },
     turn(angle){machine.drag(angle);dirty=true;},
-    welcome(index,joined) {
-      if(joined) {
-        if(actors[index])actors[index].visible=false;
-        const member=cast[index];
-        if(!residents.has(member.slot))residents.set(member.slot,friend(scene,kit,member));
-        actors[index]=residents.get(member.slot);
-      }
-      arrive(index,eggX);
-      choose(index);
-    },
     toilet(phase,item,next){
       dirty=true;
       if(!phase)leave(toiletX,next);
@@ -640,6 +792,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     },
     stop(){
       stopped=true;
+      clearTimeout(gesture?.timer);
       cancelAnimationFrame(frame);
       observer.disconnect();
       controller.abort();

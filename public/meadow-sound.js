@@ -1,16 +1,35 @@
+// Stops can move along the trail when a new landmark is added.
+const tunes={
+  'Windmill Hill':[392,494,587,784],
+  'Movie Theatre':[440,523,659,523],
+  'Library':[523,392,494,587,523],
+  'Apple Orchard':[523,659,784,659,587],
+  'Mushroom Grove':[587,784,988,880],
+  'Toilet':[494,587,740,587],
+  'Food Cannon':[523,659,784,1046],
+  'Egg Machine':[587,740,880,1175],
+  'Cleaning Station':[523,698,880,698],
+  'Rainbow Ridge':[659,784,988,1175,784]
+};
+
 // Short synthesised voices and foley, all on the app's existing audio clock.
 // Disconnecting the meadow bus also silences notes scheduled ahead of time.
 export function meadowSound(enableSound,connection) {
-  let ctx,bus,noise,timer,place=3,phrase=0,enabled=true,paused=false;
+  let ctx,bus,noise,timer,place='Apple Orchard',phrase=0,enabled=true,paused=false;
+  let nextNote=0;
   const key='furby.meadow.sound';
   try {enabled=localStorage.getItem(key)!=='off';} catch { /* Session only. */ }
   function silence() {
     clearTimeout(timer);
     bus?.disconnect();
     bus=null;
+    nextNote=0;
   }
   function start() {
-    if (!enabled || paused || document.hidden || connection.state!=='preview') return;
+    if(connection.state==='preview' || ctx)startMusic();
+  }
+  function startMusic() {
+    if(!enabled || paused || document.hidden)return;
     const audio=enableSound();
     if(!audio || (bus && ctx===audio))return;
     silence();
@@ -62,14 +81,11 @@ export function meadowSound(enableSound,connection) {
     if(!document.hidden && connection.state==='preview' && ctx.state==='running') {
       // Leave space between phrases. The pond has bubbling water, the hills
       // have birdsong, and the theatre has its own audio.
-      if(place===5) {
+      if(place==='Lily Pond') {
         note(0,.62,660,1300,.065,'noise');
         for(let i=0;i<5;i++)note(.12*i,.14,310+Math.random()*300,1290,.043);
       } else if(phrase++%2===0) {
-        const tunes=[[392,494,587,784],[440,523,659,523],[523,392,494,587,523],[523,659,784,659,587],
-          [587,784,988,880],[392,523,587],[494,587,740,587],[523,659,784,1046],[587,740,880,1175],
-          [523,698,880,698],[659,784,988,1175,784]];
-        bells(tunes[place],.26,.039);
+        bells(tunes[place]??tunes['Apple Orchard'],.26,.039);
       } else {
         for(const i of [0,1,3])note(.16*i,.19,1330+Math.random()*220,2410,.025);
       }
@@ -77,7 +93,26 @@ export function meadowSound(enableSound,connection) {
     timer=setTimeout(background,5200+Math.random()*3600);
   }
   function cue(kind,index=0) {
-    if (!bus || document.hidden || connection.state!=='preview')return;
+    // Unlock the instrument on the actual press, even when the arch is
+    // visible from a neighbouring stop or a star hold has yet to fire.
+    if(kind==='rainbow')return startMusic();
+    if (!bus || document.hidden)return;
+    // The toy sings one pitch at a time. Keep the instrument and its backing
+    // beat playable on screen while it sings or dances along.
+    if(kind==='stripe' || kind==='beat') {
+      const f=[523.25,587.33,659.25,784,880,1046.5][index];
+      const delay=kind==='beat'?0:Math.max(0,nextNote-ctx.currentTime);
+      if(kind==='stripe')nextNote=ctx.currentTime+Math.min(.24,delay+.042);
+      note(delay,.64,f,f,.16);
+      note(delay,.21,2.01*f,2*f,.058);
+      if(kind==='beat') {
+        note(0,.24,f/4,f/4,.12,'triangle');
+        note(0,.14,168,63,.24);
+        note(.2,.08,5100,3200,.08,'noise');
+      }
+      return;
+    }
+    if(connection.state!=='preview')return;
     const pitch=[1,1.24,.84,1.12,.94,1.36][index]??1;
     function voice(t,f,g,length=.23) {
       note(t,length,f*pitch,g*pitch,.17,'triangle');
@@ -168,6 +203,11 @@ export function meadowSound(enableSound,connection) {
         note(0,.56,2600,350,.32,'noise');
         for(let i=0;i<7;i++)note(.05*i,.16,260+i*72,930+i*40,.094);
         break;
+      case 'slide':
+        note(0,.62,360,1140,.13);
+        note(.64,1.22,1330,405,.1);
+        for(const t of [1.39,1.57,1.73,1.94])voice(t,710,429,.14);
+        break;
       case 'shine': bells([659,784,988,1175,1319]);break;
       case 'spin': for(let i=0;i<4;i++)note(i*.163,.24,540,1630,.18,'noise');break;
       case 'call': bells([587,784,784],.125);break;
@@ -182,7 +222,7 @@ export function meadowSound(enableSound,connection) {
       if(!enabled)silence();
       else start();
     },
-    location(index){if(index!==place)cue('place');place=index;},
+    location(title){if(title!==place)cue('place');place=title;},
     pause(value){paused=value;if(value)silence();else if(ctx)start();}
   };
 }

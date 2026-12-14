@@ -105,7 +105,7 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
   }
   function pose(p,quiet,attention,active,reaction) {
     const t=quiet?0:p.time, walk=!p.offer && p.action==='walking', held=p.action==='held';
-    const flying=p.action==='flying';
+    const flying=p.action==='flying' || p.action==='sliding';
     const step=walk?Math.sin(p.stride):0;
     const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46);
     const bob=walk?Math.abs(step)*.095:jump;
@@ -171,6 +171,7 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
     } else heldAt=-Infinity;
     const ground=p.wet?water:pathFloor(p.x,p.d);
     const fall=clamp(p.y+jump-ground,0,4);
+    shade.visible=p.action!=='sliding';
     shade.position.set(p.x,p.seated?(p.seatHeight??.634):ground+.042,root.position.z);
     const h=(dx,dz)=>pathFloor(p.x+dx,p.d+dz+trail(p.x)-trail(p.x+dx));
     shade.quaternion.setFromUnitVectors(normal.set(0,0,1),slope.set(
