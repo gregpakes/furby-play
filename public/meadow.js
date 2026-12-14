@@ -396,7 +396,7 @@ export function meadow(island,state,connection,persist,showMovies,light) {
   }
   function locationChanged(title,index,length) {
     if(title!=='Rainbow Ridge')stopRidge();
-    sound.location(index);
+    sound.location(title);
     root.querySelector('strong').textContent=title;
     trailHints();
     root.querySelector('[data-meadow=left]').disabled=index===0;

@@ -1,7 +1,20 @@
+// Stops can move along the trail when a new landmark is added.
+const tunes={
+  'Windmill Hill':[392,494,587,784],
+  'Movie Theatre':[440,523,659,523],
+  'Apple Orchard':[523,659,784,659,587],
+  'Mushroom Grove':[587,784,988,880],
+  'Toilet':[494,587,740,587],
+  'Food Cannon':[523,659,784,1046],
+  'Egg Machine':[587,740,880,1175],
+  'Cleaning Station':[659,784,988,1175,784],
+  'Rainbow Ridge':[659,784,988,1175,784]
+};
+
 // Short synthesised voices and foley, all on the app's existing audio clock.
 // Disconnecting the meadow bus also silences notes scheduled ahead of time.
 export function meadowSound(enableSound,connection) {
-  let ctx,bus,noise,timer,place=2,phrase=0,enabled=true,paused=false;
+  let ctx,bus,noise,timer,place='Apple Orchard',phrase=0,enabled=true,paused=false;
   let nextNote=0;
   const key='furby.meadow.sound';
   try {enabled=localStorage.getItem(key)!=='off';} catch { /* Session only. */ }
@@ -67,13 +80,11 @@ export function meadowSound(enableSound,connection) {
     if(!document.hidden && connection.state==='preview' && ctx.state==='running') {
       // Leave space between phrases. The pond has bubbling water, the hills
       // have birdsong, and the theatre has its own audio.
-      if(place===4) {
+      if(place==='Lily Pond') {
         note(0,.62,660,1300,.065,'noise');
         for(let i=0;i<5;i++)note(.12*i,.14,310+Math.random()*300,1290,.043);
       } else if(phrase++%2===0) {
-        const tunes=[[392,494,587,784],[440,523,659,523],[523,659,784,659,587],
-          [587,784,988,880],[392,523,587],[494,587,740,587],[523,659,784,1046],[587,740,880,1175],[659,784,988,1175,784]];
-        bells(tunes[place],.26,.039);
+        bells(tunes[place]??tunes['Apple Orchard'],.26,.039);
       } else {
         for(const i of [0,1,3])note(.16*i,.19,1330+Math.random()*220,2410,.025);
       }
@@ -210,7 +221,7 @@ export function meadowSound(enableSound,connection) {
       if(!enabled)silence();
       else start();
     },
-    location(index){if(index!==place)cue('place');place=index;},
+    location(title){if(title!==place)cue('place');place=title;},
     pause(value){paused=value;if(value)silence();else if(ctx)start();}
   };
 }
