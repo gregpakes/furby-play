@@ -68,7 +68,7 @@ Open **World** and swipe sideways to explore eleven places from Windmill Hill to
 
 Friends from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
-Tap a cottage or its sign to zoom through the door. Each family has three beds. The six star friends live in **Star Buds** and **Sunbeams**. Choose **Family** for **Call out**, **Send home** and names. A lit window means someone is home. A purple sign with 💤 shows how many are asleep.
+Tap a cottage or its sign to zoom through the door. Each family has its own decorations, from the Royal Stars’ jeweled crowns to the Moon Moths’ crescent lamps. The three quilts match the colours of the friends who sleep there. The six star friends live in **Star Buds** and **Sunbeams**. Choose **Family** for **Call out**, **Send home** and names. A lit window means someone is home. A purple sign with 💤 shows how many are asleep.
 
 **Bedtime** · Tap a friend or press **I**, then choose **Go to bed**. Your friend walks home and gets tucked in automatically. To do it yourself, tap their cottage, choose **Walk in** on their bed and then **Tuck in**. You can also choose your friend’s cottage in **Backpack → Cottages** and use **Walk up the hill**.
 

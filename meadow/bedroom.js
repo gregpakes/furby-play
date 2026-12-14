@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { trail } from './trail.js';
 import { pinna } from './plumage.js';
 import { radialTexture } from './shapes.js';
+import { ornaments } from './bedroom-themes.js';
 
 // A single reusable room above the trail. Keep the resident's actual plush
 // model, including its colours and markings, throughout the visit.
@@ -14,12 +15,8 @@ function furnish(scene,kit) {
   const room=kit.group(scene,0,floor);
   const {round,egg,box,star,stem,leaf}=kit;
   const cushion=new RoundedBoxGeometry(1,1,1,3,.3);
-  const moon=new T.Shape();
-  moon.moveTo(.45,.9);
-  moon.bezierCurveTo(-1.3,1.48,-1.42,-1.3,.29,-.96);
-  moon.quadraticCurveTo(.87,-.83,1,-.24);
-  moon.bezierCurveTo(.12,-.85,-.49,.46,.45,.9);
-  const crescent=new T.ExtrudeGeometry(moon,{depth:.16,bevelThickness:.06,bevelSize:.04,bevelSegments:2});
+  const decorate=ornaments(kit);
+  const lid=new T.TorusGeometry(.18,.033,6,16,2.32);
   const glow=new T.MeshBasicMaterial({map:radialTexture(),color:0xffac5a,transparent:true,
     opacity:.52,depthWrite:false,blending:T.AdditiveBlending});
   const plane=new T.PlaneGeometry();
@@ -50,76 +47,70 @@ function furnish(scene,kit) {
     }
   }
 
+  // The shared floor, shadows and halos stay put when a family changes.
   kit.assemble(room,add=>{
-    add(box,0x493180,0,9,-2.85,60,20,.2);
-    for(let i=-12;i<=12;i++) {
-      add(box,0x543c91,i*1.2,7,-2.73,.58,16,.05);
+    for(let i=-12;i<=12;i++)
       add(box,i%2?0xcd8662:0xdf9769,i*1.2,-.1,8,1.19,.2,22);
+    for(const i of [-1,0,1])shadow(i*gap,.37,3.88,5.36);
+    light(0,3.32,-2.59,3.95);
+    for(const s of [-1,1]){
+      shadow(s*4.87,-.58,2.1,2.2);
+      light(s*4.87,1.53,.08,1.87);
+      light(s*2.77,3.35,-2.59,2.4);
     }
+  });
+
+  function backdrop(add,set,theme){
+    const {wall,drape,roof,trim}=theme;
+    const stripe=new T.Color(wall).multiplyScalar(1.34);
+    const pleat=new T.Color(drape).multiplyScalar(.64);
+    add(box,wall,0,9,-2.85,60,20,.2);
+    for(let i=-12;i<=12;i++)add(box,stripe,i*1.2,7,-2.73,.58,16,.05);
     add(box,plum,0,.62,-2.64,60,1.24,.16);
-    add(cushion,0xffaf66,0,1.22,-2.51,60,.15,.17);
+    add(cushion,trim,0,1.22,-2.51,60,.15,.17);
 
     // A sleeping face on the wall, with a star crest and a little orange beak.
-    light(0,3.32,-2.59,3.95);
-    ears(room,0,3.5,-2.31,1.08,0xffc47c,0xe6538f,1);
-    add(egg,gold,0,3.235,-2.3,1.04,.91,.26);
+    ears(set,0,3.5,-2.31,1.08,trim,roof,1);
+    add(egg,trim,0,3.235,-2.3,1.04,.91,.26);
     add(egg,cream,0,3.235,-2.17,.95,.83,.24);
-    const lid=new T.TorusGeometry(.18,.033,6,16,2.32);
     for(const s of [-1,1]){
       add(round,0xffcb92,s*.35,3.255,-1.99,.35,.33,.1);
       add(lid,plum,s*.35,3.355,-1.86,1,1,1,Math.PI*1.5-1.16);
       add(round,pink,s*.56,2.995,-1.93,.115,.063,.045);
-      add(leaf,0xff7c73,s*.12,3.825,-2,.12,.26,.1,-s*.69);
+      add(leaf,roof,s*.12,3.825,-2,.12,.26,.1,-s*.69);
     }
     add(star,gold,0,3.675,-1.87,.19,.19,.31);
     add(round,0xe96124,0,2.955,-1.86,.145,.085,.13);
     add(round,0xff9e17,0,3.055,-1.84,.19,.093,.17);
     for(const s of [-1,1]){
-      // A garland of moons, stars and beads above the cloudy wainscot.
-      for(let i=0;i<8;i++){
-        const x=s*(1.83+.68*i),y=3.87-.54*Math.sin(i*1.43);
-        add(box,0xe5a7cd,x,y+3,-2.44,.018,6,.018);
-        add(round,i%2?pink:0x70eedf,x,y+.47,-2.4,.078);
-        if(i===1){
-          add(crescent,gold,x,y,-2.33,.38,.38,.38,.22*s);
-          light(x,y,-2.49,1.46);
-        }
-        else add(star,i%2?0xffce62:0xffefb8,x,y,-2.33,.2,.2,.2,s*.3);
-      }
+      decorate(add,theme,s);
       for(let i=0;i<24;i++){
         const x=s*(.21+(i*1.41)%5.1),y=2.8+(i*2.31)%6.7;
         if(x*s<1.58 && y<4.4)continue;
         add(round,i%2?0xffceec:cream,x,y,-2.64,i%4?.024:.044);
       }
       for(let i=0;i<7;i++)
-        add(egg,0xa78de2,s*(.3+.76*i),1.36,-2.35,.77,.58+.32*Math.sin(i*2),.18);
+        add(egg,roof,s*(.3+.76*i),1.36,-2.35,.77,.58+.32*Math.sin(i*2),.18);
       for(let j=0;j<6;j++)
-        add(round,j%2?0xb73288:0xd44886,s*(4.78+.32*j),4.6,-2,.29,5.8,.38);
-      // Spotted mushroom night-lights like the ones by the path.
+        add(round,j%2?pleat:drape,s*(4.78+.32*j),4.6,-2,.29,5.8,.38);
       const x=s*4.87;
-      shadow(x,-.58,2.1,2.2);
-      add(stem,0x843454,x,.47,-.58,.56,.94,.56);
-      add(stem,0xff9762,x,.95,-.58,.65,.21,.65);
+      add(stem,pleat,x,.47,-.58,.56,.94,.56);
+      add(stem,trim,x,.95,-.58,.65,.21,.65);
       add(round,gold,x,.59,-.09,.095);
-      add(round,cream,x,1.4,-.58,.25,.48,.25);
-      add(round,0xff4868,x,1.78,-.58,.61,.42,.61);
-      add(round,0xffe394,x,1.59,-.58,.59,.2,.59);
-      for(const t of [-1,0,1])
-        add(round,cream,x+.385*t,1.94+.055*t*t,-.044-.206*t*t,.094,.075,.084);
-      light(x,1.53,.08,2.14);
+      add(stem,cream,x,1.27,-.68,.13,.55,.13);
     }
-    for(const [r,y,c] of [[1,.01,0x75296e],[.97,.025,0xffbc7c],[.93,.04,0xb64288]])
+    for(const [r,y,c] of [[1,.01,pleat],[.97,.025,trim],[.93,.04,theme.rug]])
       add(egg,c,0,y,1.6,5.45*r,.022,3.57*r);
-    for(const i of [-1,0,1])shadow(i*gap,.37,3.88,5.36);
-  });
+  }
 
-  // Keep one backdrop and lazily dress each family's beds. The permanent
-  // kind supplies the palette even before hatching or while the owner is out.
+  // Dress each family's room once. Bed colours belong to the resident even
+  // before hatching or while the owner is out on the trail.
   const sets=new Map();
   function dress(home,slots) {
     if(!sets.has(home)) {
       const set=kit.group(room);
       kit.assemble(set,add=>{
+        backdrop(add,set,home.theme);
         for(const [i,{coat,accent,style}] of slots.entries()){
           const x=(i-1)*gap;
           ears(set,x,1.88,-1.49,1.04,coat,accent,style);

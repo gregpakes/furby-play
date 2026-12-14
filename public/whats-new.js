@@ -4,8 +4,9 @@ import { landmark, supplyIcon } from './landmarks.js';
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${petArt(6)}
-    <div><h4>Three little beds with matching quilts</h4>
-      In <b>World</b>, tap a friend and choose <b>Go to bed</b>, or visit their cottage and choose <b>Walk in</b> and <b>Tuck in</b>.
+    <div><h4>Eight family bedrooms</h4>
+      Visit a cottage in <b>World</b> to find matching quilts and family decorations, from the Little Sprouts’ vines to the Cloud Hoppers’ rainbows.
+      Choose <b>Go to bed</b> on a friend, or try <b>Walk in</b> and <b>Tuck in</b> in their bedroom.
       Look for 💤 on the sign. Even friends who doze off outside wake up all by themselves!
     </div>
   </section>

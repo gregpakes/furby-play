@@ -51,7 +51,7 @@ export function start(canvas,cast,{signs,placeThoughts,counts,openBedroom,wakeFr
   const profile=closeUp();
   const room=bedroom(scene,kit,project);
   const inRoom=()=>room.busy || reading || profile.busy || stage.busy || cannon.busy || loo.busy || machine.busy || bather.busy;
-  const {animate,impact,places,apples,homes}=scenery(scene,kit);
+  const {animate,impact,places,apples,homes,outdoors}=scenery(scene,kit);
   let departure;
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
@@ -637,6 +637,8 @@ export function start(canvas,cast,{signs,placeThoughts,counts,openBedroom,wakeFr
     drawEffects(dt);
     if(room.busy) {
       room.update(camera,actors,cast,dt,reduced.matches);
+      // The sky sphere tracks the outdoor camera and can cross distant bedrooms.
+      if(room.inside)outdoors.visible=false;
       canvas.parentElement.classList.toggle('insideBedroom',room.inside);
     }
     const indoors=inRoom();

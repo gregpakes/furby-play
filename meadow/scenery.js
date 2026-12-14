@@ -4,6 +4,7 @@ import { trail, terrain, level, shore, pond, water, tree, caps, clamp, libraryX,
 import { pool } from './water.js';
 import { landscape, groundTexture } from './landscape.js';
 import { landmarks } from './landmarks.js';
+import { cottageThemes } from './bedroom-themes.js';
 
 export function scenery(world,shapes) {
   const {plant,round,leaf,bud,stem,box,cone,part,group,egg}=shapes;
@@ -192,15 +193,14 @@ export function scenery(world,shapes) {
   }
 
   // Each cottage has a winding footpath and room for a visitor at the door.
-  const roofs=[0x39ba75,0x16cace,0xffab29,0xff557f,0xb676ef,0xff5730,0x7084ff,0xffbc32];
   const homes=[];
   for (const [i,x] of cottages.entries()) {
-    const size=.92+.09*Math.sin(x),tint=roofs[i];
+    const size=.92+.09*Math.sin(x),theme=cottageThemes[i];
     const z=trail(x)+doorstep-2.17,y=terrain(x,z)-.17;
     const place=(shape,c,dx,dy,dz,w,h,d,rz=0)=>plant(shape,c,x+dx*size,y+dy*size,z+dz*size,w*size,h*size,d*size,rz);
     place(stem,0xffedba,0,1,0,1.18,2.28,1.18);
     place(round,0xffd38d,0,2,0,1.65,.21,1.65);
-    place(art.roof,tint,0,2.08,0,1.68,1.54,1.68);
+    place(art.roof,theme.roof,0,2.08,0,1.68,1.54,1.68);
     for(const side of [-1,1]) {
       place(leaf,side===1?0x99df35:0x2bc28b,.22*side,3.68,0,.18,.49,.17,-side*.97);
     }
@@ -217,7 +217,7 @@ export function scenery(world,shapes) {
     place(round,0x904834,0,2.59,1.81,.426,.43,.19);
     const pane=part(scene,round,0x52cfff,x,y+2.59*size,z+1.928*size,.335*size,.333*size,.119*size);
     pane.material=pane.material.clone();
-    homes.push({x,y,z,size,light(on) {
+    homes.push({x,y,z,size,theme,light(on) {
       pane.material.color.set(on?0xffeb75:0x52cfff);
       pane.material.emissive.set(on?0xffb631:0x000000);
     }});
@@ -488,5 +488,5 @@ export function scenery(world,shapes) {
     duck.rotation.y=Math.atan2(-.21*Math.cos(t*.42),-.7093*Math.sin(t*.41));
     flow(t,duck.position);
   }
-  return {animate,impact,places,apples,homes};
+  return {animate,impact,places,apples,homes,outdoors:scene};
 }
