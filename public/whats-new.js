@@ -3,6 +3,11 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section><svg viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>
+    <div><h4>Antennas up!</h4>
+      Every Furby in <b>World</b> now has a pink light-up antenna between its ears.
+    </div>
+  </section>
   <section>${petArt(0)}
     <div><h4>Stay on the trail</h4>
       Everything in the <b>Backpack</b> now works inside <b>World</b>. For care, trips, friends and stickers, choose <b>Play &amp; care</b> on <b>Home</b>.
