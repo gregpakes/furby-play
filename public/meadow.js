@@ -72,7 +72,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
       <button data-leave>‹ World</button>
       <div class="clubScore"><b></b><span></span></div>
       <div class="clubPrompt" aria-live="polite"><p></p><small></small>
-        <button data-again hidden>Play again</button></div>
+        <button data-replay-club hidden>Play again</button></div>
     </div>
     <div class="meadowToilet" hidden>
       <button data-leave>${icon('left')} World</button>

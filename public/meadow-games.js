@@ -14,7 +14,7 @@ export function meadowGames(root,state,scene,sound,save,signal,leave){
   const hud=root.querySelector('.clubRound');
   const score=hud.querySelector('b'),detail=hud.querySelector('span');
   const status=hud.querySelector('p'),prompt=hud.querySelector('small');
-  const again=hud.querySelector('[data-again]');
+  const again=hud.querySelector('[data-replay-club]');
   let round,friend,pointer,lastCount,beat;
   const keys=new Set();
 
