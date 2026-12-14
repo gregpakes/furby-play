@@ -2005,10 +2005,18 @@ for (const exit of ['world','background','disconnect']) {
   });
 }
 
-test('Furbish examples play the requested line, not the name, and wait for the speaker',async({page})=>{
+async function openSpeakingLibrary(page) {
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install();
   await mockBluetooth(page);
+  // A slow first WebGL frame must not consume the clue before the test
+  // can answer it. Advance the toy clock only with runFor below.
+  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+500)));
   await page.locator('[data-page=library]').tap();
+}
+
+test('Furbish examples play the requested line, not the name, and wait for the speaker',async({page})=>{
+  await openSpeakingLibrary(page);
   const book=page.locator('#dictionary');
   await expect(book.locator('[data-example]')).toHaveCount(12);
   await book.getByRole('searchbox').fill('ah tah');
@@ -2033,9 +2041,7 @@ test('Furbish examples play the requested line, not the name, and wait for the s
 });
 
 test('Furbish practice replays, lets you retry and queues one praise after the clue',async({page})=>{
-  await page.clock.install();
-  await mockBluetooth(page);
-  await page.locator('[data-page=library]').tap();
+  await openSpeakingLibrary(page);
   await page.locator('[data-filter=Practice]').tap();
   await page.clock.runFor(100);
   const clue=[39,3,1,5];
@@ -2065,11 +2071,7 @@ test('Furbish practice replays, lets you retry and queues one praise after the c
 
 for(const exit of ['close','hidden','disconnect']) {
   test('Furbish practice drops pending praise on '+exit,async({page})=>{
-    // Advancing the speech clock after closing should leave the trail still.
-    await page.emulateMedia({reducedMotion:'reduce'});
-    await page.clock.install();
-    await mockBluetooth(page);
-    await page.locator('[data-page=library]').tap();
+    await openSpeakingLibrary(page);
     await page.locator('[data-filter=Practice]').tap();
     await page.clock.runFor(100);
     await page.getByRole('button',{name:'Friend',exact:true}).tap();

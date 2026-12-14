@@ -339,7 +339,8 @@ export function meadow(island,state,connection,store,showMovies,light,showLibrar
     root.dataset.ready='true';
     root.querySelector('#worldMenuButton').disabled=false;
     scene.pause(paused || !panel.hidden);
-    if(!reading) say(notice.textContent || 'Drag an apple to a friend',3600);
+    if (reading) hint.textContent='';
+    else say(notice.textContent || 'Drag an apple to a friend',3600);
   }).catch(error=>{console.error(error);unavailable();});
   return {
     openLibrary,
