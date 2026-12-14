@@ -532,6 +532,31 @@ test('shake, tickle, change food and guest turns respect the shared Care save',a
   await expect(page.locator('#meadow output')).toHaveText('3');
 });
 
+test('cottage signs return after the Egg Machine and stay tappable below the controls',async({page})=>{
+  await page.setViewportSize({width:1024,height:520});
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow'),dialog=page.locator('.cottageDialog');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  const sign=view.locator('[data-cottage="5"]');
+  await page.keyboard.press('e');
+  await expect(sign).toBeVisible();
+  await page.keyboard.press('e');
+  await expect(view.locator('.hatchery')).toBeVisible();
+  await expect(sign).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(view.locator('.hatchery')).toBeHidden();
+  // Reduced motion can stop rendering here, before another input arrives.
+  await expect(sign).toBeVisible();
+  await sign.tap();
+  await view.locator('[data-family]').tap();
+  await dialog.locator('[data-walk]').tap();
+  await expect(dialog).toBeHidden();
+  await sign.tap();
+  await view.locator('[data-family]').tap();
+  await expect(dialog).toHaveAccessibleName(/Fire Fuzzies/);
+});
+
 test('phone cottage signs, visits and a seventh player stay in sync with an existing save',async({page})=>{
   test.setTimeout(90000);
   const errors=[];
