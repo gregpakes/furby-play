@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { trail, terrain, level, shore, pond, water, tree, caps, clamp, theatreX, pathWidth,
+import { trail, terrain, level, shore, pond, water, tree, caps, clamp, libraryX, libraryZ, theatreX, pathWidth,
   jetty, deck, millX, cannonX, bathX, ridgeX, treeDepth, cottages, doorstep, spur, toiletPath, toiletX, toiletZ } from './trail.js';
 import { pool } from './water.js';
 import { landscape, groundTexture } from './landscape.js';
@@ -32,7 +32,7 @@ export function scenery(world,shapes) {
   key.position.set(-42,75,56);
   key.castShadow=true;
   key.shadow.mapSize.set(2048,1024);
-  Object.assign(key.shadow.camera,{left:-56,right:106,top:58,bottom:-43,near:1,far:166});
+  Object.assign(key.shadow.camera,{left:millX-7,right:106,top:58,bottom:-43,near:1,far:166});
   key.shadow.normalBias=.042;
   key.shadow.bias=-.00031;
   key.shadow.radius=2.7;
@@ -47,11 +47,13 @@ export function scenery(world,shapes) {
   const wheat=new T.Color(0xf7bc35),mint=new T.Color(0x22cfb8);
   const sand=new T.Color(0xffc27e), bank=new T.Color(0xffea9b), peach=new T.Color(0xffaf91);
   // Keep the foreground canopies clear of the cottage windows and paths.
-  const trunks=[tree,-57,-35,9.7,29,55.5,72,101];
+  const lilacTree=millX-10,peachTree=millX+12;
+  const trunks=[tree,lilacTree,peachTree,9.7,29,55.5,72,101];
   const left=millX-11, width=ridgeX-millX+22;
   const randomX=()=>left+width*rand();
   function sideRoad(x,d) {
     if(d>0 || d<doorstep-1.45)return 0;
+    if(Math.abs(x-libraryX)<2 && trail(x)+d>libraryZ) return clamp((1.38-Math.abs(x-libraryX))*4,0,1);
     for(const centre of cottages) {
       if(Math.abs(x-centre)>2.8)continue;
       const edge=Math.abs(x-spur(centre,d))-(1.14+.038*d);
@@ -71,7 +73,7 @@ export function scenery(world,shapes) {
       const d=z-trail(x);
       ground.attributes.uv.setY(i,(17.5-z)/36);
       const color=grass.clone().lerp(sunny,.27+.15*Math.cos(x*1.9-z)+.15*Math.sin(z*2));
-      color.lerp(wheat,T.MathUtils.smoothstep(-x,36,47)*.62);
+      color.lerp(wheat,T.MathUtils.smoothstep(-x,-millX-11,-millX)*.62);
       color.lerp(mint,T.MathUtils.smoothstep(x,77,90)*.78);
       const speckle=.5+.5*Math.sin(x*91+z*22);
       const edge=Math.abs(d)-pathWidth(x)+.095*Math.cos(x*1.8)+speckle*.075;
@@ -105,7 +107,7 @@ export function scenery(world,shapes) {
     section.receiveShadow=true;
     scene.add(section);
   }
-  for(let x=-72;x<=ridgeX+32;x+=8)patch(x);
+  for(let x=Math.floor((millX-25)/8)*8;x<=ridgeX+32;x+=8)patch(x);
 
   // Two rows of tapered peaks overlap at different depths. Keep the valleys
   // between them open so the horizon changes as the trail bends.
@@ -239,8 +241,8 @@ export function scenery(world,shapes) {
       responsive(tx,z,.068,()=>orchard(tx,base,z));
       continue;
     }
-    const colors=tx===-35 || tx===55.5 ? [0xff639b,0xff94ab,0xffc869] :
-      tx===29 || tx===-57 ? [0xb36ce1,0xff8ecb,0xffadcd] : [0x10be9a,0x82dd3b,0xd3ef49];
+    const colors=tx===peachTree || tx===55.5 ? [0xff639b,0xff94ab,0xffc869] :
+      tx===29 || tx===lilacTree ? [0xb36ce1,0xff8ecb,0xffadcd] : [0x10be9a,0x82dd3b,0xd3ef49];
     const height=3.1+.46*Math.cos(tx*2.7);
     plant(art.wood,0xd28352,tx,base-.08,z,.46,height,.46,-.047);
     for(const side of [-1,1]) {
@@ -302,7 +304,7 @@ export function scenery(world,shapes) {
   const petals=[0xffecfa,0xff64a2,0xffcf15,0xb580ff,0xff7457];
   // Taller flowers on the near bank pass the camera first during a swipe.
   // Leave sightlines down the middle of each stop to the path.
-  for(const x of [-48,-39,-28,-16,-7,8,21,28,36,48,55,65,74,85]){
+  for(const x of [millX-1,millX+8,theatreX-5,theatreX+7,libraryX-6,libraryX+6,-7,8,21,28,36,48,55,65,74,85]){
     const z=trail(x)+8.45+Math.sin(x);
     for(let j=-2;j<=2;j++) {
       const u=x+j*.33,v=z+.27*Math.sin(j*3.7+x);
@@ -457,7 +459,7 @@ export function scenery(world,shapes) {
   function animate(t,x,dt,night,still) {
     scene.visible=night<.95;
     dusk.value=night;
-    dawn.value=T.MathUtils.smoothstep(-x,34,47);
+    dawn.value=T.MathUtils.smoothstep(-x,-millX-13,-millX);
     violet.value=T.MathUtils.smoothstep(x,bathX+4,ridgeX);
     key.intensity=2.52-1.78*night;
     rim.intensity=1.58+night*1.15;

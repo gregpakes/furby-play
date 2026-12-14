@@ -296,7 +296,12 @@ export function activities(connection, light, tones, restoreLight) {
     el('entertainment').hidden=!visible;
     choose(visible?'cinema':'world');
   }
-  const island = world(connection,light,navigate,meadowMovies);
+  function meadowLibrary(visible) {
+    book.show(visible);
+    if (visible) choose('furbish');
+    else if (mode==='furbish') choose('world');
+  }
+  const island = world(connection,light,navigate,meadowMovies,meadowLibrary);
   const movies = cinema(connection,island.gardenFriends);
   const book = dictionary(connection,island.vocabulary);
   const personality = personalities(connection,island,light,restoreLight,sync);
@@ -369,7 +374,7 @@ export function activities(connection, light, tones, restoreLight) {
   }
 
   const pages = el('primary').querySelectorAll('[data-page]');
-  const defaults = {home:'home',remote:'play',world:'world',games:'games',entertainment:'piano',furbish:'furbish'};
+  const defaults = {home:'home',remote:'play',world:'world',games:'games',entertainment:'piano'};
   function route() {
     const welcoming = document.body.classList.contains('welcoming');
     let hash = welcoming ? 'home' : location.hash.slice(1) || el('startScreen').value;
@@ -379,8 +384,9 @@ export function activities(connection, light, tones, restoreLight) {
     }
     const tab = hash==='cottages' || Object.hasOwn(tabs,hash) ? hash : 'world';
     const media = hash==='music' || hash==='movies';
+    const library = hash==='library' || hash==='furbish';
     const page = media ? 'entertainment' :
-      tab!=='world' || hash==='meadow' ? 'world' :
+      library || tab!=='world' || hash==='meadow' ? 'world' :
       Object.hasOwn(defaults,hash) ? hash : 'home';
     el('worldMenu').close();
     for (const button of pages) {
@@ -397,7 +403,7 @@ export function activities(connection, light, tones, restoreLight) {
     el('entertainment').hidden = page!=='entertainment';
     choose(hash==='movies' ? 'cinema' : defaults[page]);
     island.show(page==='games' ? 'games' : tab);
-    book.show(page==='furbish');
+    if (library) island.openLibrary();
     if (page === 'remote' && helloPending) offerFirstHello();
     chat.sync();
     scrollToActivity();

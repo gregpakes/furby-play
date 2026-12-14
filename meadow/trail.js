@@ -1,10 +1,17 @@
 // Metres along the meadow, vertical height and depth relative to the path.
 // Rendering, picking and the fixed-step simulation share these surfaces.
 export const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
-export const trail=x=>3.08*Math.sin(Math.PI*x/20)+.82*Math.sin(.39*x);
+// Stretch the orchard bend to give the Library its own clearing. The path
+// still passes the theatre and mill at their original depths.
+const extraTrail=30;
+export const trail=x=>{
+  const bend=x+extraTrail*clamp((-x-6)/(12+extraTrail),0,1);
+  return 3.08*Math.sin(Math.PI*bend/20)+.82*Math.sin(.39*bend);
+};
 export const level=x=>.36*Math.sin(x*.25)+.16*Math.cos(x*.53);
-export const millX=-47, theatreX=-24, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, eggX=76.5, bathX=90, ridgeX=110;
+export const millX=-47-extraTrail, theatreX=-24-extraTrail, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, eggX=76.5, bathX=90, ridgeX=110;
 export const bathZ=trail(bathX)-6.8, bathBase=.94;
+export const libraryX=theatreX/2, libraryZ=-8.2, libraryBase=.54;
 export const toiletZ=-16, toiletBase=1.65;
 export const toiletPath=d=>toiletX+1.8*Math.sin(2*Math.PI*d/(toiletZ-trail(toiletX)));
 
@@ -14,13 +21,14 @@ function entrance(x) {
   if (x===toiletX) return [-2,-4,-6,-8,-10,-12,-14].map(d=>[toiletPath(d),d]);
   if (chain.has(x)) return [[x-1.5,.5]];
   if (x===cannonX) return [[x-2.08,-1.54]];
+  if (x===libraryX) return [[x,libraryZ+1.7-trail(x)]];
   if (x===theatreX) return [[x,-2.9]];
   return [[x,-2.65]];
 }
 export const tree=-3.45, treeDepth=-4.3;
 export const gripHeight=2.03;
 // Nest family order, starting at the orchard.
-export const cottages=[2.6,-11,25,-39,60,83.5];
+export const cottages=[2.6,-11,25,millX+8,60,83.5];
 export const doorstep=-12.8;
 export const spur=(x,d)=>x+1.08*Math.sin(2*Math.PI*clamp(d/doorstep,0,1));
 export const water=-.35;
@@ -35,6 +43,8 @@ export const terrain=(x,z)=>{
   // Level the terrace under the stage and blend the lip into the bank.
   const terrace=clamp(8.2-Math.abs(x-theatreX),0,1)*clamp(-z-.48,0,1)*clamp(z+8.9,0,1);
   h+=(.06-h)*terrace;
+  const library=clamp(6.2-Math.abs(x-libraryX),0,1)*clamp(libraryZ+2.5-z,0,1)*clamp(z-libraryZ+7,0,1);
+  h+=(libraryBase-h)*library;
   // Keep the porcelain level on a grassy shelf above the jetty.
   const shelf=clamp((10-Math.hypot(x-toiletX,z-toiletZ))/5,0,1);
   h+=(toiletBase-h)*shelf*shelf*(3-2*shelf);
@@ -54,7 +64,7 @@ export const pathFloor=(x,d)=>x>=jetty[0] && x<=jetty[1] && Math.abs(d)<=2.16?
 export const pathWidth=x=>2.42+1.18*Math.cos(x*.31)**4;
 // Friends can leave the painted track on both sides. Bend the far edge
 // around solid scenery so they can still be picked up in the clearings.
-const obstacles=[[millX,4], [theatreX,7.6], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [eggX,3], [bathX,4.5], [ridgeX,6.7]];
+const obstacles=[[millX,4], [theatreX,7.6], [libraryX,4.3], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [eggX,3], [bathX,4.5], [ridgeX,6.7]];
 export function laneAt(x,d) {
   if(x>=jetty[0] && x<=jetty[1])return clamp(d,-1.75,1.77);
   let back=7.8;
@@ -67,12 +77,12 @@ export function laneAt(x,d) {
   return clamp(d,-back,4.6);
 }
 export const stops=[
-  [millX,'Windmill Hill'],[theatreX,'Movie Theatre'],[0,'Apple Orchard'],
+  [millX,'Windmill Hill'],[theatreX,'Movie Theatre'],[libraryX,'Library'],[0,'Apple Orchard'],
   [groveX,'Mushroom Grove'],[pond,'Lily Pond'],[toiletX,'Toilet'],[cannonX,'Food Cannon'],
   [eggX,'Egg Machine'],[bathX,'Cleaning Station'],[ridgeX,'Rainbow Ridge']
 ];
 export const orchardCap=5.2;
-export const caps=[-35,-15,orchardCap,15.6,19.9,27.6,54,81,99,108];
+export const caps=[millX+12,theatreX+13,libraryX+13,orchardCap,15.6,19.9,27.6,54,81,99,108];
 // Three springs carry a friend across the longer valley. Calculate takeoff
 // speed from the actual landing height, including the drop to the pond.
 const chain=new Map([[orchardCap,15.6],[15.6,27.6],[27.6,pond]]);
