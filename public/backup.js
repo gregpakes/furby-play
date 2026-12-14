@@ -64,7 +64,7 @@ export function backups(current, apply) {
       </div>
       <div class="saveBody">
         <div id="cloudState" role="status"></div>
-        <p id="cloudInfo">For parents · Keep this world safe if Safari data is cleared. Cloud saves encrypt pet names and progress on this device before sending them to Cloudflare. Bluetooth details stay here.</p>
+        <p id="cloudInfo">For parents · Keep this world safe if Safari data is cleared. Cloud saves encrypt Furbling names and progress on this device before sending them to Cloudflare. Bluetooth details stay here.</p>
         <p id="saveAdvice"></p>
         <div id="unlinked">
           <button id="enableBackup">Enable cloud saves</button>
@@ -98,7 +98,7 @@ export function backups(current, apply) {
   const tip = document.querySelector('.saveTip');
   tip.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 26a7 7 0 0 1-1-14 9 9 0 0 1 17 1 6.5 6.5 0 0 1 0 13Z" fill="white"/><path d="M16 22V12m-4 4 4-4 4 4"/></svg><span><b></b><small></small></span>';
   const hints = {
-    'Local only':'Back up your friends and stars.',
+    'Local only':'Back up your Furblings and stars.',
     'Cloud saved':'Keep your recovery code private.',
     'Sync pending':'Wait for Cloud saved before switching devices.',
     'Syncing…':'Keep this page open until it’s saved.',
@@ -240,14 +240,15 @@ export function backups(current, apply) {
     const records = await Promise.all(cloud.snapshots.map(api.open));
     choose(records,code,cloud.revision);
   }
+  const furblingCount = ({pets}) => pets.length+(pets.length===1?' Furbling':' Furblings');
   function choose(records,code,revision) {
     const choices = $('choices');
     choices.replaceChildren();
     choices.hidden = false;
-    say('Choose a save to restore. This device has '+current().stars+' stars and '+current().pets.length+' friends.');
+    say('Choose a save to restore. This device has '+current().stars+' stars and '+furblingCount(current())+'.');
     for (const [i,record] of records.entries()) {
       const btn = document.createElement('button');
-      btn.textContent = 'Restore · '+record.state.stars+' ★ · '+record.state.pets.length+' friends · '+new Date(record.time).toLocaleString();
+      btn.textContent = 'Restore · '+record.state.stars+' ★ · '+furblingCount(record.state)+' · '+new Date(record.time).toLocaleString();
       btn.onclick = () => run(async()=>{
         if (!confirm('Replace the world on this device with the selected save? Download your current save first if you want to keep it.')) return;
         if (!save(record.state)) throw Error('Safari could not save this world.');

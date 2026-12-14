@@ -35,8 +35,8 @@ export function tripHelp() {
     </form>
     <div class="guide-body illustratedGuide" tabindex="0">
       <section>${petArt(0)}
-        <div><h3>Look after a friend</h3>
-          In <b>Play</b>, tap a friend who needs help. Look for the button with a purple ring.
+        <div><h3>Look after a Furbling</h3>
+          In <b>Play</b>, tap a Furbling who needs help. Look for the button with a purple ring.
           Open <b>Care bag</b> to see what they like. Either item in a pair helps.
           <b>Feed</b> and <b>Wash</b> are free.
           Choose <b>Pet &amp; cuddle</b> to stroke, tickle or hold them.
@@ -46,7 +46,7 @@ export function tripHelp() {
         <div><h3>Pick fruit</h3>
           Tap the <b>Orchard</b>, choose a helper and tap <b>Pick fruit</b>.
           When you see <b>Ready!</b>, tap the Orchard and <b>Collect gifts</b>.
-          Collect twice with the same friend and they may ask to go again.
+          Collect twice with the same Furbling and they may ask to go again.
         </div>
       </section>
       <section>${landmark('fishing')}
@@ -61,10 +61,10 @@ export function tripHelp() {
         </div>
       </section>
       <section>${petArt(1,true)}
-        <div><h3>Hatch a friend</h3>
+        <div><h3>Hatch a Furbling</h3>
           Win games or collect club gifts to earn stars. When you have enough, tap <b>Hatch an egg!</b>
-          Fill three hearts to welcome your friend or tap <b>Skip</b>.
-          Got all six star friends? In <b>Care</b>, try the <b>Food Cannon</b>, then the <b>Toilet</b> and <b>Egg nest</b>.
+          Fill three hearts to welcome your Furbling or tap <b>Skip</b>.
+          Got all six star Furblings? In <b>Care</b>, try the <b>Food Cannon</b>, then the <b>Toilet</b> and <b>Egg nest</b>.
         </div>
       </section>
     </div>
@@ -103,7 +103,7 @@ export function tripView(root,state,store,react) {
       <div class="destination"></div>
       <p class="news" role="status"></p>
       <div class="guidepost"></div>
-      <button data-resume>‹ Back to my friend</button>`;
+      <button data-resume>‹ Back to my Furbling</button>`;
   const picker=find('.helper select');
   for (const i of present) picker.add(new Option(pets[i].name,i));
   picker.value=String(state.active);
@@ -195,7 +195,7 @@ export function tripView(root,state,store,react) {
       ${trip || (!choosing && !closed && !poorly && !busy) ? `<span>${reward}</span>` : ''}</div>
       ${trip ? '<button data-task="collect"></button>' :
         closed ? '' :
-        poorly ? `<button data-resume>Needs ${requestedSupply(p)} · Care for friend ›</button>` :
+        poorly ? `<button data-resume>Needs ${requestedSupply(p)} · Care for my Furbling ›</button>` :
         busy ? `<button data-go="${busy}">Helping at ${places[busy].name} ›</button>` :
         choosing ? choices.join('') :
         `<button data-task="send">${action} · ${seconds}s</button>`}
@@ -203,7 +203,7 @@ export function tripView(root,state,store,react) {
       ${cost?`<button data-play-trip="${selected}">Play game · +1 ${supplyIcon(item)}</button>`:''}`;
     const healing=selected==='gems' && pets[state.active].sick;
     find('.guidepost').innerHTML=healing ?
-      (v.bag.medicine || v.bag.balm ? '<button data-resume>Treat my friend ›</button>' : 'Medicine and balm both help your friend recover.') :
+      (v.bag.medicine || v.bag.balm ? '<button data-resume>Treat my Furbling ›</button>' : 'Medicine and balm both help your Furbling recover.') :
       guidepost(v,selected,step?.goal || club);
     if (trip) updateCountdown(secondsLeft(trip));
   }
