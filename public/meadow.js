@@ -54,6 +54,14 @@ export function meadow(island,state,connection,store,showMovies,light) {
       <div>${control('apple','Pick an apple')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
     </div>
     <p role="status">Opening World…</p>
+    <div class="trailGuide" hidden>
+      <p aria-live="polite"></p>
+      <button hidden></button>
+    </div>
+    <span class="trailPointer" hidden aria-hidden="true"><svg viewBox="0 0 40 34">
+      <path d="M4 6 Q5 2 10 4 L20 10 30 4 Q35 2 36 6 L36 15 23 29 Q20 32 17 29 L4 15Z"
+        fill="#ffdd36" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    </svg></span>
     <div class="meadowToilet" hidden>
       <button data-leave>${icon('left')} World</button>
       <div><p aria-live="polite"></p><button data-use></button></div>
@@ -71,7 +79,8 @@ export function meadow(island,state,connection,store,showMovies,light) {
       <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Tap for a hug or lift a friend by either ear. Flick to throw.</p>
       <p>Drag an apple from the tree or the apple button. Hover over a friend, then let go to feed them.</p>
       <p>Drag an apple into the basket, or tap the basket, dew flowers or crystals. Tap a bottle or jar for the other supply. Tap a wrapped gift to collect it.</p>
-      <p>Tap a club or use Trips &amp; clubs in the Backpack to find one. Tap its sign for supplies, repairs and upgrades. Tap an open club again to send a friend, or drop them on it.</p>
+      <p>Tap a club or use Trips &amp; clubs in the Backpack to find one. Tap its sign for supplies, repairs and upgrades. Drop a friend on an open club to send them on a trip.</p>
+      <p>Choose Go fishing at the open hut or tap the rod at Lily Pond. Tap the green float, press Space or pull Furby’s tail to reel. Catch three fish to win. Swipe away to leave.</p>
       <p>Visit Food Cannon past the Toilet. Tap the cannon, drag in a treat and pull the red handle down. Follow the prompt to help your friend.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn an egg.</p>
       <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
@@ -278,10 +287,14 @@ export function meadow(island,state,connection,store,showMovies,light) {
   };
   window.addEventListener('keydown',e=>{
     if (paused || e.metaKey || e.ctrlKey || e.altKey) return;
-    if(clubs.target && e.key==='Escape')return clubs.dismiss();
+    if((clubs.target || clubs.fishing.active) && e.key==='Escape')return clubs.dismiss();
+    if(clubs.fishing.active && e.key===' ' && !e.repeat){
+      e.preventDefault();
+      return clubs.fishing.reel();
+    }
     if(clubs.target && e.key==='Enter' && e.target===canvas && !e.repeat){
       e.preventDefault();
-      return clubs.tap({id:clubs.target});
+      return clubs.tap({id:clubs.target,helper:true});
     }
     if(loo.active) {
       if(e.key==='Escape')loo.close();
@@ -322,14 +335,18 @@ export function meadow(island,state,connection,store,showMovies,light) {
     root.dataset.ready='true';
     root.querySelector('#worldMenuButton').disabled=false;
     scene.pause(paused || !panel.hidden);
-    say(notice.textContent || 'Drag an apple to a friend or the basket',3600);
+    say(notice.textContent,3600);
   }).catch(error=>{console.error(error);unavailable();});
   return {
-    get inActivity() { return watching || counter.active || loo.active; },
+    get inActivity() { return watching || counter.active || loo.active || clubs.fishing.active; },
     touch(parts) {
       if(paused)return;
       if(counter.active)return counter.touch(parts);
       if(loo.active)return loo.touch(parts);
+      if(clubs.fishing.active){
+        if(parts.includes('tail'))clubs.fishing.reel();
+        return;
+      }
       if (parts.includes('mouth')) action('apple');
       else if (parts.includes('head')||parts.includes('tummy')) action('heart');
       else if (parts.includes('antenna')) action('bounce');
@@ -340,6 +357,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
       lastNotice=notice.textContent;
       paused=value;
       counter.pause(value);
+      clubs.fishing.pause(value);
       sound.pause(value || !panel.hidden || watching);
       scene?.pause(value || !panel.hidden);
     },

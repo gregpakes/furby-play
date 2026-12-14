@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${landmark('fishing',2)}
+    <div><h4>Catch fish at Lily Pond</h4>
+      Follow the arrow to the basket in <b>World</b>, collect your fruit and repair the Fishing hut.
+      Choose <b>Go fishing</b> and tap the green float to catch three fish for fruit, with more time and bigger rewards after each upgrade.
+    </div>
+  </section>
   <section>${landmark('fishing',3)}
     <div><h4>Reopen clubs in World</h4>
       In <b>World</b>, drag an apple into the basket and tap the wrapped gift when it’s ready.

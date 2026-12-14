@@ -1,6 +1,9 @@
 import { gardenFriends, refresh } from './progress.js';
 import { supplyIcon } from './landmarks.js';
-import { places, sources, outing, assignment, price, build, send, gather } from './village.js';
+import { meadowFishing, reelSeconds } from './meadow-fishing.js';
+import { places, sources, outing, assignment, price, build, send, gather, clubPlan } from './village.js';
+
+const targets={tree:'basket',bloom:'flowers',gems:'crystals'};
 
 // The trail never stops for a trip. One sign follows the object being
 // inspected. The timers and physical gifts outlive that selection.
@@ -12,16 +15,54 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
   sign.hidden=true;
   root.querySelector('canvas').after(sign);
   const bag=document.querySelector('#worldMenu .packStock');
+  const guide=root.querySelector('.trailGuide');
+  const tip=guide.querySelector('p'),resume=guide.querySelector('button');
+  const pointer=root.querySelector('.trailPointer');
   let selected,goal,alarm,lastChange,followSign;
   const ready=new Set();
+  const fishing=meadowFishing(state,scene,sound,hint,save);
 
+  // Keep the next step on the trail. A player who wanders off can return
+  // to a trip without the camera taking them there automatically.
+  function hint(title,detail='',action){
+    guide.hidden=!title;
+    pointer.hidden=true;
+    resume.hidden=!action;
+    tip.hidden=!!action;
+    const el=action?resume:tip;
+    el.textContent=title || '';
+    if(detail){
+      const line=document.createElement('small');
+      line.textContent=detail;
+      el.append(line);
+    }
+    resume.onclick=action || null;
+  }
+  function nextStep(){
+    if(fishing.active)return;
+    const trip=ready.values().next().value || assignment(v,state.active) || Object.keys(v.trips)[0];
+    if(trip){
+      const title=ready.has(trip)?'Collect your gift':'Find '+pets[v.trips[trip].helper].name;
+      return hint(title,places[trip].name+' ›',()=>show(trip,true));
+    }
+    if(v.levels.fishing && !state.wins.fishing)return hint('Go fishing ›','Catch 3 fish at Lily Pond',playFishing);
+    const plan=clubPlan(state,'fishing');
+    if(!plan)return hint();
+    if(plan.action==='build')return hint('Go to Fishing ›','Repair with 1 fruit',()=>show(plan.id,true));
+    hint('Tap the basket','Get fruit to fix Fishing');
+    pointer.hidden=false;
+  }
   function stock(){
     bag.innerHTML=Object.entries(v.bag).map(([item,n])=>`<span>${supplyIcon(item)} ${n}</span>`).join('');
   }
   root.querySelector('#worldMenuButton').addEventListener('click',stock,{signal});
   function dismiss(){
+    if(!selected && !fishing.active)return;
+    fishing.stop();
     sign.hidden=true;
     selected=followSign=null;
+    nextStep();
+    scene()?.redraw();
   }
   function label(title,detail,action){
     sign.removeAttribute('aria-label');
@@ -32,17 +73,28 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     followSign=action;
   }
   function position({x,y},width,height){
+    if(!pointer.hidden){
+      const visible=x>12 && x<width-12;
+      guide.hidden=!visible;
+      pointer.style.visibility=visible?'':'hidden';
+      pointer.style.left=Math.round(x)+'px';
+      pointer.style.top=Math.round(y)+'px';
+      return;
+    }
     // This anchor is projected from the roof using the normal trail camera.
-    sign.style.left=Math.round(Math.max(90,Math.min(width-90,x)))+'px';
-    sign.style.top=Math.round(Math.max(127,Math.min(height-80,y)))+'px';
+    const margin=Math.min(width/2,sign.offsetWidth/2+5);
+    sign.style.left=Math.round(Math.max(margin,Math.min(width-margin,x)))+'px';
+    sign.style.top=Math.round(Math.max(60+sign.offsetHeight,Math.min(height-80,y)))+'px';
     sign.style.visibility=x<0 || x>width?'hidden':'';
   }
   function show(id,travel=false){
+    fishing.stop();
     if(places[id].cost)goal=null;
     // A repair updates the sign in place. Hiding it for even one frame
     // would let a second tap pass through to the path behind it.
     if(selected!==id)sign.style.visibility='hidden';
     selected=id;
+    hint();
     if(travel){
       root.querySelector('canvas').focus({preventScroll:true});
       scene().visit(id);
@@ -50,9 +102,9 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     if(v.trips[id])return tick();
     const {name,cost,action}=places[id];
     if(!cost){
-      label('',supplyIcon(places[id].item),()=>tap({id}));
+      label(action,supplyIcon(places[id].item)+' Tap the '+targets[id],()=>tap({id}));
       sign.setAttribute('aria-label',action);
-      say(id==='tree'?'Drag an apple into the basket':'Tap the '+name.toLowerCase());
+      if(id==='tree')hint('Or drag an apple into the basket');
       return;
     }
     const bill=price(v,id);
@@ -64,22 +116,32 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
       const verb=level?'Upgrade':'Repair';
       if(missing){
         const [item,n]=missing,source=sources[item];
-        const title=costs.length===1?verb+' '+name:name+' · '+places[source].name+' ›';
-        const detail=costs.length===1?counts+' '+places[source].name+' ›':counts;
+        const title=verb+' '+name+(costs.length===1?'':' · '+places[source].name+' ›');
+        const detail=costs.length===1?counts+' '+item+' · '+places[source].name+' ›':counts;
         label(title,detail,()=>{
           goal=id;
           show(source,true);
         });
-        say((n-v.bag[item])+' more '+item+' · '+places[source].name);
+        if(!level)hint('Get '+(n-v.bag[item])+' more '+item,'Tap the sign to visit '+places[source].name);
       } else {
-        const detail=costs.length===1?supplyIcon(costs[0][0])+' '+costs[0][1]+' · Have '+v.bag[costs[0][0]]:counts;
+        const detail=costs.length===1?supplyIcon(costs[0][0])+' Spend '+costs[0][1]+' '+costs[0][0]+' · Have '+v.bag[costs[0][0]]:counts;
         label(verb+' '+name,detail,()=>repair(id));
+        if(!level)hint('Tap the sign to repair the club');
       }
     } else label(name+' · Lv '+level,'',()=>tap({id}));
+    if(id==='fishing' && level){
+      if(bill){
+        const benefit=document.createElement('small');
+        benefit.textContent=reelSeconds(level+1)+'s to reel · '+(level+1)+' fruit per win';
+        sign.append(benefit);
+      }
+      hint('Go fishing ›','Lv '+level+' · '+reelSeconds(level)+'s to reel · '+level+' fruit',playFishing);
+      return;
+    }
     if(level){
       const helper=available(id);
-      if(helper!==undefined)say('Tap '+name+' to send '+pets[helper].name,3900);
-      else say('Tap the club to check your helper');
+      if(helper!==undefined)hint(name+' is open!','Tap the club to send '+pets[helper].name);
+      else hint('Tap the club to check your helper');
     }
   }
 
@@ -94,11 +156,18 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
       if(!left && !ready.has(id)){
         ready.add(id);
         scene().ready(id,true);
+        if(!selected)nextStep();
+        else if(selected===id)hint('Tap the wrapped gift');
       }
       if(left)next=Math.min(next,trip.end-(id===selected?left-1:0)*1000);
       if(id!==selected)continue;
       const p=pets[trip.helper],{item,amount}=outing(v,id,p);
-      label(left?p.name+' · '+left+'s':'Collect gifts','+'+amount+' '+supplyIcon(item)+(places[id].cost?' +1 ★':''),left?null:()=>collect(id));
+      label(left?p.name+' · '+left+'s':'Collect gifts','+'+amount+' '+supplyIcon(item)+' '+item+(places[id].cost?' +1 ★':''),left?null:()=>collect(id));
+      if(guide.hidden){
+        if(!left)hint('Tap the wrapped gift');
+        else if(id==='fishing')hint('Go fishing ›','Play while you wait',playFishing);
+        else hint('A gift will appear here','You can explore while you wait');
+      }
     }
     if(Number.isFinite(next))alarm=setTimeout(tick,Math.max(1,next-now));
   }
@@ -107,16 +176,20 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     return can(state.active)?state.active:gardenFriends(state).find(can);
   }
   function explain(id,slot=state.active){
+    hint();
     const busy=assignment(v,slot);
     if(busy){
       label('Find '+pets[slot].name,places[busy].name+' ›',()=>show(busy,true));
       say(pets[slot].name+' is helping at '+places[busy].name);
     } else say(pets[slot].name+' needs care before visiting '+places[id].name);
   }
-  function commit(id,action){
-    lastChange={id,action,time:performance.now()};
+  function save(){
     store();
     root.querySelector('output b').textContent=state.stars;
+  }
+  function commit(id,action){
+    lastChange={id,action,time:performance.now()};
+    save();
     sound.cue({repair:'shine',collect:'prize',send:'call'}[action]);
   }
   const repeated=id=>lastChange?.id===id && performance.now()-lastChange.time<450;
@@ -125,7 +198,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     commit(id,'repair');
     scene().rebuild(id);
     show(id);
-    say(places[id].name+(v.levels[id]===1?' is open!':' · Level '+v.levels[id])+' Tap to send a friend.');
+    if(id!=='fishing' && v.levels[id]>1)say(places[id].name+' · Level '+v.levels[id]);
   }
   function collect(id){
     refresh(state);
@@ -137,11 +210,14 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     if(places[id].cost)show(id);
     else {
       const back=goal || clubs.find(key=>price(v,key)?.[reward.item]);
-      if(back)label(places[back].name+' ›','',()=>show(back,true));
+      if(back){
+        label('Go to '+places[back].name+' ›','+'+reward.amount+' '+reward.item+' collected',()=>show(back,true));
+        hint('Tap the sign to visit '+places[back].name);
+      }
       else dismiss();
       goal=null;
     }
-    say('+'+reward.amount+' '+reward.item+(places[id].cost?' · +1 ★':''));
+    if(places[id].cost || !selected)say('+'+reward.amount+' '+reward.item+(places[id].cost?' · +1 ★':''));
     tick();
   }
   function start(id,extra,slot){
@@ -152,14 +228,20 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     scene().dispatch(id,slot);
     if(id==='tree' && !extra)scene().pickFruit();
     show(id);
-    say(pets[slot].name+' → '+places[id].name);
   }
-  function tap({id,extra}){
+  function playFishing(){
+    sign.hidden=true;
+    selected=followSign=goal=null;
+    fishing.play();
+  }
+  function tap({id,extra,rod,helper}){
+    if(rod)return playFishing();
     if(repeated(id) && lastChange.action==='collect')return;
     if(v.trips[id]){
       show(id);
       if(ready.has(id))collect(id);
     } else if(v.levels[id]===0 || (places[id].cost && selected!==id))show(id);
+    else if(id==='fishing' && !helper)playFishing();
     else {
       if(selected!==id)show(id);
       start(id,extra,available(id));
@@ -181,13 +263,17 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     if(repeated(selected) && lastChange.action==='repair')return;
     followSign?.();
   },{signal});
-  signal.addEventListener('abort',()=>clearTimeout(alarm));
-  return {tap,drop,dismiss,position,find,
+  pointer.addEventListener('click',()=>tap({id:'tree'}),{signal});
+  signal.addEventListener('abort',()=>{clearTimeout(alarm);fishing.stop();});
+  return {tap,drop,dismiss,position,find,fishing,
     get target(){return selected;},
-    stop(){clearTimeout(alarm);dismiss();},
+    get anchor(){return selected || (!pointer.hidden?'tree':null);},
+    stop(){clearTimeout(alarm);fishing.stop();sign.hidden=true;hint();},
     restore(){
       for(const [id,{helper}] of Object.entries(v.trips))scene().dispatch(id,helper);
       tick();
+      nextStep();
+      scene().redraw();
     }
   };
 }

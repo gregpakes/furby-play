@@ -46,9 +46,10 @@ test('drag fruit into the basket, unwrap gifts and repair Fishing on the full tr
   await expect(sign).toContainText('Repair Fishing');
   await sign.tap();
   expect((await saved(page)).village.bag.fruit).toBe(1);
-  // Send Pip by tapping the hut. Moving the camera hides the sign,
+  // Send Pip with the helper shortcut. Moving the camera hides the sign,
   // while the trip keeps running and the gift appears on the building.
-  await canvas.tap({position:{x:264,y:182}});
+  await expect(page.locator('.trailGuide button')).toContainText('Go fishing');
+  await canvas.press('Enter');
   await expect(sign).toContainText('Pip');
   await page.keyboard.press('ArrowLeft');
   await expect(sign).toBeHidden();
@@ -110,4 +111,72 @@ test('double taps and reload preserve the repair, upgraded clubs and in-flight g
   await findClub(page);
   await sign.tap();
   expect((await saved(page)).village.bag.fruit).toBe(17);
+});
+
+test('the orchard points out the basket on a narrow phone and remembers the next step',async({page})=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:390,height:844});
+  await page.clock.install();
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const guide=page.locator('.trailGuide');
+  await expect(guide).toContainText('Tap the basket',{timeout:20000});
+  await page.clock.fastForward(20000);
+  await expect(guide).toBeVisible();
+  await expect(page.locator('.trailPointer')).toBeInViewport({ratio:1});
+  await page.touchscreen.tap(58,520);
+  await expect(guide).toContainText('gift');
+  await page.keyboard.press('ArrowRight');
+  await page.clock.fastForward(11000);
+  await expect(guide.locator('button')).toContainText('Collect your gift');
+  await guide.locator('button').tap();
+  await expect(guide).toContainText('Tap the wrapped gift');
+  await page.locator('.trailSign').tap();
+  await page.reload();
+  await expect(guide.locator('button')).toContainText('Go to Fishing',{timeout:20000});
+  await guide.locator('button').tap();
+  await expect(page.locator('.trailSign')).toContainText('Spend 1 fruit');
+});
+
+test('cast at Lily Pond, miss a bite and reel three fish for the upgraded reward',async({page})=>{
+  test.setTimeout(90000);
+  await page.clock.install();
+  await page.goto('/#home');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
+    pets:[{}],village:{levels:{fishing:1},bag:{fruit:3}}
+  })),worldKey);
+  await page.reload();
+  await page.goto('/#world');
+  const sign=await findClub(page);
+  const guide=page.locator('.trailGuide');
+  const canvas=page.locator('#meadow canvas');
+  await expect(guide).toContainText('3s to reel');
+  await expect(sign).toContainText('4s to reel · 2 fruit per win');
+  await sign.tap();
+  await expect(guide).toContainText('Lv 2');
+  await canvas.tap({position:{x:264,y:182}});
+  await expect(guide).toContainText('Wait for green');
+  await expect(page.locator('.meadowRoute strong')).toHaveText('Lily Pond');
+  await page.keyboard.press('Space');
+  await expect(guide).toContainText('0/3');
+  await page.clock.fastForward(2700);
+  await expect(guide).toContainText('Reel now');
+  await page.clock.fastForward(4100);
+  await expect(guide).toContainText('got away');
+  for(let i=0;i<3;i++){
+    await page.clock.fastForward(1300);
+    await page.clock.fastForward(2700);
+    await expect(guide).toContainText('Reel now');
+    if(i===0)await canvas.tap({position:{x:225,y:296}});
+    if(i===1)await page.keyboard.press('Space');
+    if(i===2)await guide.locator('button').tap();
+    await expect(guide).toContainText((i+1)+'/3');
+  }
+  await expect(guide).toContainText('+2 fruit');
+  await page.keyboard.press('Space');
+  await page.reload();
+  expect(await saved(page)).toMatchObject({wins:{fishing:1},stars:3,village:{
+    levels:{fishing:2},bag:{fruit:2},trips:{}
+  }});
 });

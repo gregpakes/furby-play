@@ -3,6 +3,7 @@ import { shapes, glint } from './shapes.js';
 import { friend } from './friend.js';
 import { scenery } from './scenery.js';
 import { clubs } from './clubs.js';
+import { fishingSpot } from './fishing.js';
 import { clubSites, level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
   cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
@@ -31,6 +32,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const cannon=foodCannon(scene,kit,served,leverPosition);
   const loo=toilet(scene,kit,settled);
   const destinations=clubs(scene,kit,village.levels);
+  const rod=fishingSpot(scene,kit,village.levels);
   const inRoom=()=>stage.busy || cannon.busy || loo.busy;
   const {animate,impact,places,apples}=scenery(scene,kit);
   const food=snacks(scene,kit,apples,members,project,cue);
@@ -82,6 +84,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       if (!width || !height) return false;
       sizeDirty=false;
       if (width!==w || height!==h) {
+        const opening=!w;
         w=width; h=height;
         ratio=Math.min(devicePixelRatio,1.8,Math.sqrt(2100000/(w*h)));
         camera.aspect=w/h;
@@ -89,6 +92,14 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
         depth=cameraDepth(camera.aspect,view);
         camera.updateProjectionMatrix();
         positionCamera();
+        // On a narrow phone the basket can start beyond the left edge.
+        // Frame it alongside the friends, keeping the chosen lens.
+        if(opening && !village.levels.fishing && !village.bag.fruit){
+          const basket=destinations.anchor('tree',project);
+          cam=aim=clamp((basket.x-w*.16)*1.55/scale(),-3.5,0);
+          for(const friend of members.slice(0,3))friend.p.x+=cam;
+          positionCamera();
+        }
         period=slow=0;
       }
     }
@@ -254,7 +265,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     const q=point(e);
     focus(cam);
     if(!button)pointRay(q);
-    const place=button?null:destinations.hit(ray);
+    const place=button?null:rod.hit(ray)?{rod:true}:destinations.hit(ray);
     const unit=scale(),{index:target,side}=button || place?{index:-1}:pickup(q,unit);
     if (!place) visits.dismiss();
     if (target!==-1) choose(target);
@@ -394,7 +405,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     }
     // Guided travel has a fixed destination. Keep its pace in real time
     // even when the physics steps are capped on a slow device.
-    const panTime=visits.target?elapsed:dt;
+    const panTime=visits.target || visits.fishing.active?elapsed:dt;
     const max=panTime*24;
     cam+=reduced.matches?aim-cam:clamp((aim-cam)*(1-Math.exp(-panTime*11)),-max,max);
     const airborne=follow && p.action==='flying';
@@ -409,7 +420,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     const counter=cannon.update(camera,dt,reduced.matches,night>.5);
     loo.update(camera,dt,reduced.matches,night>.5 || counter);
     destinations.frame(dt,reduced.matches);
-    if(visits.target)visits.position(destinations.anchor(visits.target,project),w,h);
+    rod.frame(dt,reduced.matches);
+    if(visits.anchor)visits.position(destinations.anchor(visits.anchor,project),w,h);
     scene.fog.near+=night*48;
     scene.fog.far+=night*48;
     animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
@@ -439,6 +451,12 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   render(performance.now());
   return {action,
     visit(id){focus(clubSites[id]);},
+    cast(slot){
+      focus(pond);
+      const i=cast.findIndex(friend=>friend.slot===slot);
+      if(i>=0)members[i].walk(pond+2.95,.33,'errand');
+    },
+    rod(phase){rod.set(phase);dirty=true;},
     dispatch(id,slot){
       const i=cast.findIndex(friend=>friend.slot===slot);
       if(i<0)return;
@@ -452,7 +470,11 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       }
     },
     ready(id,value){destinations.ready(id,value);dirty=true;},
-    rebuild(id){destinations.update(id,!reduced.matches);dirty=true;},
+    rebuild(id){
+      destinations.update(id,!reduced.matches);
+      if(id==='fishing')rod.set('');
+      dirty=true;
+    },
     redraw(){dirty=true;},
     setView(next){view=next;dirty=true;},
     toilet(phase,item,toFood){
