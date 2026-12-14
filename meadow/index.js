@@ -23,7 +23,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   renderer.shadowMap.autoUpdate=false;
   renderer.shadowMap.needsUpdate=true;
   renderer.shadowMap.type=T.PCFShadowMap;
-  const scene=new T.Scene(), camera=new T.PerspectiveCamera(33,1,.1,150);
+  // Keep the far side of the sky sphere visible after a portrait dolly.
+  const scene=new T.Scene(), camera=new T.PerspectiveCamera(33,1,.1,220);
   const sparkles=flightTrail(scene,camera);
   const kit=shapes();
   const {members,step,gather,arrive}=company(cast.length,event);

@@ -61,12 +61,13 @@ export function scenery(world,shapes) {
   const meadowPaint=new T.MeshLambertMaterial({vertexColors:true,map:groundTexture()});
   function patch(cx){
     // Keep the central grid fine for feet and shadows. Stretch the last
-    // rows over the distant slopes instead of tessellating empty pastures.
+    // rows over the distant slopes and the foreground revealed by Far.
     const ground=new T.PlaneGeometry(8,20,36,80);
     const pos=ground.attributes.position, colors=[];
     for(let i=0;i<pos.count;i++){
       const x=pos.getX(i)+cx, row=-pos.getY(i);
-      const z=row-.5+2*Math.max(0,row-6)+1.5*Math.min(0,row+5)+16*Math.min(0,row+9);
+      const z=row-.5+2*Math.max(0,row-6)+1.5*Math.min(0,row+5)
+        +16*(Math.min(0,row+9)+Math.max(0,row-9));
       const d=z-trail(x);
       ground.attributes.uv.setY(i,(17.5-z)/36);
       const color=grass.clone().lerp(sunny,.27+.15*Math.cos(x*1.9-z)+.15*Math.sin(z*2));
