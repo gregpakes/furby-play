@@ -605,7 +605,9 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
   }
   const observer=new ResizeObserver(()=>{dirty=sizeDirty=true;});
   observer.observe(canvas);
-  render(performance.now());
+  // Paint immediately, then start timing on the first animation frame.
+  // Its timestamp can precede performance.now() during a slow startup.
+  render(0);
   return {action,regroup,
     select(i){choose(i);focus(p.x);},
     walkToCottage(i){

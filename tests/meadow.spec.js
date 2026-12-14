@@ -1073,6 +1073,8 @@ test('a circular turn pays once, a cancelled turn costs nothing and Care can fin
 
 test('an existing shell hatches on the trail without funds and survives leaving the reveal',async({page})=>{
   test.setTimeout(90000);
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
   const panel=await eggMachine(page,{stars:8,play:{ready:1,cracks:2,eggs:[1,1,0],egglets:9}});
   await expect(panel.locator('[data-spin]')).toBeDisabled();
   await expect(panel).toContainText('Hatch your egg or earn more Egglets');
@@ -1089,6 +1091,7 @@ test('an existing shell hatches on the trail without funds and survives leaving 
   await eggMachine(page);
   await expect(panel.locator('[data-nest]')).toBeHidden();
   expect(await meal(page)).toMatchObject({egglets:9,ready:0,eggs:[1,1,1]});
+  expect(errors).toEqual([]);
 });
 
 test('a reunion keeps a nickname, awards one gift and brings the friend onto the trail',async({page})=>{
