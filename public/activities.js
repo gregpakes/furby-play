@@ -298,6 +298,14 @@ export function activities(connection, light, tones, restoreLight) {
   const personality = personalities(connection,island,light,restoreLight,sync);
   const chat = conversations(connection,island,()=>mode,personality);
 
+  // Opening a dialog stops World games and care. Let pairing switch them
+  // to toy controls and offer the greeting on the next trip to Remote.
+  let helloPending = false;
+  function offerFirstHello() {
+    helloPending = mode === 'game' || island.inActivity;
+    if (!helloPending) el('firstHello').showModal();
+  }
+
   function pause() {
     personality.stop();
     chat.stop();
@@ -310,8 +318,9 @@ export function activities(connection, light, tones, restoreLight) {
   }
 
   function sync() {
-    if (document.hidden) return pause();
     const connected = connection.state === 'connected';
+    if (!connected) helloPending = false;
+    if (document.hidden) return pause();
     if (mode==='songs') {
       if (songs.playing && songs.connected!==connected) stopMusic();
       songs.sync();
@@ -374,6 +383,7 @@ export function activities(connection, light, tones, restoreLight) {
     choose(defaults[page]);
     island.show(page==='games' ? 'games' : page==='valley' ? 'valley' : 'home');
     book.show(page==='furbish');
+    if (page === 'remote' && helloPending) offerFirstHello();
     chat.sync();
     window.scrollTo(0,0);
   }
@@ -398,5 +408,5 @@ export function activities(connection, light, tones, restoreLight) {
   });
   window.addEventListener('hashchange',route);
   route();
-  return {sync, pause, stopMusic, navigate};
+  return {sync, pause, stopMusic, navigate, offerFirstHello};
 }

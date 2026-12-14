@@ -774,6 +774,7 @@ export function world(connection, light, navigate) {
     gardenFriends:()=>gardenFriends(state).map(i=>state.pets[i].kind),
     get style(){ return state.style; },
     get visible(){ return !root.hidden; },
+    get inActivity(){ return !!(game || room || petting); },
     get garden(){ return snacks || valley?.selected ? null : garden; },
     get index(){ return friend().kind; },
     pose: direction => game?.pose?.(direction)};

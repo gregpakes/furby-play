@@ -27,6 +27,7 @@ export function welcome(connection, playArea, help, lightBlue) {
     el('getStarted').focus();
   };
   el('explore').onclick = () => {
+    if (connection.busy) connection.pause();
     leave('preview');
     display();
     playArea.navigate('valley');
@@ -73,7 +74,7 @@ export function welcome(connection, playArea, help, lightBlue) {
     if (connection.state === 'connected') {
       if (!previouslyPaired && visited !== 'connected') {
         startInValley=showing;
-        hello.showModal();
+        playArea.offerFirstHello();
       }
       leave('connected');
     } else if (hello.open) hello.close();

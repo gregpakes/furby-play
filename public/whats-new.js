@@ -9,6 +9,12 @@ export const updates = `
       Flick one down the trail for a smoother ride, then swipe back or tap the portrait to call the others over!
     </div>
   </section>
+  <section>${landmark('fishing')}
+    <div><h4>Connect during a game</h4>
+      If you connect for the first time during a game, the greeting waits until you open <b>Remote</b>.
+      On the welcome screen, <b>Explore without a Furby</b> now cancels a connection in progress.
+    </div>
+  </section>
   <h3><time datetime="2026-12-13">13 December 2026</time></h3>
   <section><svg viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>
     <div><h4>Play with your Furby again</h4>
