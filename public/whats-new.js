@@ -8,6 +8,11 @@ export const updates = `
       If <b>World</b> takes a moment to open, your selected friend now keeps you company while the trail loads.
     </div>
   </section>
+  <section>${petArt(0)}
+    <div><h4>What’s on Furby’s mind?</h4>
+      Thought bubbles above your friends in <b>World</b> show what they need. Try a snack from <b>Apple Orchard</b> for a hungry friend or a shower at the <b>Cleaning Station</b> for a wash.
+    </div>
+  </section>
   <section><img src="menu/furbish.webp" loading="lazy" alt="">
     <div><h4>Visit the Library</h4>
       In <b>World</b>, go one stop left from <b>Apple Orchard</b> to find the Library in its own clearing.
