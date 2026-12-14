@@ -140,7 +140,9 @@ export function friend(scene,shapes,coat,accent,style) {
     const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46);
     const bob=walk?Math.abs(step)*.095:jump;
     const breath=.019*Math.sin(3.1*t);
-    root.position.set(p.x,p.y+.82+bob+(p.wet?.055*Math.sin(5*t):0),trail(p.x)+p.d);
+    const size=p.seated?.64:1;
+    root.scale.setScalar(size);
+    root.position.set(p.x,p.y+.82*size+bob+(p.wet?.055*Math.sin(5*t):0),trail(p.x)+p.d);
     root.rotation.set(0,p.yaw,p.roll,'ZXY');
     body.position.y=breath-p.squash*.69;
     body.scale.set(1+p.squash*.43,1+breath-p.squash,1+p.squash*.46);
@@ -171,11 +173,12 @@ export function friend(scene,shapes,coat,accent,style) {
     });
     const ground=p.wet?water:pathFloor(p.x,p.d);
     const fall=clamp(p.y+jump-ground,0,4);
-    shade.position.set(p.x,ground+.042,root.position.z);
+    shade.position.set(p.x,p.seated?.634:ground+.042,root.position.z);
     const h=(dx,dz)=>pathFloor(p.x+dx,p.d+dz+trail(p.x)-trail(p.x+dx));
     shade.quaternion.setFromUnitVectors(normal.set(0,0,1),slope.set(
       p.wet?0:h(-.2,0)-h(.2,0),.4,p.wet?0:h(0,-.2)-h(0,.2)).normalize());
-    shade.scale.set(.98+fall*.12,.64+fall*.12,1);
+    if (p.seated) shade.rotation.set(-Math.PI/2,0,0);
+    shade.scale.set((.98+fall*.12)*size,(.64+fall*.12)*size,1);
     shade.material.opacity=.52-fall*.08;
     marker.visible=active && !flying && !held;
     marker.position.copy(shade.position);

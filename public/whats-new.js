@@ -5,7 +5,7 @@ export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${landmark('tree')}
     <div><h4>3D Meadow</h4>
-      Explore <b>World → 3D Meadow</b> with your friends and guests, bounce on mushrooms and splash in Lily Pond.
+      Open <b>World → 3D Meadow</b> and tap the TV to watch clips with your friends in <b>Movie Theatre</b>.
       Tap <b>?</b> to change the camera distance or hide the buttons for a clearer view.
     </div>
   </section>

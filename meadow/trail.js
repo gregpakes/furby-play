@@ -13,8 +13,9 @@ export const terrain=(x,z)=>{
   return h+(-.94-h)*clamp((1.32-shore(x,z))/.53,0,1);
 };
 export const pathFloor=(x,d)=>terrain(x,trail(x)+d);
+export const theatreX=-10.5;
 export const stops=[
-  [-23,'Windmill Hill'],[-11,'Daisy Fields'],[0,'Apple Orchard'],
+  [-23,'Windmill Hill'],[theatreX,'Movie Theatre'],[0,'Apple Orchard'],
   [9,'Mushroom Grove'],[20,'Lily Pond'],[31,'Rainbow Ridge']
 ];
 export const caps=[-16,-6,3.3,8.1,10.6,14,27];

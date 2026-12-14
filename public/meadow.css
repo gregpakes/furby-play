@@ -74,3 +74,38 @@
   bottom:max(var(--gap),env(safe-area-inset-bottom));width:var(--unit);height:var(--unit);border-radius:35%}
 #meadow.meadowClear [data-meadow=restore] {display:flex}
 #meadow.meadowClear :is(.meadowActions,.meadowBar,.meadowPick,[data-meadow=help]) {display:none}
+
+#meadow [data-meadow=movies] {
+  position:absolute;top:calc(2*var(--gap) + var(--unit));right:calc(52px + var(--gap));width:46px;height:44px;
+}
+#meadow.meadowClear [data-meadow=movies],#meadow [data-meadow=exitMovies] {display:none}
+@media(max-width:535px) {
+  #meadow [data-meadow=movies] {top:calc(115px + env(safe-area-inset-top));right:var(--gap)}
+}
+.meadowMovies #entertainment .subnav,
+.meadowMovies #meadow > :not(canvas,[data-meadow=exitMovies]) {display:none!important}
+.meadowMovies #meadow [data-meadow=exitMovies] {
+  display:flex;position:absolute;top:max(8px,env(safe-area-inset-top));left:max(9px,env(safe-area-inset-left));
+  padding:0 15px 0 2px;gap:0;font-size:16px;height:44px
+}
+#meadow [data-meadow=exitMovies] svg {width:24px}
+.meadowMovies #cinema {
+  position:fixed;inset:0;z-index:6;height:100%;width:100%;background:none;box-shadow:none;
+  border-radius:0;pointer-events:none;animation:screenArrival .7s both;
+}
+.meadowMovies #cinema :is(.cinemaBody,.television) {background:none;filter:none}
+.meadowMovies #cinema :is(.danceFloor,.audience,.speaker) {display:none}
+.meadowMovies .cinemaBody::before,.meadowMovies .cinemaBody::after {content:none}
+.meadowMovies #cinema .television {
+  top:43%;left:50%;bottom:auto;width:min(89.49cqw,103.23cqh);aspect-ratio:16/9;transform:translate(-50%,-50%);
+}
+.meadowMovies #cinema .screen {inset:0;width:100%;pointer-events:auto}
+.meadowMovies #cinema [data-close] {pointer-events:auto;right:max(10px,env(safe-area-inset-right))}
+.meadowMovies #cinema .movieMode {top:1%;max-width:60%}
+@media(max-aspect-ratio:5/4) {
+  .meadowMovies #cinema .movieMode {top:14%;max-width:84%}
+}
+@keyframes screenArrival {0%,88% {opacity:0;visibility:hidden} 100% {opacity:1;visibility:visible}}
+@media(prefers-reduced-motion:reduce) {
+  .meadowMovies #cinema {animation:none}
+}

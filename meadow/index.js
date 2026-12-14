@@ -4,9 +4,10 @@ import { friend } from './friend.js';
 import { scenery } from './scenery.js';
 import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
+import { theatre } from './theatre.js';
 import { company } from './company.js';
 
-export function start(canvas,cast,report,locationChanged,selectionChanged,view) {
+export function start(canvas,cast,report,locationChanged,selectionChanged,view,openMovies) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -19,9 +20,10 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view) 
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(33,1,.1,150);
   const sparkles=flightTrail(scene,camera);
   const kit=shapes();
-  const {animate,impact}=scenery(scene,kit);
   const {members,step,gather}=company(cast.length,event);
   const actors=cast.map(({coat,accent,style})=>friend(scene,kit,coat,accent,style));
+  const stage=theatre(scene,kit,actors);
+  const {animate,impact}=scenery(scene,kit);
   let current=0, {p,walk,greet,hold,launch}=members[0];
   function choose(index) {
     if (index===current) return;
@@ -64,9 +66,12 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view) 
   const projected=new T.Vector3(), cursor=new T.Vector2(), ray=new T.Raycaster();
   const controller=new AbortController();
   const {signal}=controller;
+  let dirty=true;
+  reduced.addEventListener('change',()=>{dirty=true;},{signal});
   function resize() {
     w=canvas.clientWidth; h=canvas.clientHeight;
     if (!w || !h) return;
+    dirty=true;
     ratio= Math.min(devicePixelRatio,1.8,Math.sqrt(2100000/(w*h)));
     renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
     camera.aspect=w/h;
@@ -94,13 +99,15 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view) 
     return closest;
   }
   function focus(x) {
+    dirty=true;
     follow=false;
     velocity=0;
     aim=bounds(x);
     if(reduced.matches)cam=aim;
   }
   function action(id) {
-    if (gesture || stopped || paused) return;
+    if (gesture || stopped || paused || stage.busy) return;
+    dirty=true;
     if (id==='left'||id==='right') {
       const i=clamp(nearest(aim)+(id==='left'?-1:1),0,stops.length-1);
       focus(stops[i][0]);
@@ -132,7 +139,17 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view) 
     }
     return index;
   }
+  // Wait for the completed click. Opening on pointerup can send that same
+  // tap to a poster and start a movie without a separate choice.
+  let screenTap=false;
+  canvas.addEventListener('click',()=>{
+    if (screenTap && !stage.busy && !paused) openMovies();
+    screenTap=false;
+  },{signal});
   function tap(q) {
+    cursor.set(q.x/w*2-1,1-q.y/h*2);
+    ray.setFromCamera(cursor,camera);
+    if (stage.hit(ray)) {screenTap=true;return;}
     const unit=scale();
     const apple=project(tree,pathFloor(tree,-3.15)+3.05,trail(tree)-2);
     if (Math.hypot((q.x-apple.x)*.84,q.y-apple.y)<unit*2.64) return action('apple');
@@ -143,8 +160,6 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view) 
       }
     }
     // Intersect the ray with the undulating path by refining its height.
-    cursor.set(q.x/w*2-1,1-q.y/h*2);
-    ray.setFromCamera(cursor,camera);
     if (ray.ray.direction.y>-.06) return;
     let x=cam,d=0;
     for(let i=0;i<4;i++) {
@@ -155,7 +170,8 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view) 
     walk(x,d);
   }
   canvas.addEventListener('pointerdown',e=>{
-    if (!e.isPrimary || e.button!==0 || paused) return;
+    if (!e.isPrimary || e.button!==0 || paused || stage.busy) return;
+    screenTap=false;
     canvas.setPointerCapture(e.pointerId);
     const q=point(e);
     focus(cam);
@@ -166,6 +182,7 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view) 
   },{signal});
   canvas.addEventListener('pointermove',e=>{
     const q=point(e),g=gesture;
+    if (stage.busy) return;
     if (!g) {look=clamp((q.x-feet().x)/160,-1,1);return;}
     if (g.id!==e.pointerId) return;
     const dx=q.x-g.q.x,dy=q.y-g.q.y;
@@ -190,6 +207,7 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view) 
     const g=gesture;
     if (!g || g.id!==e.pointerId) return;
     gesture=null;
+    dirty=true;
     if (e.type!=='pointerup') {
       if (g.pick && g.drag) launch(0,0);
       return;
@@ -210,7 +228,7 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view) 
   }
   for (const name of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(name,release,{signal});
   canvas.addEventListener('wheel',e=>{
-    if (e.ctrlKey || gesture) return;
+    if (e.ctrlKey || gesture || stage.busy) return;
     e.preventDefault();
     focus(aim+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/panScale(w,scale()));
   },{passive:false,signal});
@@ -242,8 +260,15 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view) 
     const elapsed=last?(now-last)/1000:0;
     last=now;
     const dt=Math.min(elapsed,.1);
+    frame=requestAnimationFrame(render);
+    // Reduced motion leaves the audience still. Let the native video play
+    // without repainting the entire theatre behind each frame.
+    if (reduced.matches && !dirty && (stage.busy ||
+        (!gesture && !follow && lift<.001 && !snack && members.every(({p})=>
+          p.action==='idle' && !p.delighted && p.squash<.001)))) return;
+    dirty=false;
     // Substeps keep collisions stable when a frame runs late.
-    for(let left=dt;left>0;left-=1/120)step(Math.min(left,1/120),reduced.matches);
+    for(let left=stage.busy?0:dt;left>0;left-=1/120)step(Math.min(left,1/120),reduced.matches);
     if (follow) {
       velocity=0;
       aim=followAim(aim,p.x,w/scale());
@@ -262,9 +287,13 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view) 
     positionCamera();
     const stop=nearest(cam);
     if (stop!==previousStop) { previousStop=stop;locationChanged(stops[stop][1],stop,stops.length); }
-    animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt);
+    const night=stage.update(camera,dt,reduced.matches);
+    scene.fog.near+=night*48;
+    scene.fog.far+=night*48;
+    animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night);
     look*=Math.exp(-dt*1.25);
-    for (let i=0;i<members.length;i++) {
+    if (night>.5) stage.audience(reduced.matches);
+    else for (let i=0;i<members.length;i++) {
       const {p}=members[i];
       const visible=Math.abs(p.x-cam)<depth*.38*camera.aspect+5;
       actors[i].visible=visible;
@@ -273,33 +302,40 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view) 
         actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current);
       }
     }
-    sparkles(p,dt,reduced.matches);
+    sparkles(p,dt,reduced.matches || stage.busy);
     drawEffects(dt);
+    if (stage.busy) {fx.visible=false;treat.visible=false;}
     renderer.render(scene,camera);
     // Reduce pixel work on sustained slow frames, leaving CSS and picking intact.
     if (++period>5 && elapsed>.026) slow++;
     if (period>=35) {
       if (slow>15 && ratio>.66) {
+        dirty=true;
         ratio=Math.max(.65,ratio*.78);
         renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
       }
       period=slow=0;
     }
-    frame=requestAnimationFrame(render);
   }
   const observer=new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
   render(performance.now());
   return {action,
-    setView(next){view=next;},
+    setView(next){view=next;dirty=true;},
+    movies(value){
+      if (gesture) release({pointerId:gesture.id});
+      focus(cam);
+      stage.setOpen(value);
+    },
+    playing(value){stage.play(value);},
     pause(value){
       if (paused===value || stopped) return;
       paused=value;
       if (paused) {
         cancelAnimationFrame(frame);
         if (gesture) release({pointerId:gesture.id});
-      } else { last=0; frame=requestAnimationFrame(render); }
+      } else { dirty=true; last=0; frame=requestAnimationFrame(render); }
     },
     stop(){
       stopped=true;

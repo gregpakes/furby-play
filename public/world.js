@@ -107,7 +107,7 @@ function traitCard(p,solo) {
     ${traits.map(t=>`<p><strong>${t.earned?t.icon:'🔒'} ${t.name}</strong>${t.earned?t.effect:t.hint}</p>`).join('')}`;
 }
 
-export function world(connection, light, navigate) {
+export function world(connection, light, navigate, meadowMovies) {
   const root = el('world');
   let state = load();
   let discoveries=watchTraits(state);
@@ -223,7 +223,7 @@ export function world(connection, light, navigate) {
   }
   function home() {
     if (location.hash==='#meadow') {
-      meadowView=meadow(island,state,connection,store);
+      meadowView=meadow(island,state,connection,store,meadowMovies);
       return;
     }
     if (!valley) mount();

@@ -292,7 +292,11 @@ export function activities(connection, light, tones, restoreLight) {
   }
   el('again').onclick = startGame;
 
-  const island = world(connection,light,navigate);
+  function meadowMovies(visible) {
+    el('entertainment').hidden=!visible;
+    choose(visible?'cinema':'world');
+  }
+  const island = world(connection,light,navigate,meadowMovies);
   const movies = cinema(connection,island.gardenFriends);
   const book = dictionary(connection,island.vocabulary);
   const personality = personalities(connection,island,light,restoreLight,sync);

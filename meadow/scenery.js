@@ -1,18 +1,22 @@
 import * as T from 'three';
 import { trail, terrain, level, shore, pond, water, tree, caps, clamp } from './trail.js';
 
-export function scenery(scene,shapes) {
+export function scenery(world,shapes) {
   const {plant,round,leaf,bud,stem,box,cap,cone,part,group,egg}=shapes;
+  const scene=group(world);
   let seed=759;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const pick=values=>values[Math.floor(rand()*values.length)];
-  scene.fog=new T.Fog(0xbfeeff,12,47);
+  world.fog=new T.Fog(0xbfeeff,12,47);
+  const dusk={value:0};
   const sky=new T.Mesh(new T.SphereGeometry(78,24,16),new T.ShaderMaterial({
-    side:T.BackSide,depthWrite:false,
+    side:T.BackSide,depthWrite:false,uniforms:{dusk},
     vertexShader:'varying float h; void main(){h=position.y/78.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`varying float h;
+    fragmentShader:`varying float h; uniform float dusk;
       void main(){
-        gl_FragColor=vec4(mix(vec3(1.,.88,.94),vec3(.21,.69,1.),smoothstep(-.065,.175,h)),1.);
+        vec3 day=mix(vec3(1.,.88,.94),vec3(.21,.69,1.),smoothstep(-.065,.175,h));
+        vec3 night=mix(vec3(.48,.21,.75),vec3(.055,.035,.24),smoothstep(-.18,.24,h));
+        gl_FragColor=vec4(mix(day,night,dusk),1.);
       }`
   }));
   scene.add(sky);
@@ -27,13 +31,13 @@ export function scenery(scene,shapes) {
   key.shadow.camera.updateProjectionMatrix();
   const rim=new T.DirectionalLight(0xffefbb,1.58);
   rim.position.set(2,4,-6);
-  scene.add(new T.HemisphereLight(0xeaf6ff,0xf5c8ec,1.33),key,rim);
+  world.add(new T.HemisphereLight(0xeaf6ff,0xf5c8ec,1.33),key,rim);
 
   // The path, grassy banks and soft patches of shade are vertex colours on
   // the same curved surface. A finer grid along the walk keeps edges soft.
   const grass=new T.Color(0x57c547), sunny=new T.Color(0xc0f04a);
   const sand=new T.Color(0xffc88a), bank=new T.Color(0xffea9b);
-  const trunks=[tree,-10,5.9,-19,-30,13.3,25.8,35];
+  const trunks=[tree,-17.5,5.9,-19,-30,13.3,25.8,35];
   // A tile of fine and broad colour variation on the ground. Both ends of
   // each patch line up, with world-scale texture coordinates in metres.
   const pixels=new Uint8Array(256*256*4);
@@ -185,7 +189,7 @@ export function scenery(scene,shapes) {
       responsive(tx,z,.068,()=>orchard(tx,base,z));
       continue;
     }
-    const leaves=tx===-10 || tx===25.8 || tx===13.3?pink:green;
+    const leaves=tx===-17.5 || tx===25.8 || tx===13.3?pink:green;
     branch(tx,base+1.27,z,3.1,.46,-.14);
     for(const s of [-1,1]) {
       branch(tx+s*.57,base+2.25,z,1.95,.225,-s*.9);
@@ -249,10 +253,10 @@ export function scenery(scene,shapes) {
   }
   function inWater(x,z){return shore(x,z)<1.24;}
   for(let i=0;i<33;i++){
-    const x=-14+rand()*6;
+    const x=-20+rand()*4;
     flower(x,trail(x)-2.9-rand()*1.7,1.32+rand()*1.72,pick(petals));
   }
-  for(const start of [-27,-18,-5.8,1.2,7,28]){
+  for(const start of [-27,1.2,7,28]){
     for(let i=0;i<7;i++) {
       const x=start+i*.67,z=trail(x)-4.55,h=terrain(x,z);
       plant(box,0xffeecb,x,h+.42,z,.217,.94,.17,.045*Math.sin(i));
@@ -396,7 +400,14 @@ export function scenery(scene,shapes) {
     const spring=springs.get(target);
     if (spring) spring.age=0;
   }
-  function animate(t,x,dt) {
+  const daylight=new T.Color(0xbfeeff),twilight=new T.Color(0x281964);
+  function animate(t,x,dt,night) {
+    scene.visible=night<.95;
+    dusk.value=night;
+    key.intensity=2.7-1.96*night;
+    rim.intensity=1.58+night*1.15;
+    world.fog.color.copy(daylight).lerp(twilight,night);
+    if (!scene.visible) return;
     for(const spring of springs.values()) {
       if (spring.age>=1) continue;
       spring.age+=dt;

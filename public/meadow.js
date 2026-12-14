@@ -2,6 +2,7 @@ import { careFor, friends, gardenFriends } from './progress.js';
 import { enableSound, previewChime } from './sound.js';
 
 const paths={
+  movies:'<path d="M2 6h20v14H2z" fill="#38d7ee"/><path d="m10 10 5 3-5 3z" fill="white"/><path d="m9 6-3-4m9 4 3-4"/>',
   restore:'<path d="M5 6h14M5 12h14M5 18h14"/>',
   heart:'<path fill="#ff5587" d="M12 21 3.7 12.4C-2 5.9 6.3 0 12 6.2 17.7 0 26 5.9 20.3 12.4Z"/>',
   apple:'<path fill="#fb4055" d="M12 7C3 2-2 14 7 21c2 1 4-.5 5-.5s3 1.5 5 .5C26 14 21 2 12 7Z"/><path fill="#89d73c" d="M12 6Q12 0 19 1Q19 6 12 6"/><path d="m12 7-2-4M6 13l1-2"/>',
@@ -14,7 +15,7 @@ const paths={
 const icon=id=>`<svg aria-hidden="true" viewBox="0 0 24 24">${paths[id]}</svg>`;
 const control=(id,label)=>`<button data-meadow="${id}" aria-label="${label}" title="${label}">${icon(id)}</button>`;
 
-export function meadow(island,state,connection,store) {
+export function meadow(island,state,connection,store,showMovies) {
   const slots=gardenFriends(state).filter(i=>i!==state.active);
   const cast=[state.active,...slots].map(slot=>{
     const {name,kind}=state.pets[slot];
@@ -45,13 +46,15 @@ export function meadow(island,state,connection,store) {
         <button data-view="far">Far</button>
       </fieldset>
       <p>Swipe to explore. Tap the path to walk. Hug a friend with a tap or flick them into the air.</p>
-      <p>Tap the apple tree for a snack, a mushroom for a bounce or the pond for a splash.</p>
+      <p>Tap the big TV for Movie Theatre, an apple tree for a snack or a mushroom for a bounce.</p>
       <p>Tap the name to switch friends, the target to find them or the horn to call everyone. Guests don’t earn stars.</p>
       <div class="meadowOptions">
         <button data-meadow="hide">Hide buttons</button>
         <button data-meadow="close">Let’s play!</button>
       </div>
     </div>
+    ${control('movies','Movie Theatre')}
+    <button data-meadow="exitMovies">${icon('left')} Meadow</button>
     ${control('restore','Show buttons')}
     <button data-meadow="help" aria-label="How to play in the meadow">?</button>
   </section>`;
@@ -62,7 +65,25 @@ export function meadow(island,state,connection,store) {
   const controls=root.querySelector('.meadowActions');
   const events=new AbortController();
   const {signal}=events;
-  let scene,toast,paused=false;
+  let scene,toast,paused=false,watching=false;
+  const cinema=document.getElementById('cinema');
+  const playing=new MutationObserver(()=>scene?.playing(cinema.classList.contains('dancing')));
+  function movies(value) {
+    if (!scene || watching===value || (value && (paused || !panel.hidden))) return;
+    watching=value;
+    document.body.classList.toggle('meadowMovies',value);
+    scene.movies(value);
+    hint.textContent='';
+    showMovies(value);
+    if (value) {
+      playing.observe(cinema,{attributes:true,attributeFilter:['class']});
+      root.querySelector('[data-meadow=exitMovies]').focus({preventScroll:true});
+    } else {
+      playing.disconnect();
+      scene.playing(false);
+      canvas.focus({preventScroll:true});
+    }
+  }
   const views=panel.querySelectorAll('[data-view]');
   const viewKey='furby.meadow.view';
   let view='wide';
@@ -123,6 +144,8 @@ export function meadow(island,state,connection,store) {
     else canvas.focus({preventScroll:true});
   }
   function action(id) {
+    if (watching) return id==='exitMovies' && movies(false);
+    if (id==='movies') return movies(true);
     if (id==='restore' || id==='hide') {
       root.classList.toggle('meadowClear',id==='hide');
       if (id==='hide') {hint.textContent='';help(false);}
@@ -137,6 +160,7 @@ export function meadow(island,state,connection,store) {
   function unavailable() {
     if (signal.aborted) return;
     clearTimeout(toast);
+    if (watching) movies(false);
     scene?.stop();
     scene=null;
     delete root.dataset.ready;
@@ -146,6 +170,7 @@ export function meadow(island,state,connection,store) {
     panel.hidden=true;
     root.querySelector('.meadowRoute').hidden=true;
     root.querySelector('[data-meadow=help]').hidden=true;
+    root.querySelector('[data-meadow=movies]').hidden=true;
     hint.textContent='3D Meadow needs WebGL 2. Return to Village to keep playing.';
   }
   root.onclick=e=>{
@@ -163,16 +188,20 @@ export function meadow(island,state,connection,store) {
   };
   window.addEventListener('keydown',e=>{
     if (paused || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (watching) {
+      if (e.key==='Escape' && cinema.querySelector('[data-close]').hidden) movies(false);
+      return;
+    }
     if (e.key==='Escape' && root.classList.contains('meadowClear')) return action('restore');
     if (e.key==='Escape' && !panel.hidden) return help(false);
     const id={ArrowLeft:'left',ArrowRight:'right',a:'apple',b:'bounce',p:'pond',f:'find',c:'call',h:'heart',t:'toss',n:'next'}[e.key];
     if (id && !e.repeat) {e.preventDefault();enablePreview();action(id);}
-  },{signal});
+  },{signal,capture:true});
   canvas.addEventListener('webglcontextlost',unavailable,{signal,once:true});
   canvas.addEventListener('pointerdown',()=>{if (scene) hint.textContent='';},{signal});
   import('./meadow.min.js').then(({start})=>{
     if (signal.aborted) return;
-    scene=start(canvas,cast,report,locationChanged,selectionChanged,view);
+    scene=start(canvas,cast,report,locationChanged,selectionChanged,view,()=>movies(true));
     if (!scene) return unavailable();
     root.dataset.ready='true';
     scene.pause(paused || !panel.hidden);
@@ -188,7 +217,8 @@ export function meadow(island,state,connection,store) {
     pause(value) {paused=value;scene?.pause(value || !panel.hidden);},
     stop(){
       clearTimeout(toast);
-      document.body.classList.remove('inMeadow');
+      playing.disconnect();
+      document.body.classList.remove('inMeadow','meadowMovies');
       events.abort();
       scene?.stop();
     }

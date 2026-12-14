@@ -22,8 +22,13 @@ test('Village loads 3D on demand, pans independently and shares care progress',a
     await expect(picker).toHaveText('Pip');
     await page.keyboard.press('n');
     await expect(picker).toContainText('Poppy · Guest');
-    await page.keyboard.press('h');
-    await expect(view.locator('[role=status]')).toHaveText('Big hugs!');
+    // Read the transient greeting in the same event turn, even if a
+    // software-rendered frame takes longer than the message lasts.
+    const greeting=await view.locator('[role=status]').evaluate(status=>{
+      window.dispatchEvent(new KeyboardEvent('keydown',{key:'h'}));
+      return status.textContent;
+    });
+    expect(greeting).toBe('Big hugs!');
     await page.keyboard.press('n');
     await page.keyboard.press('n');
     await expect(picker).toHaveText('Pip');
@@ -76,4 +81,34 @@ test('a browser without WebGL can return from a direct link to Village',async({p
   await expect(page.locator('.meadowActions')).toBeHidden();
   await page.locator('#meadow [data-page=world]').tap();
   await expect(page.locator('.habitat')).toBeVisible();
+});
+
+test('the trail screen opens Movie Theatre without selecting a clip and returns to the same view',async({page})=>{
+  test.setTimeout(60000);
+  await page.goto('/#meadow');
+  const view=page.locator('#meadow');
+  const room=page.locator('#cinema');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
+    await expect(view.locator('[role=status]')).toContainText('WebGL 2');
+    await expect(view.locator('[data-meadow=movies]')).toBeHidden();
+    return;
+  }
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  await page.keyboard.press('ArrowLeft');
+  await expect(view.locator('strong')).toHaveText('Movie Theatre');
+  // Tap the physical screen in the middle of the landscape viewport.
+  await view.locator('canvas').tap({position:{x:270,y:164}});
+  await expect(room.locator('.bill')).toBeVisible();
+  await expect(room.locator('[data-close]')).toBeHidden();
+  await expect(view.locator('.meadowBar')).toBeHidden();
+  await room.getByRole('button',{name:'More clips'}).tap();
+  await expect(room.locator('.filmShelf span')).toContainText('2 /');
+  await view.locator('[data-meadow=exitMovies]').tap();
+  await expect(room).toBeHidden();
+  await expect(view.locator('strong')).toHaveText('Movie Theatre');
+  await view.locator('[data-meadow=movies]').press('Enter');
+  await expect(room.locator('.bill')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(room).toBeHidden();
+  await expect(view.locator('.meadowBar')).toBeVisible();
 });
