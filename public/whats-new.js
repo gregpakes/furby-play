@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-13">13 December 2026</time></h3>
+  <section><svg viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>
+    <div><h4>Play with your Furby again</h4>
+      Tap <b>Connect my Furby</b> on the new welcome screen. On your first connection,
+      try <b>Light up &amp; say hi</b> and pat your toy’s head.
+    </div>
+  </section>
   <section>${supplyIcon('balm')}
     <div><h4>Fill your Care bag</h4>
       Gather juice, shampoo and balm on trips.

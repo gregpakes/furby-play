@@ -17,7 +17,7 @@ const cues = {
 const action = (key,label) => `<button class="doCare" data-do="${key}">${label}</button>`;
 const link = (id,label=titles[id]) => `<button data-room="${id}">${label} ›</button>`;
 const icon = id => `<img alt="" draggable="false" src="${id}.svg">`;
-const egg = (tier,cracks=0) => {
+export const egg = (tier,cracks=0) => {
   const [fill,stroke] = colours[tier];
   return `<svg viewBox="0 0 120 144" aria-hidden="true">
     <path fill="${fill}" stroke="${stroke}" stroke-width="5" d="M60 4C18 4-32 138 60 138S102 4 60 4Z"/>
