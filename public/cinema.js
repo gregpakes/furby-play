@@ -113,6 +113,7 @@ export function cinema(connection,gardenFriends) {
   const error = find('.movieError');
   const mode = find('.movieMode');
   const shelf = find('.filmShelf select');
+  const inWorld = ()=>document.body.classList.contains('meadowMovies');
   let scan, checking, activePack, download, video, currentMovie, stopFollowing;
   const installed = new Set();
   let page=0, lastButton;
@@ -263,7 +264,7 @@ export function cinema(connection,gardenFriends) {
         }
         if (!task.signal.aborted) {
           stop();
-          error.textContent = 'Couldn’t switch packs. Check Inside Furby and retry.';
+          error.textContent = 'Couldn’t switch packs. Check '+(inWorld()?'Furby packs':'Inside Furby')+' and retry.';
           error.hidden = false;
         }
         return;
@@ -315,7 +316,7 @@ export function cinema(connection,gardenFriends) {
     if (document.hidden || document.querySelector('dialog[open]')) return pause();
     if (connection.state!=='connected') {
       clearPacks();
-      mode.textContent = 'Video only · Connect Furby to join in.';
+      mode.textContent = inWorld() ? 'Video only · Tap Furby packs to connect' : 'Video only · Connect Furby to join in.';
       return;
     }
     if (scan) return;
@@ -344,7 +345,7 @@ export function cinema(connection,gardenFriends) {
     }
     markPacks();
     if (!installed.size) mode.textContent = result?.id ? 'Video only · No movies for '+result.id+'.'
-      : 'Video only · See Inside Furby for packs.';
+      : inWorld() ? 'Video only · Open Furby packs for reactions' : 'Video only · See Inside Furby for packs.';
     if (!browsing) shelf.value = activePack || installed.values().next().value || '';
     showPage(page);
   }

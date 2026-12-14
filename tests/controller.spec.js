@@ -2574,6 +2574,68 @@ test('movie pack library shows space, checks downloads and confirms stored switc
   expect(await writes()).toEqual([[96,1],[97]]);
 });
 
+test('World Movie Theatre previews packs, pairs, confirms sending and returns to verified clips',async({page})=>{
+  test.setTimeout(90000);
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await installBluetooth(page);
+  let downloads=0;
+  await page.route('https://raw.githubusercontent.com/**/tu022140.dlc',route=>{
+    downloads++;
+    return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},body:'bad pack'});
+  });
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:30000});
+  await page.locator('#worldMenuButton').tap();
+  await page.locator('[data-shortcut=movies]').tap();
+  const shelf=page.locator('.filmShelf select');
+  await shelf.selectOption('TU022140');
+  await page.getByRole('button',{name:'Furby packs'}).tap();
+  const panel=page.locator('#theatre');
+  const cards=panel.locator('article');
+  await expect(cards).toHaveCount(11);
+  await expect(cards.first()).toContainText('Best Song');
+  await expect(cards.locator('button')).toHaveCount(0);
+  expect(await page.evaluate(()=>calls.picks)).toBe(0);
+  // Simulate one complete stored copy. A fresh scan after closing the
+  // library must also see the newly activated pack.
+  await page.evaluate(()=>{
+    let active=0;
+    window.beforeWrite=([command])=>{
+      if (command===114) report([114,0,0,0,1,0,0,0,active]);
+      if (command===115) report([115,0,...new TextEncoder().encode('TU011010'),12,229,236,199,100,22,238]);
+      if (command===97) active=1;
+      if (command===96 || command===97) report([220,0]);
+    };
+  });
+  await panel.getByRole('button',{name:'Connect Furby'}).tap();
+  const send=cards.first().getByRole('button',{name:/Send to Furby/});
+  await send.tap();
+  await expect(panel.locator('#restorePlan')).toContainText('fresh batteries');
+  await panel.getByRole('button',{name:'Cancel'}).tap();
+  await expect(send).toBeFocused();
+  expect(downloads).toBe(0);
+  await send.tap();
+  await panel.getByRole('button',{name:'Send & activate'}).tap();
+  await expect(panel.locator('[role=status]')).toContainText('wrong size');
+  const changes=()=>page.evaluate(()=>calls.writes.filter(b=>[80,96,97].includes(b[0])));
+  expect(await changes()).toEqual([]);
+  await panel.getByRole('button',{name:'Check again'}).tap();
+  await panel.getByRole('button',{name:/Activate Grandma Drummer/}).tap();
+  await panel.getByRole('button',{name:'Activate pack'}).tap();
+  await expect(panel.locator('[role=status]')).toContainText('verified and active');
+  expect(await changes()).toEqual([[96,0],[97]]);
+  expect(downloads).toBe(1);
+  await panel.getByRole('button',{name:'Show clips'}).tap();
+  await expect(panel).toBeHidden();
+  await expect(shelf).toHaveValue('TU011010');
+  await expect(page.locator('.posters .withToy')).toHaveCount(3);
+  await expect(page.locator('#cinema video')).toHaveCount(0);
+  await page.locator('[data-meadow=exitMovies]').tap();
+  await expect(page.locator('#moviePacks')).toBeHidden();
+});
+
 test('Movie Theatre keeps shared tracks, then switches stored packs before the opening cue',async({page})=>{
   await page.clock.install();
   await mockBluetooth(page);
