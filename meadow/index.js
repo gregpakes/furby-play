@@ -444,7 +444,9 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     if(stopped || paused) return;
     const elapsed=last?(now-last)/1000:0;
     last=now;
-    const dt=Math.min(elapsed,.1);
+    // The first animation timestamp can predate the synchronous opening
+    // render. A negative step would start a camera zoom with no target.
+    const dt=clamp(elapsed,0,.1);
     frame=requestAnimationFrame(render);
     if (reading && !dirty) return;
     // Reduced motion leaves the audience still. Let the native video play

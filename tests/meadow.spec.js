@@ -1153,3 +1153,25 @@ test('Music, the Rainbow Ridge keyboard and the Backpack share one piano',async(
   await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
   await expect(view.locator('#connect')).toBeVisible();
 });
+
+test('a full-motion Music link handles an early first animation timestamp',async({page})=>{
+  test.setTimeout(60000);
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(()=>{
+    const raf=requestAnimationFrame;
+    window.requestAnimationFrame=callback=>{
+      window.requestAnimationFrame=raf;
+      return raf(()=>callback(1));
+    };
+  });
+  await page.goto('/#music');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  await expect(page.locator('#piano')).toHaveClass(/projected/,{timeout:25000});
+  await page.keyboard.press('8');
+  await expect(page.locator('#melody')).toHaveText('Do↑');
+  await page.locator('#leavePiano').tap();
+  await expect(page.locator('.meadowRoute strong')).toHaveText('Rainbow Ridge');
+  expect(errors).toEqual([]);
+});
