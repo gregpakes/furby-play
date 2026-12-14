@@ -3,7 +3,7 @@
 export const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 export const trail=x=>3.08*Math.sin(Math.PI*x/20)+.82*Math.sin(.39*x);
 export const level=x=>.36*Math.sin(x*.25)+.16*Math.cos(x*.53);
-export const millX=-47, theatreX=-24, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, ridgeX=90;
+export const millX=-47, theatreX=-24, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, eggX=76.5, ridgeX=90;
 export const toiletZ=-16, toiletBase=1.65;
 export const toiletPath=d=>toiletX+1.8*Math.sin(2*Math.PI*d/(toiletZ-trail(toiletX)));
 
@@ -11,6 +11,7 @@ export const toiletPath=d=>toiletX+1.8*Math.sin(2*Math.PI*d/(toiletZ-trail(toile
 // steps can go beyond the lanes used for free play, along the painted path.
 function entrance(x) {
   if (x===toiletX) return [-2,-4,-6,-8,-10,-12,-14].map(d=>[toiletPath(d),d]);
+  if (chain.has(x)) return [[x-1.5,.5]];
   if (x===cannonX) return [[x-2.08,-1.54]];
   if (x===theatreX) return [[x,-2.9]];
   return [[x,-2.65]];
@@ -49,7 +50,7 @@ export const pathFloor=(x,d)=>x>=jetty[0] && x<=jetty[1] && Math.abs(d)<=2.16?
 export const pathWidth=x=>2.42+1.18*Math.cos(x*.31)**4;
 // Friends can leave the painted track on both sides. Bend the far edge
 // around solid scenery so they can still be picked up in the clearings.
-const obstacles=[[millX,4], [theatreX,7.6], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [ridgeX,6.7]];
+const obstacles=[[millX,4], [theatreX,7.6], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [eggX,3], [ridgeX,6.7]];
 export function laneAt(x,d) {
   if(x>=jetty[0] && x<=jetty[1])return clamp(d,-1.75,1.77);
   let back=7.8;
@@ -63,13 +64,14 @@ export function laneAt(x,d) {
 }
 export const stops=[
   [millX,'Windmill Hill'],[theatreX,'Movie Theatre'],[0,'Apple Orchard'],
-  [groveX,'Mushroom Grove'],[pond,'Lily Pond'],[toiletX,'Toilet'],[cannonX,'Food Cannon'],[ridgeX,'Rainbow Ridge']
+  [groveX,'Mushroom Grove'],[pond,'Lily Pond'],[toiletX,'Toilet'],[cannonX,'Food Cannon'],[eggX,'Egg Machine'],[ridgeX,'Rainbow Ridge']
 ];
 export const orchardCap=5.2;
 export const caps=[-35,-15,orchardCap,15.6,19.9,27.6,54,81,88];
 // Three springs carry a friend across the longer valley. Calculate takeoff
 // speed from the actual landing height, including the drop to the pond.
 const chain=new Map([[orchardCap,15.6],[15.6,27.6],[27.6,pond]]);
+export const pondSpring=x=>[...chain.keys()].reduce((a,b)=>Math.abs(x-a)<Math.abs(x-b)?a:b);
 export const bounds=x=>clamp(x,millX-2,ridgeX+2);
 export const inPond=(x,d)=>shore(x,trail(x)+d)<1.24 && pathFloor(x,d)<water;
 const floor=(x,d)=>inPond(x,d)?water-.22:pathFloor(x,d);
@@ -251,6 +253,8 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
       p.roll=.34*p.ear+swing;
       return;
     }
+    // Landing can end the flight before the water check below.
+    const spring=p.action==='flying'?lastCap:undefined;
     if (p.action==='flying') {
       p.vy-=25*dt;
       p.y+=p.vy*dt;
@@ -343,7 +347,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
       }
     }
     const wet=inPond(p.x,p.d) && p.y<=water+.03;
-    if (wet && !p.wet) {waterTime=0;event(wandering?'ripple':'splash');}
+    if (wet && !p.wet) {waterTime=0;event(wandering?'ripple':'splash',spring);}
     if (wet && (waterTime+=dt)>.76) {waterTime=0;event('ripple');}
     p.wet=wet;
     const turn=facing-p.yaw;

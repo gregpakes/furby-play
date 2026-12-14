@@ -2,7 +2,7 @@
 // Disconnecting the meadow bus also silences notes scheduled ahead of time.
 export function meadowSound(enableSound,connection) {
   let ctx,bus,noise,timer,place=2,phrase=0,enabled=true,paused=false;
-  let nextNote=0;
+  let nextNote=0,atRidge=false;
   const key='furby.meadow.sound';
   try {enabled=localStorage.getItem(key)!=='off';} catch { /* Session only. */ }
   function silence() {
@@ -12,7 +12,7 @@ export function meadowSound(enableSound,connection) {
     nextNote=0;
   }
   function start() {
-    if (!enabled || paused || document.hidden || (connection.state!=='preview' && place!==7)) return;
+    if (!enabled || paused || document.hidden || (connection.state!=='preview' && !atRidge)) return;
     const audio=enableSound();
     if(!audio || (bus && ctx===audio))return;
     silence();
@@ -69,7 +69,7 @@ export function meadowSound(enableSound,connection) {
         for(let i=0;i<5;i++)note(.12*i,.14,310+Math.random()*300,1290,.043);
       } else if(phrase++%2===0) {
         const tunes=[[392,494,587,784],[440,523,659,523],[523,659,784,659,587],
-          [587,784,988,880],[392,523,587],[494,587,740,587],[523,659,784,1046],[659,784,988,1175,784]];
+          [587,784,988,880],[392,523,587],[494,587,740,587],[523,659,784,1046],[587,740,880,1175],[659,784,988,1175,784]];
         bells(tunes[place],.26,.039);
       } else {
         for(const i of [0,1,3])note(.16*i,.19,1330+Math.random()*220,2410,.025);
@@ -184,7 +184,7 @@ export function meadowSound(enableSound,connection) {
       if(!enabled)silence();
       else start();
     },
-    location(index){if(index!==place)cue('place');place=index;},
+    location(index,ridge){if(index!==place)cue('place');place=index;atRidge=ridge;},
     pause(value){paused=value;if(value)silence();else if(ctx)start();}
   };
 }
