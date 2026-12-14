@@ -3,6 +3,11 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(2)}
+    <div><h4>What’s on Furby’s mind?</h4>
+      Thought bubbles above your friends in <b>World</b> show what they need. Try a snack from <b>Apple Orchard</b> for a hungry friend or a splash in <b>Lily Pond</b> for a wash.
+    </div>
+  </section>
   <section>${petArt(3)}
     <div><h4>More room to explore</h4>
       The bottom right of <b>World</b> is clear for swiping. Drag an apple from the tree in <b>Apple Orchard</b> to a friend, or open the <b>Backpack</b> for <b>Hug</b> and <b>Bounce</b>.

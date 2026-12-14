@@ -11,7 +11,7 @@ import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled}) {
+export function start(canvas,cast,{report,locationChanged,selectionChanged,placeThought,view,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -432,6 +432,12 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     sparkles(p,dt,reduced.matches || inRoom());
     drawEffects(dt);
     if (inRoom()) fx.visible=false;
+    // Anchor above the antenna in screen pixels, clear of ears and dragged fruit.
+    for (const [i,{p}] of members.entries()) {
+      const show=!inRoom() && !p.offer && (p.action==='idle' || p.action==='walking');
+      const point=show && project(p.x,p.y+2.05,trail(p.x)+p.d);
+      placeThought(i,point && point.x>=0 && point.x<=w && point.y>=0 && point.y<=h ? point : null);
+    }
     renderer.render(scene,camera);
   }
   const observer=new ResizeObserver(()=>{dirty=sizeDirty=true;});

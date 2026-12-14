@@ -80,6 +80,8 @@ From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or
 
 Tap a friend or the name in the backpack on phones, or below **Home** on larger screens, to choose who plays next. Look for the golden ring at their feet. Tap the target (**Find**) to locate them or the horn (**Call**) to gather everyone.
 
+Thought bubbles above your friends show what they need most. Try an apple 🍎, a swim in **Lily Pond** 🫧 or a hug 💕. For sleep 💤 or medicine 💊, choose **Home → Play & care** and use **Nap** or the **Care bag**. The bubble disappears when your friend has everything they need.
+
 Tap the path to walk or tap your friend for a hug. Lift a friend by either ear. Move slowly for a gentle sway or sweep sideways and reverse direction for a bigger swing. Let go to drop them or flick to throw. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the care meters in **Home → Play & care**. Tap **Home → Play & care → Trips** to send a helper or repair a club.
 
 Tap the tree in **Apple Orchard** to send your selected friend for a snack. You can also drag an apple from a branch, hold it over a friend until they look up and let go. Drag away to cancel. For a quick **Hug** or **Bounce** anywhere on the trail, open the **Backpack**.

@@ -1,4 +1,4 @@
-import { careFor, gardenFriends } from './progress.js';
+import { careFor, gardenFriends, need, refresh, thoughts, wish } from './progress.js';
 import { meadowAppearance } from './art.js';
 import { enableSound } from './sound.js';
 import { meadowSound } from './meadow-sound.js';
@@ -45,6 +45,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
   }
   island.innerHTML=`<section id="meadow" aria-label="World">
     <canvas aria-label="Swipe to explore. Tap the path to walk or fling your friend." tabindex="0"></canvas>
+    ${cast.map(({slot})=>slot===undefined?'':'<span class="meadowThought" role="img" hidden></span>').join('')}
     <div class="meadowBar">
       <button id="worldHome" data-page="home" aria-label="Home">${icon('home')}<span>Home</span></button>
       <div class="meadowRoute">${control('left','Previous place')}<strong></strong>${control('right','Next place')}</div>
@@ -73,6 +74,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
       <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with friends. Tap Home for Play &amp; care and Cloud saves.</p>
       <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Tap for a hug or lift a friend by either ear. Flick to throw.</p>
       <p>Tap the tree in Apple Orchard or drag an apple from a branch to a friend. Open the Backpack for Hug and Bounce.</p>
+      <p>Watch for thought bubbles! Give a hungry friend an apple, take a dirty friend for a swim in Lily Pond or tap for a hug. For a nap or medicine, go to Home → Play &amp; care.</p>
       <p>At the Food Cannon, tap Apple and tap the red handle for a quick meal. With other treats, finish the game first.</p>
       <p>After a meal, tap Toilet. Help Furby go, then flush. Guests can play too, but only your own friends earn eggs.</p>
       <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
@@ -95,6 +97,24 @@ export function meadow(island,state,connection,store,showMovies,light) {
   const notice=document.getElementById('notice');
   let lastNotice=notice.textContent;
   const canvas=root.querySelector('canvas');
+  const bubbles=root.querySelectorAll('.meadowThought');
+  function placeThought(index,point) {
+    const bubble=bubbles[index];
+    if (!bubble) return;
+    const pet=state.pets[cast[index].slot];
+    const request=point && need(pet);
+    if (!request) {
+      if (!bubble.hidden) bubble.hidden=true;
+      return;
+    }
+    if (bubble.dataset.need!==request) {
+      bubble.dataset.need=request;
+      bubble.textContent=thoughts[request];
+      bubble.setAttribute('aria-label',pet.name+' · '+wish(pet));
+    }
+    bubble.style.transform=`translate(${Math.round(point.x)}px,${Math.round(point.y)}px) translate(-50%,-100%)`;
+    if (bubble.hidden) bubble.hidden=false;
+  }
   const hint=root.querySelector('[role=status]');
   const panel=root.querySelector('.meadowHelp');
   const controls=root.querySelector('.meadowActions');
@@ -300,7 +320,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
   import('./meadow.min.js').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
-      report,locationChanged,selectionChanged,view,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
+      report,locationChanged,selectionChanged,placeThought,view,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       openToilet:pickedUp=>{hint.textContent='';loo.open(cast[selected],pickedUp);},settled:loo.settled,
       fitMovies(frame){
@@ -333,6 +353,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     pause(value) {
       if (notice.textContent && notice.textContent!==lastNotice) say(notice.textContent,5500);
       lastNotice=notice.textContent;
+      if (paused && !value) refresh(state);
       paused=value;
       counter.pause(value);
       sound.pause(value || !panel.hidden || watching);

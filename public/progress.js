@@ -275,6 +275,8 @@ function applyCare(state, action, taste, p=state.pets[state.active]) {
   return earned;
 }
 
+export const thoughts = {medicine:'💊',clean:'🫧',energy:'💤',food:'🍎',joy:'💕'};
+
 export function need(p) {
   if (p.sick) return 'medicine';
   if (p.clean <= 25) return 'clean';

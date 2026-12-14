@@ -82,6 +82,33 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   expect(errors).toEqual([]);
 });
 
+test('World keeps thought bubbles with each friend and updates them after care',async({page})=>{
+  test.setTimeout(60000);
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({
+    stars:24,active:1,pets:[{clean:25},{food:35,joy:20},{energy:25},{sick:true},{}]
+  })),worldKey);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  const bubbles=view.locator('.meadowThought:visible');
+  await expect(bubbles).toHaveText(['🍎','🫧','💤']);
+  const mochi=view.getByRole('img',{name:/Mochi/});
+  await expect(mochi).toHaveText('🍎');
+  expect(await mochi.evaluate(el=>{
+    const box=el.getBoundingClientRect();
+    return document.elementFromPoint(box.x+box.width/2,box.y+box.height/2).matches('canvas');
+  })).toBe(true);
+  await page.keyboard.press('ArrowLeft');
+  await expect(bubbles).toHaveText(['💊']);
+  await page.keyboard.press('ArrowRight');
+  await expect(bubbles).toHaveText(['🍎','🫧','💤']);
+  await view.locator('canvas').tap({position:{x:230,y:146}});
+  await expect(mochi).toHaveText('💕',{timeout:20000});
+  await page.keyboard.press('h');
+  await expect(bubbles).toHaveText(['🫧','💤']);
+});
+
 test('World leaves the lower right free and keeps Hug and Bounce in the Backpack',async({page})=>{
   test.setTimeout(90000);
   await page.goto('/#world');
