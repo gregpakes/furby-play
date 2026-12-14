@@ -70,7 +70,13 @@ async function mockBluetooth(page) {
   await page.goto('/#remote');
   await page.getByRole('button', {name:'Connect Furby'}).tap();
   await expect(page.locator('#status')).toHaveText('Connected');
+  // The dialog's close handler refreshes the active screen. Let it finish
+  // before a test opens the garden and sends the first sensor report.
+  await page.locator('#firstHello').evaluate(dialog=>{
+    dialog.addEventListener('close',()=>window.helloClosed=true,{once:true});
+  });
   await page.locator('#startPlay').tap();
+  await page.waitForFunction(()=>window.helloClosed);
 }
 
 test('first visit guides pairing, demonstrates both directions and skips the intro on return',async({page})=>{
@@ -2641,10 +2647,12 @@ test('Movie Theatre keeps the opening reaction when the download beats the pack 
   await mockBluetooth(page);
   await mockMovies(page);
   await page.locator('#primary [data-page=entertainment]').tap();
+  // Keep the three-second scan deadline under test control while WebKit renders.
+  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+1000)));
   await page.getByRole('button',{name:'Movie Theatre'}).tap();
   await page.clock.runFor(100);
   await page.getByRole('button',{name:'Play Just Like Fire'}).tap();
-  await page.clock.runFor(100);
+  await expect(page.locator('.loadingFilm')).toContainText('Checking');
   expect(await page.evaluate(()=>moviesRequested.length)).toBe(1);
   const reactions=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19));
   expect(await reactions()).toEqual([]);
