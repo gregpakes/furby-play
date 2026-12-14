@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(6)}
+    <div><h4>Who’s home?</h4>
+      Tap a cottage in <b>World</b> to see who’s resting, call a friend out or send one home.
+      Find all six families, star friends and <b>Traits</b> in <b>Backpack → Cottages</b> or <b>Play &amp; care → Cottages</b>.
+    </div>
+  </section>
   <section>${petArt(0)}
     <div><h4>Stay on the trail</h4>
       Everything in the <b>Backpack</b> now works inside <b>World</b>. For care, trips, friends and stickers, choose <b>Play &amp; care</b> on <b>Home</b>.
@@ -75,7 +81,7 @@ export const updates = `
   <section>${petArt(0)}
     <div><h4>Discover your friends’ traits</h4>
       Play catch three times with Pip to unlock a sparkling ball.
-      Open <b>Home → Play &amp; care → Friends</b> and tap <b>Traits</b> for more hints.
+      Open <b>Home → Play &amp; care → Cottages</b> and tap <b>Traits</b> for more hints.
     </div>
   </section>
   <section>${landmark('tree')}

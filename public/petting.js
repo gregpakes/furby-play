@@ -78,7 +78,7 @@ function listen(target,react,signal) {
 }
 
 // Confidence belongs to this visit. The friend was already saved by the hatch.
-export function startPetting(root,p,comfort,{host,reward}) {
+export function startPetting(root,p,comfort,{host,reward,resting}) {
   const lifetime=new AbortController();
   const {signal}=lifetime;
   const hello=!!host;
@@ -105,6 +105,7 @@ export function startPetting(root,p,comfort,{host,reward}) {
   const greeting=find('.petGreeting b');
   const hint=find('.petHint');
   find('#petTitle').textContent=hello?p.name+' hatched!':'Pet '+p.name;
+  if (resting) find('#petTitle').append(' '+resting.name+' went home to rest.');
   target.setAttribute('aria-label','Pet '+p.name);
   greeting.textContent=hello?host.name+' says hi to '+p.name+'!':'Let’s play!';
   if (reward) find('.eggReward span').textContent=reward.label;

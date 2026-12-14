@@ -3,7 +3,7 @@ import { shapes, glint } from './shapes.js';
 import { friend } from './friend.js';
 import { scenery } from './scenery.js';
 import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
-  cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
+  cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, playground, orchardCap } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { theatre } from './theatre.js';
 import { company } from './company.js';
@@ -11,7 +11,7 @@ import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled}) {
+export function start(canvas,cast,{signs,counts,openCottages,report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -24,13 +24,23 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(33,1,.1,150);
   const sparkles=flightTrail(scene,camera);
   const kit=shapes();
-  const {members,step,gather}=company(cast.length,event);
-  const actors=cast.map(member=>friend(scene,kit,member));
+  const group=company(cast.length,event);
+  const {members,step,gather}=group;
+  // Only build a plush model the first time this friend comes out.
+  const models=new Map();
+  const key=m=>m.slot ?? m.name;
+  function model(m) {
+    if (!models.has(key(m))) models.set(key(m),friend(scene,kit,m));
+    return models.get(key(m));
+  }
+  const actors=cast.map(model);
   const stage=theatre(scene,kit,actors);
   const cannon=foodCannon(scene,kit,served,leverPosition);
   const loo=toilet(scene,kit,settled);
   const inRoom=()=>stage.busy || cannon.busy || loo.busy;
-  const {animate,impact,places,apples}=scenery(scene,kit);
+  const {animate,impact,places,apples,homes}=scenery(scene,kit);
+  homes.forEach((home,i)=>home.light(counts[i]));
+  let departure;
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
   function choose(index) {
@@ -125,6 +135,51 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     aim=bounds(x);
     if(reduced.matches)cam=aim;
   }
+  function regroup(next,counts,index,returning) {
+    const door=cottages[index];
+    const order=next.map(m=>cast.findIndex(old=>key(old)===key(m)));
+    // A snack already in flight must never feed a replacement in the same slot.
+    food.reset();
+    if (departure) departure.actor.visible=false;
+    departure=null;
+    if (door!==undefined) {
+      // Jump straight to the cottage even if it was chosen in the backpack.
+      focus(door);
+      cam=aim;
+      if (returning && !reduced.matches) {
+        const i=cast.findIndex((m,i)=>m.slot!==undefined && !order.includes(i));
+        const from=members[i].p;
+        // An off-screen friend arrives at the foot of the hill. This walk
+        // is purely visual: the friend already rests in the saved world.
+        const start=Math.abs(from.x-door)<5 ? from : {x:door,d:0};
+        const sim=playground(()=>{},Math.random,start);
+        sim.walk(door,doorstep,'depart');
+        departure={actor:actors[i],sim};
+      }
+    }
+    homes.forEach((home,i)=>home.light(counts[i]));
+    actors.forEach(actor=>actor.visible=false);
+    actors.splice(0,actors.length,...next.map(model));
+    group.regroup(order,returning?undefined:door,reduced.matches);
+    cast=next;
+    current=0;
+    ({p,walk,greet,hold,launch}=members[0]);
+    if (door===undefined) focus(returning?p.x:members[order.indexOf(-1)].p.x);
+  }
+  function placeSigns() {
+    homes.forEach(({x,y,z,size},i)=>{
+      const roof=project(x,y+4*size,z);
+      const sign=signs[i];
+      const hidden=inRoom() || roof.x<0 || roof.x>w;
+      if (sign.hidden!==hidden) sign.hidden=hidden;
+      if (hidden) return;
+      const left=clamp(roof.x,70,w-70);
+      // Leave the camera controls clear, including Close on short screens.
+      const compact=w<=600 || (w<=1000 && h<=500);
+      const inset=compact ? (left<120 || left>w-220 ? 104 : 56) : 124;
+      sign.style.transform=`translate(${Math.round(left)}px,${Math.round(Math.max(inset,roof.y-6))}px)`;
+    });
+  }
   function action(id) {
     if (gesture || stopped || paused) return;
     // The trail buttons return while the camera is still pulling back.
@@ -189,6 +244,11 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if (stage.hit(ray)) {screenTap=true;return;}
     if (loo.hit(ray.ray)) return openToilet();
     if (cannon.hit(ray.ray)) return openCannon();
+    for (const [i,{x,y,z,size}] of homes.entries()) {
+      const centre=project(x,y+1.8*size,z);
+      const radius=Math.max(22,centre.y-project(x,y+3.8*size,z).y);
+      if (Math.hypot(q.x-centre.x,(q.y-centre.y)*.89)<radius) return openCottages(i);
+    }
     const unit=scale();
     const apple=project(tree,pathFloor(tree,treeDepth)+3.05,trail(tree)+treeDepth+1.15);
     if (Math.hypot((q.x-apple.x)*.84,q.y-apple.y)<unit*2.64) return action('apple');
@@ -201,14 +261,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if(places.tap(ray.ray,reduced.matches)){cue(cam<0?'spin':'shine');return;}
     const target=places.groveTarget(ray.ray);
     if(target!==undefined){walk(target,-.35,'spring');follow=true;return;}
-    for(const x of cottages){
-      const door=project(x,pathFloor(x,doorstep-2.17)+1.34,trail(x)+doorstep-2.17);
-      if(Math.hypot(q.x-door.x,q.y-door.y)<Math.max(22,unit*1.04)){
-        walk(x,doorstep,'visit');
-        cue('call');
-        return;
-      }
-    }
+
     // Refine the tap on the hillside. A flat plane would overshoot it at a shallow angle.
     if (ray.ray.direction.y>-.06) return;
     let near=0,far=depth+25;
@@ -380,6 +433,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     const night=stage.update(camera,dt,reduced.matches);
     const counter=cannon.update(camera,dt,reduced.matches,night>.5);
     loo.update(camera,dt,reduced.matches,night>.5 || counter);
+    placeSigns();
     scene.fog.near+=night*48;
     scene.fog.far+=night*48;
     animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
@@ -399,6 +453,17 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
         actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current);
       }
     }
+    if (departure) {
+      const {actor,sim}=departure;
+      for (let left=dt;left>0;left-=1/120) sim.step(Math.min(left,1/120),true);
+      if (reduced.matches || inRoom() || !sim.destination) {
+        actor.visible=false;
+        departure=null;
+      } else {
+        actor.visible=true;
+        actor.pose(sim.p,false,0,false);
+      }
+    }
     sparkles(p,dt,reduced.matches || inRoom());
     drawEffects(dt);
     if (inRoom()) fx.visible=false;
@@ -407,7 +472,13 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const observer=new ResizeObserver(()=>{dirty=sizeDirty=true;});
   observer.observe(canvas);
   render(performance.now());
-  return {action,
+  return {action,regroup,
+    select(i){choose(i);focus(p.x);},
+    visit(i){
+      focus(cottages[i]);
+      walk(cottages[i],doorstep,'visit');
+      cue('call');
+    },
     setView(next){view=next;dirty=true;},
     toilet(phase,item,toFood){
       focus(toFood?cannonX:cam);

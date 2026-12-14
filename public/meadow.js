@@ -1,4 +1,5 @@
-import { careFor, gardenFriends } from './progress.js';
+import { occupancy } from './cottages.js';
+import { careFor, gardenFriends, families } from './progress.js';
 import { meadowAppearance } from './art.js';
 import { enableSound } from './sound.js';
 import { meadowSound } from './meadow-sound.js';
@@ -6,6 +7,7 @@ import { meadowCannon, counterArt } from './meadow-cannon.js';
 import { meadowToilet } from './meadow-toilet.js';
 
 const paths={
+  cottages:'<path d="M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7"/>',
   movies:'<path d="M2 6h20v14H2z" fill="#38d7ee"/><path d="m10 10 5 3-5 3z" fill="white"/><path d="m9 6-3-4m9 4 3-4"/>',
   home:'<path d="m2 11 10-9 10 9m-18-1v11h6v-7h4v7h6V10"/>',
   bag:'<g stroke="#63287b" stroke-width="1.65"><path d="M9 7V5a3 3 0 1 1 6 0v2" fill="#ffe79a"/><rect x="2" y="12" width="20" height="9" rx="3" fill="#ff954d"/><rect x="4.3" y="5" width="15.4" height="17" rx="5" fill="#ffcb47"/><rect x="7" y="13" width="10" height="6.5" rx="2" fill="#ff748d"/><path d="M10 9h4"/></g>',
@@ -29,7 +31,7 @@ const icon=id=>`<svg aria-hidden="true" viewBox="0 0 24 24">${paths[id]}</svg>`;
 const control=(id,label)=>`<button data-meadow="${id}" aria-label="${label}" title="${label}">${icon(id)}</button>`;
 
 
-export function meadow(island,state,connection,store,showMovies,light) {
+function players(state) {
   const slots=gardenFriends(state).filter(i=>i!==state.active);
   const cast=[state.active,...slots].map(slot=>{
     const {name,kind}=state.pets[slot];
@@ -38,8 +40,14 @@ export function meadow(island,state,connection,store,showMovies,light) {
   // Day visitors keep a new meadow lively without adding pets to the save.
   if (cast.length<2) cast.push({name:'Poppy',coat:'#ff95bd',accent:'#cb3879',style:1});
   if (cast.length<3) cast.push({name:'Splash',coat:'#79dfff',accent:'#2971ce',style:2});
+  return cast;
+}
+
+export function meadow(island,state,connection,store,showMovies,light,openCottages) {
+  let cast=players(state);
   island.innerHTML=`<section id="meadow" aria-label="World">
     <canvas aria-label="Swipe to explore. Tap the path to walk or fling your friend." tabindex="0"></canvas>
+    <div class="houseSigns">${families.map((f,i)=>`<button hidden data-cottage="${i}"><span>${f.icon} ${f.name}</span><small></small></button>`).join('')}</div>
     <div class="meadowBar">
       <button id="worldHome" data-page="home" aria-label="Home">${icon('home')}<span>Home</span></button>
       <div class="meadowRoute">${control('left','Previous place')}<strong></strong>${control('right','Next place')}</div>
@@ -49,7 +57,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     <div class="meadowActions">
       <div>
         <button id="worldMenuButton" disabled aria-label="Backpack" title="Backpack" aria-haspopup="dialog" aria-controls="worldMenu">${icon('bag')}</button>
-        ${control('find','Find friend')}${control('call','Call everyone here')}</div>
+        ${control('cottages','Cottages')}${control('find','Find friend')}${control('call','Call everyone here')}</div>
       <div>${control('apple','Pick an apple')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
     </div>
     <p role="status">Opening World…</p>
@@ -66,7 +74,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
         <button data-view="far">Far</button>
       </fieldset>
       <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with friends. Tap Home for Play &amp; care and Cloud saves.</p>
-      <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Tap for a hug or lift a friend by either ear. Flick to throw.</p>
+      <p>Swipe to explore. Tap a cottage to call friends out or send them home. Choose Walk up the hill for a visit, then tap the grass to come back. Find all six cottages and star friends in the backpack. Tap for a hug or lift a friend by either ear. Flick to throw.</p>
       <p>Drag an apple from the tree or the apple button. Hover over a friend, then let go to feed them.</p>
       <p>Visit Food Cannon past the Toilet. Tap the cannon, drag in a treat and pull the red handle down. Follow the prompt to help your friend.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn an egg.</p>
@@ -90,6 +98,15 @@ export function meadow(island,state,connection,store,showMovies,light) {
   const notice=document.getElementById('notice');
   let lastNotice=notice.textContent;
   const canvas=root.querySelector('canvas');
+  const signs=[...root.querySelectorAll('[data-cottage]')];
+  function lights() {
+    return families.map((family,i)=>{
+      const count=occupancy(state,family);
+      signs[i].querySelector('small').textContent=count+' at home';
+      signs[i].classList.toggle('lit',count>0);
+      return count;
+    });
+  }
   const hint=root.querySelector('[role=status]');
   const panel=root.querySelector('.meadowHelp');
   const controls=root.querySelector('.meadowActions');
@@ -222,6 +239,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     if(loo.active)return;
     if(counter.active)return;
     if (watching) return id==='exitMovies' && movies(false);
+    if (id==='cottages') return openCottages();
     if (id==='movies') return movies(true);
     if (id==='sound') {sound.toggle();showSound();return;}
     if (id==='restore' || id==='hide') {
@@ -247,6 +265,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     delete root.dataset.ready;
     root.classList.remove('meadowClear');
     document.getElementById('worldMenu').close();
+    root.querySelector('.houseSigns').hidden=true;
     controls.hidden=true;
     picker.hidden=true;
     panel.hidden=true;
@@ -256,6 +275,8 @@ export function meadow(island,state,connection,store,showMovies,light) {
     hint.textContent='World needs WebGL 2. Tap Home for Play & care or Games.';
   }
   root.onclick=e=>{
+    const house=e.target.closest('[data-cottage]');
+    if (house) return openCottages(Number(house.dataset.cottage));
     const next=e.target.closest('[data-view]')?.dataset.view;
     if (next) {
       view=next;
@@ -294,6 +315,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
   import('./meadow.min.js').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
+      signs,counts:lights(),openCottages,
       report,locationChanged,selectionChanged,view,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       openToilet:loo.open,settled:loo.settled,
@@ -310,6 +332,23 @@ export function meadow(island,state,connection,store,showMovies,light) {
     say(notice.textContent || 'Drag an apple to a friend',3600);
   }).catch(error=>{console.error(error);unavailable();});
   return {
+    select() {
+      const i=cast.findIndex(m=>m.slot===state.active);
+      cast[i].name=state.pets[state.active].name;
+      scene.select(i);
+      selectionChanged(i);
+    },
+    walk(index) {
+      scene.visit(index);
+      say('Walking up the hill · Still playing');
+    },
+    visit(slot,message) {
+      cast=players(state);
+      const index=families.findIndex(f=>f.kinds.includes(state.pets[slot].kind));
+      scene.regroup(cast,lights(),index,state.pets[slot].away);
+      selectionChanged(0);
+      say(message,5000);
+    },
     get inActivity() { return watching || counter.active || loo.active; },
     touch(parts) {
       if(paused)return;

@@ -7,7 +7,8 @@ export const millX=-47, theatreX=-24, groveX=17.5, pond=38.5, toiletX=49, cannon
 export const toiletZ=-16, toiletBase=1.65;
 export const tree=-3.45, treeDepth=-4.3;
 export const gripHeight=2.03;
-export const cottages=[-39,-11,2.6,25,60,78];
+// Nest family order, starting at the orchard.
+export const cottages=[2.6,-11,25,-39,60,78];
 export const doorstep=-12.8;
 export const spur=(x,d)=>x+1.08*Math.sin(2*Math.PI*clamp(d/doorstep,0,1));
 export const water=-.35;
@@ -214,7 +215,8 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
       p.roll-=Math.atan2(Math.sin(p.roll),Math.cos(p.roll))*Math.min(1,dt*15);
       if (goal) {
         // Pass in front of mushrooms on the way to a different destination.
-        const visit=goal.kind==='visit';
+        const arriving=goal.kind==='arrive';
+        const visit=goal.kind==='visit' || goal.kind==='depart';
         const approach=visit && Math.abs(p.x-goal.x)>2.5;
         let lane=laneAt(p.x,approach?0:goal.d);
         for (const cap of caps) {
@@ -222,9 +224,15 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
           const proximity=clamp(2.2-Math.abs(p.x-cap),0,1);
           if (proximity>0) lane=Math.max(lane,-1.8+2.86*proximity);
         }
-        const dx=(visit && !approach?spur(goal.x,p.d):goal.x)-p.x, dz=lane-p.d;
+        // Aim a short stride ahead so the walker follows each bend of the
+        // painted path instead of cutting straight across the hillside.
+        const hillside=arriving || (visit && !approach);
+        const dz=hillside?clamp(lane-p.d,-.45,.45):lane-p.d;
+        const dx=(hillside?spur(goal.x,p.d+dz):goal.x)-p.x;
         const length=Math.hypot(dx,dz);
-        const move=Math.min(length,dt*(goal.kind==='wander'?1.05:(goal.kind==='call'||goal.kind==='join')?8:Math.abs(dx)>10?7:3.35));
+        const hurry=arriving || goal.kind==='depart' || goal.kind==='call' || goal.kind==='join';
+        const speed=goal.kind==='wander'?1.05:hurry?8:Math.abs(dx)>10?7:3.35;
+        const move=Math.min(length,dt*speed);
         if (length>.02) {
           facing=Math.atan2(dx,dz+dx*(trail(p.x+.1)-trail(p.x-.1))*5);
           p.x+=dx*move/length;
@@ -238,7 +246,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
             p.y=floor(p.x,p.d)+1;
             launch(4.8,12.1,springAt(p.x,p.d));
           }
-          if (kind==='visit') {p.look=2; facing=.1; p.hop=.46; wait=4;}
+          if (kind==='visit' || kind==='arrive') {p.look=2; facing=.1; p.hop=.46; wait=4;}
           if (kind==='call' || kind==='join') {p.look=1.2; facing=0;}
         }
       } else if ((wait-=dt)<=0 && !quiet) {

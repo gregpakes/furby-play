@@ -1,17 +1,31 @@
-import { bounds, clamp, playground, trail, theatreX, pond, groveX } from './trail.js';
+import { bounds, clamp, playground, trail, theatreX, pond, groveX, doorstep } from './trail.js';
 
 // Positions are anchored to the path. The camera never enters the simulation.
 const starts=[[0,.55,-.42],[-2.04,.93,.82],[1.92,.08,-.87],[theatreX,.72,.48],[groveX,.94,-.71],[pond+.85,.28,-.64]];
 const depth=p=>trail(p.x)+p.d;
 
 export function company(size,emit,random=Math.random) {
-  const members=starts.slice(0,size).map(([x,d,yaw],i)=>{
+  function create([x,d,yaw],phase) {
     const sim=playground((kind,target)=>{
+      const i=members.indexOf(sim);
       emit(kind,i,target);
       if (kind==='hug' || kind==='bounce' || kind==='apple') cheer(i);
-    },random,{x,d,yaw,phase:i*1.37});
-    return Object.assign(sim,{clock:1.3+i*.52,cheer:null});
-  });
+    },random,{x,d,yaw,phase:phase*1.37});
+    return Object.assign(sim,{clock:1.3+phase*.52,cheer:null});
+  }
+  const members=starts.slice(0,size).map(create);
+  // Keep positions and unfinished actions attached to their original friends.
+  // Snacks also hold this array, so replace its contents in place.
+  function regroup(order,door,quiet) {
+    const next=order.map((old,i)=>{
+      if (old>=0) return members[old];
+      if (door===undefined) return create(starts[i],i);
+      const m=create([door,quiet?0:doorstep,0],i);
+      if (!quiet) m.walk(door,0,'arrive');
+      return m;
+    });
+    members.splice(0,members.length,...next);
+  }
 
   // A wave travels out from the friend who was hugged or bounced.
   function cheer(index) {
@@ -25,7 +39,7 @@ export function company(size,emit,random=Math.random) {
   function gather(x,leader) {
     // Put the caller in the middle unless the group is at the end of the
     // trail. Sort the rest by position so they cross as little as possible.
-    const gap=1.84;
+    const size=members.length, gap=1.84;
     const left=clamp(x-Math.floor(size/2)*gap,bounds(-Infinity),bounds(Infinity)-(size-1)*gap);
     const centre=Math.round((x-left)/gap);
     const line=members.filter((_,i)=>i!==leader).sort((a,b)=>a.p.x-b.p.x);
@@ -74,5 +88,5 @@ export function company(size,emit,random=Math.random) {
       }
     }
   }
-  return {members,step,gather};
+  return {members,step,gather,regroup};
 }

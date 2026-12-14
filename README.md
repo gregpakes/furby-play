@@ -8,9 +8,9 @@ Both welcome choices take you to the [main menu](https://furby-play.com/#home). 
 
 ![Furby Play main menu with World, Remote, Music, Entertainment, Games and Furbish](docs/home.webp)
 
-In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. On phones the only other buttons on the trail are **Home**, the backpack and the draggable apple. The **Backpack** opens over the current scene. Use it to switch friends, see your stars, move between places or open Movie Theatre. Every control keeps you in World.
+In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. On phones, look for **Home**, the backpack and the draggable apple around the edges of the trail. The **Backpack** opens over the current scene. Use it to switch friends, see your stars, move between places or open Movie Theatre. Choose **Cottages** to visit a family or find **Star friends**.
 
-On the main menu, choose **Play & care** for **Play**, **Care**, **Trips**, **Friends** and **Stickers**. Tap **Games** for the games library. These activities share the same progress with World.
+On the main menu, choose **Play & care** for **Play**, **Care**, **Trips** and **Stickers**. Tap **Games** for the games library. These activities share the same progress with World.
 
 | Open in Furby Play | What to try |
 | --- | --- |
@@ -19,7 +19,7 @@ On the main menu, choose **Play & care** for **Play**, **Care**, **Trips**, **Fr
 | [Play](https://furby-play.com/#play) | [Look after Pip](#what-does-my-friend-need), check supplies and play with friends. |
 | [Care](https://furby-play.com/#care) | [Visit the stations](#care) and hatch new friends. |
 | [Trips](https://furby-play.com/#trips) | [Gather supplies and repair clubs](#trips-and-clubs). |
-| [Friends](https://furby-play.com/#friends) | [Choose who plays](#friends) and see which families you’ve collected. |
+| [Cottages](https://furby-play.com/#cottages) | [Choose who plays](#cottages) and see which families you’ve collected. |
 | [Stickers](https://furby-play.com/#stickers) | [Check your rewards](#stickers-and-daily-stars). |
 | [Games](https://furby-play.com/#games) | [Earn stars in four games](#games) or play five rounds of Furby says. |
 | [Music](https://furby-play.com/#music) | Play the [Piano](#rainbow-piano) or join in with [Songs](#sing-along-with-furby). |
@@ -68,7 +68,7 @@ Open **World** and swipe sideways to explore eight places from Windmill Hill to 
 
 Friends from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
-Try the winding paths that lead away from the main trail. Tap a cottage to send your selected friend up the hillside, then tap the grass in front of you to bring them back. Friends can also wander off the main path on their own.
+Each cottage has a family sign showing how many friends are at home. Look for the lit window when someone is resting inside. Tap the cottage or its sign to meet the family. Choose **Walk up the hill** to visit the door while still playing, then tap the grass to walk back.
 
 Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your friend to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
 
@@ -151,11 +151,11 @@ After you collect two gifts from the same spot with the same friend, they may of
 - **Collect gifts** when you return. The trip finishes even if you close the app. Nothing goes into the bag until you collect it. Tap the green collection button in **Play** to jump to a finished trip.
 - Club trips make friends hungry and dirty. A friend who finishes a club trip with cleanliness at 25 or less feels poorly. They can still gather supplies. Visit **Crystals** and bring back medicine or balm. Give them either treatment from the **Care bag** before their next club trip.
 
-### Friends
+### Cottages
 
-Open **Home → Play & care → Friends** to see who’s playing. Pip starts there. Five more friends unlock at 3, 8, 15, 24 and 35 total stars. Tap a ready egg to hatch it. The [Egg nest](#care) adds 18 other friends, bringing the collection to 24. Existing hatchling stickers unlock their friends automatically. Tap **Bring in** to invite them back.
+Open **World → Backpack → Cottages** or **Home → Play & care → Cottages**. Choose **Star friends** to find Pip. Five more friends unlock at 3, 8, 15, 24 and 35 total stars. Tap a ready egg to hatch it. The [Egg nest](#care) adds 18 other friends, bringing the collection to 24. Existing hatchling stickers unlock their friends automatically. Tap **Call out** to invite them back.
 
-**Nest families** groups the 18 hatchlings into six trios. Each silhouette shows which egg colour to look for. Follow the hint above the families to earn an egg in **Care** or finish a waiting egg in the **Egg nest**. Tap **Nest families** to fold the album away and reach the friend cards.
+**Nest families** groups the 18 hatchlings into six trios. Each silhouette shows which egg colour to look for. Follow the hint above the families to earn an egg in **Care** or finish a waiting egg in the **Egg nest**. Choose any family to open its cottage. The same controls are available without WebGL through **Play & care**.
 
 Collect all three friends in a family to earn its sticker in **Home → Play & care → Stickers**. Resting friends and earlier hatches count too. A reunion brings supplies and keeps your sticker.
 
@@ -163,21 +163,19 @@ When a new friend hatches, a resident says hello. Follow the purple ring or choo
 
 ![Pip welcomes Mochi. Three empty hearts and a purple ring around Tap show where to start.](docs/welcome.png)
 
-- **Send away** gives a friend a break. If you send away the selected friend, another takes their place. At least one friend stays in **World**.
-- **Bring in** returns a friend with their progress intact. When six friends are already playing, a new arrival gives another friend a break. Only active friends join group play and the [Movie Theatre](#movie-theatre) audience.
+- **Send home** gives a friend a break. If you send the selected friend home, another takes their place. At least one friend stays in **World**.
+- **Call out** returns a friend with their progress intact. When six friends are already playing, your chosen friend stays out. Of the other five, the one who joined your collection first goes home. Look for their name when the new friend arrives. Only active friends join group play and the [Movie Theatre](#movie-theatre) audience.
 - To rename a friend, bring them in, tap their portrait, edit **Pet name** and choose **Save & play**. You can also tap the name beside the egg in **Play** to open this screen.
 
-The cards show favourite playmates and dances learned. Your save remembers which friends are away. A pair becomes **Close pals** after five shared turns and **Best friends** after twelve.
+Open **Traits** for scout progress, favourite playmates and dances learned. Your save remembers which friends are away. A pair becomes **Close pals** after five shared turns and **Best friends** after twelve.
 
-Each card shows a hint for the next discovery. Tap **Traits** to see all three. You can unlock them in any order, and earlier play counts.
+Each friend has three traits to discover. You can unlock them in any order, and earlier play counts.
 
 - Select the friend, tap **Save & play**, then use the move in their hint three times in **Home → Play & care**. Pip becomes a **Ball star** who throws a sparkling ball. Mochi becomes a **Cuddle bug** who invites friends for a group hug. Sunny becomes a **Music lover** who starts dance parties.
 - Look after a friend until they reach level 2. A **Caring** friend visits a poorly pal. The pal still needs treatment.
 - Collect three trip gifts with the same helper to reach Scout 2. An **Explorer** points out where to find their Scout speciality.
 
 Friends keep their traits when you rename them, send them away or restore a save. Their reactions in **Play** cost nothing and give no rewards. The toy keeps the personality you chose for it.
-
-![Pip’s three traits, Mochi’s Cuddle bug badge and a hint to play catch once more with Fin](docs/friends.png)
 
 <details>
 <summary>See how Pip and Sunny react while Plum is poorly in Preview</summary>
@@ -270,7 +268,7 @@ Tap the highlighted key or gently wiggle the antenna once per cue. Let go before
 
 ### Movie Theatre
 
-From World, tap the TV on the trail or choose **TV** in the phone backpack. From the main menu, choose **Entertainment**. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The friends currently in your group dance along. Choose who comes to the show in **Home → Play & care → Friends**.
+From World, tap the TV on the trail or choose **TV** in the phone backpack. From the main menu, choose **Entertainment**. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The friends currently in your group dance along. Choose who comes to the show in **Home → Play & care → Cottages**.
 
 Use the video controls to pause or rewind. If Safari waits for a second tap, press Play on the video. Tap the orange back arrow to stop a clip and return to the posters. The posters reappear automatically when a clip ends.
 

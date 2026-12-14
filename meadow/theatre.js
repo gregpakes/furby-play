@@ -135,7 +135,7 @@ export function theatre(scene,kit,actors) {
   const {group}=kit;
   const stage=group(scene,theatreX,y,z);
   const hall=group(stage);
-  const notes=music(hall,actors.length);
+  const notes=music(hall,6);
   const light={value:0},pulse={value:0};
   const curtain=new T.Mesh(new T.PlaneGeometry(90,45),new T.ShaderMaterial({
     uniforms:{light,pulse},
@@ -193,7 +193,7 @@ export function theatre(scene,kit,actors) {
   let frame,distance,rows;
   let time=0,amount=0,active=false,playing=false,shortcut=false;
   const target=new T.Vector3(),rotation=new T.Quaternion();
-  const seats=actors.map(()=>({seated:true,action:'idle',hop:0,blink:0,look:0,squash:0,delighted:0}));
+  const seats=Array.from({length:6},()=>({seated:true,action:'idle',hop:0,blink:0,look:0,squash:0,delighted:0}));
   return {
 
     get busy(){return active || amount>0;},
@@ -204,7 +204,10 @@ export function theatre(scene,kit,actors) {
       return frame;
     },
     setOpen(value,far){
-      if(value)shortcut=far;
+      if(value) {
+        shortcut=far;
+        rows=seating(frame,distance,actors.length);
+      }
       active=value;
     },
     play(value){playing=value;},

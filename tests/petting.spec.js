@@ -60,7 +60,9 @@ test('skipping a star welcome and leaving a nest welcome both keep the selected 
   await expect(page.locator('.eggReward')).toContainText('Silver sticker');
   await expect(page.locator('.eggReward')).toContainText('Next egg');
   await page.locator('.petTarget').tap();
-  await page.locator('.worldTabs [data-tab=friends]').tap();
+  await page.locator('.worldTabs [data-tab=play]').tap();
+  await page.locator('.gardenFoot .openCottages').tap();
+  await page.locator('[data-house="0"]').tap();
   await expect(page.locator('[data-friend="2"]')).toHaveAttribute('aria-pressed','true');
   await page.reload();
   await expect(page.locator('#nickname')).toHaveValue('Pebble');

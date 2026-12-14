@@ -64,12 +64,62 @@ label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 .nestHint strong,.familyPrize strong {display:block;font:600 19px Fredoka}
 #island .nestHint button {background:var(--violet);color:white;box-shadow:0 3px #5122af}
 .families {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
-.family {background:white;border-radius:18px;padding:10px 6px}
-.family h3 {display:flex;align-items:center;gap:6px;margin:0 5px 8px;font:600 19px Fredoka}
-.family h3 span {margin-left:auto;background:#eee6ff;padding:3px 10px;border-radius:18px;font-size:16px}
-.family.complete {background:#fff8df;box-shadow:inset 0 0 0 3px #ffd25e}
-.family.complete h3 span {background:#ffdf86}
-.family.complete small {display:block;color:#835010;margin-top:6px}
+#island .family {display:block;min-width:0;border-radius:18px;padding:10px 6px}
+#island .family svg {height:auto;fill:initial;stroke:none}
+#island .family .missing svg {fill:currentColor}
+#island .family.complete {background:#fff8df;box-shadow:inset 0 0 0 3px #ffd25e}
+.family .familyTitle {display:flex;align-items:center;gap:6px;margin:0 5px 8px;font:600 19px Fredoka}
+.family .familyTitle span {margin-left:auto;background:#eee6ff;padding:3px 10px;border-radius:18px;font-size:16px}
+.family.complete .familyTitle span {background:#ffdf86}
+.family small {display:block;color:#674299;margin-top:6px}
+.family.complete small {color:#835010}
+.cottageDialog {width:min(94%,870px);background:#fffaf1;text-align:center;overscroll-behavior:contain}
+.cottages {min-height:0;display:flex;flex-direction:column}
+.houseTop,.houseLinks {display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.houseTop {padding:10px 6px;background:#eee6ff;border-radius:24px}
+.houseTop h2 {flex:1;font-size:clamp(21px,3vw,30px)}
+.houseLinks {margin-bottom:12px;color:#674299}
+.houseBody {padding:12px 9px}
+.cottageDialog .houseBody {overflow:auto;overscroll-behavior:contain}
+.cottageDialog .houseTop {border-radius:0}
+#island .houseTop button,#island .houseLinks button {padding:6px 11px;font-size:16px}
+#island .houseTop [data-dismiss] {font-size:26px;width:46px}
+.cottages h3 {margin:20px 0 0;font:600 24px Fredoka}
+.cottages #naming {margin-top:10px;padding:10px;gap:8px}
+.cottages .tip {margin:10px 0 16px}
+.cottages .nestHint {margin-top:14px}
+.cottages .visitNews:not(:empty) {padding:10px;background:#ffedb6;border-radius:18px;margin-bottom:12px}
+.friends>.missing {padding:14px 6px;background:#f0eaf8;border-radius:24px;align-self:start}
+.friends>.missing svg {display:block;width:min(80%,108px);margin:auto}
+.friends>.missing b {display:block}
+.friends .profile {padding:0 6px 8px;overflow-wrap:anywhere}
+.friends .bond:empty {display:none}
+@media(max-width:560px) {
+  .cottages #naming input {flex:1}
+  .cottages #naming label {font-size:17px}
+  .cottages .houseBody {padding:10px 6px}
+  .cottages .familyAlbum {padding-inline:6px}
+  .cottages .friends {gap:12px}
+  #island .cottages .houseTop [data-all] {font-size:0}
+  .cottages .houseTop [data-all]::before {content:'‹';font-size:26px;width:24px}
+  .cottages .houseTop h2 {font-size:19px}
+  .cottages .houseLinks {font-size:14px}
+  .cottages .houseBody .residents {grid-template-columns:1fr}
+  .residents .friendCard {display:grid;grid-template-columns:minmax(0,1fr) 88px;align-items:center}
+  #island .cottages .residents [data-friend],.residents>.missing {
+    display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 5px;padding:5px;
+    text-align:left;background:transparent;border-radius:18px;font-size:16px
+  }
+  #island .cottages .residents [data-friend]>svg,.residents>.missing svg {grid-row:1/3;width:56px;height:56px}
+  .residents .traits {grid-column:1/-1}
+  .residents .traits summary {padding:9px 4px}
+  .residents .traits summary :is(small,.badges) {display:none}
+  .residents>.missing {background:#f0eaf8}
+  .residents .traits .profile {font-size:14px}
+  .residents .friendCard [data-friend] span {overflow-wrap:normal}
+  #island .cottages .friends [data-visit] {position:static;translate:none;width:auto;margin:6px 5px 10px}
+  #island .cottages .friends:not(.residents) [data-friend]>svg {align-self:center;width:80%}
+}
 .trio {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-size:14px;color:#644b82}
 .trio svg {display:block;margin:auto;width:min(100%,76px)}
 .trio b {display:block;font:600 17px Fredoka;color:var(--ink);overflow-wrap:anywhere}
