@@ -2,7 +2,7 @@
 // Disconnecting the meadow bus also silences notes scheduled ahead of time.
 export function meadowSound(enableSound,connection) {
   let ctx,bus,noise,timer,place=2,phrase=0,enabled=true,paused=false;
-  let nextNote=0,atRidge=false;
+  let nextNote=0;
   const key='furby.meadow.sound';
   try {enabled=localStorage.getItem(key)!=='off';} catch { /* Session only. */ }
   function silence() {
@@ -12,7 +12,10 @@ export function meadowSound(enableSound,connection) {
     nextNote=0;
   }
   function start() {
-    if (!enabled || paused || document.hidden || (connection.state!=='preview' && !atRidge)) return;
+    if(connection.state==='preview' || ctx)startMusic();
+  }
+  function startMusic() {
+    if(!enabled || paused || document.hidden)return;
     const audio=enableSound();
     if(!audio || (bus && ctx===audio))return;
     silence();
@@ -78,6 +81,9 @@ export function meadowSound(enableSound,connection) {
     timer=setTimeout(background,5200+Math.random()*3600);
   }
   function cue(kind,index=0) {
+    // Unlock the instrument on the actual press, even when the arch is
+    // visible from a neighbouring stop or a star hold has yet to fire.
+    if(kind==='rainbow')return startMusic();
     if (!bus || document.hidden)return;
     // The toy sings one pitch at a time. Keep the instrument and its backing
     // beat playable on screen while it sings or dances along.
@@ -184,7 +190,7 @@ export function meadowSound(enableSound,connection) {
       if(!enabled)silence();
       else start();
     },
-    location(index,ridge){if(index!==place)cue('place');place=index;atRidge=ridge;},
+    location(index){if(index!==place)cue('place');place=index;},
     pause(value){paused=value;if(value)silence();else if(ctx)start();}
   };
 }

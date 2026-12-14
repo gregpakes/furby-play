@@ -247,42 +247,44 @@ export function meadow(island,state,connection,persist,showMovies,light) {
     say(message+(gain?' +'+gain+' Egglets':'')+(earned?' +'+earned+' ★':''));
     connection.toy.respond({apple:'mouth',hug:'head',bounce:'giggle',splash:'spray'}[kind],signal);
   }
-  let singing=false,colour;
-  function stopLights() {colour?.abort();}
-  signal.addEventListener('abort',stopLights,{once:true});
+  let ridge;
+  function stopRidge() {
+    ridge?.voice.abort();
+    ridge?.light?.abort();
+    ridge=null;
+  }
+  signal.addEventListener('abort',stopRidge,{once:true});
   function ridgeCue(kind,index) {
-    const {toy}=connection;
-    if(kind==='party') {
-      toy.respond('danceMove',signal);
-      return;
-    }
-    if(kind==='slide') {
-      sound.cue(kind,index);
-      toy.respond('giggle',signal);
-      return;
-    }
     const stripe=kind==='beat'?[0,2,3,5,4,3,2,1,0,2,4,5,3,2,1,0][index]:index;
-    sound.cue(kind,stripe);
+    if(kind!=='party')sound.cue(kind,stripe);
     if(connection.state!=='connected')return;
-    // Discard superseded colours still waiting in the Bluetooth queue.
-    stopLights();
-    colour=new AbortController();
-    light([0,2,3,4,5,7][stripe],colour.signal);
+    const {toy}=connection;
+    // Only this visit owns these queued reactions. A previous note may still
+    // be finishing when the player comes back and starts another one.
+    const session=ridge??={voice:new AbortController(),singing:false};
+    const voice=session.voice.signal;
+    if(kind==='party')return toy.respond('danceMove',voice);
+    if(kind==='slide')return toy.respond('giggle',voice);
+    // Discard superseded colours independently of the song.
+    session.light?.abort();
+    session.light=new AbortController();
+    light([0,2,3,4,5,7][stripe],session.light.signal);
     if(kind==='beat') {
-      if(index===7 || index===13)toy.respond(index===7?'beatbox':'cheer',signal);
-    } else if(!singing && !toy.vocalDelay) {
-      singing=true;
-      toy.note([0,1,2,4,5,7][stripe],signal).finally(()=>singing=false);
+      if(index===7 || index===13)toy.respond(index===7?'beatbox':'cheer',voice);
+    } else if(!session.singing && !toy.vocalDelay) {
+      session.singing=true;
+      toy.note([0,1,2,4,5,7][stripe],voice).finally(()=>session.singing=false);
     }
   }
   function locationChanged(title,index,length) {
-    if(title!=='Rainbow Ridge')stopLights();
-    sound.location(index,title==='Rainbow Ridge');
+    if(title!=='Rainbow Ridge')stopRidge();
+    sound.location(index);
     root.querySelector('strong').textContent=title;
     root.querySelector('[data-meadow=left]').disabled=index===0;
     root.querySelector('[data-meadow=right]').disabled=index===length-1;
   }
   function help(show) {
+    if(show)stopRidge();
     panel.hidden=!show;
     sound.pause(paused || show);
     scene?.pause(paused || show);
@@ -325,6 +327,7 @@ export function meadow(island,state,connection,persist,showMovies,light) {
     if (counter.active) counter.close();
     if (loo.active) loo.close();
     if (hatchery.active) hatchery.close();
+    stopRidge();
     sound.silence();
     scene?.stop();
     scene=null;
@@ -385,11 +388,11 @@ export function meadow(island,state,connection,persist,showMovies,light) {
   canvas.addEventListener('pointerdown',()=>{if (scene) hint.textContent='';},{signal});
   controls.addEventListener('pointerdown',()=>{hint.textContent='';},{signal});
   // Change the version when the interface between World and the cached
-  // renderer changes. This version handles apple drags on the canvas only.
-  import('./meadow.min.js?v=4').then(({start})=>{
+  // renderer changes. This version handles Rainbow Ridge gestures and cues.
+  import('./meadow.min.js?v=5').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
-      report,locationChanged,selectionChanged,view,ridgeCue,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
+      report,locationChanged,selectionChanged,view,ridgeCue,stopRidge,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       hatchery,openToilet:pickedUp=>{hint.textContent='';loo.open(cast[selected],pickedUp);},settled:loo.settled,
       fitMovies(frame){
@@ -425,7 +428,7 @@ export function meadow(island,state,connection,persist,showMovies,light) {
       if (notice.textContent && notice.textContent!==lastNotice) say(notice.textContent,5500);
       lastNotice=notice.textContent;
       paused=value;
-      if(paused)stopLights();
+      if(paused)stopRidge();
       counter.pause(value);
       hatchery.pause(value);
       sound.pause(value || !panel.hidden || watching);

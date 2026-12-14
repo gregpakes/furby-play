@@ -13,7 +13,7 @@ import { foodCannon } from './cannon.js';
 import { eggMachine } from './egg-machine.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,selectionChanged,view,ridgeCue,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,hatchery}) {
+export function start(canvas,cast,{report,locationChanged,selectionChanged,view,ridgeCue,stopRidge,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,hatchery}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -135,6 +135,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     return closest;
   }
   function focus(x) {
+    // Cancel pending Bluetooth writes as soon as navigation starts.
+    if(x!==cam && Math.abs(x-ridgeX)>=4)stopRidge();
     dirty=true;
     follow=false;
     velocity=0;
@@ -146,6 +148,9 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     focus(x);
   }
   function visit(x,open,earlyPickup=false) {
+    // The player can touch the rainbow and enter the Egg Machine without
+    // moving the camera far enough to change the current place.
+    if(x!==ridgeX)stopRidge();
     pickedUp=earlyPickup;
     focus(x);
     // Shortcuts can start anywhere in World. Cut to the destination
@@ -324,10 +329,12 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     const g=gesture={id:e.pointerId,q,cam,pick:target!==-1,side,snack,unit,pan:panScale(w,unit),samples:[q]};
     if(g.pick || snack)return;
     const stripe=stripeAt(q);
+    if(!stripe && !places.starAt(ray.ray))return;
+    cue('rainbow');
     if(stripe) {
       g.playing=true;
       playStripe(g,stripe);
-    } else if(places.starAt(ray.ray)) {
+    } else {
       g.star=true;
       g.timer=setTimeout(()=>startParty(g),partyHold);
     }

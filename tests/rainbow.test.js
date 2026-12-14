@@ -49,6 +49,19 @@ test('every visible stripe plays separately, leaving the star and path free',()=
   }
 });
 
+test('portrait camera distances keep the full slide visible at three distinct sizes',()=>{
+  for(const aspect of [390/844,320/568,768/1024]) {
+    const widths=['close','wide','far'].map(view=>{
+      const camera=new PerspectiveCamera(33,aspect,.1,150);
+      frameTrail(camera,ridgeX,cameraDepth(aspect,view),0);
+      const edge=new Vector3(ridgeX+radius(0)+.196,arch.y+1,arch.z).project(camera);
+      assert.ok(edge.x<1);
+      return edge.x;
+    });
+    assert.ok(widths[0]>widths[1]*1.05 && widths[1]>widths[2]*1.05, widths.join(', '));
+  }
+});
+
 test('a drop rides either half of the rainbow, bounces off the clouds and lands on the trail',()=>{
   for(const side of [-1,1]) {
     const {members,ridge,cues,events,run}=visit();

@@ -3079,17 +3079,17 @@ test('Escape cancels the next destination while the camera leaves the Food Canno
   await expect(view.locator('.meadowToilet')).toBeHidden();
 });
 
-test('Rainbow Ridge plays a sweep, lights a connected antenna and reacts to a party and slide',async({page})=>{
+async function connectedRainbow(page,width,steps) {
   test.setTimeout(120000);
-  await page.setViewportSize({width:540,height:390});
+  await page.setViewportSize({width,height:390});
   await page.emulateMedia({reducedMotion:'reduce'});
   await mockBluetooth(page);
   await page.locator('#primary [data-page=world]').tap();
-  if(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')))return;
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'World requires WebGL 2');
   const view=page.locator('#meadow');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:45000});
-  for(let i=0;i<6;i++)await page.keyboard.press('ArrowRight');
-  await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
+  for(let i=0;i<steps;i++)await page.keyboard.press('ArrowRight');
+  await expect(view.locator('strong')).toHaveText(steps===6?'Rainbow Ridge':'Egg Machine');
   const writes=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]!==32));
   await page.evaluate(()=>{
     calls.writes=[];
@@ -3105,6 +3105,45 @@ test('Rainbow Ridge plays a sweep, lights a connected antenna and reacts to a pa
       return source;
     };
   });
+  return {view,writes};
+}
+
+test('a connected rainbow sweep plays every pitch from the Egg Machine view',async({page})=>{
+  const {view,writes}=await connectedRainbow(page,844,5);
+  // The left side of the arch is visible before the camera reaches the ridge.
+  await page.mouse.move(690,169);
+  await page.mouse.down();
+  await page.mouse.move(726,200);
+  await page.mouse.up();
+  await expect(view.locator('strong')).toHaveText('Egg Machine');
+  await expect.poll(writes,{timeout:15000}).toContainEqual([20,145,0,255]);
+  expect(await page.evaluate(()=>pitches.filter(f=>f<=1046.5))).toEqual([523.25,587.33,659.25,784,880,1046.5]);
+});
+
+test('leaving Rainbow Ridge drops singing queued behind a slow antenna write',async({page})=>{
+  const {view,writes}=await connectedRainbow(page,540,6);
+  await page.evaluate(()=>{
+    window.beforeWrite=([command])=>{
+      if(command===20)return new Promise(resolve=>{window.releaseLight=resolve;});
+    };
+  });
+  await page.mouse.click(270,121);
+  await page.waitForFunction(()=>!!window.releaseLight);
+  await page.keyboard.press('ArrowLeft');
+  await expect(view.locator('strong')).toHaveText('Egg Machine');
+  // A head pat goes through the same GATT queue, after any lingering notes.
+  await page.evaluate(()=>{
+    window.beforeWrite=undefined;
+    releaseLight();
+    report([33,0,0]);
+    report([33,0,1]);
+  });
+  await expect.poll(writes,{timeout:15000}).toContainEqual([19,0,1,0,0,0]);
+  expect((await writes()).some(b=>b[0]===19 && b[2]===71)).toBe(false);
+});
+
+test('Rainbow Ridge plays a sweep, lights a connected antenna and reacts to a party and slide',async({page})=>{
+  const {view,writes}=await connectedRainbow(page,540,6);
   // In Wide, the crown of the arch is directly above the star.
   await page.mouse.move(270,121);
   await page.mouse.down();

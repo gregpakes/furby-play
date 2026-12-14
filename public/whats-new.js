@@ -5,7 +5,7 @@ export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${petArt(1)}
     <div><h4>Play the rainbow</h4>
-      In <b>World → Rainbow Ridge</b>, tap or swipe the colours to make music, drop a friend onto the rainbow for a slide or hold the golden star for a dance party.
+      In <b>World</b>, tap or swipe the rainbow from any angle to play music, drop a friend onto it for a slide or hold the golden star at <b>Rainbow Ridge</b> for a dance party.
       Friends slide on their own too, and a connected Furby lights up, sings, giggles and dances along!
     </div>
   </section>
