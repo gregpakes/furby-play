@@ -3,20 +3,21 @@ import { shapes, glint } from './shapes.js';
 import { friend, seatPose } from './friend.js';
 import { scenery } from './scenery.js';
 import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt, inPond,
-  ridgeX, millX, eggX, cannonX, toiletX, bathX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap, pondSpring } from './trail.js';
+  ridgeX, millX, libraryX, eggX, cannonX, toiletX, bathX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap, pondSpring } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { theatre } from './theatre.js';
 import { rainbow } from './rainbow.js';
 import { company } from './company.js';
 import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
+import { library } from './library.js';
 import { eggMachine } from './egg-machine.js';
 import { closeUp } from './close-up.js';
 import { bathWalk } from './bath-walk.js';
 import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,travelChanged,selectionChanged,view,ridgeCue,stopRidge,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
+export function start(canvas,cast,{report,locationChanged,travelChanged,selectionChanged,view,ridgeCue,stopRidge,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -44,19 +45,28 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   const stage=theatre(scene,kit,actors);
   const cannon=foodCannon(scene,kit,served,leverPosition);
   const loo=toilet(scene,kit,settled);
+  const shelves=library(scene,kit);
   const machine=eggMachine(scene,kit,hatchery,project);
   machine.set('',hatchery.contents());
   const bath=cleaningStation(scene,kit,bathAction);
   const bather=bathWalk(members,bath.seat,bathReady);
   const profile=closeUp();
-  const inRoom=()=>profile.busy || stage.busy || cannon.busy || loo.busy || machine.busy || bather.busy;
+  const inRoom=()=>reading || profile.busy || stage.busy || cannon.busy || loo.busy || machine.busy || bather.busy;
   const {animate,impact,places,apples}=scenery(scene,kit);
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
   let visitor=0,pickedUp=false,wasTravelling=false;
+  let reaction,tailPending=false;
+  // Start at the door while reading, or on the path if the book already closed.
+  if (startAtLibrary) members[visitor].journey(libraryX,!reading,true);
   const travelling=()=>['approach','depart'].includes(members[current].destination);
+  function cancelReaction() {
+    reaction=null;
+    tailPending=false;
+  }
   function choose(index) {
     if (index===current && members[index].p===p) return;
+    cancelReaction();
     members[current].cancelJourney();
     current=index;
     ({p,walk,greet,hold,launch}=members[index]);
@@ -88,7 +98,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   const waterDrop=new T.MeshLambertMaterial({color:0xb5faff});
   const glitter=sparks[0].material;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let last=0,frame,paused=false,stopped=false,gesture,aim=0,cam=0,follow=false,velocity=0;
+  let last=0,frame,paused=false,stopped=false,gesture,aim=startAtLibrary?libraryX:0,cam=aim,follow=false,velocity=0;
   let w,h,ratio,depth,previousStop=-1,slow=0,period=0,look=0,lift=0;
   const projected=new T.Vector3(), cursor=new T.Vector2(), ray=new T.Raycaster();
   const controller=new AbortController();
@@ -152,6 +162,12 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     aim=bounds(x);
     if(reduced.matches)cam=aim;
   }
+  function frameReaction() {
+    // A long pan can outlast the entire pose. Cut to an off-screen friend
+    // before the first frame, keeping any existing walk or flight in follow.
+    if (!follow) focus(p.x);
+    if (Math.abs(feet().x-w/2)>w*.4) cam=aim=p.x;
+  }
   function browse(x) {
     members[current].cancelJourney();
     focus(x);
@@ -160,11 +176,12 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     // The player can touch the rainbow and enter the Cleaning Station without
     // moving the camera far enough to change the current place.
     if(x!==ridgeX)stopRidge();
+    cancelReaction();
     pickedUp=earlyPickup;
     focus(x);
     // Shortcuts can start anywhere in World. Cut to the destination
     // for long trips so the friend walks into view on the correct trail.
-    if ((x===theatreX || x===eggX || caps.includes(x)) && Math.abs(cam-x)>10) cam=x;
+    if ((x===theatreX || x===libraryX || x===eggX || caps.includes(x)) && Math.abs(cam-x)>10) cam=x;
     visitor=current;
     members[current].journey(x,false,reduced.matches,()=>{
       focus(x);
@@ -181,10 +198,11 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     if (gesture || stopped || paused || profile.busy) return;
     if (id==='cancel') return members[current].cancelJourney();
     // The trail buttons return while the camera is still pulling back.
-    if (inRoom() && !['left','right','find','next','inspect','toilet','cannon','eggs','bath','movies'].includes(id)) return;
+    if (inRoom() && !['left','right','find','next','inspect','toilet','cannon','eggs','bath','movies','library'].includes(id)) return;
     // Travel and selection don't interrupt the last part of a bite. The
     // snack keeps its original recipient even when switching quickly.
     if (food.busy && !['left','right','next','find'].includes(id)) return;
+    cancelReaction();
     dirty=true;
     if (id==='left'||id==='right') {
       const i=clamp(nearest(aim)+(id==='left'?-1:1),0,stops.length-1);
@@ -195,6 +213,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     } else if (id==='inspect') openFriend();
     else if (id==='find') {focus(p.x);follow=travelling();}
     else if (id==='call') {focus(cam);gather(cam,current);cue('call');}
+    else if (id==='library') visit(libraryX,openLibrary);
     else if (id==='bath') {
       if(Math.abs(cam-bathX)<2)openBath();
       else browse(bathX);
@@ -212,7 +231,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
       if(Math.abs(cam-cannonX)<2)visit(cannonX,openCannon);
       else browse(cannonX);
     }
-    else if (id==='hug') {focus(p.x);greet();}
+    else if (id==='hug') {frameReaction();greet();}
     else if (id==='apple') {walk(tree+.82,.12,'apple');follow=true;}
     else if (id==='pond') {walk(pond,.14,'swim');follow=true;}
     else if (id==='bounce') {
@@ -238,11 +257,12 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   }
   // Wait for the completed click or its synthetic touch click can also
   // hit a poster or a care button that was just revealed.
-  let screenTap=false,friendTap=false;
+  let entrance,friendTap=false;
   canvas.addEventListener('click',()=>{
-    if (screenTap) action('movies');
+    if (entrance) action(entrance);
     if (friendTap && !inRoom() && !paused) openFriend();
-    screenTap=friendTap=false;
+    entrance=null;
+    friendTap=false;
   },{signal});
   function pointRay(q) {
     cursor.set(q.x/w*2-1,1-q.y/h*2);
@@ -251,7 +271,8 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   }
   function tap(q) {
     pointRay(q);
-    if (stage.hit(ray)) {screenTap=true;return;}
+    if (stage.hit(ray)) {entrance='movies';return;}
+    if (shelves.hit(ray.ray)) {entrance='library';return;}
     if (bath.hit(ray.ray)) return openBath();
     if (loo.hit(ray.ray)) return visit(toiletX,openToilet);
     if (machine.hit(ray)) return visit(eggX,hatchery.open);
@@ -342,7 +363,9 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
       }
       return;
     }
-    screenTap=friendTap=false;
+    cancelReaction();
+    entrance=null;
+    friendTap=false;
     e.currentTarget.setPointerCapture(e.pointerId);
     const q=point(e);
     browse(cam);
@@ -483,16 +506,18 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     last=now;
     const dt=Math.min(elapsed,.1);
     frame=requestAnimationFrame(render);
+    if (reading && !dirty) return;
     // Reduced motion leaves the audience still. Let the native video play
     // without repainting the entire theatre behind each frame.
-    if (reduced.matches && !dirty && !places.glowing() && !ridge.party && !cannon.moving && !loo.moving && (inRoom() ||
+    if (reduced.matches && !dirty && !reaction && !places.glowing() && !ridge.party && !cannon.moving && !loo.moving && (inRoom() ||
         (!gesture && !follow && lift<.001 && !food.busy && members.every(({p})=>
           p.action==='idle' && !p.delighted && p.squash<.001)))) return;
     if (!prepareFrame(elapsed)) return;
     dirty=false;
+    if (reaction && (reaction.age+=dt)>=reaction.duration) reaction=null;
     const atRidge=!inRoom() && Math.abs(aim-ridgeX)<4 &&
       (Math.abs(cam-ridgeX)<4 || ridge.party || ridge.riding);
-    ridge.step(dt,atRidge,reduced.matches,gesture || food.busy || travelling());
+    ridge.step(dt,atRidge,reduced.matches,gesture || reaction || food.busy || travelling());
     // Substeps keep collisions stable when a frame runs late.
     for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches);
     if (follow) {
@@ -519,7 +544,13 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     const stop=nearest(cam);
     if (stop!==previousStop) { previousStop=stop;locationChanged(stops[stop][1],stop,stops.length); }
     profile.update(camera,p,dt,reduced.matches,w,h);
-    const night=stage.update(camera,dt,reduced.matches);
+    const night=stage.update(camera,dt,reading || reduced.matches);
+    if (reading) {
+      for (const actor of actors) actor.visible=false;
+      shelves.read(camera);
+      renderer.render(scene,camera);
+      return;
+    }
     const counter=cannon.update(camera,dt,reduced.matches,night>.5);
     const zoom=bather.update(camera,dt,reduced.matches);
     bath.update(camera,dt,reduced.matches,night>.5 || counter>.46,zoom);
@@ -562,7 +593,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
         const pose=ridge.pose(p,i,reduced.matches);
         if(pose.action==='sliding' && !reduced.matches)
           places.sparkle(projected.set(pose.x,pose.y+.23,trail(pose.x)+pose.d));
-        actors[i].pose(pose,reduced.matches,p.look || reduced.matches?0:interest,i===current);
+        actors[i].pose(pose,reduced.matches,p.look || reduced.matches?0:interest,i===current,i===current?reaction:null);
       }
     }
     places.drawRidge(dt,ridge.party,gesture?.star && !gesture.party,reduced.matches);
@@ -575,6 +606,19 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   observer.observe(canvas);
   render(performance.now());
   return {action,
+    // A brief expression overlays the selected friend's movement without
+    // replacing a walk, cancelling a bite or changing the flight path.
+    react(part) {
+      // Bluetooth reports a hold later, even if the pull began in Help
+      // or with another friend. Only extend a pull accepted on this trail.
+      if (part==='heldTail' && !tailPending) return false;
+      if (part==='tail' || part==='heldTail') tailPending=false;
+      if (gesture || stopped || paused || inRoom() || travelling() || food.busy) return false;
+      if (part==='tail') tailPending=true;
+      frameReaction();
+      reaction={part,age:0,duration:part==='rock'||part==='heldTail'?1.8:1.2};
+      return true;
+    },
     visit(place,index,earlyPickup) {
       if (gesture) release({pointerId:gesture.id});
       food.reset();
@@ -638,6 +682,13 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
       cannon.set(phase,item,taste,action);
     },
     counterDrag(value){cannon.drag(value);dirty=true;},
+    library(value){
+      if (gesture) release({pointerId:gesture.id});
+      reading=value;
+      dirty=true;
+      if (!value) leave(libraryX);
+      last=0;
+    },
     movies(value){
       if (gesture) release({pointerId:gesture.id});
       food.reset();
@@ -649,6 +700,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
       if (paused===value || stopped) return;
       paused=value;
       if (paused) {
+        cancelReaction();
         bath.cancel();
         cancelAnimationFrame(frame);
         if (gesture) release({pointerId:gesture.id});

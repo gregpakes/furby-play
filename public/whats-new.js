@@ -9,6 +9,18 @@ export const updates = `
       Friends slide on their own too, and a connected Furby lights up, sings, giggles and dances along!
     </div>
   </section>
+  <section><img src="menu/furbish.webp" loading="lazy" alt="">
+    <div><h4>Visit the Library</h4>
+      In <b>World</b>, go one stop left from <b>Apple Orchard</b> to find the Library in its own clearing.
+      Tap the building with the book roof to search the Furbish <b>Dictionary</b> or try a round of <b>Practice</b>.
+    </div>
+  </section>
+  <section>${petArt(2)}
+    <div><h4>Tickles on the trail</h4>
+      In <b>World</b>, tap <b>Connect Furby</b> and tickle your toy’s tummy, squeeze a side or gently tilt it.
+      Even if you’ve explored further down the trail, your selected friend comes into view to giggle, snuggle up or lean with you!
+    </div>
+  </section>
   <section>${petArt(2)}
     <div><h4>From bubbles to movies</h4>
       In <b>Care</b>, pat Furby’s head again after shampooing to grow the bubbles.

@@ -2,12 +2,13 @@
 const tunes={
   'Windmill Hill':[392,494,587,784],
   'Movie Theatre':[440,523,659,523],
+  'Library':[523,392,494,587,523],
   'Apple Orchard':[523,659,784,659,587],
   'Mushroom Grove':[587,784,988,880],
   'Toilet':[494,587,740,587],
   'Food Cannon':[523,659,784,1046],
   'Egg Machine':[587,740,880,1175],
-  'Cleaning Station':[659,784,988,1175,784],
+  'Cleaning Station':[523,698,880,698],
   'Rainbow Ridge':[659,784,988,1175,784]
 };
 

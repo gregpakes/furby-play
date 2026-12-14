@@ -1,4 +1,4 @@
-import { clamp, level, trail, theatreX, toiletX, ridgeX } from './trail.js';
+import { clamp, level, trail, libraryX, theatreX, toiletX, ridgeX } from './trail.js';
 
 // Keep the lens and the position of the ground underfoot consistent. Dolly
 // back on narrow screens so the three friends fit across the opening shot.
@@ -20,7 +20,8 @@ export function frameTrail(camera,x,depth,lift) {
   // for Wide and Far. Clamping each view separately collapses them on phones.
   const extraWidth=21/camera.aspect-7-cameraDepth(camera.aspect,'close');
   depth+=arch*Math.max(0,20-depth,extraWidth);
-  camera.position.set(x+(1-rise-arch)*3.94*Math.sin(x*.183),level(x)*.42+lift+.283*depth+1.38*rise,z*.39+depth);
+  const library=clamp(1-Math.abs(x-libraryX)/6,0,1);
+  camera.position.set(x+(1-rise-arch-library*library*(3-2*library))*3.94*Math.sin(x*.183),level(x)*.42+lift+.283*depth+1.38*rise,z*.39+depth);
   const marquee=clamp(1-Math.abs(x-theatreX)/7,0,1);
   camera.lookAt(x,y+.154*depth+.93*marquee*marquee*(3-2*marquee)+.96*rise+arch*(.79-.14*Math.max(0,depth-20.5)),z);
   camera.updateMatrixWorld();
