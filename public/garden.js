@@ -1,4 +1,4 @@
-import { petArt } from './art.js';
+import { residentArt } from './art.js';
 import { favouritePal, gardenFriends, need, wish } from './progress.js';
 import { assignment, familiarPlaces, places, sources, specialty } from './village.js';
 import { friendTraits } from './traits.js';
@@ -38,8 +38,8 @@ export function gardenMarkup(state,connected) {
     <div class="sky"><div class="bubble" role="status"></div></div>
     <div class="lawn" data-count="${count}">
       ${rows.map(row=>`<div class="playmates">${row.map(i=>
-        `<button class="buddy" data-pal="${i}" aria-pressed="${i===state.active}"
-          ${i===state.active?'data-pet':''}>${petArt(state.pets[i].kind)}<span></span><em aria-hidden="true"></em></button>`
+        `<button class="buddy" data-pal="${i}" data-clean="${state.pets[i].clean}" aria-pressed="${i===state.active}"
+          ${i===state.active?'data-pet':''}>${residentArt(state.pets[i])}<span></span><em aria-hidden="true"></em></button>`
       ).join('')}</div>`).join('')}
       <div class="beachBall" aria-hidden="true"></div>
       <div class="gardenEffect" aria-hidden="true"></div>
@@ -83,6 +83,10 @@ export function gardenView(root,state,initial,{quiet,arrival,declined}) {
     }
     for (const i of present) {
       const pal=pals[i];
+      if (pal.dataset.clean!==String(pets[i].clean)) {
+        pal.dataset.clean=pets[i].clean;
+        pal.querySelector('svg').outerHTML=residentArt(pets[i]);
+      }
       const request=need(pets[i]);
       pal.querySelector('em').textContent=thoughts[request] || '';
       if (request) pal.setAttribute('aria-description',wish(pets[i]));

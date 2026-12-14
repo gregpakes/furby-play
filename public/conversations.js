@@ -1,4 +1,4 @@
-import { favouriteMove, worldKey } from './progress.js';
+import { favouriteMove, need, worldKey } from './progress.js';
 
 const setting = 'furby.conversations';
 const idleDelay = 45000;
@@ -6,12 +6,24 @@ const promptSpacing = 90000;
 const responseWindow = 18000;
 const motionGuard = 4500;
 const requests = {
+  bath:  {ask:'askShower',text:'Shower? Pat my head', touch:'head'},
   food:  {ask:'hungry',  text:'Snack? Press tongue',   touch:'mouth',   answer:'thanks',   reply:'Thank you!'},
   hug:   {ask:'askHug',  text:'Cuddle? Pat my head',   touch:'head',    answer:'cuddle',   reply:'Hugs!'},
   catch: {ask:'askCatch',text:'Catch? Tap my tummy',   touch:'tummy',   answer:'catchBall',reply:'Nice catch!'},
   dance: {ask:'invite',  text:'Dance? Wiggle antenna',touch:'antenna', answer:'encore',   reply:'Woohoo!'}
 };
 const contact = ['head','mouth','tail','side','tummy','antenna','heldTail'];
+
+// A request follows the resident across Play and World for this session.
+// Hearing it never spends a supply, awards care or changes the save.
+const lastShower=new WeakMap();
+export function askForShower(pet) {
+  if(!pet || need(pet)!=='clean')return false;
+  const now=performance.now();
+  if(now-(lastShower.get(pet)??-Infinity)<600000)return false;
+  lastShower.set(pet,now);
+  return true;
+}
 
 export function suggestion(pet,index,previous) {
   const favourite = favouriteMove(pet,index);
@@ -81,7 +93,7 @@ export function conversations(connection,island,mode,personality) {
       clearBubble=display(button);
     } else {
       const pet = island.friend();
-      const kind = suggestion(pet,island.index,previous.get(pet));
+      const kind = island.visible && askForShower(pet)?'bath':suggestion(pet,island.index,previous.get(pet));
       previous.set(pet,kind);
       const request = requests[kind];
       pending = {kind,pet,started:now};

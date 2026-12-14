@@ -18,13 +18,13 @@ export function seatPose(p,seat,k,arc) {
     pitch:(seat.pitch??0)*k,size:1+(seat.size-1)*k};
 }
 
-export function friend(scene,shapes,{coat,accent,style,nest}) {
+export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
   const {part,egg,group}=shapes;
   const character=group(scene),root=group(character),body=group(root);
   const ball=(parent,c,x,y,z,w,h=w,d=w,shine=false)=>part(parent,w<.14?shapes.round:egg,c,x,y,z,w,h,d,shine);
   const shade=shadow(character);
   const marker=part(character,shapes.ring,0xffe55c,0,0,0,.81,.59,.65);
-  const fleece=plush(coat,accent,style);
+  const {fleece,coatColour}=plush(coat,accent,style);
   body.add(fleece);
   // Root the antenna in the fleece, behind the forehead crest.
   part(body,shapes.stem,0xffd4ef,0,.78,0,.052,.3,.052,true);
@@ -110,6 +110,10 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46);
     const bob=walk?Math.abs(step)*.095:jump;
     const breath=.019*Math.sin(3.1*t);
+    const wind=p.wind||0, puff=p.puff||0;
+    if(pet)coatColour(pet.clean,p.rinse);
+    fleece.scale.set(1+.18*puff,1+.17*puff,1);
+    crown.scale.setScalar(1+.34*wind+.46*puff);
     const size=p.seated?p.size??.64:1;
     root.scale.setScalar(size);
     root.position.set(p.x,p.y+.82*size+bob+(p.wet?.055*Math.sin(5*t):0),trail(p.x)+p.d);
@@ -129,8 +133,8 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     tail.position.set(p.showTail?-.22:0,-.255,p.showTail?-.65-.13*stretch:-.497);
     tail.scale.setScalar(p.showTail?1.88:1);
     tail.scale.z+=1.04*stretch;
-    crown.rotation.z=.13*Math.sin(t*3.7)+step*.18;
-    jaw.rotation.x=p.offer?.91:p.action==='eating'?.41+.38*Math.sin(t*18):happy||held||flying?.56:.04;
+    crown.rotation.z=.13*Math.sin(t*3.7)+step*.18+wind*(.69+.38*Math.sin(t*30));
+    jaw.rotation.x=wind?.91:p.offer?.91:p.action==='eating'?.41+.38*Math.sin(t*18):happy||held||flying?.56:.04;
     const glance=curious?.13*Math.tanh(6*Math.sin(t*1.78+style)):0;
     const gaze=clamp((p.offer?.look??attention)*.22+glance,-.2,.2);
     const height=p.offer||held?.13:walk?-.09:curious?.091*Math.sin(t*2.1):-.025;
@@ -139,7 +143,8 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
       const s=i?1:-1;
       const twitch=quiet?0:Math.max(0,Math.cos(t*2.45+i*1.8))**24;
       ear.rotation.z=-s*(angle+(p.offer?-.35:held?.41:0)+.071*Math.sin(t*3+i)+.27*twitch+step*.11+jump*.74);
-      ear.rotation.x=-.08+.1*Math.sin(t*3+i);
+      ear.rotation.z+=wind*(.6+.42*Math.cos(t*25+i))+s*puff*.57;
+      ear.rotation.x=-.08+.1*Math.sin(t*3+i)-wind*.47;
       ear.rotation.y=s*(.34+.11*Math.sin(t*2+i));
       const pinned=held && p.ear===s;
       ear.scale.y=pinned?1.17+.17*Math.abs(swing):1;
