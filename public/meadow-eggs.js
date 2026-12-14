@@ -14,7 +14,7 @@ export function hatcheryArt(icon) {
       <div><button data-spin>Turn crank</button>
       <button data-station="bounce">Bounce +${rates.splash}</button>
       <button data-earn></button><button data-nest></button>
-      <button data-rename>Pet name</button></div>
+      <button data-rename>Furbling name</button></div>
     </div>
   </section>`;
 }

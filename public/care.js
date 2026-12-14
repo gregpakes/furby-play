@@ -13,7 +13,7 @@ const cues = {
   tummy:['Tickle Furby’s tummy!', 'Tickle', 'askBelly', 'spray'],
   mouth:['Fruit stuck! Press Furby’s tongue.', 'Press tongue', 'stuck', 'spit'],
   head:['Brain freeze! Pat Furby’s head.', 'Pat head', 'patPlease', 'better'],
-  side:['Lift Furby above the toilet!', 'Help Furby go', 'squeezePlease', 'strain'],
+  side:['Lift Furby above the toilet!', 'Help Furbling go', 'squeezePlease', 'strain'],
   tap:['Pat Furby’s head or tap the egg!', 'Tap egg', 'crack', 'crack']
 };
 const action = (key,label) => `<button class="doCare" data-do="${key}">${label}</button>`;
@@ -123,7 +123,7 @@ export function startCare(root, id, state, connection, light, store, welcome) {
     `<button data-dish="${key}" aria-pressed="${key===food}"><span>${symbol}</span>${label}</button>`).join('');
   function pick(key='') {
     food = key;
-    scene(key?'loaded':'pick',key ? recipes[key][1]+' loaded!' : 'Pick a treat for Furby!',launcher(),
+    scene(key?'loaded':'pick',key ? recipes[key][1]+' loaded!' : 'Pick a treat for your Furbling!',launcher(),
       `<div class="tray">${shelf()}</div>`);
     if (key) {
       props.insertAdjacentHTML('beforeend',action('launch','Launch! ↓'));
@@ -254,7 +254,7 @@ export function startCare(root, id, state, connection, light, store, welcome) {
     scene('hatched',baby.name+' hatched! +'+earn+' ★',
       `<div class="baby">${residentArt(baby)}</div><div class="basket">${icon('nest')}</div>`+sparkles(),
       '<button data-page="world">Play together</button>'+next,
-      `${treasures[tier]} · Joined your friends! Reunion gift · +2 supplies`);
+      `${treasures[tier]} · Back with your Furblings! Reunion gift · +2 supplies`);
     if (resting!==undefined) foot.append(' '+state.pets[resting].name+' went home to rest.');
   }
   function touch(parts) {

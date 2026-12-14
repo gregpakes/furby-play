@@ -19,14 +19,14 @@ const trailActions={
   'Windmill Hill':['Tap the sails','Pat the head to hug'],
   'Movie Theatre':['Tap the TV','Pat the head to hug'],
   'Library':['Tap the Library to read','Pat the head to hug'],
-  'Apple Orchard':['Drag an apple to a friend','Press the tongue to feed'],
+  'Apple Orchard':['Drag an apple to a Furbling','Press the tongue to feed'],
   'Mushroom Grove':['Tap a mushroom','Wiggle the antenna to bounce'],
-  'Lily Pond':['Tap the water to swim','Lift to toss your friend'],
+  'Lily Pond':['Tap the water to swim','Lift to toss your Furbling'],
   'Toilet':['Tap the toilet','Press the tongue to feed'],
   'Food Cannon':['Tap the cannon','Press the tongue to feed'],
   'Egg Machine':['Tap the Egg Machine','Pat the head to hug'],
   'Cleaning Station':['Tap the shower','Pat the head to hug'],
-  'Rainbow Ridge':['Tap the rainbow or star','Lift to toss your friend']
+  'Rainbow Ridge':['Tap the rainbow or star','Lift to toss your Furbling']
 };
 
 const paths={
@@ -73,8 +73,10 @@ function players(state,previous=[]) {
   // Guests can finish a meal and flush during this visit, independently
   // of the shared Care save and of each other.
   for (const friend of cast) {
-    if (friend.slot===undefined) friend.guestPlay=previous.find(m=>m.slot===undefined && m.name===friend.name)?.guestPlay ??
-      {pending:'',step:0,meal:'',flush:false};
+    if (friend.slot!==undefined) continue;
+    const guest=previous.find(m=>m.slot===undefined && m.name===friend.name);
+    friend.guestPlay=guest?.guestPlay ?? {pending:'',step:0,meal:'',flush:false};
+    friend.guest=guest?.guest;
   }
   return cast;
 }
@@ -82,7 +84,7 @@ function players(state,previous=[]) {
 export function meadow(island,state,connection,persist,showMovies,light,{openCottages,showLibrary,startAtLibrary,onLibraryExit}) {
   let cast=players(state);
   island.innerHTML=`<section id="meadow" aria-label="World">
-    <canvas aria-label="Tap a friend to see their needs and play, or press I for your selected friend. Swipe to explore." tabindex="0"></canvas>
+    <canvas aria-label="Tap a Furbling to see their needs and play, or press I for your selected Furbling. Swipe to explore." tabindex="0"></canvas>
     <div class="houseSigns">${homes.map((f,i)=>`<button hidden data-cottage="${i}"><span>${f.icon} ${f.name}</span><small></small></button>`).join('')}</div>
     <section class="bedroom" aria-labelledby="roomTitle" hidden>
       <div class="roomBar"><button data-outside>‹ World</button><h2 id="roomTitle"></h2><button data-family>Family</button></div>
@@ -98,7 +100,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     <button class="meadowPick" data-meadow="next"><span></span>${icon('right')}</button>
     <div class="meadowActions">
       <button id="worldMenuButton" disabled aria-label="Backpack" title="Backpack" aria-haspopup="dialog" aria-controls="worldMenu">${icon('bag')}</button>
-      ${control('find','Find friend')}${control('call','Call everyone here')}
+      ${control('find','Find Furbling')}${control('call','Call everyone here')}
     </div>
     <!-- The Backpack copies the icons and labels and forwards clicks here. -->
     <div hidden>${control('cottages','Cottages')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
@@ -143,21 +145,21 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
         <button data-view="wide">Wide</button>
         <button data-view="far">Far</button>
       </fieldset>
-      <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with friends. Tap Home for Play &amp; care and Cloud saves.</p>
-      <p>Look for <b>Screen</b> and <b>Furby</b> tips as you play. On the trail, press the tongue to feed, pat the head for a hug, wiggle the antenna to bounce, or lift Furby to toss your friend.</p>
-      <p>Swipe to explore. Tap a cottage to see the bedroom. Choose Walk in, then Tuck in. Use Family to call friends out or send them home. Lift a friend by either ear and flick to throw.</p>
-      <p>Tap a friend or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
-      <p>Choose Go to bed for a walk home. Look for 💤 on the sign. At zero energy friends nap right on the trail. Everyone wakes up on their own.</p>
-      <p>Try tickling your toy’s tummy or tilting it gently. Watch the friend with the golden ring!</p>
-      <p>Tap the tree in Apple Orchard or drag an apple from a branch to a friend. Open the Backpack for Hug and Bounce.</p>
-      <p>Thought bubbles show what each friend needs. Try the Cleaning Station for a wash, tap a sleepy friend for Nap or find medicine in Home → Play &amp; care → Care bag.</p>
+      <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with Furblings. Tap Home for Play &amp; care and Cloud saves.</p>
+      <p>Look for <b>Screen</b> and <b>Furby</b> tips as you play. On the trail, press the tongue to feed, pat the head for a hug, wiggle the antenna to bounce, or lift Furby to toss your Furbling.</p>
+      <p>Swipe to explore. Tap a cottage to see the bedroom. Choose Walk in, then Tuck in. Use Family to call Furblings out or send them home. Lift a Furbling by either ear and flick to throw.</p>
+      <p>Tap a Furbling or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
+      <p>Choose Go to bed for a walk home. Look for 💤 on the sign. At zero energy Furblings nap right on the trail. Everyone wakes up on their own.</p>
+      <p>Try tickling your toy’s tummy or tilting it gently. Watch the Furbling with the golden ring!</p>
+      <p>Tap the tree in Apple Orchard or drag an apple from a branch to a Furbling. Open the Backpack for Hug and Bounce.</p>
+      <p>Thought bubbles show what each Furbling needs. Try the Cleaning Station for a wash, tap a sleepy Furbling for Nap or find medicine in Home → Play &amp; care → Care bag.</p>
       <p>At the Food Cannon, tap Apple and tap the red handle for a quick meal. With other treats, finish the game first.</p>
-      <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn Egglets.</p>
+      <p>After a meal, tap the Toilet above the jetty. Help Furbling go, then flush to earn Egglets.</p>
       <p>Bounce from a mushroom into Lily Pond to earn Egglets. Tap the Egglet count to visit the Egg Machine. Spend ${eggCost} Egglets, lay the egg and tap the shell three times.</p>
       <p>One stop left of Apple Orchard, tap the Library to look up Furbish words and try Practice.</p>
       <p>Past the Egg Machine, tap the shower at the Cleaning Station. Turn the dial, rub in shampoo, scrub with the toothbrush and aim the hairdryer. Keep the real Furby dry.</p>
       <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
-      <p>Tap the name to switch friends. Use Find to locate them or Call to gather everyone. Guests don’t earn stars or Egglets.</p>
+      <p>Tap the name to switch Furblings. Use Find to locate them or Call to gather everyone. Guests don’t earn stars or Egglets.</p>
       <button data-meadow="sound"></button>
       <div class="meadowOptions">
         <button data-meadow="hide">Hide buttons</button>
@@ -418,7 +420,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     const pet=cast[i].pet;
     const label=name+(slot===undefined?' · Guest':pet.sleep?' · 💤':tired(pet)?' · Sleepy':'');
     picker.querySelector('span').textContent=label;
-    picker.setAttribute('aria-label',label+' · Switch friend');
+    picker.setAttribute('aria-label',label+' · Switch Furbling');
     if (slot!==undefined && slot!==state.active) {
       state.active=slot;
       store();
@@ -715,7 +717,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     scene.pause(paused || !panel.hidden);
     if(reading)hint.textContent='';
     else if (pendingEggs) visit('machine');
-    else say(notice.textContent || 'Drag an apple to a friend',3600);
+    else say(notice.textContent,3600);
   }).catch(error=>{console.error(error);unavailable();});
   return {
     openLibrary,

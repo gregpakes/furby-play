@@ -315,8 +315,8 @@ test('a first visit leads from the Orchard to playing Fishing using one button',
   const guide=page.getByRole('dialog',{name:'How to play'});
   await expect(guide).toContainText('Pick fruit');
   await expect(guide).toContainText('Play Fishing');
-  await guide.getByText('Hatch a friend').scrollIntoViewIfNeeded();
-  await expect(guide.getByText('Hatch a friend')).toBeInViewport();
+  await guide.getByText('Hatch a Furbling').scrollIntoViewIfNeeded();
+  await expect(guide.getByText('Hatch a Furbling')).toBeInViewport();
   await guide.getByRole('button',{name:'Close how to play'}).tap();
   await expect(step).toHaveText('Play Fishing');
   await step.tap();
@@ -363,6 +363,7 @@ for (const width of [320,768]) test('nest families show resting friends and lock
   await page.locator('.gardenFoot .openCottages').tap();
   const first=page.locator('.family').first();
   await expect(page.locator('#houseTitle')).toHaveText('Cottages · 4/24');
+  await expect(page.getByLabel('Furbling name')).toBeVisible();
   await expect(page.locator('.family')).toHaveCount(6);
   await expect(first.locator('.familyTitle')).toContainText('Little Sprouts 2/3');
   await expect(first.locator('[data-member="1"]')).toContainText(name+'Resting');
@@ -720,7 +721,7 @@ test('old Friends links open Cottages, including full houses, the last player an
   await expect(page.locator('#gardenCount')).toContainText('3 at home');
   await expect(page.locator('.residents [data-visit]')).toHaveText(['Call out','Call out','Call out']);
   await page.locator('[data-all]').press('Enter');
-  await page.locator('[data-stars]').press('Enter');
+  await page.getByRole('button',{name:/Star Furblings/}).press('Enter');
   await expect(page.locator('[data-visit="0"]')).toBeDisabled();
   await page.locator('[data-hatch]').press('Enter');
   await expect(page.locator('#petTitle')).toContainText('Mochi hatched!');

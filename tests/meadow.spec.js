@@ -485,7 +485,7 @@ test('the hillside Toilet keeps a surprise across reloads and pays out once on a
   await expect.poll(async()=>(await save())?.play.meal,{timeout:12000}).toBe('chilli');
   await view.locator('[data-toilet]').tap();
   await expect(title).toHaveText('Toilet');
-  await expect(panel).toContainText('Help Furby go');
+  await expect(panel).toContainText('Help Furbling go');
   await canvas.tap({position:{x:270,y:195}});
   await expect(panel).toContainText('Fireball');
   expect((await save()).play).toMatchObject({flush:true,ready:0});
@@ -1005,7 +1005,7 @@ test('earn and hatch a first egg without leaving the same 3D World',async({page}
   await view.getByRole('button',{name:'Pull tail'}).tap();
   await expect(view.locator('.meadowCounter')).toContainText('+6 Egglets · 6 total');
   await view.locator('[data-toilet]').tap();
-  await view.getByRole('button',{name:'Help Furby go'}).tap();
+  await view.getByRole('button',{name:'Help Furbling go'}).tap();
   await view.getByRole('button',{name:'Flush'}).tap();
   await expect(view.locator('.meadowToilet')).toContainText('+4 Egglets');
   await view.locator('.meadowToilet').getByRole('button',{name:'Egg Machine'}).tap();
@@ -1125,7 +1125,7 @@ test('a reunion keeps a nickname, awards one gift and brings the friend onto the
   expect(saved.pets[saved.active]).toMatchObject({kind:6,name:'Rocky',away:false});
 });
 
-test('star eggs, the Egg Machine and Pet name stay in the same World',async({page})=>{
+test('star eggs, the Egg Machine and Furbling name stay in the same World',async({page})=>{
   test.setTimeout(90000);
   await page.setViewportSize({width:320,height:568});
   await page.goto('/#home');
@@ -1152,7 +1152,7 @@ test('star eggs, the Egg Machine and Pet name stay in the same World',async({pag
   await panel.locator('[data-shell]').tap();
   await expect(panel).toContainText('Welcome, Pebble!');
   await expect(panel).toContainText('Pip went home to rest.');
-  await panel.locator('[data-rename]').tap();
+  await panel.getByRole('button',{name:'Furbling name'}).tap();
   await expect(dialog).toHaveAccessibleName(/Little Sprouts.*1\/3/);
   await expect(dialog.locator('input')).toBeFocused();
   await dialog.locator('input').fill('Rocky');
@@ -1188,7 +1188,7 @@ test('a guest can eat, return to the Toilet and flush without using a saved meal
   await view.locator('[data-again]').tap();
   await serve(page,'apple');
   await view.locator('[data-toilet]').tap();
-  await expect(panel).toContainText('Help Furby go');
+  await expect(panel).toContainText('Help Furbling go');
   await panel.locator('[data-use]').tap();
   await expect(panel).toContainText('Rainbow!');
   await panel.locator('[data-use]').tap();
