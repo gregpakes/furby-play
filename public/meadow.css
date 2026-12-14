@@ -570,6 +570,8 @@
   #worldMenu :is([data-shortcut=cottages],[data-shortcut=library]) {grid-column:auto}
   #worldMenu :is([data-shortcut=cottages],[data-shortcut=library]) svg {display:none}
 }
+/* The hillside cottage can sit directly behind a club's upgrade button. */
+#meadow .trailSign:not([hidden]) ~ .houseSigns,
 #meadow.meadowClear .houseSigns {display:none}
 #meadow [data-cottage] {
   position:absolute;top:0;left:0;translate:-50% -100%;flex-direction:column;transition:none;

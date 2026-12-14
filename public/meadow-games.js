@@ -29,7 +29,8 @@ export function meadowGames(root,state,scene,sound,save,signal,leave){
     hud.dataset.club=id;
     const {s}=round;
     status.textContent=instructions[id][0];
-    prompt.textContent=instructions[id][1];
+    prompt.textContent=id==='dance' && reduced.matches?
+      'Tap the star’s side when it turns gold':instructions[id][1];
     scene().game(id,player);
     canvas.focus({preventScroll:true});
     update(0);

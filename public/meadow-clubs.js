@@ -21,6 +21,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
   const tip=guide.querySelector('p'),resume=guide.querySelector('button');
   const pointer=root.querySelector('.trailPointer');
   let selected,goal,alarm,lastChange,followSign;
+  let offeringTrip=false;
   const ready=new Set();
   const ring=root.querySelector('.holdRing');
   const games=meadowGames(root,state,scene,sound,save,signal,nextStep);
@@ -29,6 +30,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
   // Keep the next step on the trail. A player who wanders off can return
   // to a trip without the camera taking them there automatically.
   function hint(title,detail='',action){
+    offeringTrip=false;
     guide.hidden=!title;
     pointer.hidden=true;
     resume.hidden=!action;
@@ -69,12 +71,13 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
   }
   root.querySelector('#worldMenuButton').addEventListener('click',stock,{signal});
   function dismiss(){
-    if(!selected && !fishing.active)return;
+    if(!selected && !fishing.active && !offeringTrip)return false;
     fishing.stop();
     sign.hidden=true;
     selected=followSign=null;
     nextStep();
     scene()?.redraw();
+    return true;
   }
   function label(title,detail,action){
     sign.removeAttribute('aria-label');
@@ -247,7 +250,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     if(id==='tree' && !extra)scene().pickFruit();
     show(id);
   }
-  function startFishing(friend){
+  function startFishing(friend=scene().player()){
     sign.hidden=true;
     selected=followSign=goal=null;
     fishing.play(friend);
@@ -273,7 +276,8 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
       hint('Choose one of your own Furblings');
       return false;
     }
-    const action=v.levels[id]===0?'Inspect '+places[id].name:
+    const action=place.extra?'Get '+places[id].extra:
+      v.levels[id]===0?'Inspect '+places[id].name:
       id==='fishing'?'Hold here to fish':activities[id]?.play || places[id].action;
     hint(action,friend.name+(friend.slot===undefined?' · Just for fun':''));
     ring.hidden=false;
@@ -298,6 +302,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     if(!v.levels[id] || friend.slot===undefined || v.trips[id] || assignment(v,friend.slot))return;
     hint('Send '+friend.name+' on a trip?',places[id].name+' · '+outing(v,id,pets[friend.slot]).seconds+'s',
       ()=>drop(place,friend.slot));
+    offeringTrip=true;
   }
   function tap({id,extra,rod,helper}){
     if(rod)return startFishing();

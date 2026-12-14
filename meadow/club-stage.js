@@ -237,10 +237,11 @@ function stage(root,kit){
       pad.scale.setScalar(lit?1.16:1);
     }
     notes.forEach((note,i)=>{
-      const beat=s.beats[i],left=beat.at-t;
-      note.visible=!beat.result && left<=1.34 && settle<1;
+      // Reduced motion freezes the scenery, but the next beat still needs a cue.
+      const beat=s.beats[i],left=beat.at-(s.time+age);
+      note.visible=!beat.result && left<=1.34 && settle<1 && (!quiet || i===s.next);
       note.scale.setScalar(.45*(1-settle));
-      note.position.set(beat.side*2.33,-1.08+left*3.4,.19);
+      note.position.set(beat.side*2.33,quiet?.35:-1.08+left*3.4,.19);
       note.material=kit.material(Math.abs(left)<=s.window?0xffea39:colors[(beat.side+1)/2]);
     });
     if(s.ending && age>=.48){

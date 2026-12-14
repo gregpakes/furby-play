@@ -427,7 +427,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   }
   const picker=root.querySelector('.meadowPick');
   function selectionChanged(i) {
-    if (selected!==i) hint.textContent='';
+    if (selected!==i) {
+      hint.textContent='';
+      clubs.dismiss();
+    }
     selected=i;
     const {slot,name}=cast[i];
     const label=name+(slot===undefined?' · Guest':'');
@@ -568,7 +571,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       return;
     }
     if(clubs.games.active)return clubs.games.key(e);
-    if((clubs.target || clubs.fishing.active) && e.key==='Escape')return clubs.dismiss();
+    if(e.key==='Escape' && clubs.dismiss())return;
     if(clubs.fishing.active && e.key===' ' && !e.repeat){
       e.preventDefault();
       return clubs.fishing.reel();

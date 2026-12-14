@@ -253,6 +253,49 @@ async function openCourse(page,number){
   return page.locator('.trailSign');
 }
 
+test('Go fishing keeps the selected guest without paying the saved Furbling',async({page})=>{
+  test.setTimeout(75000);
+  await openCourse(page,0);
+  await page.keyboard.press('n');
+  await expect(page.locator('.meadowPick')).toContainText('Poppy');
+  const before=await saved(page);
+  const guide=page.locator('.trailGuide');
+  await guide.getByRole('button',{name:/Go fishing/}).tap();
+  for(let i=0;i<3;i++){
+    if(i)await page.clock.fastForward(1300);
+    await page.clock.fastForward(2700);
+    await page.keyboard.press('Space');
+    await page.clock.fastForward(1800);
+    await page.keyboard.press('Space');
+  }
+  await expect(guide).toContainText('3/3 fish with Poppy!');
+  const after=await saved(page);
+  expect(after.wins).toEqual(before.wins);
+  expect(after.stars).toEqual(before.stars);
+  expect(after.village.bag).toEqual(before.village.bag);
+});
+
+test('the hold ring and guide distinguish each bottle from its main supply',async({page})=>{
+  test.setTimeout(75000);
+  // Frame all three supplies in one shot and change targets without letting go.
+  await page.setViewportSize({width:1320,height:390});
+  await openCourse(page,0);
+  await page.mouse.move(660,260);
+  await page.mouse.down();
+  for(const [x,y,label] of [
+    [539,231,'Pick fruit'],[502,239,'Get juice'],
+    [910,211,'Gather soap'],[975,246,'Get shampoo'],
+    [330,206,'Find medicine'],[364,233,'Get balm']
+  ]){
+    await page.mouse.move(x,y);
+    await expect(page.getByRole('progressbar',{name:label})).toBeVisible();
+    await expect(page.locator('.trailGuide')).toContainText(label);
+  }
+  await page.clock.fastForward(1600);
+  await page.mouse.up();
+  expect((await saved(page)).village.trips.gems.item).toBe('balm');
+});
+
 test('Flying starts after a full hover and needs steering to stay in the air',async({page})=>{
   test.setTimeout(120000);
   const sign=await openCourse(page,2);
@@ -307,6 +350,7 @@ test('Diving and Dance pay the upgraded supply reward once per win on the trail'
   await sign.tap();
   await expect(play).toBeVisible();
   await play.tap();
+  await expect(hud).toContainText('Tap the star’s side when it turns gold');
   await page.touchscreen.tap(270,185);
   // The first star lands on the left, followed by right stars at a rising tempo.
   for(const [i,n] of [18,8,8,8,8,7,7,7].entries()){
@@ -324,8 +368,7 @@ test('Diving and Dance pay the upgraded supply reward once per win on the trail'
   }});
 });
 
-test('a quick drop cancels the ring and waits for permission to send the helper',async({page})=>{
-  test.setTimeout(75000);
+async function offerFlyingTrip(page){
   await openCourse(page,2);
   for(let i=0;i<44;i++)await page.clock.fastForward(100);
   await page.mouse.move(185,260);
@@ -338,9 +381,33 @@ test('a quick drop cancels the ring and waits for permission to send the helper'
   await expect(page.getByRole('progressbar')).toBeHidden();
   await expect(page.locator('.clubRound')).toBeHidden();
   expect((await saved(page)).village.trips).toEqual({});
-  await page.getByRole('button',{name:/Send Pip on a trip/}).tap();
+  const offer=page.getByRole('button',{name:/Send Pip on a trip/});
+  await expect(offer).toBeVisible();
+  return offer;
+}
+
+test('a quick drop cancels the ring and waits for permission to send the helper',async({page})=>{
+  test.setTimeout(75000);
+  const offer=await offerFlyingTrip(page);
+  await offer.tap();
   expect((await saved(page)).village.trips.flying.helper).toBe(0);
 });
+
+for(const action of ['swiping away','switching Furblings','pressing Escape']){
+  test(action+' dismisses a trip offer without sending the helper',async({page})=>{
+    test.setTimeout(75000);
+    const offer=await offerFlyingTrip(page);
+    if(action==='swiping away'){
+      await page.mouse.move(265,184);
+      await page.mouse.down();
+      await page.mouse.move(70,184,{steps:5});
+      await page.mouse.up();
+    } else await page.keyboard.press(action==='switching Furblings'?'n':'Escape');
+    await expect(offer).toBeHidden();
+    await expect(page.locator('.trailGuide button')).toContainText('Go fishing');
+    expect((await saved(page)).village.trips).toEqual({});
+  });
+}
 
 test('Dance lets the last beat finish before replay and awards the win just once',async({page})=>{
   test.setTimeout(90000);

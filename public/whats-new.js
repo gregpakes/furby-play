@@ -3,6 +3,11 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${landmark('dance',2)}
+    <div><h4>Clearer cues in World</h4>
+      With reduced motion on, tap the side where the <b>Dance</b> star turns gold. In <b>World</b>, Fishing keeps your chosen guest, the hold ring names each supply and swiping away or switching Furblings clears a trip offer.
+    </div>
+  </section>
   <section>${petArt(6)}
     <div><h4>Who’s home?</h4>
       Tap a cottage sign in <b>World</b> to call a Furbling out or send one home.
