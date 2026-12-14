@@ -3,6 +3,11 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(1)}
+    <div><h4>Make a splash with a rubber duck</h4>
+      In <b>World</b>, visit the <b>Cleaning Station</b> for a daisy shower. Rub your Furbling’s head to build up the bubbles and watch the duck bob in the ripples.
+    </div>
+  </section>
   <section>${petArt(6)}
     <div><h4>Tap the scenery to head back</h4>
       Short on Egglets? Tap the scenery around the <b>Egg Machine</b> to return to <b>World</b>.
