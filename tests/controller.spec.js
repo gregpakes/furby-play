@@ -2004,7 +2004,9 @@ for (const exit of ['world','background','disconnect']) {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     if (exit==='disconnect') await page.evaluate(()=>toy.gatt.disconnect());
-    await page.clock.runFor(6000);
+    // Check the pending notes without rendering six seconds of World frames in software.
+    if (exit==='world') await page.clock.fastForward(6000);
+    else await page.clock.runFor(6000);
     expect(await spoken(page)).toHaveLength(7);
     await expect(page.locator('#perform')).toHaveText('Play song');
     await expect(page.locator('.key.pressed')).toHaveCount(0);
