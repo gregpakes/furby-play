@@ -478,6 +478,9 @@ test('an existing shell hatches on the trail without funds and survives leaving 
   await expect(panel).toContainText('Welcome, Frost! +3 ★ · Little Sprouts complete!');
   await page.reload();
   await expect(page.locator('.meadowPick')).toHaveText('Frost');
+  // The interrupted reveal uses full motion. Return to the usual instant
+  // navigation before checking the empty nest from the orchard.
+  await page.emulateMedia({reducedMotion:'reduce'});
   await eggMachine(page);
   await expect(panel.locator('[data-nest]')).toBeHidden();
   expect(await meal(page)).toMatchObject({egglets:9,ready:0,eggs:[1,1,1]});
