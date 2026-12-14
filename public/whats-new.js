@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(2)}
+    <div><h4>From bubbles to movies</h4>
+      In <b>Care</b>, pat Furby’s head again after shampooing to grow the bubbles.
+      In <b>World</b>, you can head straight to the <b>Movie Theatre</b> while your friend walks out of the shower.
+    </div>
+  </section>
   <section>${petArt(1)}
     <div><h4>Play on screen or with Furby</h4>
       Look for <b>Screen</b> and <b>Furby</b> tips in <b>World</b> and <b>Care</b>.
@@ -31,6 +37,12 @@ export const updates = `
     <div><h4>Shower time in World</h4>
       Tap the <b>Cleaning Station</b> past the <b>Food Cannon</b> in <b>World</b> and watch your friend walk up to the shower.
       Turn the dial, rub in shampoo, scrub with the toothbrush and try the hairdryer for a fluffy finish!
+    </div>
+  </section>
+  <section>${petArt(0)}
+    <div><h4>Find your friend on the way</h4>
+      In <b>World</b>, <b>Find friend</b> follows a walk without stopping it, and <b>Escape</b> cancels the next stop even as the camera pulls back.
+      You can lift your toy as soon as you choose <b>Toilet</b> at the <b>Food Cannon</b>.
     </div>
   </section>
   <section>${landmark('tree')}

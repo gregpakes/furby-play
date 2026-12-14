@@ -529,6 +529,27 @@ test('Cleaning Station follows each friend from the trail to Care and back',asyn
   await expect(page.locator('[data-pal="1"] .mud')).toBeVisible();
 });
 
+test('Movie Theatre opens when chosen as the friend leaves the shower',async({page})=>{
+  test.setTimeout(60000);
+  await page.goto('/#world');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  await page.keyboard.press('w');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  await page.keyboard.press('w');
+  await expect(view.locator('.meadowBath [data-buttons]')).toBeVisible();
+  const motion=await page.evaluateHandle(()=>matchMedia('(prefers-reduced-motion: reduce)'));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.waitForFunction(query=>!query.matches,motion);
+  // Start the next journey before even one frame of the exit walk has run.
+  await view.evaluate(root=>{
+    root.querySelector('.meadowBath [data-leave]').click();
+    root.querySelector('[data-meadow=movies]').click();
+  });
+  await expect(page.locator('#cinema .bill')).toBeVisible({timeout:30000});
+});
+
 test('wash with the dial, lather, brush and dryer without opening Buttons',async({page})=>{
   test.setTimeout(90000);
   await page.goto('/#world');

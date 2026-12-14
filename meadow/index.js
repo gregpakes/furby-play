@@ -130,57 +130,67 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     return closest;
   }
   function focus(x) {
-    members[current].cancelJourney();
     dirty=true;
     follow=false;
     velocity=0;
     aim=bounds(x);
     if(reduced.matches)cam=aim;
   }
-  function visit(x,open) {
+  function browse(x) {
+    members[current].cancelJourney();
     focus(x);
-    // The TV shortcut can start anywhere in World. Cut to the destination
-    // for long trips so the friend walks into view on the correct trail.
-    if (x===theatreX && Math.abs(cam-x)>10) cam=x;
-    visitor=current;
-    pickedUp=false;
-    members[current].journey(x,false,reduced.matches,()=>open(pickedUp));
   }
-  function leave(x,next) {
+  function visit(x,open,from) {
+    // A linked visit starts as soon as the player chooses the next room.
+    // A brief lift on the way out counts for the whole trip.
+    pickedUp=false;
+    function approach() {
+      focus(x);
+      // The TV shortcut can start anywhere in World.
+      if (x===theatreX && Math.abs(cam-x)>10) cam=x;
+      visitor=current;
+      members[current].journey(x,false,reduced.matches,()=>{
+        focus(x);
+        open(pickedUp);
+      });
+    }
+    if (from===undefined) approach();
+    else leave(from,approach);
+  }
+  function leave(x,then) {
     focus(x);
-    members[visitor].journey(x,true,reduced.matches,next===undefined?null:
-      ()=>visit(next,next===cannonX?openCannon:openToilet));
+    members[visitor].journey(x,true,reduced.matches,then);
   }
   function action(id) {
     if (gesture || stopped || paused || profile.busy) return;
+    if (id==='cancel') return members[current].cancelJourney();
     // The trail buttons return while the camera is still pulling back.
     if (inRoom() && !['left','right','find','next','toilet','cannon','bath','movies'].includes(id)) return;
     // Travel and selection don't interrupt the last part of a bite. The
     // snack keeps its original recipient even when switching quickly.
     if (food.busy && !['left','right','next','find'].includes(id)) return;
     dirty=true;
-    if (id==='cancel') return members[current].cancelJourney();
     if (id==='left'||id==='right') {
       const i=clamp(nearest(aim)+(id==='left'?-1:1),0,stops.length-1);
-      focus(stops[i][0]);
+      browse(stops[i][0]);
     } else if (id==='next') {
       choose((current+1)%members.length);
       focus(p.x);
     } else if (id==='inspect') openFriend();
-    else if (id==='find') focus(bather.index===current?bathX:p.x);
+    else if (id==='find') {focus(p.x);follow=travelling();}
     else if (id==='call') {focus(cam);gather(cam,current);cue('call');}
     else if (id==='bath') {
       if(Math.abs(cam-bathX)<2)openBath();
-      else focus(bathX);
+      else browse(bathX);
     }
     else if (id==='movies') visit(theatreX,openMovies);
     else if (id==='toilet') {
       if(Math.abs(cam-toiletX)<2)visit(toiletX,openToilet);
-      else focus(toiletX);
+      else browse(toiletX);
     }
     else if (id==='cannon') {
       if(Math.abs(cam-cannonX)<2)visit(cannonX,openCannon);
-      else focus(cannonX);
+      else browse(cannonX);
     }
     else if (id==='hug') {focus(p.x);greet();}
     else if (id==='apple') {walk(tree+.82,.12,'apple');follow=true;}
@@ -295,7 +305,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     if(button)draggedButton=false;
     e.currentTarget.setPointerCapture(e.pointerId);
     const q=point(e);
-    focus(cam);
+    browse(cam);
     const unit=scale(),{index:target,side}=button?{index:-1}:pickup(q,unit);
     if (target!==-1) choose(target);
     const snack=button?'button':target<0?food.pick(q,unit):null;
@@ -384,7 +394,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   canvas.addEventListener('wheel',e=>{
     if (e.ctrlKey || gesture || inRoom()) return;
     e.preventDefault();
-    focus(aim+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/panScale(w,scale()));
+    browse(aim+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/panScale(w,scale()));
   },{passive:false,signal});
   function drawEffects(dt) {
     if (burst<=0) return;
@@ -498,7 +508,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     nextBather(){choose((current+1)%members.length);},
     visitBath(open){
       // Keep even the last friend in a full group in shot on narrow screens.
-      focus(open?bathX:bather.landingX);
+      browse(open?bathX:bather.landingX);
       bath.set('');
       bather.select(open?current:-1);
     },
@@ -509,12 +519,14 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     bathExtra(kind,level){dirty=true;bath.extra(kind,level);},
     toilet(phase,item,toFood){
       dirty=true;
-      if(!phase)leave(toiletX,toFood?cannonX:undefined);
+      if(toFood)visit(cannonX,openCannon,toiletX);
+      else if(!phase)leave(toiletX);
       loo.set(phase,item);
     },
     cannon(phase,item,taste,action,toToilet){
       dirty=true;
-      if(!phase)leave(cannonX,toToilet?toiletX:undefined);
+      if(toToilet)visit(toiletX,openToilet,cannonX);
+      else if(!phase)leave(cannonX);
       cannon.set(phase,item,taste,action);
     },
     counterDrag(value){cannon.drag(value);dirty=true;},

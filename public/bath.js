@@ -29,7 +29,7 @@ const soap = `<g class="soap" stroke="#b0447c" stroke-width="4" stroke-linejoin=
   <circle cx="450" cy="206" r="23" fill="#fff0da"/>
   <path d="M450 190L455 201 466 206 455 211 450 222 445 211 434 206 445 201Z" stroke="none" fill="#f69829"/>
  </g>`;
-const foam = `<g fill="white" stroke="#92cbe8" stroke-width="3">
+const foam = `<g class="foam" fill="white" stroke="#92cbe8" stroke-width="3">
   <path d="M202 73Q188 44 219 42Q222 17 251 26Q269 -1 291 25Q322 13 324 45Q355 56 333 77Q313 92 292 71Q268 91 247 72Q224 88 202 73Z"/>
   <circle cx="212" cy="16" r="10"/><circle cx="346" cy="31" r="13"/><circle cx="371" cy="6" r="6"/>
  </g>`;

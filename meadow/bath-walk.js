@@ -16,7 +16,7 @@ export function bathWalk(members,seat,arrived) {
     const span=(camera.position.z+4)*Math.tan(camera.fov*Math.PI/360)*camera.aspect;
     const edge=span+Math.abs(camera.position.x-bathX)+3;
     const x=clamp(p.x,bathX-edge,bathX+edge);
-    start=x===p.x?p:{x,d:1,y:pathFloor(x,1),yaw:Math.sign(bathX-x)*Math.PI/2};
+    start=x===p.x?{...p}:{x,d:1,y:pathFloor(x,1),yaw:Math.sign(bathX-x)*Math.PI/2};
     approach=Math.min(1.55,Math.hypot(start.x-bathX,start.d-1)/8);
     duration=approach+1.35;
     elapsed=0;
@@ -29,15 +29,19 @@ export function bathWalk(members,seat,arrived) {
       if(members.every(({p},i)=>i===index || Math.hypot(p.x-x,trail(p.x)+p.d-z)>1.63))break;
     }
   }
+  function select(i) {
+    // Set the trail position before another trip can start. The separate
+    // exit pose keeps walking while the trail simulation is paused.
+    if(index>=0 && index===wanted && index!==i)members[index].settle(bathX+landing,1);
+    wanted=i;
+    pending=i>=0;
+  }
   function update(camera,dt,quiet) {
     if(index!==wanted && index!==-1) {
       // Stop at the path on the way down. Never rewind the walk from home.
       const remaining=approach-elapsed;
       elapsed+=quiet?remaining:clamp(remaining,-dt*1.24,dt*1.24);
-      if(Math.abs(elapsed-approach)<.0001) {
-        members[index].settle(bathX+landing,1);
-        index=-1;
-      }
+      if(Math.abs(elapsed-approach)<.0001)index=-1;
     }
     if(index===-1 && wanted>=0)begin(camera);
     if(index===-1)return 0;
@@ -72,7 +76,7 @@ export function bathWalk(members,seat,arrived) {
     pose.size=mix(1,seat.size,smooth(t));
     return smooth(t);
   }
-  return {update,select(i){wanted=i;pending=i>=0;},get index(){return index;},
+  return {update,select,get index(){return index;},
     get landingX(){return index<0?bathX:bathX+landing;},
     get pose(){return elapsed===duration?seat:pose;},
     get busy(){return wanted>=0 || index>=0;}};
