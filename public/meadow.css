@@ -321,6 +321,164 @@
     bottom:var(--gap);padding:6px 10px;text-align:center}
 }
 
+#meadow.atBath > :not(canvas,.meadowBath) {display:none}
+#meadow .meadowBath {position:absolute;inset:0;pointer-events:none}
+#meadow .meadowBath > button {position:absolute;top:max(var(--gap),env(safe-area-inset-top));height:44px}
+#meadow .meadowBath [data-leave] {left:max(var(--gap),env(safe-area-inset-left));padding:0 15px 0 2px}
+#meadow .meadowBath [data-switch] {right:max(var(--gap),env(safe-area-inset-right));padding:0 4px 0 14px;
+  background:#fff8df;color:#52306e;max-width:48%}
+.meadowBath [data-switch] span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#meadow .meadowBath > button svg {width:24px;flex:none}
+#meadow .bathClean {position:absolute;right:max(var(--gap),env(safe-area-inset-right));
+  top:calc(max(var(--gap),env(safe-area-inset-top)) + 56px);padding:7px 12px;border:2px solid white;
+  font:500 clamp(14px,2.3vmin,20px)/1 Fredoka;color:#52306e;background:#fff8df;border-radius:18px;box-shadow:var(--shade)}
+#meadow .bathClean meter {display:block;margin-top:5px;width:100%;height:9px;border:0;border-radius:10px;
+  appearance:none;background:#ded3f4;overflow:hidden}
+.bathClean meter::-webkit-meter-bar {background:#ded3f4;border:0;height:9px}
+.bathClean meter::-webkit-meter-optimum-value {background:#0cbf9b}
+.bathClean meter::-moz-meter-bar {background:#0cbf9b}
+@media (prefers-reduced-motion:no-preference) {
+  .bathClean meter::-webkit-meter-optimum-value {transition:width .65s ease-out}
+}
+@media (max-height:500px) and (max-width:650px) {
+  #meadow .bathClean {font-size:13px;padding:6px 8px}
+}
+#meadow .bathPanel {position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  width:max-content;max-width:96%;padding:9px 14px;background:#fffaf1f5;color:#542674;
+  border-radius:30px;border:3px solid white;box-shadow:var(--shade);text-align:center}
+#meadow .bathPanel:not([hidden]) {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+#meadow .bathPanel .careCall {grid-column:1;display:block;font:inherit;line-height:1.1;padding:0;background:none;box-shadow:none;max-width:100%}
+#meadow .bathPanel .careFoot {grid-column:1;grid-row:2;font:500 clamp(14px,2vmin,18px)/1.12 Fredoka;color:#583870;margin:0}
+#meadow .bathPanel [data-buttons] {grid-column:2;grid-row:1/3;padding:3px 11px;font-size:15px;background:#e4dbff;color:#593888;
+  box-shadow:0 3px #bfb2e7;white-space:nowrap}
+#meadow .bathPanel .careOptions {grid-column:1/-1;gap:7px;margin:1px auto 4px}
+#meadow .bathPanel .careOptions > button {padding:5px 15px}
+#meadow .bathPanel [data-repeat] {background:linear-gradient(#36d6dd,#0871be)}
+#meadow .mixer {display:flex;align-items:center;gap:3px}
+#meadow .mixer button {border:0;border-radius:45%;width:46px;height:48px}
+#meadow .mixer button svg {width:30px;height:36px;fill:currentColor;stroke:#44306336;stroke-width:2}
+@media(max-height:540px) {
+  #meadow .bathPanel {bottom:max(7px,env(safe-area-inset-bottom));padding:5px 12px}
+  #meadow .bathPanel .careOptions > button {padding:4px 10px}
+}
+@media(max-width:670px) {
+  #meadow .mixer span {display:none}
+  #meadow .mixer {gap:1px}
+  #meadow .mixer button {min-width:44px;width:44px;height:44px}
+  #meadow .bathPanel {padding-inline:8px}
+}
+
+/* The transparent touch surface frames the selected 3D friend. */
+#meadow.meeting > :not(canvas,.friendPanel,.meadowBar),
+#meadow.meeting .meadowBar > :not(#connect) {display:none}
+#meadow.meeting .meadowBar {justify-content:flex-end;z-index:2}
+#meadow.meeting canvas {pointer-events:none}
+#meadow .friendPanel {
+  position:absolute;inset:0;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) min(47%,450px);
+  padding:max(calc(var(--gap) + 62px),calc(env(safe-area-inset-top) + 62px)) max(4vw,env(safe-area-inset-right)) max(4vh,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left));
+  gap:var(--gap);color:#522e71;text-align:center;background:linear-gradient(110deg,transparent 34%,#40157c32)}
+#meadow .friendPanel [data-return] {position:absolute;top:max(var(--gap),env(safe-area-inset-top));
+  left:max(var(--gap),env(safe-area-inset-left));padding:0 16px 0 5px;gap:2px}
+#meadow .friendPanel [data-return] svg {width:24px}
+.friendStage {pointer-events:none;display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;align-self:center;height:min(100%,620px)}
+.friendWords {justify-self:center;position:relative;align-self:start;border:3px solid white;border-radius:32px;
+  padding:8px 18px;background:#fff9e5;box-shadow:var(--shade);max-width:100%;overflow-wrap:anywhere}
+.friendWords::after {content:'';position:absolute;left:45%;top:100%;border:11px solid transparent;border-top:13px solid white}
+.friendSpace {container-type:size;display:grid;place-items:center;min-height:0}
+#meadow .friendTarget {width:min(100cqw,100cqh);height:min(100cqw,100cqh);background:transparent;
+  border:0;box-shadow:none;cursor:pointer;touch-action:none;border-radius:43%;transform:none;
+  position:relative;pointer-events:none}
+/* The ears reach wider than the body. Leave the rest of the camera frame tappable. */
+#meadow .friendTarget::before,#meadow .friendTarget::after {content:"";position:absolute;pointer-events:auto}
+#meadow .friendTarget::before {inset:11% 9% 55%;border-radius:35%}
+#meadow .friendTarget::after {inset:19% 17% 8%;border-radius:48% 48% 36% 36%}
+#meadow .friendTarget:focus-visible {outline:4px dashed white}
+#meadow .friendCardWorld {
+  display:grid;cursor:default;align-self:center;gap:clamp(12px,2.35vmin,21px);padding:clamp(16px,3.4vmin,30px);
+  background:#fffcf4f7;border-radius:34px;border:4px solid white;box-shadow:0 6px 0 #8867c4,0 14px 38px #2914453d;
+  font-size:clamp(16px,2.1vmin,20px);max-height:100%;overflow:auto;overscroll-behavior:contain}
+.friendHeading,.friendStats div {display:flex;justify-content:space-between;align-items:center;gap:4px 8px}
+.friendHeading {text-align:left;line-height:1.12}
+#meadow .friendHeading h2 {font:600 1.7em/1 Fredoka;margin:0 0 3px;color:#462064;overflow-wrap:anywhere}
+.friendType {color:#805f9a;font-weight:500}
+.friendLevel {background:#ffe1ec;color:#b02567;font-weight:600;padding:7px 11px;border-radius:20px;white-space:nowrap}
+.friendStats,.friendCare,.friendMoves {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.friendStats div {flex-wrap:wrap;line-height:1.12}
+.friendStats b {font-weight:500;color:#72568b;font-size:.92em}
+.friendStats [data-stat=food] {--ink:#ff9d38}
+.friendStats [data-stat=joy] {--ink:#fa619a}
+.friendStats [data-stat=clean] {--ink:#0bbda6}
+.friendStats [data-stat=energy] {--ink:#9870ed}
+.friendStats meter {appearance:none;width:100%;height:12px;border:0;background:#e9e1f5;border-radius:14px;overflow:hidden}
+.friendStats meter::-webkit-meter-bar {height:12px;border:0;background:#e9e1f5}
+.friendStats meter::-webkit-meter-optimum-value {background:var(--ink);border-radius:15px}
+.friendStats meter::-moz-meter-bar {background:var(--ink);border-radius:15px}
+.friendMoves {grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#meadow .friendCardWorld button {font-size:.94em;min-width:0;border:0;line-height:1.1}
+#meadow .friendCare button {padding:5px;background:#ffedaf;color:#77431b;box-shadow:0 4px #f3be5a}
+#meadow .friendCare button+button {background:#dedfff;color:#513990;box-shadow:0 4px #b3aafa}
+#meadow .friendMoves button {flex-direction:column;border-radius:18px;background:#f0e4ff;color:#5c2b92;
+  box-shadow:0 4px #d2b6f5;padding:8px 0;gap:4px}
+.friendMoves span {font-size:1.7em}
+#meadow .friendTip {font:500 .92em/1.2 Fredoka;margin:0;color:#6c527d}
+@media (max-aspect-ratio:1/1),(max-width:489px) {
+  #meadow .friendPanel {grid-template-columns:min(100%,470px);justify-content:center;grid-template-rows:minmax(0,1fr) auto;
+    padding:calc(max(var(--gap),env(safe-area-inset-top)) + 52px) 3vw max(16px,env(safe-area-inset-bottom));gap:4px}
+  #meadow .friendCardWorld {padding:16px;gap:14px}
+}
+@media (max-height:650px),(max-width:690px) {
+  #meadow .friendCardWorld {font-size:15px;gap:12px;padding:14px;border-radius:24px}
+  .friendStats,.friendCare {gap:9px 12px}
+  .friendWords {padding:5px 12px;font-size:16px}
+  #meadow .friendHeading h2 {font-size:1.45em}
+  #meadow .friendMoves button {padding:6px 0;font-size:14px}
+}
+@media (max-height:500px) and (min-width:490px) {
+  #meadow .friendPanel {grid-template-columns:minmax(0,1fr) min(56%,380px);padding:60px max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left))}
+}
+@media (max-height:500px),(max-height:680px) and (max-width:489px) {
+  #meadow .friendCardWorld {padding:9px 12px;gap:9px;font-size:14px;border-width:3px}
+  #meadow .friendHeading h2 {font-size:1.4em;display:inline;margin-right:6px}
+  .friendLevel {padding:5px 8px}
+  .friendStats div {gap:3px}
+  .friendStats meter {height:9px}
+  .friendStats meter::-webkit-meter-bar {height:9px}
+  #meadow .friendMoves button {font-size:13px;gap:2px;padding:3px 0}
+  #meadow .friendTip {font-size:13px}
+  .friendMoves span {font-size:1.45em}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .friendStats meter::-webkit-meter-optimum-value {transition:width .3s ease-out}
+  .friendCardWorld {animation:revealPoster .24s ease-out}
+}
+
+/* Keep hints off the play surface and out of the tap targets. */
+#meadow .trailActions,#meadow .filmActions {
+  position:absolute;bottom:var(--gap);left:50%;transform:translateX(-50%);width:max-content;
+  max-width:calc(100% - 7 * var(--unit) - 4 * var(--gap));background:#fffcf5f7;
+  border:3px solid #fff;border-radius:22px;box-shadow:var(--shade);padding:7px 12px;pointer-events:none
+}
+#meadow.meadowClear .trailActions,#meadow [role=status]:not(:empty) + .trailActions {display:none}
+#meadow .filmActions {display:none}
+.meadowMovies:has(#cinema .bill:not([hidden])) #meadow .filmActions {
+  display:grid!important;max-width:94%;font-size:14px;padding:4px 10px
+}
+#meadow .bathPanel .actionHints {margin:3px auto 5px;width:fit-content;max-width:100%}
+#meadow .bathPanel .careFoot {font-size:clamp(12px,1.65vmin,16px)}
+#meadow .friendCardWorld .actionHints {font-size:clamp(14px,1.8vmin,17px)}
+#meadow .meadowCounter p.actionHints {text-align:left;font-size:clamp(14px,1.9vmin,18px)}
+#meadow .meadowToilet .actionHints {margin:3px auto 0}
+@media(max-width:600px),(max-width:1000px) and (max-height:500px) {
+  #meadow .trailActions {max-width:calc(100% - 132px);padding:4px 7px;font-size:13px;gap:2px}
+}
+@media(max-width:410px) {
+  #meadow .trailActions {max-width:94%;bottom:calc(58px + var(--gap))}
+}
+@media(max-height:500px),(max-width:400px) {
+  #meadow .bathPanel .actionHints,#meadow .friendCardWorld .actionHints {font-size:13px;gap:2px}
+  #meadow .bathPanel .careCall {font-size:15px}
+  #meadow .bathPanel .actionHints {margin:0 auto 2px}
+  #meadow .bathPanel {border-radius:20px;gap:2px 7px}
 @media(max-width:359px) {
   #meadow [data-meadow=machine] {padding-inline:9px}
   #meadow [data-meadow=machine] svg {display:none}
@@ -338,6 +496,7 @@
 .eggChoices {position:absolute;bottom:max(13px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:96%;display:flex;
   justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
 .eggChoices p {margin:0;padding:7px 13px;overflow-wrap:anywhere}
+.eggChoices .eggTips {margin-top:3px;font-size:inherit}
 .eggChoices>div {display:flex;gap:8px}
 .eggChoices>div:not(:has(button:not([hidden]))) {display:none}
 #meadow .eggChoices [data-spin] {background:linear-gradient(#f04e85,#b21662)}
