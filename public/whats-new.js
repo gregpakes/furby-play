@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(6)}
+    <div><h4>Who’s home?</h4>
+      Tap a cottage sign in <b>World</b> to call a friend out or send one home.
+      Signs stay clear of the controls when you leave the <b>Egg Machine</b>, and friends have room to stand when you call them from <b>Backpack → Cottages</b>.
+    </div>
+  </section>
   <section><img src="menu/furbish.webp" loading="lazy" alt="">
     <div><h4>Visit the Library</h4>
       In <b>World</b>, go one stop left from <b>Apple Orchard</b> to find the Library in its own clearing.
@@ -49,12 +55,6 @@ export const updates = `
     <div><h4>Shower time in World</h4>
       Tap the <b>Cleaning Station</b> past the <b>Egg Machine</b> in <b>World</b> and watch your friend walk up to the shower.
       Turn the dial, rub in shampoo, scrub with the toothbrush and try the hairdryer for a fluffy finish!
-    </div>
-  </section>
-  <section>${petArt(6)}
-    <div><h4>Who’s home?</h4>
-      Tap a cottage in <b>World</b> to see who’s resting, call a friend out or send one home.
-      Choose <b>Egg Machine</b> to hatch a friend, or find all six families and star friends in <b>Backpack → Cottages</b>.
     </div>
   </section>
   <section>${petArt(6)}

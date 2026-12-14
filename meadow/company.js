@@ -5,7 +5,7 @@ const starts=[[0,.55,-.42],[-2.04,.93,.82],[1.92,.08,-.87],[theatreX,.72,.48],[g
 const depth=p=>trail(p.x)+p.d;
 const spacing=1.84;
 
-// A hatchling needs a clear spot even when reduced motion stops idle sidesteps.
+// Reserve space on arrival because reduced motion disables idle sidesteps.
 function openSpot(x,others) {
   const occupied=others.map(m=>m.p.x);
   const candidates=[x,...occupied.flatMap(at=>[at+spacing,at-spacing])];
@@ -26,19 +26,22 @@ export function company(size,emit,random=Math.random) {
   // Keep positions and unfinished actions attached to their original friends.
   // Snacks also hold this array, so replace its contents in place.
   function regroup(order,door,quiet,arrival) {
-    const next=order.map((old,i)=>{
-      if (i===0 && arrival!==undefined) {
-        const x=openSpot(arrival,order.slice(1).map(j=>members[j]).filter(Boolean));
-        const m=create([x,.6,0],i);
-        m.notice(x,trail(x)+3,true);
-        return m;
+    // A returning friend or a new guest may inherit an occupied starting slot.
+    // Reserve all retained positions first, regardless of the new cast order.
+    const next=order.map((old,i)=>i===0 && arrival!==undefined ? undefined : members[old]);
+    for (let i=0;i<next.length;i++) {
+      if (next[i]) continue;
+      const hatch=i===0 && arrival!==undefined;
+      if (!hatch && door!==undefined && !quiet) {
+        next[i]=create([door,doorstep,0],i);
+        next[i].walk(door,0,'arrive');
+        continue;
       }
-      if (old>=0) return members[old];
-      if (door===undefined) return create(starts[i],i);
-      const m=create([door,quiet?0:doorstep,0],i);
-      if (!quiet) m.walk(door,0,'arrive');
-      return m;
-    });
+      const [preferred,d,yaw]=hatch?[arrival,.6,0]:door===undefined?starts[i]:[door,0,0];
+      const x=openSpot(preferred,next.filter(Boolean));
+      next[i]=create([x,d,yaw],i);
+      if (hatch) next[i].notice(x,trail(x)+3,true);
+    }
     members.splice(0,members.length,...next);
   }
 

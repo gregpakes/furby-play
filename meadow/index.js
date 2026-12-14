@@ -207,10 +207,8 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
       if (sign.hidden!==hidden) sign.hidden=hidden;
       if (hidden) return;
       const left=clamp(roof.x,70,w-70);
-      // Leave the camera controls clear, including Close on short screens.
-      const compact=w<=600 || (w<=1000 && h<=500);
-      const inset=compact ? (left<120 || left>w-220 ? 104 : 56) : 124;
-      sign.style.transform=`translate(${Math.round(left)}px,${Math.round(Math.max(inset,roof.y-6))}px)`;
+      // The sign's bottom follows the roof, keeping its full height below the controls.
+      sign.style.transform=`translate(${Math.round(left)}px,max(${Math.round(roof.y-6)}px,calc(var(--sign-clearance) + 100%)))`;
     });
   }
   function frameReaction() {
@@ -540,8 +538,8 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     const zoom=bather.update(camera,dt,reduced.matches);
     bath.update(camera,dt,reduced.matches,night>.5 || counter>.46,zoom);
     loo.update(camera,dt,reduced.matches,night>.5 || counter>.46 || zoom>0);
-    placeSigns();
     machine.update(camera,dt,reduced.matches);
+    placeSigns();
     scene.fog.near+=night*48;
     scene.fog.far+=night*48;
     animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
