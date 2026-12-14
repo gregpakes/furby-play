@@ -16,7 +16,7 @@ import { bathWalk } from './bath-walk.js';
 import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{signs,counts,openCottages,report,locationChanged,travelChanged,selectionChanged,view,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
+export function start(canvas,cast,{signs,counts,openCottages,report,locationChanged,travelChanged,selectionChanged,placeThoughts,view,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -486,6 +486,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     });
     if (burst<=0) fx.visible=false;
   }
+  const anchors=[];
   function render(now) {
     if(stopped || paused) return;
     const elapsed=last?(now-last)/1000:0;
@@ -590,7 +591,16 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     }
     sparkles(p,dt,reduced.matches || inRoom());
     drawEffects(dt);
-    if (inRoom()) fx.visible=false;
+    const indoors=inRoom();
+    if (indoors) fx.visible=false;
+    // Anchor above the antenna in screen pixels, clear of ears and dragged fruit.
+    for (const [i,{p}] of members.entries()) {
+      const show=!indoors && cast[i].pet && !p.offer && (p.action==='idle' || p.action==='walking');
+      const point=show && project(p.x,p.y+2.05,trail(p.x)+p.d);
+      anchors[i]=point && point.x>=0 && point.x<=w && point.y>=0 && point.y<=h ? point : null;
+    }
+    anchors.length=members.length;
+    placeThoughts(anchors,w,h,cast);
     renderer.render(scene,camera);
   }
   const observer=new ResizeObserver(()=>{dirty=sizeDirty=true;});
@@ -633,6 +643,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     // A pickup can be a short pulse on the way up the hill.
     pickupOnWalk(){pickedUp=true;},
     get travelling(){return travelling();},
+    redraw(){dirty=true;},
     setView(next){view=next;dirty=true;},
     inspect(button){
       focus(cam);

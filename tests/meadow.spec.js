@@ -83,6 +83,79 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   expect(errors).toEqual([]);
 });
 
+test('World keeps thought bubbles with each friend and updates them after care',async({page})=>{
+  test.setTimeout(60000);
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({
+    stars:24,active:1,pets:[{clean:25},{food:35,joy:20},{energy:25},{sick:true},{}]
+  })),worldKey);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  const bubbles=view.locator('.meadowThought:visible');
+  await expect(bubbles).toHaveText(['🍎','🫧','💤']);
+  const mochi=view.getByRole('img',{name:/Mochi/});
+  await expect(mochi).toHaveText('🍎');
+  expect(await mochi.evaluate(el=>{
+    const box=el.getBoundingClientRect();
+    return document.elementFromPoint(box.x+box.width/2,box.y+box.height/2).matches('canvas');
+  })).toBe(true);
+  await page.keyboard.press('ArrowLeft');
+  await expect(view.locator('strong')).toHaveText('Library');
+  await page.keyboard.press('ArrowLeft');
+  await expect(bubbles).toHaveText(['💊']);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(bubbles).toHaveText(['🍎','🫧','💤']);
+  await view.locator('canvas').tap({position:{x:230,y:146}});
+  await expect(mochi).toHaveText('💕',{timeout:20000});
+  await page.keyboard.press('h');
+  await expect(bubbles).toHaveText(['🫧','💤']);
+});
+
+test('thought bubbles stay separate when one friend walks in front of another',async({page})=>{
+  test.setTimeout(60000);
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({
+    stars:8,pets:[{food:20},{clean:10},{energy:15}]
+  })),worldKey);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  const pip=view.getByRole('img',{name:/Pip/}),fin=view.getByRole('img',{name:/Fin/});
+  const canvas=view.locator('canvas');
+  // Walk down the path first so Fin doesn't step aside as Pip approaches.
+  await canvas.tap({position:{x:270,y:335}});
+  await expect.poll(async()=>(await pip.boundingBox())?.y,{timeout:12000}).toBeGreaterThan(212);
+  await canvas.tap({position:{x:335,y:326}});
+  await expect.poll(async()=>(await fin.boundingBox())?.x,{timeout:12000}).toBeGreaterThan(335);
+  const a=await pip.boundingBox(),b=await fin.boundingBox();
+  expect(a.x+a.width).toBeLessThan(b.x);
+  expect(a.y).toBeLessThan(b.y+b.height);
+});
+
+test('a still World refreshes each friend on their own hourly boundary without saving',async({page})=>{
+  test.setTimeout(60000);
+  await page.clock.install();
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({
+    stars:3,pets:[{food:36,updated:Date.now()-30*60000},{energy:25}]
+  })),worldKey);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  const save=()=>page.evaluate(key=>localStorage.getItem(key),worldKey);
+  const before=await save();
+  const bubbles=view.locator('.meadowThought:visible');
+  await expect(bubbles).toHaveText(['💤']);
+  await page.clock.fastForward(31*60000);
+  await expect(view.getByRole('img',{name:/Pip/})).toHaveText('🍎');
+  await expect(bubbles).toHaveCount(2);
+  await page.clock.fastForward(30*60000);
+  await expect(bubbles).toHaveText(['🍎']);
+  expect(await save()).toBe(before);
+});
+
 test('World leaves the lower right free and keeps Hug and Bounce in the Backpack',async({page})=>{
   test.setTimeout(90000);
   await page.goto('/#world');
@@ -563,7 +636,7 @@ test('phone cottage signs, visits and a seventh player stay in sync with an exis
   await page.goto('/#play');
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
-    stars:24,play:{eggs:[2,0,0]},pets:[{},{kind:9,name:'Nimbus'},{kind:1},{kind:2},{kind:3},{kind:4},{kind:6,away:true}]
+    stars:24,play:{eggs:[2,0,0]},pets:[{},{kind:9,name:'Nimbus'},{kind:1},{kind:2},{kind:3},{kind:4},{kind:6,away:true,clean:20}]
   })),worldKey);
   await page.reload();
   await page.goto('/#world');
@@ -593,6 +666,7 @@ test('phone cottage signs, visits and a seventh player stay in sync with an exis
   await dialog.locator('input').fill('Pebbles');
   await dialog.locator('input').press('Enter');
   await expect(meadow.locator('.meadowPick')).toHaveText('Pebbles');
+  await expect(meadow.getByRole('img',{name:/Pebbles/})).toHaveText('🫧');
   await page.reload();
   await expect(meadow).toHaveAttribute('data-ready','true',{timeout:20000});
   await expect(sign).toContainText('0 at home');
@@ -602,6 +676,7 @@ test('phone cottage signs, visits and a seventh player stay in sync with an exis
   await meadow.locator('canvas').tap({position:{x:226,y:254}});
   await dialog.getByRole('button',{name:'Send home · Pebbles'}).tap();
   await expect(sign).toContainText('1 at home');
+  await expect(meadow.getByRole('img',{name:/Pebbles/})).toHaveCount(0);
   await expect(meadow.locator('.meadowPick')).toHaveText('Pip');
   await shortcut(page,'cottages',true);
   await dialog.locator('[data-house="5"]').press('Enter');
@@ -1018,7 +1093,7 @@ test('an existing shell hatches on the trail without funds and survives leaving 
 
 test('a reunion keeps a nickname, awards one gift and brings the friend onto the trail',async({page})=>{
   test.setTimeout(90000);
-  const panel=await eggMachine(page,{play:{eggs:[6,6,6],ready:1,cracks:2},pets:[{},{kind:6,name:'Rocky',away:true}]});
+  const panel=await eggMachine(page,{play:{eggs:[6,6,6],ready:1,cracks:2},pets:[{},{kind:6,name:'Rocky',away:true,clean:20}]});
   await panel.locator('[data-nest]').tap();
   await panel.locator('[data-shell]').tap();
   await expect(panel).toContainText('Welcome back, Rocky!');
@@ -1026,6 +1101,7 @@ test('a reunion keeps a nickname, awards one gift and brings the friend onto the
   await panel.locator('[data-shell]').evaluate(button=>button.click());
   await panel.getByRole('button',{name:'Play together'}).tap();
   await expect(page.locator('.meadowPick')).toHaveText('Rocky');
+  await expect(page.getByRole('img',{name:/Rocky/})).toHaveText('🫧');
   const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey);
   expect(saved.village.bag.fruit).toBe(2);
   expect(saved.pets).toHaveLength(19);
