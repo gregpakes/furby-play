@@ -1,0 +1,182 @@
+import * as T from 'three';
+import { trail, terrain, clubSites } from './trail.js';
+
+// Keep the same silhouettes as the club signs. Each tier is a separate
+// batch so reopening a building never needs to rebuild the landscape.
+function clubhouse(id,kit,add) {
+  const {round,stem,box,leaf,bud}=kit;
+  const gold=0xffb02a,cream=0xfff2be,wood=0x954735,blue=0x2371ad;
+  add(stem,wood,0,-.22,0,2.28,1.18,2.13);
+  add(stem,gold,0,.36,0,2.12,.2,1.97);
+  function window(x,y,z) {
+    add(round,blue,x,y,z,.42,.42,.15);
+    add(round,0x55e8ff,x,y,z+.09,.32,.32,.14);
+    add(bud,0xffffff,x-.09,y+.12,z+.214,.08);
+  }
+  if(id==='flying') {
+    add(stem,wood,0,.88,0,1.1,.91,.78,Math.PI);
+    add(stem,gold,0,1.28,0,1.12,.2,.82);
+    for(const s of [-1,1]) {
+      add(stem,wood,s*.98,1.95,0,.052,1.42,.052,-s*.27);
+      add(leaf,0xe84356,-1.97,3.04+s*.38,0,.44,.8,.21,s*.88);
+    }
+    add(round,0xff4a55,0,3.04,0,2.04,1.19,1.14);
+    for(const s of [-1,1])add(round,cream,s*.88,3.04,0,.32,1.12,1.08);
+  } else if(id==='diving') {
+    add(stem,blue,.04,3.1,0,.16,1.4,.16);
+    add(stem,blue,.31,3.76,0,.19,.86,.19,Math.PI/2);
+    add(round,0xff8024,0,2.64,0,.91,.72,.67);
+    add(round,0xffd726,0,1.65,0,2.13,1.22,1.12);
+    for(const s of [-1,1]) {
+      add(leaf,0xff6043,-2.03,1.7+s*.35,0,.42,.79,.24,s*.72);
+      window(.72*s,1.86,1.02);
+    }
+  } else {
+    const dance=id==='dance',roof=dance?0xff4593:0xff682d;
+    add(stem,cream,0,1.44,0,1.76,2.1,1.37);
+    add(round,wood,0,1.04,1.28,.59,1,.16);
+    for(const s of [-1,1])window(s*.97,1.65,1);
+    add(round,roof,0,2.51,0,2.15,.94,1.86);
+    for(let i=-5;i<=5;i++){
+      const a=i*.295;
+      add(round,i%2?gold:cream,1.88*Math.sin(a),2.27,1.66*Math.cos(a),.33,.25,.32);
+    }
+    if(dance) {
+      for(const s of [-1,1]) {
+        add(stem,0x712988,s*.38,3.96,0,.08,.88,.08);
+        add(round,0x712988,s*.38-.17,3.56,.13,.28,.21,.13,.28);
+      }
+      add(box,0x712988,0,4.34,0,.86,.21,.13,.14);
+    } else {
+      add(round,0x14ccda,.1,3.67,0,.77,.44,.23);
+      add(kit.cone,0x12a2bb,-.68,3.67,0,.42,.72,.23,-Math.PI/2);
+      add(bud,0x432356,.51,3.74,.19,.082);
+    }
+  }
+}
+
+function supplies(id,kit,add) {
+  const {stem,round,leaf,bud}=kit;
+  if(id==='tree') {
+    add(stem,0xbf622a,0,.39,0,.84,.92,.71,Math.PI);
+    add(stem,0xffbd46,0,.82,0,.91,.18,.8);
+    for(let i=-1;i<=1;i++){
+      const y=1.03+(i?0:.29);
+      add(round,0xff273f,i*.49,y,i?.17:0,.32);
+      add(leaf,0x8ddd23,i*.49+.1,y+.33,.13,.09,.21,.08,-.94);
+    }
+  } else if(id==='bloom') {
+    for(const i of [-1,0,1]){
+      const x=i*1.08,y=i?1.49:2.81;
+      add(stem,0x168e70,x,y/2,0,.11,y,.11);
+      add(leaf,0x69de27,x+.33,.49,0,.25,.64,.18,-.82);
+      for(let j=0;j<6;j++){
+        const a=j*Math.PI/3;
+        add(round,0xffffff,x+.47*Math.sin(a),y+.47*Math.cos(a),0,.36,.53,.26,-a);
+      }
+      add(round,0x4deaff,x,y,.25,.48,.48,.31);
+      add(bud,0xffffff,x-.16,y+.16,.52,.095);
+    }
+  } else {
+    const gem=new T.OctahedronGeometry();
+    for(const i of [-1,0,1]){
+      add(gem,[0x35deff,0xb170ff,0xff65ca][i+1],i*.85,i?.95:1.48,0,.68,i?1.6:2.07,.65,-.49*i,.4);
+    }
+  }
+}
+
+export function clubs(scene,kit,levels) {
+  const sites={};
+  for(const [id,x] of Object.entries(clubSites)) {
+    const z=trail(x)-5.7,root=kit.group(scene,x,terrain(x,z),z);
+    root.name=id;
+    sites[id]={root};
+    if(!Object.hasOwn(levels,id)) {
+      kit.assemble(root,add=>supplies(id,kit,add));
+      continue;
+    }
+    kit.assemble(root,add=>clubhouse(id,kit,add));
+    const boards=kit.group(root);
+    boards.name='Boards';
+    kit.assemble(boards,add=>{
+      for(const s of [-1,1]){
+        add(kit.box,0x783729,0,1.65,1.69+s*.08,3.63,.51,.15,s*.61);
+        add(kit.box,0xe69548,0,1.69,1.72+s*.08,3.51,.37,.14,s*.61);
+        for(const t of [-1,1])add(kit.bud,0x543758,t*1.2,1.69+t*s*.84,1.81+s*.08,.08);
+      }
+    });
+    const tiers=[1,2,3].map(n=>{
+      const tier=kit.group(root);
+      tier.name='Level '+n;
+      kit.assemble(tier,add=>{
+        if(n===1) {
+          add(kit.round,0x13ad97,0,.61,1.82,.68,.46,.16);
+          add(kit.star,0xffde35,0,.64,1.98,.34,.34,.28);
+        } else for(const s of [-1,1]){
+          const x=s*1.89;
+          if(n===2){
+            add(kit.stem,0x1672b7,x,1.61,.98,.084,2.74,.084);
+            add(kit.cone,0x13e6e1,x+s*.48,2.61,.98,.41,1,.18,-s*Math.PI/2);
+            add(kit.bud,0xffce24,x,3.03,.98,.18);
+          } else {
+            add(kit.star,0xffd423,x,3.49,.98,.52,.52,.47,s*.19);
+            add(kit.round,0xffb935,x,.54,.98,.42,.43,.44);
+          }
+        }
+      });
+      return tier;
+    });
+    Object.assign(sites[id],{boards,tiers});
+  }
+  let bounce,age=0;
+  function update(id,animate=false) {
+    const {boards,tiers,root}=sites[id];
+    boards.visible=!levels[id];
+    tiers.forEach((group,i)=>group.visible=levels[id]>i);
+    if(animate){
+      bounce?.scale.setScalar(1);
+      bounce=root;
+      age=0;
+    }
+  }
+  for(const id of Object.keys(levels))update(id);
+
+  // Only the destination meshes take part in this pick. Foliage and
+  // passing friends can't intercept a tap intended for the building.
+  function hit(ray) {
+    let found;
+    for(const [id,{root}] of Object.entries(sites)){
+      root.traverseVisible(mesh=>{
+        if(!found && mesh.isMesh && ray.intersectObject(mesh,false).length)found=id;
+      });
+      if(found)return found;
+    }
+  }
+  function frame(camera,id,dt,quiet) {
+    if(bounce){
+      age=quiet?1:Math.min(1,age+dt*1.45);
+      const k=age===1?0:Math.sin(age*Math.PI*3)*(1-age)*.22;
+      bounce.scale.set(1-k*.5,1+k,1-k*.5);
+      if(age===1)bounce=null;
+    }
+    if(!id)return;
+    const {x,y,z}=sites[id].root.position;
+    const distance=Math.max(10.6,11.5/camera.aspect);
+    camera.position.set(x+distance*.16,y+2+distance*.24,z+distance);
+    camera.lookAt(x,y+2,z);
+    camera.updateMatrixWorld();
+  }
+  // Pose the assigned friend at this stop without moving their trail
+  // simulation or changing which friend the player controls.
+  const guest={action:'idle',time:0,roll:0,yaw:.52,hop:0,blink:0,squash:0,seated:true,size:.8};
+  function welcome(actor,id,dt,quiet) {
+    const {x,z}=sites[id].root.position;
+    guest.x=x-1.19;
+    guest.d=z+2.23-trail(guest.x);
+    guest.y=terrain(guest.x,z+2.23);
+    guest.seatHeight=guest.y+.04;
+    guest.time+=dt;
+    actor.pose(guest,quiet,0,false);
+  }
+  return {hit,frame,update,welcome};
+}

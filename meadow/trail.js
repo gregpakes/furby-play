@@ -6,6 +6,7 @@ export const level=x=>.36*Math.sin(x*.25)+.16*Math.cos(x*.53);
 export const millX=-47, theatreX=-24, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, ridgeX=90;
 export const toiletZ=-16, toiletBase=1.65;
 export const tree=-3.45, treeDepth=-4.3;
+export const clubSites={fishing:32,flying:-35,diving:45.8,dance:74.5,tree:tree-2,bloom:9,gems:-14.7};
 export const gripHeight=2.03;
 export const cottages=[-39,-11,2.6,25,60,78];
 export const doorstep=-12.8;
@@ -39,7 +40,7 @@ export const pathFloor=(x,d)=>x>=jetty[0] && x<=jetty[1] && Math.abs(d)<=2.16?
 export const pathWidth=x=>2.42+1.18*Math.cos(x*.31)**4;
 // Friends can leave the painted track on both sides. Bend the far edge
 // around solid scenery so they can still be picked up in the clearings.
-const obstacles=[[millX,4], [theatreX,7.6], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [ridgeX,6.7]];
+const obstacles=[...Object.values(clubSites).map(x=>[x,1.9]),[millX,4], [theatreX,7.6], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [ridgeX,6.7]];
 export function laneAt(x,d) {
   if(x>=jetty[0] && x<=jetty[1])return clamp(d,-1.75,1.77);
   let back=7.8;

@@ -2,7 +2,8 @@ import * as T from 'three';
 import { shapes, glint } from './shapes.js';
 import { friend } from './friend.js';
 import { scenery } from './scenery.js';
-import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
+import { clubs } from './clubs.js';
+import { clubSites, level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
   cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { theatre } from './theatre.js';
@@ -11,7 +12,7 @@ import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled}) {
+export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled,village,openPlace}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -29,7 +30,9 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const stage=theatre(scene,kit,actors);
   const cannon=foodCannon(scene,kit,served,leverPosition);
   const loo=toilet(scene,kit,settled);
-  const inRoom=()=>stage.busy || cannon.busy || loo.busy;
+  const destinations=clubs(scene,kit,village.levels);
+  let visiting;
+  const inRoom=()=>visiting || stage.busy || cannon.busy || loo.busy;
   const {animate,impact,places,apples}=scenery(scene,kit);
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
@@ -174,8 +177,10 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   }
   // Wait for the completed click. Opening on pointerup can send that same
   // tap to a poster and start a movie without a separate choice.
-  let screenTap=false;
+  let screenTap=false,placeTap;
   canvas.addEventListener('click',()=>{
+    if (placeTap && !inRoom() && !paused) openPlace(placeTap);
+    placeTap=null;
     if (screenTap && !stage.busy && !paused) openMovies();
     screenTap=false;
   },{signal});
@@ -243,15 +248,18 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   function press(e) {
     if (!e.isPrimary || e.button!==0 || paused || inRoom() || gesture || food.busy) return;
     screenTap=false;
+    placeTap=null;
     const button=e.currentTarget===appleButton;
     if(button)draggedButton=false;
     e.currentTarget.setPointerCapture(e.pointerId);
     const q=point(e);
     focus(cam);
-    const unit=scale(),{index:target,side}=button?{index:-1}:pickup(q,unit);
+    if(!button)pointRay(q);
+    const place=button?null:destinations.hit(ray);
+    const unit=scale(),{index:target,side}=button || place?{index:-1}:pickup(q,unit);
     if (target!==-1) choose(target);
-    const snack=button?'button':target<0?food.pick(q,unit):null;
-    gesture={id:e.pointerId,q,cam,pick:target!==-1,side,snack,unit,pan:panScale(w,unit),samples:[q]};
+    const snack=button?'button':!place && target<0?food.pick(q,unit):null;
+    gesture={id:e.pointerId,q,cam,place,pick:target!==-1,side,snack,unit,pan:panScale(w,unit),samples:[q]};
   }
   function move(e) {
     const q=point(e),g=gesture;
@@ -299,6 +307,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     }
     const q=point(e);
     if (!g.drag) {
+      if(g.place){placeTap=g.place;return;}
       if(g.snack==='button')return;
       if(g.snack)return action('apple');
       if (g.pick) greet();
@@ -380,12 +389,21 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     const night=stage.update(camera,dt,reduced.matches);
     const counter=cannon.update(camera,dt,reduced.matches,night>.5);
     loo.update(camera,dt,reduced.matches,night>.5 || counter);
+    destinations.frame(camera,visiting,dt,reduced.matches);
     scene.fog.near+=night*48;
     scene.fog.far+=night*48;
     animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
     look*=Math.exp(-dt*1.25);
     food.draw(dt,reduced.matches);
-    if (night>.5) stage.audience(reduced.matches);
+    if (visiting) {
+      const trip=village.trips[visiting];
+      actors.forEach((actor,i)=>{
+        const helping=trip && cast[i].slot===trip.helper;
+        actor.visible=!!helping;
+        if(helping)destinations.welcome(actor,visiting,dt,reduced.matches);
+      });
+    }
+    else if (night>.5) stage.audience(reduced.matches);
     else if(counter) {
       actors.forEach((actor,i)=>{actor.visible=i===current;});
       actors[current].pose(cannon.seat,reduced.matches,0,false);
@@ -408,6 +426,17 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   observer.observe(canvas);
   render(performance.now());
   return {action,
+    visit(id){
+      if(gesture)release({pointerId:gesture.id});
+      visiting=id;
+      focus(clubSites[id] ?? cam);
+      cam=aim;
+      sizeDirty=true;
+    },
+    refreshPlace(built){
+      if(built)destinations.update(visiting,!reduced.matches);
+      dirty=true;
+    },
     setView(next){view=next;dirty=true;},
     toilet(phase,item,toFood){
       focus(toFood?cannonX:cam);

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import { shapes } from '../meadow/shapes.js';
 import { landscape } from '../meadow/landscape.js';
+import { clubs } from '../meadow/clubs.js';
+import { restore } from '../public/progress.js';
 import { landmarks } from '../meadow/landmarks.js';
 import { cameraDepth, frameTrail } from '../meadow/framing.js';
 import { trail, level, ridgeX, millX, groveX } from '../meadow/trail.js';
@@ -69,4 +71,30 @@ test('reduced motion gives a single change on tap without continuous animation',
   const rotations=[wheel.rotation.toArray(),star.rotation.toArray()];
   places.animate(0,1,true);
   assert.deepEqual([wheel.rotation.toArray(),star.rotation.toArray()],rotations);
+});
+
+test('club taps ignore foreground scenery and reduced motion shows each tier immediately',()=>{
+  const scene=new T.Scene(),kit=shapes(),camera=new T.PerspectiveCamera(33,1,.1,150);
+  const {levels}=restore().village;
+  const destinations=clubs(scene,kit,levels);
+  for(const id of Object.keys(levels)){
+    const root=scene.getObjectByName(id);
+    const point=root.position.clone().add(new T.Vector3(0,id==='flying'?3:1.66,0));
+    const obstruction=kit.part(scene,kit.round,0x00ff00,point.x,point.y,point.z+3,3);
+    for(let tier=0;tier<=3;tier++){
+      levels[id]=tier;
+      destinations.update(id,true);
+      destinations.frame(camera,id,.05,true);
+      scene.updateMatrixWorld();
+      assert.equal(root.getObjectByName('Boards').visible,!tier);
+      for(let n=1;n<=3;n++)assert.equal(root.getObjectByName('Level '+n).visible,n<=tier);
+      assert.deepEqual(root.scale.toArray(),[1,1,1]);
+      for(const aspect of [390/844,844/390]){
+        const ray=aim(point.x,point,aspect);
+        assert.ok(ray.intersectsSphere(new T.Sphere(obstruction.position,3)));
+        const pointer=new T.Raycaster(ray.origin,ray.direction);
+        assert.equal(destinations.hit(pointer),id);
+      }
+    }
+  }
 });
