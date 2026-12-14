@@ -1,5 +1,5 @@
 import { residentArt } from './art.js';
-import { favouritePal, gardenFriends, need, wish } from './progress.js';
+import { favouritePal, gardenFriends, need, thoughts, wish } from './progress.js';
 import { assignment, familiarPlaces, places, sources, specialty } from './village.js';
 import { friendTraits } from './traits.js';
 
@@ -19,7 +19,6 @@ const rhythms = [
 ];
 const invitations = ['Catch with me!', 'Hug time!', 'Who can jump?', 'Dance with me!', 'Copy my wiggle!', 'Let’s spin!'];
 const jump = ['none','translateY(-20%) rotate(9deg)','scale(1.07,.94)','none'];
-const thoughts = {medicine:'💊',clean:'🫧',energy:'💤',food:'🍎',joy:'💕'};
 const gestures = {
   medicine:['rotate(-6deg)','rotate(6deg)','rotate(-6deg)'],
   clean:['rotate(12deg)','rotate(-12deg)','rotate(12deg)'],

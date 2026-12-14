@@ -11,14 +11,13 @@ import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
 import { library } from './library.js';
 import { eggMachine } from './egg-machine.js';
-import { tired } from '../public/sleep.js';
 import { bedroom } from './bedroom.js';
 import { closeUp } from './close-up.js';
 import { bathWalk } from './bath-walk.js';
 import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{signs,dreams,counts,openBedroom,wakeFriend,report,locationChanged,travelChanged,selectionChanged,view,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
+export function start(canvas,cast,{signs,placeThoughts,counts,openBedroom,wakeFriend,report,locationChanged,travelChanged,selectionChanged,view,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -228,19 +227,6 @@ export function start(canvas,cast,{signs,dreams,counts,openBedroom,wakeFriend,re
     if(members[current].sleep)wakeFriend(current);
   }
   function placeSigns() {
-    dreams.forEach((label,i)=>{
-      const m=members[i],pet=cast[i]?.pet;
-      const outside=m?.sleep?.x!==undefined;
-      const sleepy=pet && tired(pet) && m.p.action==='idle';
-      const hidden=inRoom() || (!outside && !sleepy);
-      if(label.hidden!==hidden)label.hidden=hidden;
-      if(hidden)return;
-      const {x,y,d}=m.p;
-      const at=project(x,y+(outside?1.6:2.1),trail(x)+d);
-      const text=outside?'Zzz':'🌙';
-      if(label.textContent!==text)label.textContent=text;
-      label.style.transform=`translate(${Math.round(at.x)}px,${Math.round(at.y)}px)`;
-    });
     homes.forEach(({x,y,z,size},i)=>{
       const roof=project(x,y+4*size,z);
       const sign=signs[i];
@@ -532,6 +518,7 @@ export function start(canvas,cast,{signs,dreams,counts,openBedroom,wakeFriend,re
     });
     if (burst<=0) fx.visible=false;
   }
+  const anchors=[];
   function render(now) {
     if(stopped || paused) return;
     const elapsed=last?(now-last)/1000:0;
@@ -648,11 +635,21 @@ export function start(canvas,cast,{signs,dreams,counts,openBedroom,wakeFriend,re
     }
     sparkles(p,dt,reduced.matches || inRoom());
     drawEffects(dt);
-    if (inRoom()) fx.visible=false;
     if(room.busy) {
       room.update(camera,actors,cast,dt,reduced.matches);
       canvas.parentElement.classList.toggle('insideBedroom',room.inside);
     }
+    const indoors=inRoom();
+    if (indoors) fx.visible=false;
+    // Anchor above the antenna in screen pixels, clear of ears and dragged fruit.
+    anchors.length=members.length;
+    for (const [i,{p,sleep}] of members.entries()) {
+      const show=!indoors && cast[i].pet && !p.offer &&
+        (p.action==='idle' || p.action==='walking' || sleep?.x!==undefined);
+      const point=show && project(p.x,p.y+(sleep?1.5:2.05),trail(p.x)+p.d);
+      anchors[i]=point && point.x>=0 && point.x<=w && point.y>=0 && point.y<=h ? point : null;
+    }
+    placeThoughts(anchors,w,h,cast);
     renderer.render(scene,camera);
   }
   const observer=new ResizeObserver(()=>{dirty=sizeDirty=true;});
@@ -735,6 +732,7 @@ export function start(canvas,cast,{signs,dreams,counts,openBedroom,wakeFriend,re
     // A pickup can be a short pulse on the way up the hill.
     pickupOnWalk(){pickedUp=true;},
     get travelling(){return travelling();},
+    redraw(){dirty=true;},
     setView(next){view=next;dirty=true;},
     inspect(button){
       focus(cam);

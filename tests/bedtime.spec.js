@@ -23,7 +23,7 @@ test('a tired friend walks home, a sibling walks in manually and both wake outsi
   await start(page,{active:2,pets:[{},{kind:7},{kind:6,name:'Pipkin',energy:12},{kind:8}],play:{eggs:[1,1,1]}});
   const sign=page.locator('[data-cottage="0"]'),room=page.locator('.bedroom');
   await expect(page.locator('.meadowPick')).toContainText('Sleepy');
-  await expect(page.locator('.sleepHint:visible')).toHaveText('🌙');
+  await expect(page.locator('[data-need=energy]:visible')).toHaveText('💤');
   await page.keyboard.press('i');
   await page.getByRole('button',{name:'Go to bed'}).tap();
   await expect(sign).toContainText('1 asleep');
@@ -50,7 +50,7 @@ test('an exhausted solo resident naps in place, sleeps through a call and wakes 
   test.setTimeout(60000);
   await start(page,{pets:[{energy:0}]});
   await expect(page.locator('.meadowPick')).toContainText('💤');
-  const dreams=page.locator('.sleepHint:visible');
+  const dreams=page.locator('[data-need=asleep]:visible');
   await expect(dreams).toHaveText('Zzz');
   const {sleep}=(await saved(page)).pets[0];
   expect(sleep).toMatchObject({x:0,d:.55});
