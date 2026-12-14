@@ -39,14 +39,14 @@ function furnish(scene,kit) {
     room.add(halo);
   }
   // The same rolled ears as the friends on the trail, sewn into the bedheads.
-  function ears(x,y,z,size,coat,lining,style) {
+  function ears(parent,x,y,z,size,coat,lining,style) {
     const {geometry,material}=pinna(coat,lining,style);
     for(const s of [-1,1]) {
       const ear=new T.Mesh(geometry,material);
       ear.position.set(x+s*.57*size,y,z);
       ear.rotation.z=-s*.84;
       ear.scale.set(s*size,size,size);
-      room.add(ear);
+      parent.add(ear);
     }
   }
 
@@ -61,7 +61,7 @@ function furnish(scene,kit) {
 
     // A sleeping face on the wall, with a star crest and a little orange beak.
     light(0,3.32,-2.59,3.95);
-    ears(0,3.5,-2.31,1.08,0xffc47c,0xe6538f,1);
+    ears(room,0,3.5,-2.31,1.08,0xffc47c,0xe6538f,1);
     add(egg,gold,0,3.235,-2.3,1.04,.91,.26);
     add(egg,cream,0,3.235,-2.17,.95,.83,.24);
     const lid=new T.TorusGeometry(.18,.033,6,16,2.32);
@@ -110,42 +110,57 @@ function furnish(scene,kit) {
     }
     for(const [r,y,c] of [[1,.01,0x75296e],[.97,.025,0xffbc7c],[.93,.04,0xb64288]])
       add(egg,c,0,y,1.6,5.45*r,.022,3.57*r);
-    for(let i=0;i<3;i++){
-      const x=(i-1)*gap,quilt=[0x1399ab,0xe83e76,0x7951cc][i],trim=[0x6ee8ce,0xff92ad,0xc094ff][i];
-      shadow(x,.37,3.88,5.36);
-      ears(x,1.88,-1.49,1.04,trim,quilt,[2,1,4][i]);
-      add(cushion,plum,x,.36,0,2.49,.48,3.41);
-      add(cushion,trim,x,.56,0,2.52,.22,3.42);
-      add(egg,quilt,x,1.32,-1.55,1.265,1.06,.27);
-      add(egg,trim,x,1.33,-1.43,1.17,.97,.26);
-      add(cushion,cream,x,.76,0,2.3,.36,3.18);
-      add(cushion,0xfffbef,x,1.22,-1.02,1.99,1.12,.5,0,0,-.32);
-      add(cushion,quilt,x,.97,.79,2.38,.63,1.69);
-      add(cushion,trim,x,1.24,.23,2.39,.28,.51);
-      add(cushion,cream,x,1.27,.47,2.29,.066,.09);
-      for(const s of [-1,1]){
-        add(star,cream,x+.68*s,1.29,.96,.128,.128,.13,s*.25,0,-Math.PI/2);
-        add(round,trim,x+.44*s,1.29,1.26,.06,.028,.06);
-      }
-      add(star,gold,x,1.29,1.07,.29,.29,.26,.15,0,-Math.PI/2);
-      // Pairs of little three-toed feet peep out below the quilt.
-      add(cushion,quilt,x,.65,1.61,2.43,.53,.27);
-      for(const s of [-1,1]){
-        const foot=x+.65*s;
-        add(round,trim,foot,.68,1.76,.43,.27,.23);
-        for(const toe of [-1,0,1])
-          add(round,trim,foot+.204*toe,.876-.049*toe*toe,1.82,.131,.14,.145);
-      }
-    }
+    for(const i of [-1,0,1])shadow(i*gap,.37,3.88,5.36);
   });
-  return room;
+
+  // Keep one backdrop and lazily dress each family's beds. The permanent
+  // kind supplies the palette even before hatching or while the owner is out.
+  const sets=new Map();
+  function dress(home,slots) {
+    if(!sets.has(home)) {
+      const set=kit.group(room);
+      kit.assemble(set,add=>{
+        for(const [i,{coat,accent,style}] of slots.entries()){
+          const x=(i-1)*gap;
+          ears(set,x,1.88,-1.49,1.04,coat,accent,style);
+          add(cushion,plum,x,.36,0,2.49,.48,3.41);
+          add(cushion,accent,x,.56,0,2.52,.22,3.42);
+          add(egg,accent,x,1.32,-1.55,1.265,1.06,.27);
+          add(egg,coat,x,1.33,-1.43,1.17,.97,.26);
+          add(cushion,coat,x,.76,0,2.3,.36,3.18);
+          add(cushion,new T.Color(coat).lerp(new T.Color(cream),.73),x,1.22,-1.02,1.99,1.12,.5,0,0,-.32);
+          add(cushion,coat,x,.97,.79,2.38,.63,1.69);
+          add(cushion,accent,x,1.24,.23,2.39,.28,.51);
+          add(cushion,cream,x,1.27,.47,2.29,.066,.09);
+          for(const s of [-1,1]){
+            add(star,cream,x+.68*s,1.29,.96,.128,.128,.13,s*.25,0,-Math.PI/2);
+            add(round,accent,x+.44*s,1.29,1.26,.06,.028,.06);
+          }
+          add(star,accent,x,1.29,1.07,.32,.32,.14,.15,0,-Math.PI/2);
+          add(star,gold,x,1.33,1.07,.25,.25,.17,.15,0,-Math.PI/2);
+          // Pairs of little three-toed feet peep out below the quilt.
+          add(cushion,coat,x,.65,1.61,2.43,.53,.27);
+          for(const s of [-1,1]){
+            const foot=x+.65*s;
+            add(round,accent,foot,.68,1.76,.43,.27,.23);
+            for(const toe of [-1,0,1])
+              add(round,accent,foot+.204*toe,.876-.049*toe*toe,1.82,.131,.14,.145);
+          }
+        }
+      });
+      sets.set(home,set);
+    }
+    for(const [key,set] of sets)set.visible=key===home;
+  }
+  return {room,dress};
 }
 
 export function bedroom(scene,kit,project) {
-  let room,house,beds,elapsed,clock;
+  let room,dress,house,beds,elapsed,clock;
   const eye=new T.Vector3(),straight=new T.Quaternion();
   function enter(home,slots,quiet) {
-    room??=furnish(scene,kit);
+    if(!room)({room,dress}=furnish(scene,kit));
+    dress(home,slots);
     room.visible=false;
     house=home;
     beds=slots;

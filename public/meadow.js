@@ -451,7 +451,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     bedroom.hidden=false;
     const family=homes[index];
     bedroom.querySelector('h2').textContent=family.icon+' '+family.name;
-    beds=family.kinds.map((kind,i)=>({kind,button:bedButtons[i]}));
+    beds=family.kinds.map((kind,i)=>({kind,...meadowAppearance(kind),button:bedButtons[i]}));
     updateBeds();
     roomText.textContent=guest?'Tap '+guest.name+'’s bed to tuck them in.':'Choose a bed or open Family to meet everyone.';
     scene.bedroom(index,beds);

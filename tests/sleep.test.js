@@ -1,4 +1,8 @@
 import test from 'node:test';
+import * as T from 'three';
+import { bedroom } from '../meadow/bedroom.js';
+import { shapes } from '../meadow/shapes.js';
+import { meadowAppearance } from '../public/art.js';
 import assert from 'node:assert/strict';
 import { restore, refresh, friends, homes, homeOf, gardenFriends, toggleVisit } from '../public/progress.js';
 import { energyClock, fallAsleep, napLength, tired } from '../public/sleep.js';
@@ -62,4 +66,32 @@ test('tiredness builds slowly and stays with the selected resident',()=>{
   fallAsleep(a);
   for(let i=0;i<100;i++)assert.equal(spend(a),false);
   assert.equal(a.energy,25);
+});
+
+test('all 24 empty beds keep their owner’s coat and accent when switching cottages',()=>{
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera();
+  scene.fog=new T.Fog();
+  const room=bedroom(scene,shapes(),(x,y)=>({x,y}));
+  // Sample the blanket and folded edge from above, clear of the star patches.
+  function fabric(meshes,x,z) {
+    const ray=new T.Raycaster(new T.Vector3(x,100,z),new T.Vector3(0,-1,0));
+    const [hit]=ray.intersectObjects(meshes,false);
+    const colour=new T.Color();
+    hit.object.getColorAt(hit.instanceId,colour);
+    return colour.getHexString();
+  }
+  for(const home of [...homes,homes[0]]){
+    const beds=home.kinds.map(kind=>({kind,...meadowAppearance(kind),button:{style:{}}}));
+    room.enter(home,beds,true);
+    room.update(camera,[],[],0,true);
+    scene.updateMatrixWorld();
+    const meshes=[];
+    scene.traverseVisible(m=>{if(m.isInstancedMesh)meshes.push(m);});
+    for(const {button,coat,accent} of beds){
+      const x=parseFloat(button.style.left);
+      assert.equal('#'+fabric(meshes,x,.63),coat);
+      assert.equal('#'+fabric(meshes,x,.23),accent);
+    }
+    room.leave();
+  }
 });
