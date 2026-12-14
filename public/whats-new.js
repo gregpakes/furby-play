@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(18)}
+    <div><h4>Spot your Furbling</h4>
+      All 24 Furblings have their own look in <b>World</b> and <b>Friends</b>.
+      Look for Maple’s tiger stripes, Honey’s golden bands and Moon’s bright blue spots!
+    </div>
+  </section>
   <section>${petArt(0)}
     <div><h4>What’s on Furby’s mind?</h4>
       Thought bubbles above your friends in <b>World</b> show what they need. Try a snack from <b>Apple Orchard</b> for a hungry friend or a shower at the <b>Cleaning Station</b> for a wash.

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Group,Vector3 } from 'three';
+import { meadowAppearance } from '../public/art.js';
 import { friend } from '../meadow/friend.js';
 import { shapes } from '../meadow/shapes.js';
 import {playground,gripHeight,trail,tree,pathFloor,bounds,orchardCap,pondSpring,cottages,doorstep,pond} from '../meadow/trail.js';
@@ -165,7 +166,7 @@ test('all cottage paths reach their doors and return to the near grass without e
 test('the selected ear holds its position through swings on every coat and ear style',()=>{
   const kit=shapes(),tip=new Vector3(),hand=new Vector3();
   for(let style=0;style<6;style++){
-    const model=friend(new Group(),kit,{style,coat:'#83e9aa',accent:'#299876'});
+    const model=friend(new Group(),kit,meadowAppearance(style));
     for(const side of [-1,1]){
       const {p,hold,launch,play}=meadow();
       hold(0,2,side);

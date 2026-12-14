@@ -66,7 +66,7 @@ Open **World** and swipe sideways to explore eleven places from Windmill Hill to
 
 ![Phone view with Home and Connect Furby above the trail and the backpack at the bottom left](docs/world-phone.webp)
 
-Friends from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
+All 24 friends have [distinct coats and crests](docs/furbling-looks.md). Nest siblings share an ear shape and a small gold star above their eyes.
 
 Try the winding paths that lead away from the main trail. Tap a cottage to send your selected friend up the hillside. They’ll pause at the door and walk back, or you can tap the grass to bring them back sooner. Friends can also wander off the main path on their own.
 

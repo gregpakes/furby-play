@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { restore, refresh, careFor, bathStep, comfyDrop } from '../public/progress.js';
 import { gather, send } from '../public/village.js';
+import { meadowAppearance } from '../public/art.js';
 import { plush } from '../meadow/plumage.js';
 
 test('time takes six points a day, including across frequent reloads, without penalising a long absence',()=>{
@@ -35,7 +36,7 @@ test('games and club trips only muddy the participant, and one complete shower r
 });
 
 test('the 3D coat gets progressively muddier and rinses back to its exact markings',()=>{
-  const {fleece,coatColour}=plush('#83e9aa','#299876',0);
+  const {fleece,coatColour}=plush(meadowAppearance(0));
   const colors=fleece.geometry.attributes.color;
   const original=colors.array.slice();
   function difference(clean,rinse=0) {

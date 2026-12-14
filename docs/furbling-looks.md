@@ -1,0 +1,55 @@
+# Furbling looks
+
+![All 24 Furby Play residents, from Pip to Splash, rendered with the World models](furbling-looks.png)
+
+Find a friend by their markings as well as their colour. Honey has wide bands and a flower, Maple has broken tiger stripes and pointed tufts, and Moon has bright spots and a winged crest. Nest siblings share an ear shape and a gold star. The same colours, markings and crests follow a friend through World, Friends and Care.
+
+## The five retail Furby Connect toys
+
+[Hasbro’s launch announcement](https://newsroom.hasbro.com/news-releases/news-release-details/furby-connect-brings-fans-world-surprises) introduced Pink and Teal and described three further colours. The [Connect catalogue](https://official-furby.fandom.com/wiki/Furby_Connect) and [Furbylogy](https://furbylogy.fyi/en/encyclopedia/furby-connect/) distinguish the five retail colours from prototypes.
+
+| Colour | Visual cues |
+| --- | --- |
+| [Teal](https://official-furby.fandom.com/wiki/Teal_Furby_Connect) | Green-blue coat, cyan rings, dark teal inside the ears |
+| [Pink](https://official-furby.fandom.com/wiki/Pink_Furby_Connect) | Soft pink coat with hotter pink ear centres and feet |
+| [Blue](https://official-furby.fandom.com/wiki/Blue_Furby_Connect) | Sky-blue fur and rings with much deeper blue ear centres |
+| Magenta | Saturated purple-pink fur, darker purple detailing |
+| Coral | Warm orange-pink fur with stronger red-orange detailing |
+
+The toys share a yellow beak, separate eye rings, large ears, a light-up antenna and a tail. The repeated colour on the ears, eyes and feet makes each toy recognisable even when most of its fur is hidden.
+
+## The 79 Furblings in Connect World
+
+I checked the Android 2.2.2 expansion, build 46846. Under `assets/live/AssetBundles/Android/furbling/`, the `moduleconfig` bundle links each character to its family, prefab and eye texture. Following those links gives **79 entries in 25 families** and nine eye textures in use. The configuration has 28 common, 21 rare, 14 super rare, seven legendary and nine promotional entries. Counting every prefab would also pick up unused designs.
+
+The table groups those entries by family ID. It uses readable names for the characters, cross-checked against the [community family list](https://official-furby.fandom.com/wiki/Furby_Connect_World/List_of_Virtual_Furblings). Colour notes describe the local art files. Lighting, movement and accessories can change the appearance in play.
+
+| Family | Members and distinguishing details |
+| --- | --- |
+| Thrill Seekers | Wrestler in red and gold, coral Surfer with pale motifs, cyan and pink Roller Skater, violet Skateboarder |
+| Circus | Peach-pink Cotton Candy, blue Cannon Flyer with gold zigzags, blue Acrobat with lime trim |
+| College | Orange TV Lover with lilac trim, pink Cheerleader with a chevron, blue Geek with pink frames |
+| Dance Party | Mauve Hip-hop dancer, hot pink Dancer with teal trim, neon Glowstick on a dark base |
+| Dinosaur | Black, teal and red dinosaur themes |
+| Elementals | Earth with foliage, Ice with a frosty blue fade, dark Lightning with yellow trim, Fire with a bright flame border |
+| Gassy | Yellow Explosive Farter, red Farter with blue trim, purple Burper with green trim |
+| Healthy Living | Golden Fruit Lover, indigo Vegetarian, rose Fitness fan, turquoise Beach Lover with a warm band |
+| High School | Mint Chatty with pink trim, orange Gym fan, purple Bubble Gum with white dots |
+| Indie Music | Cream Loud with red trim, purple Emo with a small star, berry Indie Rock with dark detailing |
+| Magic | Purple Wizard with gold edging, dark Sorceress with a heart, green Fairy with a leafy edge, grey and bronze Potion Master |
+| Mariachi | Trumpet, Guitar and Violin share dark coats with red, purple and turquoise trim respectively |
+| Outer Space | Speckled blue Moon, orange Astronaut with dark equipment, fiery yellow Sun |
+| Panda | Purple, coral and pink panda themes |
+| Lazy | Teal Sleepy with pink trim, blue Sneezy with orange trim, red Sickly with yellow trim |
+| Royalty | Gold Pharaoh with blue trim, cream Roman with a red sash, steel-blue Knight |
+| Science | Pink and blue Laser Eyes, golden Scientist with a drip pattern, russet Hoverboard rider with blue trim |
+| Seasonal | Purple Halloween with a ghost, dark Candy Skull with a framed motif, striped Candy Cane, red and gold Lunar New Year |
+| Slobs | Pale blue Messy, olive Smelly, ochre Bad Breath |
+| Super Heroes | Blue Hurricane with a mask, chocolate Super Jumper with turquoise trim, red Super Speed with yellow bolts |
+| Tiger | Yellow and blue tiger themes |
+| Time Era | Gold Viking, tan Cowboy with a dark band, purple Napoleon with a white emblem |
+| Friendship | Star Skater in blue and lime |
+| Hungry | Tan Meat Eater, purple Junk Food fan, yellow Greedy with red trim, lilac Sweet Tooth with pink trim |
+| Youthful | Lime Happy, red Bouncy, green Hyper and deep pink Giggly |
+
+Furby Play uses original artwork. The roster in [looks.js](../public/looks.js) pairs a coat and trim with a pattern, crest and iris colour. The game selects them by permanent kind, so nicknames, arrival order and washing cannot change a friend's design.

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import { families, friends, starCount } from '../public/progress.js';
-import { meadowAppearance } from '../public/art.js';
+import { meadowAppearance, petArt, residentArt, silhouette } from '../public/art.js';
 import { friend } from '../meadow/friend.js';
 import { shapes } from '../meadow/shapes.js';
 import { playground } from '../meadow/trail.js';
@@ -28,6 +28,25 @@ test('sensor poses move the selected model, then restore its trail pose',()=>{
   antenna();
   assert.equal(bulb.material.emissiveIntensity,1);
   assert.deepEqual(p,before);
+});
+
+test('all friends keep their individual colours and markings in portraits, even when renamed',()=>{
+  const palettes=new Set(), portraits=new Set();
+  for (const kind of friends.keys()) {
+    const look=meadowAppearance(kind);
+    const art=petArt(kind);
+    palettes.add([look.coat,look.accent].join());
+    portraits.add(art);
+    for (const colour of [look.coat,look.accent,look.iris,look.trim,look.ink]) {
+      assert.match(colour,/^#[0-9a-f]{6}$/);
+      assert.ok(art.includes(colour));
+    }
+    assert.equal(residentArt({kind,name:'New nickname',clean:100}),art);
+    assert.doesNotMatch(art+silhouette(kind)+petArt(kind,true),/undefined|NaN/);
+    assert.ok(!silhouette(kind).includes(look.coat));
+  }
+  assert.equal(palettes.size,friends.length);
+  assert.equal(portraits.size,friends.length);
 });
 
 test('each nest family shares its meadow silhouette and keeps three distinct coats',()=>{

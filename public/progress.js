@@ -5,20 +5,16 @@ import { restoreWords } from './furbish.js';
 
 // Save game progress locally. Optional backups encrypt this state only, without sensor reports.
 export const friends = [
-  ['Pip', 'Curious', 'apple', 0, '#83e9aa', '#299876'],
-  ['Mochi', 'Sleepy', 'cake', 3, '#ffadcb', '#de5589'],
-  ['Fin', 'Adventurous', 'juice', 8, '#8edcff', '#368bd5'],
-  ['Sunny', 'Giggly', 'pizza', 15, '#ffda70', '#ef9134'],
-  ['Plum', 'Musical', 'iceCream', 24, '#c9afff', '#8656d1'],
-  ['Pepper', 'Cheeky', 'chilli', 35, '#ffab7e', '#e45a54']
+  ['Pip', 'Curious', 'apple', 0],
+  ['Mochi', 'Sleepy', 'cake', 3],
+  ['Fin', 'Adventurous', 'juice', 8],
+  ['Sunny', 'Giggly', 'pizza', 15],
+  ['Plum', 'Musical', 'iceCream', 24],
+  ['Pepper', 'Cheeky', 'chilli', 35]
 ];
 // Slots in pets record arrival order. kind identifies the drawing and tastes
 // independently, so a nest hatch never consumes the next star unlock.
 export const starCount = friends.length;
-const coats = [
-  ['#cad7f3','#7486b1'],['#ffcf52','#dd8735'],['#91f5f5','#268cbd'],
-  ['#d8c7fa','#937acb'],['#ffe599','#e69c42'],['#73e7cd','#269e99']
-];
 // Each row keeps its original save order, one kind per egg colour.
 export const families = [
   ['Little Sprouts','🌱',['Pebble','Honey','Frost']],
@@ -30,7 +26,7 @@ export const families = [
 ].map(([name,icon,members],row)=>{
   const kinds=members.map((member,tier)=>{
     const base=friends[(row+tier*2)%starCount];
-    return friends.push([member,base[1],base[2],null,...coats[tier+3*(row%2)]])-1;
+    return friends.push([member,base[1],base[2],null])-1;
   });
   return {name,icon,kinds};
 });

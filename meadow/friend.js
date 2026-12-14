@@ -18,26 +18,26 @@ export function seatPose(p,seat,k,arc) {
     pitch:(seat.pitch??0)*k,size:1+(seat.size-1)*k};
 }
 
-export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
+export function friend(scene,shapes,look) {
+  const {accent,trim,iris,crest,style,nest,pet}=look;
   const {part,egg,group}=shapes;
   const character=group(scene),root=group(character),body=group(root);
   const ball=(parent,c,x,y,z,w,h=w,d=w,shine=false)=>part(parent,w<.14?shapes.round:egg,c,x,y,z,w,h,d,shine);
   const shade=shadow(character);
   const marker=part(character,shapes.ring,0xffe55c,0,0,0,.81,.59,.65);
-  const {fleece,coatColour}=plush(coat,accent,style);
+  const {fleece,coatColour}=plush(look);
   body.add(fleece);
   // Root the antenna in the fleece, behind the forehead crest.
-  part(body,shapes.stem,0xffd4ef,0,.78,0,.052,.3,.052,true);
+  part(body,shapes.stem,trim,0,.78,0,.052,.3,.052,true);
   const bulb=new T.Mesh(shapes.round,new T.MeshPhongMaterial({
-    color:0xff70ac,emissive:0xb42158,specular:0xffffff,shininess:24
+    color:trim,emissive:accent,specular:0xffffff,shininess:24
   }));
   bulb.name='antennaBulb';
   bulb.position.y=.95;
   bulb.scale.setScalar(.12);
   body.add(bulb);
-  const {angle,grip,geometry,material}=pinna(coat,accent,style);
+  const {angle,grip,geometry,material}=pinna(look);
   const ears=[],eyes=[],feet=[];
-  const iris=[0x42d398,0x9167e8,0xffb629,0x1bc5cb,0xfa7b47,0x84cf29][style];
   const footShape=shapes.round.clone();
   const pos=footShape.attributes.position;
   for(let i=0;i<pos.count;i++) {
@@ -69,33 +69,60 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
   const jaw=group(beak,0,-.026,0);
   ball(jaw,0xff8316,0,-.024,.062,.102,.042,.111,true);
   ball(jaw,0xff6d76,0,.002,.098,.072,.021,.057);
-  // Crests are small enough to keep a clear silhouette between the ears.
+  // Crest pieces move with the existing blow-dry and petting poses.
   const crown=group(body,0,.42,.434);
   crown.rotation.x=-.66;
-  const tuft=(x,y,width,height,tilt,c=accent)=>{
+  const tuft=(x,y,width,height,tilt,c=trim)=>{
     const mesh=part(crown,shapes.leaf,c,x,y,0,width,height,.066);
     mesh.rotation.z=tilt;
   };
-  if (style===0) {
-    for (const s of [-1,1]) tuft(.06*s,.05,.074,.139,-s*.58,s<0?0x4cc43a:0xa9e528);
-  } else if (style===1) {
-    for (const s of [-1,1]) tuft(.049*s,.022,.078,.119,-s*.63,0xd0457d);
-  } else if (style===3) {
-    for (const s of [-1,0,1]) tuft(.084*s,.054,.053,s?.105:.156,-s*.45,0xe3761e);
-    ball(crown,0xff4871,0,.006,.065,.053);
-  } else if (style===4) {
-    for (const s of [-1,1]) {
-      tuft(.084*s,.064,.071,.151,-s*.74);
-      tuft(.065*s,-.018,.045,.075,-s*1.19,0xf981d3);
+  for (const s of [-1,1]) {
+    switch (crest) {
+      case 'sprout':
+        tuft(.098*s,.113,.09,s<0?.16:.21,-s*.84,s<0?accent:trim);
+        break;
+      case 'puffs':
+        ball(crown,trim,.13*s,.085,0,.105);
+        break;
+      case 'flower':
+        tuft(.112*s,.079,.077,.141,-s*1.46);
+        tuft(.072*s,.17,.076,.134,-s*.51);
+        break;
+      case 'wings':
+        tuft(.123*s,.138,.081,.204,-s*.69);
+        tuft(.126*s,.026,.059,.137,-s*1.34,accent);
+        break;
+      case 'tufts':
+        part(crown,shapes.cone,accent,.206*s,.124,0,.134,.315,.114).rotation.z=-s*.38;
+        tuft(.202*s,.11,.061,.101,-s*.38);
+        break;
+      case 'crown':
+      case 'crystal':
+        part(crown,shapes.cone,trim,.13*s,.115,0,.1,.29,.095).rotation.z=-s*.48;
+        break;
+      case 'sun':
+        tuft(.16*s,.057,.068,.158,-s*1.13);
+        tuft(.102*s,.134,.076,.176,-s*.58,accent);
+        break;
+      case 'fin':
+        tuft(s*.098,.082,.08,.158,-.63);
+        break;
+      case 'flame':
+        tuft(.103*s,.096,.065,.155,-s*.5,accent);
+        break;
     }
-  } else {
-    for(const s of [-1,0,1]) tuft(.069*s,.045,.069,s?.11:.155,-s*.53-.21);
   }
-  if (nest) part(crown,shapes.star,0xffe459,0,-.012,.075,.099,.099,.099,true);
+  if (crest==='puffs') ball(crown,trim,0,.174,0,.14);
+  if (crest==='flower') ball(crown,accent,0,.108,.054,.086);
+  if (crest==='crown' || crest==='crystal')
+    part(crown,shapes.cone,crest==='crown'?trim:accent,0,.16,0,.123,.39,.112);
+  if (crest==='fin' || crest==='flame' || crest==='sun')
+    tuft(.012,.15,.101,.202,crest==='fin'?-.62:crest==='flame'?-.23:0);
+  if (nest) part(crown,shapes.star,0xffe459,0,-.028,.118,.102,.102,.102,true);
   const tail=group(body,0,-.255,-.497);
-  if (style===1 || style===3) ball(tail,0xfff6ed,0,.018,-.166,.19);
+  if (style===1 || style===3) ball(tail,trim,0,.018,-.166,.19);
   else for (const s of [-1,0,1]) {
-    const plume=part(tail,shapes.leaf,s?accent:coat,s*.108,0,-.164,.103,.22,.091);
+    const plume=part(tail,shapes.leaf,s?accent:trim,s*.108,0,-.164,.103,.22,.091);
     plume.rotation.set(-1.22,-s*.34,0);
   }
   const anchor=new T.Vector3(),hangOffset=new T.Vector3();

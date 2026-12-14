@@ -1,5 +1,4 @@
-import { friends } from './progress.js';
-import { crests } from './art.js';
+import { meadowAppearance, headArt, coatArt } from './art.js';
 import { programmes, movies } from './movie-library.js';
 
 const archive = 'https://raw.githubusercontent.com/Furby-ReConnect/Furby-Connect-World-CDN/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/';
@@ -82,7 +81,8 @@ function floorTiles() {
 // The garden friends face the screen. Keep their individual silhouettes,
 // with cool rim light from the TV and a warm reflection from the floor.
 function spectator(index) {
-  const [,,,,coat,shade] = friends[index];
+  const look=meadowAppearance(index);
+  const {coat,accent:shade}=look;
   return `<div class="spectator">
     <svg viewBox="0 0 180 170">
       <defs>
@@ -92,10 +92,11 @@ function spectator(index) {
         </radialGradient>
       </defs>
       <g fill="url(#coat${index})" stroke="${shade}" stroke-width="3">
-        <g class="tuft">${crests[index]}</g>
+        <g class="tuft">${headArt(look)}</g>
         <ellipse cx="55" cy="147" rx="22" ry="12"/><ellipse cx="125" cy="147" rx="22" ry="12"/>
         <path d="M90 35C47 35 25 65 22 101Q17 156 90 153Q163 156 158 101C155 65 133 35 90 35"/>
       </g>
+      <g opacity=".42">${coatArt(look)}</g>
       <path d="M31 77Q55 15 124 45Q58 26 31 77" fill="#ccffff" opacity=".8"/>
       <path d="M39 130Q76 162 139 138Q74 166 39 130" fill="${coat}" opacity=".42"/>
       <path d="m56 80 7 6 4-10m22 26 6 6 5-8m14-36 6 5 2-7m1 54 5 5 5-8m-81 0 7 6 2-7" stroke="white" stroke-width="4" stroke-linecap="round" fill="none" opacity=".17"/>
