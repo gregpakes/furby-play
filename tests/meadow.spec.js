@@ -30,7 +30,7 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   const view=page.locator('#meadow');
   if (supported) {
     await expect(view).toHaveAttribute('data-ready','true',{timeout:12000});
-    await expect(view.locator('button:visible')).toHaveCount(4);
+    await expect(view.locator('button:visible')).toHaveCount(3);
     const picker=view.locator('.meadowPick');
     await expect(picker).toHaveText('Pip');
     await shortcut(page,'next');
@@ -54,7 +54,7 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
     await page.keyboard.press('a');
     await expect(view.locator('.meadowHelp')).toBeVisible();
     await page.keyboard.press('Escape');
-    await view.locator('[data-meadow=apple]').tap();
+    await view.locator('canvas').tap({position:{x:230,y:146}});
     await expect(view.locator('output')).toHaveText('1',{timeout:12000});
     const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey);
     expect(saved.today).toContain('food');
@@ -80,6 +80,23 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   await expect(enter).toBeVisible();
   if (supported) await expect(page.locator('#stars')).toContainText('1');
   expect(errors).toEqual([]);
+});
+
+test('World leaves the lower right free and keeps Hug and Bounce in the Backpack',async({page})=>{
+  test.setTimeout(60000);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  for (const [width,height] of [[320,568],[1024,768]]) {
+    await page.setViewportSize({width,height});
+    await expect(view.locator('[data-meadow=apple]:visible,[data-meadow=heart]:visible,[data-meadow=bounce]:visible')).toHaveCount(0);
+    expect(await page.evaluate(()=>document.elementFromPoint(innerWidth-40,innerHeight-40).matches('#meadow canvas'))).toBe(true);
+  }
+  await shortcut(page,'heart');
+  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).pets[0].hugs,worldKey)).toBe(1);
+  await shortcut(page,'bounce');
+  await expect(view.locator('strong')).toHaveText('Lily Pond',{timeout:15000});
 });
 
 test('a browser without WebGL can reach Play from a legacy link',async({page})=>{
@@ -147,7 +164,7 @@ test('the trail screen opens Movie Theatre without selecting a clip and returns 
   await expect(view.locator('.meadowBar')).toBeVisible();
 });
 
-test('drag a snack from the tray or tree and use the separate Food Cannon',async({page})=>{
+test('drag an apple from the tree and use the separate Food Cannon',async({page})=>{
   test.setTimeout(110000);
   await page.goto('/#meadow');
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
@@ -164,18 +181,17 @@ test('drag a snack from the tray or tree and use the separate Food Cannon',async
     const box=await view.locator(selector).boundingBox();
     return {x:box.x+box.width/2,y:box.y+box.height/2};
   };
-  const tray=await button('[data-meadow=apple]');
-  await drag(tray,270,274,false);
+  const apple={x:230,y:146}; // Top right apple on the branch.
+  await drag(apple,270,274,false);
   expect(await care()).toBe(0);
   await page.mouse.move(266,115);
   await page.mouse.up();
   expect(await care()).toBe(0);
-  // The top right apple on the branch, then Pip's face.
-  await drag({x:230,y:146},270,273);
+  await drag(apple,270,273);
   await expect.poll(care,{timeout:10000}).toBe(2);
   await expect(view.locator('output')).toHaveText('1');
   // Poppy is a guest. Feeding her should not update Pip's save.
-  await drag(tray,206,272);
+  await drag(apple,206,272);
   await expect(view.locator('.meadowPick')).toContainText('Poppy');
   await expect(view.locator('[role=status]')).toHaveText('Yum!');
   expect(await care()).toBe(2);
