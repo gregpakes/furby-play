@@ -21,7 +21,7 @@ export function start(canvas,cast,report,locationChanged,selectionChanged,view,o
   const sparkles=flightTrail(scene,camera);
   const kit=shapes();
   const {members,step,gather}=company(cast.length,event);
-  const actors=cast.map(({coat,accent,style})=>friend(scene,kit,coat,accent,style));
+  const actors=cast.map(member=>friend(scene,kit,member));
   const stage=theatre(scene,kit,actors);
   const {animate,impact}=scenery(scene,kit);
   let current=0, {p,walk,greet,hold,launch}=members[0];

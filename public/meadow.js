@@ -1,4 +1,5 @@
-import { careFor, friends, gardenFriends } from './progress.js';
+import { careFor, gardenFriends } from './progress.js';
+import { meadowAppearance } from './art.js';
 import { enableSound, previewChime } from './sound.js';
 
 const paths={
@@ -19,8 +20,7 @@ export function meadow(island,state,connection,store,showMovies) {
   const slots=gardenFriends(state).filter(i=>i!==state.active);
   const cast=[state.active,...slots].map(slot=>{
     const {name,kind}=state.pets[slot];
-    const [coat,accent]=friends[kind].slice(4);
-    return {name,slot,coat,accent,style:kind%6};
+    return {name,slot,...meadowAppearance(kind)};
   });
   // Day visitors keep a new meadow lively without adding pets to the save.
   if (cast.length<2) cast.push({name:'Poppy',coat:'#ff95bd',accent:'#cb3879',style:1});

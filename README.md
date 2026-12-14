@@ -138,6 +138,8 @@ In the village, **Today’s list** gives one star each for giving a snack, washi
 
 Open **World → 3D Meadow** and swipe sideways to explore six places from Windmill Hill to Rainbow Ridge. Up to six friends from your village wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends in the village, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
 
+Friends from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
+
 The camera starts on **Wide**. Tap **?** to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
 
 From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or tap the TV beside **?** from anywhere on the trail. Choose a clip to watch with your friends. The orange arrow returns to the clips. **Meadow** brings you back to where you were on the trail.

@@ -6,7 +6,7 @@ export const updates = `
   <section>${landmark('tree')}
     <div><h4>3D Meadow</h4>
       Open <b>World → 3D Meadow</b> and tap the TV to watch clips with your friends in <b>Movie Theatre</b>.
-      Tap <b>?</b> to change the camera distance or hide the buttons for a clearer view.
+      Look for new ears and patterned coats at <b>Apple Orchard</b>, then follow the bouncing mushrooms to the waterfall at <b>Lily Pond</b>.
     </div>
   </section>
   <section>${landmark('fishing')}

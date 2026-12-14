@@ -15,10 +15,17 @@ export function shapes() {
   const stem=new T.CylinderGeometry(.78,1,1,12);
   const box=new T.BoxGeometry();
   const cone=new T.ConeGeometry(1,1,14);
-  const cap=new T.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2);
+  const badge=new T.Shape();
+  badge.moveTo(0,1);
+  for (let i=1;i<10;i++) {
+    const a=i*Math.PI/5,r=i%2?.53:1;
+    badge.lineTo(r*Math.sin(a),r*Math.cos(a));
+  }
+  badge.closePath();
+  const star=new T.ExtrudeGeometry(badge,{depth:.17,bevelSegments:2,bevelThickness:.09,bevelSize:.076});
   const ring=new T.TorusGeometry(1,.06,6,48);
   // Tint the underside of the larger forms and warm their sunlit edges.
-  for (const geometry of [round,leaf,egg,cap]) {
+  for (const geometry of [round,leaf,egg]) {
     const heights=geometry.attributes.position, tints=[];
     for(let i=0;i<heights.count;i++) {
       const y=heights.getY(i);
@@ -98,7 +105,7 @@ export function shapes() {
     }
     squads.clear();
   }
-  return {egg,round,leaf,bud,stem,box,cone,cap,ring,part,group,plant,batch,spring};
+  return {egg,round,leaf,bud,stem,box,cone,star,ring,part,group,plant,batch,spring};
 }
 
 export function shadow(parent) {

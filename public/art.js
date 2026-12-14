@@ -10,8 +10,18 @@ export const crests = [
   '<path d="M65 55Q48 36 59 20L78 30L92 6L106 33L129 19L119 57Z"/>'
 ];
 // Each trio of nest friends has a shared silhouette and a tier colour.
+const familyStyles=[];
 for (const [row,family] of families.entries()) {
-  for (const kind of family.kinds) crests[kind]=crests[row];
+  for (const kind of family.kinds) {
+    crests[kind]=crests[row];
+    familyStyles[kind]=row;
+  }
+}
+
+export function meadowAppearance(kind) {
+  const [coat,accent]=friends[kind].slice(4);
+  const family=familyStyles[kind];
+  return {coat,accent,style:family??kind,nest:family!==undefined};
 }
 
 function outline(index) {

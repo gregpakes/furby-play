@@ -1,9 +1,12 @@
 import * as T from 'three';
 import { trail, terrain, level, shore, pond, water, tree, caps, clamp } from './trail.js';
+import { pool } from './water.js';
+import { landscape, groundTexture } from './landscape.js';
 
 export function scenery(world,shapes) {
-  const {plant,round,leaf,bud,stem,box,cap,cone,part,group,egg}=shapes;
+  const {plant,round,leaf,bud,stem,box,cone,part,group,egg}=shapes;
   const scene=group(world);
+  const art=landscape();
   let seed=759;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const pick=values=>values[Math.floor(rand()*values.length)];
@@ -14,13 +17,13 @@ export function scenery(world,shapes) {
     vertexShader:'varying float h; void main(){h=position.y/78.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`varying float h; uniform float dusk;
       void main(){
-        vec3 day=mix(vec3(1.,.88,.94),vec3(.21,.69,1.),smoothstep(-.065,.175,h));
+        vec3 day=mix(vec3(1.,.94,.84),vec3(.16,.7,1.),smoothstep(-.068,.207,h));
         vec3 night=mix(vec3(.48,.21,.75),vec3(.055,.035,.24),smoothstep(-.18,.24,h));
         gl_FragColor=vec4(mix(day,night,dusk),1.);
       }`
   }));
   scene.add(sky);
-  const key=new T.DirectionalLight(0xffefd2,2.7);
+  const key=new T.DirectionalLight(0xfff3da,2.52);
   key.position.set(-18,32,24);
   key.castShadow=true;
   key.shadow.mapSize.set(2048,1024);
@@ -31,30 +34,14 @@ export function scenery(world,shapes) {
   key.shadow.camera.updateProjectionMatrix();
   const rim=new T.DirectionalLight(0xffefbb,1.58);
   rim.position.set(2,4,-6);
-  world.add(new T.HemisphereLight(0xeaf6ff,0xf5c8ec,1.33),key,rim);
+  world.add(new T.HemisphereLight(0xeefaff,0xffdaed,1.57),key,rim);
 
   // The path, grassy banks and soft patches of shade are vertex colours on
   // the same curved surface. A finer grid along the walk keeps edges soft.
-  const grass=new T.Color(0x57c547), sunny=new T.Color(0xc0f04a);
-  const sand=new T.Color(0xffc88a), bank=new T.Color(0xffea9b);
-  const trunks=[tree,-17.5,5.9,-19,-30,13.3,25.8,35];
-  // A tile of fine and broad colour variation on the ground. Both ends of
-  // each patch line up, with world-scale texture coordinates in metres.
-  const pixels=new Uint8Array(256*256*4);
-  for (let i=0;i<pixels.length;i+=4) {
-    const x=(i/4%256)*Math.PI/128,z=Math.floor(i/1024)*Math.PI/128;
-    const v=216+11*Math.sin(x*2+Math.cos(z*3))+7*Math.sin(x*8+z*6)
-      +5*Math.cos(z*16-x*11)+17*Math.sin(i*234.17+Math.cos(i*.41)*54);
-    pixels.set([v+5,v,v-5,255],i);
-  }
-  const grain=new T.DataTexture(pixels,256,256);
-  grain.wrapS=grain.wrapT=T.RepeatWrapping;
-  grain.repeat.set(2,9);
-  grain.magFilter=T.LinearFilter;
-  grain.minFilter=T.LinearMipmapLinearFilter;
-  grain.generateMipmaps=true;
-  grain.needsUpdate=true;
-  const meadowPaint=new T.MeshLambertMaterial({vertexColors:true,map:grain});
+  const grass=new T.Color(0x34bf69), sunny=new T.Color(0xc0f635);
+  const sand=new T.Color(0xffc27e), bank=new T.Color(0xffea9b);
+  const trunks=[tree,-17.6,5.9,-30,13.3,25.8,35];
+  const meadowPaint=new T.MeshLambertMaterial({vertexColors:true,map:groundTexture()});
   function patch(cx){
     // Keep 25 cm steps across the trail and shore. Stretch the outer
     // rows to 75 cm on the hills and grass, preserving texture scale.
@@ -66,16 +53,23 @@ export function scenery(world,shapes) {
       ground.attributes.uv.setY(i,(17.5-z)/36);
       const color=grass.clone().lerp(sunny,.27+.15*Math.cos(x*1.9-z)+.15*Math.sin(z*2));
       const speckle=.5+.5*Math.sin(x*91+z*22);
-      const edge=Math.abs(d)-2.38+.09*Math.cos(x*1.8)+speckle*.075;
-      color.lerp(sand,clamp(.92-edge*6,0,1));
+      const edge=Math.abs(d)-2.36+.095*Math.cos(x*1.8)+speckle*.075;
+      // Sunlit centre, a warm worn strip and the lip of turf at each edge.
+      const road=clamp(.7-edge*7,0,1);
+      color.lerp(sunny,.54*clamp(1-Math.abs(edge-.29)*3,0,1));
+      color.lerp(sand,road);
+      color.lerp(bank,road*.28*clamp(-edge*1.6,0,1));
+      color.g*=1-.17*road*clamp(1+edge*2.74,0,1);
+      color.b*=1-.28*road*clamp(1+edge*1.51,0,1);
       color.lerp(bank,clamp(1.6-Math.abs(shore(x,z)-1.2)*8,0,1));
-      let shade=1;
+      const stripe=Math.floor(x*1.73+speckle*.12);
+      let shade=1-road*(.034+.035*Math.sin(stripe*32.1))-.163*clamp(1-Math.abs(edge)*4,0,1);
       for (const tx of trunks) {
         const radius=((x-tx-.28)*.82)**2+(z-trail(tx)+1.9)**2;
         shade*=1-.58*Math.exp(-radius*.37);
       }
       for (const tx of caps) shade*=1-.61*Math.exp(-1.85*((x-tx)**2+(d+.35)**2));
-      color.multiplyScalar((.98+speckle*.08)*shade);
+      color.multiplyScalar((1+speckle*.042)*shade);
       colors.push(color.r,color.g,color.b);
       pos.setXYZ(i,x,terrain(x,z),z);
     }
@@ -89,12 +83,10 @@ export function scenery(world,shapes) {
 
   // Two rows of tapered peaks overlap at different depths. Keep the valleys
   // between them open so the horizon changes as the trail bends.
-  const peak=new T.LatheGeometry([[1,0],[.94,.33],[.71,.59],[.33,.89],[.16,.98],[0,1]]
-    .map(([r,h])=>new T.Vector2(r,h)),12);
   for(let i=0;i<26;i++) {
     const x=-61+i*5, y=rand()*4.7;
-    plant(peak,pick([0x8779dc,0x5779d6,0xbb76da]),x,-3,-18-rand()*6,5+Math.sin(i),5.7+y*1.42,5,.18*Math.sin(i*1.9));
-    plant(round,pick([0x44bba3,0x85d56f,0x489c9c]),x,-2,-15-rand()*4,6,3.1+rand()*3,4.5);
+    plant(art.peak,pick([0xaa79db,0x448dee,0x77bef2]),x,-3,-18-rand()*6,5+Math.sin(i),5.6+y*1.31,5,.18*Math.sin(i*1.9));
+    plant(art.peak,pick([0x2fd6bc,0x7bd878,0x28c9be]),x,-2,-15-rand()*4,6,4.5+rand()*4.5,4.5,.13*Math.cos(i));
     if (i%3===0) for(let j=0;j<4;j++)
       plant(round,0xffffff,x+j*1.4,6.6+y*.54+.53*Math.sin(j),-25,2.4,1.05+j%2,2);
   }
@@ -161,21 +153,30 @@ export function scenery(world,shapes) {
   // Tiny cottages behind the fence form a second, slower moving street.
   for (const [x,size,tint] of [[-27,1,0xff557f],[-17,1.2,0x16cace],[-7,1.13,0xff6869],
     [1.4,1.1,0xff576d],[3.7,.77,0x35b8e3],[10.2,.98,0xaf64ec],[24.3,1.25,0xffab29],[29,.81,0x43cbd9]]) {
-    const z=trail(x)-9.6,y=terrain(x,z)-.16;
+    const z=trail(x)-10.2,y=terrain(x,z)-.17;
     const place=(shape,c,dx,dy,dz,w,h,d,rz=0)=>plant(shape,c,x+dx*size,y+dy*size,z+dz*size,w*size,h*size,d*size,rz);
     place(stem,0xffedba,0,1,0,1.18,2.28,1.18);
     place(round,0xffd38d,0,2,0,1.65,.21,1.65);
-    place(cap,tint,0,2.08,0,1.68,1.54,1.68);
-    place(leaf,0x99df35,0,3.75,0,.16,.48,.15,-.87);
-    place(round,0x9e5333,0,.56,1.08,.41,.74,.125);
-    place(round,0x904834,0,2.56,1.55,.426,.43,.12);
-    place(round,0x92f8ff,0,2.56,1.62,.335,.333,.119);
-    place(box,0xfff6cc,0,2.56,1.74,.061,.68,.051);
-    place(box,0xfff6cc,0,2.56,1.74,.68,.061,.051);
+    place(art.roof,tint,0,2.08,0,1.68,1.54,1.68);
+    for(const side of [-1,1]) {
+      place(leaf,side===1?0x99df35:0x2bc28b,.22*side,3.68,0,.18,.49,.17,-side*.97);
+    }
+    place(stem,0xffb166,-.84,3.03,-.39,.21,1.23,.21);
+    place(stem,0xfff4cd,-.84,3.67,-.39,.28,.17,.28);
+    place(round,0xd77642,0,.65,1.115,.53,.87,.139);
+    place(round,0xffbd41,-.235,.62,1.315,.084,.084,.085);
+    place(round,0xffe48d,0,2.59,1.72,.493,.5,.235);
+    place(round,0x9e5333,0,.56,1.186,.41,.74,.125);
+    place(round,0x904834,0,2.59,1.81,.426,.43,.19);
+    place(round,0x52cfff,0,2.59,1.928,.335,.333,.119);
+    place(box,0xfff6cc,0,2.59,2.043,.061,.68,.051);
+    place(box,0xfff6cc,0,2.59,2.043,.68,.061,.051);
     for(const s of [-1,1]) {
       place(round,0xfff5bb,.91*s,2.56,1.23,.21,.177,.182);
       place(round,0xfff5bb,.49*s,3.22,1.01,.154,.17,.19);
-      place(round,0x2ab277,.94*s,.13,1.16,.54,.49,.52);
+      place(round,0x39c989,.94*s,.13,1.16,.54,.49,.52);
+      place(round,0x883b36,.86*s,1.21,.79,.29,.325,.177);
+      place(round,0x72e3ff,.863*s,1.21,.825,.245,.276,.171);
     }
   }
   const springs=new Map();
@@ -189,34 +190,49 @@ export function scenery(world,shapes) {
       responsive(tx,z,.068,()=>orchard(tx,base,z));
       continue;
     }
-    const leaves=tx===-17.5 || tx===25.8 || tx===13.3?pink:green;
-    branch(tx,base+1.27,z,3.1,.46,-.14);
-    for(const s of [-1,1]) {
-      branch(tx+s*.57,base+2.25,z,1.95,.225,-s*.9);
-      branch(tx+s*.51,base+.12,z,.98,.24,s*1.25);
+    const colors=tx===-17.6 || tx===25.8 ? [0xff639b,0xff94ab,0xffc869] :
+      tx===13.3 || tx===-30 ? [0xb36ce1,0xff8ecb,0xffadcd] : [0x10be9a,0x82dd3b,0xd3ef49];
+    const height=3.1+.46*Math.cos(tx*2.7);
+    plant(art.wood,0xd28352,tx,base-.08,z,.46,height,.46,-.047);
+    for(const side of [-1,1]) {
+      branch(tx+side*.53,base+height*.71,z,1.73,.176,-side*.97);
+      for (let j=0;j<3;j++) {
+        const x=tx+side*(.53+.33*j),depth=z+.46+.5*Math.cos(j);
+        plant(leaf,j%2?0x37c596:0x91de29,x,terrain(x,depth)+.23,depth,.29,.55,.25,-side*(.44+j*.17));
+      }
     }
-    for(let j=0;j<8;j++){
-      const a=j*Math.PI/4;
-      const y=base+3.31+.32*Math.sin(j*3.2);
-      plant(round,leaves[j%leaves.length],tx+Math.cos(a)*1.07,y,z+Math.sin(a)*.84,1.17,1.09,1.17);
+    const top=base+height;
+    // Layered crowns with a small, tilted tuft. Keep each silhouette different.
+    const lean=.18*Math.sin(tx*.94);
+    for(let j=0;j<3;j++){
+      const r=1.88-.399*j;
+      const h=top+j*.79;
+      plant(art.crown,colors[j],tx+j*lean,h,z,r,.88,r*.85,lean,j);
+      for (let k=0;k<9;k++) {
+        const a=(k+j*.31)*Math.PI*2/9;
+        plant(leaf,colors[j],tx+j*lean+Math.sin(a)*r*.97,h-.13,z+Math.cos(a)*r*.84,
+          .38,.59,.18,0,a,2.6);
+      }
     }
-    plant(round,leaves===pink?0xff92bb:0x9ede24,tx-.09,base+4.2,z,1.66,1.19,1.6);
-    for(let i=0;i<26;i++){
-      const a=i*2.4, top=i%2, r=top?1.06:1.86;
-      plant(leaf,pick(leaves),tx+Math.sin(a)*r,base+(top?4.61:3.77),z+Math.cos(a)*r,
-        .47,.74,.31,0,a,top?1.69:2.31);
+    for(const side of [-1,1])
+      plant(leaf,side===-1?0x00b58d:0x97dc21,tx+lean*2+side*.23,top+2.41,z,.21,.47,.18,-side*.91);
+    for(let i=0;i<7;i++) {
+      const a=i*1.81;
+      const x=tx+Math.cos(a)*1.91;
+      plant(round,0xffda7a,x,top-.38+.11*Math.sin(a*3),z+1.65*Math.sin(a),.158,.194,.153);
     }
   }
 
   function mushroom(x,d,s,color) {
     const z=trail(x)+d, h=terrain(x,z);
-    plant(stem,0xffefd5,x,h+s*.28,z,.325*s,.77*s,.325*s);
-    plant(round,0xffd9af,x,h+.645*s,z,s*.78,s*.155,s*.76);
-    plant(cap,color,x,h+.655*s,z,s*.816,s*.555,s*.816);
+    plant(stem,0xaff457,x,h+s*.28,z,.325*s,.77*s,.325*s);
+    plant(round,0xffda8c,x,h+.645*s,z,s*.78,s*.155,s*.76);
+    plant(art.mushroom,color,x,h+.655*s,z,s*.816,s*.555,s*.816);
     for(let j=0;j<10;j++) {
-      const a=j*2.4, r=Math.sqrt((j+.5)/10);
-      plant(round,0xfff7d7,x+Math.cos(a)*r*s*.777,h+s*(.65+.54*Math.sqrt(1-r*r)),z+Math.sin(a)*r*s*.776,
-        .13*s,.061*s,.125*s,-r*1.06,-a);
+      const a=j*2.4, r=Math.sqrt((j+.5)/10)*.9;
+      const top=1.21-.27*r*r-.153*r**4;
+      plant(bud,0xfff8da,x+Math.cos(a)*r*s*.816,h+s*top,z+Math.sin(a)*r*s*.816,
+        .124*s,.057*s,.119*s,-r*.96,-a);
     }
     for(const side of [-1,1])plant(bud,0x623339,x+side*.102*s,h+.39*s,z+.279*s,.027*s,.06*s,.03*s);
   }
@@ -239,7 +255,7 @@ export function scenery(world,shapes) {
     const x=rand()*77-34;
     const d=(i%2?-1:1)*(2.83+rand()*2.8);
     const z=trail(x)+d;
-    if (shore(x,z)<1.32) continue;
+    if (shore(x,z)<1.32 || (x> -17.5 && x< -3.9 && z< -2.6)) continue;
     const s=.105+rand()*.21;
     const h=terrain(x,z);
     if(i%4===0) flower(x,z,s*1.82,pick(petals));
@@ -249,7 +265,8 @@ export function scenery(world,shapes) {
   for(let i=0;i<400;i++){
     const x=rand()*74-32,d=rand()*4.32-2.16,z=trail(x)+d;
     if (inWater(x,z))continue;
-    plant(bud,pick([0xffdfa0,0xe7a967,0xffedb2]),x,terrain(x,z)+.014,z,.04+rand()*.09,.018,.052);
+    const s=(.04+rand()*.093)*(Math.abs(d)>1.5?2.1:1);
+    plant(bud,pick([0xffda98,0xf7a767,0xffedb2]),x,terrain(x,z)+.004,z,s,.027,s*.71);
   }
   function inWater(x,z){return shore(x,z)<1.24;}
   for(let i=0;i<33;i++){
@@ -271,7 +288,7 @@ export function scenery(world,shapes) {
   const verts=[],hues=[];
   for(let i=0;i<1800;i++) {
     const x=-34+rand()*74,z=trail(x)+(i%2?-1:1)*(2.7+rand()*2.75);
-    if (shore(x,z)<1.29) continue;
+    if (shore(x,z)<1.29 || (x> -17.5 && x< -3.9 && z< -2.6)) continue;
     for(let j=-1;j<=1;j++) {
       const base=x+j*.046, y=terrain(base,z)-.022;
       const h=.07+rand()*.131,bend=.078*j+rand()*.03;
@@ -284,50 +301,30 @@ export function scenery(world,shapes) {
   scene.add(new T.Mesh(grassTips,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
 
   // Lilies, reeds and a swimming duck mark the shallow swimming hole.
-  part(scene,egg,0x22cfec,pond,water-.14,-1,5.41,.14,3.51,true);
   // Water runs from the shelf above the pond, over a rounded lip. Short
   // white streaks accelerate down the face before disappearing into foam.
   const fallsX=pond-.16;
   for(const side of [-1,1]) {
     for(let j=0;j<3;j++) {
       const x=fallsX+side*(1.88+j*.81),y=3.55-j*1.29,z=-7.58+.6*j;
-      plant(round,0x9b78a5,x,y-2.67,z,1.62,3.41,1.87);
-      plant(round,0x6acc59,x,y+.29,z,1.76,.86,2);
-      plant(leaf,0x77d126,x,y+1.16,z,.44,.92,.38,-.4*side);
+      plant(art.bluff,0xcc88bb,x,-1.3,z,1.62,y+1.76,1.87);
+      plant(art.crown,0x82dc36,x,y+.43,z,1.62,.61,1.9);
+      for (const dir of [-1,0,1]) {
+        plant(leaf,dir?0x37c594:0xaedb24,x+.37*dir,y+1.18,z,.313,.66,.326,-.63*dir);
+      }
+      for(let k=0;k<6;k++) {
+        const a=(k-2.5)*.44;
+        const u=x+1.56*Math.sin(a),v=z+1.88*Math.cos(a);
+        plant(leaf,0x91df34,u,y+.13,v,.31,.46+.17*Math.sin(2*k),.226,0,a,2.89);
+        if (k%2===0) plant(bud,0xff91ae,u,y+.48,v+.08,.13,.17,.15);
+      }
     }
   }
   plant(round,0x42d6ea,fallsX,3.99,-8.34,1.39,.32,1.54);
-  const falls=new T.PlaneGeometry(2.26,1,8,14);
-  const position=falls.attributes.position, tints=[];
-  for(let i=0;i<position.count;i++){
-    const x=position.getX(i),t=.5-position.getY(i);
-    position.setXYZ(i,x*(1+t*.19),4.31-4.89*t*t,-6.93+3.75*t+.12*Math.cos(x*7));
-    const c=new T.Color(0x20bfe8).lerp(new T.Color(0xc2ffff),.23+.19*Math.cos(x*8)+t**4*.57);
-    tints.push(c.r,c.g,c.b);
-  }
-  falls.setAttribute('color',new T.Float32BufferAttribute(tints,3));
-  falls.computeVertexNormals();
-  const cascade=new T.Mesh(falls,new T.MeshLambertMaterial({vertexColors:true}));
-  cascade.position.x=fallsX;
-  scene.add(cascade);
+  const flow=pool(scene,fallsX);
   for(let i=0;i<13;i++){
     plant(round,0xb3f9fd,fallsX-1.32+i*.22,water+.08,-3.25+.16*Math.cos(i*3),.32,.21+.09*Math.sin(i),.38);
   }
-  const streams=new T.InstancedMesh(bud,new T.MeshBasicMaterial({color:0xc6ffff}),16);
-  streams.frustumCulled=false;
-  scene.add(streams);
-  function flow(time) {
-    for (let i=0;i<streams.count;i++) {
-      const t=(time*.85+i*.618)%1,x=1.06*Math.sin(i*12.03);
-      temp.position.set(fallsX+x*(1+t*.19),4.36-4.89*t*t,-6.84+3.75*t+.12*Math.cos(x*7));
-      temp.rotation.x=-Math.atan2(3.75,9.78*t);
-      temp.scale.set(.022,(.13+.24*t)*Math.sin(t*Math.PI),.028);
-      temp.updateMatrix();
-      streams.setMatrixAt(i,temp.matrix);
-    }
-    streams.instanceMatrix.needsUpdate=true;
-  }
-  const ripples=[];
   for(let i=0;i<25;i++) {
     const a=2*Math.PI*i/25,x=pond+Math.cos(a)*5,z=-1+Math.sin(a)*3.33;
     if (i%3===0) {
@@ -337,17 +334,13 @@ export function scenery(world,shapes) {
       plant(stem,0x529239,x,water+.37,z,.025,1.08,.025);
       plant(round,0x9e5436,x,water+.91,z,.064,.19,.064);
     }
-    plant(round,0xbab4aa,x+Math.cos(a)*.39,water-.08,z+.27*Math.sin(a),.28+rand()*.25,.22,.31);
-  }
-  for(let i=0;i<20;i++) {
-    const x=pond+rand()*7.6-3.8,z=rand()*4-3;
-    ripples.push(part(scene,bud,0xc1fbff,x,water+.015,z,.09+rand()*.26,.011,.043));
+    plant(round,0xddb198,x+Math.cos(a)*.09,water+.02,z+.09*Math.sin(a),.28+rand()*.25,.22,.31);
   }
   const duck=group(scene);
   part(duck,egg,0xffce22,0,0,0,.37,.214,.23);
   part(duck,egg,0xffe132,.19,.22,0,.205);
   part(duck,bud,0xff7722,.39,.198,.024,.133,.069,.13);
-  part(duck,bud,0x462241,.25,.284,.183,.034);
+  for(const side of [-1,1]) part(duck,bud,0x462241,.25,.284,.183*side,.034);
   part(duck,bud,0xffe661,-.1,.034,.185,.197,.125,.072);
 
   const millX=-23.9,millZ=trail(millX)-4.6,millY=terrain(millX,millZ);
@@ -400,11 +393,11 @@ export function scenery(world,shapes) {
     const spring=springs.get(target);
     if (spring) spring.age=0;
   }
-  const daylight=new T.Color(0xbfeeff),twilight=new T.Color(0x281964);
+  const daylight=new T.Color(0xfff5f4),twilight=new T.Color(0x281964);
   function animate(t,x,dt,night) {
     scene.visible=night<.95;
     dusk.value=night;
-    key.intensity=2.7-1.96*night;
+    key.intensity=2.52-1.78*night;
     rim.intensity=1.58+night*1.15;
     world.fog.color.copy(daylight).lerp(twilight,night);
     if (!scene.visible) return;
@@ -423,14 +416,12 @@ export function scenery(world,shapes) {
       motes.setMatrixAt(i,temp.matrix);
     });
     motes.instanceMatrix.needsUpdate=true;
-    streams.visible=Math.abs(pond-x)<26;
-    if (streams.visible) flow(t);
     butterfly.position.set(1.6+Math.cos(t*.67)*1.35,2.04+.49*Math.sin(t*1.59),-.57+.7*Math.sin(t*.8));
     wings.forEach((wing,i)=>wing.rotation.y=(i?1:-1)*(.5+.64*Math.sin(16*t)));
     blades.rotation.z=t*.28;
     duck.position.set(pond+1.73*Math.cos(t*.41),water+.126+.04*Math.sin(t*3),-2.28+.5*Math.sin(t*.42));
-    duck.rotation.y=.28+Math.PI*(1+Math.tanh(4*Math.sin(t*.41)))/2;
-    ripples.forEach((r,i)=>r.scale.x=.18+.147*Math.sin(i+t*2));
+    duck.rotation.y=Math.atan2(-.21*Math.cos(t*.42),-.7093*Math.sin(t*.41));
+    flow(t,duck.position);
   }
   return {animate,impact};
 }
