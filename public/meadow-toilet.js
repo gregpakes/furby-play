@@ -21,7 +21,7 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
     const [message,label]={
       empty:[mealTip,'Food Cannon'],
       hold:['Keep Furby off the glass.', 'I’m holding Furby'],
-      ready:['','Help Furby go'],
+      ready:['','Help Furbling go'],
       reveal:['What’s in the bubbles?'],
       prize:[surprise+'!','Flush'],
       swirl:['Whoosh!'],
