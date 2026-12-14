@@ -150,15 +150,23 @@ export function refreshDay(state, now) {
   }
 }
 
+const meterHour=3600000;
+export function nextMeterUpdate(state) {
+  return Math.min(...state.pets.map(p=>p.updated))+meterHour;
+}
+
 export function refresh(state, now = Date.now()) {
   refreshDay(state,now);
   // Absences never cost a pet or stars. A long rest restores energy.
   for (const p of state.pets) {
-    const hours = Math.floor((now - p.updated) / 3600000);
+    const hours = Math.floor((now - p.updated) / meterHour);
     if (hours < 1) continue;
-    for (const k of ['food','clean','joy']) p[k] = Math.max(Math.min(20,p[k]), p[k] - hours * 3);
+    for (const k of ['food','joy']) p[k] = Math.max(Math.min(20,p[k]), p[k] - hours * 3);
+    // Keep quarter points so short visits and a single long absence cost
+    // the same. Time alone never drives a meter below its resting floor.
+    p.clean = Math.max(Math.min(20,p.clean),p.clean-hours/4);
     p.energy = clamp(p.energy + hours * 4);
-    p.updated += hours * 3600000;
+    p.updated += hours * meterHour;
   }
 }
 
@@ -255,7 +263,7 @@ function applyCare(state, action, taste, p=state.pets[state.active]) {
     joy: {joy:30},
     energy: {energy:45, joy:5},
     clean: {clean:45, joy:taste?.joy ?? 10},
-    game: {joy:30, energy:-12, food:-10, clean:-8}
+    game: {joy:30, energy:-12, food:-10, clean:-1}
   };
   for (const [stat, delta] of Object.entries(gains[task])) p[stat] = clamp(p[stat]+delta);
   if (requested===task && need(p)!==requested) earn(state.play,'wish');
@@ -310,16 +318,21 @@ const bathSteps = [...drops,'shampoo','brush','dry'];
 const favouriteTemperatures = ['mild','warm','cool','mild','cool','warm'];
 export const comfyDrop = index => favouriteTemperatures[index%6];
 
-export function bathStep(state,action) {
-  const p = state.pets[state.active];
+export function bathStep(state,action,p=state.pets[state.active]) {
   if ((!p.bath || drops.includes(p.bath)) && drops.includes(action)) {
     p.bath = action===comfyDrop(p.kind) ? 'shampoo' : action;
   } else if (p.bath==='shampoo' && action==='head') p.bath='brush';
   else if (p.bath==='brush' && action==='mouth') p.bath='dry';
   else if (p.bath==='dry' && action==='lift') {
     p.bath='';
+    // Day visitors can play the same steps without washing a resident.
+    const slot=state.pets.indexOf(p);
+    if (slot<0) return {done:true,stars:0};
     earn(state.play,'bath');
-    return {done:true, stars:careFor(state,'clean')};
+    const stars=careFor(state,'clean',undefined,slot);
+    // One full shower takes off even the last patch of mud.
+    p.clean=Math.max(95,p.clean);
+    return {done:true,stars};
   } else return null;
   return {done:false};
 }

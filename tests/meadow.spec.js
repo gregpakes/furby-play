@@ -110,6 +110,49 @@ test('World keeps thought bubbles with each friend and updates them after care',
   await expect(bubbles).toHaveText(['🫧','💤']);
 });
 
+test('thought bubbles stay separate when one friend walks in front of another',async({page})=>{
+  test.setTimeout(60000);
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({
+    stars:8,pets:[{food:20},{clean:10},{energy:15}]
+  })),worldKey);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  const pip=view.getByRole('img',{name:/Pip/}),fin=view.getByRole('img',{name:/Fin/});
+  const canvas=view.locator('canvas');
+  // Walk down the path first so Fin doesn't step aside as Pip approaches.
+  await canvas.tap({position:{x:270,y:335}});
+  await expect.poll(async()=>(await pip.boundingBox())?.y,{timeout:12000}).toBeGreaterThan(212);
+  await canvas.tap({position:{x:335,y:326}});
+  await expect.poll(async()=>(await fin.boundingBox())?.x,{timeout:12000}).toBeGreaterThan(335);
+  const a=await pip.boundingBox(),b=await fin.boundingBox();
+  expect(a.x+a.width).toBeLessThan(b.x);
+  expect(a.y).toBeLessThan(b.y+b.height);
+});
+
+test('a still World refreshes each friend on their own hourly boundary without saving',async({page})=>{
+  test.setTimeout(60000);
+  await page.clock.install();
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({
+    stars:3,pets:[{food:36,updated:Date.now()-30*60000},{energy:25}]
+  })),worldKey);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  const save=()=>page.evaluate(key=>localStorage.getItem(key),worldKey);
+  const before=await save();
+  const bubbles=view.locator('.meadowThought:visible');
+  await expect(bubbles).toHaveText(['💤']);
+  await page.clock.fastForward(31*60000);
+  await expect(view.getByRole('img',{name:/Pip/})).toHaveText('🍎');
+  await expect(bubbles).toHaveCount(2);
+  await page.clock.fastForward(30*60000);
+  await expect(bubbles).toHaveText(['🍎']);
+  expect(await save()).toBe(before);
+});
+
 test('World leaves the lower right free and keeps Hug and Bounce in the Backpack',async({page})=>{
   test.setTimeout(90000);
   await page.goto('/#world');
@@ -455,6 +498,267 @@ test('shake, tickle, change food and guest turns respect the shared Care save',a
   await expect(page.locator('#meadow output')).toHaveText('3');
 });
 
+test('Screen and With Furby tips follow all ten stops without blocking the trail',async({page})=>{
+  test.setTimeout(80000);
+  await page.goto('/#world');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow'),hints=view.locator('.trailActions');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.keyboard.press('ArrowLeft');
+  await expect(view.locator('strong')).toHaveText('Movie Theatre');
+  await page.keyboard.press('ArrowLeft');
+  for(const [i,part] of ['sails','TV','apple','mushroom','water','toilet','cannon','Egg Machine','shower','rainbow'].entries()){
+    if(i)await page.keyboard.press('ArrowRight');
+    await expect(hints.locator('.screenHint')).toContainText(part);
+    await expect(hints.locator('.toyHint b')).toHaveText('With Furby');
+    await expect(hints).toBeInViewport({ratio:1});
+    await expect(hints).toHaveCSS('pointer-events','none');
+  }
+  await page.keyboard.press('u');
+  await expect(view.locator('strong')).toHaveText('Toilet');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.keyboard.press('u');
+  await expect(hints).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(hints).toBeVisible();
+});
+
+test('Cleaning Station applies overnight cleanliness loss on entry without opening a friend card',async({page})=>{
+  test.setTimeout(60000);
+  const start=new Date('2026-12-13T20:00:00Z');
+  await page.clock.setFixedTime(start);
+  await page.goto('/#world');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.clock.setFixedTime(new Date(start.getTime()+12*3600000));
+  await page.keyboard.press('w');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  await page.keyboard.press('w');
+  const meter=view.getByRole('meter',{name:'Cleanliness'});
+  await expect(meter).toHaveJSProperty('value',47);
+  await view.locator('.meadowBath [data-buttons]').tap();
+  await view.locator('.meadowBath [data-drop=mild]').tap();
+  await expect(meter).toHaveJSProperty('value',47);
+  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).pets[0].clean,worldKey)).toBe(47);
+});
+
+test('Cleaning Station follows each friend from the trail to Care and back',async({page})=>{
+  test.setTimeout(120000);
+  await page.goto('/#play');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({stars:3,pets:[{clean:12},{}]})),worldKey);
+  await page.reload();
+  await page.goto('/#world');
+  const view=page.locator('#meadow'),room=view.locator('.meadowBath');
+  const title=view.locator('strong');
+  const tap=s=>room.locator(s).tap();
+  const save=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey);
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.keyboard.press('l');
+  await expect(title).toHaveText('Food Cannon');
+  await shortcut(page,'right');
+  await expect(title).toHaveText('Egg Machine');
+  await shortcut(page,'right');
+  await expect(title).toHaveText('Cleaning Station');
+  await view.locator('canvas').tap({position:{x:270,y:169}});
+  const meter=room.getByRole('meter',{name:'Cleanliness'});
+  await expect(meter).toHaveJSProperty('value',12);
+  await expect(room).toContainText('Keep the real Furby dry');
+  await tap('[data-buttons]');
+  await tap('[data-drop=cold]');
+  await expect(room).toContainText('warmer');
+  await tap('[data-drop=hot]');
+  await expect(room).toContainText('cooler');
+  await tap('[data-drop=mild]');
+  await tap('[data-bath=shampoo]');
+  await tap('[data-switch]');
+  await expect(room).toContainText('Mochi');
+  await expect(meter).toHaveJSProperty('value',50);
+  await tap('[data-drop=warm]');
+  await tap('[data-switch]');
+  await expect(room).toContainText('Guest');
+  await expect(meter).toBeHidden();
+  const balance=(await save()).play.egglets;
+  for(const selector of ['[data-drop=cool]','[data-bath=shampoo]','[data-bath=brush]','[data-bath=dry]'])await tap(selector);
+  await expect(room).toContainText('squeaky clean');
+  expect((await save()).stars).toBe(3);
+  expect((await save()).play.egglets).toBe(balance);
+  expect((await save()).pets.map(p=>p.bath)).toEqual(['brush','shampoo']);
+  await tap('[data-switch]');
+  await expect(room).toContainText('Pip');
+  await expect(room).toHaveAttribute('data-phase','brush');
+  await tap('[data-leave]');
+  await expect(title).toHaveText('Cleaning Station');
+  await page.goto('/#play');
+  await page.locator('[data-tab=care]').tap();
+  await page.locator('[data-room=bath]').tap();
+  await page.locator('.bath [data-bath=brush]').tap();
+  await expect(page.locator('.bath .mud')).toHaveCSS('opacity','0');
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/#world');
+  await page.reload();
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.keyboard.press('w');
+  await expect(title).toHaveText('Cleaning Station');
+  await page.keyboard.press('w');
+  await expect(room).toHaveAttribute('data-phase','dry');
+  await tap('[data-buttons]');
+  await tap('[data-repeat]');
+  await tap('[data-bath=dry]');
+  await expect(room).toContainText('Pip is squeaky clean! +1');
+  expect((await save()).play.egglets).toBe(balance+7); // Bath, daily task and a fulfilled wish.
+  await expect(meter).toHaveJSProperty('value',95);
+  expect(await save()).toMatchObject({stars:4,today:['clean'],pets:[{bath:'',clean:95,hugs:1},{bath:'shampoo',clean:50}]});
+  await page.keyboard.press('Escape');
+  await expect(room).toBeHidden();
+  await expect(title).toHaveText('Cleaning Station');
+  await page.keyboard.press('ArrowRight');
+  await expect(title).toHaveText('Rainbow Ridge');
+  await page.goto('/#play');
+  await page.reload();
+  await expect(page.locator('[data-pal="0"] svg')).toBeVisible();
+  await expect(page.locator('[data-pal="0"] .mud')).toHaveCount(0);
+  await expect(page.locator('[data-pal="1"] .mud')).toBeVisible();
+});
+
+test('Movie Theatre opens when chosen as the friend leaves the shower',async({page})=>{
+  test.setTimeout(60000);
+  await page.goto('/#world');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  await page.keyboard.press('w');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  await page.keyboard.press('w');
+  await expect(view.locator('.meadowBath [data-buttons]')).toBeVisible();
+  const motion=await page.evaluateHandle(()=>matchMedia('(prefers-reduced-motion: reduce)'));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.waitForFunction(query=>!query.matches,motion);
+  // Start the next journey before even one frame of the exit walk has run.
+  await view.evaluate(root=>{
+    root.querySelector('.meadowBath [data-leave]').click();
+    root.querySelector('[data-meadow=movies]').click();
+  });
+  await expect(page.locator('#cinema .bill')).toBeVisible({timeout:30000});
+});
+
+test('wash with the dial, lather, brush and dryer without opening Buttons',async({page})=>{
+  test.setTimeout(90000);
+  await page.goto('/#world');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow'),room=view.locator('.meadowBath');
+  const canvas=view.locator('canvas'),clean=room.getByRole('meter',{name:'Cleanliness'});
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.keyboard.press('w');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  await page.keyboard.press('w');
+  await expect(clean).toHaveJSProperty('value',50);
+  await expect(room.locator('.careOptions')).toBeHidden();
+  const drag=async(x,y,endX,endY,back=false)=>{
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(endX,endY,{steps:3});
+    if(back)await page.mouse.move(x,y,{steps:3});
+    await page.mouse.up();
+  };
+  await drag(155,195,105,195);
+  await expect(room).toContainText('warmer');
+  await drag(155,195,202,195);
+  await expect(room).toHaveAttribute('data-phase','shampoo');
+  await drag(250,110,295,112);
+  await expect(room).toHaveAttribute('data-phase','brush');
+  // Missing the brush, a single stroke and cancelled scrubs do not count.
+  await drag(81,168,35,168,true);
+  await drag(346,184,298,184);
+  await page.mouse.move(346,184);
+  await page.mouse.down();
+  await page.mouse.move(295,184);
+  await page.mouse.move(346,184);
+  await canvas.dispatchEvent('pointercancel',{pointerId:1});
+  await page.mouse.up();
+  await expect(room).toHaveAttribute('data-phase','brush');
+  await drag(346,184,298,184,true);
+  await expect(room).toContainText('hairdryer');
+  await expect(clean).toHaveJSProperty('value',50);
+  await drag(380,193,350,143);
+  await expect(room).toContainText('squeaky clean');
+  await expect(clean).toHaveJSProperty('value',95);
+  await expect(view.locator('output')).toHaveText('1');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('f');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+});
+
+test('tap a trail friend to inspect and care for just that friend, including on a small phone',async({page})=>{
+  test.setTimeout(80000);
+  await page.goto('/#play');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({stars:3,pets:[
+    {food:17,joy:19,clean:31,energy:36},{name:'Peach',food:23,joy:14,clean:55,energy:29}
+  ]})),worldKey);
+  await page.reload();
+  await page.goto('/#world');
+  const view=page.locator('#meadow'),card=view.locator('.friendPanel');
+  const save=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey);
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  const tap=x=>view.locator('canvas').tap({position:{x,y:270}});
+  const meter=(name,value)=>expect(card.getByRole('meter',{name})).toHaveJSProperty('value',value);
+  await tap(270);
+  await expect(card.getByRole('heading')).toHaveText('Pip');
+  await meter('Fullness',17);
+  await meter('Happiness',19);
+  await meter('Cleanliness',31);
+  await meter('Energy',36);
+  await page.keyboard.press('Escape');
+  await expect(card).toBeHidden();
+  await tap(200);
+  await expect(card.getByRole('heading')).toHaveText('Peach');
+  await meter('Cleanliness',55);
+  await page.setViewportSize({width:320,height:568});
+  const pet=card.getByRole('button',{name:'Pet Peach'});
+  await expect(pet).toBeInViewport();
+  await expect(card.getByRole('button',{name:'Cuddle'})).toBeInViewport();
+  await card.getByRole('button',{name:'Tickle'}).tap();
+  await meter('Happiness',44);
+  await card.getByRole('button',{name:/Feed cake/}).tap();
+  await meter('Fullness',58);
+  await card.getByRole('button',{name:/Nap/}).tap();
+  await meter('Energy',74);
+  await expect(view.locator('output')).toHaveText('4');
+  await card.locator('[data-return]').tap();
+  await expect(card).toBeHidden();
+  const s=await save();
+  expect(s.active).toBe(1);
+  expect(s.pets).toMatchObject([{hugs:0,joy:19,food:17},{hugs:4,food:58,energy:74}]);
+  await page.keyboard.press('i');
+  await meter('Energy',74);
+  await card.getByRole('heading').tap();
+  await expect(card).toBeVisible();
+  // The scenery just below the feet is inside the square camera frame.
+  const box=await pet.boundingBox();
+  await page.touchscreen.tap(box.x+box.width/2,box.y+box.height-4);
+  await expect(card).toBeHidden();
+  await expect(view.locator('canvas')).toBeFocused();
+  expect(await save()).toEqual(s);
+  await page.keyboard.press('i');
+  await expect(card).toBeVisible();
+  await page.touchscreen.tap(box.x+box.width*.85,box.y+box.height*.6);
+  await expect(card).toBeHidden();
+  expect(await save()).toEqual(s);
+  await page.keyboard.press('n');
+  await page.keyboard.press('i');
+  await expect(card).toContainText('Guest');
+  await expect(card.getByRole('meter')).toHaveCount(0);
+  await card.getByRole('button',{name:'Cuddle'}).tap();
+  await expect(card).toContainText('Big hugs!');
+  await card.locator('.friendTarget').click();
+  await expect(card).toContainText('Hello, friend!');
+  await page.mouse.click(12,155);
+  await expect(card).toBeHidden();
+  expect(await save()).toEqual(s);
+});
+
 async function eggMachine(page,seed) {
   if(seed) {
     await page.goto('/#home');
@@ -505,7 +809,14 @@ test('earn and hatch a first egg without leaving the same 3D World',async({page}
   await machine.getByRole('button',{name:/Lay egg/}).tap();
   for(let tap=0;tap<3;tap++)await machine.locator('[data-shell]').tap();
   await expect(machine).toContainText('Welcome, Pebble!');
-  await machine.getByRole('button',{name:'Play together'}).tap();
+  // Inspect before the renderer has had a frame to close the Egg Machine.
+  await machine.getByRole('button',{name:'Play together'}).evaluate(button=>{
+    button.click();
+    window.dispatchEvent(new KeyboardEvent('keydown',{key:'i'}));
+  });
+  await expect(view.locator('.friendPanel h2')).toHaveText('Pebble');
+  await expect(view.locator('.friendPanel').getByRole('meter',{name:'Cleanliness'})).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(view.locator('.meadowPick')).toHaveText('Pebble');
   await expect(view.locator('[data-meadow=machine]')).toHaveText('0 Egglets');
   expect(await canvas.evaluate(node=>node.isConnected)).toBe(true);

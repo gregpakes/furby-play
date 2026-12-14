@@ -1,11 +1,47 @@
-import { petArt } from './art.js';
+import { petArt, residentArt } from './art.js';
 import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
-  <section>${petArt(2)}
+  <section>${petArt(0)}
     <div><h4>What’s on Furby’s mind?</h4>
-      Thought bubbles above your friends in <b>World</b> show what they need. Try a snack from <b>Apple Orchard</b> for a hungry friend or a splash in <b>Lily Pond</b> for a wash.
+      Thought bubbles above your friends in <b>World</b> show what they need. Try a snack from <b>Apple Orchard</b> for a hungry friend or a shower at the <b>Cleaning Station</b> for a wash.
+    </div>
+  </section>
+  <section>${petArt(2)}
+    <div><h4>From bubbles to movies</h4>
+      In <b>Care</b>, pat Furby’s head again after shampooing to grow the bubbles.
+      In <b>World</b>, you can head straight to the <b>Movie Theatre</b> while your friend walks out of the shower.
+    </div>
+  </section>
+  <section>${petArt(1)}
+    <div><h4>Play on screen or with Furby</h4>
+      Look for <b>Screen</b> and <b>Furby</b> tips in <b>World</b> and <b>Care</b>.
+      At the <b>Cleaning Station</b>, move the antenna left or right, pat for extra bubbles, tickle for a splash and gently shake after the green light to dry off.
+    </div>
+  </section>
+  <section>${residentArt({kind:3,clean:100})}
+    <div><h4>Back from the shower</h4>
+      All six friends have room to stand after a wash, and the <b>Cleaning Station</b> in <b>World</b> shows how clean they are after time away.
+      If you switch apps while Furby gargles, watch for the green light when you come back.
+    </div>
+  </section>
+  <section>${petArt(0)}
+    <div><h4>Up close with a friend</h4>
+      Tap a friend in <b>World</b> to see how full, happy, clean and rested they are, then tap the scenery to go back.
+      You can also press <b>I</b> right after <b>Play together</b> at the <b>Egg Machine</b> to meet your new friend.
+    </div>
+  </section>
+  <section>${residentArt({kind:1,clean:28})}
+    <div><h4>Muddy friends</h4>
+      Each friend picks up mud slowly as their <b>Cleanliness</b> drops.
+      Take them to the <b>Cleaning Station</b> in <b>World</b> or <b>Care</b> and watch the shampoo rinse it away!
+    </div>
+  </section>
+  <section>${petArt(2)}
+    <div><h4>Shower time in World</h4>
+      Tap the <b>Cleaning Station</b> past the <b>Egg Machine</b> in <b>World</b> and watch your friend walk up to the shower.
+      Turn the dial, rub in shampoo, scrub with the toothbrush and try the hairdryer for a fluffy finish!
     </div>
   </section>
   <section>${petArt(6)}
