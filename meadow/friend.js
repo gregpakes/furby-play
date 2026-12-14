@@ -18,13 +18,13 @@ export function seatPose(p,seat,k,arc) {
     pitch:(seat.pitch??0)*k,size:1+(seat.size-1)*k};
 }
 
-export function friend(scene,shapes,{coat,accent,style,nest}) {
+export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
   const {part,egg,group}=shapes;
   const character=group(scene),root=group(character),body=group(root);
   const ball=(parent,c,x,y,z,w,h=w,d=w,shine=false)=>part(parent,w<.14?shapes.round:egg,c,x,y,z,w,h,d,shine);
   const shade=shadow(character);
   const marker=part(character,shapes.ring,0xffe55c,0,0,0,.81,.59,.65);
-  const fleece=plush(coat,accent,style);
+  const {fleece,coatColour}=plush(coat,accent,style);
   body.add(fleece);
   // Root the antenna in the fleece, behind the forehead crest.
   part(body,shapes.stem,0xffd4ef,0,.78,0,.052,.3,.052,true);
@@ -103,13 +103,17 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
   function earPoint(side,out) {
     return ears[side===1?1:0].localToWorld(out.copy(grip));
   }
-  function pose(p,quiet,attention,active) {
+  function pose(p,quiet,attention,active,reaction) {
     const t=quiet?0:p.time, walk=!p.offer && p.action==='walking', held=p.action==='held';
     const flying=p.action==='flying';
     const step=walk?Math.sin(p.stride):0;
     const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46);
     const bob=walk?Math.abs(step)*.095:jump;
     const breath=.019*Math.sin(3.1*t);
+    const wind=p.wind||0, puff=p.puff||0;
+    if(pet)coatColour(pet.clean,p.rinse);
+    fleece.scale.set(1+.18*puff,1+.17*puff,1);
+    crown.scale.setScalar(1+.34*wind+.46*puff);
     const size=p.seated?p.size??.64:1;
     root.scale.setScalar(size);
     root.position.set(p.x,p.y+.82*size+bob+(p.wet?.055*Math.sin(5*t):0),trail(p.x)+p.d);
@@ -120,14 +124,17 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     const tiltHead=curious?.11*Math.sin(t*1.71):0;
     body.rotation.set(p.offer?-.26:held?-.24:walk?.13:-.096+.037*Math.sin(t*2),
       curious?.16*Math.sin(t*1.13):0,tiltHead+step*.066);
-    const happy=p.delighted>0;
-    tail.rotation.y=p.showTail?.76+.15*Math.sin(t*5):.61*Math.sin(t*3.1);
+    const part=reaction?.part;
+    const smiling=part==='tummy' || part==='side';
+    const happy=p.delighted>0 || smiling;
+    bulb.material.emissiveIntensity=part?3:1;
+    tail.rotation.set(0,p.showTail?.76+.15*Math.sin(t*5):.61*Math.sin(t*3.1),0);
     const stretch=p.stretch||0;
     tail.position.set(p.showTail?-.22:0,-.255,p.showTail?-.65-.13*stretch:-.497);
     tail.scale.setScalar(p.showTail?1.88:1);
     tail.scale.z+=1.04*stretch;
-    crown.rotation.z=.13*Math.sin(t*3.7)+step*.18;
-    jaw.rotation.x=p.offer?.91:p.action==='eating'?.41+.38*Math.sin(t*18):happy||held||flying?.56:.04;
+    crown.rotation.z=.13*Math.sin(t*3.7)+step*.18+wind*(.69+.38*Math.sin(t*30));
+    jaw.rotation.x=wind?.91:p.offer?.91:p.action==='eating'?.41+.38*Math.sin(t*18):happy||held||flying?.56:.04;
     const glance=curious?.13*Math.tanh(6*Math.sin(t*1.78+style)):0;
     const gaze=clamp((p.offer?.look??attention)*.22+glance,-.2,.2);
     const height=p.offer||held?.13:walk?-.09:curious?.091*Math.sin(t*2.1):-.025;
@@ -136,7 +143,8 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
       const s=i?1:-1;
       const twitch=quiet?0:Math.max(0,Math.cos(t*2.45+i*1.8))**24;
       ear.rotation.z=-s*(angle+(p.offer?-.35:held?.41:0)+.071*Math.sin(t*3+i)+.27*twitch+step*.11+jump*.74);
-      ear.rotation.x=-.08+.1*Math.sin(t*3+i);
+      ear.rotation.z+=wind*(.6+.42*Math.cos(t*25+i))+s*puff*.57;
+      ear.rotation.x=-.08+.1*Math.sin(t*3+i)-wind*.47;
       ear.rotation.y=s*(.34+.11*Math.sin(t*2+i));
       const pinned=held && p.ear===s;
       ear.scale.y=pinned?1.17+.17*Math.abs(swing):1;
@@ -146,8 +154,10 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
       feet[i].position.z=walk?Math.cos(p.stride)*s*.195:0;
       feet[i].rotation.x=held?.39+s*.25*Math.sin(8*t):flying?.65:step*s*.35;
       feet[i].rotation.z=.37*swing;
-      eyes[i](gaze-s*.038,height,quiet?0:p.blink,happy && (p.look>0 || jump>.04));
+      eyes[i](gaze-s*.038,height,part==='rock'?1:quiet?0:p.blink,
+        smiling || happy && (p.look>0 || jump>.04));
     });
+    if (reaction && !quiet) express(reaction);
     if(held) {
       // Move the complete articulated model about the selected ear. This
       // cancels the tip displacement caused by tilt, breathing and sway.
@@ -174,6 +184,47 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     marker.position.copy(shade.position);
     marker.position.y+=.02;
     marker.quaternion.copy(shade.quaternion);
+  }
+  function express({part,age,duration}) {
+    // Ease into the pose, hold it briefly and return to the underlying gait.
+    const phase=age/duration;
+    const amount=Math.sin(Math.PI*Math.min(.5,phase*2,(1-phase)*2))**2;
+    const wave=cycles=>amount*Math.sin(phase*cycles*2*Math.PI);
+    switch (part) {
+      case 'left':
+      case 'right':
+        root.rotation.z+=(part==='left'?1:-1)*.61*amount;
+        break;
+      case 'inverted':
+        root.position.y+=.78*amount;
+        root.rotation.z+=Math.PI*amount;
+        break;
+      case 'rock':
+        body.rotation.z+=.34*wave(2);
+        body.rotation.x+=.26*amount;
+        break;
+      case 'shake':
+        root.rotation.z+=.32*wave(5);
+        ears.forEach(ear=>ear.rotation.x+=.45*wave(5));
+        break;
+      case 'side':
+        body.scale.x*=1-.2*amount;
+        body.scale.y*=1+.12*amount;
+        ears.forEach((ear,i)=>ear.rotation.z+=(i?1:-1)*.65*amount);
+        break;
+      case 'tummy':
+        body.rotation.z+=.24*wave(4);
+        root.position.y+=.22*Math.abs(wave(2));
+        jaw.rotation.x+=.32*wave(4);
+        break;
+      case 'tail':
+      case 'heldTail':
+        body.rotation.y+=1.25*amount;
+        tail.scale.z+=1.25*amount;
+        tail.rotation.x=.44*wave(part==='tail'?2:5);
+        jaw.rotation.x+=.68*amount;
+        break;
+    }
   }
   const normal=new T.Vector3(),slope=new T.Vector3();
   return {pose,earPoint,set visible(value) {character.visible=value;}};

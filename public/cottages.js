@@ -1,6 +1,6 @@
 import { eggCost } from './egglets.js';
 import { families, familyCount, friends, starCount, nextStar, treasures, nextEgg, nextFamily, gardenFriends, toggleVisit } from './progress.js';
-import { petArt, silhouette } from './art.js';
+import { petArt, residentArt, silhouette } from './art.js';
 import { rank, specialty } from './village.js';
 import { supplyIcon } from './landmarks.js';
 import { cafe } from './furby.js';
@@ -46,7 +46,7 @@ function album(state) {
         <span class="trio">${f.kinds.map((kind,tier)=>{
           const slot=state.pets.findIndex(p=>p.kind===kind);
           return slot<0 ? `<span class="missing">${silhouette(kind)}<b>${treasures[tier]}</b>Unhatched</span>` :
-            `<span data-member="${slot}">${petArt(kind)}<b></b><span></span></span>`;
+            `<span data-member="${slot}">${residentArt(state.pets[slot])}<b></b><span></span></span>`;
         }).join('')}</span>
         <small>${occupancy(state,f)} at home · Visit ›</small>
       </button>`;
@@ -64,7 +64,7 @@ function card(state,kind,tier) {
       <b>${ready?'Hatch!':'Mystery egg'}</b><small>${ready?'Ready!':f[3]+' ★'}</small></button></div>`;
   }
   return `<div class="friendCard">
-    <button data-friend="${slot}">${petArt(kind)}<b></b><span></span>
+    <button data-friend="${slot}">${residentArt(p)}<b></b><span></span>
     </button>
     <button data-visit="${slot}"></button><details class="traits"></details>
   </div>`;

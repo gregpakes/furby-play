@@ -111,7 +111,9 @@ test('calling six friends spaces them out even at the ends of the path',()=>{
     const washed=[];
     const {members,step,gather}=company(6,(kind,i)=>{if(kind==='splash')washed.push(i);});
     gather(x,1);
-    for(let i=0;i<1440;i++) step(1/120,true);
+    // Allow even the furthest walker to reach the extended trail end.
+    const distance=Math.max(...members.map(m=>Math.abs(m.p.x-x)));
+    for(let i=0;i<120*(distance/8+2);i++) step(1/120,true);
     assert.ok(Math.abs(members[1].p.x-x)<.03);
     const positions=members.map(m=>m.p.x).sort((a,b)=>a-b);
     assert.ok(positions.every((pos,i)=>bounds(pos)===pos && (!i || pos-positions[i-1]>1.75)));

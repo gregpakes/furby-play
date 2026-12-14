@@ -60,7 +60,7 @@ These styles use existing recordings and lights. Some clips include a yawn or a 
 
 ### Explore World
 
-Open **World** and swipe sideways to explore nine places from Windmill Hill to Rainbow Ridge. Up to six of your friends wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends playing, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
+Open **World** and swipe sideways to explore ten places from Windmill Hill to Rainbow Ridge. Up to six of your friends wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends playing, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
 
 ![Pip, Poppy and Splash by the apple tree in World](docs/meadow-3d.webp)
 
@@ -69,6 +69,8 @@ Open **World** and swipe sideways to explore nine places from Windmill Hill to R
 Friends from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
 Each cottage has a family sign showing how many friends are at home. Look for the lit window when someone is resting inside. Tap the cottage or its sign to meet the family. Choose **Walk up the hill** to visit the door while still playing, then wait for your friend to walk back or tap the grass to bring them back sooner.
+
+Follow the **Screen** tips along the trail and in **Care**. **With Furby** shows what a connected toy can do. When touch reports are available, the label changes to **Furby**. On the trail, press the tongue to feed, pat the head to hug, wiggle the antenna to bounce or lift Furby to toss your friend. The tips change inside each activity.
 
 Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your friend to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
 
@@ -80,7 +82,13 @@ From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or
 
 Tap a friend or the name in the backpack on phones, or below **Home** on larger screens, to choose who plays next. Look for the golden ring at their feet. Tap the target (**Find**) to locate them or the horn (**Call**) to gather everyone.
 
-Tap the path to walk or tap your friend for a hug. Lift a friend by either ear. Move slowly for a gentle sway or sweep sideways and reverse direction for a bigger swing. Let go to drop them or flick to throw. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the care meters in **Home → Play & care**. Tap **Home → Play & care → Trips** to send a helper or repair a club.
+With **Connect Furby**, tickle your toy’s tummy to make the selected friend giggle, squeeze a side for a snuggle or pull the tail for a toot. Try gently tilting, rocking, shaking or turning the toy upside down. The friend with the golden ring reacts, even if they’re a guest. With reduced motion, watch for their antenna to light up and their name to appear.
+
+Tap a friend on the trail, or press **I** for the selected friend. Their card shows **Fullness**, **Happiness**, **Cleanliness**, **Energy** and friendship level. Give them their favourite food or a nap. Guests can play too, without changing a resident’s progress.
+
+Tap the close-up to pat them, slide slowly across them to stroke, swipe quickly to tickle or hold and release to cuddle. Each gesture has a matching button. A connected Furby plays its built-in reactions. Pat the real toy’s head, tickle its tummy or squeeze a side to play along. A tongue press feeds the selected resident. **Nap** plays a yawn and restores energy in the game. Tap the scenery, choose **World** or press Escape to return.
+
+Tap the path to walk. Lift a friend by either ear. Move slowly for a gentle sway or sweep sideways and reverse direction for a bigger swing. Let go to drop them or flick to throw. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the care meters in **Home → Play & care**. Tap **Home → Play & care → Trips** to send a helper or repair a club.
 
 Tap the tree in **Apple Orchard** to send your selected friend for a snack. You can also drag an apple from a branch, hold it over a friend until they look up and let go. Drag away to cancel. For a quick **Hug** or **Bounce** anywhere on the trail, open the **Backpack**.
 
@@ -107,9 +115,11 @@ With a connected toy, lift Furby away from the screen. The toy can report a pick
 
 ![The Fireball surprise after a chilli snack in World](docs/meadow-toilet.webp)
 
+One stop past the **Egg Machine**, tap the flower shower at the **Cleaning Station**. Turn the dial, rub the head or tap the shampoo pump, then drag the toothbrush back and forth. After the gargle, tap the virtual hairdryer or drag it up. Choose **Buttons** for tap and keyboard alternatives. Keep the real Furby dry. Tap the name to switch friends without leaving the shower. When you leave, your friend stays by the station. Watch the mud wash off from head to toe. Finishing a bath brings **Cleanliness** to at least 95%. Bath progress and the daily wash star are shared with **Care**. Guests play without earning stars.
+
 In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **World sounds** in **Help** or **?**. The sounds pause during movies. A connected toy supplies its own responses.
 
-On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press U to find the Toilet, L for Food Cannon or E for the Egg Machine. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The 3D scene needs WebGL 2. If WebGL 2 is unavailable, tap **Home** for **Play & care**, **Games** and the other activities.
+On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press U to find the Toilet, L for Food Cannon, E for the Egg Machine or W for the Cleaning Station. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The 3D scene needs WebGL 2. If WebGL 2 is unavailable, tap **Home** for **Play & care**, **Games** and the other activities.
 
 ### Egg Machine
 
@@ -147,6 +157,8 @@ Already have fruit? The guide skips to the repair. Tap another closed club to se
 #### What does my friend need?
 
 In **Home → Play & care**, tap a friend or their request to see which care button lights up. Choose **Feed**, **Wash**, **Hug** or **Nap**. Tap the selected friend again to pet them. The bars show fullness, happiness, cleanliness and energy. **Feed** shows their favourite snack. With Furby connected, a tongue press also feeds the selected friend.
+
+Each friend keeps their own **Cleanliness** across World, Play, Care, Trips and games. Small mud spots appear below 90% and grow as the bar drops. Time takes six points a day and stops at 20%. Winning a game costs one point and collecting a club trip costs the helper two. A friend asks for a wash at 25% or less, so a full bath lasts nearly 12 days without extra play.
 
 **Feed** and **Wash** are always free. Open the **Care bag** to see how many supplies you have and how your friend feels about each one. Tap a place name to gather more. Tap an item to use one. If a friend asks for something you don’t have, the other item in the same row works too.
 
@@ -222,7 +234,7 @@ In **Play**, **Today’s list** gives one star each for giving a snack, washing 
 1. **Food Cannon** — Tap or drag a snack, then tap Launch or pull the launch button down. Shake Furby gently for fizzy pop, pull the tail for beans or chilli, or tickle the tummy for juice. For melon, press the tongue with a finger and wipe the splats. Wipe steam away for soup. Clear the frost and pat the head for ice cream. Only virtual food goes in the cannon.
 2. **Toilet** — Feed Furby first. Lift Furby above the toilet picture, keeping the toy off the glass. You can also tap the tummy, either side or the picture to see which surprise appears. Wiggle the antenna or tap Flush. Each flush earns two Egglets. The seven cannon foods unlock different surprises. Using **Feed** in **Play** gives a rainbow.
 3. **Egg nest** — With an empty nest, choose **Make an egg** to spend 10 Egglets. Lift Furby to lay a waiting egg. A tap on the tummy, either side or the nest works too. Pat the head three times or tap the shell to hatch it. Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Meet Pebble, Honey and Frost first. Each egg colour has six friends who join your collection and can be named, cared for and sent on trips. Later eggs of that colour bring a familiar friend back with two supplies.
-4. **Cleaning station** — Keep the real toy dry. Tap a coloured drop or wiggle the antenna to adjust the virtual shower. Each friend has a favourite temperature. Follow Furby’s hot or cold clues, pat the head to shampoo and press the tongue with a finger to brush teeth. Wait for the antenna to turn green after gargling, then lift Furby to dry off. If you’re already holding Furby, tap the tummy or either side. Use the matching buttons whenever needed.
+4. **Cleaning station** — Keep the real toy dry. Move the antenna left for cooler water or right for warmer water. A forward or backward wiggle steps towards the favourite temperature. Release between moves. Pat the head once to shampoo, then try two extra pats for more foam or tickle the tummy for a splash. Press the tongue with a finger to brush teeth. Wait for green after gargling, then lift Furby, shake gently or tap the tummy or either side to dry off. Use the matching buttons whenever needed.
 
 ![Pip with shampoo bubbles in the cleaning station](docs/bath.png)
 
@@ -342,6 +354,8 @@ You can also open **What’s new** from Settings.
 Open **Home → Settings → Connection & conversations**, turn on **Let Furby start conversations**, then close the panel. The switch starts off and is remembered in this browser. Turn it off in the same place to cancel pending invitations. It leaves manual controls and the silent animations in **Play** available.
 
 With conversations on, Furby can celebrate a discovery while you’re in **Trips** or call your attention to a finished trip during a quiet moment with a friend. Tap the speech bubble to open the right landmark. The toy uses its built-in recordings. The names and details appear on screen.
+
+At 25% Cleanliness or less, a friend can ask for a shower when you pat them in **Play** or in a **World** close-up. With conversations on, they can also ask during quiet time in **Play**. Tap the invitation or pat the head to open the bath. Each friend asks at most once every ten minutes during a session.
 
 Furby greets once per page session, including when you first enable the switch. A Bluetooth retry keeps that session. Leave **Remote → Reactions** or **Home → Play & care** open for about a minute to hear the first request. Furby waits for 45 seconds of quiet, leaves at least 90 seconds between invitations and stops after two unanswered requests until you interact again. Other activities, open dialogs, hidden tabs and lost connections pause the feature.
 

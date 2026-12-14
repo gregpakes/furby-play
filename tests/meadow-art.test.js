@@ -5,6 +5,30 @@ import { families, friends, starCount } from '../public/progress.js';
 import { meadowAppearance } from '../public/art.js';
 import { friend } from '../meadow/friend.js';
 import { shapes } from '../meadow/shapes.js';
+import { playground } from '../meadow/trail.js';
+
+test('sensor poses move the selected model, then restore its trail pose',()=>{
+  const scene=new T.Scene();
+  const actor=friend(scene,shapes(),meadowAppearance(0));
+  const bulb=scene.getObjectByName('antennaBulb');
+  const {p}=playground(()=>{});
+  const before={...p};
+  function antenna(part,quiet=false) {
+    actor.pose(p,quiet,0,true,part && {part,age:.5,duration:1.2});
+    return bulb.getWorldPosition(new T.Vector3());
+  }
+  const rest=antenna();
+  assert.ok(antenna('left').x<rest.x-.4);
+  assert.ok(antenna('right').x>rest.x+.4);
+  assert.ok(antenna('inverted').y<rest.y-.8);
+  assert.deepEqual(antenna(),rest);
+  assert.deepEqual(antenna('inverted',true),antenna(undefined,true));
+  antenna('side',true);
+  assert.ok(bulb.material.emissiveIntensity>1);
+  antenna();
+  assert.equal(bulb.material.emissiveIntensity,1);
+  assert.deepEqual(p,before);
+});
 
 test('each nest family shares its meadow silhouette and keeps three distinct coats',()=>{
   for (const [row,family] of families.entries()) {
