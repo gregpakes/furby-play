@@ -14,12 +14,12 @@ export function hatcheryArt(icon) {
       <div><button data-spin>Turn crank</button>
       <button data-station="bounce">Bounce +${rates.splash}</button>
       <button data-earn></button><button data-nest></button>
-      <button data-tab="friends" data-rename>Furbling name</button></div>
+      <button data-rename>Furbling name</button></div>
     </div>
   </section>`;
 }
 
-export function meadowEggs(root,state,connection,store,sound,light,scene,welcome,signal) {
+export function meadowEggs(root,state,connection,store,sound,light,scene,welcome,rename,signal) {
   const panel=root.querySelector('.hatchery'),toy=connection.toy;
   const get=s=>panel.querySelector(s);
   const wheel=get('[data-wheel]'),spin=get('[data-spin]'),nest=get('[data-nest]'),shell=get('[data-shell]');
@@ -113,12 +113,11 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
       const earned=careStep(state,cracking?'crack':'lay');
       store();
       if(earned) {
-        root.querySelector('output b').textContent=state.stars;
         const name=state.pets[state.active].name;
         const reunion=before===state.pets.length;
         const award=reunion?'Reunion gift · +2 supplies':familyCount(state,family)===family.kinds.length?family.name+' complete!':family.name;
-        welcome();
-        show('welcome',(reunion?'Welcome back, ':'Welcome, ')+name+'! +'+earned+' ★ · '+award,data);
+        const resting=welcome();
+        show('welcome',(reunion?'Welcome back, ':'Welcome, ')+name+'! +'+earned+' ★ · '+award+resting,data);
         sound.cue('shine');
         toy.respond(['silverEgg','goldEgg','diamondEgg'][data.tier],signal);
         light(4,signal);
@@ -132,6 +131,7 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
     show('shell',treasures[data.tier]+' egg · '+play.cracks+'/3');
     nest.focus({preventScroll:true});
   }
+  get('[data-rename]').addEventListener('click',()=>{close();rename();},{signal});
   back.addEventListener('click',()=>close(),{signal});
   spin.addEventListener('click',()=>dispense(),{signal});
   nest.addEventListener('click',useNest,{signal});
