@@ -1,23 +1,48 @@
-import { bounds, clamp, playground, trail, theatreX, pond, groveX } from './trail.js';
+import { bounds, clamp, playground, trail, theatreX, pond, groveX, doorstep } from './trail.js';
 
 // Positions are anchored to the path. The camera never enters the simulation.
 const starts=[[0,.55,-.42],[-2.04,.93,.82],[1.92,.08,-.87],[theatreX,.72,.48],[groveX,.94,-.71],[pond+.85,.28,-.64]];
 const depth=p=>trail(p.x)+p.d;
+const spacing=1.84;
+
+// Reserve space on arrival because reduced motion disables idle sidesteps.
+function openSpot(x,others) {
+  const occupied=others.map(m=>m.p.x);
+  const candidates=[x,...occupied.flatMap(at=>[at+spacing,at-spacing])];
+  return candidates.filter(at=>bounds(at)===at && occupied.every(pos=>Math.abs(pos-at)>1.8))
+    .sort((a,b)=>Math.abs(a-x)-Math.abs(b-x))[0];
+}
 
 export function company(size,emit,random=Math.random) {
-  function member([x,d,yaw],i) {
+  function create([x,d,yaw],phase) {
     const sim=playground((kind,target)=>{
+      const i=members.indexOf(sim);
       emit(kind,i,target);
       if (kind==='hug' || kind==='bounce' || kind==='apple') cheer(i);
-    },random,{x,d,yaw,phase:i*1.37});
-    return Object.assign(sim,{clock:1.3+i*.52,cheer:null,due:.65+i*1.36});
+    },random,{x,d,yaw,phase:phase*1.37});
+    return Object.assign(sim,{clock:1.3+phase*.52,cheer:null,due:.65+phase*1.36});
   }
-  const members=starts.slice(0,size).map(member);
-  function arrive(i,x) {
-    const m=member([x,.6,0],i);
-    m.notice(x,trail(x)+3,true);
-    members[i]=m;
-    size=members.length;
+  const members=starts.slice(0,size).map(create);
+  // Keep positions and unfinished actions attached to their original friends.
+  // Snacks also hold this array, so replace its contents in place.
+  function regroup(order,door,quiet,arrival) {
+    // A returning friend or a new guest may inherit an occupied starting slot.
+    // Reserve all retained positions first, regardless of the new cast order.
+    const next=order.map((old,i)=>i===0 && arrival!==undefined ? undefined : members[old]);
+    for (let i=0;i<next.length;i++) {
+      if (next[i]) continue;
+      const hatch=i===0 && arrival!==undefined;
+      if (!hatch && door!==undefined && !quiet) {
+        next[i]=create([door,doorstep,0],i);
+        next[i].walk(door,0,'arrive');
+        continue;
+      }
+      const [preferred,d,yaw]=hatch?[arrival,.6,0]:door===undefined?starts[i]:[door,0,0];
+      const x=openSpot(preferred,next.filter(Boolean));
+      next[i]=create([x,d,yaw],i);
+      if (hatch) next[i].notice(x,trail(x)+3,true);
+    }
+    members.splice(0,members.length,...next);
   }
 
   // A wave travels out from the friend who was hugged or bounced.
@@ -32,7 +57,7 @@ export function company(size,emit,random=Math.random) {
   function gather(x,leader) {
     // Put the caller in the middle unless the group is at the end of the
     // trail. Sort the rest by position so they cross as little as possible.
-    const gap=1.84;
+    const size=members.length, gap=spacing;
     const left=clamp(x-Math.floor(size/2)*gap,bounds(-Infinity),bounds(Infinity)-(size-1)*gap);
     const centre=Math.round((x-left)/gap);
     const line=members.filter((_,i)=>i!==leader).sort((a,b)=>a.p.x-b.p.x);
@@ -90,5 +115,5 @@ export function company(size,emit,random=Math.random) {
       }
     }
   }
-  return {members,step,gather,arrive};
+  return {members,step,gather,regroup};
 }

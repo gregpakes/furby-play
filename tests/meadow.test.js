@@ -4,7 +4,7 @@ import { Group,Vector3 } from 'three';
 import { meadowAppearance } from '../public/art.js';
 import { friend } from '../meadow/friend.js';
 import { shapes } from '../meadow/shapes.js';
-import {playground,gripHeight,trail,tree,pathFloor,bounds,orchardCap,pondSpring,cottages,doorstep,pond} from '../meadow/trail.js';
+import {playground,gripHeight,trail,tree,pathFloor,bounds,orchardCap,pondSpring,cottages,doorstep,spur,pond} from '../meadow/trail.js';
 import {company} from '../meadow/company.js';
 import {careFor,restore} from '../public/progress.js';
 
@@ -217,4 +217,71 @@ test('faster lateral drags produce more lean, reverse through centre and settle 
   play(2,false);
   const fine=drag(20,.2,120);
   assert.ok(Math.abs(coarse-fine)<.02);
+});
+
+test('friends follow the winding paths in both directions without earning care',()=>{
+  for (const x of cottages) for (const arriving of [true,false]) {
+    const sim=playground(assert.fail,()=>.5,{x,d:arriving?doorstep:0});
+    const goal=arriving?0:doorstep;
+    sim.walk(x,goal,arriving?'arrive':'rest');
+    for (let i=0;i<360 && sim.destination;i++) {
+      sim.step(1/120);
+      assert.ok(Math.abs(sim.p.x-spur(x,sim.p.d))<.1);
+      assert.equal(sim.p.y,pathFloor(sim.p.x,sim.p.d));
+    }
+    assert.equal(sim.p.action,'idle');
+    assert.ok(Math.abs(sim.p.d-goal)<.03);
+  }
+});
+
+test('changing the group keeps ongoing actions with their friends and resizes the call line',()=>{
+  const events=[];
+  const {members,step,gather,regroup}=company(3,(...args)=>events.push(args));
+  const lead=members[2];
+  regroup([2,0,1,-1],cottages[0],false);
+  assert.equal(members[3].p.d,doorstep);
+  assert.equal(members[0],lead);
+  lead.greet();
+  assert.deepEqual(events,[['hug',0,undefined]]);
+  regroup([0,3],cottages[1],true);
+  gather(0,0);
+  for(let i=0;i<400;i++)step(1/120,true);
+  assert.ok(Math.abs(members[0].p.x)<.03);
+  assert.ok(Math.abs(members[1].p.x+1.84)<.03);
+  regroup([0,-1],cottages[1],true);
+  assert.equal(members[1].p.d,0);
+  assert.equal(members[1].p.action,'idle');
+});
+
+test('guests and returning friends get clear spots on a still trail',()=>{
+  const {members,regroup}=company(3,assert.fail);
+  const mochi=members[1];
+  const spaced=()=>members.forEach((m,i)=>{
+    for (const other of members.slice(i+1)) assert.ok(Math.abs(m.p.x-other.p.x)>1.8);
+  });
+  // Send Pip home, fill the gap with a guest, then call Pip back.
+  regroup([1,-1,2],undefined,true);
+  assert.equal(members[0],mochi);
+  spaced();
+  regroup([0,-1,2],undefined,true);
+  assert.equal(members[0],mochi);
+  spaced();
+  // Two friends from the same cottage should also be separately tappable.
+  regroup([0,-1,2],cottages[0],true);
+  regroup([0,-1,1],cottages[0],true);
+  spaced();
+});
+
+test('a hatchling has its own place on a still trail, even after successive hatches',()=>{
+  const {members,regroup}=company(3,assert.fail);
+  const pip=members[0];
+  regroup([-1,0,2],undefined,true,0);
+  assert.equal(members[1],pip);
+  assert.equal(pip.p.x,0);
+  for (const x of [0,bounds(Infinity),bounds(Infinity)]) {
+    regroup([-1,...members.map((_,i)=>i)],undefined,true,x);
+    const [baby,...others]=members;
+    assert.equal(baby.p.x,bounds(baby.p.x));
+    assert.ok(others.every(m=>Math.abs(m.p.x-baby.p.x)>1.8));
+  }
 });
