@@ -69,7 +69,13 @@ async function mockBluetooth(page) {
   await page.goto('/#remote');
   await page.getByRole('button', {name:'Connect Furby'}).tap();
   await expect(page.locator('#status')).toHaveText('Connected');
+  // The dialog's close handler refreshes the active screen. Let it finish
+  // before a test opens the garden and sends the first sensor report.
+  await page.locator('#firstHello').evaluate(dialog=>{
+    dialog.addEventListener('close',()=>window.helloClosed=true,{once:true});
+  });
   await page.locator('#startPlay').tap();
+  await page.waitForFunction(()=>window.helloClosed);
 }
 
 test('first visit guides pairing, demonstrates both directions and skips the intro on return',async({page})=>{
