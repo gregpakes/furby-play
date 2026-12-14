@@ -121,3 +121,53 @@ test('visit care stations on the trail and return to the same place',async({page
     await expect(place).toBeInViewport({ratio:.98});
   }
 });
+
+test('friends stay put when the camera moves, even across a visit and a rotation',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.clock.install();
+  await page.goto('/#valley');
+  const pip=page.locator('[data-traveller="0"]');
+  const worldX=()=>pip.evaluate(node=>node.offsetLeft);
+  const start=await worldX();
+  await tap(page,'[data-shift="1"]');
+  await page.clock.fastForward(2400);
+  expect(await worldX()).toBe(start);
+  await expect(pip).not.toBeInViewport();
+  await tap(page,'[data-stop=nest]');
+  await tap(page,'#toValley');
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.locator('[data-stop=nest]')).toBeInViewport();
+  await expect(pip).not.toBeInViewport();
+  await tap(page,'[data-shift="-1"]');
+  await expect(pip).toBeInViewport({ratio:.99});
+  await tap(page,'[data-shift="-1"]');
+  await tap(page,'[data-call]');
+  await expect(pip).toBeInViewport({ratio:.99});
+  await tap(page,'[data-shift="1"]');
+  await expect(pip).not.toBeInViewport();
+});
+
+test('neighbours look towards each other and only turn to the player briefly when greeted',async({page})=>{
+  await page.clock.install();
+  await page.addInitScript(()=>localStorage.setItem('furby.world.v3',JSON.stringify({stars:3,pets:[{},{}]})));
+  await page.goto('/#valley');
+  const pip=page.locator('[data-traveller="0"]');
+  const mochi=page.locator('[data-traveller="1"]');
+  await expect(pip).toHaveAttribute('data-facing','right');
+  await expect(mochi).toHaveAttribute('data-facing','left');
+  await pip.tap();
+  await expect(pip).toHaveAttribute('data-facing','front');
+  await expect(mochi).toHaveAttribute('data-facing','left');
+  await page.clock.fastForward(1800);
+  await expect(pip).toHaveAttribute('data-facing','right');
+  await tap(page,'[data-dismiss]');
+  await pip.dragTo(page.locator('[data-stop=tree]'));
+  await expect(page.locator('.workingPal')).toBeVisible();
+  await tap(page,'[data-shift="1"]');
+  await expect(page.locator('[data-stop=nest]')).toBeInViewport();
+  await page.clock.fastForward(11500);
+  await expect(mochi).not.toBeInViewport();
+  await tap(page,'[data-guide]');
+  await expect(pip).toBeInViewport();
+  await expect(mochi).toBeInViewport();
+});

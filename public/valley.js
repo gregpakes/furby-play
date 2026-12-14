@@ -31,7 +31,7 @@ function portrait(kind) {
   return `<span class="nestPal" data-tier="${kind%3}">${sprite('valleyPip',family)}</span>`;
 }
 
-export function playValley(root,state,connection,store,comfort,start,open) {
+export function playValley(root,state,connection,store,comfort,start,positions,open) {
   const v=state.village, toy=connection.toy;
   const active=()=>state.pets[state.active];
   const present=gardenFriends(state);
@@ -75,7 +75,7 @@ export function playValley(root,state,connection,store,comfort,start,open) {
   });
   land.querySelectorAll('[data-spring]').forEach((node,i)=>node.style.left=(i+1)*100/stops.length+'%');
   const pal=i=>find('[data-traveller="'+i+'"]');
-  const motion=playground(view,land,present.map(pal),still);
+  const motion=playground(view,land,present.map(pal),still,positions,stops.length);
   const controller=new AbortController();
   const {signal}=controller;
   let timer, message, gesture, suppress=false, selection, goal, focus=start;
@@ -111,12 +111,21 @@ export function playValley(root,state,connection,store,comfort,start,open) {
     const next=stops[stops.indexOf(nearest())+direction];
     if (next) centre(next);
   }
-  const observer=new ResizeObserver(()=>{centre(focus,false); motion.gather(); edges();});
+  // A pending scroll can fire with the old scrollLeft and the new dimensions
+  // before ResizeObserver centres the landmark after a rotation.
+  let trailWidth=land.clientWidth, viewWidth=view.clientWidth;
+  const observer=new ResizeObserver(()=>{
+    trailWidth=land.clientWidth;
+    viewWidth=view.clientWidth;
+    centre(focus,false);
+    motion.arrange();
+    edges();
+  });
   observer.observe(view);
   view.onscroll=()=>{
+    if (trailWidth!==land.clientWidth || viewWidth!==view.clientWidth) return;
     focus=nearest();
     edges();
-    motion.pan();
     if (!still()) verge.style.translate=(-view.scrollLeft*.25)+'px 0';
   };
   view.onfocusin=e=>{
@@ -136,6 +145,7 @@ export function playValley(root,state,connection,store,comfort,start,open) {
       node.setAttribute('aria-label',pet.name+' · '+wish(pet));
       node.hidden=!!assignment(v,i);
       node.style.setProperty('--size',Math.min(34,78/count)+'vw');
+      node.style.marginBottom=[0,3,1,4,0,2][slot]+'dvh';
       node.style.animationDelay=-slot*.7+'s';
     }
     find('[data-stars] b').textContent=state.stars;
@@ -226,11 +236,13 @@ export function playValley(root,state,connection,store,comfort,start,open) {
     residents();
     tick();
     say(response+(earned?' +'+earned+' ★':''));
+    motion.greet(pal(state.active));
     burst(pal(state.active),action==='energy'?'💤':'💗');
     previewChime(connection,'feed');
   }
   function cuddle(kind) {
     const reaction=comfort(kind);
+    motion.greet(pal(state.active));
     say(reaction.text);
     burst(pal(state.active),reaction.rest?'💤':'💗');
     residents();
@@ -245,7 +257,7 @@ export function playValley(root,state,connection,store,comfort,start,open) {
       store();
       tick();
       residents();
-      motion.gather();
+      motion.arrive(pal(trip.helper),stop(id).offsetLeft);
       say('+'+gift.amount+' '+gift.item+(places[id].cost?'  +1 ★':''));
       burst(stop(id),supplyIcon(gift.item));
       previewChime(connection,'collect');
@@ -295,7 +307,6 @@ export function playValley(root,state,connection,store,comfort,start,open) {
     close();
     tick();
     residents();
-    motion.gather();
     say(active().name+' is helping at '+title(id)+'!');
     burst(stop(id),'✨');
   }
@@ -314,11 +325,11 @@ export function playValley(root,state,connection,store,comfort,start,open) {
     const water=node.dataset.spring==='geyser';
     const flower=node.dataset.spring==='flower';
     const friend=pal(state.active);
-    if (!friend.hidden) {
-      motion.gather();
+    const box=friend.getBoundingClientRect();
+    if (!friend.hidden && box.right>0 && box.left<view.clientWidth) {
       motion.toss(friend,node.getBoundingClientRect().left+node.clientWidth/2,view.clientHeight*.65,
         (water ? .36 : flower ? .04 : -.48)*view.clientWidth,-view.clientHeight*(flower?1.6:1));
-    }
+    } else say(friend.hidden ? active().name+' is helping!' : 'Tap the portrait to call friends here');
     burst(node,water?'🫧':flower?'🌸':'✨');
     previewChime(connection,'collect');
     toy.respond(water?'spray':'giggle');
@@ -334,7 +345,7 @@ export function playValley(root,state,connection,store,comfort,start,open) {
       close();
       const trip=assignment(v,state.active);
       if (trip) centre(trip);
-      else {motion.gather();burst(pal(state.active),'💗');}
+      else {motion.arrange(true);burst(pal(state.active),'💗');}
     }
     else if ('tools' in d) {
       const show=belt.hidden;
@@ -409,6 +420,7 @@ export function playValley(root,state,connection,store,comfort,start,open) {
     }
     g.ghost.style.left=e.clientX+'px';
     g.ghost.style.top=e.clientY+'px';
+    if (!g.node.dataset.give) g.ghost.dataset.facing=dx<0?'left':'right';
     const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(g.node.dataset.give?'[data-traveller]':'[data-stop],[data-spring]');
     g.target?.classList.remove('dropHere');
     g.target=target;
@@ -451,12 +463,12 @@ export function playValley(root,state,connection,store,comfort,start,open) {
         else visit(id);
       }
       else if (kind && overFriend) cuddle(kind);
-      else if (Math.hypot(vx,vy)>190) {
+      else if (!still() && Math.hypot(vx,vy)>190) {
         close();
         motion.toss(g.node,e.clientX,e.clientY,vx,vy);
         previewChime(connection,'collect');
         toy.respond('giggle');
-      }
+      } else motion.arrive(g.node,view.scrollLeft+e.clientX);
     }
   };
   scene.onpointercancel=scene.onlostpointercapture=e=>{if (e.pointerId===gesture?.id) cancel();};
@@ -464,7 +476,7 @@ export function playValley(root,state,connection,store,comfort,start,open) {
   residents();
   tick();
   centre(start,false);
-  motion.gather();
+  motion.arrange();
   return {
     touch(parts,words) {
       if (parts.includes('mouth')) return care('food');

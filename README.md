@@ -21,7 +21,7 @@ Tap the gold **What’s new** button at the top of any page to see recent change
 
 ## Play Valley
 
-Swipe left or right to explore twelve places. Try a fast sideways flick on a friend and follow the sparkles. Tap a mushroom, flower or geyser between stops for a bounce. The portrait in the lower left calls friends back or shows where your selected helper is working.
+Swipe left or right to explore twelve places. Try a fast sideways flick on a friend and follow the sparkles. The others stay where you left them during your visit. Swipe back to find them, or tap the portrait in the lower left to call friends over or see where your selected helper is working. Tap a mushroom, flower or geyser near your friend for a bounce.
 
 - Drag Pip to the **Orchard** or tap the tree and choose **Pick fruit**. Tap the gift when it appears, then swipe right to **Fishing** and tap **Repair**. The yellow hint can take you to the next place.
 - Tap a friend to pet them. Tap a supply or drag it to the friend who needs it. The menu in the lower right opens **Care bag**, **Friends** and shortcuts to the care stations.

@@ -120,6 +120,7 @@ export function world(connection, light, navigate) {
   let residents = gardenFriends(state);
   let petting, panorama;
   let viewpoint='tree';
+  const trailPositions=new Map();
   const needsBreak=pokeBreaks();
   let ignoreMotionUntil = 0;
   let message = '';
@@ -137,6 +138,7 @@ export function world(connection, light, navigate) {
   const island = el('island');
   const help = el('villageHelp');
   const queueBackup = backups(() => state, restored => {
+    trailPositions.clear();
     state = restored;
     discoveries=watchTraits(state);
     residents=gardenFriends(state);
@@ -211,7 +213,7 @@ export function world(connection, light, navigate) {
     },petOnMap);
   }
   function explore() {
-    panorama=playValley(island,state,connection,store,comfort,viewpoint,(destination,id)=>{
+    panorama=playValley(island,state,connection,store,comfort,viewpoint,trailPositions,(destination,id)=>{
       if (destination==='cinema') {
         navigate('entertainment');
         document.querySelector('[data-mode=cinema]').click();

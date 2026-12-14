@@ -17,6 +17,10 @@ body:not(.welcoming) .brand {display:none}
 #explore {background:#fff;color:#582da8;padding:0 16px;border-radius:28px;box-shadow:0 4px #cdb6f6}
 .valleyPip,.valleyKit,.nestPal {display:block;aspect-ratio:1;pointer-events:none}
 .valleyPip {background:url(valley/pals.webp) 0 0/300% 200%}
+#panorama :is([data-facing=right],[data-facing=left]) .valleyPip,
+#panorama .valleyPip.carried[data-facing] {background-image:url(valley/profile.webp)}
+#panorama [data-facing=left] .valleyPip,#panorama .valleyPip.carried[data-facing=left] {scale:-1 1}
+#panorama :is([data-facing=back],.workingPal) .valleyPip {background-image:url(valley/back.webp)}
 .valleyKit {background:url(valley/kit.webp) 0 0/300% 200%}
 [data-frame="1"],[data-frame="4"] {background-position-x:50%}
 [data-frame="2"],[data-frame="5"] {background-position-x:100%}
