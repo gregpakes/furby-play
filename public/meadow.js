@@ -61,7 +61,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
         <button data-view="wide">Wide</button>
         <button data-view="far">Far</button>
       </fieldset>
-      <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Hug a friend with a tap or flick them into the air.</p>
+      <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Tap for a hug or lift a friend by either ear. Flick to throw.</p>
       <p>Drag an apple from the tree or the apple button. Hover over a friend, then let go to feed them.</p>
       <p>Visit Food Cannon past the Toilet. Tap the cannon, drag in a treat and pull the red handle down. Follow the prompt to help your friend.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn an egg.</p>

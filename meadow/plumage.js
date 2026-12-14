@@ -106,5 +106,7 @@ export function pinna(coat,accent,style) {
   }
   geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   geometry.computeVertexNormals();
-  return {angle,geometry,material:new T.MeshPhongMaterial({vertexColors:true,shininess:23,specular:0x282039})};
+  // A grip just below the folded tip is inside the ear on every style.
+  const grip=new T.Vector3(0,length*.83,-bend*.83**3);
+  return {angle,grip,geometry,material:new T.MeshPhongMaterial({vertexColors:true,shininess:23,specular:0x282039})};
 }

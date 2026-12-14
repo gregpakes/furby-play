@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { clamp, trail, pathFloor, water } from './trail.js';
+import { clamp, trail, pathFloor, water, gripHeight } from './trail.js';
 import { shadow } from './shapes.js';
 import { eye } from './eyes.js';
 import { pinna, plush } from './plumage.js';
@@ -12,7 +12,7 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
   const marker=part(character,shapes.ring,0xffe55c,0,0,0,.81,.59,.65);
   const fleece=plush(coat,accent,style);
   body.add(fleece);
-  const {angle,geometry,material}=pinna(coat,accent,style);
+  const {angle,grip,geometry,material}=pinna(coat,accent,style);
   const ears=[],eyes=[],feet=[];
   const iris=[0x42d398,0x9167e8,0xffb629,0x1bc5cb,0xfa7b47,0x84cf29][style];
   const footShape=shapes.round.clone();
@@ -75,6 +75,11 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     const plume=part(tail,shapes.leaf,s?accent:coat,s*.108,0,-.164,.103,.22,.091);
     plume.rotation.set(-1.22,-s*.34,0);
   }
+  const anchor=new T.Vector3(),hangOffset=new T.Vector3();
+  let heldAt=-Infinity;
+  function earPoint(side,out) {
+    return ears[side===1?1:0].localToWorld(out.copy(grip));
+  }
   function pose(p,quiet,attention,active) {
     const t=quiet?0:p.time, walk=!p.offer && p.action==='walking', held=p.action==='held';
     const flying=p.action==='flying';
@@ -109,11 +114,25 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
       ear.rotation.z=-s*(angle+(p.offer?-.35:held?.41:0)+.071*Math.sin(t*3+i)+.27*twitch+step*.11+jump*.74);
       ear.rotation.x=-.08+.1*Math.sin(t*3+i);
       ear.rotation.y=s*(.34+.11*Math.sin(t*2+i));
+      const pinned=held && p.ear===s;
+      ear.scale.y=pinned?1.17:1;
+      if(pinned)ear.rotation.set(-.035,s*.06,-s*.052);
       feet[i].position.y=-.69+Math.max(0,s*step)*.175;
       feet[i].position.z=walk?Math.cos(p.stride)*s*.195:0;
-      feet[i].rotation.x=flying||held?.65:step*s*.35;
+      feet[i].rotation.x=held?.39+s*.25*Math.sin(8*t):flying?.65:step*s*.35;
       eyes[i](gaze-s*.038,height,quiet?0:p.blink,happy && (p.look>0 || jump>.04));
     });
+    if(held) {
+      // Move the complete articulated model about the selected ear. This
+      // cancels the tip displacement caused by tilt, breathing and sway.
+      earPoint(p.ear,anchor);
+      hangOffset.set(p.x,p.y+gripHeight,trail(p.x)+p.d).sub(anchor);
+      root.position.add(hangOffset);
+      heldAt=p.time;
+    } else if(flying && !quiet && p.time-heldAt<.14) {
+      // Carry the last swing into flight, then settle onto the throw arc.
+      root.position.addScaledVector(hangOffset,1-(p.time-heldAt)/.14);
+    } else heldAt=-Infinity;
     const ground=p.wet?water:pathFloor(p.x,p.d);
     const fall=clamp(p.y+jump-ground,0,4);
     shade.position.set(p.x,p.seated?(p.seatHeight??.634):ground+.042,root.position.z);
@@ -131,5 +150,5 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     marker.quaternion.copy(shade.quaternion);
   }
   const normal=new T.Vector3(),slope=new T.Vector3();
-  return {pose,set visible(value) {character.visible=value;}};
+  return {pose,earPoint,set visible(value) {character.visible=value;}};
 }

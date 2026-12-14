@@ -152,7 +152,7 @@ From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or
 
 Tap a friend or the name below **Village** to choose who plays next. Look for the golden ring at their feet. Tap the target to find them or the horn to gather everyone.
 
-Tap the path to walk, tap your friend for a hug or drag and flick them into the air. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the same care meters as Village. Tap **Village** to get back to the map and clubs.
+Tap the path to walk or tap your friend for a hug. Drag a friend up by either ear and watch their feet swing. Let go to drop them or flick to throw. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the same care meters as Village. Tap **Village** to get back to the map and clubs.
 
 Drag fruit from the tree in **Apple Orchard** or from the apple button anywhere on the trail. Hold it over a friend until they look up, then let go. Drag away to cancel. Tapping the button still sends the selected friend to the tree.
 

@@ -3,7 +3,7 @@ import { shapes, glint } from './shapes.js';
 import { friend } from './friend.js';
 import { scenery } from './scenery.js';
 import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
-  cannonX, toiletX, theatreX, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
+  cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { theatre } from './theatre.js';
 import { company } from './company.js';
@@ -221,6 +221,24 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     const x=bounds(projected.x);
     walk(x,laneAt(x,projected.z-trail(x)));
   }
+  function pickup(q,unit) {
+    let index=hit(q),side=1,closest=Infinity;
+    // Ears can extend beyond the body hit area. Give the visible tip a
+    // small touch target without enlarging the target for a food drop.
+    for(const [i,actor] of actors.entries()) {
+      if(Math.abs(members[i].p.x-cam)>depth*.38*camera.aspect+5)continue;
+      for(const sign of [-1,1]) {
+        const tip=actor.earPoint(sign,projected).project(camera);
+        const distance=Math.hypot(q.x-(1+tip.x)*w*.5,q.y-(1-tip.y)*h*.5);
+        if((i===index || distance<Math.max(12,.35*unit)) && distance<closest){
+          index=i;
+          side=sign;
+          closest=distance;
+        }
+      }
+    }
+    return {index,side};
+  }
   let draggedButton=false;
   function press(e) {
     if (!e.isPrimary || e.button!==0 || paused || inRoom() || gesture || food.busy) return;
@@ -230,10 +248,10 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     e.currentTarget.setPointerCapture(e.pointerId);
     const q=point(e);
     focus(cam);
-    const unit=scale(), target=button?-1:hit(q);
+    const unit=scale(),{index:target,side}=button?{index:-1}:pickup(q,unit);
     if (target!==-1) choose(target);
     const snack=button?'button':target<0?food.pick(q,unit):null;
-    gesture={id:e.pointerId,q,cam,pick:target!==-1,snack,unit,pan:panScale(w,unit),x:p.x,y:p.y,samples:[q]};
+    gesture={id:e.pointerId,q,cam,pick:target!==-1,side,snack,unit,pan:panScale(w,unit),samples:[q]};
   }
   function move(e) {
     const q=point(e),g=gesture;
@@ -252,16 +270,16 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     g.drag=true;
     if(g.snack) return food.aim(q,hit(q),pointRay(q),g.unit);
     if (g.pick) {
-      // The trail curves towards and away from the camera. Correct for that
-      // depth so a lifted friend stays under the finger across the screen.
-      const start=project(g.x,g.y+.9,trail(g.x)+p.d);
-      let x=bounds(g.x+dx/g.unit), y=g.y-dy/g.unit;
-      for (let i=0;i<3;i++) {
-        const centre=project(x,y+.9,trail(x)+p.d);
-        x=bounds(x+(start.x+dx-centre.x)/g.unit);
-        y-=(start.y+dy-centre.y)/g.unit;
+      // Intersect the finger ray with the bend of the path at the
+      // friend's depth. The point on the ray is the ear, above the feet.
+      const line=pointRay(q);
+      let x=p.x;
+      for(let i=0;i<5;i++){
+        const z=trail(x)+p.d;
+        line.at((z-line.origin.z)/line.direction.z,projected);
+        x=bounds(projected.x);
       }
-      hold(x,y);
+      hold(x,projected.y-gripHeight,g.side);
     } else cam=aim=bounds(g.cam-dx/g.pan);
   }
   function release(e) {

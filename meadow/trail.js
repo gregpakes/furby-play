@@ -6,6 +6,7 @@ export const level=x=>.36*Math.sin(x*.25)+.16*Math.cos(x*.53);
 export const millX=-47, theatreX=-24, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, ridgeX=90;
 export const toiletZ=-16, toiletBase=1.65;
 export const tree=-3.45, treeDepth=-4.3;
+export const gripHeight=2.03;
 export const cottages=[-39,-11,2.6,25,60,78];
 export const doorstep=-12.8;
 export const spur=(x,d)=>x+1.08*Math.sin(2*Math.PI*clamp(d/doorstep,0,1));
@@ -111,20 +112,32 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
       wait=Math.max(wait,.72);
     }
   }
-  function hold(x,y) {
+  let swing=0,angularSpeed=0;
+  function hold(x,y,ear=1) {
+    if(p.action!=='held'){
+      p.ear=ear;
+      p.yaw=clamp(p.yaw,-.6,.6);
+      swing=angularSpeed=0;
+      p.roll=ear*.34;
+    } else {
+      // A moving hand displaces the body behind the ear. A fixed-step
+      // spring then settles it under the grip, even when the hand stops.
+      swing=clamp(swing-(x-p.x)*.28,-.59,.59);
+    }
     goal=null;
     wandering=false;
     p.action='held';
     p.wet=false;
-    p.look=0;
-    p.roll=0;
+    p.look=p.squash=p.hop=0;
     p.x=bounds(x);
-    p.y=clamp(y,floor(p.x,p.d),floor(p.x,p.d)+5.4);
+    const ground=floor(p.x,p.d);
+    p.y=clamp(y,ground,ground+12);
     p.vx=p.vy=0;
   }
   function launch(vx,vy,cap) {
     wandering=false;
     p.action='flying';
+    p.ear=0;
     p.vx=clamp(vx,-17,17);
     p.vy=clamp(vy,-6,13);
     p.look=0;
@@ -161,7 +174,13 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
       p.yaw+=Math.atan2(Math.sin(angle),Math.cos(angle))*(quiet?1:1-Math.exp(-dt*13));
       return;
     }
-    if (p.action==='held') return;
+    if (p.action==='held') {
+      if(quiet)swing=angularSpeed=0;
+      angularSpeed-=dt*(70*swing+6.4*angularSpeed);
+      swing+=dt*angularSpeed;
+      p.roll=.34*p.ear+swing;
+      return;
+    }
     if (p.action==='flying') {
       p.vy-=25*dt;
       p.y+=p.vy*dt;

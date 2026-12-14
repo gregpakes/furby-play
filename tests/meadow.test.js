@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {playground,tree,pathFloor,bounds,orchardCap,cottages,doorstep,pond} from '../meadow/trail.js';
+import { Group,Vector3 } from 'three';
+import { friend } from '../meadow/friend.js';
+import { shapes } from '../meadow/shapes.js';
+import {playground,gripHeight,trail,tree,pathFloor,bounds,orchardCap,cottages,doorstep,pond} from '../meadow/trail.js';
 import {company} from '../meadow/company.js';
 import {careFor,restore} from '../public/progress.js';
 
@@ -134,5 +137,35 @@ test('all six hillside paths reach their doors and return to the near grass with
     for(let i=0;i<760;i++)sim.step(1/120,true);
     assert.ok(sim.p.d>4.5);
     assert.deepEqual(events,[]);
+  }
+});
+
+test('the selected ear holds its position through swings on every coat and ear style',()=>{
+  const kit=shapes(),tip=new Vector3(),hand=new Vector3();
+  for(let style=0;style<6;style++){
+    const model=friend(new Group(),kit,{style,coat:'#83e9aa',accent:'#299876'});
+    for(const side of [-1,1]){
+      const {p,hold,launch,play}=meadow();
+      hold(0,2,side);
+      hold(1.25,3,-side);
+      play(.05,false);
+      assert.equal(p.ear,side);
+      assert.ok(p.roll<side*.34);
+      for(const delay of [.01,.08,.17,1.8]){
+        play(delay,false);
+        model.pose(p,false,0,true);
+        hand.set(p.x,p.y+gripHeight,trail(p.x)+p.d);
+        assert.ok(model.earPoint(side,tip).distanceTo(hand)<1e-6);
+        assert.ok(model.earPoint(-side,tip).distanceTo(hand)>.6);
+      }
+      assert.ok(Math.abs(p.roll-side*.34)<.003);
+      hold(-1,3,side);
+      play(.02,true);
+      assert.equal(p.roll,side*.34);
+      launch(0,0);
+      assert.equal(p.ear,0);
+      play(3);
+      assert.equal(p.action,'idle');
+    }
   }
 });
