@@ -12,6 +12,15 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
   const marker=part(character,shapes.ring,0xffe55c,0,0,0,.81,.59,.65);
   const fleece=plush(coat,accent,style);
   body.add(fleece);
+  // Root the antenna in the fleece, behind the forehead crest.
+  part(body,shapes.stem,0xffd4ef,0,.78,0,.052,.3,.052,true);
+  const bulb=new T.Mesh(shapes.round,new T.MeshPhongMaterial({
+    color:0xff70ac,emissive:0xb42158,specular:0xffffff,shininess:24
+  }));
+  bulb.name='antennaBulb';
+  bulb.position.y=.95;
+  bulb.scale.setScalar(.12);
+  body.add(bulb);
   const {angle,grip,geometry,material}=pinna(coat,accent,style);
   const ears=[],eyes=[],feet=[];
   const iris=[0x42d398,0x9167e8,0xffb629,0x1bc5cb,0xfa7b47,0x84cf29][style];
