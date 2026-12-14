@@ -204,6 +204,7 @@ test('Preview chimes follow deliberate actions and stay quiet when the trip time
   await tap('[data-do=help]');
   await tap('[data-do=flush]');
   await tap('[data-room=eggs]');
+  await tap('[data-do=redeem]');
   await tap('[data-do=help]');
   for (let i=0;i<3;i++) await tap('[data-do=crack]');
   expect(await count()).toBeGreaterThan(built);

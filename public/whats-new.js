@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(6)}
+    <div><h4>Turn the Egg Machine crank</h4>
+      Earn Egglets in <b>Games</b>, <b>Trips</b> and <b>Care</b>, including two for each flush.
+      In <b>World</b>, go past <b>Food Cannon</b>, spend 10 Egglets at the <b>Egg Machine</b> and tap the shell three times to meet a friend.
+    </div>
+  </section>
   <section>${petArt(0)}
     <div><h4>Stay on the trail</h4>
       Everything in the <b>Backpack</b> now works inside <b>World</b>. For care, trips, friends and stickers, choose <b>Play &amp; care</b> on <b>Home</b>.

@@ -302,11 +302,11 @@ test('the hillside Toilet keeps a surprise across reloads and pays out once on a
   await page.mouse.down();
   await page.mouse.move(270,253,{steps:4});
   await page.mouse.up();
-  await expect(panel).toContainText('Egg ready');
+  await expect(panel).toContainText('10 Egglets');
   await panel.getByRole('button',{name:'Back to World'}).tap();
   await canvas.tap({position:{x:270,y:145}});
   await expect(panel).toContainText('Hungry!');
-  expect(await save()).toMatchObject({stars:3,play:{flush:false,meal:'',ready:1,found:['chilli']}});
+  expect(await save()).toMatchObject({stars:3,play:{flush:false,meal:'',ready:0,egglets:10,found:['chilli']}});
 });
 
 async function visitCounter(page) {
@@ -409,4 +409,92 @@ test('shake, tickle, change food and guest turns respect the shared Care save',a
   await expect(counter).toContainText('Poooot!');
   expect(await meal(page)).toMatchObject({pending:'melon',step:0,meal:'juice'});
   await expect(page.locator('#meadow output')).toHaveText('3');
+});
+
+async function eggMachine(page,seed) {
+  if(seed) {
+    await page.goto('/#home');
+    await page.evaluate(([key,state])=>localStorage.setItem(key,JSON.stringify(state)),[worldKey,seed]);
+    await page.reload();
+    await page.goto('/#world');
+  }
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.keyboard.press('e');
+  await expect(view.locator('strong')).toHaveText('Egg Machine');
+  await view.locator('canvas').tap({position:{x:270,y:175}});
+  const panel=view.locator('.hatchery');
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+test('a circular turn pays once, a cancelled turn costs nothing and Care can finish the shell',async({page})=>{
+  test.setTimeout(90000);
+  const panel=await eggMachine(page,{play:{egglets:23}});
+  const wheel=panel.locator('[data-wheel]');
+  const box=await wheel.boundingBox();
+  const point=i=>page.mouse.move(box.x+box.width*(.5+.3*Math.cos(i*Math.PI/6)),box.y+box.height*(.5+.3*Math.sin(i*Math.PI/6)));
+  await point(0);
+  await page.mouse.down();
+  for(let i=1;i<=7;i++)await point(i);
+  await page.mouse.up();
+  expect((await meal(page)).egglets).toBe(23);
+  await point(0);
+  await page.mouse.down();
+  for(let i=1;i<=12;i++)await point(i);
+  await page.mouse.up();
+  await expect(panel).toContainText('Egg ready!');
+  await expect(panel).toContainText('13 Egglets');
+  await panel.locator('[data-spin]').evaluate(button=>button.click());
+  expect(await meal(page)).toMatchObject({egglets:13,ready:1,cracks:-1});
+  await panel.locator('[data-basket]').tap();
+  await panel.locator('[data-shell]').tap();
+  await expect(panel).toContainText('1/3');
+  await page.reload();
+  await eggMachine(page);
+  await panel.locator('[data-spin]').tap();
+  await expect(panel).toContainText('Finish your cracked shell');
+  await panel.locator('[data-nest]').tap();
+  await panel.locator('[data-shell]').tap();
+  await page.keyboard.press('Escape');
+  await page.goto('/#care');
+  await page.locator('[data-room=eggs]').tap();
+  await expect(page.locator('.careCall')).toContainText('2/3');
+  await page.locator('[data-do=crack]').tap();
+  await expect(page.locator('#petTitle')).toContainText('Pebble hatched');
+  expect(await meal(page)).toMatchObject({egglets:3,ready:1,cracks:-1,eggs:[1,0,0]});
+});
+
+test('an existing shell hatches on the trail without funds and survives leaving the reveal',async({page})=>{
+  test.setTimeout(90000);
+  const panel=await eggMachine(page,{stars:8,play:{ready:1,cracks:2,eggs:[1,1,0],egglets:9}});
+  await expect(panel.locator('[data-spin]')).toBeDisabled();
+  await expect(panel).toContainText('Games, Trips and Care');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await panel.locator('[data-nest]').press('Enter');
+  await expect(panel).toContainText('Diamond egg · 2/3');
+  await panel.locator('[data-shell]').tap();
+  await expect(panel).toContainText('Welcome, Frost! +3 ★ · Little Sprouts complete!');
+  await page.reload();
+  await expect(page.locator('.meadowPick')).toHaveText('Frost');
+  await eggMachine(page);
+  await expect(panel.locator('[data-nest]')).toBeHidden();
+  expect(await meal(page)).toMatchObject({egglets:9,ready:0,eggs:[1,1,1]});
+});
+
+test('a reunion keeps a nickname, awards one gift and brings the friend onto the trail',async({page})=>{
+  test.setTimeout(90000);
+  const panel=await eggMachine(page,{play:{eggs:[6,6,6],ready:1,cracks:2},pets:[{},{kind:6,name:'Rocky',away:true}]});
+  await panel.locator('[data-nest]').tap();
+  await panel.locator('[data-shell]').tap();
+  await expect(panel).toContainText('Welcome back, Rocky!');
+  await expect(panel).toContainText('Reunion gift · +2 supplies');
+  await panel.locator('[data-shell]').evaluate(button=>button.click());
+  await panel.getByRole('button',{name:'Play together'}).tap();
+  await expect(page.locator('.meadowPick')).toHaveText('Rocky');
+  const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey);
+  expect(saved.village.bag.fruit).toBe(2);
+  expect(saved.pets).toHaveLength(19);
+  expect(saved.pets[saved.active]).toMatchObject({kind:6,name:'Rocky',away:false});
 });

@@ -5,13 +5,20 @@ const starts=[[0,.55,-.42],[-2.04,.93,.82],[1.92,.08,-.87],[theatreX,.72,.48],[g
 const depth=p=>trail(p.x)+p.d;
 
 export function company(size,emit,random=Math.random) {
-  const members=starts.slice(0,size).map(([x,d,yaw],i)=>{
+  function member([x,d,yaw],i) {
     const sim=playground((kind,target)=>{
       emit(kind,i,target);
       if (kind==='hug' || kind==='bounce' || kind==='apple') cheer(i);
     },random,{x,d,yaw,phase:i*1.37});
     return Object.assign(sim,{clock:1.3+i*.52,cheer:null});
-  });
+  }
+  const members=starts.slice(0,size).map(member);
+  function arrive(i,x) {
+    const m=member([x,.6,0],i);
+    m.notice(x,trail(x)+3,true);
+    members[i]=m;
+    size=members.length;
+  }
 
   // A wave travels out from the friend who was hugged or bounced.
   function cheer(index) {
@@ -74,5 +81,5 @@ export function company(size,emit,random=Math.random) {
       }
     }
   }
-  return {members,step,gather};
+  return {members,step,gather,arrive};
 }

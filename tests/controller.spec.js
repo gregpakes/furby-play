@@ -1163,6 +1163,7 @@ test('Furby leads melon, toilet and egg play with simulated sensor packets, no t
   await press(64);
   await verify([56,2,3,0]);
   await tap('[data-room=eggs]');
+  await tap('[data-do=redeem]');
   await advance(2100);
   await verify([42,0,4,0]);
   await press(12);
@@ -1203,6 +1204,7 @@ test('saved stage survives closing World, a reload, and resuming a part-hatched 
   await expect(page.locator('.careCall')).toContainText('Snowflake');
   await tap('[data-do=flush]');
   await tap('[data-room=eggs]');
+  await tap('[data-do=redeem]');
   await tap('[data-do=help]');
   await tap('[data-do=crack]');
   await page.reload();
@@ -1258,6 +1260,7 @@ test('World activities use the existing navigation, and shake ignores the first 
 });
 
 test('holding one side still lets the opposite side help with the toilet and nest',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('furby.world.v3',JSON.stringify({play:{egglets:5}})));
   await mockBluetooth(page);
   const tap=selector=>page.locator(selector).tap();
   const hold=mask=>page.evaluate(m=>report([33,0,m,0,1]),mask);
@@ -1273,6 +1276,7 @@ test('holding one side still lets the opposite side help with the toilet and nes
   await expect(page.locator('[data-phase=flush]')).toBeVisible();
   await tap('[data-do=flush]');
   await tap('[data-room=eggs]');
+  await tap('[data-do=redeem]');
   await hold(12);
   await hold(8);
   await expect(page.locator('[data-phase=lay]')).toBeVisible();
@@ -1281,6 +1285,7 @@ test('holding one side still lets the opposite side help with the toilet and nes
 });
 
 for (const method of ['lift','tummy','picture']) test('no squeeze needed for toilet or egg via '+method,async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('furby.world.v3',JSON.stringify({play:{egglets:5}})));
   await mockBluetooth(page);
   const tap=selector=>page.locator(selector).tap();
   await page.goto('/#play');
@@ -1296,6 +1301,7 @@ for (const method of ['lift','tummy','picture']) test('no squeeze needed for toi
   else await page.evaluate(()=>report([33,0,2,0,1]));
   await tap('[data-do=flush]');
   await tap('[data-room=eggs]');
+  await tap('[data-do=redeem]');
   await expect(page.locator('.careCall')).toContainText('Lift Furby to lay');
   if (method==='lift') {
     // Still holding Furby from the toilet. Wait for a fresh pickup.
@@ -2900,7 +2906,7 @@ test('connected pickup, squeeze and antenna touches are separate steps in the Me
   await page.evaluate(()=>{report([33,0,0]);report([33,0,4]);});
   await expect(panel).toContainText('Rainbow!');
   await page.evaluate(()=>{report([33,0,0]);report([33,1,0]);});
-  await expect(panel).toContainText('Egg ready');
+  await expect(panel).toContainText('2 Egglets');
   await expect(view.locator('output')).toHaveText('1');
 });
 
@@ -2955,4 +2961,31 @@ test('Connect Furby pairs on the trail and stays paired when returning Home',asy
   await page.locator('#home [data-launch=remote]').tap();
   await expect(page.locator('#status')).toHaveText('Connected');
   await expect(page.locator('#connect')).toHaveCount(1);
+});
+
+test('connected Egg Machine accepts one lift and three fresh pats then opens the naming form',async({page})=>{
+  test.setTimeout(75000);
+  await page.setViewportSize({width:320,height:568});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(()=>localStorage.setItem('furby.world.v3',JSON.stringify({play:{egglets:10}})));
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow'),panel=view.locator('.hatchery');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.keyboard.press('e');
+  await expect(view.locator('strong')).toHaveText('Egg Machine');
+  await page.keyboard.press('e');
+  await panel.locator('[data-spin]').press('Enter');
+  await expect(panel).toContainText('Lift Furby');
+  await page.evaluate(()=>{report([33,0,0,0,1]);report([33,0,0,64,1]);});
+  await expect(panel).toContainText('0/3');
+  const pat=()=>page.evaluate(()=>{report([33,0,0]);report([33,0,1]);report([33,0,1]);});
+  await pat();
+  await expect(panel).toContainText('1/3');
+  await pat();
+  await pat();
+  await expect(panel).toContainText('Welcome, Pebble!');
+  await panel.locator('[data-rename]').tap();
+  await expect(page.locator('#nickname')).toHaveValue('Pebble');
 });
