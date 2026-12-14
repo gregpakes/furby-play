@@ -26,7 +26,8 @@ function entrance(x) {
   return [[x,-2.65]];
 }
 export const tree=-3.45, treeDepth=-4.3;
-export const clubSites={fishing:32,flying:-35,diving:45.8,dance:56.8,tree:tree-2,bloom:9,gems:-14.7};
+export const clubDepth=id=>id==='fishing'||id==='diving'?4.79:5.7;
+export const clubSites={fishing:31.7,flying:-35,diving:97.2,dance:56.8,tree:tree-2,bloom:9,gems:-14.7};
 export const gripHeight=2.03;
 export const cottages=[millX+8,2.6,25,60,78];
 export const doorstep=-12.8;

@@ -156,6 +156,34 @@ test('each club grows wider, then taller, without disturbing earlier constructio
   }
 });
 
+test('club details move with their own upgrade and settle for reduced motion',()=>{
+  const scene=new T.Scene(),levels={fishing:1,flying:1,diving:1,dance:1};
+  const destinations=clubs(scene,shapes(),levels);
+  const parts=[
+    ['fishing',3,'Rotating beacon'],['flying',2,'Propeller'],
+    ['diving',1,'Clownfish'],['diving',3,'Bubbles'],
+    ['dance',1,'Equaliser'],['dance',3,'Mirror ball']
+  ];
+  for(const [id,tier,name] of parts){
+    const detail=scene.getObjectByName(id).getObjectByName(name);
+    assert.equal(detail.parent.name,'Level '+tier);
+    assert.equal(detail.parent.visible,tier===1);
+  }
+  for(const id of Object.keys(levels)){
+    levels[id]=3;
+    destinations.update(id);
+  }
+  function poses(quiet){
+    destinations.frame(.18,quiet);
+    scene.updateMatrixWorld();
+    return parts.map(([,,name])=>scene.getObjectByName(name).matrixWorld.toArray());
+  }
+  const still=poses(true),moving=poses(false);
+  for(const [i,[,,name]] of parts.entries())assert.notDeepEqual(moving[i],still[i],name);
+  assert.deepEqual(poses(true),still);
+  assert.deepEqual(poses(true),still);
+});
+
 test('the Egg Machine accepts taps on its globe but leaves the hillside door clear',()=>{
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,390/844,.1,150);
   const machine=eggMachine(scene,shapes());

@@ -377,8 +377,13 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     const q=point(e);
     browse(cam);
     pointRay(q);
-    const place=rod.hit(ray)?{rod:true}:destinations.hit(ray);
-    const unit=scale(),{index:target,side}=place?{index:-1}:pickup(q,unit);
+    // A friend standing in front of a wide club must still be draggable.
+    // Keep the rod, loose supplies and wrapped gifts easy to tap.
+    const spot=rod.hit(ray)?{rod:true}:destinations.hit(ray);
+    const unit=scale();
+    const foreground=spot && (spot.gift || !Object.hasOwn(village.levels,spot.id));
+    const {index:target,side}=foreground?{index:-1}:pickup(q,unit);
+    const place=target===-1?spot:null;
     if (!place) visits.dismiss();
     if (target!==-1) choose(target);
     const snack=!place && target<0?food.pick(q,unit):null;

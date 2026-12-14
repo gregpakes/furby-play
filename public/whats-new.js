@@ -5,7 +5,7 @@ export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${landmark('flying',3)}
     <div><h4>Watch the clubs grow</h4>
-      Upgrade a club in <b>World</b> and watch new rooms, balloons, diving pods or speakers spring up.
+      In <b>World</b>, upgrade the harbour, airship, submarine and dance stage to see a turning lighthouse beacon, twin balloons, a pearl dome and a spinning mirror ball.
       Stay for the finish to see your friend celebrate a win or get ready to try again.
     </div>
   </section>
