@@ -107,6 +107,7 @@
 .meadowMovies #cinema .screen {inset:0;width:100%;pointer-events:auto}
 .meadowMovies #cinema [data-close] {pointer-events:auto;right:max(10px,env(safe-area-inset-right))}
 .meadowMovies #cinema .movieMode {top:1%;max-width:60%;background:#161244ea}
+.meadowMovies #cinema:not(.showing) .movieMode {pointer-events:auto}
 @media(max-aspect-ratio:4/5) {
   .meadowMovies #cinema .movieMode {top:max(57px,9%);max-width:84%}
 }

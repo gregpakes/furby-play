@@ -313,6 +313,8 @@ test('the trail screen opens Movie Theatre without selecting a clip and returns 
   await expect(room.locator('.bill')).toBeVisible();
   await expect(room.locator('[data-close]')).toBeHidden();
   await expect(view.locator('.meadowBar')).toBeHidden();
+  await room.locator('.movieMode').tap();
+  await expect(room.locator('.bill')).toBeVisible();
   // Start and end over the same poster. Even a swipe against the first
   // page must not turn into a tap that downloads a movie.
   const poster=await room.locator('.posters button').first().boundingBox();
