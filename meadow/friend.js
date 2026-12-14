@@ -103,7 +103,7 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
   function earPoint(side,out) {
     return ears[side===1?1:0].localToWorld(out.copy(grip));
   }
-  function pose(p,quiet,attention,active) {
+  function pose(p,quiet,attention,active,reaction) {
     const t=quiet?0:p.time, walk=!p.offer && p.action==='walking', held=p.action==='held';
     const flying=p.action==='flying';
     const step=walk?Math.sin(p.stride):0;
@@ -124,8 +124,11 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
     const tiltHead=curious?.11*Math.sin(t*1.71):0;
     body.rotation.set(p.offer?-.26:held?-.24:walk?.13:-.096+.037*Math.sin(t*2),
       curious?.16*Math.sin(t*1.13):0,tiltHead+step*.066);
-    const happy=p.delighted>0;
-    tail.rotation.y=p.showTail?.76+.15*Math.sin(t*5):.61*Math.sin(t*3.1);
+    const part=reaction?.part;
+    const smiling=part==='tummy' || part==='side';
+    const happy=p.delighted>0 || smiling;
+    bulb.material.emissiveIntensity=part?3:1;
+    tail.rotation.set(0,p.showTail?.76+.15*Math.sin(t*5):.61*Math.sin(t*3.1),0);
     const stretch=p.stretch||0;
     tail.position.set(p.showTail?-.22:0,-.255,p.showTail?-.65-.13*stretch:-.497);
     tail.scale.setScalar(p.showTail?1.88:1);
@@ -151,8 +154,10 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
       feet[i].position.z=walk?Math.cos(p.stride)*s*.195:0;
       feet[i].rotation.x=held?.39+s*.25*Math.sin(8*t):flying?.65:step*s*.35;
       feet[i].rotation.z=.37*swing;
-      eyes[i](gaze-s*.038,height,quiet?0:p.blink,happy && (p.look>0 || jump>.04));
+      eyes[i](gaze-s*.038,height,part==='rock'?1:quiet?0:p.blink,
+        smiling || happy && (p.look>0 || jump>.04));
     });
+    if (reaction && !quiet) express(reaction);
     if(held) {
       // Move the complete articulated model about the selected ear. This
       // cancels the tip displacement caused by tilt, breathing and sway.
@@ -179,6 +184,47 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
     marker.position.copy(shade.position);
     marker.position.y+=.02;
     marker.quaternion.copy(shade.quaternion);
+  }
+  function express({part,age,duration}) {
+    // Ease into the pose, hold it briefly and return to the underlying gait.
+    const phase=age/duration;
+    const amount=Math.sin(Math.PI*Math.min(.5,phase*2,(1-phase)*2))**2;
+    const wave=cycles=>amount*Math.sin(phase*cycles*2*Math.PI);
+    switch (part) {
+      case 'left':
+      case 'right':
+        root.rotation.z+=(part==='left'?1:-1)*.61*amount;
+        break;
+      case 'inverted':
+        root.position.y+=.78*amount;
+        root.rotation.z+=Math.PI*amount;
+        break;
+      case 'rock':
+        body.rotation.z+=.34*wave(2);
+        body.rotation.x+=.26*amount;
+        break;
+      case 'shake':
+        root.rotation.z+=.32*wave(5);
+        ears.forEach(ear=>ear.rotation.x+=.45*wave(5));
+        break;
+      case 'side':
+        body.scale.x*=1-.2*amount;
+        body.scale.y*=1+.12*amount;
+        ears.forEach((ear,i)=>ear.rotation.z+=(i?1:-1)*.65*amount);
+        break;
+      case 'tummy':
+        body.rotation.z+=.24*wave(4);
+        root.position.y+=.22*Math.abs(wave(2));
+        jaw.rotation.x+=.32*wave(4);
+        break;
+      case 'tail':
+      case 'heldTail':
+        body.rotation.y+=1.25*amount;
+        tail.scale.z+=1.25*amount;
+        tail.rotation.x=.44*wave(part==='tail'?2:5);
+        jaw.rotation.x+=.68*amount;
+        break;
+    }
   }
   const normal=new T.Vector3(),slope=new T.Vector3();
   return {pose,earPoint,set visible(value) {character.visible=value;}};

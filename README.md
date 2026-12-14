@@ -70,7 +70,7 @@ Furblings from the same nest family share ear shapes and coat patterns. Look for
 
 Try the winding paths that lead away from the main trail. Tap a cottage to send your selected Furbling up the hillside. They’ll pause at the door and walk back, or you can tap the grass to bring them back sooner. Furblings can also wander off the main path on their own.
 
-Follow the **Screen** tips along the trail and in **Care**. **With Furby** shows what a connected toy can do. When touch reports are available, the label changes to **Furby**. On the trail, press the tongue to feed, pat the head or tummy to hug, wiggle the antenna to bounce or lift Furby to toss your Furbling. The tips change inside each activity.
+Follow the **Screen** tips along the trail and in **Care**. **With Furby** shows what a connected toy can do. When touch reports are available, the label changes to **Furby**. On the trail, press the tongue to feed, pat the head to hug, wiggle the antenna to bounce or lift Furby to toss your Furbling. The tips change inside each activity.
 
 Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your Furbling to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
 
@@ -82,9 +82,11 @@ From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or
 
 Tap a Furbling or the name in the backpack on phones, or below **Home** on larger screens, to choose who plays next. Look for the golden ring at their feet. Tap the target (**Find**) to locate them or the horn (**Call**) to gather everyone.
 
+With **Connect Furby**, tickle your toy’s tummy to make the selected Furbling giggle, squeeze a side for a snuggle or pull the tail for a toot. Try gently tilting, rocking, shaking or turning the toy upside down. The Furbling with the golden ring reacts, even if they’re a guest. With reduced motion, watch for their antenna to light up and their name to appear.
+
 Tap a Furbling on the trail, or press **I** for the one you’ve selected. Their card shows **Fullness**, **Happiness**, **Cleanliness**, **Energy** and friendship level. Give them their favourite food or a nap. Guests can play too, without changing your saved progress.
 
-Tap the close-up to pat them, slide slowly across them to stroke, swipe quickly to tickle or hold and release to cuddle. Each gesture has a matching button. A connected Furby plays its built-in reactions. Pat the real toy’s head, tickle its tummy or squeeze a side to play along. A tongue press feeds the selected resident. **Nap** plays a yawn and restores energy in the game. Tap the scenery, choose **World** or press Escape to return.
+Tap the close-up to pat them, slide slowly across them to stroke, swipe quickly to tickle or hold and release to cuddle. Each gesture has a matching button. A connected Furby plays its built-in reactions. Pat the real toy’s head, tickle its tummy or squeeze a side to play along. A tongue press feeds the selected Furbling. **Nap** plays a yawn and restores energy in the game. Tap the scenery, choose **World** or press Escape to return.
 
 Tap the path to walk. Lift a Furbling by either ear. Move slowly for a gentle sway or sweep sideways and reverse direction for a bigger swing. Let go to drop them or flick to throw. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the care meters in **Home → Play & care**. Tap **Home → Play & care → Trips** to send a helper or repair a club.
 

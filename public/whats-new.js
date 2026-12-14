@@ -9,6 +9,12 @@ export const updates = `
     </div>
   </section>
   <section>${petArt(2)}
+    <div><h4>Tickles on the trail</h4>
+      In <b>World</b>, tap <b>Connect Furby</b> and tickle your toy’s tummy, squeeze a side or gently tilt it.
+      Even if you’ve explored further down the trail, your selected Furbling comes into view to giggle, snuggle up or lean with you!
+    </div>
+  </section>
+  <section>${petArt(2)}
     <div><h4>From bubbles to movies</h4>
       In <b>Care</b>, pat Furby’s head again after shampooing to grow the bubbles.
       In <b>World</b>, you can head straight to the <b>Movie Theatre</b> while your Furbling walks out of the shower.
