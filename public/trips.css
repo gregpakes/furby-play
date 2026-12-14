@@ -1,65 +1,7 @@
-.valley {position:relative; aspect-ratio:1.28; background:#b8ec90 url(valley.svg) center/100% 100%; overflow:hidden; container-type:inline-size}
-#island .valley>button {position:absolute; width:24%; height:26%; translate:-50% -50%; background:none; padding:0; box-shadow:none; flex-direction:column; justify-content:flex-end; z-index:1; transition:none}
-#island .valley>button:hover {transform:none}
-.valley [data-place=tree] {left:16%; top:15%}
-.valley [data-place=flying] {left:50%; top:14%}
-.valley [data-place=dance] {left:84%; top:15%}
-.valley [data-place=bloom] {left:11%; top:50%}
-.valley [data-place=gems] {left:89%; top:50%}
-.valley [data-place=fishing] {left:16%; top:85%}
-.valley [data-place=diving] {left:84%; top:85%}
-.valley .toNest {left:50%; top:85%}
-.valley>button>svg,.valley>button>img {width:100%; height:80%; min-height:0; object-fit:contain; stroke:none; fill:initial; filter:drop-shadow(0 3px 0 #36526a24)}
-.valley>button.closed>svg {filter:saturate(.57)}
-.valley>button[aria-pressed=true]>svg {filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 3px #fff)}
-.valley>button span,.valley small {display:block; white-space:nowrap; padding:.55cqw 1.55cqw; border-radius:30px; color:#4c326f; background:#fffdf2; box-shadow:0 3px #58397942; font:600 clamp(11px,3cqw,19px)/1.16 Fredoka}
-.valley>button[aria-pressed=true] span {color:white; background:#7135de; outline:2px solid white}
-.valley small {position:absolute; right:0; top:3%; background:#ffe18d; color:#74381c; font-size:clamp(10px,2.45cqw,16px); rotate:5deg}
-.valley small:empty {display:none}
-.valley .ready small {background:#17604f; color:white; outline:2px solid white}
-.valley .working small {background:#54418f; color:white}
-.valley i {position:absolute; width:40%; bottom:30%; left:0; background:#fffdeb; border-radius:50%; box-shadow:0 2px 4px #39254744}
-.valley i svg,.portrait svg {width:100%; height:auto; fill:initial; stroke:none; display:block}
-#island .valley .lifting {opacity:.4}
-#island .valley .dropTarget {background:#fffd9f8a;outline:3px dashed #7135de}
-#island .valley .carried {position:absolute;left:0;top:0;width:clamp(60px,20%,112px);height:auto;
-  pointer-events:none;z-index:5;filter:drop-shadow(0 6px 5px #31224d55)}
-#island .valley [data-place=bloom],#island .valley [data-place=gems] {width:21%}
-#island .valley [data-place=bloom] span {white-space:normal}
 #island .outpost>button[data-resume] {margin:12px auto 0;width:100%}
-@media(prefers-reduced-motion:no-preference){
-  .lawn:not(.hugging) .buddy svg {animation:wander 7s ease-in-out infinite alternate}
-  .lawn[data-count="1"] .buddy svg {animation-name:roam}
-  .lawn:is([data-count="2"],[data-count="3"]) .buddy svg {animation-name:stroll}
-  .lawn:not(.hugging) .buddy:nth-child(even) svg {animation-direction:alternate-reverse;animation-duration:9s}
-  .valley [data-place=flying]>svg,.valley [data-place=diving]>svg {animation:buoy 3s ease-in-out infinite alternate}
-  .valley .ready small {animation:buoy .7s ease-in-out infinite alternate}
-}
-@keyframes roam {
-  0%,10% {transform:translateX(-23%) rotate(-4deg)}
-  28% {transform:translate(-11%,-6%) rotate(5deg)}
-  43%,54% {transform:translate(1%,1%) rotate(-3deg)}
-  69% {transform:translate(12%,-5%) rotate(5deg)}
-  88%,100% {transform:translate(23%,0) rotate(2deg)}
-}
-@keyframes stroll {
-  0%,10% {transform:translate(-5%,-17%) rotate(-5deg)}
-  25% {transform:translate(2%,-12%) rotate(4deg)}
-  40%,55% {transform:translate(7%,4%) rotate(-4deg)}
-  70% {transform:translate(0,-5%) rotate(4deg)}
-  88%,100% {transform:translate(-6%,-8%)}
-}
-@keyframes wander {
-  0%,12% {transform:translate(-9%,3%) rotate(-4deg)}
-  23% {transform:translate(-4%,-6%) rotate(4deg)}
-  36%,56% {transform:translate(8%,-1%) rotate(-3deg)}
-  74% {transform:translate(5%,-8%) rotate(5deg)}
-  92%,100% {transform:translate(1%,2%)}
-}
-@keyframes buoy {to {transform:translateY(-7%) rotate(-3deg)}}
 .outpost {padding:14px; background:white; border:3px solid #eee6ff; border-radius:26px; box-shadow:0 4px #ded1f5; min-width:0}
 .stock,.helper {display:flex; align-items:center; justify-content:space-evenly; gap:6px}
-.stock {flex-wrap:wrap; background:#fff1c9; padding:9px; border-radius:20px; font:600 19px Fredoka}
+.stock {display:grid;grid-template-columns:repeat(3,1fr);justify-items:center; background:#fff1c9; padding:9px; border-radius:20px; font:600 19px Fredoka}
 .helper {text-align:left; margin:10px auto}
 .portrait {width:22%; max-width:66px}
 .helper .talent {min-width:0; flex:1.15; font-size:14px}
@@ -107,20 +49,15 @@
   .destination {gap:7px}
 }
 @media(max-width:540px){
-  .worldTabs .subnav {flex:1; justify-content:space-evenly; padding:2px}
-  .worldTabs .subnav button {font-size:clamp(12px,3.45vw,16px); padding-inline:3px}
-  .valley {aspect-ratio:1.12}
-  .valley:has(.playmates+.playmates) {aspect-ratio:.96}
+  .worldTabs .subnav {flex:1 1 auto; justify-content:space-evenly; padding:2px}
+  .worldTabs .subnav button {font-size:clamp(13px,3.7vw,16px); padding-inline:3px}
   .playmates .buddy svg {max-height:calc(100% - 20px)}
   .playmates .buddy span {padding:2px 4px}
-  .lawn {inset-inline:21.5%}
   .gardenMoves {padding:5px 7px 10px}
-  .valley>button span {padding:3px 6px}
 }
 .guidepost {margin-top:16px; background:#edf8e1; color:#246448; padding:10px; border-radius:18px; font-size:15px}
 .guidepost p {font-size:15px}
 #island .guidepost button {width:100%; padding:3px; background:none; color:#215a43; box-shadow:none; font-size:16px}
-.valley .toNest img {object-position:center bottom}
 @media(max-width:740px){
   .outpost button,.outpost select {scroll-margin-bottom:6px}
   .destination h2 {font-size:21px}
@@ -128,7 +65,6 @@
   .guidepost {margin-top:10px}
 }
 @media(min-width:741px) and (max-width:920px){
-  .valley {aspect-ratio:1.14}
   .outpost {padding:10px}
 }
 @media(max-width:360px){
@@ -142,7 +78,7 @@
 .friendTitle small {color:#715495}
 .personality .portrait {flex:none}
 .personality b {flex:none}
-.mapHint {font-size:15px; color:#70548b}
+.playHint {font-size:15px; color:#70548b}
 .nursery {align-self:stretch;min-width:0;gap:12px;padding:16px}
 @media(max-width:960px){
   .nursery {padding:12px}
@@ -151,15 +87,11 @@
   #island .careButtons button {font-size:16px;padding:8px 2px}
 }
 
-/* The same three pictures lead from the gathering spot to the club. */
-.sky {position:relative;min-height:51px;display:grid;grid-template-columns:minmax(0,1fr) auto;place-items:center;gap:8px;padding:6px 10px}
+
+.sky {position:relative;min-height:51px;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:8px;padding:6px 10px}
 #island [data-how-to-play] {min-height:44px;padding:6px 12px;font-size:clamp(15px,3.2cqw,18px);
   background:#fff2bb;color:#593477;box-shadow:0 3px #e7ac49}
-#villageHelp {text-align:left}
-@container (max-width:440px){
-  .sky:has(.question,.invitation) .bubble {grid-column:1/-1;grid-row:2}
-  #island [data-how-to-play] {grid-column:2;padding-inline:9px}
-}
+#tripHelp {text-align:left}
 .trail {margin:9px 9px 0;border-radius:21px;background:#fffbee;box-shadow:0 4px #399dd544;
   padding:9px 10px;display:flex;align-items:center;justify-content:space-evenly;gap:8px}
 .route {display:flex;align-items:center;justify-content:space-between;position:relative;flex:1;max-width:280px}
@@ -177,15 +109,6 @@
   background:var(--violet);color:white;box-shadow:0 4px #4c1c9b}
 #island .goal button:disabled {background:#eae3f7;color:#593d80;box-shadow:none;cursor:default;transform:none}
 #island .goal button:enabled::after {content:"›";font-size:1.35em;line-height:1;margin-left:4px}
-#island .valley>.target {background:#fff6acb8;outline:3px solid #ffcc34;border-radius:42%}
-.valley .target span {color:#5a3616;background:#ffe26a;box-shadow:0 3px #eaa331}
-.valley .target::after {content:"";position:absolute;left:96%;top:36%;width:clamp(22px,6cqw,36px);aspect-ratio:1;
-  background:#ffcb25;clip-path:polygon(0 50%,55% 0,55% 28%,100% 28%,100% 72%,55% 72%,55% 100%)}
-.valley :is([data-place=gems],[data-place=dance],[data-place=diving]).target::after {left:auto;right:96%;rotate:180deg}
-@media(prefers-reduced-motion:no-preference){
-  .target::after {animation:point 1s ease-in-out infinite alternate}
-}
-@keyframes point {to {transform:translateX(18%)}}
 
 .playmates .buddy em:not(:empty) {position:absolute;top:1%;right:-3%;padding:3px 5px;background:white;
   box-shadow:0 2px 3px #503b7544;border-radius:50%;font:normal clamp(15px,4cqw,25px)/1.3 sans-serif;pointer-events:none}
@@ -195,13 +118,11 @@
 #island .question button {min-width:0;font:inherit;font-size:clamp(15px,3.5cqw,19px);background:var(--violet);color:white;
   box-shadow:none;min-height:44px;padding:5px 12px;overflow-wrap:anywhere}
 #island .question button+button {background:#f1e8ff;color:#563197;flex:none}
-.valley.handling .buddy svg,body:has(dialog[open]) .garden *,body:has(dialog[open]) .target::after {animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){
   .playmates .buddy svg {animation:none}
 }
 #island .route span:has(svg+svg) {display:flex}
 #island .route span:has(svg+svg) svg {width:50%}
-.garden:has(.trail:not([hidden])) .closed:not(.target) small {display:none}
 #island .habitat:has(.trail[data-action=build]:not([hidden]),.trail[data-action=play]:not([hidden])) [data-task=send] {
   background:#eee6ff;color:#563197;box-shadow:0 4px #e3d8fa
 }
@@ -216,9 +137,29 @@
   #island .goal button:has(svg+svg)::after {display:none}
 }
 @media(min-width:921px) and (max-height:800px){
-  .valley {aspect-ratio:1.5}
   .route {max-width:235px}
   .goal {font-size:19px}
   .trail {padding:6px 8px 9px}
   .sky {min-height:46px;padding-block:4px}
+}
+
+.portrait svg,.tripCards svg {width:100%;height:auto;fill:initial;stroke:none;display:block}
+.tripList {container-type:inline-size;min-width:0}
+.tripHead {display:flex;justify-content:space-between;gap:5px;align-items:center}
+.tripHead h2 {font-size:clamp(21px,5cqw,28px)}
+.tripCards {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px 8px;margin-top:16px}
+#island .tripCards button {position:relative;grid-column:span 3;flex-direction:column;justify-content:flex-end;
+  padding:7px 2px;gap:5px;font-size:clamp(14px,3.4cqw,20px);border-radius:17px;background:#f0e7ff}
+#island .tripCards button:nth-child(-n+3) {grid-column:span 4;background:#d4f7ea;box-shadow:0 4px #a3e3ca}
+#island .tripCards button[aria-pressed=true] {outline:3px solid #8047e3;background:white}
+.tripCards button>svg {height:clamp(50px,15cqw,100px)}
+.tripCards small {border-radius:14px;padding:2px 5px;background:#ffe3a3;color:#764216}
+.tripCards small:empty {display:none}
+.tripCards .ready small {background:#17604f;color:white}
+.tripCards .working small {background:#54418f;color:white}
+.tripCards i {position:absolute;left:0;top:0;width:40%;border-radius:50%;background:white}
+.tripCards .target::after {content:"★";position:absolute;right:2px;top:-5px;color:#ffbc1a;text-shadow:0 1px 2px #82421f}
+@container (max-width:390px) {
+  #island .tripCards button {font-size:13px}
+  .tripCards small {font-size:12px}
 }

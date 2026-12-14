@@ -1,5 +1,5 @@
 import { supplyIcon } from './landmarks.js';
-import { villageHelp, villageView } from './village-view.js';
+import { tripHelp, tripView } from './trips.js';
 import { supplies, places, sources, rank, specialty } from './village.js';
 import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
@@ -15,9 +15,10 @@ import { gardenMarkup, gardenView, bondText } from './garden.js';
 import { clubs, startGame } from './games.js';
 import { enableSound, previewChime } from './sound.js';
 import { stations, startCare } from './care.js';
+import { meadow } from './meadow.js';
 
 const el = id => document.getElementById(id);
-const tabs = {home:'Village', care:'Care', friends:'Friends', stickers:'Stickers'};
+export const tabs = {play:'Play', care:'Care', trips:'Trips', friends:'Friends', stickers:'Stickers'};
 const rewards = [
   ...games.map(g => [clubs[g][1],clubs[g][0],s => s.wins[g] > 0]),
   ['🌈','Finish a daily list',s => s.days > 0],
@@ -106,14 +107,14 @@ function traitCard(p,solo) {
     ${traits.map(t=>`<p><strong>${t.earned?t.icon:'🔒'} ${t.name}</strong>${t.earned?t.effect:t.hint}</p>`).join('')}`;
 }
 
-export function world(connection, light, navigate) {
+export function world(connection, light, navigate, meadowMovies) {
   const root = el('world');
   let state = load();
   let discoveries=watchTraits(state);
-  let newsTimer;
+  let newsTimer, giftTimer;
   const toy = connection.toy;
-  let tab = 'home';
-  let game, room, garden, valley, reactions, pausedPlace, dailyTimer;
+  let tab = 'world';
+  let game, room, garden, trips, meadowView, reactions, pausedPlace, dailyTimer;
   const announced = new WeakSet();
   const declined = new WeakSet();
   let residents = gardenFriends(state);
@@ -131,14 +132,14 @@ export function world(connection, light, navigate) {
     <div id="island"></div>
     <div id="traitNews" role="status" aria-atomic="true"></div>
     <p id="saveWarning" role="status" hidden>Progress lasts for this visit only. Safari couldn’t save it.</p>
-    ${villageHelp()}`;
+    ${tripHelp()}`;
   const island = el('island');
-  const help = el('villageHelp');
+  const help = el('tripHelp');
   const queueBackup = backups(() => state, restored => {
     state = restored;
     discoveries=watchTraits(state);
     residents=gardenFriends(state);
-    if (!root.hidden) show(tab==='games' ? 'games' : 'home','Welcome back!');
+    if (!root.hidden) show(tab,'Welcome back!');
   });
   function clearNews() {
     clearTimeout(newsTimer);
@@ -184,62 +185,69 @@ export function world(connection, light, navigate) {
     announced.add(trip);
     return {place,text:state.pets[trip.helper].name+' found a gift!'};
   }
-  function mount() {
-    island.innerHTML = `<div class="habitat">
-      ${gardenMarkup(state,toy.readsTouches)}
-      <div class="nursery"></div>
-      <section class="outpost" aria-label="Destination" hidden></section>
-      </div>
-      <div class="daily"></div>
-      <div class="gardenFoot"><button class="tripLink" data-explore hidden></button><button data-tab="friends" data-rename class="name"></button>
-        <div class="hatching"></div><button data-style-picker aria-haspopup="dialog" aria-controls="personalities">${styleLabel(state.style)}</button>
-      </div>`;
+  function trail() {
+    meadowView=meadow(island,state,connection,store,meadowMovies,light);
+  }
+  function outings() {
     reactions = new AbortController();
-    valley = villageView(island,state,store,(voice,trip)=>{
+    trips = tripView(island,state,store,(voice,trip)=>{
       if (trip && !el('chatty').checked) return;
       if (!trip) previewChime(connection,voice==='cheer'?'build':'collect');
       if (!document.hidden && !document.querySelector('dialog[open]') && connection.state==='connected') {
         if (trip) announced.add(trip);
         toy.respond(voice,reactions.signal);
       }
-    },()=>{
-      snacks=false;
-      message='';
-      friendPanel(true);
-    },petOnMap);
+    });
+    updateDaily();
   }
   function leaveScene() {
     petting?.stop();
     petting=null;
+    meadowView?.stop();
+    meadowView=null;
     clearTimeout(dailyTimer);
+    clearTimeout(giftTimer);
     reactions?.abort();
-    valley?.stop();
-    valley=null;
+    trips?.stop();
+    trips=null;
     garden?.dispose();
     garden = null;
   }
-  function home() {
-    if (!valley) mount();
-    else valley.select(null);
-    friendPanel(false);
+  function giftNotice() {
+    const now=Date.now();
+    const trips=Object.values(state.village.trips);
+    const ready=trips.filter(t=>t.end<=now).length;
+    const button=island.querySelector('.tripLink');
+    button.hidden=!ready;
+    button.textContent=ready+' ready · Collect ›';
+    const next=Math.min(...trips.filter(t=>t.end>now).map(t=>t.end));
+    if (Number.isFinite(next)) giftTimer=setTimeout(giftNotice,next-now);
   }
-
-  function friendPanel(exploring) {
+  function playPanel() {
+    if (!garden) {
+      island.innerHTML = `<div class="habitat">
+        ${gardenMarkup(state,toy.readsTouches)}
+        <div class="nursery"></div>
+        <div class="daily"></div>
+        <div class="gardenFoot"><button class="tripLink" data-tab="trips" hidden></button><button data-tab="friends" data-rename class="name"></button>
+          <div class="hatching"></div><button data-style-picker aria-haspopup="dialog" aria-controls="personalities">${styleLabel(state.style)}</button>
+        </div>
+      </div>`;
+      giftNotice();
+    }
     const p = friend();
     const panel=island.querySelector('.nursery');
-    panel.hidden=exploring;
     island.querySelector('.name').textContent = p.name + ' ✎';
     island.querySelector('.hatching').innerHTML = eggButton();
     garden?.dispose();
     const present=gardenFriends(state);
     const arrival=present.find(i=>!residents.includes(i));
     residents=present;
-    const greeting=message || valley.hint() || wish(p);
+    const greeting=message || wish(p);
     garden=gardenView(island.querySelector('.garden'),state,greeting,{
-      quiet:snacks || exploring, arrival, declined, hint:valley.hint
+      quiet:snacks, arrival, declined
     });
     updateDaily();
-    if (exploring) return;
     const next = p.bath ? ['bath','🫧 Finish bath'] :
       state.play.pending ? ['cannon','🍉 Finish snack'] :
       state.play.meal || state.play.flush ? ['toilet','🚽 Next up · Toilet'] :
@@ -262,7 +270,7 @@ export function world(connection, light, navigate) {
         ${snacks?'':'<button data-petting>💗 Pet &amp; cuddle</button>'}
         <button data-room="${next[0]}" class="nextCare">${next[1]} <span>›</span></button>
         <div class="palInfo" hidden></div>
-        <p class="mapHint">Club trips and games earn stars. Stars hatch new friends!</p>`;
+        <p class="playHint">Club trips and games earn stars. Stars hatch new friends!</p>`;
     panel.querySelector('h2').textContent=snacks?'Snack time':p.name;
     if (!snacks) highlightCare(panel);
     updateBond();
@@ -305,7 +313,6 @@ export function world(connection, light, navigate) {
   }
   function join(move,answer,styled) {
     if (!garden) return;
-    if (valley.selected) home();
     const turn = garden.play(move);
     if (!turn) return;
     playTogether(state,move,turn.lead,turn.partner);
@@ -319,7 +326,6 @@ export function world(connection, light, navigate) {
     }
     if (!snacks) highlightCare(island.querySelector('.nursery'));
     garden.think(move);
-    valley.guide();
     updateBond();
     ignoreMotionUntil = performance.now()+1900;
     if (styled) return;
@@ -363,16 +369,16 @@ export function world(connection, light, navigate) {
       event.preventDefault();
       friend().name = el('nickname').value.trim() || friend().name;
       store();
-      show('home', 'That’s me!');
+      navigate('world');
     };
   }
   function updateCollection(resetName = true) {
     const count = gardenFriends(state).length;
-    el('gardenCount').textContent = count===1 ? 'Keep one friend in the village' : count+' in the village';
+    el('gardenCount').textContent = count===1 ? 'Keep one friend playing' : count+' playing';
     island.querySelectorAll('[data-member]').forEach(member=>{
       const p=state.pets[member.dataset.member];
       member.querySelector('b').textContent=p.name;
-      member.querySelector('span').textContent=p.away?'Resting':'In village';
+      member.querySelector('span').textContent=p.away?'Resting':'Playing';
     });
     island.querySelectorAll('[data-friend]').forEach((button,i)=>{
       const p = state.pets[i];
@@ -380,9 +386,9 @@ export function world(connection, light, navigate) {
       button.setAttribute('aria-pressed',String(i===state.active));
       const visit = button.nextElementSibling;
       visit.disabled = !p.away && count===1;
-      visit.textContent = p.away ? 'Bring in' : visit.disabled ? 'In the village' : 'Send away';
+      visit.textContent = p.away ? 'Bring in' : visit.disabled ? 'Playing' : 'Send away';
       visit.setAttribute('aria-label',visit.textContent+' · '+p.name);
-      // The map's Group hug button reads Hug when a friend plays alone.
+      // The Group hug button reads Hug when a friend plays alone.
       const traits=button.parentElement.querySelector('.traits');
       const solo=count===1 && !p.away;
       if (traits.dataset.solo!==String(solo)) {
@@ -430,17 +436,17 @@ export function world(connection, light, navigate) {
     for (const button of root.querySelectorAll('.worldTabs [data-tab]')) {
       button.setAttribute('aria-pressed',String(button.dataset.tab === tab));
     }
-    root.querySelector('.worldTabs [data-page]').hidden = tab!=='games';
+    root.querySelector('.worldTabs [data-page=games]').hidden = tab!=='games';
     el('gamesTitle').hidden = tab!=='games';
-    if (!root.hidden) ({home, care, games:menu, friends:collection, stickers})[tab]();
+    if (!root.hidden) ({world:trail, play:playPanel, trips:outings, care, games:menu, friends:collection, stickers})[tab]();
     else island.replaceChildren();
-    if (switching && !root.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (switching && tab!=='world' && !root.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       island.firstElementChild?.animate([{opacity:.55},{opacity:1}],{duration:180,easing:'ease-out'});
     }
   }
 
   function visit(id) {
-    if (tab!=='care' || petting) show('care');
+    if (tab!=='care' || petting) navigate('care');
     room?.stop();
     snacks = false;
     message = '';
@@ -461,7 +467,7 @@ export function world(connection, light, navigate) {
       toy.respond({dance:'encore',fishing:'cheer',flying:'dance',diving:'treasure'}[id]);
       island.innerHTML = `<div class="victory" role="status">${petArt(friend().kind)}<h2>You did it! +${points} ★</h2>
         <p>${state.wins[id]===1 ? 'New sticker! '+clubs[id][1] : 'Games won here · '+state.wins[id]} · +1 ${supplies[places[id].item].name}</p>
-        <div><button data-club="${id}">Play again</button>${startCount < starCount ? eggButton() : '<button data-tab="home">Village</button>'}</div></div>`;
+        <div><button data-club="${id}">Play again</button>${startCount < starCount ? eggButton() : '<button data-page="world">World</button>'}</div></div>`;
     });
     game.id = id;
   }
@@ -470,7 +476,7 @@ export function world(connection, light, navigate) {
     if (action === 'food' && !snack && !touched) {
       snacks = true;
       message = 'Pick a treat!';
-      return home();
+      return playPanel();
     }
     const earned = careFor(state,action,snack);
     store();
@@ -480,7 +486,7 @@ export function world(connection, light, navigate) {
     if (!touched) toy.play(snack || acts[action][3]);
     if (!styled) light({food:1,clean:5,joy:0,energy:7}[action]);
     snacks = false;
-    home();
+    playPanel();
   }
   function openPetting(welcome=false,reward) {
     leaveScene();
@@ -508,24 +514,27 @@ export function world(connection, light, navigate) {
     store();
     return reaction;
   }
-  function petOnMap(kind) {
+  function revealCare() {
+    const action=island.querySelector('.nursery .requested') || island.querySelector('.careButtons button');
+    action?.scrollIntoView({block:'nearest'});
+  }
+  function petPal(kind) {
     const reaction=comfort(kind);
-    home();
-    if (kind==='tap') valley.reveal();
+    playPanel();
+    if (kind==='tap') revealCare();
     say(reaction.text);
   }
   function say(text) {
     message = text;
     garden?.say(text);
   }
-  // The club guide may reappear above the bag after care. Catch a second
-  // tap at the same spot before a different button (including a trip link)
-  // can handle it. Keyboard clicks and taps elsewhere stay independent.
+  // Suppress a double tap on the rebuilt bag, but allow a different item
+  // scrolled under the same fingertip. Record the position after reflow.
   let lastSupplyTap;
   root.addEventListener('click', event => {
     if (!lastSupplyTap || !event.detail) return;
     const {time,x,y}=lastSupplyTap;
-    if (event.timeStamp-time<350 && Math.hypot(event.clientX-x,event.clientY-y)<24) {
+    if (event.timeStamp-time<350 && Math.hypot(event.pageX-x,event.pageY-y)<24) {
       event.preventDefault();
       event.stopPropagation();
     } else lastSupplyTap=null;
@@ -537,15 +546,13 @@ export function world(connection, light, navigate) {
     if ('howToPlay' in d) {
       help.showModal();
       help.querySelector('.guide-body').scrollTop = 0;
-    } else if ('explore' in d) {
-      const id=d.explore ||
-        Object.keys(state.village.trips).find(k=>state.village.trips[k].end<=Date.now());
-      if (id) valley.select(id);
+    } else if (d.offer || d.explore || (d.go && !trips)) {
+      navigate('trips');
+      if (d.offer) trips.accept(d.offer,Number(d.helper));
+      else trips.select(d.explore || d.go);
     } else if ('resume' in d) {
-      home();
-      valley.reveal();
-    } else if ('nest' in d) {
-      visit('eggs');
+      navigate('play');
+      revealCare();
     } else if (d.playTrip) {
       navigate('games');
       play(d.playTrip);
@@ -553,7 +560,6 @@ export function world(connection, light, navigate) {
       const result=useSupply(state,d.use);
       if (!result) return;
       const top=button.getBoundingClientRect().top;
-      if (event.detail) lastSupplyTap={time:event.timeStamp,x:event.clientX,y:event.clientY};
       store();
       const {need,voice}=supplies[d.use];
       if (need==='food') previewChime(connection,'feed');
@@ -561,26 +567,23 @@ export function world(connection, light, navigate) {
       else toy.respond('better');
       message=need==='medicine'?'All better!':result.taste.reply;
       if (result.earned) message+=' +'+result.earned+' ★';
-      home();
+      playPanel();
       const bag=island.querySelector('.bag');
       bag.open=true;
       const feedback=bag.querySelector('[data-use='+d.use+'] small');
       feedback.textContent=result.taste.reply;
       feedback.classList.add('reply');
-      // Keep the used row under the pointer even when the guide changes height.
+      // Keep the used row under the pointer.
       const shift=feedback.parentElement.getBoundingClientRect().top-top;
-      if (shift && event.detail) window.scrollBy({top:shift,behavior:'instant'});
-    } else if (d.tab==='games') navigate('games');
-    else if (d.tab) {
-      if (tab==='games') navigate('world');
-      if (d.tab==='home' && tab==='home' && !petting) {
-        snacks=false;
-        message='';
-        home();
-      } else show(d.tab);
+      if (event.detail) {
+        if (shift) window.scrollBy({top:shift,behavior:'instant'});
+        lastSupplyTap={time:event.timeStamp,x:event.clientX+scrollX,y:event.clientY+scrollY};
+      }
+    } else if (d.tab) {
+      navigate(d.tab);
       if (d.tab==='friends') {
-        // Shortcuts at the foot of the village can leave the album scrolled halfway down.
-        root.querySelector('.worldTabs').scrollIntoView({block:'nearest'});
+        // Shortcuts in Play can leave the album scrolled halfway down.
+        root.querySelector('.worldTabs').scrollIntoView({block:'start'});
         if ('rename' in d) {
           island.querySelector('.familyAlbum').open=false;
           el('naming').scrollIntoView({block:'nearest'});
@@ -591,7 +594,7 @@ export function world(connection, light, navigate) {
     else if (d.room) visit(d.room);
     else if (d.club) play(d.club);
     else if (d.move) join(d.move);
-    else if (d.choose || (d.pal !== undefined && (!('pet' in d) || valley.selected || snacks))) {
+    else if (d.choose || (d.pal !== undefined && (!('pet' in d) || snacks))) {
       snacks=false;
       const chosen=Number(d.choose ?? d.pal);
       if (state.active!==chosen) {
@@ -599,13 +602,16 @@ export function world(connection, light, navigate) {
         store();
       }
       message=need(friend()) ? wish(friend()) : sayings[friend().kind%6];
-      home();
+      playPanel();
       if (!need(friend())) say(message);
-      valley.reveal();
+      revealCare();
     }
-    else if (d.care) tend(d.care);
+    else if (d.care) {
+      if (trips) navigate('play');
+      tend(d.care);
+    }
     else if (d.snack) tend('food',d.snack);
-    else if ('back' in d) { snacks=false; message=''; home(); }
+    else if ('back' in d) { snacks=false; message=''; playPanel(); }
     else if ('friend' in d) {
       state.active = Number(d.friend);
       store();
@@ -621,19 +627,23 @@ export function world(connection, light, navigate) {
       toy.play('hello');
       previewChime(connection,'hatch');
       residents=gardenFriends(state);
-      if (tab==='games') navigate('world');
-      else show('home');
+      navigate('play');
       openPetting(true);
-    } else if ('pet' in d) petOnMap('tap');
+    } else if ('pet' in d) petPal('tap');
   });
 
   function touch(parts, words, side, styled) {
     if (root.hidden) return false;
+    if (meadowView) {meadowView.touch(parts);return true;}
     if (petting) petting.touch(parts);
     else if (room) room.touch(parts);
     else if (game) game.touch(parts,side);
+    else if (trips && (parts.includes('head') || parts.includes('antenna') || parts.includes('lift'))) {
+      navigate('play');
+      join(parts.includes('head')?'hug':parts.includes('antenna')?'dance':'catch');
+    }
     else if (styled) {
-      // Keep the normal garden progress, with a single response from the toy.
+      // Keep progress with a single response from the toy.
       if (parts.includes('head')) {
         join('hug',null,styled);
         island.querySelector('.bubble').textContent = styled;
@@ -648,7 +658,7 @@ export function world(connection, light, navigate) {
     else if (words[parts[0]]) {
       const part = parts[0];
       toy.respond(part);
-      if (valley && !valley.selected) {
+      if (garden) {
         if (part === 'mouth') tend('food',null,{touched:true});
         else if (part === 'rock') tend('energy',null,{touched:true});
         else if (['head','side','tummy'].includes(part)) tend('joy',null,{touched:true});
@@ -660,14 +670,15 @@ export function world(connection, light, navigate) {
 
   function pause() {
     clearNews();
+    if (meadowView) return meadowView.pause(true);
     if (petting) return petting.cancel();
-    if (valley) pausedPlace=valley.selected;
+    if (trips) pausedPlace=trips.selected;
     leaveScene();
     if (room) {
       const id = room.id;
       room.stop();
       room = null;
-      island.innerHTML = `<div class="victory"><h2>Paused</h2><div><button data-room="${id}">Continue</button><button data-tab="home">Village</button></div></div>`;
+      island.innerHTML = `<div class="victory"><h2>Paused</h2><div><button data-room="${id}">Continue</button><button data-page="world">World</button></div></div>`;
       return;
     }
     if (!game) return;
@@ -679,6 +690,7 @@ export function world(connection, light, navigate) {
   }
   function sync() {
     if (root.hidden) return;
+    if (meadowView) return meadowView.pause(document.hidden || !!document.querySelector('dialog[open]'));
     if (document.hidden || document.querySelector('dialog[open]')) pause();
     else if (petting) return;
     else if (room) {
@@ -688,23 +700,24 @@ export function world(connection, light, navigate) {
     else if (tab === 'stickers') stickers();
     else if (tab === 'care' && island.querySelector('.stations')) care();
     else if (tab === 'games' && island.querySelector('.clubs')) menu();
-    else if (tab === 'home') {
-      const selected=valley?.selected || pausedPlace;
-      pausedPlace=null;
-      const connected=!!island.querySelector('.gardenMoves small');
-      if (connected!==!!toy.readsTouches) leaveScene();
+    else if (tab === 'play') {
+      if (!!island.querySelector('.gardenMoves small')!==!!toy.readsTouches) leaveScene();
       refresh(state);
-      if (!valley || !selected) home();
-      else updateDaily();
-      if (selected && !valley.selected) valley.select(selected);
+      playPanel();
+    } else if (tab === 'trips' && !trips) {
+      const selected=pausedPlace;
+      pausedPlace=null;
+      outings();
+      if (selected) trips.select(selected,false,false);
     }
   }
   el('backups').addEventListener('close',sync);
-  el('saveButton').onclick = () => {
+  function openSaves() {
     pause();
     el('backups').showModal();
     el('backups').querySelector('.saveBody').scrollTop = 0;
-  };
+  }
+  for (const button of document.querySelectorAll('[aria-controls=backups]')) button.onclick = openSaves;
   window.addEventListener('storage',event => {
     if (event.key !== worldKey) return;
     state = load();
@@ -740,8 +753,8 @@ export function world(connection, light, navigate) {
     gardenFriends:()=>gardenFriends(state).map(i=>state.pets[i].kind),
     get style(){ return state.style; },
     get visible(){ return !root.hidden; },
-    get inActivity(){ return !!(game || room || petting); },
-    get garden(){ return snacks || valley?.selected ? null : garden; },
+    get inActivity(){ return !!(game || room || petting || meadowView?.inActivity); },
+    get garden(){ return snacks ? null : garden; },
     get index(){ return friend().kind; },
     pose: direction => game?.pose?.(direction)};
 }

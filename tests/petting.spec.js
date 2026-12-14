@@ -3,7 +3,7 @@ import { test, expect } from './fixtures.js';
 const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v3')));
 async function open(page,state={}) {
   await page.clock.install();
-  await page.goto('/#world');
+  await page.goto('/#play');
   await page.evaluate(data=>localStorage.setItem('furby.world.v3',JSON.stringify(data)),state);
   await page.reload();
   await page.evaluate(()=>document.fonts.ready);
@@ -20,7 +20,7 @@ async function gesture(page,selector,dx,dy,ms) {
   await page.mouse.up();
 }
 
-test('a star welcome grows in confidence, then returns to the village with one greeting',async({page})=>{
+test('a star welcome grows in confidence, then returns to World with one greeting',async({page})=>{
   await page.setViewportSize({width:320,height:568});
   await page.emulateMedia({reducedMotion:'reduce'});
   await open(page,{stars:3});
@@ -42,8 +42,8 @@ test('a star welcome grows in confidence, then returns to the village with one g
   const done=card.getByRole('button',{name:/Play together/});
   await expect(done).toBeInViewport();
   await done.tap();
-  await expect(page.locator('.name')).toContainText('Mochi');
-  await expect(page.locator('.bubble')).not.toContainText('says hi');
+  await expect(page.locator('.meadowPick')).toContainText('Mochi');
+  await expect(page.locator('.petGreeting')).toHaveCount(0);
   expect((await saved(page)).pets.map(p=>p.hugs)).toEqual([0,3]);
 });
 
@@ -51,8 +51,9 @@ test('skipping a star welcome and leaving a nest welcome both keep the selected 
   await open(page,{stars:3,play:{ready:2,cracks:2}});
   await page.locator('[data-hatch]').tap();
   await page.getByRole('button',{name:'Skip'}).tap();
-  await expect(page.locator('.name')).toContainText('Mochi');
-  await page.locator('[data-nest]').tap();
+  await expect(page.locator('.meadowPick')).toContainText('Mochi');
+  await page.goto('/#care');
+  await page.locator('[data-room=eggs]').tap();
   await page.locator('[data-do=crack]').tap();
   await expect(page.locator('#petTitle')).toContainText('Pebble hatched');
   await expect(page.locator('.petGreeting')).toHaveText('Pip says hi to Pebble!');
@@ -62,7 +63,7 @@ test('skipping a star welcome and leaving a nest welcome both keep the selected 
   await page.locator('.worldTabs [data-tab=friends]').tap();
   await expect(page.locator('[data-friend="2"]')).toHaveAttribute('aria-pressed','true');
   await page.reload();
-  await expect(page.locator('.name')).toContainText('Pebble');
+  await expect(page.locator('#nickname')).toHaveValue('Pebble');
   await expect(page.locator('.petPlay')).toHaveCount(0);
   const s=await saved(page);
   expect(s.pets.map(p=>p.hugs)).toEqual([0,0,1]);
@@ -74,7 +75,8 @@ test('skipping a star welcome and leaving a nest welcome both keep the selected 
 test('a reunion keeps the name, milestones and existing gift without a second welcome',async({page})=>{
   await open(page,{pets:[{},{kind:6,name:'Cookie',hugs:8,trips:4,away:true,moves:{catch:3}}],
     play:{eggs:[6,6,6],ready:1,cracks:2}});
-  await page.locator('[data-nest]').tap();
+  await page.goto('/#care');
+  await page.locator('[data-room=eggs]').tap();
   await page.locator('[data-do=crack]').tap();
   await expect(page.locator('.careCall')).toContainText('Cookie hatched!');
   await expect(page.locator('.careFoot')).toContainText('Reunion gift');
@@ -121,21 +123,15 @@ test('repeated pokes give a short break with no extra credit',async({page})=>{
   expect((await saved(page)).pets[0].hugs).toBe(4);
 });
 
-test('a slow stroke on the chosen buddy gives way to a landmark drag even after a hold',async({page})=>{
-  await open(page);
-  const buddy=page.locator('.buddy');
-  await gesture(page,'.buddy',50,0,650);
-  await expect(page.locator('.bubble')).toHaveText('That feels lovely…');
-  await buddy.hover();
-  await page.mouse.down();
-  await page.clock.runFor(950);
-  const tree=await page.locator('[data-place=tree]').boundingBox();
-  await page.mouse.move(tree.x+tree.width/2,tree.y+tree.height/2,{steps:10});
-  await page.mouse.up();
-  await expect(page.locator('[data-task=collect]')).toBeVisible();
+test('choosing a friend for care cannot start a trip',async({page})=>{
+  await open(page,{stars:3,pets:[{},{}]});
+  await page.locator('[data-pal="1"]').tap();
+  await page.locator('[data-petting]').tap();
+  await gesture(page,'.petTarget',50,0,650);
+  await expect(page.locator('.petGreeting')).toHaveText('That feels lovely…');
   const s=await saved(page);
-  expect(s.pets[0].hugs).toBe(1);
-  expect(s.village.trips.tree.helper).toBe(0);
+  expect(s.pets.map(p=>p.hugs)).toEqual([0,1]);
+  expect(s.village.trips).toEqual({});
 });
 
 test('a phone scroll or cancelled swipe on the hatchling leaves the save alone',async({page,browserName})=>{
@@ -174,7 +170,8 @@ test('a phone scroll or cancelled swipe on the hatchling leaves the save alone',
 test('the family sticker leaves room for the hatchling and touches in landscape',async({page})=>{
   await page.setViewportSize({width:568,height:320});
   await open(page,{play:{eggs:[1,1,0],ready:1,cracks:2}});
-  await page.locator('[data-nest]').tap();
+  await page.goto('/#care');
+  await page.locator('[data-room=eggs]').tap();
   await page.locator('[data-do=crack]').tap();
   await expect(page.locator('.familyPrize')).toBeInViewport({ratio:1});
   const nav=await page.locator('#primary').boundingBox();
@@ -187,13 +184,14 @@ test('the family sticker leaves room for the hatchling and touches in landscape'
 test('the landscape welcome keeps every choice above the phone navigation',async({page})=>{
   await page.setViewportSize({width:667,height:375});
   await open(page,{play:{ready:1,cracks:2}});
-  await page.locator('[data-nest]').tap();
+  await page.goto('/#care');
+  await page.locator('[data-room=eggs]').tap();
   await page.locator('[data-do=crack]').tap();
   await expect(page.getByRole('button',{name:'Skip'})).toBeInViewport({ratio:1});
   await expect(page.locator('.petTarget')).toBeInViewport({ratio:1});
   const moves=await page.locator('.petMoves').boundingBox();
   expect(moves.y+moves.height).toBeLessThanOrEqual((await page.locator('#primary').boundingBox()).y);
   await page.getByRole('button',{name:'Skip'}).tap();
-  await expect(page.locator('.name')).toContainText('Pebble');
+  await expect(page.locator('.meadowPick')).toContainText('Pebble');
   expect((await saved(page)).pets[1].hugs).toBe(0);
 });

@@ -4,16 +4,26 @@ import { landmark } from './landmarks.js';
 
 const el = id => document.getElementById(id);
 const key = 'furby.welcome';
+const startKey = 'furby.startScreen';
 
 export function welcome(connection, playArea, help, lightBlue) {
   const hello = el('firstHello');
-  let visited, savedWorld;
+  const start = el('startScreen');
+  let visited, savedWorld, savedStart;
   try {
     visited = localStorage.getItem(key);
     savedWorld = localStorage.getItem(worldKey) !== null;
+    savedStart = localStorage.getItem(startKey);
   } catch { /* Use this visit only. */ }
+  // A player can arrive through a direct link and set a preference before
+  // ever seeing the welcome screen. Honour it on the next plain launch.
+  const hasStart = [...start.options].some(option=>option.value===savedStart);
+  if (hasStart) start.value = savedStart;
+  start.onchange = () => {
+    try { localStorage.setItem(startKey,start.value); } catch { /* This visit only. */ }
+  };
   const previouslyPaired = connection.remembered;
-  const firstVisit = !location.hash && !visited && !savedWorld;
+  const firstVisit = !location.hash && !visited && !savedWorld && !hasStart;
   let showing = !connection.remembered && (firstVisit || location.hash === '#welcome');
 
   el('welcomeEgg').innerHTML = egg(1);
@@ -21,26 +31,30 @@ export function welcome(connection, playArea, help, lightBlue) {
   el('welcomeHelp').onclick = el('previewHelp').onclick = help;
   el('getStarted').onclick = () => connection.busy ? connection.pause() : help();
   el('revisit').onclick = () => {
-    playArea.navigate('remote');
     showing = true;
     display();
+    playArea.navigate('welcome');
     el('getStarted').focus();
   };
   el('explore').onclick = () => {
     if (connection.busy) connection.pause();
     leave('preview');
     display();
-    el('connect').focus({preventScroll:true});
+    el('home').querySelector('button').focus({preventScroll:true});
   };
   window.addEventListener('hashchange', () => {
     showing = location.hash === '#welcome' && !connection.remembered;
     display();
+    playArea.route();
   });
 
   function leave(choice) {
-    if (showing) window.scrollTo(0,0);
-    showing = false;
-    if (location.hash === '#welcome') history.replaceState(null,'',location.pathname+location.search);
+    if (showing) {
+      showing = false;
+      if (location.hash === '#welcome') history.replaceState(null,'',location.pathname+location.search);
+      display();
+      playArea.route();
+    }
     if (visited === 'connected' || choice === visited) return;
     visited = choice;
     try { localStorage.setItem(key, choice); } catch { /* Pairing still works. */ }
@@ -65,6 +79,8 @@ export function welcome(connection, playArea, help, lightBlue) {
   };
   hello.addEventListener('close', playArea.sync);
 
+  display();
+  playArea.route();
   document.body.classList.remove('starting');
   return () => {
     if (connection.state === 'connected') {

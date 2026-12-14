@@ -1,0 +1,344 @@
+import { careFor, gardenFriends } from './progress.js';
+import { meadowAppearance } from './art.js';
+import { enableSound } from './sound.js';
+import { meadowSound } from './meadow-sound.js';
+import { meadowCannon, counterArt } from './meadow-cannon.js';
+import { meadowToilet } from './meadow-toilet.js';
+
+const paths={
+  movies:'<path d="M2 6h20v14H2z" fill="#38d7ee"/><path d="m10 10 5 3-5 3z" fill="white"/><path d="m9 6-3-4m9 4 3-4"/>',
+  home:'<path d="m2 11 10-9 10 9m-18-1v11h6v-7h4v7h6V10"/>',
+  bag:'<g stroke="#63287b" stroke-width="1.65"><path d="M9 7V5a3 3 0 1 1 6 0v2" fill="#ffe79a"/><rect x="2" y="12" width="20" height="9" rx="3" fill="#ff954d"/><rect x="4.3" y="5" width="15.4" height="17" rx="5" fill="#ffcb47"/><rect x="7" y="13" width="10" height="6.5" rx="2" fill="#ff748d"/><path d="M10 9h4"/></g>',
+  restore:'<path d="M5 6h14M5 12h14M5 18h14"/>',
+  heart:'<path fill="#ff5587" d="M12 21 3.7 12.4C-2 5.9 6.3 0 12 6.2 17.7 0 26 5.9 20.3 12.4Z"/>',
+  fizz:'<path d="M5 6h14l-2 16H7z" fill="#40cfe6"/><path d="M4 6h16v3H4z" fill="#fe5191"/><path d="m12 6 2-4 4-1"/><circle fill="white" cx="12" cy="15" r="3.4"/>',
+  melon:'<path d="M1 12a11 11 0 0 0 22 0Z" fill="#5ab92c"/><path d="M2 11a10 10 0 0 0 20 0Z" fill="#ff4264" stroke="#e5fa8a"/><path d="m7 14 1 1m4 1v1m5-3-1 1"/><path d="M2 10h20"/>',
+  beans:'<path d="M4 6q8-3 16 0v14q-8 4-16 0Z" fill="#21b7a6"/><ellipse cx="12" cy="6" rx="8" ry="3" fill="#ffce84"/><path fill="#ab4722" d="M7 6C3 1 11 0 11 5c0-4 7-6 7 0Z"/><path d="M4 12q8 3 16 0v6q-8 3-16 0z" fill="#ffbf41"/>',
+  soup:'<path d="M1 12a11 11 0 0 0 22 0Z" fill="#e13955"/><ellipse cx="12" cy="12" rx="11" ry="3" fill="#ffc039"/><path d="m17 12 5-10M7 7q2-2 0-5m5 5q2-2 0-5" stroke-width="2"/>',
+  juice:'<path d="M5 6h14l-2 16H7z" fill="#ff8d2b"/><path d="M4 6h16v3H4z" fill="#a0db33"/><path d="m12 6 2-4 4-1"/><circle cx="12" cy="15" r="4" stroke="white" fill="#ffca42"/><path d="m9 13 6 4m-6 0 6-4" stroke="white"/>',
+  iceCream:'<path fill="#f2a546" d="M6 10h12l-6 13z"/><path fill="#ff8bad" d="M6 8C6-1 18 0 18 8c6 3 1 8-2 5-2 3-6 3-8 0-4 3-7-3-2-5Z"/><circle cx="12" cy="3" r="2.2" fill="#ea3355"/>',
+  chilli:'<path fill="#ff3e25" d="M2 20c9-3 8-9 11-13s10-1 8 4S14 22 2 20Z"/><path fill="#95d235" d="m13 7 4-2 3-4 1 1-1 4 2 4-4-2-2 2Z"/>',
+  apple:'<path fill="#fb4055" d="M12 7C3 2-2 14 7 21c2 1 4-.5 5-.5s3 1.5 5 .5C26 14 21 2 12 7Z"/><path fill="#89d73c" d="M12 6Q12 0 19 1Q19 6 12 6"/><path d="m12 7-2-4M6 13l1-2"/>',
+  bounce:'<path fill="#ffe4a1" d="M8 11q-6 12 4 11 10 1 4-11"/><path fill="#ff544d" d="M2 11C2-1 22-1 22 11c0 4-20 4-20 0Z"/><circle cx="8" cy="8" r="1.6" fill="white"/><circle cx="15" cy="6" r="1.9" fill="white"/>',
+  find:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="white"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>',
+  star:'<path fill="#ffd32d" stroke="#ee902a" d="m12 1 3.6 6.4 7.1 1.5-5 5.5.9 7.1-6.6-3-6.6 3 .9-7.1-5-5.5 7.1-1.5Z"/>',
+  left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',
+  call:'<path d="M2 13V9l14-6v16Zm3 2q0 6 6 6l-2-5m11-8q4 3 0 6"/>'
+};
+const icon=id=>`<svg aria-hidden="true" viewBox="0 0 24 24">${paths[id]}</svg>`;
+const control=(id,label)=>`<button data-meadow="${id}" aria-label="${label}" title="${label}">${icon(id)}</button>`;
+
+
+export function meadow(island,state,connection,store,showMovies,light) {
+  const slots=gardenFriends(state).filter(i=>i!==state.active);
+  const cast=[state.active,...slots].map(slot=>{
+    const {name,kind}=state.pets[slot];
+    return {name,slot,...meadowAppearance(kind)};
+  });
+  // Day visitors keep a new meadow lively without adding pets to the save.
+  if (cast.length<2) cast.push({name:'Poppy',coat:'#ff95bd',accent:'#cb3879',style:1});
+  if (cast.length<3) cast.push({name:'Splash',coat:'#79dfff',accent:'#2971ce',style:2});
+  island.innerHTML=`<section id="meadow" aria-label="World">
+    <canvas aria-label="Swipe to explore. Tap the path to walk or fling your friend." tabindex="0"></canvas>
+    <div class="meadowBar">
+      <button id="worldHome" data-page="home" aria-label="Home">${icon('home')}<span>Home</span></button>
+      <div class="meadowRoute">${control('left','Previous place')}<strong></strong>${control('right','Next place')}</div>
+      <output>${icon('star')}<b>${state.stars}</b></output>
+    </div>
+    <button class="meadowPick" data-meadow="next"><span></span>${icon('right')}</button>
+    <div class="meadowActions">
+      <div>
+        <button id="worldMenuButton" disabled aria-label="Backpack" title="Backpack" aria-haspopup="dialog" aria-controls="worldMenu">${icon('bag')}</button>
+        ${control('find','Find friend')}${control('call','Call everyone here')}</div>
+      <div>${control('apple','Pick an apple')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
+    </div>
+    <p role="status">Opening World…</p>
+    <div class="meadowToilet" hidden>
+      <button data-leave>${icon('left')} World</button>
+      <div><p aria-live="polite"></p><button data-use></button></div>
+    </div>
+    ${counterArt(icon)}
+    <div class="meadowHelp" hidden>
+      <h2>World</h2>
+      <fieldset><legend>Camera distance</legend>
+        <button data-view="close">Close</button>
+        <button data-view="wide">Wide</button>
+        <button data-view="far">Far</button>
+      </fieldset>
+      <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with friends. Tap Home for Play &amp; care and Cloud saves.</p>
+      <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Tap for a hug or lift a friend by either ear. Flick to throw.</p>
+      <p>Drag an apple from the tree or the apple button. Hover over a friend, then let go to feed them.</p>
+      <p>Visit Food Cannon past the Toilet. Tap the cannon, drag in a treat and pull the red handle down. Follow the prompt to help your friend.</p>
+      <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn an egg.</p>
+      <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
+      <p>Tap the name to switch friends. Use Find to locate them or Call to gather everyone. Guests don’t earn stars.</p>
+      <button data-meadow="sound"></button>
+      <div class="meadowOptions">
+        <button data-meadow="hide">Hide buttons</button>
+        <button data-meadow="close">Let’s play!</button>
+      </div>
+    </div>
+    ${control('movies','Movie Theatre')}
+    <button data-meadow="exitMovies">${icon('left')} World</button>
+    ${control('restore','Show buttons')}
+    <button data-meadow="help" aria-label="How to play in World">?</button>
+  </section>`;
+  const root=island.firstElementChild;
+  // Keep one pairing button and its user-gesture handler across screens.
+  const connect=document.getElementById('connect');
+  root.querySelector('.meadowBar').append(connect);
+  const notice=document.getElementById('notice');
+  let lastNotice=notice.textContent;
+  const canvas=root.querySelector('canvas');
+  const hint=root.querySelector('[role=status]');
+  const panel=root.querySelector('.meadowHelp');
+  const controls=root.querySelector('.meadowActions');
+  const sound=meadowSound(enableSound,connection);
+  const soundButton=panel.querySelector('[data-meadow=sound]');
+  function showSound(){
+    soundButton.setAttribute('aria-pressed',String(sound.enabled));
+    soundButton.textContent='World sounds '+(sound.enabled?'on':'off');
+  }
+  showSound();
+  const events=new AbortController();
+  const {signal}=events;
+  let scene,toast,paused=document.hidden || !!document.querySelector('dialog[open]'),watching=false,selected=0;
+  const counter=meadowCannon(root,state,connection,store,sound,light,()=>scene,signal);
+  const loo=meadowToilet(root,state,connection,store,sound,(...args)=>scene.toilet(...args),signal);
+  const cinema=document.getElementById('cinema');
+  const playing=new MutationObserver(()=>scene?.playing(cinema.classList.contains('dancing')));
+  const bill=cinema.querySelector('.bill');
+  let swipe,dragged=false;
+  bill.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary || e.button!==0)return;
+    dragged=false;
+    if(!watching || e.target.closest('select'))return;
+    swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
+  },{signal});
+  bill.addEventListener('pointermove',e=>{
+    if(swipe?.id!==e.pointerId || dragged)return;
+    if(Math.abs(e.clientX-swipe.x)>10){
+      dragged=true;
+      bill.setPointerCapture(e.pointerId);
+    }
+  },{signal});
+  bill.addEventListener('pointercancel',()=>{swipe=null;},{signal});
+  bill.addEventListener('pointerup',e=>{
+    if(swipe?.id!==e.pointerId)return;
+    const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+    swipe=null;
+    if(Math.abs(dx)<Math.max(32,bill.clientWidth*.105,Math.abs(dy)*1.4))return;
+    dragged=true;
+    bill.querySelector(dx<0?'.nextFilm':'.prevFilm').click();
+  },{signal});
+  // A browser can send a final click to the same poster after pointerup,
+  // including when a swipe was against the first or last page.
+  bill.addEventListener('click',e=>{
+    if(watching && dragged && e.detail){
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  },{capture:true,signal});
+  function movies(value) {
+    if (!scene || watching===value || counter.active || loo.active || (value && (paused || !panel.hidden))) return;
+    watching=value;
+    sound.pause(value || paused);
+    swipe=null;
+    dragged=false;
+    document.body.classList.toggle('meadowMovies',value);
+    cinema.classList.toggle('directEntry',scene.movies(value) && value);
+    hint.textContent='';
+    showMovies(value);
+    if (value) {
+      playing.observe(cinema,{attributes:true,attributeFilter:['class']});
+      root.querySelector('[data-meadow=exitMovies]').focus({preventScroll:true});
+    } else {
+      playing.disconnect();
+      scene.playing(false);
+      canvas.focus({preventScroll:true});
+    }
+  }
+  const views=panel.querySelectorAll('[data-view]');
+  const viewKey='furby.meadow.view';
+  let view='wide';
+  try {
+    const saved=localStorage.getItem(viewKey);
+    if ([...views].some(button=>button.dataset.view===saved)) view=saved;
+  } catch { /* Preferences can stay in memory. */ }
+  function showView() {
+    for (const button of views) button.setAttribute('aria-pressed',String(button.dataset.view===view));
+  }
+  showView();
+  document.body.classList.add('inMeadow');
+  root.addEventListener('pointerdown',sound.start,{signal});
+  root.addEventListener('click',sound.start,{signal,capture:true});
+  function say(text,delay=2100) {
+    clearTimeout(toast);
+    hint.textContent=text;
+    toast=setTimeout(()=>hint.textContent='',delay);
+  }
+  const picker=root.querySelector('.meadowPick');
+  function selectionChanged(i) {
+    selected=i;
+    const {slot,name}=cast[i];
+    const label=name+(slot===undefined?' · Guest':'');
+    picker.querySelector('span').textContent=label;
+    picker.setAttribute('aria-label',label+' · Switch friend');
+    if (slot!==undefined && slot!==state.active) {
+      state.active=slot;
+      store();
+    }
+  }
+  selectionChanged(0);
+  function report(kind,index) {
+    const {slot}=cast[index];
+    sound.cue(kind,index);
+    if (kind==='ripple'||kind==='land') return;
+    const action={apple:'food',hug:'joy',splash:'clean'}[kind];
+    let earned=0;
+    if (action && slot!==undefined) {
+      earned=careFor(state,action,kind==='apple'?'apple':undefined,slot);
+      store();
+    }
+    root.querySelector('output b').textContent=state.stars;
+    const message={apple:'Yum!',bounce:'Wheee!',splash:'Splish splash!',hug:'Big hugs!'}[kind];
+    say(message+(earned?' +'+earned+' ★':''));
+    connection.toy.respond({apple:'mouth',hug:'head',bounce:'giggle',splash:'spray'}[kind],signal);
+  }
+  function locationChanged(title,index,length) {
+    sound.location(index);
+    root.querySelector('strong').textContent=title;
+    root.querySelector('[data-meadow=left]').disabled=index===0;
+    root.querySelector('[data-meadow=right]').disabled=index===length-1;
+  }
+  function help(show) {
+    panel.hidden=!show;
+    sound.pause(paused || show);
+    scene?.pause(paused || show);
+    if (show) panel.querySelector('[aria-pressed=true]').focus();
+    else canvas.focus({preventScroll:true});
+  }
+  function action(id) {
+    if(loo.active)return;
+    if(counter.active)return;
+    if (watching) return id==='exitMovies' && movies(false);
+    if (id==='movies') return movies(true);
+    if (id==='sound') {sound.toggle();showSound();return;}
+    if (id==='restore' || id==='hide') {
+      root.classList.toggle('meadowClear',id==='hide');
+      if (id==='hide') {hint.textContent='';help(false);}
+      else canvas.focus({preventScroll:true});
+      return;
+    }
+    if (id==='help'||id==='close') return help(panel.hidden);
+    if (!panel.hidden || !scene || paused) return;
+    hint.textContent='';
+    scene.action(id==='heart'?'hug':id);
+  }
+  function unavailable() {
+    if (signal.aborted) return;
+    clearTimeout(toast);
+    if (watching) movies(false);
+    if (counter.active) counter.close();
+    if (loo.active) loo.close();
+    sound.silence();
+    scene?.stop();
+    scene=null;
+    delete root.dataset.ready;
+    root.classList.remove('meadowClear');
+    document.getElementById('worldMenu').close();
+    controls.hidden=true;
+    picker.hidden=true;
+    panel.hidden=true;
+    root.querySelector('.meadowRoute').hidden=true;
+    root.querySelector('[data-meadow=help]').hidden=true;
+    root.querySelector('[data-meadow=movies]').hidden=true;
+    hint.textContent='World needs WebGL 2. Tap Home for Play & care or Games.';
+  }
+  root.onclick=e=>{
+    const next=e.target.closest('[data-view]')?.dataset.view;
+    if (next) {
+      view=next;
+      showView();
+      try { localStorage.setItem(viewKey,view); } catch { /* Storage may be blocked. */ }
+      scene?.setView(view);
+      help(false);
+      return;
+    }
+    const id=e.target.closest('[data-meadow]')?.dataset.meadow;
+    if(id) action(id);
+  };
+  window.addEventListener('keydown',e=>{
+    if (paused || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(loo.active) {
+      if(e.key==='Escape')loo.close();
+      return;
+    }
+    if(counter.active) {
+      if(e.key==='Escape')counter.close();
+      if(e.key==='ArrowDown' && !e.repeat)counter.launch();
+      return;
+    }
+    if (watching) {
+      if (e.key==='Escape' && cinema.querySelector('[data-close]').hidden) movies(false);
+      return;
+    }
+    if (e.key==='Escape' && root.classList.contains('meadowClear')) return action('restore');
+    if (e.key==='Escape' && !panel.hidden) return help(false);
+    const id={ArrowLeft:'left',ArrowRight:'right',a:'apple',l:'cannon',u:'toilet',b:'bounce',p:'pond',f:'find',c:'call',h:'heart',t:'toss',n:'next'}[e.key];
+    if (id && !e.repeat) {e.preventDefault();sound.start();action(id);}
+  },{signal,capture:true});
+  canvas.addEventListener('webglcontextlost',unavailable,{signal,once:true});
+  canvas.addEventListener('pointerdown',()=>{if (scene) hint.textContent='';},{signal});
+  controls.addEventListener('pointerdown',()=>{hint.textContent='';},{signal});
+  import('./meadow.min.js').then(({start})=>{
+    if (signal.aborted) return;
+    scene=start(canvas,cast,{
+      report,locationChanged,selectionChanged,view,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
+      served:counter.served,leverPosition:counter.leverPosition,
+      openToilet:loo.open,settled:loo.settled,
+      fitMovies(frame){
+        cinema.style.setProperty('--movie-width',frame.width+'px');
+        cinema.style.setProperty('--movie-centre',frame.centre*100+'%');
+      },
+      appleButton:controls.querySelector('[data-meadow=apple]'),cue:sound.cue
+    });
+    if (!scene) return unavailable();
+    root.dataset.ready='true';
+    root.querySelector('#worldMenuButton').disabled=false;
+    scene.pause(paused || !panel.hidden);
+    say(notice.textContent || 'Drag an apple to a friend',3600);
+  }).catch(error=>{console.error(error);unavailable();});
+  return {
+    get inActivity() { return watching || counter.active || loo.active; },
+    touch(parts) {
+      if(paused)return;
+      if(counter.active)return counter.touch(parts);
+      if(loo.active)return loo.touch(parts);
+      if (parts.includes('mouth')) action('apple');
+      else if (parts.includes('head')||parts.includes('tummy')) action('heart');
+      else if (parts.includes('antenna')) action('bounce');
+      else if (parts.includes('lift')) action('toss');
+    },
+    pause(value) {
+      if (notice.textContent && notice.textContent!==lastNotice) say(notice.textContent,5500);
+      lastNotice=notice.textContent;
+      paused=value;
+      counter.pause(value);
+      sound.pause(value || !panel.hidden || watching);
+      scene?.pause(value || !panel.hidden);
+    },
+    stop(){
+      document.getElementById('settingsButton').before(connect);
+      sound.silence();
+      clearTimeout(toast);
+      playing.disconnect();
+      document.body.classList.remove('inMeadow','meadowMovies');
+      cinema.classList.remove('directEntry');
+      cinema.style.removeProperty('--movie-width');
+      cinema.style.removeProperty('--movie-centre');
+      events.abort();
+      scene?.stop();
+    }
+  };
+}

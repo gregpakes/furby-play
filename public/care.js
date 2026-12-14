@@ -229,8 +229,8 @@ export function startCare(root, id, state, connection, light, store, welcome) {
     }
     scene('hatched',baby.name+' hatched! +'+earn+' ★',
       `<div class="baby">${petArt(baby.kind)}</div><div class="basket">${icon('nest')}</div>`+sparkles(),
-      '<button data-tab="home">Play together</button>'+next,
-      `${treasures[tier]} · Joined the village! Reunion gift · +2 supplies`);
+      '<button data-page="world">Play together</button>'+next,
+      `${treasures[tier]} · Joined your friends! Reunion gift · +2 supplies`);
   }
   function touch(parts) {
     if (signal.aborted) return;

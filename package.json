@@ -3,16 +3,24 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "art:menu": "node scripts/render-menu.js",
     "icons": "node scripts/render-icons.js",
     "dev": "wrangler dev --infer-origin-from-routes=false",
     "test": "node --test tests/*.test.js && playwright test",
     "check": "wrangler deploy --dry-run",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "build:meadow": "node scripts/build-meadow.js",
+    "precheck": "npm run build:meadow",
+    "prepare": "npm run build:meadow"
   },
   "devDependencies": {
     "@fontsource-variable/fredoka": "^5.3.1",
     "@fontsource-variable/nunito": "^5.3.1",
     "@playwright/test": "^1.66.0",
+    "esbuild": "0.28.2",
     "wrangler": "^4.173.1"
+  },
+  "dependencies": {
+    "three": "0.187.0"
   }
 }

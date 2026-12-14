@@ -1,4 +1,3 @@
-import { trackTouch } from './petting.js';
 import { petArt } from './art.js';
 import { landmark, supplyIcon } from './landmarks.js';
 import { gardenFriends, refresh, need, requestedSupply } from './progress.js';
@@ -28,16 +27,16 @@ function guidepost(v,selected,club) {
   return heading+(goal===selected ? '<p>You have everything you need!</p>' : `<button data-go="${goal}">${hint} ›</button>`);
 }
 
-export function villageHelp() {
-  return `<dialog id="villageHelp" aria-labelledby="villageHelpTitle">
+export function tripHelp() {
+  return `<dialog id="tripHelp" aria-labelledby="tripHelpTitle">
     <form method="dialog" class="guide-head">
-      <h2 id="villageHelpTitle">How to play</h2>
+      <h2 id="tripHelpTitle">How to play</h2>
       <button aria-label="Close how to play">×</button>
     </form>
     <div class="guide-body illustratedGuide" tabindex="0">
       <section>${petArt(0)}
         <div><h3>Look after a friend</h3>
-          Tap a friend who needs help. Look for the button with a purple ring.
+          In <b>Play</b>, tap a friend who needs help. Look for the button with a purple ring.
           Open <b>Care bag</b> to see what they like. Either item in a pair helps.
           <b>Feed</b> and <b>Wash</b> are free.
           Choose <b>Pet &amp; cuddle</b> to stroke, tickle or hold them.
@@ -72,19 +71,31 @@ export function villageHelp() {
   </dialog>`;
 }
 
-export function mapMarkup(v) {
+function destinations(v) {
   return Object.entries(places).map(([id,{name}])=>
-    `<button data-place="${id}">${landmark(id,v.levels[id])}<span>${name}</span><small></small></button>`).join('')+
-    '<button class="toNest" data-nest><img src="nest.svg" alt=""><span>Egg nest</span></button>';
+    `<button data-place="${id}">${landmark(id,v.levels[id])}<span>${name}</span><small></small></button>`).join('');
 }
 
-export function villageView(root,state,store,react,focus,pet) {
+export function tripView(root,state,store,react) {
   const {village:v,pets} = state;
   const present = gardenFriends(state);
   let selected, club, alarm, opened, step;
   const find = selector=>root.querySelector(selector);
+  root.innerHTML=`<div class="habitat">
+    <div class="tripList">
+      <div class="tripHead"><h2>Trips &amp; clubs</h2>
+        <button data-how-to-play aria-haspopup="dialog" aria-controls="tripHelp">How to play</button>
+      </div>
+      <div class="trail" hidden>
+        <div class="route" aria-hidden="true"></div>
+        <div class="goal"><b></b><button data-step></button></div>
+      </div>
+      <div class="tripCards">${destinations(v)}</div>
+    </div>
+    <section class="outpost" aria-label="Destination"></section>
+    </div>
+    <div class="daily"></div>`;
   const panel=find('.outpost');
-  const map=find('.valley');
   panel.innerHTML=`
       <div class="stock">${Object.keys(supplies).map(k=>`<span data-stock="${k}">${supplyIcon(k)} <b></b></span>`).join('')}</div>
       <div class="helper"><div class="portrait"></div><div class="talent"><b></b><span></span></div>
@@ -100,7 +111,6 @@ export function villageView(root,state,store,react,focus,pet) {
     state.active=Number(picker.value);
     store();
     guide();
-    focus(selected);
     if (!v.trips[selected]) {
       detail();
       reveal();
@@ -111,11 +121,11 @@ export function villageView(root,state,store,react,focus,pet) {
   const next=find('[data-step]');
   function guide() {
     const request=need(pets[state.active]);
-    const care=request && (!selected || (request==='medicine' && selected==='gems'));
+    const care=request==='medicine' && selected==='gems';
     const plan=care ? null : opened ? {goal:opened,id:opened,action:'play'} : clubPlan(state,club);
     const changed=plan?.action!==step?.action || plan?.id!==step?.id || plan?.goal!==step?.goal;
     if (changed) {
-      map.querySelector('.target')?.classList.remove('target');
+      find('.target')?.classList.remove('target');
       step=plan;
       trail.hidden=!step;
       if (!step) return;
@@ -145,18 +155,7 @@ export function villageView(root,state,store,react,focus,pet) {
     }
   }
 
-  function hint() {
-    if (!step) return;
-    const {action,goal,id}=step;
-    if (action==='play') return 'Play to win stars for eggs!';
-    if (action==='wait') return pets[v.trips[id].helper].name+' is at '+places[id].name+'!';
-    if (action==='collect') return 'Our gifts are ready!';
-    if (action==='build') return 'Tap Repair to open '+places[goal].name+'!';
-    return {tree:'Let’s pick fruit at the Orchard!',bloom:'Dew flowers make soap!',gems:'Crystals give us medicine!'}[id];
-  }
-
   function detail() {
-    if (!selected) return;
     // Care and trips share the same bag. Read it again on each selection.
     for (const [item,n] of Object.entries(v.bag)) {
       const count=find('[data-stock='+item+'] b');
@@ -256,15 +255,7 @@ export function villageView(root,state,store,react,focus,pet) {
       label.textContent=text;
       if (id===selected) updateCountdown(left);
     }
-    const readyTrips=Object.values(v.trips).filter(trip=>!secondsLeft(trip)).length;
-    const link=find('.tripLink');
-    link.hidden=!readyTrips;
-    const text=readyTrips+' ready · Collect ›';
-    if (text!==link.textContent) link.textContent=text;
-    const waiting=step?.action==='wait' && hint();
     guide();
-    const bubble=find('.bubble');
-    if (waiting && step?.action==='collect' && bubble.textContent===waiting) bubble.textContent=hint();
     if (discovery && selected) react('treasure',discovery);
     if (Number.isFinite(delay)) alarm=setTimeout(tick,Math.max(1,delay));
   }
@@ -287,16 +278,10 @@ export function villageView(root,state,store,react,focus,pet) {
     ],{duration:520,easing:'ease-in-out'});
     flight.onfinish=flight.oncancel=()=>gift.remove();
     stock.animate([{transform:'none'},{transform:'scale(1.18)'},{transform:'none'}],{delay:480,duration:270});
-    find('[data-pal="'+helper+'"] svg')?.animate([
-      {transform:'none'},{transform:'translateY(-42%) rotate(12deg)'},{transform:'scale(1.1,.9)'},{transform:'none'}
-    ],{duration:560});
   }
 
-  // Keep the first action above the fixed phone navigation, even after a
-  // change in map selection or a long nickname wrapping to another line.
   function reveal() {
-    const action=selected ? find('.destination button:enabled') || find('.destination button') :
-      find('.nursery .requested') || find('.careButtons button');
+    const action=find('.destination button:enabled') || find('.destination button');
     if (!action) return;
     const nav=document.getElementById('primary');
     const bottom=getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:innerHeight;
@@ -310,15 +295,9 @@ export function villageView(root,state,store,react,focus,pet) {
     selected=id;
     if (!viaGuide || places[id]?.cost) club=id;
     guide();
-    panel.hidden=!id;
     picker.value=String(state.active);
     find('.news').textContent='';
-    if (!id) {
-      find('.destination').replaceChildren();
-      return;
-    }
     find('[data-place='+id+']').setAttribute('aria-pressed','true');
-    focus(id);
     detail();
     if (scroll) reveal();
   }
@@ -338,7 +317,7 @@ export function villageView(root,state,store,react,focus,pet) {
       const p=pets[trip.helper];
       news=p.name+' brought '+result.amount+' '+result.item+'!';
       if ([3,8].includes(p.trips)) news+=' Scout '+rank(p)+' · Faster trips!';
-      if (p.sick) news+=' Needs '+requestedSupply(p)+'. Tap your friend to help.';
+      if (p.sick) news+=' Needs '+requestedSupply(p)+'. Open Play to help.';
       react(p.sick?'poorly':'thanks');
     } else if (action==='build' && build(v,selected)) {
       find('[data-place='+selected+']>svg').outerHTML=landmark(selected,v.levels[selected]);
@@ -348,7 +327,6 @@ export function villageView(root,state,store,react,focus,pet) {
     store();
     opened=action==='build' && v.levels[selected]===1 ? selected : null;
     guide();
-    focus(selected);
     render(news);
     if (scroll && (opened || (gift && step?.action==='build'))) {
       trail.scrollIntoView({block:'nearest'});
@@ -369,113 +347,19 @@ export function villageView(root,state,store,react,focus,pet) {
       club=goal;
       select(id,true,false);
       task(action,false);
-    } else if (d.offer) {
-      const i=Number(d.helper);
-      if (!present.includes(i) || !familiarPlaces(state,i).includes(d.offer)) return;
-      state.active=i;
-      select(d.offer,false,false);
-      task('send',false);
     }
   },{signal:controller.signal});
 
-  const cancelDrag=dragFriends(map,controller.signal,(helper,id)=>{
-    const changed=state.active!==helper;
-    state.active=helper;
-    select(id);
-    // Use the same eligibility and reward rules as the tap controls.
-    if (find('[data-task=send]')) task('send');
-    else if (changed) store();
-  },pet);
+  function accept(id,i) {
+    if (!present.includes(i) || !familiarPlaces(state,i).includes(id)) return;
+    state.active=i;
+    select(id,false,false);
+    task('send');
+  }
+  select(Object.keys(v.trips).find(id=>secondsLeft(v.trips[id])===0) || 'tree',false,false);
   render();
   return {
-    get selected(){return selected;},select,reveal,hint,guide,
-    stop(){clearTimeout(alarm); cancelDrag(); controller.abort();}
+    get selected(){return selected;},select,accept,
+    stop(){clearTimeout(alarm);controller.abort();}
   };
-}
-
-// Capture only gestures that start on a friend. The rest of the map scrolls
-// normally. Once a pointer leaves the friend, only a drop can complete it.
-function dragFriends(map,signal,drop,pet) {
-  let drag, suppressClick=false;
-  function cancel() {
-    if (!drag) return;
-    drag.target?.classList.remove('dropTarget');
-    drag.ghost?.remove();
-    drag.pal.classList.remove('lifting');
-    map.classList.remove('handling');
-    for (const animation of drag.paused) {
-      if (animation.playState==='paused') animation.play();
-    }
-    drag=null;
-  }
-  function move(e) {
-    if (!drag || drag.pointer!==e.pointerId) return;
-    const {clientX:x,clientY:y}=e;
-    drag.trace.move(e);
-    if (!drag.ghost) {
-      if (Math.hypot(x-drag.x,y-drag.y)<10) return;
-      if (drag.pal.contains(document.elementFromPoint(x,y))) return;
-      drag.ghost=drag.pal.querySelector('svg').cloneNode(true);
-      drag.ghost.classList.add('carried');
-      drag.pal.classList.add('lifting');
-      map.append(drag.ghost);
-      suppressClick=true;
-    }
-    const bounds=map.getBoundingClientRect();
-    drag.ghost.style.transform=`translate(${x-bounds.left}px,${y-bounds.top}px) translate(-50%,-72%)`;
-    const target=document.elementFromPoint(x,y)?.closest('[data-place]');
-    if (target!==drag.target) {
-      drag.target?.classList.remove('dropTarget');
-      drag.target=target;
-      target?.classList.add('dropTarget');
-    }
-  }
-  map.addEventListener('pointerdown',e=>{
-    if (!e.isPrimary || e.button!==0) return;
-    suppressClick=false;
-    const pal=e.target.closest('.buddy');
-    if (!pal) return;
-    map.classList.add('handling');
-    const paused=pal.getAnimations().filter(a=>a.playState==='running');
-    for (const animation of paused) animation.pause();
-    drag={pal,pointer:e.pointerId,x:e.clientX,y:e.clientY,paused,trace:trackTouch(e)};
-    pal.setPointerCapture(e.pointerId);
-  },{signal});
-  map.addEventListener('pointermove',move,{signal});
-  map.addEventListener('pointerup',e=>{
-    if (!drag || drag.pointer!==e.pointerId) return;
-    move(e);
-    const {target,pal,ghost,trace}=drag;
-    const kind=trace.finish(e);
-    cancel();
-    if (target) drop(Number(pal.dataset.pal),target.dataset.place);
-    else if (!ghost && kind!=='tap') {
-      suppressClick=true;
-      if (kind && pal.hasAttribute('data-pet')) pet(kind);
-    } else if (!ghost && e.pointerType==='touch') {
-      // A drop can scroll the panel into view. Handle the next tap on the
-      // captured friend, without relying on a delayed compatibility click.
-      suppressClick=true;
-      pal.click();
-    }
-  },{signal});
-  map.addEventListener('touchend',e=>{
-    if (e.cancelable && e.target.closest('.buddy')) e.preventDefault();
-  },{signal,passive:false});
-  function interrupted(e) {
-    if (drag && (e.type==='scroll' || drag.pointer===e.pointerId)) {
-      suppressClick=true;
-      cancel();
-    }
-  }
-  window.addEventListener('scroll',interrupted,{signal});
-  map.addEventListener('lostpointercapture',interrupted,{signal});
-  map.addEventListener('pointercancel',interrupted,{signal});
-  map.addEventListener('click',e=>{
-    if (suppressClick && e.detail) {
-      suppressClick=false;
-      e.stopPropagation();
-    }
-  },{capture:true,signal});
-  return cancel;
 }

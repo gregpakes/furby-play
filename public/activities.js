@@ -3,7 +3,7 @@ import { dictionary } from './dictionary.js';
 import { personalities } from './personalities.js';
 import { songPlayer } from './songs.js';
 import { conversations } from './conversations.js';
-import { world } from './world.js';
+import { world, tabs } from './world.js';
 import { pianoSound, silence } from './sound.js';
 import { actions, cafe, care, vocalInterval } from './furby.js';
 
@@ -201,7 +201,7 @@ export function activities(connection, light, tones, restoreLight) {
       lastTouch.textContent = 'Detected ' + pressed.map(p => p === 'heldTail' ? 'held tail' : p).join(' + ');
       return;
     }
-    if (mode==='cinema' || mode==='furbish' || chat.touch(pressed)) return;
+    if (mode==='home' || mode==='cinema' || mode==='furbish' || chat.touch(pressed)) return;
     const freePlay = island.visible ? island.garden : mode==='play';
     const styled = freePlay && personality.touch(pressed);
     if (island.touch(pressed,touchWords,side,styled)) {
@@ -292,7 +292,11 @@ export function activities(connection, light, tones, restoreLight) {
   }
   el('again').onclick = startGame;
 
-  const island = world(connection,light,navigate);
+  function meadowMovies(visible) {
+    el('entertainment').hidden=!visible;
+    choose(visible?'cinema':'world');
+  }
+  const island = world(connection,light,navigate,meadowMovies);
   const movies = cinema(connection,island.gardenFriends);
   const book = dictionary(connection,island.vocabulary);
   const personality = personalities(connection,island,light,restoreLight,sync);
@@ -365,47 +369,56 @@ export function activities(connection, light, tones, restoreLight) {
   }
 
   const pages = el('primary').querySelectorAll('[data-page]');
-  const defaults = {remote:'play',world:'world',games:'games',entertainment:'piano',furbish:'furbish'};
+  const defaults = {home:'home',remote:'play',world:'world',games:'games',entertainment:'piano',furbish:'furbish'};
   function route() {
-    const hash = location.hash.slice(1);
-    const page = Object.hasOwn(defaults,hash) ? hash : 'remote';
+    const welcoming = document.body.classList.contains('welcoming');
+    const hash = welcoming ? 'home' : location.hash.slice(1) || el('startScreen').value;
+    const tab = Object.hasOwn(tabs,hash) ? hash : 'world';
+    const media = hash==='music' || hash==='movies';
+    const page = media ? 'entertainment' :
+      tab!=='world' || hash==='meadow' ? 'world' :
+      Object.hasOwn(defaults,hash) ? hash : 'home';
+    el('worldMenu').close();
     for (const button of pages) {
       if (button.dataset.page===page) button.setAttribute('aria-current','page');
       else button.removeAttribute('aria-current');
     }
     chat.stop();
     personality.stop();
+    el('home').hidden = page!=='home' || welcoming;
+    document.body.classList.toggle('atHome', !el('home').hidden);
     el('world').hidden = page!=='world' && page!=='games';
     el('world').setAttribute('aria-label',page==='games' ? 'Games' : 'Furby World');
     el('remote').hidden = page!=='remote';
     el('entertainment').hidden = page!=='entertainment';
-    choose(defaults[page]);
-    island.show(page==='games' ? 'games' : 'home');
+    choose(hash==='movies' ? 'cinema' : defaults[page]);
+    island.show(page==='games' ? 'games' : tab);
     book.show(page==='furbish');
     if (page === 'remote' && helloPending) offerFirstHello();
     chat.sync();
-    window.scrollTo(0,0);
+    scrollToActivity();
   }
   function navigate(page) {
-    const hash = page==='remote' ? '' : '#'+page;
-    if (location.hash!==hash) history.pushState(null,'',hash || location.pathname+location.search);
+    const hash = '#'+page;
+    if (location.hash!==hash) history.pushState(null,'',hash);
     route();
   }
   document.addEventListener('click',event=>{
-    const button = event.target.closest('[data-page],[data-mode]');
+    const button = event.target.closest('[data-page],[data-mode],[data-launch]');
     if (!button) return;
-    const {page,mode} = button.dataset;
-    if (page) return navigate(page);
+    const {page,mode,launch} = button.dataset;
+    if (page || launch) return navigate(page || launch);
     if (mode==='game') {
       el('world').hidden = true;
       el('remote').hidden = false;
     }
     choose(mode);
+    scrollToActivity();
+  });
+  function scrollToActivity() {
     window.scrollTo(0,0);
     // In landscape the persistent navigation can cover the player controls.
     if (mode==='cinema') el('cinema').querySelector('.screen').scrollIntoView({block:'nearest'});
-  });
-  window.addEventListener('hashchange',route);
-  route();
-  return {sync, pause, stopMusic, navigate, offerFirstHello};
+  }
+  return {route, sync, pause, stopMusic, navigate, offerFirstHello};
 }

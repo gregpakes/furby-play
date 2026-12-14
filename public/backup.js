@@ -64,6 +64,7 @@ export function backups(current, apply) {
       <div class="saveBody">
         <div id="cloudState" role="status"></div>
         <p id="cloudInfo">For parents · Keep this world safe if Safari data is cleared. Cloud saves encrypt pet names and progress on this device before sending them to Cloudflare. Bluetooth details stay here.</p>
+        <p id="saveAdvice"></p>
         <div id="unlinked">
           <button id="enableBackup">Enable cloud saves</button>
           <form id="recover"><label for="recovery">Already have a recovery code?</label>
@@ -93,12 +94,29 @@ export function backups(current, apply) {
       </div>
     </dialog>`);
   let timer, deadline, nextCheck = 0, busy = false, conflict = false;
-  const status = text => { $('cloudState').textContent = text; };
+  const tip = document.querySelector('.saveTip');
+  tip.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 26a7 7 0 0 1-1-14 9 9 0 0 1 17 1 6.5 6.5 0 0 1 0 13Z" fill="white"/><path d="M16 22V12m-4 4 4-4 4 4"/></svg><span><b></b><small></small></span>';
+  const hints = {
+    'Local only':'Back up your friends and stars.',
+    'Cloud saved':'Keep your recovery code private.',
+    'Sync pending':'Wait for Cloud saved before switching devices.',
+    'Syncing…':'Keep this page open until it’s saved.',
+    'Review saves':'Choose which World to keep before playing on.'
+  };
+  function status(text) {
+    $('cloudState').textContent = text;
+    tip.querySelector('b').textContent = text==='Local only' ? 'Cloud saves' : text;
+    tip.querySelector('small').textContent = hints[text];
+  }
   const say = text => { $('saveFeedback').textContent = text; };
   const local = () => localStorage.getItem(worldKey);
   function controls() {
     const link = readLink();
-    $('unlinked').hidden = !!link;
+    $('saveAdvice').textContent = !crypto.subtle
+      ? 'Cloud saves need a secure connection. Choose Download save here, then use Open save file on the HTTPS site.'
+      : link ? 'Keep your recovery code private. Wait for Cloud saved, then use Find backup with your code on another device.'
+      : 'Your World stays in this browser. Choose Enable cloud saves to back it up. Keep your recovery code private and wait for Cloud saved before changing devices.';
+    $('unlinked').hidden = !!link || !crypto.subtle;
     $('linked').hidden = $('manageSave').hidden = !link;
     $('secret').hidden = true;
     $('recoveryCode').textContent = '';

@@ -1,0 +1,197 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Group,Vector3 } from 'three';
+import { friend } from '../meadow/friend.js';
+import { shapes } from '../meadow/shapes.js';
+import {playground,gripHeight,trail,tree,pathFloor,bounds,orchardCap,cottages,doorstep,pond} from '../meadow/trail.js';
+import {company} from '../meadow/company.js';
+import {careFor,restore} from '../public/progress.js';
+
+function meadow() {
+  const events=[];
+  const sim=playground(e=>events.push(e),()=>.8);
+  function play(seconds,quiet=true) {
+    for(let i=0;i<seconds*120;i++) sim.step(1/120,quiet);
+  }
+  return {...sim,events,play};
+}
+
+test('a friend turns to walk, eats once at the tree and stays close while wandering',()=>{
+  const {p,walk,play,events}=meadow();
+  walk(tree+.82,.12,'apple');
+  play(.4);
+  assert.ok(p.yaw< -1);
+  assert.deepEqual(events,[]);
+  play(.5);
+  assert.equal(p.action,'eating');
+  assert.equal(p.y,pathFloor(p.x,p.d));
+  play(12,false);
+  assert.deepEqual(events,['apple']);
+  assert.ok(Math.abs(p.x-tree-.82)<1.8);
+});
+
+test('mushrooms launch a chain of rebounds into water, ripples never repeat care',()=>{
+  const {p,walk,play,events}=meadow();
+  walk(orchardCap,-.35,'spring');
+  play(1.9);
+  assert.equal(p.action,'flying');
+  assert.ok(p.y>3);
+  play(5);
+  assert.equal(p.wet,true);
+  assert.equal(p.action,'idle');
+  assert.equal(events.filter(e=>e==='bounce').length,3);
+  assert.equal(events.filter(e=>e==='splash').length,1);
+  assert.ok(events.includes('ripple'));
+});
+
+test('a held friend stays put and a high-speed fling settles inside the world',()=>{
+  const {p,hold,launch,play,events,greet}=meadow();
+  hold(-24,3);
+  play(3);
+  assert.equal(p.x,-24);
+  assert.equal(p.y,3);
+  launch(-90,30);
+  greet();
+  assert.equal(p.action,'flying');
+  play(5);
+  assert.equal(p.x,bounds(p.x));
+  assert.equal(p.action,'idle');
+  assert.equal(p.y,pathFloor(p.x,p.d));
+  assert.ok(!events.includes('hug'));
+});
+
+test('nearby friends cheer in response to a hug without triggering extra care',()=>{
+  const events=[];
+  const {members,step}=company(6,(kind,i)=>events.push([kind,i]),()=>.3);
+  members[0].greet();
+  for(let i=0;i<60;i++) step(1/120,false);
+  assert.ok(members[1].p.hop>0);
+  assert.ok(members[2].p.hop>0);
+  assert.equal(members[3].p.hop,0);
+  assert.deepEqual(events,[['hug',0]]);
+});
+
+test('a friend makes room for a snack and the eater gets care even after switching',()=>{
+  const state=restore({stars:3,pets:[{},{}]});
+  const {members,step}=company(2,(kind,i)=>{
+    if (kind==='apple') careFor(state,'food','apple',i);
+  });
+  members[0].walk(tree+.82,.12,'apple');
+  state.active=1;
+  for(let i=0;i<120;i++) step(1/120,true);
+  assert.ok(Math.abs(members[0].p.x-members[1].p.x)>1.6);
+  assert.equal(state.active,1);
+  assert.equal(state.pets[0].food,90);
+  assert.equal(state.pets[1].food,55);
+  assert.equal(state.stars,4);
+});
+
+test('calling six friends spaces them out even at the ends of the path',()=>{
+  for(const x of [bounds(-Infinity),0,pond,bounds(Infinity)]) {
+    const washed=[];
+    const {members,step,gather}=company(6,(kind,i)=>{if(kind==='splash')washed.push(i);});
+    gather(x,1);
+    for(let i=0;i<1440;i++) step(1/120,true);
+    assert.ok(Math.abs(members[1].p.x-x)<.03);
+    const positions=members.map(m=>m.p.x).sort((a,b)=>a-b);
+    assert.ok(positions.every((pos,i)=>bounds(pos)===pos && (!i || pos-positions[i-1]>1.75)));
+    assert.ok(washed.every(i=>i===1));
+  }
+});
+
+test('a food offer pauses a walk and withdrawing it resumes the original destination',()=>{
+  const {p,walk,play,events}=meadow();
+  walk(-5,-1.55);
+  play(.2);
+  const here=[p.x,p.d];
+  p.offer={look:.45};
+  play(.9);
+  assert.deepEqual([p.x,p.d],here);
+  assert.equal(p.yaw,.45);
+  p.offer=null;
+  play(2);
+  assert.ok(Math.abs(p.x+5)<.03 && Math.abs(p.d+1.55)<.03);
+  assert.deepEqual(events,[]);
+});
+
+test('a dropped apple feeds only its recipient and nearby friends cheer',()=>{
+  const events=[];
+  const {members,step}=company(3,(kind,i)=>events.push([kind,i]),()=>.3);
+  members[1].feed();
+  for(let i=0;i<60;i++)step(1/120,false);
+  assert.equal(members[1].p.action,'eating');
+  assert.ok(members[0].p.hop>0);
+  for(let i=0;i<180;i++)step(1/120,false);
+  assert.deepEqual(events,[['apple',1]]);
+});
+
+test('all six hillside paths reach their doors and return to the near grass without earning care',()=>{
+  for(const x of cottages) {
+    const events=[];
+    const sim=playground(kind=>events.push(kind),()=>.5,{x:x-2});
+    sim.walk(x,doorstep,'visit');
+    for(let i=0;i<750;i++)sim.step(1/120,true);
+    assert.equal(sim.p.action,'idle');
+    assert.ok(Math.abs(sim.p.d-doorstep)<.03 && Math.abs(sim.p.x-x)<.03);
+    sim.walk(x,4.6);
+    for(let i=0;i<760;i++)sim.step(1/120,true);
+    assert.ok(sim.p.d>4.5);
+    assert.deepEqual(events,[]);
+  }
+});
+
+test('the selected ear holds its position through swings on every coat and ear style',()=>{
+  const kit=shapes(),tip=new Vector3(),hand=new Vector3();
+  for(let style=0;style<6;style++){
+    const model=friend(new Group(),kit,{style,coat:'#83e9aa',accent:'#299876'});
+    for(const side of [-1,1]){
+      const {p,hold,launch,play}=meadow();
+      hold(0,2,side);
+      hold(1.25,3,-side,19);
+      play(.05,false);
+      assert.equal(p.ear,side);
+      assert.ok(p.roll<side*.34);
+      for(const delay of [.01,.08,.17,1.8]){
+        play(delay,false);
+        model.pose(p,false,0,true);
+        hand.set(p.x,p.y+gripHeight,trail(p.x)+p.d);
+        assert.ok(model.earPoint(side,tip).distanceTo(hand)<1e-6);
+        assert.ok(model.earPoint(-side,tip).distanceTo(hand)>.6);
+      }
+      assert.ok(Math.abs(p.roll-side*.34)<.003);
+      hold(-1,3,side,-24);
+      play(.02,true);
+      assert.equal(p.roll,side*.34);
+      launch(0,0);
+      assert.equal(p.ear,0);
+      play(3);
+      assert.equal(p.action,'idle');
+    }
+  }
+});
+
+test('faster lateral drags produce more lean, reverse through centre and settle after a pause',()=>{
+  const {p,hold,play}=meadow();
+  const drag=(speed,seconds,hz)=>{
+    for(let i=0;i<Math.round(hz*seconds);i++){
+      hold(p.x+speed/hz,3,1,speed);
+      play(1/hz,false);
+    }
+    return p.roll-.34;
+  };
+  const slow=drag(2,1,60);
+  play(2,false);
+  const fast=drag(20,.2,60);
+  assert.ok(slow<0 && slow>-.26);
+  assert.ok(fast<-.92 && Math.abs(fast)>4*Math.abs(slow));
+  const reverse=drag(-20,.2,60);
+  assert.ok(reverse>.91 && reverse<=1.23);
+  play(.35,false);
+  assert.ok(p.roll<.34);
+  play(2,false);
+  assert.ok(Math.abs(p.roll-.34)<.006);
+  const coarse=drag(20,.2,30);
+  play(2,false);
+  const fine=drag(20,.2,120);
+  assert.ok(Math.abs(coarse-fine)<.02);
+});

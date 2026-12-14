@@ -3,6 +3,50 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(0)}
+    <div><h4>Stay on the trail</h4>
+      Everything in the <b>Backpack</b> now works inside <b>World</b>. For care, trips, friends and stickers, choose <b>Play &amp; care</b> on <b>Home</b>.
+    </div>
+  </section>
+  <section>${landmark('tree')}
+    <div><h4>More room to explore</h4>
+      On a phone, swipe through <b>World</b> with just four buttons around the edges.
+      Open the backpack for your stars, the place arrows, friend controls, TV and Help.
+    </div>
+  </section>
+  <section>${petArt(1)}
+    <div><h4>Bring your toy into World</h4>
+      Tap <b>Connect Furby</b> at the top right of <b>World</b> to pair without leaving the trail.
+      Tap <b>Cloud saves</b> on <b>Home</b> to back up your friends and stars.
+    </div>
+  </section>
+  <section>${landmark('tree')}
+    <div><h4>Pick where to play</h4>
+      Tap <b>World</b> to visit the orchard or <b>Remote</b> to play with your toy straight from the main menu.
+      Tap <b>Home</b> to come back, or choose your favourite in <b>Settings → Start screen</b>.
+    </div>
+  </section>
+  <section><img src="menu/music.webp" loading="lazy" alt="">
+    <div><h4>Music and movies</h4>
+      On the main menu, <b>Music</b> opens the piano and <b>Entertainment</b> takes you straight to <b>Movie Theatre</b>.
+    </div>
+  </section>
+  <section>${landmark('fishing')}
+    <div><h4>Back to the Food Cannon</h4>
+      You can now press <b>L</b> to return straight after switching friends, even while the camera is moving.
+    </div>
+  </section>
+  <section>${supplyIcon('shampoo')}
+    <div><h4>Care bag</h4>
+      In <b>Home → Play &amp; care</b>, you can use a supply, scroll and tap another item straight away.
+    </div>
+  </section>
+  <section>${petArt(0)}
+    <div><h4>Swings and snacks</h4>
+      In <b>World</b>, lift a friend by either ear and drag sideways for a swing that gets bigger as you move faster.
+      Load one of eight treats into the <b>Food Cannon</b> and pull the red handle down to see what happens, then visit the <b>Toilet</b> for a surprise.
+    </div>
+  </section>
   <section>${landmark('fishing')}
     <div><h4>Connect during a game</h4>
       If you connect for the first time during a game, the greeting waits until you open <b>Remote</b>.
@@ -19,24 +63,24 @@ export const updates = `
   <section>${supplyIcon('balm')}
     <div><h4>Fill your Care bag</h4>
       Gather juice, shampoo and balm on trips.
-      Open the <b>Care bag</b> in <b>World</b> to see what your friend likes and where to find more.
+      Open the <b>Care bag</b> in <b>Home → Play &amp; care</b> to see what your friend likes and where to find more.
     </div>
   </section>
   <section>${petArt(1,true)}
     <div><h4>Welcome a hatchling</h4>
       When a new friend hatches, fill three hearts with taps, strokes, tickles or cuddles.
-      Try the same touches in the village under <b>Pet &amp; cuddle</b>.
+      Try the same touches in <b>Home → Play &amp; care</b> under <b>Pet &amp; cuddle</b>.
     </div>
   </section>
   <section>${petArt(0)}
     <div><h4>Discover your friends’ traits</h4>
       Play catch three times with Pip to unlock a sparkling ball.
-      Open <b>World → Friends</b> and tap <b>Traits</b> for more hints.
+      Open <b>Home → Play &amp; care → Friends</b> and tap <b>Traits</b> for more hints.
     </div>
   </section>
   <section>${landmark('tree')}
     <div><h4>Open your first club</h4>
-      In <b>World</b>, tap <b>How to play</b> above the village map.
+      Open <b>Home → Play &amp; care → Trips</b> and tap <b>How to play</b>.
       Follow the pictures to pick fruit and repair Fishing club.
     </div>
   </section>

@@ -1,0 +1,167 @@
+// Short synthesised voices and foley, all on the app's existing audio clock.
+// Disconnecting the meadow bus also silences notes scheduled ahead of time.
+export function meadowSound(enableSound,connection) {
+  let ctx,bus,noise,timer,place=2,phrase=0,enabled=true,paused=false;
+  const key='furby.meadow.sound';
+  try {enabled=localStorage.getItem(key)!=='off';} catch { /* Session only. */ }
+  function silence() {
+    clearTimeout(timer);
+    bus?.disconnect();
+    bus=null;
+  }
+  function start() {
+    if (!enabled || paused || document.hidden || connection.state!=='preview') return;
+    const audio=enableSound();
+    if(!audio || (bus && ctx===audio))return;
+    silence();
+    ctx=audio;
+    try {
+      bus=ctx.createGain();
+      bus.gain.value=.48;
+      bus.connect(ctx.destination);
+      noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.62),ctx.sampleRate);
+      const data=noise.getChannelData(0);
+      for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+      timer=setTimeout(background,1850);
+    } catch {silence();}
+  }
+  function note(at,duration,from,to,volume,wave='sine') {
+    const env=ctx.createGain(),t=ctx.currentTime+.008+at;
+    let source,pitch;
+    if(wave==='noise') {
+      source=ctx.createBufferSource();
+      source.buffer=noise;
+      const filter=ctx.createBiquadFilter();
+      filter.type='bandpass';
+      filter.Q.value=1.35;
+      source.connect(filter).connect(env);
+      pitch=filter.frequency;
+    } else {
+      source=ctx.createOscillator();
+      source.type=wave;
+      source.connect(env);
+      pitch=source.frequency;
+    }
+    pitch.setValueAtTime(from,t);
+    pitch.exponentialRampToValueAtTime(to,t+duration*.8);
+    env.gain.setValueAtTime(0,t);
+    env.gain.linearRampToValueAtTime(volume,t+Math.min(.024,duration*.13));
+    env.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    env.connect(bus);
+    source.start(t);
+    source.stop(t+duration);
+  }
+  function bells(notes,gap=.11,level=.1) {
+    notes.forEach((f,i)=>{
+      note(gap*i,.53,f,f,level);
+      note(gap*i,.19,2.01*f,2*f,level*.34);
+    });
+  }
+  function background() {
+    if(!bus)return;
+    if(!document.hidden && connection.state==='preview' && ctx.state==='running') {
+      // Leave space between phrases. The pond has bubbling water, the hills
+      // have birdsong, and the theatre has its own audio.
+      if(place===4) {
+        note(0,.62,660,1300,.065,'noise');
+        for(let i=0;i<5;i++)note(.12*i,.14,310+Math.random()*300,1290,.043);
+      } else if(phrase++%2===0) {
+        const tunes=[[392,494,587,784],[440,523,659,523],[523,659,784,659,587],
+          [587,784,988,880],[392,523,587],[494,587,740,587],[523,659,784,1046],[659,784,988,1175,784]];
+        bells(tunes[place],.26,.039);
+      } else {
+        for(const i of [0,1,3])note(.16*i,.19,1330+Math.random()*220,2410,.025);
+      }
+    }
+    timer=setTimeout(background,5200+Math.random()*3600);
+  }
+  function cue(kind,index=0) {
+    if (!bus || document.hidden || connection.state!=='preview')return;
+    const pitch=[1,1.24,.84,1.12,.94,1.36][index]??1;
+    function voice(t,f,g,length=.23) {
+      note(t,length,f*pitch,g*pitch,.17,'triangle');
+      note(t,length*.84,2*f*pitch,2*g*pitch,.052);
+    }
+    switch(kind) {
+      case 'open': bells([494,587,740],.086);break;
+      case 'bubbles':
+        for(let i=0;i<7;i++)note(.079*i,.14,145+i*32,492+i*94,.141);
+        break;
+      case 'prize': voice(0,482,843);bells([784,988,1175]);break;
+      case 'flush':
+        for(let i=0;i<4;i++)note(i*.21,.59,2010-i*340,350,.29,'noise');
+        for(let i=0;i<9;i++)note(.12*i,.176,550-i*43,138,.097);
+        break;
+      case 'dislike': voice(0,568,309);voice(.21,401,164,.35);break;
+      case 'pick': note(0,.16,370,1140,.18);break;
+      case 'hungry': voice(0,335,710);voice(.14,534,798,.28);break;
+      case 'apple':
+        for(const t of [0,.144,.285]) {
+          note(t,.13,2850,470,.34,'noise');
+          note(t,.109,224,87,.18);
+        }
+        voice(.41,410,560);voice(.56,490,294,.33);
+        break;
+      case 'ratchet':
+        note(0,.059,940,155,.18);note(0,.043,3800,870,.27,'noise');break;
+      case 'wipe': note(0,.21,510,3190,.29,'noise');break;
+      case 'wiped': bells([784,1046],.088);break;
+      case 'iceCream': bells([2093,1661,1397,1175],.09);voice(.26,595,294);break;
+      case 'better': voice(0,348,583);voice(.136,591,922);bells([784,1175],.195);break;
+      case 'melon': voice(0,378,174,.38);voice(.31,253,294);break;
+      case 'chilli':
+        note(0,.49,250,2360,.41,'noise');
+        voice(.07,316,889,.32);voice(.39,943,555,.19);break;
+      case 'soup':
+        note(0,.61,420,2310,.52,'noise');note(.24,.36,916,1419,.11);break;
+      case 'beans': voice(0,256,231);voice(.21,262,179,.38);break;
+      case 'juice':
+      case 'fizz':
+        for(let i=0;i<8;i++)note(i*.055,.098,364+i*47,955+i*107,.15);
+        note(.11,.43,660,3250,.16,'noise');break;
+      case 'tail':
+      case 'burp':
+        for(let i=0;i<12;i++){
+          const f=kind==='burp'?194-8*i:123+Math.sin(i*.86)*32;
+          note(.043*i,.11,f,f*.54,.145,'sawtooth');
+        }
+        voice(.63,443,658);break;
+      case 'spray':
+      case 'spit':
+        note(0,.43,4100,797,.44,'noise');
+        for(let i=0;i<7;i++)note(.051*i,.138,684-i*36,124,.144);
+        voice(.384,603,451);break;
+      case 'pop':
+        note(0,.26,320,58,.48);note(0,.36,450,2340,.29,'noise');
+        note(.065,.51,380,1390,.11);
+        break;
+      case 'lift': voice(0,257,670,.32);break;
+      case 'throw': note(0,.43,460,2450,.24,'noise');voice(.07,814,310,.47);break;
+      case 'land': note(0,.13,169,62,.16);break;
+      case 'hug': voice(0,480,640);voice(.16,580,380,.4);bells([784,988],.16,.058);break;
+      case 'bounce':
+        note(0,.4,128,850,.26,'triangle');
+        for(const t of [.16,.29,.42])voice(t,624,411,.13);
+        break;
+      case 'splash':
+        note(0,.56,2600,350,.32,'noise');
+        for(let i=0;i<7;i++)note(.05*i,.16,260+i*72,930+i*40,.094);
+        break;
+      case 'shine': bells([659,784,988,1175,1319]);break;
+      case 'spin': for(let i=0;i<4;i++)note(i*.163,.24,540,1630,.18,'noise');break;
+      case 'call': bells([587,784,784],.125);break;
+      case 'place': note(0,.18,338,514,.068);break;
+    }
+  }
+  return {cue,start,silence,
+    get enabled(){return enabled;},
+    toggle(){
+      enabled=!enabled;
+      try {localStorage.setItem(key,enabled?'on':'off');} catch { /* Session only. */ }
+      if(!enabled)silence();
+      else start();
+    },
+    location(index){if(index!==place)cue('place');place=index;},
+    pause(value){paused=value;if(value)silence();else if(ctx)start();}
+  };
+}

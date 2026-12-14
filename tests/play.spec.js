@@ -2,7 +2,7 @@ import { test, expect } from './fixtures.js';
 
 test('a gathering trip unlocks a club, a win can still be played and a scout can recover',async({page})=>{
   await page.clock.install();
-  await page.goto('/#world');
+  await page.goto('/#trips');
   const tap=selector=>page.locator(selector).tap();
   await tap('[data-place=tree]');
   await tap('[data-task=send]');
@@ -22,17 +22,18 @@ test('a gathering trip unlocks a club, a win can still be played and a scout can
   }
   await expect(page.locator('.news')).toContainText('Needs medicine');
   await expect(page.locator('#stars')).toContainText('2');
-  await tap('.worldTabs [data-tab=home]');
+  await tap('.worldTabs [data-tab=play]');
   await tap('[data-find]');
   await expect(page.locator('[data-place=gems]')).toHaveAttribute('aria-pressed','true');
   await tap('[data-task=send]');
   await page.clock.fastForward(9000);
   await tap('[data-task=collect]');
-  await tap('.worldTabs [data-tab=home]');
+  await tap('.worldTabs [data-tab=play]');
   await tap('[data-use=medicine]');
   await expect(page.locator('.bubble')).toHaveText('All better!');
   await tap('[data-use=fruit]');
   await expect(page.locator('.meters progress').first()).toHaveAttribute('value','100');
+  await page.locator('.worldTabs [data-tab=trips]').tap();
   await tap('[data-place=fishing]');
   await expect(page.locator('[data-stock=medicine] b')).toHaveText('0');
   await expect(page.locator('[data-task=send]')).toBeEnabled();
@@ -43,7 +44,7 @@ test('a gathering trip unlocks a club, a win can still be played and a scout can
 
 test('the daily list resets at midnight while a landmark stays open',async({page})=>{
   await page.clock.install({time:new Date(2026,11,13,23,59,40)});
-  await page.goto('/#world');
+  await page.goto('/#trips');
   await page.evaluate(()=>localStorage.setItem('furby.world.v3',JSON.stringify({
     day:new Date().toDateString(),today:['food','clean','game']
   })));
@@ -64,11 +65,11 @@ test('the daily list resets at midnight while a landmark stays open',async({page
   expect((await saved()).today).toEqual([]);
 });
 
-test('phone village supports parallel helpers and never renders a nickname as markup',async({page})=>{
+test('phone Trips view supports parallel helpers and never renders a nickname as markup',async({page})=>{
   await page.setViewportSize({width:320,height:640});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install();
-  await page.goto('/#world');
+  await page.goto('/#trips');
   await page.evaluate(()=>localStorage.setItem('furby.world.v3',JSON.stringify({stars:3,pets:[{name:'<img src=foo>'},{}]})));
   await page.reload();
   await page.locator('[data-place=tree]').tap();
@@ -82,7 +83,7 @@ test('phone village supports parallel helpers and never renders a nickname as ma
   await page.locator('[data-place=bloom]').tap();
   await page.locator('[data-task=send]').tap();
   await page.clock.fastForward(12000);
-  await expect(page.locator('.valley .ready')).toHaveCount(2);
+  await expect(page.locator('.tripCards .ready')).toHaveCount(2);
   await page.locator('[data-task=collect]').tap();
   await expect(page.locator('.gift')).toHaveCount(0);
   await page.locator('[data-place=tree]').tap();
@@ -91,12 +92,13 @@ test('phone village supports parallel helpers and never renders a nickname as ma
   await page.locator('[data-task=collect]').tap();
   await expect(page.locator('[data-stock=soap] b')).toHaveText('2');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await page.locator('.toNest').tap();
+  await page.locator('.worldTabs [data-tab=care]').tap();
+  await page.locator('[data-room=eggs]').tap();
   await expect(page.locator('.careRoom.eggs')).toBeVisible();
 });
 
-test('phone and tablet map actions stay visible above navigation',async({page})=>{
-  await page.goto('/#world');
+test('phone and tablet trip actions stay visible above navigation',async({page})=>{
+  await page.goto('/#trips');
   for (const [width,height] of [[320,640],[375,667],[390,844],[768,1024],[1024,768]]) {
     await page.setViewportSize({width,height});
     await page.reload();
@@ -118,7 +120,7 @@ test('phone and tablet map actions stay visible above navigation',async({page})=
 });
 
 test('upgrade hints use the chosen club, remaining amounts and the right supply source',async({page})=>{
-  await page.goto('/#world');
+  await page.goto('/#trips');
   await page.evaluate(()=>localStorage.setItem('furby.world.v3',JSON.stringify({
     village:{bag:{fruit:6,soap:4,medicine:1},levels:{dance:2,fishing:1}}
   })));
@@ -142,7 +144,7 @@ test('upgrade hints use the chosen club, remaining amounts and the right supply 
 
 test('the countdown leaves other helpers alone and collection celebrates once',async({page})=>{
   await page.clock.install();
-  await page.goto('/#world');
+  await page.goto('/#trips');
   await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=send]').tap();
   await page.evaluate(()=>{
@@ -176,7 +178,7 @@ test('Preview chimes follow deliberate actions and stay quiet when the trip time
       return start.apply(this,args);
     };
   });
-  await page.goto('/#world');
+  await page.goto('/#play');
   const tap=selector=>page.locator(selector).tap();
   // Hold the effect deadline still while the native audio thread wakes up.
   await page.clock.pauseAt(new Date(Date.now()+1000));
@@ -185,6 +187,7 @@ test('Preview chimes follow deliberate actions and stay quiet when the trip time
   await tap('[data-snack=apple]');
   await expect.poll(count).toBeGreaterThan(0);
   const fed=await count();
+  await page.locator('.worldTabs [data-tab=trips]').tap();
   await tap('[data-place=tree]');
   await tap('[data-task=send]');
   await page.clock.fastForward(11000);
@@ -196,7 +199,7 @@ test('Preview chimes follow deliberate actions and stay quiet when the trip time
   await tap('[data-task=build]');
   const built=await count();
   expect(built).toBeGreaterThan(collected);
-  await tap('.worldTabs [data-tab=home]');
+  await tap('.worldTabs [data-tab=play]');
   await tap('[data-room=toilet]');
   await tap('[data-do=help]');
   await tap('[data-do=flush]');
@@ -206,117 +209,71 @@ test('Preview chimes follow deliberate actions and stay quiet when the trip time
   expect(await count()).toBeGreaterThan(built);
 });
 
-test('one map keeps friends, care, trips and play together',async({page})=>{
-  await page.clock.install();
-  await page.goto('/#world');
-  await page.evaluate(()=>localStorage.setItem('furby.world.v3',JSON.stringify({stars:3,pets:[{},{}]})));
-  await page.reload();
-  await expect(page.locator('.worldTabs .subnav button')).toHaveText(['Village','Care','Friends','Stickers']);
-  const map=page.getByRole('group',{name:'Village map'});
-  await map.evaluate(node=>window.originalMap=node);
-  await map.locator('[data-place=tree]').tap();
-  await page.locator('[data-task=send]').tap();
-  await map.locator('[data-pal="1"]').tap();
-  await expect(page.locator('.outpost')).toBeHidden();
-  await expect(page.locator('.friendTitle h2')).toHaveText('Mochi');
+test('Play and Trips keep the chosen helper and care progress without the old map',async({page})=>{
+  await openPlay(page,{stars:3,pets:[{},{}]});
+  await page.locator('[data-pal="1"]').tap();
+  await page.locator('[data-move=dance]').tap();
   await page.locator('.careButtons [data-care=clean]').tap();
-  await map.locator('[data-move=dance]').tap();
-  await page.clock.fastForward(11000);
-  await map.locator('[data-place=tree]').tap();
-  await expect(page.locator('.talent b')).toHaveText('Pip');
-  await expect(page.locator('.helper .portrait')).toHaveAttribute('data-kind','0');
-  await expect(page.locator('.helper .portrait svg')).toBeVisible();
-  await page.locator('[data-task=collect]').tap();
-  await map.locator('[data-pal="1"]').tap();
-  expect(await map.evaluate(node=>node===window.originalMap)).toBe(true);
+  await page.locator('.worldTabs [data-tab=trips]').tap();
+  await expect(page.locator('.helper option:checked')).toHaveText('Mochi');
+  await page.locator('[data-task=send]').tap();
+  await page.locator('[data-resume]').tap();
+  await expect(page.locator('.name')).toContainText('Mochi');
   const s=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']));
   expect(s.pets.map(p=>p.clean)).toEqual([50,95]);
-  expect(s.village.bag.fruit).toBe(2);
-  expect(s.village.trips).toEqual({});
+  expect(s.village.trips.tree.helper).toBe(1);
   expect(s.garden.bonds['0-1']).toBe(1);
 });
 
-test('dragging assigns the right friend without accidental care, repairs or collection',async({page})=>{
-  await page.clock.install();
+test('a phone reaches Play and care from Home and still shares progress with World',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
   await page.goto('/#world');
-  await page.evaluate(()=>localStorage.setItem('furby.world.v3',JSON.stringify({
-    stars:3,pets:[{},{}],village:{bag:{fruit:3}}
-  })));
-  await page.reload();
-  const from=page.locator('[data-pal="1"]');
-  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']));
-  await from.dragTo(page.locator('[data-place=fishing]'));
-  await expect(page.locator('[data-task=build]')).toBeEnabled();
-  expect((await saved()).village.levels.fishing).toBe(0);
-  await from.dragTo(page.locator('[data-place=bloom]'));
-  await expect(page.locator('[data-task=collect]')).toBeDisabled();
-  const trip=await saved();
-  expect(trip.village.trips.bloom.helper).toBe(1);
-  expect(trip.pets[1].hugs).toBe(0);
-  await from.dragTo(page.locator('[data-place=tree]'));
-  await expect(page.locator('.destination [data-go=bloom]')).toBeVisible();
-  await page.clock.fastForward(11000);
-  await from.dragTo(page.locator('[data-place=bloom]'));
-  await expect(page.locator('[data-task=collect]')).toBeEnabled();
-  expect(await saved()).toEqual(trip);
-  await from.tap();
-  await expect(page.locator('.nursery')).toBeVisible();
-  await expect(page.locator('.carried,.dropTarget,.lifting')).toHaveCount(0);
+  await page.locator('#worldHome').tap();
+  await page.getByRole('button',{name:'Play & care'}).tap();
+  await expect(page.locator('.garden')).toBeVisible();
+  await expect(page.locator('.valley,[data-place],#meadow')).toHaveCount(0);
+  await page.locator('.careButtons [data-care=clean]').tap();
+  await page.goBack();
+  await expect(page.locator('#home')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#meadow output')).toHaveText('1');
+  await expect(page.locator('#worldMenu')).toBeHidden();
+  await page.goForward();
+  await expect(page.locator('#home')).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('.daily .done')).toHaveCount(1);
 });
 
-test('a phone drag can be cancelled or completed, and tapping brings care into view',async({page,browserName})=>{
-  await page.setViewportSize({width:375,height:667});
+test('the backpack keeps the same scene and Home leaves World directly',async({page})=>{
+  await page.setViewportSize({width:740,height:360});
   await page.goto('/#world');
-  await page.evaluate(()=>document.fonts.ready);
-  // Chromium exposes native touch injection. In WebKit exercise the same
-  // pointer path by dropping outside a landmark, followed by a real tap.
-  const session=browserName==='chromium' ? await page.context().newCDPSession(page) : null;
-  const point=async selector=>{
-    const {x,y,width,height}=await page.locator(selector).boundingBox();
-    return {x:x+width/2,y:y+height/2};
-  };
-  const touch=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
-  const drag=async()=>{
-    const start=await point('.buddy');
-    const end=await point('[data-place=tree]');
-    if (session) {
-      await touch('touchStart',start);
-      await touch('touchMove',end);
-    } else {
-      await page.mouse.move(start.x,start.y);
-      await page.mouse.down();
-      await page.mouse.move(end.x,end.y,{steps:6});
-    }
-    await expect(page.locator('[data-place=tree]')).toHaveClass(/dropTarget/);
-  };
-  await drag();
-  if (session) await touch('touchCancel');
-  else {
-    await page.mouse.move(5,5);
-    await page.mouse.up();
+  const menu=page.locator('#worldMenu');
+  const canvas=await page.locator('#meadow canvas').elementHandle();
+  if (await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
+    await page.locator('#worldMenuButton').tap();
+    await expect(menu).toHaveAccessibleName('Backpack');
+    await expect(menu.locator('[data-destination],[data-launch],[data-page],a')).toHaveCount(0);
+    await expect(menu.locator('[data-shortcut=movies]')).toBeInViewport({ratio:1});
+    await menu.locator('[data-shortcut=heart]').tap();
+    await expect(menu).toBeHidden();
+    await expect(page).toHaveURL(/#world$/);
+    await expect(page.locator('#primary')).toBeHidden();
+    await page.locator('#worldMenuButton').tap();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
   }
-  await expect(page.locator('.carried,.lifting,.dropTarget')).toHaveCount(0);
-  expect(await page.evaluate(()=>localStorage.getItem('furby.world.v3'))).toBeNull();
-  await drag();
-  if (session) await touch('touchEnd');
-  else await page.mouse.up();
-  await expect(page.locator('[data-task=collect]')).toBeVisible();
-  await expect(page.locator('[data-task=collect]')).toBeInViewport({ratio:1});
-  await page.locator('.buddy').tap();
-  await expect(page.locator('.nursery')).toBeVisible();
-  const controls=await page.locator('.careButtons').boundingBox();
-  expect(controls.y+controls.height).toBeLessThanOrEqual((await page.locator('#primary').boundingBox()).y);
-  const state=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']));
-  expect(state.village.trips.tree.helper).toBe(0);
-  expect(state.pets[0].hugs).toBe(0);
-  await page.locator('.buddy').tap();
-  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']).pets[0].hugs)).toBe(1);
+  expect(await canvas.evaluate(node=>node===document.querySelector('#meadow canvas'))).toBe(true);
+  await page.getByRole('button',{name:'Home',exact:true}).tap();
+  await expect(page.locator('#meadow')).toHaveCount(0);
+  await expect(page.locator('#home')).toBeVisible();
+  await page.locator('#settingsButton').tap();
+  await expect(page.locator('#settings')).toBeVisible();
 });
 
 test('a first visit leads from the Orchard to playing Fishing using one button',async({page})=>{
   await page.setViewportSize({width:320,height:640});
   await page.clock.install();
-  await page.goto('/#world');
+  await page.goto('/#trips');
   const step=page.locator('[data-step]');
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']));
   await expect(page.locator('.goal b')).toHaveText('Open Fishing club');
@@ -352,17 +309,17 @@ test('a first visit leads from the Orchard to playing Fishing using one button',
   await expect(page.locator('.board.fishing')).toBeVisible();
 });
 
-async function visitVillage(page,state) {
+async function openPlay(page,state) {
   await page.clock.install();
   await page.addInitScript(()=>{ Math.random=()=>0; });
-  await page.goto('/#world');
+  await page.goto('/#play');
   await page.evaluate(s=>localStorage.setItem('furby.world.v3',JSON.stringify(s)),state);
   await page.reload();
 }
 
-for (const [width,height] of [[320,568],[390,844]]) test('village shortcuts reveal the name form or the family album at '+width+'px',async({page})=>{
+for (const [width,height] of [[320,568],[390,844]]) test('Play shortcuts reveal the name form or the family album at '+width+'px',async({page})=>{
   await page.setViewportSize({width,height});
-  await visitVillage(page,{active:1,pets:[{},{kind:6}],play:{eggs:[1,0,0]}});
+  await openPlay(page,{active:1,pets:[{},{kind:6}],play:{eggs:[1,0,0]}});
   const atFoot=async selector=>{
     await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
     await page.locator('.gardenFoot '+selector).tap();
@@ -374,6 +331,8 @@ for (const [width,height] of [[320,568],[390,844]]) test('village shortcuts reve
   expect(form.y+form.height).toBeLessThanOrEqual((await page.locator('#primary').boundingBox()).y);
   await page.locator('#nickname').fill('Rocky');
   await page.locator('#naming button').tap();
+  await expect(page.locator('.meadowPick')).toHaveText('Rocky');
+  await page.goto('/#play');
   await expect(page.locator('.gardenFoot .name')).toContainText('Rocky');
 
   await atFoot('.egg');
@@ -386,7 +345,7 @@ for (const [width,height] of [[320,568],[390,844]]) test('village shortcuts reve
 for (const width of [320,768]) test('nest families show resting friends and locked silhouettes at '+width+'px',async({page})=>{
   await page.setViewportSize({width,height:width===320?640:1024});
   const name='W'.repeat(18);
-  await visitVillage(page,{stars:3,play:{eggs:[1,1,0]},pets:[{},{kind:6,name,away:true},{kind:1},{kind:7}]});
+  await openPlay(page,{stars:3,play:{eggs:[1,1,0]},pets:[{},{kind:6,name,away:true},{kind:1},{kind:7}]});
   await page.locator('.worldTabs [data-tab=friends]').tap();
   const first=page.locator('.family').first();
   await expect(page.locator('.pageTitle h2')).toHaveText('My friends · 4/24');
@@ -398,8 +357,8 @@ for (const width of [320,768]) test('nest families show resting friends and lock
   await expect(page.locator('.nestHint')).toContainText('Diamond · Little Sprouts');
   await expect(page.locator('.nestHint button')).toContainText('Go to Care');
   await page.locator('[data-visit="1"]').tap();
-  await expect(first.locator('[data-member="1"]')).toContainText(name+'In village');
-  await expect(page.locator('#gardenCount')).toHaveText('4 in the village');
+  await expect(first.locator('[data-member="1"]')).toContainText(name+'Playing');
+  await expect(page.locator('#gardenCount')).toHaveText('4 playing');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   expect(await page.locator('.trio>div').evaluateAll(cards=>cards.every(c=>c.scrollWidth<=c.clientWidth))).toBe(true);
   await page.locator('.nestHint button').tap();
@@ -408,7 +367,7 @@ for (const width of [320,768]) test('nest families show resting friends and lock
 
 test('a final crack celebrates one sticker and advances the hint after rename and reload',async({page})=>{
   await page.setViewportSize({width:320,height:568});
-  await visitVillage(page,{play:{eggs:[1,1,0],ready:1,cracks:2}});
+  await openPlay(page,{play:{eggs:[1,1,0],ready:1,cracks:2}});
   const tap=selector=>page.locator(selector).tap();
   const stickers=page.locator('.earned').filter({hasText:'Little Sprouts family'});
   await tap('.worldTabs [data-tab=stickers]');
@@ -426,7 +385,7 @@ test('a final crack celebrates one sticker and advances the hint after rename an
   await page.locator('#nickname').fill('<b>Snowdrop</b>');
   await tap('#naming button');
   await page.reload();
-  await tap('.worldTabs [data-tab=friends]');
+  await page.goto('/#friends');
   await expect(page.locator('.family.complete h3')).toContainText('Little Sprouts 3/3');
   await expect(page.locator('.family.complete [data-member] b')).toHaveText(['Pebble','Honey','<b>Snowdrop</b>']);
   await expect(page.locator('.nestHint')).toContainText('Silver · Cloud Hoppers');
@@ -435,7 +394,7 @@ test('a final crack celebrates one sticker and advances the hint after rename an
 });
 
 test('reunion eggs give supplies without another family celebration',async({page})=>{
-  await visitVillage(page,{play:{eggs:[6,6,6],ready:1,cracks:2}});
+  await openPlay(page,{play:{eggs:[6,6,6],ready:1,cracks:2}});
   await page.locator('.worldTabs [data-tab=care]').tap();
   await page.locator('[data-room=eggs]').tap();
   await page.locator('[data-do=crack]').tap();
@@ -445,16 +404,16 @@ test('reunion eggs give supplies without another family celebration',async({page
   await expect(page.locator('.earned').filter({hasText:'family'})).toHaveCount(6);
 });
 
-test('How to play stays available for a full village without changing progress or selection',async({page})=>{
-  await visitVillage(page,{stars:35,pets:[{food:10},{},{},{},{},{}],
+test('How to play stays available for all clubs without changing progress or selection',async({page})=>{
+  await openPlay(page,{stars:35,pets:[{food:10},{},{},{},{},{}],
     village:{levels:{fishing:1,flying:2,diving:3,dance:1}}});
   const saved=()=>page.evaluate(()=>localStorage['furby.world.v3']);
   const before=await saved();
   const help=page.getByRole('button',{name:'How to play',exact:true});
   const guide=page.getByRole('dialog',{name:'How to play'});
   await expect(page.locator('.buddy')).toHaveCount(6);
+  await page.locator('.worldTabs [data-tab=trips]').tap();
   await expect(page.locator('.trail')).toBeHidden();
-  await expect(page.locator('.requested')).toContainText('Feed');
   await help.press('Enter');
   await expect(guide).toContainText('Upgrade a club');
   await expect(guide).toContainText('Egg nest');
@@ -472,7 +431,7 @@ test('How to play stays available for a full village without changing progress o
 test('an idle offer can be dismissed or accepted and never collects on its own',async({page})=>{
   await page.setViewportSize({width:320,height:640});
   const name='M'.repeat(18);
-  await visitVillage(page,{stars:3,active:1,pets:[{name,visits:{tree:2},trips:2},{}]});
+  await openPlay(page,{stars:3,active:1,pets:[{name,visits:{tree:2},trips:2},{}]});
   const offer=page.locator('[data-offer=tree]');
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']));
   const before=await saved();
@@ -495,12 +454,13 @@ test('an idle offer can be dismissed or accepted and never collects on its own',
   await page.clock.runFor(25000);
   await expect(offer).toHaveCount(0);
   expect(await saved()).toEqual(sent);
+  await page.locator('.worldTabs [data-tab=trips]').tap();
   await page.locator('[data-step]').tap();
   expect((await saved()).village.bag.fruit).toBe(2);
 });
 
 test('friends show their own needs and greet returning residents',async({page})=>{
-  await visitVillage(page,{stars:24,pets:[{food:10},{clean:10},{energy:10},{sick:true},{away:true}]});
+  await openPlay(page,{stars:24,pets:[{food:10},{clean:10},{energy:10},{sick:true},{away:true}]});
   await expect(page.locator('.buddy em')).toHaveText(['🍎','🫧','💤','💊']);
   await page.clock.fastForward(11500);
   await page.locator('[data-choose="0"]').tap();
@@ -511,24 +471,15 @@ test('friends show their own needs and greet returning residents',async({page})=
   }
   await page.locator('.worldTabs [data-tab=friends]').tap();
   await page.locator('[data-visit="4"]').tap();
-  await page.locator('.worldTabs [data-tab=home]').tap();
+  await page.locator('.worldTabs [data-tab=play]').tap();
   await expect(page.locator('.bubble')).toHaveText('Pip says hi to Plum!');
   await page.clock.fastForward(4000);
   await expect(page.locator('.bubble')).toHaveText('Medicine, please!');
 });
 
-test('offers pause during a drag, in dialogs, off the map and with reduced motion',async({page})=>{
-  await visitVillage(page,{pets:[{trips:2,visits:{tree:2}}]});
+test('offers pause in dialogs, outside Play and with reduced motion',async({page})=>{
+  await openPlay(page,{pets:[{trips:2,visits:{tree:2}}]});
   const offer=page.locator('[data-offer]');
-  const buddy=page.locator('.buddy');
-  await buddy.hover();
-  await page.mouse.down();
-  await page.mouse.move(120,300,{steps:5});
-  await page.clock.fastForward(12000);
-  await expect(page.locator('.carried')).toBeVisible();
-  await expect(offer).toHaveCount(0);
-  await page.mouse.move(0,0);
-  await page.mouse.up();
   await page.locator('#settingsButton').tap();
   await page.clock.fastForward(12000);
   await expect(offer).toHaveCount(0);
@@ -537,14 +488,15 @@ test('offers pause during a drag, in dialogs, off the map and with reduced motio
   await page.clock.fastForward(12000);
   await expect(offer).toHaveCount(0);
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.locator('.worldTabs [data-tab=home]').tap();
+  await page.locator('.worldTabs [data-tab=play]').tap();
   await page.clock.fastForward(12000);
   await expect(offer).toHaveCount(0);
+  await page.locator('.worldTabs [data-tab=trips]').tap();
   await expect(page.locator('[data-step]')).toBeEnabled();
 });
 
-test('Caring and Music lover react differently in the same village without changing progress',async({page})=>{
-  await visitVillage(page,{stars:24,pets:[
+test('Caring and Music lover react differently in Play without changing progress',async({page})=>{
+  await openPlay(page,{stars:24,pets:[
     {hugs:5},{away:true},{away:true},{moves:{dance:3}},{sick:true}
   ]});
   const saved=()=>page.evaluate(()=>localStorage['furby.world.v3']);
@@ -563,7 +515,8 @@ test('Caring and Music lover react differently in the same village without chang
 });
 
 test('collecting a third trip gift unlocks Explorer for the helper who went',async({page})=>{
-  await visitVillage(page,{stars:3,pets:[{},{trips:2}],village:{trips:{tree:{helper:1,end:1}}}});
+  await openPlay(page,{stars:3,pets:[{},{trips:2}],village:{trips:{tree:{helper:1,end:1}}}});
+  await page.locator('.worldTabs [data-tab=trips]').tap();
   await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=collect]').tap();
   await expect(page.locator('#traitNews')).toContainText('Mochi unlocked Explorer!');
@@ -576,7 +529,7 @@ test('collecting a third trip gift unlocks Explorer for the helper who went',asy
 for (const [width,height] of [[320,640],[1024,768]]) {
   test('tapping a trait notice dismisses it without navigating at '+width+'px',async({page})=>{
     await page.setViewportSize({width,height});
-    await visitVillage(page,{pets:[{moves:{catch:2}}]});
+    await openPlay(page,{pets:[{moves:{catch:2}}]});
     const play=page.locator('[data-move=catch]');
     await play.tap();
     const notice=page.locator('#traitNews');
@@ -592,7 +545,7 @@ for (const [width,height] of [[320,640],[1024,768]]) {
 }
 
 test('the Games menu names the selected friend and shows All games only during play',async({page})=>{
-  await visitVillage(page,{stars:3,active:1,pets:[{},{}]});
+  await openPlay(page,{stars:3,active:1,pets:[{},{}]});
   await page.locator('#primary [data-page=games]').tap();
   const title=page.getByRole('heading',{name:'Play with Mochi'});
   const back=page.getByRole('button',{name:/All games/});
@@ -607,7 +560,7 @@ test('the Games menu names the selected friend and shows All games only during p
 
 test('a friend’s next hint, discovery and badge follow them through a visit and reload',async({page})=>{
   await page.setViewportSize({width:320,height:640});
-  await visitVillage(page,{stars:3,pets:[{name:'<img src=x>',moves:{catch:2}},{}]});
+  await openPlay(page,{stars:3,pets:[{name:'<img src=x>',moves:{catch:2}},{}]});
   const tap=selector=>page.locator(selector).tap();
   const card=page.locator('.friendCard').first();
   const news=page.locator('#traitNews');
@@ -615,7 +568,7 @@ test('a friend’s next hint, discovery and badge follow them through a visit an
   const mochi=page.locator('.friendCard').nth(1).locator('summary');
   await expect(card.locator('summary')).toContainText('Play catch once more');
   await expect(mochi).toContainText('Tap Group hug');
-  await tap('.worldTabs [data-tab=home]');
+  await tap('.worldTabs [data-tab=play]');
   await tap('[data-move=catch]');
   await expect(news).toContainText('<img src=x> unlocked Ball star!');
   await expect(news).toContainText('Throws a sparkling ball.');
@@ -627,7 +580,7 @@ test('a friend’s next hint, discovery and badge follow them through a visit an
   await tap('.worldTabs [data-tab=friends]');
   await tap('[data-visit="0"]');
   await expect(card.locator('summary')).toContainText('Ball star');
-  await expect(mochi).toContainText('Tap Hug under the map');
+  await expect(mochi).toContainText('Tap Hug in Play');
   await tap('[data-visit="0"]');
   await expect(mochi).toContainText('Tap Group hug');
   await tap('[data-friend="0"]');
@@ -635,7 +588,7 @@ test('a friend’s next hint, discovery and badge follow them through a visit an
   await tap('#naming button');
   await page.reload();
   await expect(news).toBeEmpty();
-  await tap('.worldTabs [data-tab=friends]');
+  await page.goto('/#friends');
   await expect(card.locator('b')).toHaveText('Poppy');
   await expect(card.locator('summary')).toContainText('Reach level 2');
   await card.locator('summary').tap();
@@ -645,7 +598,7 @@ test('a friend’s next hint, discovery and badge follow them through a visit an
 
 test('a poorly friend can find balm with an empty bag and still use free care on a phone',async({page})=>{
   await page.setViewportSize({width:320,height:640});
-  await visitVillage(page,{stars:3,pets:[{},{sick:true}],active:1});
+  await openPlay(page,{stars:3,pets:[{},{sick:true}],active:1});
   await expect(page.locator('.bubble')).toHaveText('Balm, please!');
   const bag=page.locator('.bag');
   await expect(bag.locator('[data-use]')).toHaveCount(6);
@@ -676,7 +629,7 @@ test('a poorly friend can find balm with an empty bag and still use free care on
 });
 
 test('another food meets the request without spending the preferred item or paying twice',async({page})=>{
-  await visitVillage(page,{pets:[{food:12}],village:{bag:{fruit:1,juice:2}}});
+  await openPlay(page,{pets:[{food:12}],village:{bag:{fruit:1,juice:2}}});
   await expect(page.locator('.bubble')).toHaveText('Fruit, please!');
   await expect(page.locator('[data-use=fruit]')).toContainText('Favourite');
   const juice=page.locator('[data-use=juice]');
@@ -690,18 +643,18 @@ test('another food meets the request without spending the preferred item or payi
   expect(s.today).toEqual(['food']);
 });
 
-test('two taps on shampoo do not feed the friend when the club guide returns',async({page})=>{
+test('two taps on shampoo do not feed the friend after their need clears',async({page})=>{
   await page.setViewportSize({width:375,height:667});
-  await visitVillage(page,{pets:[{clean:12}],village:{bag:{juice:1,shampoo:1}}});
+  await openPlay(page,{pets:[{clean:12}],village:{bag:{juice:1,shampoo:1}}});
   await page.evaluate(()=>document.fonts.ready);
   const button=page.locator('[data-use=shampoo]');
   await button.evaluate(el=>el.scrollIntoView({block:'center'}));
   const {x,y,width,height}=await button.boundingBox();
   const tap=()=>page.touchscreen.tap(x+width/2,y+height/2);
-  await expect(page.locator('.trail')).toBeHidden();
+  await expect(page.locator('.nursery .requested')).toBeVisible();
   await tap();
   await page.clock.runFor(130);
-  await expect(page.locator('.trail')).toBeVisible();
+  await expect(page.locator('.nursery .requested')).toBeHidden();
   await tap();
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']));
   const s=await saved();
@@ -710,12 +663,17 @@ test('two taps on shampoo do not feed the friend when the club guide returns',as
   expect(s.stars).toBe(1);
   expect(s.play.meal).toBe('');
   expect(Math.abs((await button.boundingBox()).y-y)).toBeLessThan(5);
-  await page.locator('[data-use=juice]').tap();
+  // A deliberate scroll can put another supply under that same finger.
+  const juice=page.locator('[data-use=juice]');
+  await juice.evaluate(el=>el.scrollIntoView({block:'center'}));
+  expect(Math.abs((await juice.boundingBox()).y-y)).toBeLessThan(5);
+  await tap();
   expect((await saved()).today).toEqual(['clean','food']);
 });
 
 test('the guide shows fruit for Fishing while the Orchard trip brings juice',async({page})=>{
-  await visitVillage(page,{});
+  await openPlay(page,{});
+  await page.locator('.worldTabs [data-tab=trips]').tap();
   await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=extra]').tap();
   const step=page.locator('[data-step]');
