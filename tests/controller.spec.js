@@ -2618,14 +2618,15 @@ test('Movie Theatre keeps the opening reaction when the download beats the pack 
   await page.getByRole('button',{name:'Movie Theatre'}).tap();
   await page.clock.runFor(100);
   await page.getByRole('button',{name:'Play Just Like Fire'}).tap();
-  await page.clock.runFor(100);
+  await expect(page.locator('.loadingFilm')).toContainText('Checking');
   expect(await page.evaluate(()=>moviesRequested.length)).toBe(1);
   const reactions=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19));
   expect(await reactions()).toEqual([]);
   await sendPackReply(page,[114,0,0,0,64,0,0,0,64]);
   await sendPackReply(page,[115,6,...new TextEncoder().encode('TU011010'),12,229,236,199,100,22,238]);
   await expect(page.locator('#cinema video')).toBeVisible();
-  expect(await reactions()).toEqual([[19,0,75,0,2,3]]);
+  // The mock Bluetooth write finishes asynchronously after playback starts.
+  await expect.poll(reactions).toEqual([[19,0,75,0,2,3]]);
 });
 
 test('Movie Theatre can cancel during a scan and falls back to video if Furby never replies',async({page})=>{
