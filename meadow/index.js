@@ -392,8 +392,11 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       aim=bounds(aim+velocity*dt);
       velocity*=Math.exp(-dt*5.6);
     }
-    const max=dt*24;
-    cam+=reduced.matches?aim-cam:clamp((aim-cam)*(1-Math.exp(-dt*11)),-max,max);
+    // Guided travel has a fixed destination. Keep its pace in real time
+    // even when the physics steps are capped on a slow device.
+    const panTime=visits.target?elapsed:dt;
+    const max=panTime*24;
+    cam+=reduced.matches?aim-cam:clamp((aim-cam)*(1-Math.exp(-panTime*11)),-max,max);
     const airborne=follow && p.action==='flying';
     const rise=airborne?clamp((p.y-level(p.x)-2)*.29,0,1.05):0;
     lift+=(rise-lift)*(1-Math.exp(-dt*8));
