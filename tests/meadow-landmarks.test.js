@@ -119,3 +119,38 @@ test('the supply, the extra item and the wrapped gift have separate trail hits',
     assert.ok(!pick(0,1.3,2.4)?.gift);
   }
 });
+
+test('each club grows wider, then taller, without disturbing earlier construction',()=>{
+  const scene=new T.Scene(),kit=shapes();
+  const {levels}=restore().village;
+  const destinations=clubs(scene,kit,levels);
+  for(const id of Object.keys(levels)){
+    const root=scene.getObjectByName(id);
+    function size(){
+      scene.updateMatrixWorld();
+      const bounds=new T.Box3();
+      root.traverseVisible(mesh=>{
+        if(mesh.isMesh)bounds.expandByObject(mesh);
+      });
+      return bounds.getSize(new T.Vector3());
+    }
+    levels[id]=1;
+    destinations.update(id);
+    const base=size();
+    levels[id]=2;
+    destinations.update(id,true);
+    const wings=root.getObjectByName('Level 2');
+    assert.ok(wings.scale.y<.1);
+    destinations.frame(.2,false);
+    assert.ok(wings.scale.y>.5);
+    destinations.frame(1.6,false);
+    const extended=size();
+    assert.ok(extended.x>base.x+1.25,id+' gains wings');
+    levels[id]=3;
+    destinations.update(id,true);
+    assert.equal(wings.scale.y,1);
+    destinations.frame(2,false);
+    assert.ok(size().y>extended.y+1.25,id+' gains a skyline');
+    assert.deepEqual(root.getObjectByName('Level 3').scale.toArray(),[1,1,1]);
+  }
+});

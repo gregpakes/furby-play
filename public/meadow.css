@@ -361,3 +361,13 @@
 .clubPrompt small {font-size:.91em}
 #meadow .clubPrompt button {margin:6px auto 0;background:#ffcf39;color:#45206f;padding:0 14px}
 @media(max-width:360px){.clubScore {font-size:14px;gap:6px;padding:6px 9px}}
+.clubRound[data-result=won] .clubPrompt {border-color:#ffdf58;background:#432077}
+@media(prefers-reduced-motion:no-preference) {
+  .clubRound[data-result] .clubPrompt {animation:showClubResult .46s ease-out}
+  .clubRound[data-result] [data-again] {overflow:hidden;animation:revealReplay .32s ease-out}
+  @keyframes revealReplay {
+    from {opacity:0;min-height:0;height:0;margin-top:0}
+    to {opacity:1;min-height:44px;height:44px;margin-top:6px}
+  }
+  @keyframes showClubResult {from {opacity:0;translate:0 10px}}
+}

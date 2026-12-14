@@ -155,7 +155,7 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
       hangOffset.set(p.x,p.y+gripHeight,trail(p.x)+p.d).sub(anchor);
       root.position.add(hangOffset);
       heldAt=p.time;
-    } else if(flying && !quiet && p.time-heldAt<.14) {
+    } else if(flying && !p.seated && !quiet && p.time-heldAt<.14) {
       // Carry the last swing into flight, then settle onto the throw arc.
       root.position.addScaledVector(hangOffset,1-(p.time-heldAt)/.14);
     } else heldAt=-Infinity;

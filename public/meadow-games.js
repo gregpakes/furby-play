@@ -9,6 +9,7 @@ const instructions={
 };
 const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
 export function meadowGames(root,state,scene,sound,save,signal,leave){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const canvas=root.querySelector('canvas');
   const hud=root.querySelector('.clubRound');
   const score=hud.querySelector('b'),detail=hud.querySelector('span');
@@ -24,6 +25,7 @@ export function meadowGames(root,state,scene,sound,save,signal,leave){
     root.classList.add('playingClub');
     hud.hidden=false;
     again.hidden=true;
+    delete hud.dataset.result;
     hud.dataset.club=id;
     const {s}=round;
     status.textContent=instructions[id][0];
@@ -50,6 +52,9 @@ export function meadowGames(root,state,scene,sound,save,signal,leave){
   function finish(s){
     release();
     const win=s.score===activities[s.id].goal;
+    // Lock the result once. Only the presentation clock runs from here on.
+    s.ending={time:0,won:win};
+    hud.dataset.result=win?'won':'lost';
     sound.cue(win?'prize':'dislike');
     if(win && friend.slot!==undefined){
       const item=places[s.id].item,bag=state.village.bag,old=bag[item];
@@ -59,12 +64,21 @@ export function meadowGames(root,state,scene,sound,save,signal,leave){
       status.textContent='You won! +'+stars+' ★ · +'+(bag[item]-old)+' '+item;
     } else status.textContent=win?'You won with '+friend.name+'!':
       {dance:'Beat finished',diving:'Out of air',flying:'Three missed hoops'}[s.id];
-    prompt.textContent='';
-    again.hidden=false;
+    prompt.textContent=win?'':{
+      dance:'Tap when the pad turns gold',
+      diving:'Steer around jellyfish to save air',
+      flying:'Try short taps to stay level'
+    }[s.id];
+    // Avoid a final tap starting another game under the same finger.
+    again.hidden=!reduced.matches;
   }
   function update(dt){
     const {s}=round;
-    if(s.finished && !again.hidden)return s;
+    if(s.ending){
+      s.ending.time+=dt;
+      if(again.hidden && (reduced.matches || s.ending.time>=1.15))again.hidden=false;
+      return s;
+    }
     const {id}=s,{goal,unit}=activities[id];
     if(id==='diving' && keys.size){
       let x=0,y=0;
@@ -75,7 +89,7 @@ export function meadowGames(root,state,scene,sound,save,signal,leave){
     if(id==='dance' && beat<s.beats.length && s.time>=s.beats[beat].at){
       sound.cue('beat',beat++);
     }
-    if(lastCount!==s.score+s.misses){
+    if(!s.finished && lastCount!==s.score+s.misses){
       lastCount=s.score+s.misses;
       sound.cue(s.hit?'shine':'dislike');
     }
@@ -101,6 +115,7 @@ export function meadowGames(root,state,scene,sound,save,signal,leave){
     canvas.setPointerCapture(e.pointerId);
     pointer=e.pointerId;
     steer(e);
+    if(round.s.finished)update(0);
   },{signal});
   canvas.addEventListener('pointermove',e=>{
     if(pointer===e.pointerId && round?.s.id==='diving')steer(e);
@@ -115,6 +130,7 @@ export function meadowGames(root,state,scene,sound,save,signal,leave){
     if(e.repeat)return;
     if(round.s.id==='diving' && arrows[e.key])keys.add(e.key);
     else round.press(e.key==='ArrowLeft'?-1:1,0);
+    if(round.s.finished)update(0);
   }
   window.addEventListener('keyup',e=>{
     if(!round)return;

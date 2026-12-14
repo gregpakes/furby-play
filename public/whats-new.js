@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${landmark('flying',3)}
+    <div><h4>Watch the clubs grow</h4>
+      Upgrade a club in <b>World</b> and watch new rooms, balloons, diving pods or speakers spring up.
+      Stay for the finish to see your friend celebrate a win or get ready to try again.
+    </div>
+  </section>
   <section>${landmark('dance',3)}
     <div><h4>Fly, dive and dance in World</h4>
       Hold a friend over an open club until the little ring fills, then steer through hoops, dodge jellyfish or tap to the beat.

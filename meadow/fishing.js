@@ -1,3 +1,4 @@
+import {starShower} from './star-shower.js';
 import * as T from 'three';
 import { pond, water, trail, deck } from './trail.js';
 
@@ -36,6 +37,9 @@ export function fishingSpot(scene,kit,levels){
     part(target,bud,0xffffde,1.09*Math.cos(a),1.09*Math.sin(a),.063,.079);
   }
 
+  const stars=starShower(spot,kit);
+  const hooked=new T.Vector3();
+  let facing;
   const fish=group(spot);
   const body=part(fish,round,0xff762f,0,0,0,.74,.46,.38);
   part(fish,round,0xffed94,0,-.19,.02,.61,.28,.36);
@@ -51,6 +55,10 @@ export function fishingSpot(scene,kit,levels){
   const colors=[0xad5727,0x00a9c7,0xffbe08];
   let phase='',age=0,duration,side,returning;
   function set(next,ms,direction,passes){
+    if(next==='caught' || next==='won'){
+      hooked.copy(fish.position);
+      facing=fish.rotation.y;
+    }
     phase=next;
     age=0;
     duration=ms/1000;
@@ -72,7 +80,9 @@ export function fishingSpot(scene,kit,levels){
     age+=dt;
     const t=quiet?0:age, bite=phase==='bite';
     const cx=pond-1.35,cz=.48;
-    const lift=quiet?1:Math.min(1,t/.6);
+    const win=phase==='won';
+    const lift=quiet?1:Math.min(1,t/(win?.95:.6));
+    stars(win && !quiet?t:0,cx+.9,water+1.26,cz+.2);
     const cast=phase==='waiting' && !quiet?Math.min(1,t/.64):1;
     const surface=water+(bite?.05:.33)+Math.sin(t*(bite?16:3))*.08;
     bob.position.set(tip.x+(cx-tip.x)*cast,
@@ -91,10 +101,15 @@ export function fishingSpot(scene,kit,levels){
       fish.rotation.y=side*(returning && phase==='swim' && progress<.5?-1:1)>0?Math.PI:0;
       fish.rotation.z=.13*Math.sin(t*9);
       fish.scale.setScalar(.85);
-    } else {
-      fish.position.set(cx+.67*lift,water+1.63+.53*lift+.78*Math.sin(lift*Math.PI),cz);
-      fish.rotation.set(0,0,1.02+.15*Math.sin(t*12));
-      fish.scale.setScalar(.93+.13*levels.fishing);
+    } else if(fish.visible){
+      // Lift from the actual hook point, then let the prize bob on the line.
+      const ease=lift*(2-lift);
+      fish.position.set(T.MathUtils.lerp(hooked.x,cx+.67,ease),
+        T.MathUtils.lerp(hooked.y,water+2.16+.13*Math.sin(t*3),ease)
+          +(win?1.46:.78)*Math.sin(lift*Math.PI),
+        T.MathUtils.lerp(hooked.z,cz,ease));
+      fish.rotation.set(0,facing*(1-ease),ease*(1.02+.15*Math.sin(t*12)));
+      fish.scale.setScalar(.85+ease*(.08+.13*levels.fishing));
     }
     const end=fish.visible?fish.position:bob.position;
     const points=line.geometry.attributes.position;

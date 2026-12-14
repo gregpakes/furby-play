@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {starShower} from './star-shower.js';
 import {clubSites,trail,level,pond,clamp} from './trail.js';
 
 // The player is the same articulated Meadow actor. Put the course at the
@@ -7,6 +8,7 @@ export function clubStage(scene,kit){
   const root=kit.group(scene);
   root.visible=false;
   const courses={};
+  const stars=starShower(root,kit);
   let player,course;
   function start(id,actor){
     player=actor;
@@ -36,9 +38,15 @@ export function clubStage(scene,kit){
     camera.updateMatrixWorld();
     scene.fog.near=depth+4;
     scene.fog.far=depth+50;
-    const pose=course.frame(s,quiet);
-    player.pose({time:s.time,x:s.x,d:-trail(pose.x??s.x),y:s.y,action:'idle',yaw:0,roll:0,
-      hop:0,squash:0,blink:0,delighted:s.hit && s.time<s.until?1:0,
+    const age=s.ending?.time ?? 0;
+    const time=quiet?0:s.time+age;
+    // Ease from the last playable pose into a looping idle pose.
+    const settle=s.ending?(quiet?1:T.MathUtils.smoothstep(age,0,1.12)):0;
+    const pose=course.frame(s,quiet,time,settle);
+    stars(s.ending?.won && !quiet?age:0,0,-.64,.14);
+    player.pose({time,x:s.x,d:-trail(pose.x??s.x),y:s.y,action:'idle',yaw:0,roll:0,
+      hop:0,squash:0,blink:Math.max(0,1-Math.abs(time%3.4-3)*12),
+      delighted:s.ending?Number(s.ending.won):Number(s.hit && s.time<s.until),
       seated:true,seatHeight:-1.74,size:.68,look:1,...pose},quiet,0,false);
   }
   return {start,stop,draw,get active(){return !!player;},
@@ -74,18 +82,27 @@ function skyCourse(root,kit){
       feather.rotation.z=-side*(1.69-n*.35);
     }
   }
-  return {model,frame(s,quiet){
+  return {model,frame(s,quiet,t,settle){
+    const age=s.ending?.time ?? 0;
     for(const [i,{x,y,result}] of s.gates.entries()){
       const {gate,rim}=gates[i];
-      gate.position.set(x,y,-.08);
-      gate.scale.setScalar(s.radius);
+      gate.visible=!s.ending || (!quiet && age<1.1);
+      gate.position.set(x-3.8*age,y,-.08);
+      gate.scale.setScalar(s.radius*(1-settle));
       gate.rotation.y=.44;
       rim.material=kit.material(result==='hit'?0x17e891:result==='miss'?0xe04966:0xffac16);
     }
-    clouds.forEach((c,i)=>c.position.x=(i*7.3+60-(quiet?0:s.time*.75))%30-15);
-    wings.position.set(s.x,s.y,-.16);
-    wings.rotation.x=quiet?0:.54*Math.sin(s.time*17);
-    return {action:'flying',y:s.y-.49,yaw:.55,roll:quiet?0:s.vy*.056,seatHeight:-30};
+    clouds.forEach((c,i)=>c.position.x=((i*7.3-t*.75)%30+30)%30-15);
+    const won=s.ending?.won;
+    const x=s.x*(1-settle);
+    const y=T.MathUtils.lerp(s.y,(won?.38:-.35)+.24*Math.sin(t*3),settle);
+    const size=.68+.38*settle;
+    wings.position.set(x,y,-.16);
+    wings.scale.setScalar(size/.68);
+    wings.rotation.x=quiet?0:.54*Math.sin(t*17);
+    return {action:'flying',x,size,y:y-.72*size,yaw:.55*(1-settle),
+      roll:quiet?0:s.vy*.056*(1-settle)+(won?Math.PI*2*settle:0)+.09*Math.sin(t*3)*settle,
+      seatHeight:-30};
   }};
 }
 
@@ -142,21 +159,27 @@ function reef(root,kit){
   const hazards=[jelly(0),jelly(1)];
   const mask=part(model,ring,0x8dfcff,0,0,.2,.73);
   const goal=part(model,ring,0x75f5e7,0,0,.15,.22);
-  return {model,frame(s,quiet){
-    const t=quiet?0:s.time;
+  return {model,frame(s,quiet,t,settle){
     school.position.x=quiet?0:(t*.8+11)%22-11;
+    pearl.visible=!s.ending;
     pearl.position.set(s.pearl.x,s.pearl.y,0);
     pearl.rotation.z=t*.88;
     bubbles.forEach((b,i)=>b.position.set(11*Math.sin(i*2.31)+.19*Math.cos(i+t),((i*3.34+t*.73)%24)-12,b.position.z));
     hazards.forEach((j,i)=>{
-      j.position.set(s.jellies[i].x,s.jellies[i].y,0);
+      // Drift out to the edges of the reef once collisions are over.
+      j.position.set(s.jellies[i].x+(i?1:-1)*settle*2.65,
+        T.MathUtils.lerp(s.jellies[i].y,1.6*Math.sin(t+i*2),settle),-settle);
       j.scale.y=1+.12*Math.sin(t*6+i);
     });
-    goal.visible=Math.hypot(s.target.x-s.x,s.target.y-s.y)>.6;
+    goal.visible=!s.ending && Math.hypot(s.target.x-s.x,s.target.y-s.y)>.6;
     goal.position.set(s.target.x,s.target.y,0);
-    mask.position.set(s.x,s.y,.13);
-    mask.material=kit.material(s.stung>s.time?0xff356d:0x99f1ff);
-    return {size:.58,y:s.y-.5,yaw:s.vx*.16,roll:quiet?0:-s.vx*.084,seatHeight:-30};
+    const x=s.x*(1-settle),y=T.MathUtils.lerp(s.y,.23+.33*Math.sin(t*2.3),settle);
+    const size=.58+.52*settle;
+    mask.position.set(x,y,.13);
+    mask.scale.setScalar(.73*size/.58);
+    mask.material=kit.material(!s.ending && s.stung>s.time?0xff356d:0x99f1ff);
+    return {x,size,y:y-.86*size,yaw:s.vx*.16*(1-settle),
+      roll:quiet?0:-s.vx*.084*(1-settle)+.14*Math.sin(t*2)*settle,seatHeight:-30};
   }};
 }
 
@@ -202,22 +225,31 @@ function stage(root,kit){
     part(disco,round,i%3?0xfff1b4:0xff51a9,.46*Math.sin(a),.15*Math.sin(a*3),.46*Math.cos(a),.07);
   }
   const notes=Array.from({length:12},()=>part(model,star,0xffffff,0,0,.19,.45,.45,.35));
-  return {model,frame(s,quiet){
-    const since=.48-(s.until-s.time);
+  return {model,frame(s,quiet,t,settle){
+    const since=.48-(s.until-t);
     const jump=quiet || !s.hit?0:Math.sin(Math.PI*clamp(since/.48,0,1));
-    disco.rotation.y=quiet?0:s.time*3;
+    disco.rotation.y=t*3;
+    const age=s.ending?.time ?? 0;
+    const won=s.ending?.won;
     for(const {pad,side,color} of lamps){
-      const lit=s.beats.some(n=>n.side===side && !n.result && Math.abs(n.at-s.time)<=s.window);
+      const lit=s.ending?won && !quiet && side*Math.sin(t*6)>0:s.beats.some(n=>n.side===side && !n.result && Math.abs(n.at-s.time)<=s.window);
       pad.material=kit.material(lit?0xffec3a:color);
       pad.scale.setScalar(lit?1.16:1);
     }
     notes.forEach((note,i)=>{
-      const beat=s.beats[i],left=beat.at-s.time;
-      note.visible=!beat.result && left<=1.34;
+      const beat=s.beats[i],left=beat.at-t;
+      note.visible=!beat.result && left<=1.34 && settle<1;
+      note.scale.setScalar(.45*(1-settle));
       note.position.set(beat.side*2.33,-1.08+left*3.4,.19);
       note.material=kit.material(Math.abs(left)<=s.window?0xffea39:colors[(beat.side+1)/2]);
     });
+    if(s.ending && age>=.48){
+      const bow=quiet?0:Math.sin(Math.PI*clamp((age-.48)/.8,0,1));
+      const sway=quiet?0:.12*Math.sin(t*4)*settle;
+      return {x:sway,y:-1.73,size:1.14,pitch:bow*.7,yaw:sway,roll:-sway,
+        action:'idle',seatHeight:-1.71};
+    }
     return {x:s.side*jump*.88,y:-1.73+jump*.76,size:1.14,yaw:s.side*jump*.56,
-      roll:-s.side*jump*.51,action:'walking',stride:s.time*9,seatHeight:-1.71};
+      roll:-s.side*jump*.51,action:'walking',stride:t*9,seatHeight:-1.71};
   }};
 }

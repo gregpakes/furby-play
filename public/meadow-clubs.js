@@ -96,7 +96,8 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     // This anchor is projected from the roof using the normal trail camera.
     const margin=Math.min(width/2,sign.offsetWidth/2+5);
     sign.style.left=Math.round(Math.max(margin,Math.min(width-margin,x)))+'px';
-    sign.style.top=Math.round(Math.max(60+sign.offsetHeight,Math.min(height-80,y)))+'px';
+    const space=height<=500 && width<=1000 && x>margin+64 && x+margin<width-162;
+    sign.style.top=Math.round(Math.max((space?8:60)+sign.offsetHeight,Math.min(height-80,y)))+'px';
     sign.style.visibility=x<0 || x>width?'hidden':'';
   }
   function show(id,travel=false){
@@ -151,7 +152,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
         const benefit=document.createElement('small');
         benefit.textContent=perk(level+1)+' · '+reward(level+1)+' per win';
         sign.append(benefit);
-      } else label(name+' · Lv '+level,'Hold a friend here to play',play);
+      } else label(name+' · Lv '+level,'',play);
       hint((game?.play || 'Go fishing')+' ›','Lv '+level+' · '+perk(level)+' · '+reward(level),play);
     }
   }
