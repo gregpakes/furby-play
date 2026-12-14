@@ -1,18 +1,15 @@
 // Friends live on the trail. Only an explicit call places the group at the camera.
 export function playground(view,land,buttons,still,positions,count) {
   const pals=buttons.map(node=>({node,body:node.firstElementChild,id:node.dataset.traveller}));
-  let flight, frame, last;
+  let flight, frame;
   const width=()=>land.clientWidth;
   const height=()=>view.clientHeight;
   const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
   const visible=p=>p.x>=view.scrollLeft && p.x<=view.scrollLeft+view.clientWidth;
   const direction=dx=>dx<0?'left':'right';
-  function draw(p,x,y=0,angle=0) {
+  function draw(p,x) {
     p.x=x;
-    p.y=y;
     p.node.style.left=100*x/width()+'%';
-    p.body.style.transform=y || angle ? `translateY(${-y}px) rotate(${angle}deg)` : '';
-    p.node.style.setProperty('--shade',String(Math.max(.18,1-y/height())));
   }
   // Anchor each friend's patch to its nearest landmark. Scale the offset on
   // rotation so friends standing together on a tablet also fit on a phone.
@@ -65,10 +62,30 @@ export function playground(view,land,buttons,still,positions,count) {
   function settle() {
     cancelAnimationFrame(frame);
     if (!flight) return;
+    flight.node.style.transform='';
+    flight.body.style.transform='';
+    flight.node.style.removeProperty('--shade');
     place(flight,freeSpot(flight,flight.x));
     flight.node.classList.remove('airborne');
     look(flight,interest(flight));
     flight=null;
+  }
+  // Continue at release velocity and decelerate to rest, without starting
+  // another ease-in. Pointer down cancels this on the very next frame.
+  function coast(speed,brakeTime=465) {
+    if (still() || Math.abs(speed)<.3) return;
+    settle();
+    const start=view.scrollLeft, w=view.clientWidth;
+    const velocity=clamp(speed,-w*.004,w*.004);
+    const distance=clamp(velocity*brakeTime/3,-w*.45,w*.45);
+    const duration=3*distance/velocity;
+    const released=performance.now();
+    function glide(now) {
+      const t=clamp((now-released)/duration,0,1);
+      view.scrollLeft=start+distance*(1-(1-t)**3);
+      if (t<1) frame=requestAnimationFrame(glide);
+    }
+    frame=requestAnimationFrame(glide);
   }
   function walk(p,dx) {
     if (still() || Math.abs(dx)<4) return;
@@ -78,7 +95,7 @@ export function playground(view,land,buttons,still,positions,count) {
     const path=Array.from({length:steps*2+1},(_,i)=>({
       translate:(dx*(i/(steps*2)-1))+'px '+(i%2?'-8%':'0')
     }));
-    p.node.animate(path,{duration:steps*175,easing:'ease-in-out'});
+    p.node.animate(path,{duration:steps*175,easing:'ease-in-out',composite:'add'});
   }
   function arrange(call=false) {
     settle();
@@ -125,6 +142,25 @@ export function playground(view,land,buttons,still,positions,count) {
     walk(p,x-p.x);
     draw(p,x);
   }
+  // A sparkle lasts 440ms and we emit at most one every 40ms. Reuse the
+  // same elements on subsequent throws, changing only transform and opacity.
+  const stars=[];
+  let cursor=0;
+  function sparkle(x,y) {
+    if (!stars.length) {
+      for (let i=0;i<12;i++) {
+        const star=document.createElement('i');
+        star.className='stardust';
+        land.append(star);
+        stars.push(star);
+      }
+    }
+    const star=stars[cursor++%stars.length];
+    star.animate([
+      {transform:`translate3d(${x}px,${y}px,0)`,opacity:1},
+      {transform:`translate3d(${x}px,calc(${y}px + 2vmin),0) scale(.1)`,opacity:0}
+    ],{duration:440});
+  }
   function toss(node,x,y,vx,vy) {
     if (still()) return;
     settle();
@@ -135,52 +171,64 @@ export function playground(view,land,buttons,still,positions,count) {
     node.classList.add('airborne');
     const h=height(), w=view.clientWidth, radius=node.offsetWidth/2;
     const floor=node.getBoundingClientRect().bottom-radius;
-    const gravity=h*4.4;
-    let speed=clamp(vx*1.25,-w*2.5,w*2.5);
+    const limit=width(), gravity=h*4.4;
+    let camera=view.scrollLeft;
+    let speed=clamp(vx*1.25,-w*2.25,w*2.25);
     let up=clamp(-vy+h*.52,h*.95,h*2.25);
-    let spin=0, bounces=0, trail=0;
-    draw(p,x+view.scrollLeft,clamp(floor-y,0,h*.66));
-    last=performance.now();
+    let spin=0, bounces=0, trail=0, last=performance.now();
+    let altitude=clamp(floor-y,0,h*.66);
+    p.x=x+camera;
+    node.style.left='0';
+    function render() {
+      node.style.transform=`translate3d(${p.x}px,0,0) translateX(-50%)`;
+      p.body.style.transform=`translate3d(0,${-altitude}px,0) rotate(${spin}deg)`;
+      node.style.setProperty('--shade',String(Math.max(.18,1-altitude/h)));
+    }
+    render();
     function move(now) {
       const dt=clamp((now-last)/1000,0,.04);
       last=now;
       up-=gravity*dt;
-      let x=p.x+speed*dt, y=p.y+up*dt;
-      if (x<radius || x>width()-radius) {
+      p.x+=speed*dt;
+      altitude+=up*dt;
+      if (p.x<radius || p.x>limit-radius) {
         speed*=-.74;
-        x=clamp(x,radius,width()-radius);
+        p.x=clamp(p.x,radius,limit-radius);
       }
-      if (y>floor-radius) {y=floor-radius;up=-Math.abs(up)*.55;}
-      if (y<0) {
-        y=0;
+      if (altitude>floor-radius) {altitude=floor-radius;up=-Math.abs(up)*.55;}
+      if (altitude<0) {
+        altitude=0;
         up*=-.53;
         speed*=.73;
         bounces++;
       }
       spin+=dt*(speed/w*350+Math.sign(speed)*120);
-      draw(p,x,y,spin);
-      // Keep a dead zone in the middle so short throws don't shake the view.
-      const screen=x-view.scrollLeft;
-      view.scrollLeft+=screen-clamp(screen,w*.3,w*.7);
-      if (now-trail>40 && y>10) {
-        const star=document.createElement('i');
-        star.className='stardust';
-        star.style.left=x+'px';
-        star.style.top=floor-y+'px';
-        land.append(star);
-        star.addEventListener('animationend',()=>star.remove(),{once:true});
+      // Ease the camera towards the outside of the central band. The speed
+      // limit prevents an instant jump when released near the screen edge.
+      const screen=p.x-camera;
+      const error=screen-clamp(screen,w*.4,w*.6);
+      const cap=w*2.65*dt;
+      const previous=camera;
+      camera=clamp(camera+clamp(error*(1-Math.exp(-dt*15)),-cap,cap),0,limit-w);
+      view.scrollLeft=camera;
+      render();
+      if (now-trail>40 && altitude>10) {
+        sparkle(p.x,floor-altitude);
         trail=now;
       }
       if (bounces<3) frame=requestAnimationFrame(move);
       else {
+        const angle=spin-360*Math.round(spin/360);
         settle();
-        p.body.animate([{rotate:'-12deg'},{rotate:'9deg'},{rotate:'0deg'}],{duration:240});
+        if (dt>0) coast((camera-previous)/(dt*1000),200);
+        p.body.animate([{rotate:angle+'deg'},{rotate:Math.sign(speed)*8+'deg'},{rotate:'0deg'}],
+          {duration:240,easing:'ease-out'});
       }
     }
     frame=requestAnimationFrame(move);
   }
   const wandering=setInterval(wander,2900);
-  return {arrange,arrive,greet,toss,settle,stop(){
+  return {arrange,arrive,coast,greet,toss,settle,stop(){
     clearInterval(wandering);
     settle();
     pals.forEach(p=>clearTimeout(p.glance));

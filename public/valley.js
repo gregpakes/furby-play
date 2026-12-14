@@ -96,6 +96,7 @@ export function playValley(root,state,connection,store,comfort,start,positions,o
   function centre(id,smooth=true) {
     motion.settle();
     focus=id;
+    edges();
     view.scrollTo({left:stop(id).offsetLeft-view.clientWidth/2,behavior:smooth && !still()?'smooth':'instant'});
   }
   function edges() {
@@ -119,13 +120,15 @@ export function playValley(root,state,connection,store,comfort,start,positions,o
     viewWidth=view.clientWidth;
     centre(focus,false);
     motion.arrange();
-    edges();
   });
   observer.observe(view);
   view.onscroll=()=>{
     if (trailWidth!==land.clientWidth || viewWidth!==view.clientWidth) return;
-    focus=nearest();
-    edges();
+    const next=nearest();
+    if (focus!==next) {
+      focus=next;
+      edges();
+    }
     if (!still()) verge.style.translate=(-view.scrollLeft*.25)+'px 0';
   };
   view.onfocusin=e=>{
@@ -418,13 +421,15 @@ export function playValley(root,state,connection,store,comfort,start,positions,o
       g.ghost.classList.add('carried');
       scene.append(g.ghost);
     }
-    g.ghost.style.left=e.clientX+'px';
-    g.ghost.style.top=e.clientY+'px';
-    if (!g.node.dataset.give) g.ghost.dataset.facing=dx<0?'left':'right';
     const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(g.node.dataset.give?'[data-traveller]':'[data-stop],[data-spring]');
-    g.target?.classList.remove('dropHere');
-    g.target=target;
-    target?.classList.add('dropHere');
+    g.ghost.style.translate=`calc(${e.clientX}px - 50%) calc(${e.clientY}px - 65%)`;
+    const facing=dx<0?'left':'right';
+    if (!g.node.dataset.give && g.ghost.dataset.facing!==facing) g.ghost.dataset.facing=facing;
+    if (g.target!==target) {
+      g.target?.classList.remove('dropHere');
+      g.target=target;
+      target?.classList.add('dropHere');
+    }
   };
   scene.onpointerup=e=>{
     const g=gesture;
@@ -436,9 +441,7 @@ export function playValley(root,state,connection,store,comfort,start,positions,o
         // Coast a short distance in the direction of a quick swipe.
         const first=e.timeStamp-g.samples.at(-1).timeStamp>120 ? e : g.samples[0];
         const speed=(first.clientX-e.clientX)/Math.max(24,e.timeStamp-first.timeStamp);
-        if (!still() && Math.abs(speed)>.3) view.scrollBy({
-          left:Math.sign(speed)*Math.min(view.clientWidth*.45,Math.abs(speed)*155),behavior:'smooth'
-        });
+        motion.coast(speed);
       }
       return;
     }

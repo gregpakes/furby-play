@@ -213,6 +213,8 @@ export function world(connection, light, navigate) {
     },petOnMap);
   }
   function explore() {
+    // Start the preview audio clock before a throw needs its first frame.
+    if (connection.state==='preview') enableSound();
     panorama=playValley(island,state,connection,store,comfort,viewpoint,trailPositions,(destination,id)=>{
       if (destination==='cinema') {
         navigate('entertainment');

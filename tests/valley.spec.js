@@ -84,11 +84,27 @@ test('a sideways fling travels with a trail and lands without sending a helper',
   const before=await page.locator('.viewfinder').evaluate(node=>node.scrollLeft);
   await page.mouse.move(box.x+box.width/2,y);
   await page.mouse.down();
-  await page.mouse.move(825,y-15,{steps:3});
+  // Sample the camera per frame, independent of how fast the test device runs.
+  await page.evaluate(()=>{
+    const view=document.querySelector('.viewfinder');
+    let last=view.scrollLeft;
+    window.maxCameraStep=0;
+    function sample() {
+      const x=view.scrollLeft;
+      window.maxCameraStep=Math.max(window.maxCameraStep,Math.abs(x-last)/view.clientWidth);
+      last=x;
+      if (document.querySelector('.airborne')) requestAnimationFrame(sample);
+    }
+    view.addEventListener('pointerup',()=>requestAnimationFrame(sample),{once:true});
+  });
+  await page.mouse.move(920,y-15,{steps:3});
   await page.mouse.up();
   await expect(page.locator('.airborne')).toBeVisible();
   await expect(page.locator('.stardust').first()).toBeVisible();
   await expect(page.locator('.airborne')).toHaveCount(0);
+  const maxStep=await page.evaluate(()=>window.maxCameraStep);
+  expect(maxStep).toBeGreaterThan(0);
+  expect(maxStep).toBeLessThan(.12);
   expect(await page.locator('.viewfinder').evaluate(node=>node.scrollLeft)).toBeGreaterThan(before);
   await expect(pip).toBeInViewport();
   await expect(page.locator('.workingPal')).toHaveCount(0);

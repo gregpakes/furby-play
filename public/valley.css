@@ -76,14 +76,14 @@ body.inValley {width:100%;padding:0;overflow:hidden}
 #panorama [data-stop] small:empty {display:none}
 #panorama .collectible small {background:#ff4a91;color:white;font-size:1.1em}
 .workingPal {position:absolute;right:12%;bottom:4%;width:min(26%,17dvh);pointer-events:none}
-#panorama [data-traveller] {width:min(var(--size),17dvh);bottom:14%;z-index:1}
+#panorama [data-traveller] {width:min(var(--size),17dvh);bottom:14%;z-index:1;transition:none}
 #panorama [data-traveller]::before {content:'';position:absolute;inset:79% 12% 2%;opacity:var(--shade,1);background:#55310a85;border-radius:50%;filter:blur(3px)}
 #panorama [data-traveller]>span {position:relative}
 #panorama [data-traveller].held {opacity:.22}
 #panorama [data-traveller].airborne :is(b,em) {visibility:hidden}
 #panorama [data-traveller][aria-pressed=false]:not(:hover,:focus-visible) b {visibility:hidden}
 #panorama [data-traveller][aria-pressed=true] b {bottom:-14%}
-#panorama:has(.toolbelt:not([hidden])) [data-traveller] {bottom:21%}
+#panorama:has(.toolbelt:not([hidden])) [data-traveller] {translate:0 -7dvh}
 #panorama [data-call],#panorama [data-tools] {position:absolute;bottom:var(--gap);width:clamp(48px,9vmin,80px);
   aspect-ratio:1;padding:0;box-shadow:var(--shadow);border-radius:34%;color:white;background:var(--purpleShell)}
 #panorama [data-tools] {right:var(--gap);font-size:clamp(26px,5vmin,46px)}
@@ -94,7 +94,7 @@ body.inValley {width:100%;padding:0;overflow:hidden}
   background:none;box-shadow:none;width:clamp(64px,14vmin,148px);aspect-ratio:1;touch-action:none}
 .valleyPlant {display:block;width:100%;aspect-ratio:1;background-image:url(valley/plants.webp);background-size:300% 200%;
   filter:drop-shadow(0 4px 2px #5030244d);pointer-events:none}
-.verge {display:flex;justify-content:space-around;align-items:end;position:absolute;bottom:-10dvh;width:125%;pointer-events:none}
+.verge {display:flex;justify-content:space-around;align-items:end;position:absolute;bottom:-10dvh;width:125%;pointer-events:none;will-change:translate}
 .verge .valleyPlant {width:18dvh}
 .verge .valleyPlant:nth-child(even) {width:20dvh}
 .drift,.stardust {position:absolute;border-radius:50%;width:1.4vmin;height:1.4vmin;background:#fffbe1;
@@ -104,8 +104,7 @@ body.inValley {width:100%;padding:0;overflow:hidden}
 [data-scene=bath] .drift,[data-scene=bloom] .drift,[data-scene=diving] .drift {width:4vmin;height:4vmin;border:2px solid white;
   background:radial-gradient(circle at 32% 28%,white 9%,#a3ffff50 13%,#dc86ff55);box-shadow:inset 0 -4px 3px #fff9}
 [data-scene=tree] .drift,[data-scene=nest] .drift {background:#ffe1ef;border-radius:80% 0;box-shadow:0 1px 2px #ff8697}
-.stardust {z-index:2;animation:twinkle .44s both;margin:-.7vmin}
-@keyframes twinkle {to {opacity:0;translate:0 2vmin;scale:.1}}
+.stardust {z-index:2;left:0;top:0;opacity:0;margin:-.7vmin}
 @media(prefers-reduced-motion:no-preference) {
   .drift {animation:valleyFloat 3.6s ease-in-out infinite}
   [data-scene=tree] .drift,[data-scene=nest] .drift {animation-name:valleyPetal}
@@ -117,7 +116,7 @@ body.inValley {width:100%;padding:0;overflow:hidden}
 #panorama [data-traveller][aria-pressed=true] b {background:#8742e8;color:white}
 #panorama [data-traveller] em {position:absolute;right:-4%;top:0;background:white;border-radius:50%;padding:4%;font-style:normal}
 #panorama em:empty {display:none}
-#panorama .carried {pointer-events:none;position:fixed;transform:translate(-50%,-65%);width:clamp(56px,16vmin,142px);z-index:4}
+#panorama .carried {pointer-events:none;position:fixed;left:0;top:0;width:clamp(56px,16vmin,142px);z-index:4}
 #panorama .dropHere {filter:drop-shadow(0 0 5px white) drop-shadow(0 0 9px #ffed30)}
 #panorama .valleyTop {position:absolute;top:var(--gap);left:var(--gap);right:var(--gap);display:flex;justify-content:space-between;pointer-events:none}
 #panorama .valleyTop button,#panorama [data-shift] {background:var(--purpleShell);color:white;pointer-events:auto;text-shadow:0 2px #56269e}
@@ -156,7 +155,7 @@ body.inValley {width:100%;padding:0;overflow:hidden}
 #panorama:has(.toolbelt [data-dismiss]) :is([data-tools],[data-call]) {visibility:hidden}
 #panorama [data-traveller] {min-width:44px}
 #panorama [data-traveller].airborne {pointer-events:none}
-#panorama [data-traveller].airborne>span {animation:none}
+#panorama [data-traveller].airborne>span:first-child {animation:none;transform-origin:center}
 #panorama [data-stop].dropHere b {background:#fff280}
 #panorama [data-stop].dropHere::before {content:'';position:absolute;inset:0;
   background:radial-gradient(ellipse,#fff9a85e,transparent 70%);border:4px dashed #fff9cc;border-radius:50%}
@@ -168,6 +167,7 @@ body.inValley {width:100%;padding:0;overflow:hidden}
 #panorama .valleySpark {position:absolute;left:45%;top:0;font-size:2em;animation:giftRise 1s forwards;pointer-events:none}
 @keyframes giftRise {to {translate:0 -120%;opacity:0}}
 @media(prefers-reduced-motion:no-preference) {
+  #panorama [data-traveller]:not(.airborne) {transition:translate .2s ease-out}
   #panorama [data-traveller]>span:not(.valleySpark) {animation:valleyIdle 3s ease-in-out infinite;animation-delay:inherit;transform-origin:50% 92%}
   #panorama .workingPal {animation:valleyHelp 1.5s ease-in-out infinite;transform-origin:center bottom}
   #panorama .collectible small {animation:valleyHelp .85s ease-in-out infinite}
@@ -198,14 +198,14 @@ body.inValley {width:100%;padding:0;overflow:hidden}
   #panorama:has(.toolbelt:not([hidden])) [data-tools] {bottom:calc(var(--gap) + min(18vw,15dvh))}
   #panorama .toolbelt [data-give] span {display:none}
   #panorama .toolbelt button[data-give] {width:14.8vw;max-width:58px;flex-direction:column;gap:0;line-height:1;padding:1px}
-  #panorama.caring [data-traveller] {bottom:max(22%,116px)}
+  #panorama.caring .lakeside [data-traveller] {translate:0 min(-8dvh,calc(14dvh - 116px))}
   #panorama.caring [data-traveller] b {visibility:hidden}
   #panorama.caring [data-shift] {visibility:hidden}
   #panorama .toolbelt button:not(:has(.valleyKit)) {padding:4px 7px;font-size:13px;min-height:44px}
 }
 
 @media(max-height:500px) {
-  #panorama.caring [data-traveller] {bottom:21%}
+  #panorama.caring .lakeside [data-traveller] {translate:0 -6dvh}
   #panorama.caring .toolbelt button[data-give] {width:46px}
   #panorama .toolbelt:has([data-dismiss]) {bottom:5px}
   #panorama .toolbelt button:not(:has(.valleyKit)) {padding-inline:4px}

@@ -6,7 +6,7 @@ export const updates = `
   <section>${landmark('tree')}
     <div><h4>Explore Play Valley</h4>
       Swipe through twelve places in <b>Play Valley</b> and watch friends turn to look at each other.
-      Flick one down the trail, then swipe back to find the others or tap the portrait to call them over!
+      Flick one down the trail for a smoother ride, then swipe back or tap the portrait to call the others over!
     </div>
   </section>
   <h3><time datetime="2026-12-13">13 December 2026</time></h3>
