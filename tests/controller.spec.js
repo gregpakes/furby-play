@@ -3151,3 +3151,32 @@ test('shower requests are spaced per dirty friend and alternate between built-in
   await expect.poll(()=>spoken(page)).toContainEqual([56,0,0,1]);
   expect((await spoken(page)).filter(w=>w[0]===56 && w[1]===0)).toHaveLength(2);
 });
+
+test('the World Toilet recognises an existing pickup or a fresh grip and still waits for a separate squeeze',async({page})=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:540,height:390});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(()=>localStorage.setItem('furby.world.v3',JSON.stringify({play:{meal:'snack'}})));
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow');
+  const panel=view.locator('.meadowToilet');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  await page.keyboard.press('u');
+  await page.keyboard.press('u');
+  await expect(panel).toContainText('Lift Furby');
+  await page.evaluate(()=>report([33,0,0,64,1]));
+  await expect(panel).toContainText('squeeze a side');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('u');
+  await expect(panel).toContainText('squeeze a side');
+  await page.evaluate(()=>report([33,0,0,0,1]));
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('u');
+  await expect(panel).toContainText('Lift Furby');
+  await page.evaluate(()=>{report([33,0,4,0,1]);report([33,0,4,0,1]);});
+  await expect(panel).toContainText('squeeze a side');
+  await page.evaluate(()=>report([33,0,12,0,1]));
+  await expect(panel).toContainText('Rainbow!');
+});

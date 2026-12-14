@@ -469,6 +469,11 @@ export class Furby {
       signal.addEventListener('abort', finish, {once:true});
     });
   }
+  // A pickup can arrive before the Toilet opens. Read the latest contact
+  // without replaying it as a new squeeze or a second lift in another game.
+  get holding() {
+    return !!this.#session?.held?.some(part=>part==='lift' || part==='side' || part==='tummy');
+  }
   get readsTouches() { return !!this.#session?.onTouch; }
   watchTouches(onTouch, onPose) {
     const session = this.#session;

@@ -280,17 +280,16 @@ test('the hillside Toilet keeps a surprise across reloads and pays out once on a
     await expect(panel).toBeVisible();
   }
   await visit();
+  await expect(panel).toContainText('Tap Apple in the Food Cannon, then tap the red handle');
   await panel.getByRole('button',{name:'Food Cannon'}).tap();
   await expect(title).toHaveText('Food Cannon');
-  await canvas.tap({position:{x:270,y:199}});
+  await expect(view.locator('.meadowCounter')).toBeVisible();
   await view.locator('[data-treat=chilli]').tap();
   await view.locator('[data-meadow=fire]').tap();
   await view.getByRole('button',{name:'Pull tail'}).tap();
   await expect.poll(async()=>(await save())?.play.meal,{timeout:12000}).toBe('chilli');
-  await view.locator('[data-meadow=exitCannon]').tap();
-  await shortcut(page,'left');
+  await view.locator('[data-toilet]').tap();
   await expect(title).toHaveText('Toilet');
-  await canvas.tap({position:{x:270,y:145}});
   await expect(panel).toContainText('Help Furby go');
   await canvas.tap({position:{x:270,y:195}});
   await expect(panel).toContainText('Fireball');
@@ -427,6 +426,13 @@ test('Screen and With Furby tips follow all nine stops without blocking the trai
     await expect(hints).toBeInViewport({ratio:1});
     await expect(hints).toHaveCSS('pointer-events','none');
   }
+  await page.keyboard.press('u');
+  await expect(view.locator('strong')).toHaveText('Toilet');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.keyboard.press('u');
+  await expect(hints).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(hints).toBeVisible();
 });
 
 test('Cleaning Station applies overnight cleanliness loss on entry without opening a friend card',async({page})=>{
@@ -637,4 +643,37 @@ test('tap a trail friend to inspect and care for just that friend, including on 
   await page.mouse.click(12,155);
   await expect(card).toBeHidden();
   expect(await save()).toEqual(s);
+});
+
+test('a guest can eat, return to the Toilet and flush without using a saved meal',async({page})=>{
+  test.setTimeout(90000);
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({play:{meal:'chilli',flush:true}})),worldKey);
+  await page.goto('/#meadow');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  const panel=view.locator('.meadowToilet');
+  await page.keyboard.press('n');
+  await page.keyboard.press('u');
+  await page.keyboard.press('u');
+  await expect(panel).toContainText('Hungry!');
+  await panel.getByRole('button',{name:'Food Cannon'}).tap();
+  await serve(page,'melon');
+  await expect(view.locator('.meadowCounter')).toContainText('Press the tongue');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('u');
+  await page.keyboard.press('u');
+  await expect(panel).toContainText('Finish the Melon game');
+  await panel.getByRole('button',{name:'Food Cannon'}).tap();
+  await expect(view.locator('.meadowCounter')).toContainText('Press the tongue');
+  await view.locator('[data-again]').tap();
+  await serve(page,'apple');
+  await view.locator('[data-toilet]').tap();
+  await expect(panel).toContainText('Help Furby go');
+  await panel.locator('[data-use]').tap();
+  await expect(panel).toContainText('Rainbow!');
+  await panel.locator('[data-use]').tap();
+  await expect(panel).toContainText('All clean!');
+  await expect(view.locator('output')).toHaveText('0');
+  expect(await meal(page)).toMatchObject({meal:'chilli',flush:true});
 });
