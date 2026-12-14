@@ -50,9 +50,15 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
   let visitor=0,pickedUp=false,wasTravelling=false;
+  let reaction,tailPending=false;
   const travelling=()=>['approach','depart'].includes(members[current].destination);
+  function cancelReaction() {
+    reaction=null;
+    tailPending=false;
+  }
   function choose(index) {
     if (index===current && members[index].p===p) return;
+    cancelReaction();
     members[current].cancelJourney();
     current=index;
     ({p,walk,greet,hold,launch}=members[index]);
@@ -160,11 +166,18 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     if(Object.values(village.trips).some(t=>t.helper===cast[current].slot))return;
     members[current].walk(x===pond?pond+2.95:x-2.65,.55,'errand');
   }
+  function frameReaction() {
+    // A long pan can outlast the entire pose. Cut to an off-screen friend
+    // before the first frame, keeping any existing walk or flight in follow.
+    if (!follow) focus(p.x);
+    if (Math.abs(feet().x-w/2)>w*.4) cam=aim=p.x;
+  }
   function browse(x) {
     members[current].cancelJourney();
     focus(x);
   }
   function visit(x,open,earlyPickup=false) {
+    cancelReaction();
     pickedUp=earlyPickup;
     focus(x);
     // Shortcuts can start anywhere in World. Cut to the destination
@@ -190,6 +203,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     // Travel and selection don't interrupt the last part of a bite. The
     // snack keeps its original recipient even when switching quickly.
     if (food.busy && !['left','right','next','find'].includes(id)) return;
+    cancelReaction();
     dirty=true;
     if (id==='left'||id==='right') {
       const i=clamp(nearest(aim)+(id==='left'?-1:1),0,stops.length-1);
@@ -218,7 +232,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
       if(Math.abs(cam-cannonX)<2)visit(cannonX,openCannon);
       else browse(cannonX);
     }
-    else if (id==='hug') {focus(p.x);greet();}
+    else if (id==='hug') {frameReaction();greet();}
     else if (id==='apple') {walk(tree+.82,.12,'apple');follow=true;}
     else if (id==='pond') {walk(pond,.14,'swim');follow=true;}
     else if (id==='bounce') {
@@ -348,6 +362,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
       }
       return;
     }
+    cancelReaction();
     screenTap=friendTap=false;
     placeTap=null;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -493,11 +508,12 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     }
     // Reduced motion leaves the audience still. Let the native video play
     // without repainting the entire theatre behind each frame.
-    if (reduced.matches && !dirty && !cannon.moving && !loo.moving && (inRoom() ||
+    if (reduced.matches && !dirty && !reaction && !cannon.moving && !loo.moving && (inRoom() ||
         (!gesture && !follow && lift<.001 && !food.busy && members.every(({p})=>
           p.action==='idle' && !p.delighted && p.squash<.001)))) return;
     if (!prepareFrame(elapsed)) return;
     dirty=false;
+    if (reaction && (reaction.age+=dt)>=reaction.duration) reaction=null;
     // Substeps keep collisions stable when a frame runs late.
     for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches);
     if (follow) {
@@ -570,7 +586,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
           continue;
         }
         const interest=i===current && look?look:Math.sin(p.time*1.16)*.55;
-        actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current);
+        actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current,i===current?reaction:null);
       }
     }
     sparkles(p,dt,reduced.matches || inRoom());
@@ -586,6 +602,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     invite(id){invite(clubSites[id]);},
     player(){return cast[current];},
     game(id,player){
+      cancelReaction();
       const i=cast.indexOf(player);
       focus(clubSites[id]);
       cam=aim;
@@ -598,6 +615,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     gamePoint(q){return course.point(q,w,h);},
     endGame(){course.stop();positionCamera();dirty=true;},
     cast(slot,guest){
+      cancelReaction();
       focus(pond);
       const i=guest?cast.indexOf(guest):cast.findIndex(friend=>friend.slot===slot);
       if(i>=0)members[i].walk(pond+2.95,.33,'errand');
@@ -622,6 +640,19 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
       dirty=true;
     },
     redraw(){dirty=true;},
+    // A brief expression overlays the selected friend's movement without
+    // replacing a walk, cancelling a bite or changing the flight path.
+    react(part) {
+      // Bluetooth reports a hold later, even if the pull began in Help
+      // or with another friend. Only extend a pull accepted on this trail.
+      if (part==='heldTail' && !tailPending) return false;
+      if (part==='tail' || part==='heldTail') tailPending=false;
+      if (gesture || stopped || paused || inRoom() || travelling() || food.busy) return false;
+      if (part==='tail') tailPending=true;
+      frameReaction();
+      reaction={part,age:0,duration:part==='rock'||part==='heldTail'?1.8:1.2};
+      return true;
+    },
     visit(place,index,earlyPickup) {
       if (gesture) release({pointerId:gesture.id});
       food.reset();
@@ -696,6 +727,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
       if (paused===value || stopped) return;
       paused=value;
       if (paused) {
+        cancelReaction();
         bath.cancel();
         cancelAnimationFrame(frame);
         if (gesture) release({pointerId:gesture.id});

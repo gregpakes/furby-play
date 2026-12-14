@@ -84,7 +84,7 @@ Hold a friend over another open club to play, or tap the club and choose its pla
 - **Diving** — Tap or drag to swim, or use the arrow keys. Find five pearls before running out of air. Each jellyfish sting costs three seconds. Upgrades raise your air supply from 18 to 24 to 30 seconds.
 - **Dance** — Tap to start. Tap the left or right half of the screen or press the matching arrow when a star reaches its pad. Hit eight of twelve beats. Each upgrade gives you another 50 ms on either side of the beat.
 
-Follow the **Screen** tips along the trail and in **Care**. **With Furby** shows what a connected toy can do. When touch reports are available, the label changes to **Furby**. On the trail, press the tongue to feed, pat the head or tummy to hug, wiggle the antenna to bounce or lift Furby to toss your friend. The tips change inside each activity.
+Follow the **Screen** tips along the trail and in **Care**. **With Furby** shows what a connected toy can do. When touch reports are available, the label changes to **Furby**. On the trail, press the tongue to feed, pat the head to hug, wiggle the antenna to bounce or lift Furby to toss your friend. The tips change inside each activity.
 
 Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your friend to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
 
@@ -95,6 +95,8 @@ From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or
 ![Movie Theatre with the meadow friends watching the screen](docs/meadow-theatre.webp)
 
 Tap a friend or the name in the backpack on phones, or below **Home** on larger screens, to choose who plays next. Look for the golden ring at their feet. Tap the target (**Find**) to locate them or the horn (**Call**) to gather everyone.
+
+With **Connect Furby**, tickle your toy’s tummy to make the selected friend giggle, squeeze a side for a snuggle or pull the tail for a toot. Try gently tilting, rocking, shaking or turning the toy upside down. The friend with the golden ring reacts, even if they’re a guest. With reduced motion, watch for their antenna to light up and their name to appear.
 
 Tap a friend on the trail, or press **I** for the selected friend. Their card shows **Fullness**, **Happiness**, **Cleanliness**, **Energy** and friendship level. Give them their favourite food or a nap. Guests can play too, without changing a resident’s progress.
 
