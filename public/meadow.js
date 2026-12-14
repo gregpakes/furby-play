@@ -172,7 +172,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <p>Bounce from a mushroom into Lily Pond to earn Egglets. Tap the Egglet count to visit the Egg Machine. Spend ${eggCost} Egglets, lay the egg and tap the shell three times.</p>
       <p>One stop left of Apple Orchard, tap the Library to look up Furbish words and try Practice.</p>
       <p>Past the Egg Machine, tap the shower at the Cleaning Station. Turn the dial, rub in shampoo, scrub with the toothbrush and aim the hairdryer. Keep the real Furby dry.</p>
-      <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
+      <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails too!</p>
+      <p>At Rainbow Ridge, tap or swipe the colours to make music. Drop a Furbling on the rainbow to slide. Hold the golden star for a dance party!</p>
       <p>Tap the name to switch Furblings. Use Find to locate them or Call to gather everyone. Guests don’t earn stars or Egglets.</p>
       <button data-meadow="sound"></button>
       <div class="meadowOptions">
@@ -330,6 +331,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   let reading=false;
   function openLibrary() {
     if (reading || watching || counter.active || loo.active || hatchery.active || profile.active || !station.hidden || !panel.hidden) return;
+    stopRidge();
     reading=true;
     // Direct links can open and close before the renderer has loaded.
     if (!scene) startAtLibrary=true;
@@ -418,7 +420,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   }
   showView();
   document.body.classList.add('inMeadow');
-  root.addEventListener('pointerdown',sound.start,{signal});
+  root.addEventListener('pointerdown',sound.start,{signal,capture:true});
   root.addEventListener('click',sound.start,{signal,capture:true});
   function say(text,delay=2100) {
     clearTimeout(toast);
@@ -465,14 +467,45 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       tummy:'tummy',side:'side',tail:'tail',heldTail:'heldTail'}[kind];
     if (voice) connection.toy.respond(voice,signal);
   }
+  let ridge;
+  function stopRidge() {
+    ridge?.voice.abort();
+    ridge?.light?.abort();
+    ridge=null;
+  }
+  signal.addEventListener('abort',stopRidge,{once:true});
+  function ridgeCue(kind,index) {
+    const stripe=kind==='beat'?[0,2,3,5,4,3,2,1,0,2,4,5,3,2,1,0][index]:index;
+    if(kind!=='party')sound.cue(kind,stripe);
+    if(connection.state!=='connected')return;
+    const {toy}=connection;
+    // Only this visit owns these queued reactions. A previous note may still
+    // be finishing when the player comes back and starts another one.
+    const session=ridge??={voice:new AbortController(),singing:false};
+    const voice=session.voice.signal;
+    if(kind==='party')return toy.respond('danceMove',voice);
+    if(kind==='slide')return toy.respond('giggle',voice);
+    // Discard superseded colours independently of the song.
+    session.light?.abort();
+    session.light=new AbortController();
+    light([0,2,3,4,5,7][stripe],session.light.signal);
+    if(kind==='beat') {
+      if(index===7 || index===13)toy.respond(index===7?'beatbox':'cheer',voice);
+    } else if(!session.singing && !toy.vocalDelay) {
+      session.singing=true;
+      toy.note([0,1,2,4,5,7][stripe],voice).finally(()=>session.singing=false);
+    }
+  }
   function locationChanged(title,index,length) {
-    sound.location(index);
+    if(title!=='Rainbow Ridge')stopRidge();
+    sound.location(title);
     root.querySelector('strong').textContent=title;
     trailHints();
     root.querySelector('[data-meadow=left]').disabled=index===0;
     root.querySelector('[data-meadow=right]').disabled=index===length-1;
   }
   function help(show) {
+    if(show)stopRidge();
     panel.hidden=!show;
     sound.pause(paused || show);
     scene?.pause(paused || show);
@@ -521,6 +554,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     clubs.stop();
     if (!station.hidden) closeBath();
     if (hatchery.active) hatchery.close();
+    stopRidge();
     sound.silence();
     scene?.stop();
     scene=null;
@@ -639,12 +673,12 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     if(exit && e.detail && exit===sceneryExit(e.target))exit();
   },{signal});
   // Change the version when the interface between World and the cached
-  // renderer changes. Version 11 includes cottages and the club games.
-  import('./meadow.min.js?v=11').then(({start})=>{
+  // renderer changes. Version 12 supports both club games and Rainbow Ridge gestures.
+  import('./meadow.min.js?v=12').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
       signs,counts:lights(),openCottages,
-      startAtLibrary,reading,openLibrary,report,locationChanged,travelChanged:trailHints,selectionChanged,placeThoughts,view,
+      startAtLibrary,reading,openLibrary,report,locationChanged,travelChanged:trailHints,selectionChanged,placeThoughts,view,ridgeCue,stopRidge,
       openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       village:state.village,visits:clubs,
@@ -727,6 +761,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       lastNotice=notice.textContent;
       if (paused!==value) {
         paused=value;
+        if(paused)stopRidge();
         refreshMeters();
       }
       if(!value){

@@ -86,7 +86,11 @@ Hold a Furbling over another open club to play, or tap the club and choose its p
 
 Follow the **Screen** tips along the trail and in **Care**. **With Furby** shows what a connected toy can do. When touch reports are available, the label changes to **Furby**. On the trail, press the tongue to feed, pat the head to hug, wiggle the antenna to bounce or lift Furby to toss your Furbling. The tips change inside each activity.
 
-Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your Furbling to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
+Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your Furbling to a bouncy mushroom on the path. With reduced motion enabled, the sails turn a single step.
+
+At **Rainbow Ridge**, tap a stripe to light it up and play a note, or sweep across the colours to leave a sparkling tune. Drop a Furbling onto either side of the rainbow for a slide. Furblings also take turns sliding on their own. Tap the golden star for sparkles or hold it to gather everyone for a dance party.
+
+A connected Furby lights its antenna to match the colours, sings along when its voice is free, giggles on the slide and joins the dance. **World sounds** controls the on-screen music. With reduced motion enabled, Furblings skip straight to their landing or party poses and take no automatic rides.
 
 The camera starts on **Wide**. On phones choose **Help** in the backpack, or tap **?** on larger screens, to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
 

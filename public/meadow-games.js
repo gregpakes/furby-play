@@ -88,7 +88,7 @@ export function meadowGames(root,state,scene,sound,save,signal,leave){
     }
     round.step(dt);
     if(id==='dance' && beat<s.beats.length && s.time>=s.beats[beat].at){
-      sound.cue('beat',beat++);
+      sound.cue('danceBeat',beat++);
     }
     if(!s.finished && lastCount!==s.score+s.misses){
       lastCount=s.score+s.misses;

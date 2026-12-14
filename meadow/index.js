@@ -6,9 +6,10 @@ import { clubs } from './clubs.js';
 import { clubStage } from './club-stage.js';
 import { fishingSpot } from './fishing.js';
 import { clubSites, level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt, inPond,
-  millX, libraryX, eggX, cannonX, toiletX, bathX, theatreX, gripHeight, treeDepth, cottages, doorstep, playground, orchardCap, pondSpring } from './trail.js';
+  ridgeX, millX, libraryX, eggX, cannonX, toiletX, bathX, theatreX, gripHeight, treeDepth, cottages, doorstep, playground, orchardCap, pondSpring } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { theatre } from './theatre.js';
+import { rainbow } from './rainbow.js';
 import { company } from './company.js';
 import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
@@ -19,7 +20,7 @@ import { bathWalk } from './bath-walk.js';
 import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{signs,counts,openCottages,report,locationChanged,travelChanged,selectionChanged,placeThoughts,view,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery,village,visits}) {
+export function start(canvas,cast,{signs,counts,openCottages,report,locationChanged,travelChanged,selectionChanged,placeThoughts,view,ridgeCue,stopRidge,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery,village,visits}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -29,11 +30,20 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
   renderer.shadowMap.autoUpdate=false;
   renderer.shadowMap.needsUpdate=true;
   renderer.shadowMap.type=T.PCFShadowMap;
-  const scene=new T.Scene(), camera=new T.PerspectiveCamera(33,1,.1,150);
+  // Keep the far side of the sky sphere visible after a portrait dolly.
+  const scene=new T.Scene(), camera=new T.PerspectiveCamera(33,1,.1,220);
   const sparkles=flightTrail(scene,camera);
   const kit=shapes();
   const group=company(cast.length,event);
   const {members,step,gather}=group;
+  const ridge=rainbow(members,(kind,index)=>{
+    if(kind==='landing') {
+      const p=members[index].p;
+      event('land',index);
+      for(const m of members)if(m.p.action==='idle' && m.p!==p && Math.abs(m.p.x-p.x)<6)
+        m.notice(p.x,trail(p.x)+p.d,true);
+    } else ridgeCue(kind,index);
+  });
   // Only build a plush model the first time this friend comes out.
   const models=new Map();
   const key=m=>m.slot ?? m.name;
@@ -149,9 +159,9 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     return true;
   }
   function positionCamera() {
-    scene.fog.near=depth+2;
-    scene.fog.far=depth+55;
-    frameTrail(camera,cam,depth,lift);
+    const distance=frameTrail(camera,cam,depth,lift);
+    scene.fog.near=distance+2;
+    scene.fog.far=distance+55;
   }
   function project(x,y,z) {
     projected.set(x,y,z).project(camera);
@@ -168,6 +178,8 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     return closest;
   }
   function focus(x) {
+    // Cancel pending Bluetooth writes as soon as navigation starts.
+    if(x!==cam && Math.abs(x-ridgeX)>=4)stopRidge();
     dirty=true;
     follow=false;
     velocity=0;
@@ -183,6 +195,10 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     const door=cottages[index];
     const order=next.map(m=>cast.findIndex(old=>key(old)===key(m)));
     cancelReaction();
+    // Rides use cast indices. Finish them before a cottage visit or hatch
+    // can put another Furbling in the same slot.
+    ridge.stop();
+    stopRidge();
     // A snack already in flight must never feed a replacement in the same slot.
     members[current].cancelJourney();
     food.reset();
@@ -242,6 +258,9 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     focus(x);
   }
   function visit(x,open,earlyPickup=false) {
+    // The player can touch the rainbow and enter the Cleaning Station without
+    // moving the camera far enough to change the current place.
+    if(x!==ridgeX)stopRidge();
     cancelReaction();
     pickedUp=earlyPickup;
     focus(x);
@@ -313,6 +332,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
   function hit(q) {
     let distance=Infinity,index=-1;
     for (const [i,{p}] of members.entries()) {
+      if(p.action==='sliding')continue;
       const z=trail(p.x)+p.d;
       const a=project(p.x,p.y,z), b=project(p.x,p.y+1.78,z);
       const r=Math.max(26,(a.y-b.y)*.54);
@@ -369,7 +389,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
 
     // Refine the tap on the hillside. A flat plane would overshoot it at a shallow angle.
     if (ray.ray.direction.y>-.06) return;
-    let near=0,far=depth+25;
+    let near=0,far=camera.position.z+25;
     for(let i=0;i<14;i++) {
       const distance=(near+far)/2;
       const hit=ray.ray.at(distance,projected);
@@ -385,6 +405,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     // Ears can extend beyond the body hit area. Give the visible tip a
     // small touch target without enlarging the target for a food drop.
     for(const [i,actor] of actors.entries()) {
+      if(members[i].p.action==='sliding')continue;
       if(Math.abs(members[i].p.x-cam)>depth*.38*camera.aspect+5)continue;
       for(const sign of [-1,1]) {
         const tip=actor.earPoint(sign,projected).project(camera);
@@ -418,6 +439,26 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
       visits.arrive(place,cast[current]);
     },dwellMs);
   }
+  function stripeAt(q,drop) {
+    pointRay(q);
+    return places.stripeAt(ray,drop);
+  }
+  function playStripe(g,stripe) {
+    if(!stripe) {g.note=null;return;}
+    if(!reduced.matches)places.sparkle(stripe.point);
+    if(stripe.index===g.note)return;
+    g.note=stripe.index;
+    dirty=true;
+    places.pulse(g.note);
+    ridgeCue('stripe',g.note);
+  }
+  const partyHold=600;
+  function startParty(g) {
+    g.party=true;
+    focus(ridgeX);
+    places.activate(ridgeX,reduced.matches);
+    ridge.dance(reduced.matches);
+  }
   function press(e) {
     if (!e.isPrimary || e.button!==0 || paused || course.active || gesture || food.busy) return;
     if (inRoom()) {
@@ -446,7 +487,18 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     if (!place) visits.dismiss();
     if (target!==-1) choose(target);
     const snack=!place && target<0?food.pick(q,unit):null;
-    gesture={id:e.pointerId,q,cam,place,pick:target!==-1,side,snack,unit,pan:panScale(w,unit),samples:[q]};
+    const g=gesture={id:e.pointerId,q,cam,place,pick:target!==-1,side,snack,unit,pan:panScale(w,unit),samples:[q]};
+    if(place || g.pick || snack)return;
+    const stripe=stripeAt(q);
+    if(!stripe && !places.starAt(ray.ray))return;
+    cue('rainbow');
+    if(stripe) {
+      g.playing=true;
+      playStripe(g,stripe);
+    } else {
+      g.star=true;
+      g.timer=setTimeout(()=>startParty(g),partyHold);
+    }
   }
   function move(e) {
     const q=point(e),g=gesture;
@@ -455,11 +507,22 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
       return;
     }
     if (!g) {look=clamp((q.x-feet().x)/160,-1,1);return;}
-    if (g.id!==e.pointerId || g.committed) return;
+    if (g.id!==e.pointerId || g.committed || g.party) return;
+    if(g.playing) {
+      // Sample between pointer events so even a quick sweep plays every stripe.
+      const prev=g.samples[0];
+      const steps=Math.min(96,Math.ceil(Math.hypot(q.x-prev.x,q.y-prev.y)/3));
+      for(let i=1;i<=steps;i++)playStripe(g,stripeAt({
+        x:prev.x+(q.x-prev.x)*i/steps,y:prev.y+(q.y-prev.y)*i/steps
+      }));
+      g.samples[0]=q;
+      return;
+    }
     const dx=q.x-g.q.x,dy=q.y-g.q.y;
     g.samples.push(q);
     while(g.samples.length>2 && q.t-g.samples[1].t>85)g.samples.shift();
-    if (!g.drag && Math.hypot(dx,dy)<7) return;
+    if (!g.drag && Math.hypot(dx,dy)<(g.star?14:7)) return;
+    if(g.star) {clearTimeout(g.timer);g.star=false;}
     if(!g.drag)visits.dismiss();
     if(!g.drag && g.snack) food.begin(g.snack);
     if(!g.drag && g.pick)cue('lift',current);
@@ -491,9 +554,13 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     }
     const g=gesture;
     if (!g || g.id!==e.pointerId) return;
+    clearTimeout(g.timer);
+    if(g.playing && e.type==='pointerup')move(e);
+    // Slow frames can queue the release ahead of the hold timer.
+    if(g.star && !g.party && e.type==='pointerup' && e.timeStamp-g.q.t>=partyHold)startParty(g);
     gesture=null;
     dirty=true;
-    if(g.committed)return;
+    if(g.committed || g.playing || g.party)return;
     if(g.over)hover(g,null);
     if (e.type!=='pointerup') {
       if (g.snack) food.reset();
@@ -532,6 +599,13 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     const interval=Math.max(45,q.t-a.t)*(g.pick?g.unit:g.pan)/1000;
     const vx=(q.x-a.x)/interval,vy=(a.y-q.y)/interval;
     if (g.pick) {
+      const stripe=stripeAt(q,true);
+      if(stripe) {
+        focus(ridgeX);
+        places.pulse(stripe.index);
+        ridge.slide(current,stripe.side,reduced.matches);
+        return;
+      }
       if(Math.hypot(vx,vy)>=1)cue('throw',current);
       launch(vx,Math.hypot(vx,vy)<1?0:Math.max(3.7,vy+4));
       follow=true;
@@ -582,12 +656,15 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     if (reading && !dirty) return;
     // Reduced motion leaves the audience still. Let the native video play
     // without repainting the entire theatre behind each frame.
-    if (reduced.matches && !dirty && !reaction && !cannon.moving && !loo.moving && (inRoom() ||
+    if (reduced.matches && !dirty && !reaction && !places.glowing() && !ridge.party && !cannon.moving && !loo.moving && (inRoom() ||
         (!gesture && !follow && lift<.001 && !food.busy && members.every(({p})=>
           p.action==='idle' && !p.delighted && p.squash<.001)))) return;
     if (!prepareFrame(elapsed)) return;
     dirty=false;
     if (reaction && (reaction.age+=dt)>=reaction.duration) reaction=null;
+    const atRidge=!inRoom() && Math.abs(aim-ridgeX)<4 &&
+      (Math.abs(cam-ridgeX)<4 || ridge.party || ridge.riding);
+    ridge.step(dt,atRidge,reduced.matches,gesture || reaction || food.busy || travelling());
     // Substeps keep collisions stable when a frame runs late.
     for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches);
     if (follow) {
@@ -667,7 +744,10 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
           continue;
         }
         const interest=i===current && look?look:Math.sin(p.time*1.16)*.55;
-        actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current,i===current?reaction:null);
+        const pose=ridge.pose(p,i,reduced.matches);
+        if(pose.action==='sliding' && !reduced.matches)
+          places.sparkle(projected.set(pose.x,pose.y+.23,trail(pose.x)+pose.d));
+        actors[i].pose(pose,reduced.matches,p.look || reduced.matches?0:interest,i===current,i===current?reaction:null);
       }
     }
     if (departure) {
@@ -681,6 +761,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
         actor.pose(sim.p,false,0,false);
       }
     }
+    places.drawRidge(dt,ridge.party,gesture?.star && !gesture.party,reduced.matches);
     sparkles(p,dt,reduced.matches || inRoom());
     drawEffects(dt);
     const indoors=inRoom();
@@ -842,6 +923,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     stop(){
       stopped=true;
       clearTimeout(gesture?.dwell);
+      clearTimeout(gesture?.timer);
       cancelAnimationFrame(frame);
       observer.disconnect();
       controller.abort();
