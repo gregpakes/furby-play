@@ -5,7 +5,7 @@ export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${petArt(0)}
     <div><h4>Up close with a friend</h4>
-      Tap a friend in <b>World</b> to see how full, happy, clean and rested they are.
+      Tap a friend in <b>World</b> to see how full, happy, clean and rested they are, then tap the scenery to go back.
       Swipe quickly to tickle them or hold for a cuddle, and connect your Furby to hear it react!
     </div>
   </section>

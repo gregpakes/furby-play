@@ -575,12 +575,23 @@ test('tap a trail friend to inspect and care for just that friend, including on 
   expect(s.pets).toMatchObject([{hugs:0,joy:19,food:17},{hugs:4,food:58,energy:74}]);
   await page.keyboard.press('i');
   await meter('Energy',74);
-  await page.keyboard.press('Escape');
+  await card.getByRole('heading').tap();
+  await expect(card).toBeVisible();
+  // The scenery just below the feet is inside the square camera frame.
+  const box=await pet.boundingBox();
+  await page.touchscreen.tap(box.x+box.width/2,box.y+box.height-4);
+  await expect(card).toBeHidden();
+  await expect(view.locator('canvas')).toBeFocused();
+  expect(await save()).toEqual(s);
   await page.keyboard.press('n');
   await page.keyboard.press('i');
   await expect(card).toContainText('Guest');
   await expect(card.getByRole('meter')).toHaveCount(0);
   await card.getByRole('button',{name:'Cuddle'}).tap();
   await expect(card).toContainText('Big hugs!');
+  await card.locator('.friendTarget').click();
+  await expect(card).toContainText('Hello, friend!');
+  await page.mouse.click(12,155);
+  await expect(card).toBeHidden();
   expect(await save()).toEqual(s);
 });
