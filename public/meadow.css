@@ -21,6 +21,12 @@
 #meadow #connect.live {background:linear-gradient(#17ae8f,#007458)}
 #meadow output {position:absolute;top:calc(var(--unit) + var(--gap));right:104px;padding:0 17px 0 2px;height:calc(var(--unit)*.82);min-width:84px}
 #meadow output svg {width:2.1em;height:108%;margin-left:-.38em;transform:rotate(-12deg);stroke-width:1.2}
+#meadow [data-meadow=machine] {position:absolute;top:calc(var(--unit) + var(--gap));left:50%;transform:translateX(-50%);
+  padding:0 14px 0 8px;background:linear-gradient(#f04e85,#b21662);gap:4px}
+#meadow [data-meadow=machine] svg {width:1.55em;height:1.55em;flex:none}
+#meadow [data-meadow=machine] span {white-space:nowrap}
+#meadow [data-meadow=machine] span::after {content:"";display:block;height:4px;border-radius:3px;margin-top:2px;
+  background:linear-gradient(to right,#ffef8e var(--filled),#7e1648 var(--filled))}
 .meadowRoute {background:#fff8df;color:#52306e;left:50%;transform:translateX(-50%);position:absolute;gap:8px;height:calc(var(--unit)*.82)}
 #meadow .meadowRoute button {background:none;border:none;box-shadow:none;color:#8042c7;height:44px;width:44px}
 #meadow .meadowRoute button:disabled {opacity:.25}
@@ -164,7 +170,7 @@
 #meadow .meadowCounter p {
   position:absolute;left:50%;top:var(--top);transform:translateX(-50%);padding:8px 16px;
   border:3px solid #fff;border-radius:26px;background:#fff8dfef;color:#52265b;
-  box-shadow:var(--shade);margin:0;text-align:center;width:max-content;max-width:calc(100% - 270px);
+  box-shadow:var(--shade);margin:0;text-align:center;text-wrap:balance;width:max-content;max-width:calc(100% - 270px);
 }
 #meadow .meadowTray {
   position:absolute;right:max(var(--gap),env(safe-area-inset-right));top:50%;transform:translateY(-50%);
@@ -281,6 +287,7 @@
 #worldMenu .packRoute button {background:transparent;width:44px}
 .packRoute button:disabled {opacity:.25}
 #worldMenu .packFriend button {padding-left:16px;flex:1;min-width:0;justify-content:space-between;background:#fff;border-radius:28px}
+#worldMenu .packFriend [data-shortcut=machine] {flex:none;padding:0 10px;background:#b21662;color:white}
 .packFriend button span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .packFriend>span {display:flex;align-items:center;padding-inline:12px;gap:5px}
 .packFriend svg {width:22px;height:22px;flex:none}
@@ -301,7 +308,41 @@
   #meadow .meadowActions [data-meadow] {display:none}
   #meadow .meadowBar>#worldHome {padding:0;width:44px;height:44px}
   #meadow #connect {font-size:14px;height:44px}
+  #meadow [data-meadow=machine] {position:static;transform:none;font-size:14px;padding:0 9px 0 6px}
   #meadow .meadowActions button {width:48px;height:48px}
   #meadow [role=status]:not(:empty) {max-width:calc(100% - 136px);font-size:14px;
     bottom:var(--gap);padding:6px 10px;text-align:center}
+}
+
+@media(max-width:359px) {
+  #meadow [data-meadow=machine] {padding-inline:9px}
+  #meadow [data-meadow=machine] svg {display:none}
+}
+
+#meadow.atEggs > :not(canvas,.hatchery) {display:none}
+#meadow .hatchery {position:absolute;inset:0;pointer-events:none;font-size:clamp(15px,2.6vmin,22px)}
+#meadow .hatchery button {padding:6px 13px}
+#meadow .hatchery [data-exit-eggs],.eggBalance {position:absolute;top:max(var(--gap),env(safe-area-inset-top))}
+#meadow .hatchery [data-exit-eggs] {left:max(var(--gap),env(safe-area-inset-left));padding-left:4px}
+#meadow .hatchery [data-exit-eggs] svg {width:24px;height:24px}
+.eggBalance,.eggChoices p {background:#fff8e9f7;color:#542764;border:3px solid white;border-radius:24px;box-shadow:var(--shade);text-align:center}
+.eggBalance {right:max(var(--gap),env(safe-area-inset-right));padding:5px 14px}
+.eggBalance progress {display:block;width:100%;height:12px;accent-color:#dc367c}
+.eggChoices {position:absolute;bottom:max(13px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:96%;display:flex;
+  justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.eggChoices p {margin:0;padding:7px 13px;overflow-wrap:anywhere}
+.eggChoices>div {display:flex;gap:8px}
+.eggChoices>div:not(:has(button:not([hidden]))) {display:none}
+#meadow .eggChoices [data-spin] {background:linear-gradient(#f04e85,#b21662)}
+#meadow .eggChoices [data-spin]:disabled {background:#746588}
+#meadow .hatchery :is([data-wheel],[data-shell],[data-basket]) {position:absolute;transform:translate(-50%,-50%);touch-action:none;
+  background:none;border:0;box-shadow:none;cursor:grab;transition:none}
+#meadow .hatchery [data-basket] {cursor:pointer}
+#meadow .hatchery [data-wheel]:active {cursor:grabbing}
+#meadow .hatchery [data-shell] {top:50%;left:50%;width:43vmin;height:54vmin;cursor:pointer}
+@media(max-height:470px) {
+  .eggChoices {flex-wrap:nowrap;gap:6px}
+  .eggChoices p {font-size:14px;padding:4px 8px}
+  .eggChoices button {white-space:nowrap}
+  #meadow .eggChoices button {padding:4px 9px}
 }

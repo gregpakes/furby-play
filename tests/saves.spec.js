@@ -78,7 +78,7 @@ test('continuous play batches cloud updates and a pause saves the last change',a
     if (i) await page.clock.fastForward(2000);
     await wash();
   }
-  expect(await page.evaluate(() => JSON.parse(localStorage['furby.world.v3']).pets[0].hugs)).toBe(8);
+  expect(await page.evaluate(() => JSON.parse(localStorage['furby.world.v4']).pets[0].hugs)).toBe(8);
   expect(requests).toEqual([]);
   await page.clock.fastForward(1000);
   await saved();
@@ -87,7 +87,7 @@ test('continuous play batches cloud updates and a pause saves the last change',a
   await page.clock.fastForward(3000);
   await saved();
   expect(requests).toEqual(['PUT','PUT']);
-  expect(await page.evaluate(() => JSON.parse(localStorage['furby.backup.v3']).base === localStorage['furby.world.v3'])).toBe(true);
+  expect(await page.evaluate(() => JSON.parse(localStorage['furby.backup.v4']).base === localStorage['furby.world.v4'])).toBe(true);
 });
 
 test('manual sync clears queued work and recent saves skip repeated resume checks',async({page})=>{
@@ -191,7 +191,7 @@ test('a local file restores without a cloud account, bad files leave progress al
   const wait = page.waitForEvent('download');
   await page.locator('#exportSave').tap();
   const file = await (await wait).path();
-  expect(JSON.parse(await readFile(file,'utf8')).version).toBe(3);
+  expect(JSON.parse(await readFile(file,'utf8')).version).toBe(4);
   await page.locator('#importSave').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
   await expect(page.locator('#saveFeedback')).toContainText('supported');
   await page.locator('#closeSaves').tap();
@@ -221,8 +221,8 @@ test('D1 keeps only the newest five versions and honours conditional writes',asy
 test('touch-only garden play survives encrypted recovery with friends and dances intact',async({page})=>{
   await open(page);
   await page.evaluate(()=>{
-    localStorage.setItem('furby.world.v3',JSON.stringify({stars:8,pets:[{},{},{}]}));
-    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v3'}));
+    localStorage.setItem('furby.world.v4',JSON.stringify({stars:8,pets:[{},{},{}]}));
+    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v4'}));
   });
   await page.locator('.worldTabs [data-tab=friends]').tap();
   await page.getByRole('button',{name:'Send away · Fin'}).tap();
@@ -281,7 +281,7 @@ test('Furbish practice earns a sticker and survives reload, file import and clou
   await page.goto('/#play');
   await page.locator('.worldTabs [data-tab=stickers]').tap();
   await expect(page.locator('.earned')).toContainText('First word');
-  const scores = ()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v3'])?.furbish);
+  const scores = ()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v4'])?.furbish);
   const expected = {'Noo-lah':2,'May-may':1,'Noo-loo':1};
   await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
@@ -337,7 +337,7 @@ test('personality choice and earlier surprises survive a file import and cloud r
   await expect(picker).toContainText('DJ');
   await page.locator('[data-page=remote]').tap();
   await expect(page.locator('#remote [data-style-picker]')).toContainText('Tap the tummy twice');
-  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']).style))
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']).style))
     .toEqual({id:'dj',found:['dj-0','cat-1']});
 });
 
@@ -347,7 +347,7 @@ test('a full village and a pending trip survive encrypted backup and recovery',a
     const bonds={};
     for(let i=0;i<24;i++) for(let j=0;j<i;j++) bonds[j+'-'+i]=9999;
     const pets=Array.from({length:24},(_,kind)=>({kind,name:'Friend '+kind,trips:9,away:kind<18}));
-    localStorage.setItem('furby.world.v3',JSON.stringify({
+    localStorage.setItem('furby.world.v4',JSON.stringify({
       stars:35,active:23,pets,play:{eggs:[6,6,6]},garden:{bonds},village:{levels:{dance:3}}
     }));
   });
@@ -365,7 +365,7 @@ test('a full village and a pending trip survive encrypted backup and recovery',a
   await expect(page.locator('.buddy')).toHaveCount(6);
   await page.locator('[data-move=dance]').tap();
   await expect(page.locator('.bubble')).toContainText('Friend 23');
-  const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v3')));
+  const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v4')));
   expect(state.pets).toHaveLength(24);
   expect(state.village.trips.dance.helper).toBe(23);
   expect(state.village.levels.dance).toBe(3);
@@ -399,7 +399,7 @@ test('an older tab cannot replace a migrated village or re-link an unpaired back
   await page.goto('/#trips');
   await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=send]').tap();
-  const village=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v3')));
+  const village=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v4')));
   const before=await village();
   expect(before.village.trips.tree.helper).toBe(2);
   // Simulate pre-village code saving another turn and changing its cloud link.
@@ -434,17 +434,17 @@ test('a pending first backup survives the upgrade and syncs with the same recove
   await expect(page.locator('#cloudState')).toHaveText('Local only');
 });
 
-test('a v1 and v2 backup history upgrades in place and rejects both older clients',async({page,request})=>{
-  // Use a single mixed history so both clients see the same revision.
+test('a v1 to v3 backup history upgrades in place and rejects older clients',async({page,request})=>{
+  // Use a single mixed history so all clients see the same revision.
   const code=crypto.randomUUID().replaceAll('-','');
   const digest=async tag=>Buffer.from(await crypto.subtle.digest('SHA-256',Buffer.from(tag+':'+code)));
   const headers={Authorization:'Bearer '+(await digest('access')).toString('hex')};
   const key=await crypto.subtle.importKey('raw',await digest('encrypt'),'AES-GCM',false,['encrypt']);
   const state={stars:3,pets:[{name:'Sprout'},{}],play:{eggs:[1,0,0]}};
   const oldHeaders=(version,revision)=>({...headers,'If-Match':String(revision),
-    ...(version===2?{'X-Furby-Save-Version':'2'}:{})});
+    ...(version>1?{'X-Furby-Save-Version':String(version)}:{})});
   const snapshots={};
-  for (const version of [1,2]) {
+  for (const version of [1,2,3]) {
     const iv=crypto.getRandomValues(new Uint8Array(12));
     const clear=Buffer.from(JSON.stringify({version,time:Date.now(),state}));
     const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,clear);
@@ -458,13 +458,14 @@ test('a v1 and v2 backup history upgrades in place and rejects both older client
   await open(page);
   await page.evaluate(({state,code})=>{
     const base=JSON.stringify(state);
-    localStorage.setItem('furby.world.v2',base);
-    localStorage.setItem('furby.backup.v2',JSON.stringify({code,revision:2,base}));
+    localStorage.setItem('furby.world.v3',base);
+    localStorage.setItem('furby.backup.v3',JSON.stringify({code,revision:3,base}));
   },{state,code});
   await page.reload();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   await expect(page.locator('.name')).toContainText('Sprout');
-  expect(await page.evaluate(()=>localStorage.getItem('furby.backup.v2'))).toBeNull();
+  expect(await page.evaluate(()=>localStorage.getItem('furby.backup.v3'))).toBeNull();
+  await page.locator('.careButtons [data-care=clean]').tap();
   await page.goto('/#trips');
   await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=extra]').tap();
@@ -473,9 +474,9 @@ test('a v1 and v2 backup history upgrades in place and rejects both older client
   await page.locator('#syncSave').tap();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   const upgraded=await read();
-  expect(upgraded.revision).toBe(3);
-  expect(upgraded.snapshots.slice(1)).toEqual([snapshots[2],snapshots[1]]);
-  for (const version of [1,2]) {
+  expect(upgraded.revision).toBe(4);
+  expect(upgraded.snapshots.slice(1)).toEqual([snapshots[3],snapshots[2],snapshots[1]]);
+  for (const version of [1,2,3]) {
     const headers=oldHeaders(version,upgraded.revision);
     expect((await request.put('/api/save',{headers,data:snapshots[version]})).status()).toBe(409);
     expect((await request.delete('/api/save',{headers})).status()).toBe(409);
@@ -489,15 +490,17 @@ test('a v1 and v2 backup history upgrades in place and rejects both older client
   const restored=page.waitForResponse(res=>res.url().endsWith('/api/save') && res.request().method()==='GET');
   await recover(page,code);
   expect(await (await restored).json()).toEqual(upgraded);
-  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']).village.trips.tree)).toMatchObject({helper:0,item:'juice'});
+  const saved=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
+  expect(saved.village.trips.tree).toMatchObject({helper:0,item:'juice'});
+  expect(saved.play.egglets).toBe(3);
   await page.locator('#versions').tap();
-  await expect(page.locator('#choices button')).toHaveCount(3);
+  await expect(page.locator('#choices button')).toHaveCount(4);
   await page.locator('#choices button').last().tap();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   await expect(page.locator('.helper option:checked')).toHaveText('Sprout');
-  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']).village.trips)).toEqual({});
-  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.backup.v3']).revision)).toBe(4);
-  expect((await request.put('/api/save',{headers:oldHeaders(2,4),data:snapshots[2]})).status()).toBe(409);
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']).village.trips)).toEqual({});
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.backup.v4']).revision)).toBe(5);
+  expect((await request.put('/api/save',{headers:oldHeaders(3,5),data:snapshots[3]})).status()).toBe(409);
   await page.locator('#erase').tap();
   await expect(page.locator('#cloudState')).toHaveText('Local only');
 });
@@ -514,8 +517,46 @@ test('an older save file keeps the original supplies and an unfinished trip',asy
   await page.goto('/#trips');
   await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=collect]').tap();
-  const saved=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']));
+  const saved=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
   expect(saved.village.bag).toEqual({fruit:10,soap:4,medicine:2,juice:0,shampoo:0,balm:0});
+});
+
+test('a v3 tab cannot overwrite newly earned Egglets or an unfinished shell',async({page,context})=>{
+  const older=await context.newPage();
+  await older.goto('/');
+  await older.evaluate(()=>{
+    localStorage.setItem('furby.world.v2',JSON.stringify({pets:[{name:'Old'}]}));
+    localStorage.setItem('furby.world.v3',JSON.stringify({
+      stars:2,pets:[{name:'Fern'}],play:{ready:1,cracks:2}
+    }));
+  });
+  await open(page);
+  await expect(page.locator('.name')).toContainText('Fern');
+  await page.locator('.careButtons [data-care=clean]').tap();
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
+  expect((await saved()).play).toMatchObject({egglets:3,ready:1,cracks:2});
+  // The pre-Egglet client saves only the fields it understands.
+  await older.evaluate(()=>{
+    const old=JSON.parse(localStorage['furby.world.v3']);
+    old.pets[0].hugs=1;
+    old.play={ready:0,cracks:-1};
+    localStorage.setItem('furby.world.v3',JSON.stringify(old));
+  });
+  await page.reload();
+  await page.locator('.careButtons [data-care=clean]').tap();
+  expect((await saved()).play).toMatchObject({egglets:3,ready:1,cracks:2});
+  await older.close();
+});
+
+test('a v3 file restores Egglets when present and preserves the waiting egg',async({page})=>{
+  await open(page);
+  await page.locator('#settingsButton').tap();
+  await page.locator('#saveButton').tap();
+  const state={stars:2,pets:[{name:'Pip'}],play:{egglets:7,ready:1,cracks:1}};
+  await page.locator('#importSave').setInputFiles({name:'v3.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify({version:3,time:Date.now(),state}))});
+  await page.locator('#choices button').first().tap();
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']).play)).toMatchObject(state.play);
 });
 
 test('a v2 tab cannot strip new supplies or change an unfinished balm trip',async({page,context})=>{
@@ -544,7 +585,7 @@ test('a v2 tab cannot strip new supplies or change an unfinished balm trip',asyn
     localStorage.setItem('furby.world.v2',JSON.stringify(world));
   });
   await page.reload();
-  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']));
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
   expect((await saved()).village.trips.gems.item).toBe('balm');
   await page.clock.fastForward(11000);
   await page.locator('[data-place=gems]').tap();

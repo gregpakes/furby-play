@@ -24,7 +24,7 @@ export function counterArt(icon) {
     <div class="counterChoices">
       <button data-again>Change food</button>
       <button data-help></button>
-      <button data-toilet>Toilet ${icon('right')}</button>
+      <button data-toilet data-station="toilet">Toilet ${icon('right')}</button>
     </div>
     <div class="meadowDrag" hidden></div>
   </div>`;
@@ -39,9 +39,9 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
   const fire=get('[data-meadow=fire]'),again=get('[data-again]'),help=get('[data-help]'),toilet=get('[data-toilet]');
   const canvas=root.querySelector('canvas'),toy=connection.toy;
   const wipe=wipeGame(get('.smear'),()=>advance('wipe'),sound,signal);
-  let phase='',dish,friend,pet,taste,expected,drag,paused=false,play,timer,ignoreUntil,travel;
+  let phase='',dish,friend,pet,taste,expected,drag,paused=false,play,timer,ignoreUntil,travel,startBalance;
   const speak=move=>toy.respond(move,signal);
-  function change(next,text='',button='',toToilet=false) {
+  function change(next,text='',button='',onLeave) {
     clearTimeout(timer);
     phase=panel.dataset.phase=next;
     drag=null;
@@ -61,7 +61,7 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
       get('meter').value=pet.food;
       get('.belly span').textContent=pet.food>=100?'Full!':friend.name;
     }
-    scene().cannon(phase,dish,taste?.joy,expected,toToilet);
+    scene().cannon(phase,dish,taste?.joy,expected,onLeave);
   }
   function open(member) {
     friend=member;
@@ -72,18 +72,19 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
     expected=taste=null;
     dish=play.pending;
     if(dish) {
+      startBalance=state.play.egglets;
       taste=pet?preference(pet,dish):null;
       challenge();
     } else if(play.flush)change('full','Time to flush first!');
-    else change('pick','Tap Apple for a quick meal');
+    else pick();
     get('[data-meadow=exitCannon]').focus({preventScroll:true});
   }
-  function close(toToilet=false) {
+  function close(next) {
     if(!phase)return;
     panel.hidden=true;
     root.classList.remove('atCounter');
     canvas.focus({preventScroll:true});
-    change('','','',toToilet);
+    change('','','',next);
   }
   function pick() {
     if(play.pending) {
@@ -92,7 +93,8 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
       if(pet)store();
     }
     dish=expected=taste=null;
-    change('pick','Tap Apple for a quick meal');
+    startBalance=state.play.egglets;
+    change('pick',pet?'Tap Apple for a quick meal or try chilli for Egglets!':'Tap Apple for a quick meal. Guests play for fun!');
   }
   function load(food) {
     if(phase!=='pick' || paused)return;
@@ -170,12 +172,13 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
     expected=null;
     const reaction=recipes[dish]?.[3]??'Yum!';
     const opinion=taste?' '+taste.reply:'';
-    change('done',reaction+opinion+(earned?' +'+earned+' ★':''));
+    const gain=pet?play.egglets-startBalance:0;
+    const reward=gain?' +'+gain+' Egglets · '+play.egglets+' total':'';
+    change('done',reaction+opinion+reward+(earned?' · +'+earned+' ★':''));
     light(4,signal);
   }
   get('[data-meadow=exitCannon]').addEventListener('click',()=>close(),{signal});
   again.addEventListener('click',pick,{signal});
-  toilet.addEventListener('click',()=>close(true),{signal});
   help.addEventListener('click',()=>phase==='wipe'?wipe.assist():advance(expected),{signal});
   let dragged=false;
   panel.addEventListener('click',e=>{

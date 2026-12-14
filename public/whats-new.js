@@ -3,6 +3,18 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(6)}
+    <div><h4>Turn the Egg Machine crank</h4>
+      In <b>World</b>, bounce into <b>Lily Pond</b> or try a <b>Food Cannon</b> challenge and flush at the <b>Toilet</b> to earn Egglets.
+      Tap the pink <b>Egglets</b> counter at the top of the trail to visit the <b>Egg Machine</b>, spend 10 Egglets and hatch a friend!
+    </div>
+  </section>
+  <section>${petArt(2)}
+    <div><h4>Back on the trail</h4>
+      In <b>World</b>, tap the cottage beside the <b>Egg Machine</b> to visit it.
+      Reload older tabs before playing again so your Egglets and new progress stay together.
+    </div>
+  </section>
   <section>${petArt(3)}
     <div><h4>More room to explore</h4>
       The bottom right of <b>World</b> is clear for swiping. Drag an apple from the tree in <b>Apple Orchard</b> to a friend, or open the <b>Backpack</b> for <b>Hug</b> and <b>Bounce</b>.
