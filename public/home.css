@@ -50,7 +50,7 @@
 #home [data-launch=music] {--base:#ff86b6;--light:#ffebba;--shadow:#c92770;--art:url(menu/music.webp)}
 #home [data-launch=movies] {--base:#ffab43;--light:#fff5a4;--shadow:#c44727;--art:url(menu/movies.webp)}
 #home [data-launch=games] {--base:#34b8ff;--light:#bcfffa;--shadow:#126bc2;--art:url(menu/games.webp)}
-#home [data-launch=furbish] {--base:#3cdec6;--light:#edff88;--shadow:#007c84;--art:url(menu/furbish.webp)}
+#home [data-launch=library] {--base:#3cdec6;--light:#edff88;--shadow:#007c84;--art:url(menu/furbish.webp)}
 @media (prefers-reduced-motion:no-preference) {
   #home button:nth-child(even)::after {animation:floatToy 5s ease-in-out infinite alternate}
   #home button:nth-child(4)::after {animation-delay:-2.5s}

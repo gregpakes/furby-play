@@ -108,7 +108,7 @@ function traitCard(p,solo) {
     ${traits.map(t=>`<p><strong>${t.earned?t.icon:'🔒'} ${t.name}</strong>${t.earned?t.effect:t.hint}</p>`).join('')}`;
 }
 
-export function world(connection, light, navigate, meadowMovies) {
+export function world(connection, light, navigate, meadowMovies, meadowLibrary) {
   const root = el('world');
   let state = load();
   let balance=state.play.egglets, rewardTimer;
@@ -199,8 +199,18 @@ export function world(connection, light, navigate, meadowMovies) {
     announced.add(trip);
     return {place,text:state.pets[trip.helper].name+' found a gift!'};
   }
-  function trail() {
-    meadowView=meadow(island,state,connection,store,meadowMovies,light);
+  function trail(startAtLibrary=false) {
+    const trailState=state;
+    meadowView=meadow(island,state,connection,store,meadowMovies,light,{
+      showLibrary:meadowLibrary,startAtLibrary,
+      onLibraryExit() {
+        // A save from another tab replaced the state behind the paused scene.
+        if (trailState===state) return;
+        leaveScene();
+        trail(true);
+        island.querySelector('canvas').focus({preventScroll:true});
+      }
+    });
   }
   function outings() {
     reactions = new AbortController();
@@ -742,6 +752,12 @@ export function world(connection, light, navigate, meadowMovies) {
     balance=state.play.egglets;
     discoveries=watchTraits(state);
     residents=gardenFriends(state);
+    // Practice uses the latest scores immediately. Rebuild the cast when
+    // the reader leaves so a save doesn't cancel a clue or clear a search.
+    if (meadowView?.reading) {
+      el('stars').textContent = '⭐ ' + state.stars;
+      return;
+    }
     if (!root.hidden && !game) show(tab);
   });
   function accept(kind,answer,reply) {
@@ -770,6 +786,7 @@ export function world(connection, light, navigate, meadowMovies) {
     if (button) button.textContent = styleLabel(state.style);
   }
   return {show, touch, pause, sync, friend, accept, discovery, vocabulary, setStyle,
+    openLibrary:()=>meadowView.openLibrary(),
     gardenFriends:()=>gardenFriends(state).map(i=>state.pets[i].kind),
     get style(){ return state.style; },
     get visible(){ return !root.hidden; },

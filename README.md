@@ -6,9 +6,9 @@ On your first visit, tap **Connect my Furby** for setup help or **Explore withou
 
 Both welcome choices take you to the [main menu](https://furby-play.com/#home). Tap **World** to explore the 3D trail or **Remote** to use the toy controls straight away. Tap **Home** to come back. In **Settings → Start screen**, you can choose **Main menu**, **World** or **Remote** for future visits in this browser. Direct links always open the destination you picked.
 
-![Furby Play main menu with World, Remote, Music, Entertainment, Games and Furbish](docs/home.webp)
+![Furby Play main menu with World, Remote, Music, Entertainment, Games and Library](docs/home.webp)
 
-In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. The **Backpack** at the bottom left opens over the current scene. Use it to switch friends, see your stars, move between places or open Movie Theatre. Every control keeps you in World.
+In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. The **Backpack** at the bottom left opens over the current scene. Use it to switch friends, see your stars, move between places or open the Library or Movie Theatre. Every control keeps you in World.
 
 On the main menu, choose **Play & care** for **Play**, **Care**, **Trips**, **Friends** and **Stickers**. Tap **Games** for the games library. These activities share the same progress with World.
 
@@ -24,7 +24,7 @@ On the main menu, choose **Play & care** for **Play**, **Care**, **Trips**, **Fr
 | [Games](https://furby-play.com/#games) | [Earn stars in four games](#games) or play five rounds of Furby says. |
 | [Music](https://furby-play.com/#music) | Play the [Piano](#rainbow-piano) or join in with [Songs](#sing-along-with-furby). |
 | [Entertainment](https://furby-play.com/#movies) | Visit [Movie Theatre](#movie-theatre). |
-| [Furbish](https://furby-play.com/#furbish) | Search the [Dictionary](#furbish-dictionary) or guess the meaning of a word in [Practice](#practice). |
+| [Library](https://furby-play.com/#library) | Search the [Dictionary](#furbish-dictionary) or guess the meaning of a word in [Practice](#practice). |
 
 Tap **What’s new** on the main menu or in Settings to see recent changes. The gear opens [Settings](#settings) for connection help, **Save & restore** and **Inside Furby**. The last option appears when a toy is connected.
 
@@ -60,7 +60,7 @@ These styles use existing recordings and lights. Some clips include a yawn or a 
 
 ### Explore World
 
-Open **World** and swipe sideways to explore ten places from Windmill Hill to Rainbow Ridge. Up to six of your friends wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends playing, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
+Open **World** and swipe sideways to explore eleven places from Windmill Hill to Rainbow Ridge. Up to six of your friends wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends playing, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
 
 ![Pip, Poppy and Splash by the apple tree in World](docs/meadow-3d.webp)
 
@@ -76,7 +76,11 @@ Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **M
 
 The camera starts on **Wide**. On phones choose **Help** in the backpack, or tap **?** on larger screens, to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
 
-From Apple Orchard, go one stop left to **Movie Theatre** and tap the screen, or choose **TV** in the backpack on phones. On larger screens the TV sits beside **?**. Swipe across the posters or use the arrows to browse, then tap a poster to play. Your friends dance on the illuminated floor while the clip plays. The orange arrow returns to the clips. **World** brings your friend back out onto the trail at the theatre.
+From Apple Orchard, go one stop left to **Library**. Tap the building with the open book on its roof to [look up words and practise Furbish](#furbish-dictionary). You can also choose **Library** in the backpack or on **Home**. Tap **World** to step outside again.
+
+![Library between Movie Theatre and Apple Orchard](docs/library.webp)
+
+Go one more stop left to **Movie Theatre** and tap the screen, or choose **TV** in the backpack on phones. On larger screens the TV sits beside **?**. Swipe across the posters or use the arrows to browse, then tap a poster to play. Your friends dance on the illuminated floor while the clip plays. The orange arrow returns to the clips. **World** brings your friend back out onto the trail at the theatre.
 
 ![Movie Theatre with the meadow friends watching the screen](docs/meadow-theatre.webp)
 
@@ -119,9 +123,9 @@ With a connected toy, lift Furby away from the screen. The toy can report a pick
 
 One stop past the **Egg Machine**, tap the flower shower at the **Cleaning Station**. Turn the dial, rub the head or tap the shampoo pump, then drag the toothbrush back and forth. After the gargle, tap the virtual hairdryer or drag it up. Choose **Buttons** for tap and keyboard alternatives. Keep the real Furby dry. Tap the name to switch friends without leaving the shower. When you leave, your friend stays by the station. Watch the mud wash off from head to toe. Finishing a bath brings **Cleanliness** to at least 95%. Bath progress and the daily wash star are shared with **Care**. Guests play without earning stars.
 
-In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **World sounds** in **Help** or **?**. The sounds pause during movies. A connected toy supplies its own responses.
+In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **World sounds** in **Help** or **?**. The sounds pause during movies and in the Library. A connected toy supplies its own responses.
 
-On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press U to find the Toilet, L for Food Cannon, E for the Egg Machine or W for the Cleaning Station. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The 3D scene needs WebGL 2. If WebGL 2 is unavailable, tap **Home** for **Play & care**, **Games** and the other activities.
+On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press R to open the Library. Press U to find the Toilet, L for Food Cannon, E for the Egg Machine or W for the Cleaning Station. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The 3D scene needs WebGL 2. If WebGL 2 is unavailable, tap **Home** for **Play & care**, **Games** and the other activities.
 
 ### Egg Machine
 
@@ -327,7 +331,7 @@ If Furby reconnects during a movie, the theatre checks the pack again and resume
 
 ## Furbish dictionary
 
-Open **Furbish → Dictionary**. Search in either language, with or without spaces or hyphens. Try “friend”, “noo lah” or “I love you”. The Words and Phrases sections span several generations of Furby. The Names section lists 130 names and meanings from the 2016 Connect app. A name can mean something different from a spoken word.
+Open **Library → Dictionary**. Search in either language, with or without spaces or hyphens. Try “friend”, “noo lah” or “I love you”. The Words and Phrases sections span several generations of Furby. The Names section lists 130 names and meanings from the 2016 Connect app. A name can mean something different from a spoken word.
 
 With Furby connected, tap **Hear example** beside one of 12 words. Look below the meaning for a hint about where the word occurs in the recording. **Noo-lah** comes at the end of a greeting. The [documented examples](docs/bluetooth.md#spoken-furbish) still need a listening check on a real toy.
 
