@@ -446,11 +446,19 @@ test('phone cottage signs, visits and a seventh player stay in sync with an exis
   const dialog=page.locator('.cottageDialog');
   const saved=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey);
   await expect(meadow).toHaveAttribute('data-ready','true',{timeout:20000});
-  await expect(sign).toBeInViewport({ratio:1});
   await expect(sign).toHaveAccessibleName(/Little Sprouts.*1 at home/);
   await expect(clouds).toContainText('0 at home');
-  await sign.press('Enter');
-  await meadow.locator('[data-family]').press('Enter');
+  // A keyboard press does not wait for visibility. After a visit, wait for
+  // the next trail frame to project the sign before trying to focus it.
+  async function enterFamily(){
+    await expect(sign).toBeInViewport({ratio:1,timeout:15000});
+    await sign.press('Enter');
+    const family=meadow.locator('[data-family]');
+    await expect(family).toBeVisible();
+    await family.press('Enter');
+    await expect(dialog).toBeVisible();
+  }
+  await enterFamily();
   await expect(dialog).toHaveAccessibleName(/Little Sprouts.*1\/3/);
   await expect(dialog.locator('.missing')).toHaveCount(2);
   await dialog.locator('[data-walk]').press('Enter');
@@ -462,8 +470,7 @@ test('phone cottage signs, visits and a seventh player stay in sync with an exis
   await expect(meadow.locator('[role=status]')).toContainText('Nimbus went home to rest');
   await expect(sign).toContainText('0 at home');
   await expect(clouds).toContainText('1 at home');
-  await sign.press('Enter');
-  await meadow.locator('[data-family]').press('Enter');
+  await enterFamily();
   await dialog.locator('[data-friend="6"]').press('Enter');
   await expect(dialog.locator('input')).toBeFocused();
   await dialog.locator('input').fill('Pebbles');
