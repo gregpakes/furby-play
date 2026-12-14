@@ -1,11 +1,12 @@
 import { earn, eggCost } from './egglets.js';
-import { careFor, gardenFriends, refresh } from './progress.js';
+import { careFor, gardenFriends, nextMeterUpdate, refresh } from './progress.js';
 import { meadowAppearance } from './art.js';
 import { enableSound } from './sound.js';
 import { meadowSound } from './meadow-sound.js';
 import { meadowCannon, counterArt } from './meadow-cannon.js';
 import { meadowClubs } from './meadow-clubs.js';
 import { bathControls } from './bath.js';
+import { thoughtBubbles } from './meadow-thoughts.js';
 import { friendPanel } from './meadow-friend.js';
 import { meadowEggs, hatcheryArt } from './meadow-eggs.js';
 import { meadowToilet } from './meadow-toilet.js';
@@ -154,6 +155,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
       <p>Tap a club or use Trips &amp; clubs in the Backpack to find one. Tap its sign for supplies, repairs and upgrades. Hold a friend over a club until the ring fills to play. For a helper trip, let go early and choose Send.</p>
       <p>Hold a friend over the open Fishing hut or the rod at Lily Pond until they cast. Tap the green float to hook a fish. Tap again when the fish is inside the green ring. Space or a tail pull works too. Catch three to win. Swipe away to leave.</p>
       <p>Hold to climb through the flying hoops and release to glide. In Diving, steer to pearls and dodge jellyfish. In Dance, tap the matching side as a star hits its pad.</p>
+      <p>Thought bubbles show what each friend needs. Try the Cleaning Station for a wash, tap a sleepy friend for Nap or find medicine in Home → Play &amp; care → Care bag.</p>
       <p>At the Food Cannon, tap Apple and tap the red handle for a quick meal. With other treats, finish the game first.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn Egglets.</p>
       <p>Bounce from a mushroom into Lily Pond to earn Egglets. Tap the Egglet count to visit the Egg Machine. Spend ${eggCost} Egglets, lay the egg and tap the shell three times.</p>
@@ -180,6 +182,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
   const notice=document.getElementById('notice');
   let lastNotice=notice.textContent;
   const canvas=root.querySelector('canvas');
+  const placeThoughts=thoughtBubbles(root,cast);
   const hint=root.querySelector('[role=status]');
   const trailTip=root.querySelector('.trailActions');
   function trailHints(){
@@ -213,6 +216,17 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
   const events=new AbortController();
   const {signal}=events;
   let scene,toast,paused=document.hidden || !!document.querySelector('dialog[open]'),watching=false,selected=0;
+  // Wake even a still, reduced-motion trail when a meter changes. No save
+  // or toy reaction is needed until the player actually cares for a friend.
+  let meterTimer;
+  function refreshMeters() {
+    clearTimeout(meterTimer);
+    if (paused || !scene) return;
+    const now=Date.now();
+    refresh(state,now);
+    scene.redraw();
+    meterTimer=setTimeout(refreshMeters,nextMeterUpdate(state)-now);
+  }
   const profile=friendPanel(root,state,connection,store,sound,()=>scene,signal);
   const counter=meadowCannon(root,state,connection,store,sound,light,()=>scene,signal);
   const loo=meadowToilet(root,state,connection,store,sound,(...args)=>scene.toilet(...args),signal);
@@ -486,6 +500,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     sound.silence();
     scene?.stop();
     scene=null;
+    clearTimeout(meterTimer);
     delete root.dataset.ready;
     root.classList.remove('meadowClear');
     document.getElementById('worldMenu').close();
@@ -567,10 +582,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
   controls.addEventListener('pointerdown',()=>{hint.textContent='';},{signal});
   // Change the version when the interface between World and the cached
   // renderer changes. This version includes the club stages and upgrade animations.
-  import('./meadow.min.js?v=8').then(({start})=>{
+  import('./meadow.min.js?v=9').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
-      startAtLibrary,reading,openLibrary,report,locationChanged,travelChanged:trailHints,selectionChanged,view,
+      startAtLibrary,reading,openLibrary,report,locationChanged,travelChanged:trailHints,selectionChanged,placeThoughts,view,
       openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       village:state.village,visits:clubs,
@@ -587,6 +602,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     if (!scene) return unavailable();
     clubs.restore();
     root.dataset.ready='true';
+    refreshMeters();
     balance.disabled=false;
     root.querySelector('#worldMenuButton').disabled=false;
     scene.pause(paused || !panel.hidden);
@@ -624,7 +640,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     pause(value) {
       if (notice.textContent && notice.textContent!==lastNotice) say(notice.textContent,5500);
       lastNotice=notice.textContent;
-      paused=value;
+      if (paused!==value) {
+        paused=value;
+        refreshMeters();
+      }
       if(!value){
         trailHints();
         loo.refresh();
@@ -640,6 +659,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
       scene?.pause(value || !panel.hidden);
     },
     stop(){
+      clearTimeout(meterTimer);
       if(reading)showLibrary(false);
       bath?.stop();
       document.getElementById('settingsButton').before(connect);

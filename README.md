@@ -100,6 +100,8 @@ Go one more stop left to **Movie Theatre** and tap the screen, or choose **TV** 
 
 Tap a friend or the name in the backpack on phones, or below **Home** on larger screens, to choose who plays next. Look for the golden ring at their feet. Tap the target (**Find**) to locate them or the horn (**Call**) to gather everyone.
 
+Thought bubbles show what each friend needs most. Try an apple 🍎, a shower at the **Cleaning Station** 🫧 or **Backpack → Hug** 💕. Tap your friend for **Nap** 💤 or use the **Care bag** in **Home → Play & care** for medicine 💊. The bubble disappears when your friend has everything they need.
+
 With **Connect Furby**, tickle your toy’s tummy to make the selected friend giggle, squeeze a side for a snuggle or pull the tail for a toot. Try gently tilting, rocking, shaking or turning the toy upside down. The friend with the golden ring reacts, even if they’re a guest. With reduced motion, watch for their antenna to light up and their name to appear.
 
 Tap a friend on the trail, or press **I** for the selected friend. Their card shows **Fullness**, **Happiness**, **Cleanliness**, **Energy** and friendship level. Give them their favourite food or a nap. Guests can play too, without changing a resident’s progress.
