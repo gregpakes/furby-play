@@ -229,3 +229,17 @@ test('changing the group keeps ongoing actions with their friends and resizes th
   assert.equal(members[1].p.d,0);
   assert.equal(members[1].p.action,'idle');
 });
+
+test('a hatchling has its own place on a still trail, even after successive hatches',()=>{
+  const {members,regroup}=company(3,assert.fail);
+  const pip=members[0];
+  regroup([-1,0,2],undefined,true,0);
+  assert.equal(members[1],pip);
+  assert.equal(pip.p.x,0);
+  for (const x of [0,bounds(Infinity),bounds(Infinity)]) {
+    regroup([-1,...members.map((_,i)=>i)],undefined,true,x);
+    const [baby,...others]=members;
+    assert.equal(baby.p.x,bounds(baby.p.x));
+    assert.ok(others.every(m=>Math.abs(m.p.x-baby.p.x)>1.8));
+  }
+});

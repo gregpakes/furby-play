@@ -495,7 +495,9 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     },
     setView(next){view=next;dirty=true;},
     eggs(phase,data){
-      focus(eggX);
+      // Keep the hatchling in view as the machine zooms back out.
+      if (phase) focus(phase==='welcome'?p.x:eggX);
+      else dirty=true;
       machine.set(phase,data);
     },
     turn(angle){machine.drag(angle);dirty=true;},

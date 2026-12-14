@@ -3,6 +3,15 @@ import { bounds, clamp, playground, trail, theatreX, pond, groveX, doorstep } fr
 // Positions are anchored to the path. The camera never enters the simulation.
 const starts=[[0,.55,-.42],[-2.04,.93,.82],[1.92,.08,-.87],[theatreX,.72,.48],[groveX,.94,-.71],[pond+.85,.28,-.64]];
 const depth=p=>trail(p.x)+p.d;
+const spacing=1.84;
+
+// A hatchling needs a clear spot even when reduced motion stops idle sidesteps.
+function openSpot(x,others) {
+  const occupied=others.map(m=>m.p.x);
+  const candidates=[x,...occupied.flatMap(at=>[at+spacing,at-spacing])];
+  return candidates.filter(at=>bounds(at)===at && occupied.every(pos=>Math.abs(pos-at)>1.8))
+    .sort((a,b)=>Math.abs(a-x)-Math.abs(b-x))[0];
+}
 
 export function company(size,emit,random=Math.random) {
   function create([x,d,yaw],phase) {
@@ -19,8 +28,9 @@ export function company(size,emit,random=Math.random) {
   function regroup(order,door,quiet,arrival) {
     const next=order.map((old,i)=>{
       if (i===0 && arrival!==undefined) {
-        const m=create([arrival,.6,0],i);
-        m.notice(arrival,trail(arrival)+3,true);
+        const x=openSpot(arrival,order.slice(1).map(j=>members[j]).filter(Boolean));
+        const m=create([x,.6,0],i);
+        m.notice(x,trail(x)+3,true);
         return m;
       }
       if (old>=0) return members[old];
@@ -44,7 +54,7 @@ export function company(size,emit,random=Math.random) {
   function gather(x,leader) {
     // Put the caller in the middle unless the group is at the end of the
     // trail. Sort the rest by position so they cross as little as possible.
-    const size=members.length, gap=1.84;
+    const size=members.length, gap=spacing;
     const left=clamp(x-Math.floor(size/2)*gap,bounds(-Infinity),bounds(Infinity)-(size-1)*gap);
     const centre=Math.round((x-left)/gap);
     const line=members.filter((_,i)=>i!==leader).sort((a,b)=>a.p.x-b.p.x);

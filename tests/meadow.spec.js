@@ -490,6 +490,8 @@ test('a circular turn pays once, a cancelled turn costs nothing and Care can fin
   test.setTimeout(90000);
   const panel=await eggMachine(page,{play:{egglets:23}});
   const wheel=panel.locator('[data-wheel]');
+  // The first 3D frame projects the crank onto the newly opened panel.
+  await expect(wheel).toHaveAttribute('style',/width:/);
   const box=await wheel.boundingBox();
   const point=i=>page.mouse.move(box.x+box.width*(.5+.3*Math.cos(i*Math.PI/6)),box.y+box.height*(.5+.3*Math.sin(i*Math.PI/6)));
   await point(0);
