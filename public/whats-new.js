@@ -8,6 +8,11 @@ export const updates = `
       You now start in the apple orchard. Tap <b>Menu</b> for <b>Play</b>, <b>Care</b>, <b>Trips</b> and your other activities, then tap <b>World</b> to come back.
     </div>
   </section>
+  <section>${supplyIcon('shampoo')}
+    <div><h4>Care bag</h4>
+      In <b>Menu → Play</b>, you can use a supply, scroll and tap another item straight away.
+    </div>
+  </section>
   <section>${petArt(0)}
     <div><h4>Swings and snacks</h4>
       In <b>World</b>, lift a friend by either ear and drag sideways for a swing that gets bigger as you move faster.

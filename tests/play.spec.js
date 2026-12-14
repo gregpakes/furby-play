@@ -650,7 +650,11 @@ test('two taps on shampoo do not feed the friend after their need clears',async(
   expect(s.stars).toBe(1);
   expect(s.play.meal).toBe('');
   expect(Math.abs((await button.boundingBox()).y-y)).toBeLessThan(5);
-  await page.locator('[data-use=juice]').tap();
+  // A deliberate scroll can put another supply under that same finger.
+  const juice=page.locator('[data-use=juice]');
+  await juice.evaluate(el=>el.scrollIntoView({block:'center'}));
+  expect(Math.abs((await juice.boundingBox()).y-y)).toBeLessThan(5);
+  await tap();
   expect((await saved()).today).toEqual(['clean','food']);
 });
 

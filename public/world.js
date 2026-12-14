@@ -528,12 +528,13 @@ export function world(connection, light, navigate, meadowMovies) {
     message = text;
     garden?.say(text);
   }
-  // Rebuilding the bag may put a new item under a second tap.
+  // Suppress a double tap on the rebuilt bag, but allow a different item
+  // scrolled under the same fingertip. Record the position after reflow.
   let lastSupplyTap;
   root.addEventListener('click', event => {
     if (!lastSupplyTap || !event.detail) return;
     const {time,x,y}=lastSupplyTap;
-    if (event.timeStamp-time<350 && Math.hypot(event.clientX-x,event.clientY-y)<24) {
+    if (event.timeStamp-time<350 && Math.hypot(event.pageX-x,event.pageY-y)<24) {
       event.preventDefault();
       event.stopPropagation();
     } else lastSupplyTap=null;
@@ -559,7 +560,6 @@ export function world(connection, light, navigate, meadowMovies) {
       const result=useSupply(state,d.use);
       if (!result) return;
       const top=button.getBoundingClientRect().top;
-      if (event.detail) lastSupplyTap={time:event.timeStamp,x:event.clientX,y:event.clientY};
       store();
       const {need,voice}=supplies[d.use];
       if (need==='food') previewChime(connection,'feed');
@@ -575,7 +575,10 @@ export function world(connection, light, navigate, meadowMovies) {
       feedback.classList.add('reply');
       // Keep the used row under the pointer.
       const shift=feedback.parentElement.getBoundingClientRect().top-top;
-      if (shift && event.detail) window.scrollBy({top:shift,behavior:'instant'});
+      if (event.detail) {
+        if (shift) window.scrollBy({top:shift,behavior:'instant'});
+        lastSupplyTap={time:event.timeStamp,x:event.clientX+scrollX,y:event.clientY+scrollY};
+      }
     } else if (d.tab) {
       navigate(d.tab);
       if (d.tab==='friends') {
