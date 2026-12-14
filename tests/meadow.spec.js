@@ -82,13 +82,17 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   expect(errors).toEqual([]);
 });
 
-test('a browser without WebGL can reach Play from a legacy link',async({page})=>{
+async function disableWebGL(page) {
   await page.addInitScript(()=>{
     const get=HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext=function(type,...args){
       return type==='webgl2'?null:get.call(this,type,...args);
     };
   });
+}
+
+test('a browser without WebGL can reach Play from a legacy link',async({page})=>{
+  await disableWebGL(page);
   await page.goto('/#meadow');
   await page.locator('#meadow canvas').tap({position:{x:20,y:175}});
   await expect(page.locator('#meadow [role=status]')).toContainText('WebGL 2');
@@ -97,6 +101,52 @@ test('a browser without WebGL can reach Play from a legacy link',async({page})=>
   await page.locator('#worldHome').tap();
   await page.locator('.careShortcut').tap();
   await expect(page.locator('.habitat')).toBeVisible();
+});
+
+test('the Library door and Backpack open the same book and return to the trail',async({page})=>{
+  test.setTimeout(60000);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')));
+  const view=page.locator('#meadow');
+  const book=page.locator('#dictionary');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  const canvas=await view.locator('canvas').elementHandle();
+  await shortcut(page,'left');
+  await expect(view.locator('strong')).toHaveText('Library');
+  await canvas.tap({position:{x:270,y:195}});
+  await expect(book).toBeVisible();
+  await expect(view.locator('.meadowBar')).toBeHidden();
+  const search=book.getByRole('searchbox');
+  await search.pressSequentially('friend');
+  await expect(search).toHaveValue('friend');
+  await expect(book.locator('li').first()).toContainText('Noo-lah');
+  await search.press('ArrowRight');
+  await book.getByRole('button',{name:'World'}).tap();
+  await expect(view.locator('strong')).toHaveText('Library');
+  await expect(view.locator('.meadowPick')).toHaveText('Pip');
+  await page.setViewportSize({width:568,height:320});
+  await page.locator('#worldMenuButton').press('Enter');
+  const library=page.locator('[data-shortcut=library]');
+  await expect(library).toBeInViewport({ratio:1});
+  await library.press('Enter');
+  await expect(search).toHaveValue('friend');
+  await page.keyboard.press('Escape');
+  await expect(book).toBeHidden();
+  expect(await canvas.evaluate(node=>node===document.querySelector('#meadow canvas'))).toBe(true);
+  await page.keyboard.press('ArrowRight');
+  await expect(view.locator('strong')).toHaveText('Apple Orchard');
+});
+
+test('Library links still work without WebGL and return to World',async({page})=>{
+  await disableWebGL(page);
+  await page.goto('/#furbish');
+  await expect(page.locator('#meadow [role=status]')).toContainText('WebGL 2');
+  await page.getByRole('searchbox').fill('I love you');
+  await expect(page.locator('#dictionary li')).toContainText('Kah may-may oo-nye');
+  await page.locator('#leaveLibrary').tap();
+  await expect(page).toHaveURL(/#world$/);
+  await page.locator('#worldHome').tap();
+  await expect(page.locator('#home')).toBeVisible();
 });
 
 test('the trail screen opens Movie Theatre without selecting a clip and returns to the same view',async({page})=>{
@@ -110,6 +160,8 @@ test('the trail screen opens Movie Theatre without selecting a clip and returns 
     return;
   }
   await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  await page.keyboard.press('ArrowLeft');
+  await expect(view.locator('strong')).toHaveText('Library');
   await page.keyboard.press('ArrowLeft');
   await expect(view.locator('strong')).toHaveText('Movie Theatre');
   // Tap the physical screen in the middle of the landscape viewport.

@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section><img src="menu/furbish.webp" loading="lazy" alt="">
+    <div><h4>Visit the Library</h4>
+      Go one stop left from <b>Apple Orchard</b> in <b>World</b> and tap the building with the book roof.
+      Search the Furbish <b>Dictionary</b> or try a round of <b>Practice</b>.
+    </div>
+  </section>
   <section><svg viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>
     <div><h4>Antennas up!</h4>
       Every Furby in <b>World</b> now has a pink light-up antenna between its ears.

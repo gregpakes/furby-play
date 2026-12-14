@@ -4,10 +4,11 @@ export const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 export const trail=x=>3.08*Math.sin(Math.PI*x/20)+.82*Math.sin(.39*x);
 export const level=x=>.36*Math.sin(x*.25)+.16*Math.cos(x*.53);
 export const millX=-47, theatreX=-24, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, ridgeX=90;
+export const libraryX=-12, libraryZ=-8.2, libraryBase=.54;
 export const toiletZ=-16, toiletBase=1.65;
 export const tree=-3.45, treeDepth=-4.3;
 export const gripHeight=2.03;
-export const cottages=[-39,-11,2.6,25,60,78];
+export const cottages=[-39,2.6,25,60,78];
 export const doorstep=-12.8;
 export const spur=(x,d)=>x+1.08*Math.sin(2*Math.PI*clamp(d/doorstep,0,1));
 export const water=-.35;
@@ -22,6 +23,8 @@ export const terrain=(x,z)=>{
   // Level the terrace under the stage and blend the lip into the bank.
   const terrace=clamp(8.2-Math.abs(x-theatreX),0,1)*clamp(-z-.48,0,1)*clamp(z+8.9,0,1);
   h+=(.06-h)*terrace;
+  const library=clamp(6.2-Math.abs(x-libraryX),0,1)*clamp(libraryZ+2.5-z,0,1)*clamp(z-libraryZ+7,0,1);
+  h+=(libraryBase-h)*library;
   // Keep the porcelain level on a grassy shelf above the jetty.
   const shelf=clamp((10-Math.hypot(x-toiletX,z-toiletZ))/5,0,1);
   h+=(toiletBase-h)*shelf*shelf*(3-2*shelf);
@@ -39,7 +42,7 @@ export const pathFloor=(x,d)=>x>=jetty[0] && x<=jetty[1] && Math.abs(d)<=2.16?
 export const pathWidth=x=>2.42+1.18*Math.cos(x*.31)**4;
 // Friends can leave the painted track on both sides. Bend the far edge
 // around solid scenery so they can still be picked up in the clearings.
-const obstacles=[[millX,4], [theatreX,7.6], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [ridgeX,6.7]];
+const obstacles=[[millX,4], [theatreX,7.6], [libraryX,4.3], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [ridgeX,6.7]];
 export function laneAt(x,d) {
   if(x>=jetty[0] && x<=jetty[1])return clamp(d,-1.75,1.77);
   let back=7.8;
@@ -52,7 +55,7 @@ export function laneAt(x,d) {
   return clamp(d,-back,4.6);
 }
 export const stops=[
-  [millX,'Windmill Hill'],[theatreX,'Movie Theatre'],[0,'Apple Orchard'],
+  [millX,'Windmill Hill'],[theatreX,'Movie Theatre'],[libraryX,'Library'],[0,'Apple Orchard'],
   [groveX,'Mushroom Grove'],[pond,'Lily Pond'],[toiletX,'Toilet'],[cannonX,'Food Cannon'],[ridgeX,'Rainbow Ridge']
 ];
 export const orchardCap=5.2;

@@ -107,7 +107,7 @@ function traitCard(p,solo) {
     ${traits.map(t=>`<p><strong>${t.earned?t.icon:'🔒'} ${t.name}</strong>${t.earned?t.effect:t.hint}</p>`).join('')}`;
 }
 
-export function world(connection, light, navigate, meadowMovies) {
+export function world(connection, light, navigate, meadowMovies, meadowLibrary) {
   const root = el('world');
   let state = load();
   let discoveries=watchTraits(state);
@@ -186,7 +186,7 @@ export function world(connection, light, navigate, meadowMovies) {
     return {place,text:state.pets[trip.helper].name+' found a gift!'};
   }
   function trail() {
-    meadowView=meadow(island,state,connection,store,meadowMovies,light);
+    meadowView=meadow(island,state,connection,store,meadowMovies,light,meadowLibrary);
   }
   function outings() {
     reactions = new AbortController();
@@ -750,6 +750,7 @@ export function world(connection, light, navigate, meadowMovies) {
     if (button) button.textContent = styleLabel(state.style);
   }
   return {show, touch, pause, sync, friend, accept, discovery, vocabulary, setStyle,
+    openLibrary:()=>meadowView.openLibrary(),
     gardenFriends:()=>gardenFriends(state).map(i=>state.pets[i].kind),
     get style(){ return state.style; },
     get visible(){ return !root.hidden; },

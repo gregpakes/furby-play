@@ -2,7 +2,7 @@ import { test, expect } from './fixtures.js';
 
 test('What’s new opens directly from the header and from Settings without leaving the current page',async({page})=>{
   await page.setViewportSize({width:320,height:568});
-  await page.goto('/#furbish');
+  await page.goto('/#games');
   const shortcut = page.getByRole('banner').getByRole('button',{name:'What’s new'});
   await expect(shortcut).toBeInViewport({ratio:1});
   await shortcut.tap();
@@ -25,17 +25,17 @@ test('What’s new opens directly from the header and from Settings without leav
   await expect(dates.first()).toBeInViewport({ratio:1});
   await page.keyboard.press('Escape');
   await expect(news).toBeHidden();
-  await expect(page.locator('#primary [aria-current=page]')).toHaveAccessibleName('Furbish');
+  await expect(page.locator('#primary [aria-current=page]')).toHaveAccessibleName('Games');
 });
 
 test('all six navigation buttons fit on phones and tablets and stay in view while scrolling', async ({page})=>{
-  await page.goto('/#furbish');
+  await page.goto('/#games');
   const nav = page.getByRole('navigation',{name:'Main'});
   await expect(nav.locator('button svg')).toHaveCount(6);
   for (const [width,height] of [[320,568],[390,844],[741,600],[1024,768]]) {
     await page.setViewportSize({width,height});
     await page.evaluate(()=>document.fonts.ready);
-    const labels = ['Home','Remote','World','Games',width<=740?'Media':'Entertainment','Furbish'];
+    const labels = ['Home','Remote','World','Games',width<=740?'Media':'Entertainment','Library'];
     expect(await nav.locator('button').allInnerTexts()).toEqual(labels);
     await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
     await expect(nav).toBeInViewport({ratio:1});
@@ -57,7 +57,7 @@ test('all six navigation buttons fit on phones and tablets and stay in view whil
     await expect(page.locator('#piano')).toBeHidden();
     await expect(page.locator('#songs')).toBeHidden();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
-    await nav.getByRole('button',{name:'Furbish'}).tap();
+    await nav.getByRole('button',{name:'Games'}).tap();
   }
 });
 
@@ -102,7 +102,7 @@ test('Home fits a phone in either orientation with all six choices in reach',asy
   const menu=page.getByRole('navigation',{name:'Main menu'});
   await expect(menu).toBeVisible();
   await expect(page.locator('#primary')).toBeHidden();
-  expect(await menu.locator('button').allInnerTexts()).toEqual(['World','Remote','Music','Entertainment','Games','Furbish']);
+  expect(await menu.locator('button').allInnerTexts()).toEqual(['World','Remote','Music','Entertainment','Games','Library']);
   for(const [width,height] of [[320,568],[390,844],[568,320],[844,390],[768,1024],[1024,768]]) {
     await page.setViewportSize({width,height});
     await page.evaluate(()=>document.fonts.ready);
@@ -117,13 +117,13 @@ test('Home fits a phone in either orientation with all six choices in reach',asy
   }
 });
 
-test('Home launches the advertised activities without downloading the World engine',async({page})=>{
+test('Home only loads the World engine for World destinations',async({page})=>{
   const requests=[];
   page.on('request',req=>{if(req.url().endsWith('/meadow.min.js')) requests.push(req.url());});
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
   await page.locator('#explore').tap();
-  for(const [name,selector] of [['Remote','#tickle'],['Music','#piano'],['Entertainment','#cinema .screen'],['Games','.clubs'],['Furbish','#dictionary']]){
+  for(const [name,selector] of [['Remote','#tickle'],['Music','#piano'],['Entertainment','#cinema .screen'],['Games','.clubs']]){
     await page.locator('#home').getByRole('button',{name}).tap();
     await expect(page.locator(selector)).toBeVisible();
     await expect(page.locator('#home')).toBeHidden();
@@ -132,9 +132,24 @@ test('Home launches the advertised activities without downloading the World engi
   }
   expect(requests).toEqual([]);
   await page.goBack();
-  await expect(page.locator('#dictionary')).toBeVisible();
+  await expect(page.locator('.clubs')).toBeVisible();
   await page.goForward();
   await expect(page.locator('#home')).toBeVisible();
+});
+
+test('Home opens the Library in World and history leaves the book',async({page})=>{
+  await page.goto('/#home');
+  await page.locator('#home').getByRole('button',{name:'Library'}).tap();
+  await expect(page).toHaveURL(/#library$/);
+  await expect(page.locator('#dictionary')).toBeVisible();
+  await expect(page.locator('#meadow')).toBeVisible();
+  await expect(page.locator('#primary')).toBeHidden();
+  await page.goBack();
+  await expect(page.locator('#home')).toBeVisible();
+  await expect(page.locator('#dictionary')).toBeHidden();
+  await expect(page.locator('header #connect')).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('#dictionary')).toBeVisible();
 });
 
 test('the start screen is a local preference and explicit links always win',async({page})=>{

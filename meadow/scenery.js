@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { trail, terrain, level, shore, pond, water, tree, caps, clamp, theatreX, pathWidth,
+import { trail, terrain, level, shore, pond, water, tree, caps, clamp, libraryX, libraryZ, theatreX, pathWidth,
   jetty, deck, millX, cannonX, ridgeX, treeDepth, cottages, doorstep, spur, toiletX, toiletZ } from './trail.js';
 import { pool } from './water.js';
 import { landscape, groundTexture } from './landscape.js';
@@ -51,6 +51,7 @@ export function scenery(world,shapes) {
   const randomX=()=>left+width*rand();
   function sideRoad(x,d) {
     if(d>0 || d<doorstep-1.45)return 0;
+    if(Math.abs(x-libraryX)<2 && trail(x)+d>libraryZ) return clamp((1.38-Math.abs(x-libraryX))*4,0,1);
     for(const centre of cottages) {
       if(Math.abs(x-centre)>2.8)continue;
       const edge=Math.abs(x-spur(centre,d))-(1.14+.038*d);
@@ -188,7 +189,7 @@ export function scenery(world,shapes) {
   }
 
   // Each cottage has a winding footpath and room for a visitor at the door.
-  const roofs=[0xff557f,0x16cace,0xff576d,0xffab29,0xff6291,0xffb425];
+  const roofs=[0xff557f,0xff576d,0xffab29,0xff6291,0xffb425];
   for (const [i,x] of cottages.entries()) {
     const size=.92+.09*Math.sin(x),tint=roofs[i];
     const z=trail(x)+doorstep-2.17,y=terrain(x,z)-.17;

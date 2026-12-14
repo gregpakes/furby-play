@@ -3,15 +3,16 @@ import { shapes, glint } from './shapes.js';
 import { friend } from './friend.js';
 import { scenery } from './scenery.js';
 import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
-  cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
+  libraryX, cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { theatre } from './theatre.js';
 import { company } from './company.js';
 import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
+import { library } from './library.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{report,locationChanged,selectionChanged,view,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled}) {
+export function start(canvas,cast,{report,locationChanged,selectionChanged,view,reading,openLibrary,openMovies,fitMovies,appleButton,cue,openCannon,served,leverPosition,openToilet,settled}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -29,7 +30,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const stage=theatre(scene,kit,actors);
   const cannon=foodCannon(scene,kit,served,leverPosition);
   const loo=toilet(scene,kit,settled);
-  const inRoom=()=>stage.busy || cannon.busy || loo.busy;
+  const shelves=library(scene,kit);
+  const inRoom=()=>reading || stage.busy || cannon.busy || loo.busy;
   const {animate,impact,places,apples}=scenery(scene,kit);
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
@@ -65,7 +67,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const waterDrop=new T.MeshLambertMaterial({color:0xb5faff});
   const glitter=sparks[0].material;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let last=0,frame,paused=false,stopped=false,gesture,aim=0,cam=0,follow=false,velocity=0;
+  let last=0,frame,paused=false,stopped=false,gesture,aim=reading?libraryX:0,cam=aim,follow=false,velocity=0;
   let w,h,ratio,depth,previousStop=-1,slow=0,period=0,look=0,lift=0;
   const projected=new T.Vector3(), cursor=new T.Vector2(), ray=new T.Raycaster();
   const controller=new AbortController();
@@ -174,10 +176,10 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   }
   // Wait for the completed click. Opening on pointerup can send that same
   // tap to a poster and start a movie without a separate choice.
-  let screenTap=false;
+  let entrance;
   canvas.addEventListener('click',()=>{
-    if (screenTap && !stage.busy && !paused) openMovies();
-    screenTap=false;
+    if (!inRoom() && !paused) entrance?.();
+    entrance=null;
   },{signal});
   function pointRay(q) {
     cursor.set(q.x/w*2-1,1-q.y/h*2);
@@ -186,7 +188,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   }
   function tap(q) {
     pointRay(q);
-    if (stage.hit(ray)) {screenTap=true;return;}
+    if (stage.hit(ray)) {entrance=openMovies;return;}
+    if (shelves.hit(ray.ray)) {entrance=openLibrary;return;}
     if (loo.hit(ray.ray)) return openToilet();
     if (cannon.hit(ray.ray)) return openCannon();
     const unit=scale();
@@ -242,7 +245,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   let draggedButton=false;
   function press(e) {
     if (!e.isPrimary || e.button!==0 || paused || inRoom() || gesture || food.busy) return;
-    screenTap=false;
+    entrance=null;
     const button=e.currentTarget===appleButton;
     if(button)draggedButton=false;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -350,6 +353,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     last=now;
     const dt=Math.min(elapsed,.1);
     frame=requestAnimationFrame(render);
+    if (reading && !dirty) return;
     // Reduced motion leaves the audience still. Let the native video play
     // without repainting the entire theatre behind each frame.
     if (reduced.matches && !dirty && !cannon.moving && !loo.moving && (inRoom() ||
@@ -377,7 +381,12 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     positionCamera();
     const stop=nearest(cam);
     if (stop!==previousStop) { previousStop=stop;locationChanged(stops[stop][1],stop,stops.length); }
-    const night=stage.update(camera,dt,reduced.matches);
+    const night=stage.update(camera,dt,reading || reduced.matches);
+    if (reading) {
+      shelves.read(camera);
+      renderer.render(scene,camera);
+      return;
+    }
     const counter=cannon.update(camera,dt,reduced.matches,night>.5);
     loo.update(camera,dt,reduced.matches,night>.5 || counter);
     scene.fog.near+=night*48;
@@ -418,6 +427,13 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       cannon.set(phase,item,taste,action);
     },
     counterDrag(value){cannon.drag(value);dirty=true;},
+    library(value){
+      if (gesture) release({pointerId:gesture.id});
+      reading=value;
+      focus(libraryX);
+      cam=aim;
+      last=0;
+    },
     movies(value){
       if (gesture) release({pointerId:gesture.id});
       food.reset();
