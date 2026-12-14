@@ -517,7 +517,8 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
           continue;
         }
         const interest=i===current && look?look:Math.sin(p.time*1.16)*.55;
-        actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current,i===current?reaction:null);
+        actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current,
+          i===current?reaction:null,inRoom()?null:members[i]);
       }
     }
     sparkles(p,dt,reduced.matches || inRoom());
@@ -547,6 +548,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
       if (gesture || stopped || paused || inRoom() || travelling() || food.busy) return false;
       if (part==='tail') tailPending=true;
       frameReaction();
+      members[current].stopRoutine();
       reaction={part,age:0,duration:part==='rock'||part==='heldTail'?1.8:1.2};
       return true;
     },
@@ -571,6 +573,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     setView(next){view=next;dirty=true;},
     inspect(button){
       focus(cam);
+      if(button)members[current].stopRoutine();
       profile.inspect(button,reduced.matches);
       if(!button && reduced.matches)positionCamera();
     },

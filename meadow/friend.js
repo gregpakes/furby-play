@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { clamp, trail, pathFloor, water, gripHeight } from './trail.js';
 import { shadow } from './shapes.js';
+import { gait, routine } from './routines.js';
 import { eye } from './eyes.js';
 import { pinna, plush } from './plumage.js';
 
@@ -132,12 +133,18 @@ export function friend(scene,shapes,look) {
   function earPoint(side,out) {
     return ears[side===1?1:0].localToWorld(out.copy(grip));
   }
-  function pose(p,quiet,attention,active,reaction) {
+  const perform=routine(root,shapes,look.identity);
+  function pose(p,quiet,attention,active,reaction,member) {
     const t=quiet?0:p.time, walk=!p.offer && p.action==='walking', held=p.action==='held';
     const flying=p.action==='flying';
     const step=walk?Math.sin(p.stride):0;
-    const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46);
-    const bob=walk?Math.abs(step)*.095:jump;
+    // Only the outdoor pass supplies a trail member. Activities and direct
+    // interactions always own the whole pose, even during a camera blend.
+    const free=member && !quiet && !p.offer && !reaction && !p.wet && !p.seated;
+    const act=perform(free && p.action==='idle'?member.routine:0);
+    const motion=act || (free && walk && member.destination==='wander'?gait(look.identity,step):null);
+    const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46)+(motion?.bounce??0);
+    const bob=(walk?Math.abs(step)*.095:0)+jump;
     const breath=.019*Math.sin(3.1*t);
     const wind=p.wind||0, puff=p.puff||0;
     costume.visible=!p.bathing;
@@ -151,14 +158,23 @@ export function friend(scene,shapes,look) {
     root.rotation.set(p.pitch??0,p.yaw,p.roll,'ZXY');
     body.position.y=breath-p.squash*.69;
     body.scale.set(1+p.squash*.43,1+breath-p.squash,1+p.squash*.46);
-    const curious=!p.offer && !quiet && p.action==='idle' && !p.look;
+    const curious=!act && !p.offer && !quiet && p.action==='idle' && !p.look;
     const tiltHead=curious?.11*Math.sin(t*1.71):0;
     body.rotation.set(p.offer?-.26:held?-.24:walk?.13:-.096+.037*Math.sin(t*2),
       curious?.16*Math.sin(t*1.13):0,tiltHead+step*.066);
+    if(motion){
+      root.position.x+=motion.side??0;
+      root.rotation.y+=motion.spin??0;
+      body.rotation.x+=motion.pitch??0;
+      body.rotation.y+=motion.turn??0;
+      body.rotation.z+=motion.lean??0;
+      body.position.y-=.62*(motion.squish??0);
+      body.scale.y-=motion.squish??0;
+    }
     const part=reaction?.part;
     const smiling=part==='tummy' || part==='side';
     const happy=p.delighted>0 || smiling;
-    bulb.material.emissiveIntensity=part?3:1;
+    bulb.material.emissiveIntensity=part?3:1+(act?.glow??0);
     tail.rotation.set(0,p.showTail?.76+.15*Math.sin(t*5):.61*Math.sin(t*3.1),0);
     const stretch=p.stretch||0;
     tail.position.set(p.showTail?-.22:0,-.255,p.showTail?-.65-.13*stretch:-.497);
@@ -166,14 +182,16 @@ export function friend(scene,shapes,look) {
     tail.scale.z+=1.04*stretch;
     crown.rotation.z=.13*Math.sin(t*3.7)+step*.18+wind*(.69+.38*Math.sin(t*30));
     jaw.rotation.x=wind?.91:p.offer?.91:p.action==='eating'?.41+.38*Math.sin(t*18):happy||held||flying?.56:.04;
+    jaw.rotation.x+=act?.mouth??0;
     const glance=curious?.13*Math.tanh(6*Math.sin(t*1.78+style)):0;
-    const gaze=clamp((p.offer?.look??attention)*.22+glance,-.2,.2);
-    const height=p.offer||held?.13:walk?-.09:curious?.091*Math.sin(t*2.1):-.025;
+    const gaze=act?act.gaze??0:clamp((p.offer?.look??attention)*.22+glance,-.2,.2);
+    const height=act?act.eyes??0:p.offer||held?.13:walk?-.09:curious?.091*Math.sin(t*2.1):-.025;
     const swing=held?p.roll-.34*p.ear:0;
     ears.forEach((ear,i)=>{
       const s=i?1:-1;
       const twitch=quiet?0:Math.max(0,Math.cos(t*2.45+i*1.8))**24;
       ear.rotation.z=-s*(angle+(p.offer?-.35:held?.41:0)+.071*Math.sin(t*3+i)+.27*twitch+step*.11+jump*.74);
+      ear.rotation.z-=s*(motion?.ears??0);
       ear.rotation.z+=wind*(.6+.42*Math.cos(t*25+i))+s*puff*.57;
       ear.rotation.x=-.08+.1*Math.sin(t*3+i)-wind*.47;
       ear.rotation.y=s*(.34+.11*Math.sin(t*2+i));
@@ -181,11 +199,13 @@ export function friend(scene,shapes,look) {
       ear.scale.y=pinned?1.17+.17*Math.abs(swing):1;
       if(pinned)ear.rotation.set(-.035,s*.06,-s*.052);
       else ear.rotation.z+=swing*.25;
-      feet[i].position.y=-.69+Math.max(0,s*step)*.175;
-      feet[i].position.z=walk?Math.cos(p.stride)*s*.195:0;
-      feet[i].rotation.x=held?.39+s*.25*Math.sin(8*t):flying?.65:step*s*.35;
+      const kick=Math.max(0,s*(act?.kick??0));
+      feet[i].position.y=-.69+Math.max(0,s*step)*(.175+(motion?.foot??0))+.245*kick;
+      feet[i].position.z=walk?Math.cos(p.stride)*s*.195:.56*kick;
+      feet[i].rotation.x=held?.39+s*.25*Math.sin(8*t):flying?.65:step*s*.35-.74*kick;
       feet[i].rotation.z=.37*swing;
-      eyes[i](gaze-s*.038,height,part==='rock'?1:quiet?0:p.blink,
+      const lid=Math.max(p.blink,act?.blink??0,i===0?act?.wink??0:0);
+      eyes[i](gaze-s*.038,height,part==='rock'?1:quiet?0:lid,
         smiling || happy && (p.look>0 || jump>.04));
     });
     if (reaction && !quiet) express(reaction);

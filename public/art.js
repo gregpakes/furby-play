@@ -13,7 +13,7 @@ for (const [row,family] of families.entries()) {
 export function meadowAppearance(kind) {
   const family=familyStyles[kind];
   const name=friends[kind][0];
-  return {...looks[name],outfit:outfits[name],style:family??kind,nest:family!==undefined};
+  return {...looks[name],identity:name,outfit:outfits[name],style:family??kind,nest:family!==undefined};
 }
 
 // Mirror the left ear and cheek. Paths stay inside the coat so multiple

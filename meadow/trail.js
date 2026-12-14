@@ -97,7 +97,21 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     action:'idle',stride:0,time:phase,look:0,squash:0,blink:0,wet:inPond(x,d),delighted:0,hop:0};
   let goal, wait=3+Math.sin(phase)*1.3, home=x, facing=p.yaw, spin=0, nextBlink=1.3+Math.sin(phase), hops=0;
   let returnTo=null, wandering=false, lastCap, leftCap=false, waterTime=0;
+  // A routine can borrow a little more idle time, never a pending return
+  // trip or an action requested by the player. Animation time stays local.
+  const duration=2.65;
+  let remaining=0;
+  function stopRoutine() { remaining=0; }
+  function perform() {
+    if (remaining || p.action!=='idle' || returnTo!==null || p.offer || p.wet ||
+        p.look || p.hop || p.delighted || p.squash>.02) return false;
+    facing=0;
+    remaining=duration;
+    wait=Math.max(wait,duration+.25);
+    return true;
+  }
   function rest() {
+    stopRoutine();
     returnTo=null;
     p.action='idle';
     p.vx=p.vy=0;
@@ -114,6 +128,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     Object.assign(p,{x,d,y:floor(x,d),yaw:0,roll:0,wet:false,look:1.2,hop:0,squash:0,delighted:0});
   }
   function walk(x,d=0,kind='walk') {
+    stopRoutine();
     returnTo=null;
     goal={x:bounds(x),d:laneAt(x,d),kind};
     if (kind!=='wander' && kind!=='aside') home=goal.x;
@@ -172,6 +187,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     event('apple');
   }
   function notice(x,z,excited) {
+    stopRoutine();
     facing=Math.atan2(x-p.x,z-trail(p.x)-p.d);
     if (excited) {
       p.delighted=.78;
@@ -181,6 +197,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
   }
   let swing=0,angularSpeed=0,dragAngle=0,still=0;
   function hold(x,y,ear=1,speed=0) {
+    stopRoutine();
     if(p.action!=='held'){
       p.ear=ear;
       p.yaw=clamp(p.yaw,-.6,.6);
@@ -203,6 +220,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     p.vx=p.vy=0;
   }
   function launch(vx,vy,cap) {
+    stopRoutine();
     wandering=false;
     returnTo=null;
     p.action='flying';
@@ -229,6 +247,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
   }
   function step(dt,quiet=false) {
     p.time+=dt;
+    remaining=quiet || p.offer?0:Math.max(0,remaining-dt);
     p.hop=p.action==='idle'?Math.max(0,p.hop-dt):0;
     p.squash*=Math.exp(-11*dt);
     p.delighted=Math.max(0,p.delighted-dt);
@@ -352,5 +371,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     const turn=facing-p.yaw;
     p.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7.5));
   }
-  return {p,step,greet,feed,walk,settle,journey,cancelJourney,hold,launch,notice,get destination(){return goal?.kind;}};
+  return {p,step,greet,feed,walk,settle,journey,cancelJourney,hold,launch,notice,perform,stopRoutine,
+    get routine(){return remaining?1-remaining/duration:0;},
+    get destination(){return goal?.kind;}};
 }
