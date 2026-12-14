@@ -143,6 +143,69 @@ test('cancelling the picker keeps the welcome choices and saved worlds skip them
   await expect(page.locator('#welcome')).toBeHidden();
 });
 
+test('exploring cancels a pending connection even if Bluetooth finishes late',async({page})=>{
+  await installBluetooth(page);
+  await page.goto('/');
+  await page.evaluate(()=>{
+    const connect = toy.gatt.connect.bind(toy.gatt);
+    toy.gatt.connect = () => new Promise(resolve=>{
+      window.finishConnection = () => resolve(connect());
+    });
+  });
+  await page.locator('#getStarted').tap();
+  await page.locator('#retry').tap();
+  await page.waitForFunction(()=>!!window.finishConnection);
+  await page.locator('#explore').tap();
+  await page.evaluate(()=>finishConnection());
+  await expect(page.locator('#status')).toHaveText('Preview');
+  await expect(page.locator('#previewBanner')).toBeVisible();
+  await expect(page.locator('#firstHello')).toBeHidden();
+  expect(await page.evaluate(()=>[toy.gatt.connected,localStorage.getItem('furby.device')])).toEqual([false,null]);
+  await page.reload();
+  await expect(page.locator('#previewBanner')).toBeVisible();
+  expect(await page.evaluate(()=>calls.connects)).toEqual([]);
+  await page.locator('#connect').tap();
+  await expect(page.locator('#firstHello')).toBeVisible();
+});
+
+test('first pairing in Fishing restarts with the toy and saves the greeting for Remote',async({page})=>{
+  await page.clock.install();
+  await installBluetooth(page);
+  await page.goto('/#games');
+  await page.locator('[data-club=fishing]').tap();
+  await expect(page.locator('#call')).toHaveText('Wait for a bite…');
+  await page.locator('#connect').tap();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await expect(page.locator('#firstHello')).toBeHidden();
+  await expect(page.locator('#hands')).toBeVisible();
+  await page.clock.runFor(3200);
+  await page.evaluate(()=>report([33,0,16]));
+  await expect(page.locator('#call')).toContainText('Press my tongue');
+  await page.locator('[data-page=remote]').tap();
+  await expect(page.locator('#firstHello')).toBeVisible();
+  await page.locator('#startPlay').tap();
+  await page.locator('[data-page=remote]').tap();
+  await expect(page.locator('#firstHello')).toBeHidden();
+});
+
+test('pairing during care keeps the activity open and disconnect clears the deferred greeting',async({page})=>{
+  await installBluetooth(page);
+  await page.goto('/#world');
+  await page.locator('[data-room=cannon]').tap();
+  await page.locator('#connect').tap();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await expect(page.locator('#firstHello')).toBeHidden();
+  await page.locator('[data-dish=melon]').tap();
+  await expect(page.locator('[data-do=launch]')).toBeVisible();
+  await page.locator('#connect').tap();
+  await page.locator('[data-page=remote]').tap();
+  await expect(page.locator('#previewBanner')).toBeVisible();
+  await expect(page.locator('#firstHello')).toBeHidden();
+  await page.locator('#connect').tap();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await expect(page.locator('#firstHello')).toBeHidden();
+});
+
 test('reopens with the right toy and no picker, even with identical names', async ({page}) => {
   await mockBluetooth(page);
   await page.reload();
