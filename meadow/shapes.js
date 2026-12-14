@@ -75,7 +75,7 @@ export function shapes() {
     return amount=>{
       scale.makeScale(1+amount*.32,1-amount,1+amount*.32).setPosition(x,y,z).multiply(back);
       for (const item of handles) {
-        item.mesh.setMatrixAt(item.index,matrix.multiplyMatrices(scale,item.matrix));
+        if (!item.hidden) item.mesh.setMatrixAt(item.index,matrix.multiplyMatrices(scale,item.matrix));
         item.mesh.instanceMatrix.needsUpdate=true;
       }
     };
@@ -90,6 +90,7 @@ export function shapes() {
     const item={matrix:temp.matrix.clone(),color:new T.Color(color),animated:!!moving};
     batches.get(key).items.push(item);
     moving?.push(item);
+    return item;
   }
   function batch(scene,batches=squads) {
     for (const {shape,items} of batches.values()) {

@@ -1,14 +1,14 @@
-import { bounds, clamp, playground, trail } from './trail.js';
+import { bounds, clamp, playground, trail, theatreX, pond, groveX } from './trail.js';
 
 // Positions are anchored to the path. The camera never enters the simulation.
-const starts=[[0,.55,-.42],[-2.04,.93,.82],[1.92,.08,-.87],[-10,.72,.48],[9,.94,-.71],[21,.28,-.64]];
+const starts=[[0,.55,-.42],[-2.04,.93,.82],[1.92,.08,-.87],[theatreX,.72,.48],[groveX,.94,-.71],[pond+.85,.28,-.64]];
 const depth=p=>trail(p.x)+p.d;
 
 export function company(size,emit,random=Math.random) {
   const members=starts.slice(0,size).map(([x,d,yaw],i)=>{
     const sim=playground((kind,target)=>{
       emit(kind,i,target);
-      if (kind==='hug' || kind==='bounce') cheer(i);
+      if (kind==='hug' || kind==='bounce' || kind==='apple') cheer(i);
     },random,{x,d,yaw,phase:i*1.37});
     return Object.assign(sim,{clock:1.3+i*.52,cheer:null});
   });
@@ -47,7 +47,7 @@ export function company(size,emit,random=Math.random) {
           m.clock=1.68;
         }
       }
-      if (p.action!=='idle') continue;
+      if (p.action!=='idle' || p.offer) continue;
       let near, distance=4.6;
       for (const other of members) {
         const q=other.p;
@@ -62,7 +62,7 @@ export function company(size,emit,random=Math.random) {
         // Give an approaching friend room, even if we're already standing at
         // their destination. Sidesteps are ambient and never earn care.
         const sign=p.x>=q.x?1:-1;
-        const target=q.x+sign*2.56;
+        const target=q.x+sign*2.98;
         m.walk(bounds(target)===target?target:q.x-sign*1.82,.85,'aside');
       } else if (!quiet && m.clock<=0 && p.look===0) {
         m.clock=1.15+random()*1.9;

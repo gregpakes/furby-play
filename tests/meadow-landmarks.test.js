@@ -5,7 +5,7 @@ import { shapes } from '../meadow/shapes.js';
 import { landscape } from '../meadow/landscape.js';
 import { landmarks } from '../meadow/landmarks.js';
 import { cameraDepth, frameTrail } from '../meadow/framing.js';
-import { trail, level } from '../meadow/trail.js';
+import { trail, level, ridgeX, millX, groveX } from '../meadow/trail.js';
 
 function build() {
   const scene=new T.Scene(),kit=shapes();
@@ -28,12 +28,12 @@ test('taps on the scenery leave the path free in both phone orientations',()=>{
   const {places,wheel,star}=build();
   for(const aspect of [390/844,844/390])for(const view of ['close','wide','far']){
     const ray=(x,p)=>aim(x,p,aspect,view);
-    assert.equal(places.tap(ray(-23,wheel.position),true),true);
-    assert.equal(places.tap(ray(31,star.position),true),true);
-    assert.equal(places.tap(ray(31,star.position.clone().add(new T.Vector3(0,2.25,-.72))),true),true);
-    assert.equal(places.groveTarget(ray(9,new T.Vector3(9,5,-4))),8.1);
-    assert.equal(places.groveTarget(ray(9,new T.Vector3(11.8,3,-4))),10.6);
-    for(const x of [-23,9,31]) {
+    assert.equal(places.tap(ray(millX,wheel.position),true),true);
+    assert.equal(places.tap(ray(ridgeX,star.position),true),true);
+    assert.equal(places.tap(ray(ridgeX,star.position.clone().add(new T.Vector3(0,2.25,-.72))),true),true);
+    assert.equal(places.groveTarget(ray(groveX,new T.Vector3(groveX,5,trail(groveX)-7.5))),15.6);
+    assert.equal(places.groveTarget(ray(groveX,new T.Vector3(groveX+3.68,3,trail(groveX+3.68)-5.63))),19.9);
+    for(const x of [millX,groveX,ridgeX]) {
       const path=ray(x,new T.Vector3(x,level(x),trail(x)));
       assert.equal(places.tap(path,false),false);
       assert.equal(places.groveTarget(path),undefined);
@@ -45,10 +45,10 @@ test('the wind dies away and the star returns to its idle pose',()=>{
   const {places,wheel,star}=build();
   places.animate(0,.05,false);
   const start=wheel.rotation.z;
-  places.tap(aim(-23,wheel.position),false);
+  places.tap(aim(millX,wheel.position),false);
   places.animate(.05,.05,false);
   assert.ok(start-wheel.rotation.z>.2);
-  places.tap(aim(31,star.position),false);
+  places.tap(aim(ridgeX,star.position),false);
   for(let i=1;i<=60;i++){
     places.animate(i*.05,.05,false);
     if(i===10)assert.ok(Math.abs(Math.sin(star.rotation.y))>.4);
@@ -62,8 +62,8 @@ test('the wind dies away and the star returns to its idle pose',()=>{
 test('reduced motion gives a single change on tap without continuous animation',()=>{
   const {places,wheel,star}=build();
   const angle=wheel.rotation.z;
-  places.tap(aim(-23,wheel.position),true);
-  places.tap(aim(31,star.position),true);
+  places.tap(aim(millX,wheel.position),true);
+  places.tap(aim(ridgeX,star.position),true);
   assert.notEqual(wheel.rotation.z,angle);
   assert.notEqual(star.rotation.z,0);
   const rotations=[wheel.rotation.toArray(),star.rotation.toArray()];

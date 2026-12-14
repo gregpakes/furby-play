@@ -9,7 +9,9 @@ export function cameraDepth(aspect,view) {
 
 export function frameTrail(camera,x,depth,lift) {
   const y=level(x)+lift,z=trail(x);
-  camera.position.set(x+2.1*Math.sin(x*.29),y+.426*depth,z+depth);
+  // Travel on a shallower curve than the path, so the near bends actually
+  // come towards us. Ease round the hills instead of matching each bump.
+  camera.position.set(x+3.94*Math.sin(x*.183),level(x)*.42+lift+.283*depth,z*.39+depth);
   const marquee=clamp(1-Math.abs(x-theatreX)/7,0,1);
   camera.lookAt(x,y+.154*depth+.93*marquee*marquee*(3-2*marquee),z);
   camera.updateMatrixWorld();

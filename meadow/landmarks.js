@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { glint, radialTexture } from './shapes.js';
-import { trail, terrain, clamp, caps } from './trail.js';
+import { trail, terrain, clamp, caps, ridgeX, millX, groveX } from './trail.js';
 
 const turn=2*Math.PI;
 
@@ -8,7 +8,7 @@ const turn=2*Math.PI;
 // turn, so the tower can share the static scenery batches and shadows.
 function windmill(scene,kit,art) {
   const {plant,round,leaf,bud,stem,box,group}=kit;
-  const x=-23.5,z=trail(x)-4.8,y=terrain(x,z);
+  const x=millX-.5,z=trail(x)-6.3,y=terrain(x,z);
   const place=(shape,color,dx,dy,dz,...size)=>plant(shape,color,x+dx,y+dy,z+dz,...size);
   place(stem,0xffedb5,0,1.81,0,1.72,4.15,1.72);
   for(const [h,r,c] of [[.17,1.84,0xd67b49],[.35,1.79,0xffb04d],[3.34,1.51,0xd46d3a],[3.53,1.7,0xffc554]]) {
@@ -84,7 +84,7 @@ function windmill(scene,kit,art) {
 }
 
 function balloon(scene,kit) {
-  const flight=kit.group(scene,-27,6.8,-9);
+  const flight=kit.group(scene,millX-4,6.8,-9);
   kit.assemble(flight,add=>{
     for(let i=0;i<10;i++){
       const a=i*turn/10;
@@ -106,9 +106,9 @@ function grove(kit,art,lights) {
   const {plant,round,bud,leaf,stem}=kit;
   const targets=[];
   for(const [x,d,h,r,angle,tint] of [
-    [9.08,5.91,4.33,2.44,.126,0xff4663],
-    [11.84,4.61,2.31,1.63,-.19,0xff9221],
-    [7.06,3.49,1.83,1.29,.24,0x9d53ec]
+    [groveX-.32,7.5,4.33,2.44,.126,0xff4663],
+    [groveX+3.68,5.63,2.31,1.63,-.19,0xff9221],
+    [groveX-3.18,5.11,1.83,1.29,.24,0x9d53ec]
   ]) {
     const z=trail(x)-d,base=terrain(x,z),y=base+h;
     const a=Math.cos(angle),b=Math.sin(angle);
@@ -156,7 +156,7 @@ function grove(kit,art,lights) {
 // rock candy. Flat facets catch the light as the view swings past them.
 function ridge(scene,kit) {
   const {plant,part,round,bud,stem,star}=kit;
-  const x=31,z=trail(x)-5.24,y=terrain(x,z);
+  const x=ridgeX,z=trail(x)-8.1,y=terrain(x,z);
   const bands=[0xff4785,0xff8f28,0xffe12b,0x46e178,0x26c5ff,0x9561fe];
   for(const [i,c] of bands.entries()){
     const arc=new T.TorusGeometry(5.63-.316*i,.196,9,56,Math.PI);
@@ -271,7 +271,7 @@ export function landmarks(scene,kit,art) {
   function animate(t,dt,still) {
     if(still)wind=shine=0;
     glow.opacity=.65+.16*Math.sin(t*2.42);
-    flight.position.x=-29.53+1.04*Math.sin(t*.193);
+    flight.position.x=millX-6.53+1.04*Math.sin(t*.193);
     flight.position.y=7.13+.27*Math.sin(t*.51);
     flight.rotation.z=.079*Math.sin(t*.81)+.21*wind*Math.sin(wind*turn);
     wheel.rotation.z-=still?0:dt*(.31+wind*wind*6.4);

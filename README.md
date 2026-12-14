@@ -136,9 +136,11 @@ In the village, **Today’s list** gives one star each for giving a snack, washi
 
 ### 3D Meadow
 
-Open **World → 3D Meadow** and swipe sideways to explore six places from Windmill Hill to Rainbow Ridge. Up to six friends from your village wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends in the village, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
+Open **World → 3D Meadow** and swipe sideways to explore seven places from Windmill Hill to Rainbow Ridge. Up to six friends from your village wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends in the village, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
 
 Friends from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
+
+Try the winding paths that lead away from the main trail. Tap a cottage to send your selected friend up the hillside, then tap the grass in front of you to bring them back. Friends can also wander off the main path on their own.
 
 Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your friend to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
 
@@ -152,7 +154,13 @@ Tap a friend or the name below **Village** to choose who plays next. Look for th
 
 Tap the path to walk, tap your friend for a hug or drag and flick them into the air. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the same care meters as Village. Tap **Village** to get back to the map and clubs.
 
-On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. The meadow needs WebGL 2. The rest of World works without it.
+Drag fruit from the tree in **Apple Orchard** or from the apple button anywhere on the trail. Hold it over a friend until they look up, then let go. Drag away to cancel. Tapping the button still sends the selected friend to the tree.
+
+Past the jetty at **Lily Pond**, tap the **Food Cannon**. Tap a treat or drag it into the opening, then swipe up on the cannon or tap **Launch**. Try apple, ice cream and chilli with different friends. The **Meadow** button returns you to the trail.
+
+In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **Meadow sounds** under **?**. The sounds pause during movies. A connected toy supplies its own responses.
+
+On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press L to find the Food Cannon, L again to enter, ↑ to launch a loaded treat and Escape to return. The meadow needs WebGL 2. The rest of World works without it.
 
 ![Pip, Poppy and Splash by the apple tree in 3D Meadow](docs/meadow-3d.webp)
 

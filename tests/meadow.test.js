@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {playground,tree,pathFloor,bounds} from '../meadow/trail.js';
+import {playground,tree,pathFloor,bounds,orchardCap,cottages,doorstep,pond} from '../meadow/trail.js';
 import {company} from '../meadow/company.js';
 import {careFor,restore} from '../public/progress.js';
 
@@ -29,8 +29,8 @@ test('a friend turns to walk, eats once at the tree and stays close while wander
 
 test('mushrooms launch a chain of rebounds into water, ripples never repeat care',()=>{
   const {p,walk,play,events}=meadow();
-  walk(3.3,-.35,'spring');
-  play(1.4);
+  walk(orchardCap,-.35,'spring');
+  play(1.9);
   assert.equal(p.action,'flying');
   assert.ok(p.y>3);
   play(5);
@@ -84,7 +84,7 @@ test('a friend makes room for a snack and the eater gets care even after switchi
 });
 
 test('calling six friends spaces them out even at the ends of the path',()=>{
-  for(const x of [-25,0,20,33]) {
+  for(const x of [bounds(-Infinity),0,pond,bounds(Infinity)]) {
     const washed=[];
     const {members,step,gather}=company(6,(kind,i)=>{if(kind==='splash')washed.push(i);});
     gather(x,1);
@@ -93,5 +93,46 @@ test('calling six friends spaces them out even at the ends of the path',()=>{
     const positions=members.map(m=>m.p.x).sort((a,b)=>a-b);
     assert.ok(positions.every((pos,i)=>bounds(pos)===pos && (!i || pos-positions[i-1]>1.75)));
     assert.ok(washed.every(i=>i===1));
+  }
+});
+
+test('a food offer pauses a walk and withdrawing it resumes the original destination',()=>{
+  const {p,walk,play,events}=meadow();
+  walk(-5,-1.55);
+  play(.2);
+  const here=[p.x,p.d];
+  p.offer={look:.45};
+  play(.9);
+  assert.deepEqual([p.x,p.d],here);
+  assert.equal(p.yaw,.45);
+  p.offer=null;
+  play(2);
+  assert.ok(Math.abs(p.x+5)<.03 && Math.abs(p.d+1.55)<.03);
+  assert.deepEqual(events,[]);
+});
+
+test('a dropped apple feeds only its recipient and nearby friends cheer',()=>{
+  const events=[];
+  const {members,step}=company(3,(kind,i)=>events.push([kind,i]),()=>.3);
+  members[1].feed();
+  for(let i=0;i<60;i++)step(1/120,false);
+  assert.equal(members[1].p.action,'eating');
+  assert.ok(members[0].p.hop>0);
+  for(let i=0;i<180;i++)step(1/120,false);
+  assert.deepEqual(events,[['apple',1]]);
+});
+
+test('all six hillside paths reach their doors and return to the near grass without earning care',()=>{
+  for(const x of cottages) {
+    const events=[];
+    const sim=playground(kind=>events.push(kind),()=>.5,{x:x-2});
+    sim.walk(x,doorstep,'visit');
+    for(let i=0;i<750;i++)sim.step(1/120,true);
+    assert.equal(sim.p.action,'idle');
+    assert.ok(Math.abs(sim.p.d-doorstep)<.03 && Math.abs(sim.p.x-x)<.03);
+    sim.walk(x,4.6);
+    for(let i=0;i<760;i++)sim.step(1/120,true);
+    assert.ok(sim.p.d>4.5);
+    assert.deepEqual(events,[]);
   }
 });

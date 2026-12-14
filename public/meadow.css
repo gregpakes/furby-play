@@ -29,6 +29,8 @@
 .meadowActions {bottom:max(var(--gap),env(safe-area-inset-bottom))}
 .meadowActions>div {display:flex;gap:calc(var(--gap)*.66)}
 #meadow .meadowActions button {width:var(--unit);height:var(--unit);border-radius:40%}
+#meadow [data-meadow=apple] {touch-action:none;cursor:grab}
+#meadow [data-meadow=apple]:active {cursor:grabbing}
 #meadow .meadowActions div+div button {color:#6a3244;background:linear-gradient(#fffcd4,#ffce5f)}
 #meadow .meadowActions div+div button:nth-child(2) {background:linear-gradient(#d7ffff,#66d6ff)}
 #meadow .meadowActions div+div button:last-child {background:linear-gradient(#fff0ff,#ff98d1)}
@@ -41,6 +43,8 @@
   background:#fffcf2;border:5px solid white;border-radius:36px;width:min(88%,440px);max-height:85%;overflow:auto;
   box-shadow:0 0 0 120vmax #25194c7a;z-index:3}
 #meadow .meadowHelp button {margin:auto;padding:6px 21px}
+#meadow .meadowHelp [data-meadow=sound] {margin-bottom:14px}
+#meadow .meadowHelp [data-meadow=sound][aria-pressed=false] {background:#e9dfff;color:#512684}
 #meadow [hidden] {display:none}
 @media(max-width:535px) {
   .meadowRoute {top:55px;gap:0}
@@ -156,23 +160,7 @@
 }
 @media(prefers-reduced-motion:no-preference) {
   .meadowMovies #cinema .cinemaBody {animation:screenArrival .7s both}
-  /* Cover the camera move from any part of the trail, including the TV
-     shortcut from the far side of the pond. Leave the exit usable. */
-  .meadowMovies #cinema::before,.meadowMovies #cinema::after {
-    content:"";position:absolute;top:0;bottom:0;width:51%;z-index:2;
-    background:
-      linear-gradient(#31114b9e,transparent 34%,transparent 76%,#3108399e),
-      linear-gradient(90deg,transparent 96%,#a53052 96% 97%,#f9b929 97% 98%,#fff0ac 98% 98.5%,#b5431c 99%,#61092c),
-      repeating-linear-gradient(88deg,#580b3c,#b51650 3%,#ed3364 6%,#fb4975 7%,#c81748 9%,#62072e 14%);
-    box-shadow:0 0 4vmin #22033199;
-    animation:openCurtains 1.13s both;
-  }
-  .meadowMovies #cinema::before {left:0}
-  .meadowMovies #cinema::after {right:0;scale:-1 1}
-  @keyframes openCurtains {
-    0%,100% {transform:translateX(-109%)}
-    23%,61% {transform:translateX(0)}
-  }
+  .meadowMovies #cinema.directEntry .cinemaBody {animation:none}
   .meadowMovies #cinema .posters button {animation:revealPoster .29s backwards}
   .meadowMovies #cinema .posters button:nth-child(2) {animation-delay:.046s}
   .meadowMovies #cinema .posters button:nth-child(3) {animation-delay:.092s}
@@ -180,4 +168,31 @@
 @keyframes revealPoster {
   from {opacity:0;transform:translateY(8%) scale(.86)}
   75% {transform:translateY(-1%) scale(1.03)}
+}
+
+#meadow.atCounter > :not(canvas,.meadowCounter,[role=status]) {display:none}
+#meadow .meadowCounter {position:absolute;inset:0;pointer-events:none}
+#meadow [data-meadow=exitCannon] {
+  position:absolute;top:max(var(--gap),env(safe-area-inset-top));left:max(var(--gap),env(safe-area-inset-left));
+  padding:0 15px 0 2px;gap:0;height:44px
+}
+#meadow [data-meadow=exitCannon] svg {width:24px}
+#meadow .meadowTray {
+  position:absolute;right:max(var(--gap),env(safe-area-inset-right));top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:12px;background:#472572a6;border-radius:48px;padding:10px;
+}
+#meadow .meadowTray button {
+  width:clamp(52px,14vmin,84px);aspect-ratio:1;background:linear-gradient(#fffbd3,#ffcb51);color:#702954;
+  cursor:grab;touch-action:none
+}
+#meadow .meadowTray svg,.meadowDrag svg {width:78%;height:78%;stroke-width:1.17}
+#meadow [data-meadow=fire] {
+  position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:8px 22px;
+  background:linear-gradient(#ff706f,#e42752);font-size:clamp(20px,4vmin,32px)
+}
+#meadow .meadowDrag {position:absolute;left:-36px;top:-45px;width:86px;height:86px;filter:drop-shadow(0 4px 4px #46183e55)}
+.meadowDrag svg {stroke:#73254b;stroke-linejoin:round}
+@media(max-aspect-ratio:4/5) {
+  #meadow .meadowTray {flex-direction:row;left:50%;right:auto;top:75%;width:max-content;transform:translate(-50%,-50%)}
+  #meadow.atCounter [role=status] {bottom:auto;top:16%}
 }

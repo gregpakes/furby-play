@@ -21,7 +21,7 @@ function audio() {
 // A Bluetooth event or timer isn't a tap. Start the clock while the
 // player is still interacting with the page, before any delayed cues.
 export function enableSound() {
-  try { audio(); } catch { /* Media playback can still work. */ }
+  try { return audio(); } catch { /* Media playback can still work. */ }
 }
 
 // A key tap can still be ringing after a new activity is selected.

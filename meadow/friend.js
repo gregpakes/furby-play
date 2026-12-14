@@ -76,7 +76,7 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     plume.rotation.set(-1.22,-s*.34,0);
   }
   function pose(p,quiet,attention,active) {
-    const t=quiet?0:p.time, walk=p.action==='walking', held=p.action==='held';
+    const t=quiet?0:p.time, walk=!p.offer && p.action==='walking', held=p.action==='held';
     const flying=p.action==='flying';
     const step=walk?Math.sin(p.stride):0;
     const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46);
@@ -88,21 +88,21 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     root.rotation.set(0,p.yaw,p.roll,'ZXY');
     body.position.y=breath-p.squash*.69;
     body.scale.set(1+p.squash*.43,1+breath-p.squash,1+p.squash*.46);
-    const curious=!quiet && p.action==='idle' && !p.look;
+    const curious=!p.offer && !quiet && p.action==='idle' && !p.look;
     const tiltHead=curious?.11*Math.sin(t*1.71):0;
-    body.rotation.set(held?-.24:walk?.13:-.096+.037*Math.sin(t*2),
+    body.rotation.set(p.offer?-.26:held?-.24:walk?.13:-.096+.037*Math.sin(t*2),
       curious?.16*Math.sin(t*1.13):0,tiltHead+step*.066);
     const happy=p.delighted>0;
     tail.rotation.y=.61*Math.sin(t*3.1);
     crown.rotation.z=.13*Math.sin(t*3.7)+step*.18;
-    jaw.rotation.x=p.action==='eating'?.41+.38*Math.sin(t*18):happy||held||flying?.56:.04;
+    jaw.rotation.x=p.offer?.91:p.action==='eating'?.41+.38*Math.sin(t*18):happy||held||flying?.56:.04;
     const glance=curious?.13*Math.tanh(6*Math.sin(t*1.78+style)):0;
-    const gaze=clamp(attention*.22+glance,-.2,.2);
-    const height=held?.13:walk?-.09:curious?.091*Math.sin(t*2.1):-.025;
+    const gaze=clamp((p.offer?.look??attention)*.22+glance,-.2,.2);
+    const height=p.offer||held?.13:walk?-.09:curious?.091*Math.sin(t*2.1):-.025;
     ears.forEach((ear,i)=>{
       const s=i?1:-1;
       const twitch=quiet?0:Math.max(0,Math.cos(t*2.45+i*1.8))**24;
-      ear.rotation.z=-s*(angle+(held?.41:0)+.071*Math.sin(t*3+i)+.27*twitch+step*.11+jump*.74);
+      ear.rotation.z=-s*(angle+(p.offer?-.35:held?.41:0)+.071*Math.sin(t*3+i)+.27*twitch+step*.11+jump*.74);
       ear.rotation.x=-.08+.1*Math.sin(t*3+i);
       ear.rotation.y=s*(.34+.11*Math.sin(t*2+i));
       feet[i].position.y=-.69+Math.max(0,s*step)*.175;
@@ -112,14 +112,16 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     });
     const ground=p.wet?water:pathFloor(p.x,p.d);
     const fall=clamp(p.y+jump-ground,0,4);
-    shade.position.set(p.x,p.seated?.634:ground+.042,root.position.z);
+    shade.position.set(p.x,p.seated?(p.seatHeight??.634):ground+.042,root.position.z);
     const h=(dx,dz)=>pathFloor(p.x+dx,p.d+dz+trail(p.x)-trail(p.x+dx));
     shade.quaternion.setFromUnitVectors(normal.set(0,0,1),slope.set(
       p.wet?0:h(-.2,0)-h(.2,0),.4,p.wet?0:h(0,-.2)-h(0,.2)).normalize());
     if (p.seated) shade.rotation.set(-Math.PI/2,0,0);
     shade.scale.set((.98+fall*.12)*size,(.64+fall*.12)*size,1);
     shade.material.opacity=.52-fall*.08;
-    marker.visible=active && !flying && !held;
+    marker.visible=(active || !!p.offer) && !flying && !held;
+    const radius=p.offer?1.26+.09*Math.sin(t*11):1;
+    marker.scale.set(.81*radius,.59*radius,.65);
     marker.position.copy(shade.position);
     marker.position.y+=.02;
     marker.quaternion.copy(shade.quaternion);

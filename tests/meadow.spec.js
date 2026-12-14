@@ -130,3 +130,104 @@ test('the trail screen opens Movie Theatre without selecting a clip and returns 
   await expect(room).toBeHidden();
   await expect(view.locator('.meadowBar')).toBeVisible();
 });
+
+test('drag a snack from the tray or tree and use the separate Food Cannon',async({page})=>{
+  test.setTimeout(75000);
+  await page.goto('/#meadow');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  const care=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key))?.pets[0].hugs??0,worldKey);
+  const drag=async(start,x,y,drop=true)=>{
+    await page.mouse.move(start.x,start.y);
+    await page.mouse.down();
+    await page.mouse.move(x,y,{steps:4});
+    if(drop)await page.mouse.up();
+  };
+  const button=async selector=>{
+    const box=await view.locator(selector).boundingBox();
+    return {x:box.x+box.width/2,y:box.y+box.height/2};
+  };
+  const tray=await button('[data-meadow=apple]');
+  await drag(tray,270,274,false);
+  expect(await care()).toBe(0);
+  await page.mouse.move(266,115);
+  await page.mouse.up();
+  expect(await care()).toBe(0);
+  // The top right apple on the branch, then Pip's face.
+  await drag({x:230,y:146},270,273);
+  await expect.poll(care,{timeout:10000}).toBe(2);
+  await expect(view.locator('output')).toHaveText('1');
+  // Poppy is a guest. Feeding her should not update Pip's save.
+  await drag(tray,206,272);
+  await expect(view.locator('.meadowPick')).toContainText('Poppy');
+  await expect(view.locator('[role=status]')).toHaveText('Yum!');
+  expect(await care()).toBe(2);
+  await page.keyboard.press('n');
+  await page.keyboard.press('n');
+  await expect(view.locator('.meadowPick')).toHaveText('Pip');
+  for(const place of ['Mushroom Grove','Lily Pond','Food Cannon']) {
+    await page.keyboard.press('ArrowRight');
+    await expect(view.locator('strong')).toHaveText(place);
+  }
+  await view.locator('canvas').tap({position:{x:270,y:199}});
+  const counter=view.locator('.meadowCounter');
+  await expect(counter).toBeVisible();
+  await expect(view.locator('[data-meadow=fire]')).toBeHidden();
+  const chilli=await button('[data-treat=chilli]');
+  await drag(chilli,70,210);
+  await expect(view.locator('[data-meadow=fire]')).toBeHidden();
+  await drag(chilli,270,195);
+  await expect(view.locator('[data-meadow=fire]')).toBeVisible();
+  expect(await care()).toBe(2);
+  await drag({x:270,y:207},270,115);
+  await expect.poll(care,{timeout:10000}).toBe(3);
+  await expect(view.locator('output')).toHaveText('1');
+  await view.locator('[data-treat=apple]').tap();
+  await view.locator('[data-meadow=fire]').tap();
+  await expect.poll(care,{timeout:10000}).toBe(5);
+  await page.keyboard.press('Escape');
+  await expect(counter).toBeHidden();
+  await expect(view.locator('strong')).toHaveText('Food Cannon');
+  await view.locator('[data-meadow=help]').tap();
+  await view.locator('[data-meadow=sound]').tap();
+  await expect(view.locator('[data-meadow=sound]')).toHaveAttribute('aria-pressed','false');
+  expect(await page.evaluate(()=>localStorage.getItem('furby.meadow.sound'))).toBe('off');
+});
+
+test('resizing never ends a slow frame with a cleared WebGL buffer',async({page})=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:390,height:320});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(()=>{
+    if(!window.WebGL2RenderingContext)return;
+    const proto=HTMLCanvasElement.prototype;
+    const width=Object.getOwnPropertyDescriptor(proto,'width');
+    const gl=WebGL2RenderingContext.prototype,draw=gl.drawElements;
+    let resized=false;
+    window.frameCheck={changes:0,blank:0};
+    Object.defineProperty(proto,'width',{...width,set(value){
+      if(this.closest('#meadow')){resized=true;frameCheck.changes++;}
+      width.set.call(this,value);
+    }});
+    gl.drawElements=function(...args){
+      if(this.canvas.closest('#meadow'))resized=false;
+      return draw.apply(this,args);
+    };
+    const raf=requestAnimationFrame;
+    let t=0;
+    window.requestAnimationFrame=cb=>raf(now=>{
+      resized=false;
+      t=Math.max(now,t+36);
+      cb(t);
+      if(resized)frameCheck.blank++;
+    });
+  });
+  await page.goto('/#meadow');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:20000});
+  await page.waitForFunction(()=>document.querySelector('#meadow canvas').width<390,null,{timeout:30000});
+  const counts=await page.evaluate(()=>window.frameCheck);
+  expect(counts.changes).toBeGreaterThan(1);
+  expect(counts.blank).toBe(0);
+});

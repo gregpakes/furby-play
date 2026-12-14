@@ -1,5 +1,6 @@
 import * as T from 'three';
-import { trail, terrain, level, shore, pond, water, tree, caps, clamp, theatreX } from './trail.js';
+import { trail, terrain, level, shore, pond, water, tree, caps, clamp, theatreX, pathWidth,
+  jetty, deck, millX, cannonX, ridgeX, treeDepth, cottages, doorstep, spur } from './trail.js';
 import { pool } from './water.js';
 import { landscape, groundTexture } from './landscape.js';
 import { landmarks } from './landmarks.js';
@@ -13,9 +14,9 @@ export function scenery(world,shapes) {
   const pick=values=>values[Math.floor(rand()*values.length)];
   world.fog=new T.Fog(0xbfeeff,12,47);
   const dusk={value:0},dawn={value:0},violet={value:0};
-  const sky=new T.Mesh(new T.SphereGeometry(78,24,16),new T.ShaderMaterial({
+  const sky=new T.Mesh(new T.SphereGeometry(112,24,16),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,uniforms:{dusk,dawn,violet},
-    vertexShader:'varying float h; void main(){h=position.y/78.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    vertexShader:'varying float h; void main(){h=position.y/112.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`varying float h; uniform float dusk,dawn,violet;
       void main(){
         vec3 day=mix(vec3(1.,.94,.84),vec3(.16,.7,1.),smoothstep(-.068,.207,h));
@@ -28,10 +29,10 @@ export function scenery(world,shapes) {
   }));
   scene.add(sky);
   const key=new T.DirectionalLight(0xfff3da,2.52);
-  key.position.set(-18,32,24);
+  key.position.set(-42,75,56);
   key.castShadow=true;
   key.shadow.mapSize.set(2048,1024);
-  Object.assign(key.shadow.camera,{left:-36,right:36,top:22,bottom:-22,near:1,far:85});
+  Object.assign(key.shadow.camera,{left:-56,right:80,top:53,bottom:-43,near:1,far:166});
   key.shadow.normalBias=.042;
   key.shadow.bias=-.00031;
   key.shadow.radius=2.7;
@@ -45,22 +46,34 @@ export function scenery(world,shapes) {
   const grass=new T.Color(0x34bf69), sunny=new T.Color(0xc0f635);
   const wheat=new T.Color(0xf7bc35),mint=new T.Color(0x22cfb8);
   const sand=new T.Color(0xffc27e), bank=new T.Color(0xffea9b);
-  const trunks=[tree,-19.1,5.05,-30,14.25,25.8,38.4];
+  const trunks=[tree,-57,-35,9.7,29,50,70.5,92];
+  const left=millX-11, width=ridgeX-millX+22;
+  const randomX=()=>left+width*rand();
+  function sideRoad(x,d) {
+    if(d>0 || d<doorstep-1.45)return 0;
+    for(const centre of cottages) {
+      if(Math.abs(x-centre)>2.8)continue;
+      const edge=Math.abs(x-spur(centre,d))-(1.14+.038*d);
+      return clamp(.55-edge*3,0,1);
+    }
+    return 0;
+  }
   const meadowPaint=new T.MeshLambertMaterial({vertexColors:true,map:groundTexture()});
   function patch(cx){
-    // Keep 25 cm steps across the trail and shore. Stretch the outer
-    // rows to 75 cm on the hills and grass, preserving texture scale.
-    const ground=new T.PlaneGeometry(8,20,48,80);
+    // Keep the central grid fine for feet and shadows. Stretch the last
+    // rows over the distant slopes instead of tessellating empty pastures.
+    const ground=new T.PlaneGeometry(8,20,36,80);
     const pos=ground.attributes.position, colors=[];
     for(let i=0;i<pos.count;i++){
       const x=pos.getX(i)+cx, row=-pos.getY(i);
-      const z=row-.5+2*(row-clamp(row,-6,6)), d=z-trail(x);
+      const z=row-.5+2*Math.max(0,row-6)+1.5*Math.min(0,row+5)+16*Math.min(0,row+9);
+      const d=z-trail(x);
       ground.attributes.uv.setY(i,(17.5-z)/36);
       const color=grass.clone().lerp(sunny,.27+.15*Math.cos(x*1.9-z)+.15*Math.sin(z*2));
-      color.lerp(wheat,T.MathUtils.smoothstep(-x,17,26)*.62);
-      color.lerp(mint,T.MathUtils.smoothstep(x,23,33)*.78);
+      color.lerp(wheat,T.MathUtils.smoothstep(-x,36,47)*.62);
+      color.lerp(mint,T.MathUtils.smoothstep(x,68,81)*.78);
       const speckle=.5+.5*Math.sin(x*91+z*22);
-      const edge=Math.abs(d)-2.36+.095*Math.cos(x*1.8)+speckle*.075;
+      const edge=Math.abs(d)-pathWidth(x)+.095*Math.cos(x*1.8)+speckle*.075;
       // Sunlit centre, a warm worn strip and the lip of turf at each edge.
       const road=clamp(.7-edge*7,0,1);
       color.lerp(sunny,.54*clamp(1-Math.abs(edge-.29)*3,0,1));
@@ -68,11 +81,12 @@ export function scenery(world,shapes) {
       color.lerp(bank,road*.28*clamp(-edge*1.6,0,1));
       color.g*=1-.17*road*clamp(1+edge*2.74,0,1);
       color.b*=1-.28*road*clamp(1+edge*1.51,0,1);
+      color.lerp(bank,.82*(1-road)*sideRoad(x,d));
       color.lerp(bank,clamp(1.6-Math.abs(shore(x,z)-1.2)*8,0,1));
       const stripe=Math.floor(x*1.73+speckle*.12);
       let shade=1-road*(.034+.035*Math.sin(stripe*32.1))-.163*clamp(1-Math.abs(edge)*4,0,1);
       for (const tx of trunks) {
-        const radius=((x-tx-.28)*.82)**2+(z-trail(tx)+1.9)**2;
+        const radius=((x-tx-.28)*.82)**2+(z-trail(tx)+(tx===tree?3.7:9.8))**2;
         shade*=1-.58*Math.exp(-radius*.37);
       }
       for (const tx of caps) shade*=1-.61*Math.exp(-1.85*((x-tx)**2+(d+.35)**2));
@@ -86,35 +100,45 @@ export function scenery(world,shapes) {
     section.receiveShadow=true;
     scene.add(section);
   }
-  for(let x=-48;x<=56;x+=8)patch(x);
+  for(let x=-72;x<=104;x+=8)patch(x);
 
   // Two rows of tapered peaks overlap at different depths. Keep the valleys
   // between them open so the horizon changes as the trail bends.
-  for(let i=0;i<26;i++) {
-    const x=-61+i*5, y=rand()*4.7;
-    plant(art.peak,pick([0xaa79db,0x448dee,0x77bef2]),x,-3,-18-rand()*6,5+Math.sin(i),5.6+y*1.31,5,.18*Math.sin(i*1.9));
-    plant(art.peak,pick([0x2fd6bc,0x7bd878,0x28c9be]),x,-2,-15-rand()*4,6,4.5+rand()*4.5,4.5,.13*Math.cos(i));
+  for(let i=0;i<34;i++) {
+    const x=-96+i*7, y=rand()*5.35;
+    plant(art.peak,pick([0xaa79db,0x448dee,0x77bef2]),x,-3,-37-rand()*6,9+Math.sin(i),10+y*1.7,8,.18*Math.sin(i*1.9));
+    plant(art.peak,pick([0x2fd6bc,0x7bd878,0x28c9be]),x,-2,-27-rand()*5,8,7.8+rand()*4.9,6.5,.13*Math.cos(i));
     if (i%3===0) for(let j=0;j<4;j++)
-      plant(round,0xffffff,x+j*1.4,6.6+y*.54+.53*Math.sin(j),-25,2.4,1.05+j%2,2);
+      plant(round,0xffffff,x+j*2.26,9.48+y*.79+.65*Math.sin(j),-38,3.36,1.41+j%2,3);
   }
   const pink=[0xff92ad,0xff669d,0xffb584], green=[0x61bb2e,0x27ae69,0x9cdb19,0xb4e834];
-  for(let i=0;i<56;i++){
-    const x=rand()*82-39,z=-6-rand()*9,h=terrain(x,z);
+  for(let i=0;i<37;i++){
+    const x=randomX(),z=-12-rand()*13,h=terrain(x,z);
     const size=.41+rand()*.88;
-    if (Math.abs(x-pond)<3 || (Math.abs(x-2.4)<2.8 && z> -11)) continue;
+    if (Math.abs(x-pond)<3 || (Math.abs(x-2.4)<2.8 && z> -11) || Math.abs(x-cannonX)<3.5) continue;
     const tint=pick(i%3===0?pink:green);
-    if ((Math.abs(x+26)<1.84 || Math.abs(x-theatreX)<6.9) && z> -11)continue;
+    if ((Math.abs(x-millX+3)<1.84 || Math.abs(x-theatreX)<6.9) && z> -11)continue;
     plant(stem,0x936040,x,h+.52,z,.17,2.56,.17);
     plant(i%2?leaf:round,tint,x,h+1.05+size*.89,z,size*.8,size*1.1,size*.8);
   }
   function branch(x,y,z,length,radius,rz) {
     plant(stem,0xa3532c,x,y,z,radius,length,radius,rz);
   }
+  const apples=[],hidden=new T.Matrix4().makeScale(0,0,0);
   function apple(x,y,z) {
-    plant(round,0xfa2340,x,y,z,.31,.316,.315);
-    plant(bud,0xfff3c5,x-.075,y+.107,z+.273,.041,.057,.027,-.31);
-    plant(stem,0x753c2a,x,y+.344,z,.023,.175,.024,-.28);
-    plant(bud,0x378331,x+.12,y+.38,z,.158,.055,.055,.36);
+    const pieces=[
+      plant(round,0xfa2340,x,y,z,.31,.316,.315),
+      plant(bud,0xfff3c5,x-.075,y+.107,z+.273,.041,.057,.027,-.31),
+      plant(stem,0x753c2a,x,y+.344,z,.023,.175,.024,-.28),
+      plant(bud,0x378331,x+.12,y+.38,z,.158,.055,.055,.36)
+    ];
+    apples.push({x,y,z,show(visible){
+      for(const item of pieces){
+        item.hidden=!visible;
+        item.mesh.setMatrixAt(item.index,visible?item.matrix:hidden);
+        item.mesh.instanceMatrix.needsUpdate=true;
+      }
+    }});
   }
   // A fluted trunk, curling roots and overlapping rosettes make the fruit
   // tree readable even in profile as the camera rounds the bend.
@@ -159,10 +183,11 @@ export function scenery(world,shapes) {
     }
   }
 
-  // Tiny cottages behind the fence form a second, slower moving street.
-  for (const [x,size,tint] of [[-27,1,0xff557f],[-17,1.2,0x16cace],[-7,1.13,0xff6869],
-    [1.4,1.1,0xff576d],[3.7,.77,0x35b8e3],[24.3,1.25,0xffab29]]) {
-    const z=trail(x)-10.2,y=terrain(x,z)-.17;
+  // Each cottage has a winding footpath and room for a visitor at the door.
+  const roofs=[0xff557f,0x16cace,0xff576d,0xffab29,0xff6291,0xffb425];
+  for (const [i,x] of cottages.entries()) {
+    const size=.92+.09*Math.sin(x),tint=roofs[i];
+    const z=trail(x)+doorstep-2.17,y=terrain(x,z)-.17;
     const place=(shape,c,dx,dy,dz,w,h,d,rz=0)=>plant(shape,c,x+dx*size,y+dy*size,z+dz*size,w*size,h*size,d*size,rz);
     place(stem,0xffedba,0,1,0,1.18,2.28,1.18);
     place(round,0xffd38d,0,2,0,1.65,.21,1.65);
@@ -176,6 +201,10 @@ export function scenery(world,shapes) {
     place(round,0xffbd41,-.235,.62,1.315,.084,.084,.085);
     place(round,0xffe48d,0,2.59,1.72,.493,.5,.235);
     place(round,0x9e5333,0,.56,1.186,.41,.74,.125);
+    for(let step=0;step<3;step++){
+      const front=z+1.41+step*.46;
+      plant(round,step%2?0xffcb83:0xf3b367,x,terrain(x,front)+.025,front,.59,.085,.29);
+    }
     place(round,0x904834,0,2.59,1.81,.426,.43,.19);
     place(round,0x52cfff,0,2.59,1.928,.335,.333,.119);
     place(box,0xfff6cc,0,2.59,2.043,.061,.68,.051);
@@ -194,13 +223,13 @@ export function scenery(world,shapes) {
     springs.set(x,{deform,strength,age:1});
   }
   for(const tx of trunks){
-    const z=trail(tx)-3.15, base=terrain(tx,z);
+    const z=trail(tx)+(tx===tree?treeDepth:-10.64), base=terrain(tx,z);
     if (tx===tree) {
       responsive(tx,z,.068,()=>orchard(tx,base,z));
       continue;
     }
-    const colors=tx===-19.1 || tx===25.8 ? [0xff639b,0xff94ab,0xffc869] :
-      tx===14.25 || tx===-30 ? [0xb36ce1,0xff8ecb,0xffadcd] : [0x10be9a,0x82dd3b,0xd3ef49];
+    const colors=tx===-35 || tx===50 ? [0xff639b,0xff94ab,0xffc869] :
+      tx===29 || tx===-57 ? [0xb36ce1,0xff8ecb,0xffadcd] : [0x10be9a,0x82dd3b,0xd3ef49];
     const height=3.1+.46*Math.cos(tx*2.7);
     plant(art.wood,0xd28352,tx,base-.08,z,.46,height,.46,-.047);
     for(const side of [-1,1]) {
@@ -262,55 +291,55 @@ export function scenery(world,shapes) {
   const petals=[0xffecfa,0xff64a2,0xffcf15,0xb580ff,0xff7457];
   // Taller flowers on the near bank pass the camera first during a swipe.
   // Leave sightlines down the middle of each stop to the path.
-  for(const x of [-36,-31,-26.5,-21,-14,-7,-3.5,4.5,7.1,12.3,17,23,28.5,34.4,39,43]){
-    const z=trail(x)+6.5+Math.sin(x);
+  for(const x of [-48,-39,-28,-16,-7,8,21,28,36,48,55,65,74,85]){
+    const z=trail(x)+8.45+Math.sin(x);
     for(let j=-2;j<=2;j++) {
       const u=x+j*.33,v=z+.27*Math.sin(j*3.7+x);
       plant(leaf,j%2?0x24bb85:0x8ad624,u,terrain(u,v)+.19,v,.223,.555,.167,-.46*j);
       if(j%2)flower(u,v,.84+.19*Math.cos(x+j),x<-17?0xffbc0e:x>25?0xe387ff:0xff5993);
     }
   }
-  for(const start of [-37,39]){
+  for(const start of [left,ridgeX+9]){
     for(let i=0;i<12;i++){
       const x=start+.53*i,z=trail(x)-3.68+.56*Math.sin(i);
       plant(round,i%2?0x35bb89:0x94d329,x,terrain(x,z)+.22,z,.895,.84+.36*Math.cos(i*1.5),.688);
       flower(x,trail(x)-2.82,1.33+.44*Math.cos(i*1.5),start<0?0xffbb15:0xef76fa);
     }
   }
-  for(let i=0;i<560;i++){
-    const x=rand()*77-34;
-    const d=(i%2?-1:1)*(2.83+rand()*2.8);
+  for(let i=0;i<308;i++){
+    const x=randomX();
+    const d=(i%2?-1:1)*(pathWidth(x)+.47+rand()*2.8);
     const z=trail(x)+d;
-    if (shore(x,z)<1.32 || (x> -17.5 && x< -3.9 && z< -2.6)) continue;
+    if (sideRoad(x,d) || shore(x,z)<1.32 || (Math.abs(x-theatreX)<6.8 && z< -2.6)) continue;
     const s=.105+rand()*.21;
     const h=terrain(x,z);
     if(i%4===0) flower(x,z,s*1.82,pick(petals));
     else if(i%5===0) plant(bud,pick([0xd5ba95,0xffeac2,0xc4c9bc]),x,h,z,s,s*.7,s*.83);
     else for (const j of [-1,0,1]) plant(bud,pick(green),x+j*.13,h+.1,z,s*.4,s*1.3,s*.43,-j*.69);
   }
-  for(let i=0;i<400;i++){
-    const x=rand()*74-32,d=rand()*4.32-2.16,z=trail(x)+d;
+  for(let i=0;i<270;i++){
+    const x=randomX(),d=(rand()*2-1)*(pathWidth(x)-.2),z=trail(x)+d;
     if (inWater(x,z))continue;
     const s=(.04+rand()*.093)*(Math.abs(d)>1.5?2.1:1);
     plant(bud,pick([0xffda98,0xf7a767,0xffedb2]),x,terrain(x,z)+.004,z,s,.027,s*.71);
   }
   function inWater(x,z){return shore(x,z)<1.24;}
-  for(const start of [-27,1.2]){
+  for(const start of [millX+5,5.5]){
     for(let i=0;i<7;i++) {
-      const x=start+i*.67,z=trail(x)-4.55,h=terrain(x,z);
+      const x=start+i*.67,z=trail(x)-8.96,h=terrain(x,z);
       plant(box,0xffeecb,x,h+.42,z,.217,.94,.17,.045*Math.sin(i));
       plant(cone,0xffeecb,x,h+.97,z,.15,.18,.14);
       if(i<6)for(const y of [.22,.62])
-        plant(box,0xffd594,x+.33,h+y,z-.06,.76,.105,.104,Math.atan2(terrain(x+.67,trail(x+.67)-4.55)-h,.67),-Math.atan2(trail(x+.67)-trail(x),.67));
+        plant(box,0xffd594,x+.33,h+y,z-.06,.76,.105,.104,Math.atan2(terrain(x+.67,trail(x+.67)-8.96)-h,.67),-Math.atan2(trail(x+.67)-trail(x),.67));
     }
   }
 
   // The trail edge catches the light on clumps of fine, curved grass.
   const grassTips=new T.BufferGeometry();
   const verts=[],hues=[];
-  for(let i=0;i<1800;i++) {
-    const x=-34+rand()*74,z=trail(x)+(i%2?-1:1)*(2.7+rand()*2.75);
-    if (shore(x,z)<1.29 || (x> -17.5 && x< -3.9 && z< -2.6)) continue;
+  for(let i=0;i<1080;i++) {
+    const x=randomX(),z=trail(x)+(i%2?-1:1)*(pathWidth(x)+.34+rand()*2.75);
+    if (sideRoad(x,z-trail(x)) || shore(x,z)<1.29 || (Math.abs(x-theatreX)<6.8 && z< -2.6)) continue;
     for(let j=-1;j<=1;j++) {
       const base=x+j*.046, y=terrain(base,z)-.022;
       const h=.07+rand()*.131,bend=.078*j+rand()*.03;
@@ -358,6 +387,29 @@ export function scenery(world,shapes) {
     }
     plant(round,0xddb198,x+Math.cos(a)*.09,water+.02,z+.09*Math.sin(a),.28+rand()*.25,.22,.31);
   }
+  // A walkable jetty climbs out of the water onto the bank by the cannon.
+  // Align each plank to the same profile used by the feet and tap ray.
+  const cream=0xfff2c2,lifebelt=new T.TorusGeometry(1,.29,7,24);
+  const span=(jetty[1]-jetty[0])/14;
+  for(let i=0;i<14;i++) {
+    const x=jetty[0]+(i+.5)*span, z=trail(x), y=deck(x);
+    const turn=Math.atan2(deck(x+span/2)-deck(x-span/2),span);
+    plant(box,i%3?0xe77b39:0xffa956,x,y-.097,z,span-.006,.19,4.44,turn);
+    for(const side of [-1,1]) {
+      plant(bud,0x854439,x,y+.006,z+side*1.96,.043,.018,.043);
+      if(i%4!==1)continue;
+      const depth=z+side*2.13;
+      plant(stem,0x95432d,x,y-.43,depth,.138,1.35,.138);
+      plant(stem,0xffc672,x,y+.23,depth,.144,.135,.144);
+      if(side===1)continue;
+      plant(stem,cream,x,y+.52,depth,.064,1,.064);
+      plant(lifebelt,0xff664b,x,y+1,depth,.371,.371,.371);
+      for(let j=0;j<4;j++) {
+        const angle=Math.PI*(.25+j*.5);
+        plant(round,cream,x+.371*Math.cos(angle),y+1+.371*Math.sin(angle),depth,.131,.095,.127,angle);
+      }
+    }
+  }
   const duck=group(scene);
   part(duck,egg,0xffce22,0,0,0,.37,.214,.23);
   part(duck,egg,0xffe132,.19,.22,0,.205);
@@ -381,7 +433,7 @@ export function scenery(world,shapes) {
   const temp=new T.Object3D();
   scene.add(motes);
   const glints=Array.from({length:motes.count},()=>{
-    const x=rand()*64-26,z=trail(x)-rand()*3.3;
+    const x=randomX(),z=trail(x)-rand()*3.3;
     return {x,y:terrain(x,z)+.32+rand()*2.13,z,phase:rand()*6.28};
   });
   shapes.batch(scene);
@@ -394,8 +446,8 @@ export function scenery(world,shapes) {
   function animate(t,x,dt,night,still) {
     scene.visible=night<.95;
     dusk.value=night;
-    dawn.value=T.MathUtils.smoothstep(-x,14,23);
-    violet.value=T.MathUtils.smoothstep(x,21,31);
+    dawn.value=T.MathUtils.smoothstep(-x,34,47);
+    violet.value=T.MathUtils.smoothstep(x,65,81);
     key.intensity=2.52-1.78*night;
     rim.intensity=1.58+night*1.15;
     world.fog.color.copy(daylight).lerp(morning,dawn.value).lerp(evening,violet.value).lerp(twilight,night);
@@ -422,5 +474,5 @@ export function scenery(world,shapes) {
     duck.rotation.y=Math.atan2(-.21*Math.cos(t*.42),-.7093*Math.sin(t*.41));
     flow(t,duck.position);
   }
-  return {animate,impact,places};
+  return {animate,impact,places,apples};
 }

@@ -191,7 +191,7 @@ export function theatre(scene,kit,actors) {
   hall.add(floor);
   const front=marquee(stage,kit,titleCard());
   let frame,distance,rows;
-  let time=0,amount=0,active=false,playing=false;
+  let time=0,amount=0,active=false,playing=false,shortcut=false;
   const target=new T.Vector3(),rotation=new T.Quaternion();
   const seats=actors.map(()=>({seated:true,action:'idle',hop:0,blink:0,look:0,squash:0,delighted:0}));
   return {
@@ -203,13 +203,16 @@ export function theatre(scene,kit,actors) {
       rows=seating(frame,distance,actors.length);
       return frame;
     },
-    setOpen(value){active=value;},
+    setOpen(value,far){
+      if(value)shortcut=far;
+      active=value;
+    },
     play(value){playing=value;},
     hit(ray){return !!ray.intersectObject(front.screen,false).length;},
     update(camera,dt,quiet) {
       if(!frame)return 0;
       if (!quiet) time+=dt;
-      amount=quiet?Number(active):T.MathUtils.clamp(amount+(active?1:-1)*dt*1.55,0,1);
+      amount=quiet || shortcut?Number(active):T.MathUtils.clamp(amount+(active?1:-1)*dt*1.55,0,1);
       const k=amount*amount*(3-2*amount);
       const beat=playing && !quiet?Math.pow(Math.max(0,Math.sin(time*8.7)),4):0;
       hall.visible=k>=.95;
