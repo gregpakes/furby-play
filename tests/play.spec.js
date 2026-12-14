@@ -3,6 +3,9 @@ import { test, expect } from './fixtures.js';
 test('a gathering trip unlocks a club, a win can still be played and a scout can recover',async({page})=>{
   await page.clock.install();
   await page.goto('/#trips');
+  // Two club trips take this scout to the poorly threshold of 25.
+  await page.evaluate(()=>localStorage.setItem('furby.world.v4',JSON.stringify({pets:[{clean:29}]})));
+  await page.reload();
   const tap=selector=>page.locator(selector).tap();
   await tap('[data-place=tree]');
   await tap('[data-task=send]');
@@ -212,9 +215,15 @@ test('Preview chimes follow deliberate actions and stay quiet when the trip time
 
 test('Play and Trips keep the chosen helper and care progress without the old map',async({page})=>{
   await openPlay(page,{stars:3,pets:[{},{}]});
+  const coat=i=>page.locator('[data-pal="'+i+'"] .mud');
+  await expect(coat(0)).toBeVisible();
+  await expect(coat(1)).toBeVisible();
   await page.locator('[data-pal="1"]').tap();
   await page.locator('[data-move=dance]').tap();
   await page.locator('.careButtons [data-care=clean]').tap();
+  await expect(coat(0)).toBeVisible();
+  await expect(coat(1)).toHaveCount(0);
+  await expect(page.locator('.personality .mud')).toHaveCount(0);
   await page.locator('.worldTabs [data-tab=trips]').tap();
   await expect(page.locator('.helper option:checked')).toHaveText('Mochi');
   await page.locator('[data-task=send]').tap();

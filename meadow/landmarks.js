@@ -352,7 +352,7 @@ function ridgeLights(scene,kit,star,stripes) {
   }
   const face=new T.Plane(new T.Vector3(0,0,1),-star.position.z);
   function starAt(ray) {
-    return ray.intersectPlane(face,point) && point.distanceTo(star.position)<1.28;
+    return ray.intersectPlane(face,point) && point.distanceTo(star.position)<1.2;
   }
   const pulses=bands.map(()=>0);
   const trail=spray(scene,glint(),60,bands);

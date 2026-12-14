@@ -3,7 +3,8 @@
 export const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 export const trail=x=>3.08*Math.sin(Math.PI*x/20)+.82*Math.sin(.39*x);
 export const level=x=>.36*Math.sin(x*.25)+.16*Math.cos(x*.53);
-export const millX=-47, theatreX=-24, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, eggX=76.5, ridgeX=90;
+export const millX=-47, theatreX=-24, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, eggX=76.5, bathX=90, ridgeX=110;
+export const bathZ=trail(bathX)-6.8, bathBase=.94;
 export const toiletZ=-16, toiletBase=1.65;
 export const toiletPath=d=>toiletX+1.8*Math.sin(2*Math.PI*d/(toiletZ-trail(toiletX)));
 
@@ -36,6 +37,8 @@ export const terrain=(x,z)=>{
   // Keep the porcelain level on a grassy shelf above the jetty.
   const shelf=clamp((10-Math.hypot(x-toiletX,z-toiletZ))/5,0,1);
   h+=(toiletBase-h)*shelf*shelf*(3-2*shelf);
+  const tiles=clamp((6.6-Math.hypot(x-bathX,z-bathZ))/2.6,0,1);
+  h+=(bathBase-h)*tiles*tiles*(3-2*tiles);
   return h+(-.94-h)*clamp((1.32-shore(x,z))/.53,0,1);
 };
 export const jetty=[pond+1.7,pond+6.8];
@@ -50,7 +53,7 @@ export const pathFloor=(x,d)=>x>=jetty[0] && x<=jetty[1] && Math.abs(d)<=2.16?
 export const pathWidth=x=>2.42+1.18*Math.cos(x*.31)**4;
 // Friends can leave the painted track on both sides. Bend the far edge
 // around solid scenery so they can still be picked up in the clearings.
-const obstacles=[[millX,4], [theatreX,7.6], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [eggX,3], [ridgeX,6.7]];
+const obstacles=[[millX,4], [theatreX,7.6], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [eggX,3], [bathX,4.5], [ridgeX,6.7]];
 export function laneAt(x,d) {
   if(x>=jetty[0] && x<=jetty[1])return clamp(d,-1.75,1.77);
   let back=7.8;
@@ -64,10 +67,11 @@ export function laneAt(x,d) {
 }
 export const stops=[
   [millX,'Windmill Hill'],[theatreX,'Movie Theatre'],[0,'Apple Orchard'],
-  [groveX,'Mushroom Grove'],[pond,'Lily Pond'],[toiletX,'Toilet'],[cannonX,'Food Cannon'],[eggX,'Egg Machine'],[ridgeX,'Rainbow Ridge']
+  [groveX,'Mushroom Grove'],[pond,'Lily Pond'],[toiletX,'Toilet'],[cannonX,'Food Cannon'],
+  [eggX,'Egg Machine'],[bathX,'Cleaning Station'],[ridgeX,'Rainbow Ridge']
 ];
 export const orchardCap=5.2;
-export const caps=[-35,-15,orchardCap,15.6,19.9,27.6,54,81,88];
+export const caps=[-35,-15,orchardCap,15.6,19.9,27.6,54,81,99,108];
 // Three springs carry a friend across the longer valley. Calculate takeoff
 // speed from the actual landing height, including the drop to the pond.
 const chain=new Map([[orchardCap,15.6],[15.6,27.6],[27.6,pond]]);
@@ -89,6 +93,15 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     p.vx=p.vy=0;
     wait=2.2+random()*2.8;
     goal=null;
+  }
+  // A visit ends here, including when the friend had been walking
+  // somewhere else. Future idle walks stay close to the station.
+  function settle(x,d) {
+    rest();
+    home=x;
+    facing=0;
+    wait=5;
+    Object.assign(p,{x,d,y:floor(x,d),yaw:0,roll:0,wet:false,look:1.2,hop:0,squash:0,delighted:0});
   }
   function walk(x,d=0,kind='walk') {
     returnTo=null;
@@ -353,5 +366,5 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     const turn=facing-p.yaw;
     p.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7.5));
   }
-  return {p,step,greet,feed,walk,poseAtRidge,finishPose,journey,cancelJourney,hold,launch,notice,get destination(){return goal?.kind;}};
+  return {p,step,greet,feed,walk,settle,poseAtRidge,finishPose,journey,cancelJourney,hold,launch,notice,get destination(){return goal?.kind;}};
 }

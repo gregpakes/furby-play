@@ -1,4 +1,5 @@
 import { friends, families } from './progress.js';
+import { dirtLevel } from './cleanliness.js';
 
 // All drawings use fixed palettes and shapes. Player names stay in text nodes.
 export const crests = [
@@ -35,7 +36,32 @@ export function silhouette(index) {
     <text x="90" y="125" fill="white" text-anchor="middle" font-size="85">?</text></svg>`;
 }
 
-export function petArt(index, egg = false) {
+// Keep eggs, instructions and sample drawings independent of the save.
+export const petArt = (index,egg=false) => draw(index,egg,100);
+export const residentArt = ({kind,clean}) => draw(kind,false,clean);
+
+function mud(clean) {
+  const level=dirtLevel(clean);
+  if (!level) return '';
+  // A few spatters on the bib first, then the cheeks and forehead.
+  const patch=(x,y,size,tilt,start)=>{
+    const amount=Math.min(1,Math.max(0,(level-start)/.55));
+    if (!amount) return '';
+    return `<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${size*(.48+.52*amount)})" opacity="${.94*amount}">
+      <path fill="#794128" d="M-12 1Q-15-7-6-6Q-3-13 4-8Q10-9 10-3Q17 1 9 6Q4 12-4 7Q-14 9-12 1"/>
+      <path fill="#a96136" d="M-10 0Q-10-5-4-4Q0-11 5-5Q11-5 9 1Q6 5 1 3Q-7 9-10 0"/>
+      <path d="M-5-1L-2-3" stroke="#e8a667" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="15" cy="-7" r="3"/><circle cx="-16" cy="6" r="2"/><circle cx="10" cy="10" r="1.9"/>
+    </g>`;
+  };
+  return `<g class="mud" fill="#8c4c2b">
+    ${patch(53,127,.92,22,0)}${patch(130,78,.82,-28,.12)}
+    ${patch(108,138,.82,-9,.26)}${patch(40,84,.67,30,.45)}
+    ${patch(135,120,.88,-38,.54)}${patch(71,62,.62,6,.65)}
+  </g>`;
+}
+
+function draw(index,egg,clean) {
   const [, , , , colour, shade] = friends[index];
   const body = egg ? `<path d="M90 15C39 15 5 153 90 153S141 15 90 15" fill="${colour}" stroke="${shade}" stroke-width="5"/>
     <path d="M39 94L60 78L90 94L117 78L141 94" stroke="#fff8dc" stroke-width="10" fill="none"/>
@@ -50,6 +76,6 @@ export function petArt(index, egg = false) {
     <g fill="white"><circle cx="61" cy="95" r="3.5"/><circle cx="113" cy="95" r="3.5"/></g></g>
     <path fill="#402654" d="M79 109Q90 113 101 109Q101 125 90 125Q79 125 79 109"/>
     <path d="M83 119Q90 113 97 119Q90 129 83 119" fill="#f58091"/>
-    <g fill="#ff9f9d"><ellipse cx="47" cy="114" rx="9" ry="5"/><ellipse cx="133" cy="114" rx="9" ry="5"/></g>`;
+    <g fill="#ff9f9d"><ellipse cx="47" cy="114" rx="9" ry="5"/><ellipse cx="133" cy="114" rx="9" ry="5"/></g>${mud(clean)}`;
   return `<svg viewBox="0 0 180 178" aria-hidden="true" stroke-linejoin="round"><ellipse cx="90" cy="155" rx="72" ry="12" fill="#204869" opacity=".16"/>${body}</svg>`;
 }
