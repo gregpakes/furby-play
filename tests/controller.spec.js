@@ -2895,10 +2895,12 @@ test('connected pickup, squeeze and antenna touches are separate steps in the Me
   await expect(view.locator('strong')).toHaveText('Toilet');
   await page.keyboard.press('u');
   await expect(panel).toContainText('Lift Furby');
+  await expect(panel.locator('.screenHint')).toContainText('Tap the bowl');
   await page.evaluate(()=>{report([33,0,0,0,1]);report([33,0,4,64,1]);});
   await expect(panel).toContainText('squeeze a side');
   await page.evaluate(()=>{report([33,0,0]);report([33,0,4]);});
   await expect(panel).toContainText('Rainbow!');
+  await expect(panel.locator('.toyHint')).toContainText('Wiggle the antenna');
   await page.evaluate(()=>{report([33,0,0]);report([33,1,0]);});
   await expect(panel).toContainText('Egg ready');
   await expect(view.locator('output')).toHaveText('1');
@@ -2920,6 +2922,8 @@ test('the Meadow Cannon asks for a tail pull and accepts only the matching toy i
   await view.locator('[data-treat=chilli]').tap();
   await view.locator('[data-meadow=fire]').tap();
   await expect(counter).toContainText('Pull the tail!');
+  await expect(counter.locator('.screenHint')).toContainText('Drag the tail');
+  await expect(counter.locator('.toyHint')).toContainText('Pull the tail!');
   const voices=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
   await expect.poll(voices).toContainEqual([24,1,0,0]);
   expect(await voices()).toEqual(expect.arrayContaining([[37,0,5,0],[56,3,11,0]]));
@@ -3054,4 +3058,96 @@ test('World friend panel sends one reaction for each gesture and fresh toy touch
     [2,0,0,2],[56,1,4,0],[12,1,0,6],[1,0,0,0],[2,0,0,2],[12,1,0,6]
   ]);
   expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v3']).pets[0].hugs)).toBe(6);
+});
+
+test('the shower reads antenna direction, extra pats, a tickle and a fresh shake after green',async({page})=>{
+  test.setTimeout(80000);
+  await page.setViewportSize({width:320,height:568});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.goto('/#world');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow'),bath=view.locator('.meadowBath');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await expect(view.locator('.trailActions .toyHint')).toContainText('Press the tongue');
+  await page.keyboard.press('w');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  await page.keyboard.press('w');
+  const hint=bath.locator('.toyHint');
+  await expect(hint).toContainText('← cooler');
+  await expect(bath.locator('.screenHint')).toContainText('dial');
+  const send=(contact=0,antenna=0,motion=0)=>page.evaluate(([c,a,m])=>{
+    report([33,0,0,0,1]);
+    report([33,a,c,m,1]);
+    report([33,a,c,m,1]);
+  },[contact,antenna,motion]);
+  await send(0,2);
+  await expect(bath).toHaveAttribute('data-water','cold');
+  expect((await getWorld(page)).pets[0].bath).toBe('cool');
+  await send(0,2);
+  expect((await getWorld(page)).pets[0].bath).toBe('cold');
+  await send(0,1);
+  expect((await getWorld(page)).pets[0].bath).toBe('cool');
+  await send(0,1);
+  await expect(hint).toContainText('head');
+  await send(1);
+  await expect(bath).toHaveAttribute('data-suds','1');
+  await expect(hint).toContainText('pat for more foam');
+  const before=await getWorld(page);
+  await send(1);
+  await expect(bath).toHaveAttribute('data-suds','2');
+  await send(1);
+  await expect(bath).toHaveAttribute('data-suds','3');
+  await expect(hint).not.toContainText('more foam');
+  await send(2);
+  await expect(bath).toHaveClass(/splashing/);
+  await expect.poll(()=>spoken(page)).toContainEqual([18,0,1,6]);
+  expect(await getWorld(page)).toEqual(before);
+  expect((await spoken(page)).filter(w=>w[1]===1 && w[2]===3)).toEqual([[56,1,3,0],[56,1,3,1],[56,1,3,0]]);
+  await send(32);
+  await send(0,0,2);
+  await expect(bath).toContainText('Gargling');
+  await expect(hint).toContainText('shake gently');
+  await page.evaluate(()=>report([33,0,0,2,1]));
+  await expect(bath).toHaveAttribute('data-phase','dry');
+  await send(0,0,2);
+  await expect(bath).toContainText('squeaky clean');
+  expect((await getWorld(page)).stars).toBe(1);
+});
+
+test('a dirty friend asks for a shower in Play and a head pat opens the bath without a reward',async({page})=>{
+  await talkingToy(page,{clean:25});
+  await page.goto('/#play');
+  await expect(page.locator('.garden')).toBeVisible();
+  await page.clock.runFor(46500);
+  await expect(page.locator('.invitation')).toHaveText('Shower? Pat my head');
+  expect(await spoken(page)).toContainEqual([56,0,0,0]);
+  await page.evaluate(()=>report([33,0,1]));
+  await expect(page.locator('.bath')).toHaveAttribute('data-phase','shower');
+  expect((await getWorld(page)).pets[0].clean).toBe(25);
+  await expect(page.locator('.careFoot .toyHint')).toContainText('antenna');
+});
+
+test('shower requests are spaced per dirty friend and alternate between built-in voices',async({page})=>{
+  test.setTimeout(80000);
+  await page.addInitScript(()=>localStorage.setItem('furby.world.v3',JSON.stringify({stars:3,pets:[{clean:20},{clean:22}]})));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.goto('/#world');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow'),card=view.locator('.friendPanel');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  const pat=()=>card.getByRole('button',{name:'Pat',exact:true}).tap();
+  await page.keyboard.press('i');
+  await pat();
+  await expect(card).toContainText('Shower please!');
+  await pat();
+  await expect(card).toContainText('Hello, friend!');
+  await expect.poll(()=>spoken(page)).toContainEqual([56,0,0,0]);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('n');
+  await page.keyboard.press('i');
+  await pat();
+  await expect.poll(()=>spoken(page)).toContainEqual([56,0,0,1]);
+  expect((await spoken(page)).filter(w=>w[0]===56 && w[1]===0)).toHaveLength(2);
 });

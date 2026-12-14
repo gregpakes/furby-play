@@ -6,6 +6,21 @@ import { meadowCannon, counterArt } from './meadow-cannon.js';
 import { bathControls } from './bath.js';
 import { friendPanel } from './meadow-friend.js';
 import { meadowToilet } from './meadow-toilet.js';
+import { showActions } from './action-hints.js';
+
+// Only advertise gestures the trail handles. Selecting a landmark opens
+// its own step-by-step instructions instead of reusing trail shortcuts.
+const trailActions={
+  'Windmill Hill':['Tap the sails','Pat the head to hug'],
+  'Movie Theatre':['Tap the TV','Pat the head to hug'],
+  'Apple Orchard':['Drag an apple to a friend','Press the tongue to feed'],
+  'Mushroom Grove':['Tap a mushroom','Wiggle the antenna to bounce'],
+  'Lily Pond':['Tap the water to swim','Lift to toss your friend'],
+  'Toilet':['Tap the toilet','Press the tongue to feed'],
+  'Food Cannon':['Tap the cannon','Press the tongue to feed'],
+  'Cleaning Station':['Tap the shower','Pat the head to hug'],
+  'Rainbow Ridge':['Tap the rainbow or star','Lift to toss your friend']
+};
 
 const paths={
   movies:'<path d="M2 6h20v14H2z" fill="#38d7ee"/><path d="m10 10 5 3-5 3z" fill="white"/><path d="m9 6-3-4m9 4 3-4"/>',
@@ -55,6 +70,8 @@ export function meadow(island,state,connection,store,showMovies,light) {
       <div>${control('apple','Pick an apple')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
     </div>
     <p role="status">Opening World…</p>
+    <div class="trailActions" aria-live="polite" hidden></div>
+    <div class="filmActions" hidden></div>
     <div class="meadowToilet" hidden>
       <button data-leave>${icon('left')} World</button>
       <div><p aria-live="polite"></p><button data-use></button></div>
@@ -93,6 +110,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
         <button data-view="far">Far</button>
       </fieldset>
       <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with friends. Tap Home for Play &amp; care and Cloud saves.</p>
+      <p>Look for <b>Screen</b> and <b>Furby</b> tips as you play. On the trail, press the tongue to feed, pat the head or tummy for a hug, wiggle the antenna to bounce, or lift Furby to toss your friend.</p>
       <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Lift a friend by either ear and flick to throw.</p>
       <p>Tap a friend or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
       <p>Drag an apple from the tree or the apple button. Hover over a friend, then let go to feed them.</p>
@@ -120,6 +138,12 @@ export function meadow(island,state,connection,store,showMovies,light) {
   let lastNotice=notice.textContent;
   const canvas=root.querySelector('canvas');
   const hint=root.querySelector('[role=status]');
+  const trailTip=root.querySelector('.trailActions');
+  function trailHints(){
+    const moves=trailActions[root.querySelector('strong').textContent];
+    if(moves)showActions(trailTip,connection,...moves);
+  }
+  showActions(root.querySelector('.filmActions'),connection,'Swipe to browse · tap a poster to play');
   const panel=root.querySelector('.meadowHelp');
   const controls=root.querySelector('.meadowActions');
   const sound=meadowSound(enableSound,connection);
@@ -178,6 +202,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
       root.querySelector('output b').textContent=state.stars;
     },{
       pet:pet ?? (friend.guest ??= {kind:friend.style,name:friend.name,bath:''}),
+      extra(kind,level){scene.bathExtra(kind,level);},
       show(phase,water,voice,setting){
         buttons.hidden=phase==='clean';
         options.hidden=!buttons.hidden && buttons.getAttribute('aria-expanded')!=='true';
@@ -299,6 +324,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
   function locationChanged(title,index,length) {
     sound.location(index);
     root.querySelector('strong').textContent=title;
+    trailHints();
     root.querySelector('[data-meadow=left]').disabled=index===0;
     root.querySelector('[data-meadow=right]').disabled=index===length-1;
   }
@@ -412,14 +438,14 @@ export function meadow(island,state,connection,store,showMovies,light) {
     root.dataset.ready='true';
     root.querySelector('#worldMenuButton').disabled=false;
     scene.pause(paused || !panel.hidden);
-    say(notice.textContent || 'Drag an apple to a friend',3600);
+    say(notice.textContent,3600);
   }).catch(error=>{console.error(error);unavailable();});
   return {
     get inActivity() { return profile.active || watching || counter.active || loo.active || !station.hidden; },
-    touch(parts) {
+    touch(parts,antenna) {
       if(paused)return;
       if(profile.active)return profile.touch(parts);
-      if(!station.hidden)return bath?.touch(parts);
+      if(!station.hidden)return bath?.touch(parts,antenna);
       if(counter.active)return counter.touch(parts);
       if(loo.active)return loo.touch(parts);
       if (parts.includes('mouth')) action('apple');
@@ -431,6 +457,10 @@ export function meadow(island,state,connection,store,showMovies,light) {
       if (notice.textContent && notice.textContent!==lastNotice) say(notice.textContent,5500);
       lastNotice=notice.textContent;
       paused=value;
+      if(!value){
+        trailHints();
+        loo.refresh();
+      }
       if (!value && bath && station.dataset.phase!=='clean' && bath.connected!==(connection.state==='connected')) bathReady();
       else bath?.pause(value);
       profile.pause(value);

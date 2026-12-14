@@ -468,6 +468,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       dirty=true;
       bath.set(phase,water,setting,cast[current].pet?.clean);
     },
+    bathExtra(kind,level){dirty=true;bath.extra(kind,level);},
     toilet(phase,item,toFood){
       focus(toFood?cannonX:cam);
       loo.set(phase,item);

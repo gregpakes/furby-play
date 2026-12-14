@@ -411,6 +411,24 @@ test('shake, tickle, change food and guest turns respect the shared Care save',a
   await expect(page.locator('#meadow output')).toHaveText('3');
 });
 
+test('Screen and With Furby tips follow all nine stops without blocking the trail',async({page})=>{
+  test.setTimeout(80000);
+  await page.goto('/#world');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow'),hints=view.locator('.trailActions');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.keyboard.press('ArrowLeft');
+  await expect(view.locator('strong')).toHaveText('Movie Theatre');
+  await page.keyboard.press('ArrowLeft');
+  for(const [i,part] of ['sails','TV','apple','mushroom','water','toilet','cannon','shower','rainbow'].entries()){
+    if(i)await page.keyboard.press('ArrowRight');
+    await expect(hints.locator('.screenHint')).toContainText(part);
+    await expect(hints.locator('.toyHint b')).toHaveText('With Furby');
+    await expect(hints).toBeInViewport({ratio:1});
+    await expect(hints).toHaveCSS('pointer-events','none');
+  }
+});
+
 test('Cleaning Station applies overnight cleanliness loss on entry without opening a friend card',async({page})=>{
   test.setTimeout(60000);
   const start=new Date('2026-12-13T20:00:00Z');

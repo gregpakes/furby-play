@@ -1,5 +1,6 @@
 import { previewChime } from './sound.js';
 import { startBath } from './bath.js';
+import { showActions } from './action-hints.js';
 import { residentArt } from './art.js';
 import { careStep, recipes, treasures, nextEgg, nextFamily, familyCount } from './progress.js';
 
@@ -62,11 +63,28 @@ export function startCare(root, id, state, connection, light, store, welcome) {
 
   root.innerHTML = `<section class="careRoom ${id}" aria-label="${titles[id]}">
     <div class="careScene"><div class="careCall" role="status"></div><div class="props"></div></div>
+    <div class="careHints" aria-live="polite" hidden></div>
     <div class="careOptions"></div><div class="careFoot"></div></section>`;
   const room = find('.careRoom');
   const props = find('.props');
   const options = find('.careOptions');
   const foot = find('.careFoot');
+  const hints = find('.careHints');
+  function guide(){
+    const moves={
+      pick:['Tap or drag a treat to the cannon'],
+      loaded:['Tap Launch or pull it down'],
+      wipe:['Swipe across the patches or tap them'],
+      squeeze:['Tap the toilet','Lift, tap the tummy or squeeze a side'],
+      flush:['Tap Flush','Wiggle the antenna'],
+      lay:['Tap the nest','Lift, tap the tummy or squeeze a side'],
+      nest:['Tap the egg','Pat the head']
+    }[phase];
+    if(phase==='ask' && expected){
+      const [,label]=cues[expected];
+      showActions(hints,connection,assist?'Tap '+label:'Tap Show button, then '+label,cues[expected][0]);
+    } else showActions(hints,connection,...(moves??[]));
+  }
   const call = text => { find('.careCall').textContent = text; };
   function scene(next,title,art,buttons='',note='') {
     clearTimeout(timer);
@@ -77,6 +95,7 @@ export function startCare(root, id, state, connection, light, store, welcome) {
     props.innerHTML = art;
     options.innerHTML = buttons;
     foot.innerHTML = note;
+    guide();
   }
   function prompt(key,voice,delay=0) {
     expected = key;
@@ -89,6 +108,7 @@ export function startCare(root, id, state, connection, light, store, welcome) {
     controls();
   }
   function controls() {
+    guide();
     const label = phase==='lay' ? 'Lay egg' : cues[expected][1];
     options.innerHTML = (assist && expected !== 'tap' ? action('help',label) : '') +
       (repeat && connection.state==='connected' ? action('repeat','Hear again') : '') +
@@ -103,10 +123,9 @@ export function startCare(root, id, state, connection, light, store, welcome) {
   function pick(key='') {
     food = key;
     scene(key?'loaded':'pick',key ? recipes[key][1]+' loaded!' : 'Pick a treat for Furby!',launcher(),
-      `<div class="tray">${shelf()}</div>`, 'Tap a treat or drag it to the cannon.');
+      `<div class="tray">${shelf()}</div>`);
     if (key) {
       props.insertAdjacentHTML('beforeend',action('launch','Launch! ↓'));
-      foot.textContent = 'Tap Launch or pull the button down.';
       light(3,signal);
       speak('loaded');
     }
@@ -129,7 +148,7 @@ export function startCare(root, id, state, connection, light, store, welcome) {
       const [symbol,what] = {iceCream:['❄️','frost'],melon:['🍉','melon'],soup:['☁️','steam']}[food];
       scene('wipe','Wipe away the '+what+'!',buddy()+`<div class="splat">${Array.from({length:6},(_,i)=>
         `<button data-spot="${i}" aria-label="Clear patch ${i+1}">${symbol}</button>`).join('')}</div>`,
-        '', 'Swipe across the patches or tap them.');
+        '');
       light(5,signal);
     } else {
       scene('ask',cues[key][0],buddy()+`<div class="snackBadge">${recipes[food][0]}</div>`,'',
@@ -164,12 +183,12 @@ export function startCare(root, id, state, connection, light, store, welcome) {
       scene('empty','I need a snack first!',seat,link('cannon'));
     } else if (p.flush) {
       scene('flush',surprise[1]+'!',seat+`<div class="surprise">${surprise[0]}</div>`,
-        action('flush','Flush!'),'Tap Flush or wiggle Furby’s antenna.');
+        action('flush','Flush!'));
       light(5,signal);
     } else {
       const target = `<button class="seat" data-do="picture" aria-label="Tap toilet">${icon('potty')}</button>`;
       scene('squeeze',toy.readsTouches ? cues.side[0] : 'Tap the toilet!',target,'',
-        toy.readsTouches ? 'Keep Furby off the glass. You can also tap his tummy, either side or the toilet picture.' : 'Tap the picture to help Furby go.');
+        'Keep Furby off the glass.');
       light(7,signal);
       speak('toiletTime');
       prompt('side','squeezePlease',1700);
@@ -195,14 +214,14 @@ export function startCare(root, id, state, connection, light, store, welcome) {
     } else if (!held) {
       const target = `<button class="basket" data-do="picture" aria-label="Tap nest">${icon('nest')}</button>`;
       scene('lay',toy.readsTouches ? 'Lift Furby to lay an egg!' : 'Tap the nest!',target,'',
-        (toy.readsTouches ? 'Or tap his tummy, either side or the nest.' : 'Help Furby lay an egg.')+counts);
+        counts);
       light(0,signal);
       speak('lay');
       prompt('side','squeezePlease',1700);
     } else {
       scene('nest',treasures[tier]+' egg · '+p.cracks+'/3',
         `<button class="shell" data-do="crack" aria-label="Tap egg">${egg(tier,p.cracks)}</button>`+nestArt,'',
-        cues.tap[0]+counts);
+        counts);
       light([7,3,5][tier],signal);
       prompt('tap',null);
     }

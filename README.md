@@ -70,6 +70,8 @@ Friends from the same nest family share ear shapes and coat patterns. Look for a
 
 Try the winding paths that lead away from the main trail. Tap a cottage to send your selected friend up the hillside, then tap the grass in front of you to bring them back. Friends can also wander off the main path on their own.
 
+Follow the **Screen** tips along the trail and in **Care**. **With Furby** shows what a connected toy can do. When touch reports are available, the label changes to **Furby**. On the trail, press the tongue to feed, pat the head or tummy to hug, wiggle the antenna to bounce or lift Furby to toss your friend. The tips change inside each activity.
+
 Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your friend to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
 
 The camera starts on **Wide**. On phones choose **Help** in the backpack, or tap **?** on larger screens, to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
@@ -209,7 +211,7 @@ In **Play**, **Today’s list** gives one star each for giving a snack, washing 
 1. **Food Cannon** — Tap or drag a snack, then tap Launch or pull the launch button down. Shake Furby gently for fizzy pop, pull the tail for beans or chilli, or tickle the tummy for juice. For melon, press the tongue with a finger and wipe the splats. Wipe steam away for soup. Clear the frost and pat the head for ice cream. Only virtual food goes in the cannon.
 2. **Toilet** — Feed Furby first. Lift Furby above the toilet picture, keeping the toy off the glass. You can also tap the tummy, either side or the picture to see which surprise appears. Wiggle the antenna or tap Flush. Each flush earns an egg. The seven cannon foods unlock different surprises. Using **Feed** in **Play** gives a rainbow.
 3. **Egg nest** — Lift Furby again to lay an egg. A tap on the tummy, either side or the nest works too. Pat the head three times or tap the shell to hatch it. Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Meet Pebble, Honey and Frost first. Each egg colour has six friends who join your collection and can be named, cared for and sent on trips. Later eggs of that colour bring a familiar friend back with two supplies.
-4. **Cleaning station** — Keep the real toy dry. Tap a coloured drop or wiggle the antenna to adjust the virtual shower. Each friend has a favourite temperature. Follow Furby’s hot or cold clues, pat the head to shampoo and press the tongue with a finger to brush teeth. Wait for the antenna to turn green after gargling, then lift Furby to dry off. If you’re already holding Furby, tap the tummy or either side. Use the matching buttons whenever needed.
+4. **Cleaning station** — Keep the real toy dry. Move the antenna left for cooler water or right for warmer water. A forward or backward wiggle steps towards the favourite temperature. Release between moves. Pat the head once to shampoo, then try two extra pats for more foam or tickle the tummy for a splash. Press the tongue with a finger to brush teeth. Wait for green after gargling, then lift Furby, shake gently or tap the tummy or either side to dry off. Use the matching buttons whenever needed.
 
 ![Pip with shampoo bubbles in the cleaning station](docs/bath.png)
 
@@ -329,6 +331,8 @@ You can also open **What’s new** from Settings.
 Open **Home → Settings → Connection & conversations**, turn on **Let Furby start conversations**, then close the panel. The switch starts off and is remembered in this browser. Turn it off in the same place to cancel pending invitations. It leaves manual controls and the silent animations in **Play** available.
 
 With conversations on, Furby can celebrate a discovery while you’re in **Trips** or call your attention to a finished trip during a quiet moment with a friend. Tap the speech bubble to open the right landmark. The toy uses its built-in recordings. The names and details appear on screen.
+
+At 25% Cleanliness or less, a friend can ask for a shower when you pat them in **Play** or in a **World** close-up. With conversations on, they can also ask during quiet time in **Play**. Tap the invitation or pat the head to open the bath. Each friend asks at most once every ten minutes during a session.
 
 Furby greets once per page session, including when you first enable the switch. A Bluetooth retry keeps that session. Leave **Remote → Reactions** or **Home → Play & care** open for about a minute to hear the first request. Furby waits for 45 seconds of quiet, leaves at least 90 seconds between invitations and stops after two unanswered requests until you interact again. Other activities, open dialogs, hidden tabs and lost connections pause the feature.
 

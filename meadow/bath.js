@@ -98,7 +98,11 @@ export function cleaningStation(scene,kit,act) {
   // Intersect the pointer with the prop's own plane. Distances below use
   // pad units, so dragging works at any zoom, aspect ratio and pixel ratio.
   const point=new T.Vector3();
-  let phase='',water,age=0,setting,drag,soil=0,rinseStart=0;
+  let phase='',water,age=0,setting,drag,soil=0,rinseStart=0,suds=1,splashTime=1;
+  function extra(kind,level) {
+    if(kind==='foam')suds=level;
+    if(kind==='splash')splashTime=0;
+  }
   function local(ray,plane) {
     ray.at((z+plane*size-ray.origin.z)/ray.direction.z,point);
     return root.worldToLocal(point);
@@ -154,6 +158,8 @@ export function cleaningStation(scene,kit,act) {
     return true;
   }
   function set(next,temperature,drop,clean=100) {
+    suds=1;
+    splashTime=1;
     soil=dirtLevel(clean);
     rinseStart=next==='brush' && phase==='shampoo'?seat.rinse??0:0;
     drag=null;
@@ -168,6 +174,8 @@ export function cleaningStation(scene,kit,act) {
     const cold=water==='cold',hot=water==='hot',washing=phase==='shampoo';
     const brushing=phase==='brush',gargle=phase==='gargle',done=phase==='clean';
     if(!quiet)age+=dt;
+    splashTime=quiet?1:Math.min(1,splashTime+dt/.82);
+    const splash=splashTime<1;
     const t=quiet?0:age;
     // Warm water loosens the upper patches. The shampoo rinse carries
     // the rest down to the drain, even if the pump was tapped immediately.
@@ -198,7 +206,7 @@ export function cleaningStation(scene,kit,act) {
     dial.rotation.z=phase && selected>=0?(2-selected)*.59:0;
     pump.position.y=drag?.bottle?2.02:2.14;
     cap.visible=brushing || washing && !!drag;
-    cap.scale.setScalar(brushing?1:clamp(.2+(drag?.travel||0)*1.7,.2,1));
+    cap.scale.setScalar(brushing?.76+suds*.21:clamp(.2+(drag?.travel||0)*1.7,.2,1));
     brush.visible=brushing;
     brush.position.x=brushing && drag?clamp(drag.dx,-.55,.55):0;
     brush.rotation.z=brushing && drag?clamp(drag.dy*.46,-.21,.21):.045*Math.cos(t*4);
@@ -209,13 +217,18 @@ export function cleaningStation(scene,kit,act) {
       star.scale.setScalar(.135+.067*Math.sin(6*t+i));
     });
     const scrubbing=brushing && drag && drag.travel>0;
-    spray.visible=running || gargle || !!scrubbing;
+    spray.visible=running || gargle || !!scrubbing || splash;
     if(spray.visible){
       spray.material.color.set(gargle || scrubbing?0xd6fcff:cold?0x2594ff:hot?0xff654d:0x19eddd);
       for(let i=0;i<spray.count;i++){
         const a=i*2.4,f=(i*.173+t*(gargle?1.1:1.58))%1;
         const r=gargle?.12+f*.77:(.22+.31*(i%3)/2)*(1+1.68*f);
-        if(scrubbing){
+        if(splash){
+          const u=splashTime;
+          const speed=1.5+.35*(i%5);
+          dot.position.set((i%2?1:-1)*(.45+u*speed*.68),.6+u*(3.8+speed)-6.8*u*u,.55+u*Math.cos(a));
+          dot.scale.setScalar((.046+.024*Math.sin(a))*(1-u*u));
+        } else if(scrubbing){
           const width=.12+.27*Math.min(1,drag.travel);
           dot.position.set(width*Math.sin(a),1.41+width*.39*Math.cos(a),1.18);
           dot.scale.setScalar(.022+.027*f);
@@ -248,10 +261,14 @@ export function cleaningStation(scene,kit,act) {
     seat.squash=cold?.12:(washing && drag?.travel) ? .085 : brushing?.04*Math.sin(t*7):0;
     seat.yaw=hot?-.26:0;
     seat.blink=cold?.51:0;
-    seat.delighted=washing || done?1:0;
+    seat.delighted=washing || done || splash?1:0;
+    if(splash){
+      seat.roll+=.17*Math.sin(splashTime*26)*(1-splashTime);
+      seat.y+=.18*Math.abs(Math.sin(splashTime*Math.PI*3))*(1-splashTime);
+    }
     seat.x=x;
     dryer.update(seat,phase,t,quiet,drag);
   }
-  return {set,update,seat,grab,move,release,cancel(){drag=null;},hit:ray=>ray.intersectsBox(target)};
+  return {set,extra,update,seat,grab,move,release,cancel(){drag=null;},hit:ray=>ray.intersectsBox(target)};
 }
 const axis=new T.Vector3(1,0,0);

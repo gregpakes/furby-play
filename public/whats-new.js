@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(1)}
+    <div><h4>Play on screen or with Furby</h4>
+      Look for <b>Screen</b> and <b>Furby</b> tips in <b>World</b> and <b>Care</b>.
+      At the <b>Cleaning Station</b>, move the antenna left or right, pat for extra bubbles, tickle for a splash and gently shake after the green light to dry off.
+    </div>
+  </section>
   <section>${residentArt({kind:3,clean:100})}
     <div><h4>Back from the shower</h4>
       All six friends have room to stand after a wash, and the <b>Cleaning Station</b> in <b>World</b> shows how clean they are after time away.

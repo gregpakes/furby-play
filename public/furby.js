@@ -98,8 +98,9 @@ const responses = {
   loaded: [[37,0,5,0]], munch: [[56,3,0,0]], slurp: [[56,3,0,4]],
   shakePlease: [[65,0,5,0]], burp: [[16,0,2,0],[16,0,2,1]],
   stuck: [[56,2,1,1]], spit: [[56,3,14,0]], wiped: [[34,0,0,2]],
-  cold: [[56,1,3,0]], patPlease: [[65,0,2,0]], better: [[72,10,6,0]],
-  comfy: [[56,1,4,0],[56,1,4,1],[56,1,4,2]],
+  askShower: [[56,0,0,0],[56,0,0,1]],
+  cold: [[56,1,3,0],[56,1,3,1]], patPlease: [[65,0,2,0]], better: [[72,10,6,0]],
+  comfy: [[56,1,4,0],[56,1,4,1],[56,1,4,2],[56,1,4,3]],
   shampoo: [[56,1,1,0],[56,1,1,1]], gargle: [[56,1,0,0]], whistle: [[56,1,1,2]],
   steam: [[56,1,2,0]], spicy: [[56,3,11,0]], spray: [[39,1,3,0]],
   squeezePlease: [[65,0,1,0]], toiletTime: [[56,0,1,0]], strain: [[56,2,0,0]],
@@ -248,7 +249,11 @@ export class Furby {
             }
             session.held = current;
             if (pressed.length) {
-              session.onTouch(pressed, added === 4 ? 'right' : added === 8 ? 'left' : null);
+              // Keep the generic antenna contact for other games. The shower
+              // also uses the horizontal direction of a fresh wiggle.
+              const horizontal=data.getUint8(1)&3;
+              session.onTouch(pressed, added === 4 ? 'right' : added === 8 ? 'left' : null,
+                horizontal===2?-1:horizontal===1?1:0);
             }
           };
           listener.addEventListener('characteristicvaluechanged', session.read);

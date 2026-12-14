@@ -5,6 +5,7 @@ import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
 import { cafe } from './furby.js';
+import { askForShower } from './conversations.js';
 import { friends, starCount, nextStar, families, familyCount, treasures, nextEgg, nextFamily,
   games, worldKey, load, save, refresh, refreshDay, hatch, careFor, playTogether, gardenFriends,
   toggleVisit, meters, chores, need, wish, friendshipLevel, useSupply, canUse, preference, requestedSupply } from './progress.js';
@@ -504,7 +505,10 @@ export function world(connection, light, navigate, meadowMovies) {
     const reaction=petReaction(kind);
     if (kind==='tap' && !petting && need(p)) {
       reaction.text=wish(p);
-      if (p.sick || p.clean<=25) reaction.voice='poorly';
+      if (p.sick) reaction.voice='poorly';
+      else if (p.clean<=25) {
+        if(connection.state==='connected' && askForShower(p))reaction.voice='askShower';
+      }
       else if (p.energy<=25) reaction.voice='sleepy';
       else if (p.food<=35) reaction.voice='hungry';
     }
@@ -632,11 +636,11 @@ export function world(connection, light, navigate, meadowMovies) {
     } else if ('pet' in d) petPal('tap');
   });
 
-  function touch(parts, words, side, styled) {
+  function touch(parts, words, side, styled, antenna) {
     if (root.hidden) return false;
-    if (meadowView) {meadowView.touch(parts);return true;}
+    if (meadowView) {meadowView.touch(parts,antenna);return true;}
     if (petting) petting.touch(parts);
-    else if (room) room.touch(parts);
+    else if (room) room.touch(parts,antenna);
     else if (game) game.touch(parts,side);
     else if (trips && (parts.includes('head') || parts.includes('antenna') || parts.includes('lift'))) {
       navigate('play');
@@ -727,6 +731,7 @@ export function world(connection, light, navigate, meadowMovies) {
   });
   function accept(kind,answer,reply) {
     if (!garden || snacks) return;
+    if (kind==='bath') return visit('bath');
     if (kind==='food') {
       toy.respond(answer);
       tend('food',null,{touched:true,reply});

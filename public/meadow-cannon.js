@@ -1,5 +1,6 @@
 import { careFor,careStep,preference,recipes } from './progress.js';
 import { wipeGame } from './meadow-wipe.js';
+import { showActions } from './action-hints.js';
 
 const treats={apple:'Apple',...Object.fromEntries(Object.entries(recipes).map(([id,r])=>[id,r[1]]))};
 const prompts={
@@ -11,6 +12,7 @@ const prompts={
 };
 const bites={iceCream:'cold',soup:'steam',chilli:'spicy',juice:'slurp',fizz:'slurp'};
 const mess={iceCream:'frost',soup:'steam',melon:'melon'};
+const gestures={head:'Tap the forehead',mouth:'Tap the beak',tail:'Drag the tail',tummy:'Rub the belly',shake:'Swipe back and forth'};
 export function counterArt(icon) {
   return `<div class="meadowCounter" hidden>
     <div class="smear"></div>
@@ -41,6 +43,13 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
   const wipe=wipeGame(get('.smear'),()=>advance('wipe'),sound,signal);
   let phase='',dish,friend,pet,taste,expected,drag,paused=false,play,timer,ignoreUntil,travel;
   const speak=move=>toy.respond(move,signal);
+  function hints(){
+    if(phase==='ask')showActions(tip,connection,gestures[expected],prompts[expected][0]);
+    else if(phase==='pick')showActions(tip,connection,'Tap a treat or drag it into the cannon');
+    else if(phase==='loaded')showActions(tip,connection,treats[dish]+' · Pull the handle down');
+    else if(phase==='wipe')showActions(tip,connection,'Wipe away the '+mess[dish]+'!');
+    else tip.classList.remove('actionHints');
+  }
   function change(next,text='',button='') {
     clearTimeout(timer);
     phase=panel.dataset.phase=next;
@@ -49,6 +58,7 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
     wipe.clear();
     tip.textContent=text;
     tip.hidden=!text;
+    hints();
     tray.hidden=phase!=='pick';
     fire.hidden=true;
     again.hidden=!['loaded','ask','wipe','done'].includes(phase);
@@ -75,7 +85,7 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
       taste=preference(pet,dish);
       challenge();
     } else if(play.flush)change('full','Time to flush first!');
-    else change('pick','Drag a treat into the Food Cannon');
+    else change('pick');
     get('[data-meadow=exitCannon]').focus({preventScroll:true});
   }
   function close(toToilet=false) {
@@ -93,13 +103,13 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
       if(pet)store();
     }
     dish=expected=taste=null;
-    change('pick','Drag a treat into the Food Cannon');
+    change('pick');
   }
   function load(food) {
     if(phase!=='pick' || paused)return;
     dish=food;
     taste=pet?preference(pet,dish):null;
-    change('loaded',treats[dish]+' · Pull down!');
+    change('loaded');
     sound.cue(taste?.joy===0?'dislike':taste?.joy===25?'hungry':'pick');
     light(3,signal);
     speak('loaded');
@@ -138,12 +148,11 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
   function challenge(delay=0) {
     expected=recipes[dish][2][play.step];
     if(expected==='wipe') {
-      change('wipe','Wipe away the '+mess[dish]+'!', 'Wipe');
+      change('wipe','','Wipe');
       light(5,signal);
       wipe.start(dish);
     } else {
-      const [title,label]=prompts[expected];
-      change('ask',title,label);
+      change('ask','',prompts[expected][1]);
       light(6,signal);
       if(toy.readsTouches)ask(delay);
     }
@@ -249,6 +258,7 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
     },
     pause(value){
       paused=value;
+      if(!paused)hints();
       clearTimeout(timer);
       if(drag && !drag.food)scene().counterDrag(0);
       drag=null;

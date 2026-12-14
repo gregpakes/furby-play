@@ -1,4 +1,5 @@
 import { careStep,recipes } from './progress.js';
+import { showActions } from './action-hints.js';
 
 // Both entrances use the same meal, pending surprise and egg inventory as
 // World → Care. Save each step before the animation, even on a quick exit.
@@ -15,14 +16,24 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
     const surprise=recipes[state.play.meal]?.[5] || 'Rainbow';
     const [message,label]={
       empty:['Hungry! Feed a friend first.','Food Cannon'],
-      hold:['Lift Furby above the bowl. Keep Furby off the glass.', 'I’m holding Furby'],
-      ready:[toy.readsTouches?'Gently squeeze a side or tap the bowl.':'Tap the bowl to help Furby go.','Help Furby go'],
+      hold:['Keep Furby off the glass.', 'I’m holding Furby'],
+      ready:['','Help Furby go'],
       reveal:['What’s in the bubbles?'],
-      prize:[surprise+'! '+(toy.readsTouches?'Wiggle the antenna or tap Flush.':'Swipe down to flush.'),'Flush'],
+      prize:[surprise+'!','Flush'],
       swirl:['Whoosh!'],
       clean:['+'+earned+' ★ · Egg ready in Care → Egg nest','Back to World']
     }[next];
     help.textContent=message;
+    const moves={
+      hold:['Tap the bowl','Lift Furby above the bowl'],
+      ready:['Tap the bowl','Gently squeeze a side or tap the tummy'],
+      prize:['Swipe down to flush','Wiggle the antenna']
+    }[phase];
+    if(moves){
+      const tips=document.createElement('span');
+      showActions(tips,connection,...moves);
+      help.append(tips);
+    }
     button.hidden=!label;
     button.textContent=label??'';
   }
@@ -81,6 +92,7 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
   }
   for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,release,{signal});
   return {open,close,get active(){return !!phase;},
+    refresh(){if(phase)controls(phase);},
     settled(next) {
       controls(next);
       sound.cue(next==='clean'?'shine':'prize');

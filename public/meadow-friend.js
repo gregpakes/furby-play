@@ -1,5 +1,7 @@
 import { careFor, friends, friendshipLevel, meters, refresh, wish } from './progress.js';
 import { cafe } from './furby.js';
+import { askForShower } from './conversations.js';
+import { showActions } from './action-hints.js';
 import { listenForPetting, petReaction, petTouch, pokeBreaks } from './petting.js';
 
 const moves=['tap','stroke','tickle','cuddle'];
@@ -32,9 +34,8 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
     root.querySelector('output b').textContent=state.stars;
   }
   function hints() {
-    get('.friendTip').textContent=toy.readsTouches?
-      'On Furby, pat the head, tickle the tummy or squeeze a side.':
-      'Swipe fast to tickle, slowly to stroke or hold for a cuddle.';
+    showActions(get('.friendTip'),connection,'Swipe fast to tickle, slowly to stroke or hold to cuddle.',
+      'Pat the head, tickle the tummy or squeeze a side.'+(visitor.pet?' Press the tongue to feed.':''));
   }
   function open(friend,i) {
     refresh(state);
@@ -79,7 +80,10 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
       const reaction=petReaction(kind);
       message=reaction.text;
       cue={tap:'call',stroke:'comfy',tickle:'tickle',cuddle:'hug'}[kind];
-      if(kind==='tickle')toy.play('tickle',signal);
+      if(kind==='tap' && connection.state==='connected' && askForShower(p)){
+        toy.respond('askShower',signal);
+        message='Shower please!';
+      } else if(kind==='tickle')toy.play('tickle',signal);
       else toy.respond(reaction.voice,signal);
       if(p)careFor(state,'joy',undefined,visitor.slot);
     }
