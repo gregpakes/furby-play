@@ -267,7 +267,7 @@ test('Furbish practice earns a sticker and survives reload, file import and clou
   await open(page);
   const code = await enable(page);
   await page.locator('.worldTabs [data-tab=stickers]').tap();
-  await page.locator('[data-page=furbish]').tap();
+  await page.locator('[data-page=library]').tap();
   await expect(page.locator('[data-example]')).toHaveCount(0);
   await page.locator('[data-filter=Practice]').tap();
   await expect(page.locator('#repeatWord')).toBeHidden();
@@ -305,7 +305,7 @@ test('Furbish practice earns a sticker and survives reload, file import and clou
   await page.locator('#closeSaves').tap();
   await page.locator('.worldTabs [data-tab=stickers]').tap();
   await expect(page.locator('.earned')).toContainText('First word');
-  await page.locator('[data-page=furbish]').tap();
+  await page.locator('[data-page=library]').tap();
   await expect(page.locator('#dictionary li').filter({hasText:'Noo-lah'}).first()).toContainText('✓ Mastered');
   await expect(page.locator('#dictionary li').filter({hasText:'May-may'}).first()).toContainText('1 of 2 correct');
 });
