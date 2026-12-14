@@ -1,9 +1,9 @@
 import * as T from 'three';
 import { shapes, glint } from './shapes.js';
-import { friend } from './friend.js';
+import { friend, seatPose } from './friend.js';
 import { scenery } from './scenery.js';
-import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
-  libraryX, cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
+import { level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt, inPond,
+  millX, libraryX, cannonX, toiletX, theatreX, gripHeight, treeDepth, cottages, doorstep, orchardCap } from './trail.js';
 import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
 import { theatre } from './theatre.js';
 import { company } from './company.js';
@@ -35,8 +35,13 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const {animate,impact,places,apples}=scenery(scene,kit);
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
+  let visitor=0,pickedUp=false;
+  // Direct links open the book immediately. Start the friend at the same
+  // door they would have walked to on a visit from the trail.
+  if (reading) members[visitor].journey(libraryX,false,true);
   function choose(index) {
     if (index===current) return;
+    members[current].cancelJourney();
     current=index;
     ({p,walk,greet,hold,launch}=members[index]);
     selectionChanged(index);
@@ -121,20 +126,36 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     return closest;
   }
   function focus(x) {
+    members[current].cancelJourney();
     dirty=true;
     follow=false;
     velocity=0;
     aim=bounds(x);
     if(reduced.matches)cam=aim;
   }
+  function visit(x,open) {
+    focus(x);
+    // Backpack shortcuts can start anywhere in World. Cut to the destination
+    // for long trips so the friend walks into view on the correct trail.
+    if ((x===theatreX || x===libraryX) && Math.abs(cam-x)>10) cam=x;
+    visitor=current;
+    pickedUp=false;
+    members[current].journey(x,false,reduced.matches,()=>open(pickedUp));
+  }
+  function leave(x,next) {
+    focus(x);
+    members[visitor].journey(x,true,reduced.matches,next===undefined?null:
+      ()=>visit(next,next===cannonX?openCannon:openToilet));
+  }
   function action(id) {
     if (gesture || stopped || paused) return;
     // The trail buttons return while the camera is still pulling back.
-    if (inRoom() && !['left','right','find','next','toilet','cannon'].includes(id)) return;
+    if (inRoom() && !['left','right','find','next','toilet','cannon','movies','library'].includes(id)) return;
     // Travel and selection don't interrupt the last part of a bite. The
     // snack keeps its original recipient even when switching quickly.
     if (food.busy && !['left','right','next','find'].includes(id)) return;
     dirty=true;
+    if (id==='cancel') return members[current].cancelJourney();
     if (id==='left'||id==='right') {
       const i=clamp(nearest(aim)+(id==='left'?-1:1),0,stops.length-1);
       focus(stops[i][0]);
@@ -143,12 +164,14 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       focus(p.x);
     } else if (id==='find') focus(p.x);
     else if (id==='call') {focus(cam);gather(cam,current);cue('call');}
+    else if (id==='library') visit(libraryX,openLibrary);
+    else if (id==='movies') visit(theatreX,openMovies);
     else if (id==='toilet') {
-      if(Math.abs(cam-toiletX)<2)openToilet();
+      if(Math.abs(cam-toiletX)<2)visit(toiletX,openToilet);
       else focus(toiletX);
     }
     else if (id==='cannon') {
-      if(Math.abs(cam-cannonX)<2)openCannon();
+      if(Math.abs(cam-cannonX)<2)visit(cannonX,openCannon);
       else focus(cannonX);
     }
     else if (id==='hug') {focus(p.x);greet();}
@@ -178,7 +201,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   // tap to a poster and start a movie without a separate choice.
   let entrance;
   canvas.addEventListener('click',()=>{
-    if (!inRoom() && !paused) entrance?.();
+    if (entrance) action(entrance);
     entrance=null;
   },{signal});
   function pointRay(q) {
@@ -188,10 +211,10 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   }
   function tap(q) {
     pointRay(q);
-    if (stage.hit(ray)) {entrance=openMovies;return;}
-    if (shelves.hit(ray.ray)) {entrance=openLibrary;return;}
-    if (loo.hit(ray.ray)) return openToilet();
-    if (cannon.hit(ray.ray)) return openCannon();
+    if (stage.hit(ray)) {entrance='movies';return;}
+    if (shelves.hit(ray.ray)) {entrance='library';return;}
+    if (loo.hit(ray.ray)) return visit(toiletX,openToilet);
+    if (cannon.hit(ray.ray)) return visit(cannonX,openCannon);
     const unit=scale();
     const apple=project(tree,pathFloor(tree,treeDepth)+3.05,trail(tree)+treeDepth+1.15);
     if (Math.hypot((q.x-apple.x)*.84,q.y-apple.y)<unit*2.64) return action('apple');
@@ -201,12 +224,17 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
         walk(x,-.35,'spring');follow=true;return;
       }
     }
-    if(places.tap(ray.ray,reduced.matches)){cue(cam<0?'spin':'shine');return;}
+    const landmark=places.target(ray.ray);
+    if(landmark!==undefined) return visit(landmark,()=>{
+      places.activate(landmark,reduced.matches);
+      cue(landmark===millX?'spin':'shine');
+    });
     const target=places.groveTarget(ray.ray);
     if(target!==undefined){walk(target,-.35,'spring');follow=true;return;}
     for(const x of cottages){
       const door=project(x,pathFloor(x,doorstep-2.17)+1.34,trail(x)+doorstep-2.17);
       if(Math.hypot(q.x-door.x,q.y-door.y)<Math.max(22,unit*1.04)){
+        focus(x);
         walk(x,doorstep,'visit');
         cue('call');
         return;
@@ -222,7 +250,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
       else far=distance;
     }
     const x=bounds(projected.x);
-    walk(x,laneAt(x,projected.z-trail(x)));
+    const d=laneAt(x,projected.z-trail(x));
+    walk(x,d,inPond(x,d)?'swim':'walk');
   }
   function pickup(q,unit) {
     let index=hit(q),side=1,closest=Infinity;
@@ -362,7 +391,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if (!prepareFrame(elapsed)) return;
     dirty=false;
     // Substeps keep collisions stable when a frame runs late.
-    for(let left=inRoom()?0:dt;left>0;left-=1/120)step(Math.min(left,1/120),reduced.matches);
+    for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches);
     if (follow) {
       velocity=0;
       aim=followAim(aim,p.x,w/scale(),members[current].destination);
@@ -383,27 +412,32 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     if (stop!==previousStop) { previousStop=stop;locationChanged(stops[stop][1],stop,stops.length); }
     const night=stage.update(camera,dt,reading || reduced.matches);
     if (reading) {
+      for (const actor of actors) actor.visible=false;
       shelves.read(camera);
       renderer.render(scene,camera);
       return;
     }
     const counter=cannon.update(camera,dt,reduced.matches,night>.5);
-    loo.update(camera,dt,reduced.matches,night>.5 || counter);
+    loo.update(camera,dt,reduced.matches,night>.5 || counter>.46);
     scene.fog.near+=night*48;
     scene.fog.far+=night*48;
     animate(reduced.matches?0:members[0].p.time,cam,reduced.matches?1:dt,night,reduced.matches);
     look*=Math.exp(-dt*1.25);
     food.draw(dt,reduced.matches);
-    if (night>.5) stage.audience(reduced.matches);
+    if (night) stage.audience(reduced.matches,visitor,members[visitor].p,night);
     else if(counter) {
-      actors.forEach((actor,i)=>{actor.visible=i===current;});
-      actors[current].pose(cannon.seat,reduced.matches,0,false);
+      actors.forEach((actor,i)=>{actor.visible=i===visitor;});
+      actors[visitor].pose(seatPose(members[visitor].p,cannon.seat,counter,.86),reduced.matches,0,false);
     }
     else for (let i=0;i<members.length;i++) {
       const {p}=members[i];
       const visible=Math.abs(p.x-cam)<depth*.38*camera.aspect+5;
       actors[i].visible=visible;
       if (visible) {
+        if (loo.busy && i===visitor) {
+          actors[i].pose(loo.perch(p),reduced.matches,0,false);
+          continue;
+        }
         const interest=i===current && look?look:Math.sin(p.time*1.16)*.55;
         actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current);
       }
@@ -417,30 +451,33 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   observer.observe(canvas);
   render(performance.now());
   return {action,
+    // A pickup can be a short pulse on the way up the hill.
+    pickupOnWalk(){pickedUp=true;},
+    get travelling(){return ['approach','depart'].includes(members[current].destination);},
     setView(next){view=next;dirty=true;},
     toilet(phase,item,toFood){
-      focus(toFood?cannonX:cam);
+      dirty=true;
+      if(!phase)leave(toiletX,toFood?cannonX:undefined);
       loo.set(phase,item);
     },
-    cannon(phase,item,taste,action){
-      focus(cam);
+    cannon(phase,item,taste,action,toToilet){
+      dirty=true;
+      if(!phase)leave(cannonX,toToilet?toiletX:undefined);
       cannon.set(phase,item,taste,action);
     },
     counterDrag(value){cannon.drag(value);dirty=true;},
     library(value){
       if (gesture) release({pointerId:gesture.id});
       reading=value;
-      focus(libraryX);
-      cam=aim;
+      dirty=true;
+      if (!value) leave(libraryX);
       last=0;
     },
     movies(value){
       if (gesture) release({pointerId:gesture.id});
       food.reset();
-      focus(cam);
-      const far=Math.abs(cam-theatreX)>10;
-      stage.setOpen(value,far);
-      return far;
+      if(!value)leave(theatreX);
+      stage.setOpen(value);
     },
     playing(value){stage.play(value);},
     pause(value){
