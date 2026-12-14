@@ -166,7 +166,7 @@ export function start(canvas,cast,{report,locationChanged,travelChanged,selectio
     if (gesture || stopped || paused || profile.busy) return;
     if (id==='cancel') return members[current].cancelJourney();
     // The trail buttons return while the camera is still pulling back.
-    if (inRoom() && !['left','right','find','next','toilet','cannon','eggs','bath','movies'].includes(id)) return;
+    if (inRoom() && !['left','right','find','next','inspect','toilet','cannon','eggs','bath','movies'].includes(id)) return;
     // Travel and selection don't interrupt the last part of a bite. The
     // snack keeps its original recipient even when switching quickly.
     if (food.busy && !['left','right','next','find'].includes(id)) return;

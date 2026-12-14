@@ -24,7 +24,7 @@ export const updates = `
   <section>${petArt(0)}
     <div><h4>Up close with a friend</h4>
       Tap a friend in <b>World</b> to see how full, happy, clean and rested they are, then tap the scenery to go back.
-      Swipe quickly to tickle them or hold for a cuddle, and connect your Furby to hear it react!
+      You can also press <b>I</b> right after <b>Play together</b> at the <b>Egg Machine</b> to meet your new friend.
     </div>
   </section>
   <section>${residentArt({kind:1,clean:28})}

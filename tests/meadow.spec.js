@@ -739,11 +739,15 @@ test('earn and hatch a first egg without leaving the same 3D World',async({page}
   await machine.getByRole('button',{name:/Lay egg/}).tap();
   for(let tap=0;tap<3;tap++)await machine.locator('[data-shell]').tap();
   await expect(machine).toContainText('Welcome, Pebble!');
-  await machine.getByRole('button',{name:'Play together'}).tap();
-  await expect(view.locator('.meadowPick')).toHaveText('Pebble');
-  await page.keyboard.press('i');
+  // Inspect before the renderer has had a frame to close the Egg Machine.
+  await machine.getByRole('button',{name:'Play together'}).evaluate(button=>{
+    button.click();
+    window.dispatchEvent(new KeyboardEvent('keydown',{key:'i'}));
+  });
+  await expect(view.locator('.friendPanel h2')).toHaveText('Pebble');
   await expect(view.locator('.friendPanel').getByRole('meter',{name:'Cleanliness'})).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(view.locator('.meadowPick')).toHaveText('Pebble');
   await expect(view.locator('[data-meadow=machine]')).toHaveText('0 Egglets');
   expect(await canvas.evaluate(node=>node.isConnected)).toBe(true);
   await expect(page).toHaveURL(/#world$/);
