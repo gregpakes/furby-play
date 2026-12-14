@@ -583,6 +583,11 @@ test('tap a trail friend to inspect and care for just that friend, including on 
   await expect(card).toBeHidden();
   await expect(view.locator('canvas')).toBeFocused();
   expect(await save()).toEqual(s);
+  await page.keyboard.press('i');
+  await expect(card).toBeVisible();
+  await page.touchscreen.tap(box.x+box.width*.85,box.y+box.height*.6);
+  await expect(card).toBeHidden();
+  expect(await save()).toEqual(s);
   await page.keyboard.press('n');
   await page.keyboard.press('i');
   await expect(card).toContainText('Guest');

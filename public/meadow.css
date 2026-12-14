@@ -382,8 +382,10 @@
 #meadow .friendTarget {width:min(100cqw,100cqh);height:min(100cqw,100cqh);background:transparent;
   border:0;box-shadow:none;cursor:pointer;touch-action:none;border-radius:43%;transform:none;
   position:relative;pointer-events:none}
-/* Keep the camera frame, but let taps in the space around the fur reach the scenery. */
-#meadow .friendTarget::before {content:"";position:absolute;inset:10% 9% 8%;border-radius:22% 22% 46% 46%;pointer-events:auto}
+/* The ears reach wider than the body. Leave the rest of the camera frame tappable. */
+#meadow .friendTarget::before,#meadow .friendTarget::after {content:"";position:absolute;pointer-events:auto}
+#meadow .friendTarget::before {inset:11% 9% 55%;border-radius:35%}
+#meadow .friendTarget::after {inset:19% 17% 8%;border-radius:48% 48% 36% 36%}
 #meadow .friendTarget:focus-visible {outline:4px dashed white}
 #meadow .friendCardWorld {
   display:grid;cursor:default;align-self:center;gap:clamp(12px,2.35vmin,21px);padding:clamp(16px,3.4vmin,30px);

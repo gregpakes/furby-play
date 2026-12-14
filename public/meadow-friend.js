@@ -100,12 +100,14 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
     root.querySelector('canvas').focus({preventScroll:true});
   }
   back.addEventListener('click',close,{signal});
-  // WebKit can move a touch click onto a nearby button. Use the original
-  // spot, but wait for the click so it cannot land on the trail behind us.
+  // Touch browsers can retarget a tap to a nearby button. Check the actual
+  // coordinates and let the click finish before revealing the trail.
   let backdrop=false;
   panel.addEventListener('pointerdown',e=>{
-    if(e.isPrimary)backdrop=e.target===panel;
-  },{signal});
+    if(!e.isPrimary)return;
+    backdrop=document.elementFromPoint(e.clientX,e.clientY)===panel;
+    if(backdrop)e.stopPropagation();
+  },{signal,capture:true});
   panel.addEventListener('click',e=>{
     if(e.detail && backdrop)return close();
     const kind=e.target.closest('[data-pet-action]')?.dataset.petAction;
