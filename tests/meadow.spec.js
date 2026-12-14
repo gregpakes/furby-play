@@ -313,6 +313,8 @@ test('the trail screen opens Movie Theatre without selecting a clip and returns 
   await expect(room.locator('.bill')).toBeVisible();
   await expect(room.locator('[data-close]')).toBeHidden();
   await expect(view.locator('.meadowBar')).toBeHidden();
+  await room.locator('.movieMode').tap();
+  await expect(room.locator('.bill')).toBeVisible();
   // Start and end over the same poster. Even a swipe against the first
   // page must not turn into a tap that downloads a movie.
   const poster=await room.locator('.posters button').first().boundingBox();
@@ -485,7 +487,7 @@ test('the hillside Toilet keeps a surprise across reloads and pays out once on a
   await expect.poll(async()=>(await save())?.play.meal,{timeout:12000}).toBe('chilli');
   await view.locator('[data-toilet]').tap();
   await expect(title).toHaveText('Toilet');
-  await expect(panel).toContainText('Help Furby go');
+  await expect(panel).toContainText('Help Furbling go');
   await canvas.tap({position:{x:270,y:195}});
   await expect(panel).toContainText('Fireball');
   expect((await save()).play).toMatchObject({flush:true,ready:0});
@@ -886,6 +888,52 @@ async function eggMachine(page,seed) {
   return panel;
 }
 
+test('the Egg Machine has a visible exit and accepts scenery taps with no Egglets',async({page})=>{
+  test.setTimeout(60000);
+  await page.goto('/#world');
+  const machine=await eggMachine(page);
+  const view=page.locator('#meadow'),canvas=view.locator(':scope > canvas');
+  await expect(machine).toContainText('0 Egglets');
+  await canvas.tap({position:{x:24,y:144}});
+  await expect(machine).toBeHidden();
+  await expect(canvas).toBeFocused();
+  await page.setViewportSize({width:1024,height:768});
+  const balance=view.locator('[data-meadow=machine]');
+  await balance.click();
+  const back=machine.getByRole('button',{name:'World',exact:true});
+  await expect(back).toBeInViewport({ratio:1});
+  await expect(view.locator('.meadowBar')).toBeHidden();
+  await back.click();
+  await balance.click();
+  await machine.locator('.eggBalance').click();
+  await expect(machine).toBeVisible();
+  await canvas.click({position:{x:40,y:240}});
+  await expect(machine).toBeHidden();
+  await expect(balance).toHaveText('0 Egglets');
+});
+
+test('tap the scenery to leave other World destinations',async({page})=>{
+  test.setTimeout(90000);
+  await page.setViewportSize({width:1024,height:768});
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')));
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  for(const [key,selector] of [['u','.meadowToilet'],['l','.meadowCounter'],['w','.meadowBath'],
+    ['movies','#cinema'],['library','#dictionary']]){
+    if(key.length===1){
+      await page.keyboard.press(key);
+      await page.keyboard.press(key);
+    } else await shortcut(page,key);
+    const room=page.locator(selector);
+    await expect(room).toBeVisible();
+    await page.touchscreen.tap(32,240);
+    await expect(room).toBeHidden();
+    await expect(view.locator('.meadowBar')).toBeVisible();
+    await expect(view.locator(':scope > canvas')).toBeFocused();
+  }
+});
+
 test('earn and hatch a first egg without leaving the same 3D World',async({page})=>{
   test.setTimeout(90000);
   await page.goto('/#world');
@@ -909,7 +957,7 @@ test('earn and hatch a first egg without leaving the same 3D World',async({page}
   await view.getByRole('button',{name:'Pull tail'}).tap();
   await expect(view.locator('.meadowCounter')).toContainText('+6 Egglets · 6 total');
   await view.locator('[data-toilet]').tap();
-  await view.getByRole('button',{name:'Help Furby go'}).tap();
+  await view.getByRole('button',{name:'Help Furbling go'}).tap();
   await view.getByRole('button',{name:'Flush'}).tap();
   await expect(view.locator('.meadowToilet')).toContainText('+4 Egglets');
   await view.locator('.meadowToilet').getByRole('button',{name:'Egg Machine'}).tap();
@@ -1050,7 +1098,7 @@ test('a guest can eat, return to the Toilet and flush without using a saved meal
   await view.locator('[data-again]').tap();
   await serve(page,'apple');
   await view.locator('[data-toilet]').tap();
-  await expect(panel).toContainText('Help Furby go');
+  await expect(panel).toContainText('Help Furbling go');
   await panel.locator('[data-use]').tap();
   await expect(panel).toContainText('Rainbow!');
   await panel.locator('[data-use]').tap();

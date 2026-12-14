@@ -17,14 +17,14 @@ const trailActions={
   'Windmill Hill':['Tap the sails','Pat the head to hug'],
   'Movie Theatre':['Tap the TV','Pat the head to hug'],
   'Library':['Tap the Library to read','Pat the head to hug'],
-  'Apple Orchard':['Drag an apple to a friend','Press the tongue to feed'],
+  'Apple Orchard':['Drag an apple to a Furbling','Press the tongue to feed'],
   'Mushroom Grove':['Tap a mushroom','Wiggle the antenna to bounce'],
-  'Lily Pond':['Tap the water to swim','Lift to toss your friend'],
+  'Lily Pond':['Tap the water to swim','Lift to toss your Furbling'],
   'Toilet':['Tap the toilet','Press the tongue to feed'],
   'Food Cannon':['Tap the cannon','Press the tongue to feed'],
   'Egg Machine':['Tap the Egg Machine','Pat the head to hug'],
   'Cleaning Station':['Tap the shower','Pat the head to hug'],
-  'Rainbow Ridge':['Tap the rainbow or star','Lift to toss your friend']
+  'Rainbow Ridge':['Tap the rainbow or star','Lift to toss your Furbling']
 };
 
 const paths={
@@ -73,7 +73,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     if (friend.slot===undefined) friend.guestPlay={pending:'',step:0,meal:'',flush:false};
   }
   island.innerHTML=`<section id="meadow" aria-label="World">
-    <canvas aria-label="Tap a friend to see their needs and play, or press I for your selected friend. Swipe to explore." tabindex="0"></canvas>
+    <canvas aria-label="Tap a Furbling to see their needs and play, or press I for your selected Furbling. Swipe to explore." tabindex="0"></canvas>
     <div class="meadowBar">
       <button id="worldHome" data-page="home" aria-label="Home">${icon('home')}<span>Home</span></button>
       <div class="meadowRoute">${control('left','Previous place')}<strong></strong>${control('right','Next place')}</div>
@@ -83,7 +83,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     <button class="meadowPick" data-meadow="next"><span></span>${icon('right')}</button>
     <div class="meadowActions">
       <button id="worldMenuButton" disabled aria-label="Backpack" title="Backpack" aria-haspopup="dialog" aria-controls="worldMenu">${icon('bag')}</button>
-      ${control('find','Find friend')}${control('call','Call everyone here')}
+      ${control('find','Find Furbling')}${control('call','Call everyone here')}
     </div>
     <!-- The Backpack copies the icons and labels and forwards clicks here. -->
     <div hidden>${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
@@ -128,20 +128,20 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
         <button data-view="wide">Wide</button>
         <button data-view="far">Far</button>
       </fieldset>
-      <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with friends. Tap Home for Play &amp; care and Cloud saves.</p>
-      <p>Look for <b>Screen</b> and <b>Furby</b> tips as you play. On the trail, press the tongue to feed, pat the head for a hug, wiggle the antenna to bounce, or lift Furby to toss your friend.</p>
-      <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Lift a friend by either ear and flick to throw.</p>
-      <p>Tap a friend or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
-      <p>Try tickling your toy’s tummy or tilting it gently. Watch the friend with the golden ring!</p>
-      <p>Tap the tree in Apple Orchard or drag an apple from a branch to a friend. Open the Backpack for Hug and Bounce.</p>
-      <p>Thought bubbles show what each friend needs. Try the Cleaning Station for a wash, tap a sleepy friend for Nap or find medicine in Home → Play &amp; care → Care bag.</p>
+      <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with Furblings. Tap Home for Play &amp; care and Cloud saves.</p>
+      <p>Look for <b>Screen</b> and <b>Furby</b> tips as you play. On the trail, press the tongue to feed, pat the head for a hug, wiggle the antenna to bounce, or lift Furby to toss your Furbling.</p>
+      <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Lift a Furbling by either ear and flick to throw.</p>
+      <p>Tap a Furbling or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
+      <p>Try tickling your toy’s tummy or tilting it gently. Watch the Furbling with the golden ring!</p>
+      <p>Tap the tree in Apple Orchard or drag an apple from a branch to a Furbling. Open the Backpack for Hug and Bounce.</p>
+      <p>Thought bubbles show what each Furbling needs. Try the Cleaning Station for a wash, tap a sleepy Furbling for Nap or find medicine in Home → Play &amp; care → Care bag.</p>
       <p>At the Food Cannon, tap Apple and tap the red handle for a quick meal. With other treats, finish the game first.</p>
-      <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn Egglets.</p>
+      <p>After a meal, tap the Toilet above the jetty. Help Furbling go, then flush to earn Egglets.</p>
       <p>Bounce from a mushroom into Lily Pond to earn Egglets. Tap the Egglet count to visit the Egg Machine. Spend ${eggCost} Egglets, lay the egg and tap the shell three times.</p>
       <p>One stop left of Apple Orchard, tap the Library to look up Furbish words and try Practice.</p>
       <p>Past the Egg Machine, tap the shower at the Cleaning Station. Turn the dial, rub in shampoo, scrub with the toothbrush and aim the hairdryer. Keep the real Furby dry.</p>
       <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
-      <p>Tap the name to switch friends. Use Find to locate them or Call to gather everyone. Guests don’t earn stars or Egglets.</p>
+      <p>Tap the name to switch Furblings. Use Find to locate them or Call to gather everyone. Guests don’t earn stars or Egglets.</p>
       <button data-meadow="sound"></button>
       <div class="meadowOptions">
         <button data-meadow="hide">Hide buttons</button>
@@ -153,7 +153,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     <button data-meadow="exitMovies">${icon('left')} World</button>
     ${control('restore','Show buttons')}
     <button data-meadow="help" aria-label="How to play in World">?</button>
-  </section>`;
+  </section><div class="libraryBackdrop"></div>`;
   const root=island.firstElementChild;
   // Keep one pairing button and its user-gesture handler across screens.
   const connect=document.getElementById('connect');
@@ -390,7 +390,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     const {slot,name}=cast[i];
     const label=name+(slot===undefined?' · Guest':'');
     picker.querySelector('span').textContent=label;
-    picker.setAttribute('aria-label',label+' · Switch friend');
+    picker.setAttribute('aria-label',label+' · Switch Furbling');
     if (slot!==undefined && slot!==state.active) {
       state.active=slot;
       store();
@@ -545,9 +545,40 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
   canvas.addEventListener('webglcontextlost',unavailable,{signal,once:true});
   canvas.addEventListener('pointerdown',()=>{if (scene) hint.textContent='';},{signal});
   controls.addEventListener('pointerdown',()=>{hint.textContent='';},{signal});
+  // The Library makes the whole trail inert, so its backdrop sits beside it.
+  const libraryBackdrop=island.querySelector('.libraryBackdrop');
+  const leaveMovies=()=>movies(false);
+  function sceneryExit(target) {
+    if(paused)return;
+    if(reading && target===libraryBackdrop)return closeLibrary;
+    if(target!==canvas)return;
+    if(hatchery.active)return hatchery.close;
+    if(loo.active)return loo.close;
+    if(counter.active)return counter.close;
+    if(!station.hidden)return closeBath;
+    if(watching && !bill.hidden)return leaveMovies;
+  }
+  // The bowl, food challenges and shower tools claim pointerdown with
+  // preventDefault. Only dismiss on a completed tap in the same destination.
+  let scenery;
+  island.addEventListener('pointerdown',e=>{
+    scenery=null;
+    if(!e.isPrimary || e.button!==0 || e.defaultPrevented)return;
+    const exit=sceneryExit(e.target);
+    if(exit)scenery={exit,id:e.pointerId,x:e.clientX,y:e.clientY};
+  },{signal});
+  island.addEventListener('pointermove',e=>{
+    if(scenery?.id===e.pointerId && Math.hypot(e.clientX-scenery.x,e.clientY-scenery.y)>=7)scenery=null;
+  },{signal});
+  island.addEventListener('pointercancel',()=>{scenery=null;},{signal});
+  island.addEventListener('click',e=>{
+    const exit=scenery?.exit;
+    scenery=null;
+    if(exit && e.detail && exit===sceneryExit(e.target))exit();
+  },{signal});
   // Change the version when the interface between World and the cached
-  // renderer changes. Version 8 adds thought bubbles alongside Library visits.
-  import('./meadow.min.js?v=8').then(({start})=>{
+  // renderer changes. Version 9 distinguishes bath gestures from scenery taps.
+  import('./meadow.min.js?v=9').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
       startAtLibrary,reading,openLibrary,report,locationChanged,travelChanged:trailHints,selectionChanged,placeThoughts,view,

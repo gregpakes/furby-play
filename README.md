@@ -1,6 +1,6 @@
 # Furby Play
 
-[Open Furby Play](https://furby-play.com/) to play with a 2016 Furby Connect or try the activities on screen in **Preview**. You can raise friends, earn stars, make music, watch movies and practise Furbish without pairing a toy. To hear Furby sing and respond to your touch, [connect it over Bluetooth](#use-it-on-an-ipad).
+[Open Furby Play](https://furby-play.com/) to play with a 2016 Furby Connect or try the activities on screen in **Preview**. You can raise Furblings, earn stars, make music, watch movies and practise Furbish without pairing a toy. To hear Furby sing and respond to your touch, [connect it over Bluetooth](#use-it-on-an-ipad).
 
 On your first visit, tap **Connect my Furby** for setup help or **Explore without a Furby** to play on screen. Choosing **Explore without a Furby** also cancels any connection in progress. The browser remembers your choice. In Preview, use **Home → Settings → How to connect** for connection help or **Settings → Welcome screen** to revisit the introduction before pairing. Direct links to activities skip the introduction.
 
@@ -8,18 +8,18 @@ Both welcome choices take you to the [main menu](https://furby-play.com/#home). 
 
 ![Furby Play main menu with World, Remote, Music, Entertainment, Games and Library](docs/home.webp)
 
-In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. The **Backpack** at the bottom left opens over the current scene. Use it to switch friends, see your stars, move between places or open the Library or Movie Theatre. Every control keeps you in World.
+In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. The **Backpack** at the bottom left opens over the current scene. Use it to switch Furblings, see your stars, move between places or open the Library or Movie Theatre. Every control keeps you in World.
 
-On the main menu, choose **Play & care** for **Play**, **Care**, **Trips**, **Friends** and **Stickers**. Tap **Games** for the games library. These activities share the same progress with World.
+On the main menu, choose **Play & care** for **Play**, **Care**, **Trips**, **Furblings** and **Stickers**. Tap **Games** for the games library. These activities share the same progress with World.
 
 | Open in Furby Play | What to try |
 | --- | --- |
 | [Remote](https://furby-play.com/#remote) | Change the [antenna light](#remote), play reactions or [choose a personality](#choose-a-personality). |
-| [World](https://furby-play.com/#world) | [Explore the trail](#explore-world), meet friends and visit the Food Cannon and Movie Theatre. |
-| [Play](https://furby-play.com/#play) | [Look after Pip](#what-does-my-friend-need), check supplies and play with friends. |
-| [Care](https://furby-play.com/#care) | [Visit the stations](#care) and hatch new friends. |
+| [World](https://furby-play.com/#world) | [Explore the trail](#explore-world), meet Furblings and visit the Food Cannon and Movie Theatre. |
+| [Play](https://furby-play.com/#play) | [Look after Pip](#what-does-my-furbling-need), check supplies and play with Furblings. |
+| [Care](https://furby-play.com/#care) | [Visit the stations](#care) and hatch new Furblings. |
 | [Trips](https://furby-play.com/#trips) | [Gather supplies and repair clubs](#trips-and-clubs). |
-| [Friends](https://furby-play.com/#friends) | [Choose who plays](#friends) and see which families you’ve collected. |
+| [Furblings](https://furby-play.com/#friends) | [Choose who plays](#furblings) and see which families you’ve collected. |
 | [Stickers](https://furby-play.com/#stickers) | [Check your rewards](#stickers-and-daily-stars). |
 | [Games](https://furby-play.com/#games) | [Earn stars in four games](#games) or play five rounds of Furby says. |
 | [Music](https://furby-play.com/#music) | Play the [Piano](#rainbow-piano) or join in with [Songs](#sing-along-with-furby). |
@@ -28,7 +28,7 @@ On the main menu, choose **Play & care** for **Play**, **Care**, **Trips**, **Fr
 
 Tap **What’s new** on the main menu or in Settings to see recent changes. The gear opens [Settings](#settings) for connection help, **Save & restore** and **Inside Furby**. The last option appears when a toy is connected.
 
-**Hatch your first friend in Preview.** Open **Games → Fishing** and tap **Reel!** when the float dips. Catch three fish to earn two stars plus one for your first win of the day. Tap **Hatch an egg!** to welcome Mochi, then open **Home → Entertainment** to see Pip and Mochi in the audience.
+**Hatch your first Furbling in Preview.** Open **Games → Fishing** and tap **Reel!** when the float dips. Catch three fish to earn two stars plus one for your first win of the day. Tap **Hatch an egg!** to welcome Mochi, then open **Home → Entertainment** to see Pip and Mochi in the audience.
 
 ## Remote
 
@@ -40,7 +40,7 @@ Choose an antenna colour, then tap a reaction or **Surprise me**. In Preview the
 | Café | Pick one of six snacks and listen for a crunch, a slurp or even a pizza rap. |
 | Routines | Give Furby a pretend shower, brush its teeth, visit the toilet, cuddle, sing a lullaby or yawn. The lullaby leaves the toy awake. |
 
-Remote plays the toy’s built-in reactions. To feed or wash a friend and save their progress, use [World](#furby-world).
+Remote plays the toy’s built-in reactions. To feed or wash a Furbling and save their progress, use [World](#furby-world).
 
 Try a gentle tail pull or press the tongue with a finger. Look for **Toot!** or **Nom nom!** in the speech bubble. Release before trying again. Pet the head, tickle the tummy or side, or wiggle the antenna for other reactions.
 
@@ -60,19 +60,19 @@ These styles use existing recordings and lights. Some clips include a yawn or a 
 
 ### Explore World
 
-Open **World** and swipe sideways to explore eleven places from Windmill Hill to Rainbow Ridge. Up to six of your friends wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three friends playing, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
+Open **World** and swipe sideways to explore eleven places from Windmill Hill to Rainbow Ridge. Up to six of your Furblings wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three Furblings playing, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
 
 ![Pip, Poppy and Splash by the apple tree in World](docs/meadow-3d.webp)
 
 ![Phone view with Home and Connect Furby above the trail and the backpack at the bottom left](docs/world-phone.webp)
 
-Friends from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
+Furblings from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
-Try the winding paths that lead away from the main trail. Tap a cottage to send your selected friend up the hillside. They’ll pause at the door and walk back, or you can tap the grass to bring them back sooner. Friends can also wander off the main path on their own.
+Try the winding paths that lead away from the main trail. Tap a cottage to send your selected Furbling up the hillside. They’ll pause at the door and walk back, or you can tap the grass to bring them back sooner. Furblings can also wander off the main path on their own.
 
-Follow the **Screen** tips along the trail and in **Care**. **With Furby** shows what a connected toy can do. When touch reports are available, the label changes to **Furby**. On the trail, press the tongue to feed, pat the head to hug, wiggle the antenna to bounce or lift Furby to toss your friend. The tips change inside each activity.
+Follow the **Screen** tips along the trail and in **Care**. **With Furby** shows what a connected toy can do. When touch reports are available, the label changes to **Furby**. On the trail, press the tongue to feed, pat the head to hug, wiggle the antenna to bounce or lift Furby to toss your Furbling. The tips change inside each activity.
 
-Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your friend to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
+Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your Furbling to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
 
 The camera starts on **Wide**. On phones choose **Help** in the backpack, or tap **?** on larger screens, to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
 
@@ -80,40 +80,40 @@ From Apple Orchard, go one stop left to **Library**. Tap the building with the o
 
 ![Library between Movie Theatre and Apple Orchard](docs/library.webp)
 
-Go one more stop left to **Movie Theatre** and tap the screen, or choose **TV** in the backpack on phones. On larger screens the TV sits beside **?**. Swipe across the posters or use the arrows to browse, then tap a poster to play. Your friends dance on the illuminated floor while the clip plays. The orange arrow returns to the clips. **World** brings your friend back out onto the trail at the theatre.
+Go one more stop left to **Movie Theatre** and tap the screen, or choose **TV** in the backpack on phones. On larger screens the TV sits beside **?**. Swipe across the posters or use the arrows to browse, then tap a poster to play. Your Furblings dance on the illuminated floor while the clip plays. The orange arrow returns to the clips. **World** brings your Furbling back out onto the trail at the theatre.
 
-![Movie Theatre with the meadow friends watching the screen](docs/meadow-theatre.webp)
+![Movie Theatre with the meadow Furblings watching the screen](docs/meadow-theatre.webp)
 
-Tap a friend or the name in the backpack on phones, or below **Home** on larger screens, to choose who plays next. Look for the golden ring at their feet. Tap the target (**Find**) to locate them or the horn (**Call**) to gather everyone.
+Tap a Furbling or the name in the backpack on phones, or below **Home** on larger screens, to choose who plays next. Look for the golden ring at their feet. Tap the target (**Find**) to locate them or the horn (**Call**) to gather everyone.
 
-Thought bubbles show what each friend needs most. Try an apple 🍎, a shower at the **Cleaning Station** 🫧 or **Backpack → Hug** 💕. Tap your friend for **Nap** 💤 or use the **Care bag** in **Home → Play & care** for medicine 💊. The bubble disappears when your friend has everything they need.
+Thought bubbles show what each Furbling needs most. Try an apple 🍎, a shower at the **Cleaning Station** 🫧 or **Backpack → Hug** 💕. Tap your Furbling for **Nap** 💤 or use the **Care bag** in **Home → Play & care** for medicine 💊. The bubble disappears when your Furbling has everything they need.
 
-With **Connect Furby**, tickle your toy’s tummy to make the selected friend giggle, squeeze a side for a snuggle or pull the tail for a toot. Try gently tilting, rocking, shaking or turning the toy upside down. The friend with the golden ring reacts, even if they’re a guest. With reduced motion, watch for their antenna to light up and their name to appear.
+With **Connect Furby**, tickle your toy’s tummy to make the selected Furbling giggle, squeeze a side for a snuggle or pull the tail for a toot. Try gently tilting, rocking, shaking or turning the toy upside down. The Furbling with the golden ring reacts, even if they’re a guest. With reduced motion, watch for their antenna to light up and their name to appear.
 
-Tap a friend on the trail, or press **I** for the selected friend. Their card shows **Fullness**, **Happiness**, **Cleanliness**, **Energy** and friendship level. Give them their favourite food or a nap. Guests can play too, without changing a resident’s progress.
+Tap a Furbling on the trail, or press **I** for the one you’ve selected. Their card shows **Fullness**, **Happiness**, **Cleanliness**, **Energy** and friendship level. Give them their favourite food or a nap. Guests can play too, without changing your saved progress.
 
-Tap the close-up to pat them, slide slowly across them to stroke, swipe quickly to tickle or hold and release to cuddle. Each gesture has a matching button. A connected Furby plays its built-in reactions. Pat the real toy’s head, tickle its tummy or squeeze a side to play along. A tongue press feeds the selected resident. **Nap** plays a yawn and restores energy in the game. Tap the scenery, choose **World** or press Escape to return.
+Tap the close-up to pat them, slide slowly across them to stroke, swipe quickly to tickle or hold and release to cuddle. Each gesture has a matching button. A connected Furby plays its built-in reactions. Pat the real toy’s head, tickle its tummy or squeeze a side to play along. A tongue press feeds the selected Furbling. **Nap** plays a yawn and restores energy in the game. Tap the scenery, choose **World** or press Escape to return.
 
-Tap the path to walk. Lift a friend by either ear. Move slowly for a gentle sway or sweep sideways and reverse direction for a bigger swing. Let go to drop them or flick to throw. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the care meters in **Home → Play & care**. Tap **Home → Play & care → Trips** to send a helper or repair a club.
+Tap the path to walk. Lift a Furbling by either ear. Move slowly for a gentle sway or sweep sideways and reverse direction for a bigger swing. Let go to drop them or flick to throw. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the care meters in **Home → Play & care**. Tap **Home → Play & care → Trips** to send a helper or repair a club.
 
-Tap the tree in **Apple Orchard** to send your selected friend for a snack. You can also drag an apple from a branch, hold it over a friend until they look up and let go. Drag away to cancel. For a quick **Hug** or **Bounce** anywhere on the trail, open the **Backpack**.
+Tap the tree in **Apple Orchard** to send your selected Furbling for a snack. You can also drag an apple from a branch, hold it over a Furbling until they look up and let go. Drag away to cancel. For a quick **Hug** or **Bounce** anywhere on the trail, open the **Backpack**.
 
-Past the jetty at **Lily Pond**, follow the pink path to the **Toilet** or move one stop further to the **Food Cannon**. Tap a treat or drag it into the opening. When the camera tilts up, pull the red handle down the spring and release. You can also tap the handle. A short pull springs back. Watch the fullness meter and see how your friend reacts to a favourite or a food they dislike.
+Past the jetty at **Lily Pond**, follow the pink path to the **Toilet** or move one stop further to the **Food Cannon**. Tap a treat or drag it into the opening. When the camera tilts up, pull the red handle down the spring and release. You can also tap the handle. A short pull springs back. Watch the fullness meter and see how your Furbling reacts to a favourite or a food they dislike.
 
 ![Melon loaded in the World Food Cannon with a red pull handle](docs/meadow-lever.webp)
 
-Apple is a quick snack. The other seven treats lead to games. Use the on-screen friend, the matching button or a connected toy. Wipe on the screen in every mode.
+Apple is a quick snack. The other seven treats lead to games. Use the on-screen Furbling, the matching button or a connected toy. Wipe on the screen in every mode.
 
 | Treat | How to help |
 | --- | --- |
-| Fizzy pop | Shake the friend from side to side for a burp. |
+| Fizzy pop | Shake the Furbling from side to side for a burp. |
 | Melon | Tap the tongue, then wipe away the splat. |
 | Ice cream | Wipe away the frost, then pat the head. |
 | Beans or chilli | Drag the tail for a puff or a fiery reaction. |
 | Hot soup | Wipe away the steam. |
 | Juice | Rub the tummy to make juice spray. |
 
-**Change food** abandons the current challenge. **World** leaves it saved for the next visit to the cannon in either World or Care. Guests can play without changing your saved turn. **Another treat** starts a new round. **Toilet** takes your friend up the hillside and straight to the bowl.
+**Change food** abandons the current challenge. **World** leaves it saved for the next visit to the cannon in either World or Care. Guests can play without changing your saved turn. **Another treat** starts a new round. **Toilet** takes your Furbling up the hillside and straight to the bowl.
 
 If the **Toilet** says “Hungry!”, tap **Food Cannon**, tap **Apple**, then tap the red handle. One apple is enough. For other treats, finish the game first. Tap **Toilet**, then tap the bowl to reveal a surprise. Guests remember their own meals until you leave World. They can flush without earning stars or Egglets or using a saved meal.
 
@@ -121,21 +121,21 @@ With a connected toy, lift Furby away from the screen. The toy can report a pick
 
 ![The Fireball surprise after a chilli snack in World](docs/meadow-toilet.webp)
 
-One stop past the **Egg Machine**, tap the flower shower at the **Cleaning Station**. Turn the dial, rub the head or tap the shampoo pump, then drag the toothbrush back and forth. After the gargle, tap the virtual hairdryer or drag it up. Choose **Buttons** for tap and keyboard alternatives. Keep the real Furby dry. Tap the name to switch friends without leaving the shower. When you leave, your friend stays by the station. Watch the mud wash off from head to toe. Finishing a bath brings **Cleanliness** to at least 95%. Bath progress and the daily wash star are shared with **Care**. Guests play without earning stars.
+One stop past the **Egg Machine**, tap the flower shower at the **Cleaning Station**. Turn the dial, rub the head or tap the shampoo pump, then drag the toothbrush back and forth. After the gargle, tap the virtual hairdryer or drag it up. Choose **Buttons** for tap and keyboard alternatives. Keep the real Furby dry. Tap the name to switch Furblings without leaving the shower. When you leave, your Furbling stays by the station. Watch the mud wash off from head to toe. Finishing a bath brings **Cleanliness** to at least 95%. Bath progress and the daily wash star are shared with **Care**. Guests play without earning stars.
 
 In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **World sounds** in **Help** or **?**. The sounds pause during movies and in the Library. A connected toy supplies its own responses.
 
-On a keyboard, use the left and right arrows to explore, N to switch friends, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press R to open the Library. Press U to find the Toilet, L for Food Cannon, E for the Egg Machine or W for the Cleaning Station. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The 3D scene needs WebGL 2. If WebGL 2 is unavailable, tap **Home** for **Play & care**, **Games** and the other activities.
+On a keyboard, use the left and right arrows to explore, N to switch Furblings, F to find, C to call, T to toss, B to bounce, A to pick an apple, H to hug and P to swim. Press R to open the Library. Press U to find the Toilet, L for Food Cannon, E for the Egg Machine or W for the Cleaning Station. Press the same key again to enter, ↓ to launch a loaded treat and Escape to return. The 3D scene needs WebGL 2. If WebGL 2 is unavailable, tap **Home** for **Play & care**, **Games** and the other activities.
 
 ### Egg Machine
 
 Tap the pink **Egglets** counter at the top of **World** or go one stop right of **Food Cannon** and tap the **Egg Machine**.
 
-For a first egg with Pip, choose **Food Cannon** at the machine. Load the chilli, pull down and choose **Pull tail**. On a fresh save the challenge and first snack earn six Egglets. Choose **Toilet → Help Furby go → Flush** for four more from the flush and new surprise. Choose **Egg Machine** to return. You can also choose **Bounce +2** at the machine to ride the mushrooms into **Lily Pond** as often as you like. Guests play for fun, so these shortcuts use your own friend.
+For a first egg with Pip, choose **Food Cannon** at the machine. Load the chilli, pull down and choose **Pull tail**. On a fresh save the challenge and first snack earn six Egglets. Choose **Toilet → Help Furbling go → Flush** for four more from the flush and new surprise. Choose **Egg Machine** to return. You can also choose **Bounce +2** at the machine to ride the mushrooms into **Lily Pond** as often as you like. Guests play for fun, so these shortcuts use your own Furbling.
 
 Drag the red handle in a circle in either direction, or choose **Turn crank**. A full turn spends 10 Egglets. For example, if you start with 13, you keep three. Let go early to cancel.
 
-Eggs are ready right away. The three nests show the front of the queue. Tap the first egg or choose **Lay egg**, then tap the shell three times. On a connected toy, lift Furby and pat the head three times. You can switch to **Home → Play & care → Care → Egg nest** at any point. **Continue** brings a partly cracked egg back up close. The third tap saves your friend before the reveal. Choose **Play together** to meet on the trail or **Pet name** to open Friends.
+Eggs are ready right away. The three nests show the front of the queue. Tap the first egg or choose **Lay egg**, then tap the shell three times. On a connected toy, lift Furby and pat the head three times. You can switch to **Home → Play & care → Care → Egg nest** at any point. **Continue** brings a partly cracked egg back up close. The third tap saves your Furbling before the reveal. Choose **Play together** to meet on the trail or **Furbling name** to give them a nickname.
 
 | How to earn Egglets | Egglets |
 | --- | ---: |
@@ -146,7 +146,7 @@ Eggs are ready right away. The three nests show the front of the queue. Tap the 
 | Finish a daily task / complete the list | 3 / 1 extra |
 | Finish a Food Cannon challenge or a bath | 3 |
 | Flush / discover a new toilet surprise | 2 / 2 extra |
-| Meet a friend's current care request | 1 |
+| Meet a Furbling's current care request | 1 |
 
 ### Your first trip
 
@@ -160,13 +160,13 @@ Already have fruit? The guide skips to the repair. Tap another closed club to se
 
 ![Pip can gather fruit in Trips to repair Fishing club](docs/trips.webp)
 
-#### What does my friend need?
+#### What does my Furbling need?
 
-In **Home → Play & care**, tap a friend or their request to see which care button lights up. Choose **Feed**, **Wash**, **Hug** or **Nap**. Tap the selected friend again to pet them. The bars show fullness, happiness, cleanliness and energy. **Feed** shows their favourite snack. With Furby connected, a tongue press also feeds the selected friend.
+In **Home → Play & care**, tap a Furbling or their request to see which care button lights up. Choose **Feed**, **Wash**, **Hug** or **Nap**. Tap the same Furbling again to pet them. The bars show fullness, happiness, cleanliness and energy. **Feed** shows their favourite snack. With Furby connected, a tongue press also feeds them.
 
-Each friend keeps their own **Cleanliness** across World, Play, Care, Trips and games. Small mud spots appear below 90% and grow as the bar drops. Time takes six points a day and stops at 20%. Winning a game costs one point and collecting a club trip costs the helper two. A friend asks for a wash at 25% or less, so a full bath lasts nearly 12 days without extra play.
+Each Furbling keeps their own **Cleanliness** across World, Play, Care, Trips and games. Small mud spots appear below 90% and grow as the bar drops. Time takes six points a day and stops at 20%. Winning a game costs one point and collecting a club trip costs the helper two. A Furbling asks for a wash at 25% or less, so a full bath lasts nearly 12 days without extra play.
 
-**Feed** and **Wash** are always free. Open the **Care bag** to see how many supplies you have and how your friend feels about each one. Tap a place name to gather more. Tap an item to use one. If a friend asks for something you don’t have, the other item in the same row works too.
+**Feed** and **Wash** are always free. Open the **Care bag** to see how many supplies you have and how your Furbling feels about each one. Tap a place name to gather more. Tap an item to use one. If a Furbling asks for something you don’t have, the other item in the same row works too.
 
 | Need | Where to go | What to gather |
 | --- | --- | --- |
@@ -176,47 +176,47 @@ Each friend keeps their own **Cleanliness** across World, Play, Care, Trips and 
 
 Food and cleaning supplies fill the whole bar and count towards today’s list. A favourite gives the biggest happiness boost. Even a strongly disliked item still meets the need.
 
-Choose **Pet & cuddle** under the care buttons for a bigger picture of your friend. Tap to say hello, slide slowly across them to stroke, swipe quickly across to tickle or hold still and release for a cuddle. The four buttons do the same things. After a few quick pokes your friend may ask for a moment to rest.
+Choose **Pet & cuddle** under the care buttons for a bigger picture of your Furbling. Tap to say hello, slide slowly across them to stroke, swipe quickly across to tickle or hold still and release for a cuddle. The four buttons do the same things. After a few quick pokes your Furbling may ask for a moment to rest.
 
-Tap **Play catch**, **Dance** or **Group hug**. With a toy, lift Furby to pass the ball, wiggle the antenna to teach the group the selected friend’s dance or pat the head for a hug. Friends wander around, greet arrivals and play with nearby friends. These little moments stay quiet and leave progress unchanged.
+Tap **Play catch**, **Dance** or **Group hug**. With a toy, lift Furby to pass the ball, wiggle the antenna to teach the group the selected Furbling’s dance or pat the head for a hug. Furblings wander around, greet arrivals and play with each other. These little moments stay quiet and leave progress unchanged.
 
 #### Trips and clubs
 
-In **Home → Play & care → Trips**, tap a gathering spot, choose a friend under **My helper** and tap the activity button.
+In **Home → Play & care → Trips**, tap a gathering spot, choose a Furbling under **My helper** and tap the activity button.
 
-After you collect two gifts from the same spot with the same friend, they may offer to go back in **Play**. Tap the offer to send them or **Not now** to quiet their offers until you reload. Trips never start on their own. With reduced motion on, you can still use the guide and start trips by hand.
+After you collect two gifts from the same spot with the same Furbling, they may offer to go back in **Play**. Tap the offer to send them or **Not now** to quiet their offers until you reload. Trips never start on their own. With reduced motion on, you can still use the guide and start trips by hand.
 
-- Tap a gathering spot to choose a supply. Accepting their offer gathers the usual club material (fruit, soap or medicine). Different friends can visit different places at the same time. The portrait shows who is on the selected trip. Choose **Next helper** to send someone else to another destination. Each helper can take one trip at a time and still play with you. Tap any friend to return to care and play without interrupting a trip.
-- **Fishing**, **Flying**, **Diving** and **Dance** each have three levels. Each upgrade changes the building and earns more per trip. Select a club to see exactly what supplies you still need. Tap a hint to visit the right place. The four games are always available, including while a friend is out. Each win also earns one supply.
-- **Scout** shows a friend’s skill. The icon marks their speciality. They bring back one extra item on trips for that supply. Gathering takes 10 seconds and a club trip takes 30 seconds. At three and eight completed trips, that friend gets two seconds faster.
+- Tap a gathering spot to choose a supply. Accepting their offer gathers the usual club material (fruit, soap or medicine). Different Furblings can visit different places at the same time. The portrait shows who is on the selected trip. Choose **Next helper** to send someone else to another destination. Each helper can take one trip at a time and still play with you. Tap any Furbling to return to care and play without interrupting a trip.
+- **Fishing**, **Flying**, **Diving** and **Dance** each have three levels. Each upgrade changes the building and earns more per trip. Select a club to see exactly what supplies you still need. Tap a hint to visit the right place. The four games are always available, including while a Furbling is out. Each win also earns one supply.
+- **Scout** shows a Furbling’s skill. The icon marks their speciality. They bring back one extra item on trips for that supply. Gathering takes 10 seconds and a club trip takes 30 seconds. At three and eight completed trips, that Furbling gets two seconds faster.
 - **Collect gifts** when you return. The trip finishes even if you close the app. Nothing goes into the bag until you collect it. Tap the green collection button in **Play** to jump to a finished trip.
-- Club trips make friends hungry and dirty. A friend who finishes a club trip with cleanliness at 25 or less feels poorly. They can still gather supplies. Visit **Crystals** and bring back medicine or balm. Give them either treatment from the **Care bag** before their next club trip.
+- Club trips make Furblings hungry and dirty. A Furbling who finishes a club trip with cleanliness at 25 or less feels poorly. They can still gather supplies. Visit **Crystals** and bring back medicine or balm. Give them either treatment from the **Care bag** before their next club trip.
 
-### Friends
+### Furblings
 
-Open **Home → Play & care → Friends** to see who’s playing. Pip starts there. Five more friends unlock at 3, 8, 15, 24 and 35 total stars. Tap a ready egg to hatch it. The [Egg nest](#care) adds 18 other friends, bringing the collection to 24. Existing hatchling stickers unlock their friends automatically. Tap **Bring in** to invite them back.
+Open **Home → Play & care → Furblings** to see who’s playing. Pip starts there. Five more unlock at 3, 8, 15, 24 and 35 total stars. Tap a ready egg to hatch it. The [Egg nest](#care) adds 18 more, bringing the collection to 24. If you already have hatchling stickers, the matching Furblings unlock automatically. Tap **Bring in** to invite them back.
 
-**Nest families** groups the 18 hatchlings into six trios. Each silhouette shows which egg colour to look for. Follow the hint above the families to earn an egg in **Care** or finish a waiting egg in the **Egg nest**. Tap **Nest families** to fold the album away and reach the friend cards.
+**Nest families** groups the 18 Furblings into six trios. Each silhouette shows which egg colour to look for. Follow the hint above the families to earn an egg in **Care** or finish a waiting egg in the **Egg nest**. Tap **Nest families** to fold the album away and reach the Furbling cards.
 
-Collect all three friends in a family to earn its sticker in **Home → Play & care → Stickers**. Resting friends and earlier hatches count too. A reunion brings supplies and keeps your sticker.
+Collect all three Furblings in a family to earn its sticker in **Home → Play & care → Stickers**. Resting Furblings and earlier hatches count too. A reunion brings supplies and keeps your sticker.
 
-When a new friend hatches, a resident says hello. Follow the purple ring or choose any of the four touches to fill three hearts. Tap **Play together** to return to **World**, or **Skip** to go straight there. The friend is saved as soon as the egg hatches, even if you leave the welcome early. Returning friends keep their names and progress.
+When an egg hatches, one of your Furblings welcomes the newcomer. Follow the purple ring or choose any of the four touches to fill three hearts. Tap **Play together** to return to **World**, or **Skip** to go straight there. Your progress is saved as soon as the egg hatches, even if you leave the welcome early. Returning Furblings keep their names and progress.
 
 ![Pip welcomes Mochi. Three empty hearts and a purple ring around Tap show where to start.](docs/welcome.png)
 
-- **Send away** gives a friend a break. If you send away the selected friend, another takes their place. At least one friend stays in **World**.
-- **Bring in** returns a friend with their progress intact. When six friends are already playing, a new arrival gives another friend a break. Only active friends join group play and the [Movie Theatre](#movie-theatre) audience.
-- To rename a friend, bring them in, tap their portrait, edit **Pet name** and choose **Save & play**. You can also tap the name beside the egg in **Play** to open this screen.
+- **Send away** gives a Furbling a break. If you send away the one you’ve selected, another takes their place. At least one stays in **World**.
+- **Bring in** returns a Furbling with their progress intact. When six are already playing, a new arrival gives one of them a break. Only active Furblings join group play and the [Movie Theatre](#movie-theatre) audience.
+- To rename a Furbling, bring them in, tap their portrait, edit **Furbling name** and choose **Save & play**. You can also tap the name beside the egg in **Play** to open this screen.
 
-The cards show favourite playmates and dances learned. Your save remembers which friends are away. A pair becomes **Close pals** after five shared turns and **Best friends** after twelve.
+The cards show favourite playmates and dances learned. Your save remembers which Furblings are away. A pair becomes **Close pals** after five shared turns and **Best friends** after twelve.
 
 Each card shows a hint for the next discovery. Tap **Traits** to see all three. You can unlock them in any order, and earlier play counts.
 
-- Select the friend, tap **Save & play**, then use the move in their hint three times in **Home → Play & care**. Pip becomes a **Ball star** who throws a sparkling ball. Mochi becomes a **Cuddle bug** who invites friends for a group hug. Sunny becomes a **Music lover** who starts dance parties.
-- Look after a friend until they reach level 2. A **Caring** friend visits a poorly pal. The pal still needs treatment.
+- Select the Furbling, tap **Save & play**, then use the move in their hint three times in **Home → Play & care**. Pip becomes a **Ball star** who throws a sparkling ball. Mochi becomes a **Cuddle bug** who invites Furblings for a group hug. Sunny becomes a **Music lover** who starts dance parties.
+- Look after a Furbling until they reach level 2. They become **Caring** and visit other Furblings who feel poorly. Those visits cheer them up, but they still need treatment.
 - Collect three trip gifts with the same helper to reach Scout 2. An **Explorer** points out where to find their Scout speciality.
 
-Friends keep their traits when you rename them, send them away or restore a save. Their reactions in **Play** cost nothing and give no rewards. The toy keeps the personality you chose for it.
+Furblings keep their traits when you rename them, send them away or restore a save. Their reactions in **Play** cost nothing and give no rewards. The toy keeps the personality you chose for it.
 
 ![Pip’s three traits, Mochi’s Cuddle bug badge and a hint to play catch once more with Fin](docs/friends.png)
 
@@ -231,7 +231,7 @@ Friends keep their traits when you rename them, send them away or restore a save
 
 ### Stickers and daily stars
 
-In **Play**, **Today’s list** gives one star each for giving a snack, washing a friend and winning one of the [four games that award stars](#games). Complete all three for two bonus stars. The list resets each local day. **Home → Play & care → Stickers** tracks longer goals, including game wins, hatchlings and words mastered in Furbish.
+In **Play**, **Today’s list** gives one star each for giving a snack, washing a Furbling and winning one of the [four games that award stars](#games). Complete all three for two bonus stars. The list resets each local day. **Home → Play & care → Stickers** tracks longer goals, including game wins, Furblings and words mastered in Furbish.
 
 ### Care
 
@@ -241,12 +241,12 @@ In **Play**, **Today’s list** gives one star each for giving a snack, washing 
 
 1. **Food Cannon** — Tap or drag a snack, then tap Launch or pull the launch button down. Shake Furby gently for fizzy pop, pull the tail for beans or chilli, or tickle the tummy for juice. For melon, press the tongue with a finger and wipe the splats. Wipe steam away for soup. Clear the frost and pat the head for ice cream. Only virtual food goes in the cannon.
 2. **Toilet** — Feed Furby first. Lift Furby above the toilet picture, keeping the toy off the glass. You can also tap the tummy, either side or the picture to see which surprise appears. Wiggle the antenna or tap Flush. Each flush earns two Egglets. The seven cannon foods unlock different surprises. Using **Feed** in **Play** gives a rainbow.
-3. **Egg nest** — With an empty nest, choose **Make an egg** to spend 10 Egglets. Lift Furby to lay a waiting egg. A tap on the tummy, either side or the nest works too. Pat the head three times or tap the shell to hatch it. Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Meet Pebble, Honey and Frost first. Each egg colour has six friends who join your collection and can be named, cared for and sent on trips. Later eggs of that colour bring a familiar friend back with two supplies.
+3. **Egg nest** — With an empty nest, choose **Make an egg** to spend 10 Egglets. Lift Furby to lay a waiting egg. A tap on the tummy, either side or the nest works too. Pat the head three times or tap the shell to hatch it. Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Meet Pebble, Honey and Frost first. Each egg colour has six Furblings who join your collection and can be named, cared for and sent on trips. Later eggs of that colour bring a familiar Furbling back with two supplies.
 4. **Cleaning station** — Keep the real toy dry. Move the antenna left for cooler water or right for warmer water. A forward or backward wiggle steps towards the favourite temperature. Release between moves. Pat the head once to shampoo, then try two extra pats for more foam or tickle the tummy for a splash. Press the tongue with a finger to brush teeth. Wait for green after gargling, then lift Furby, shake gently or tap the tummy or either side to dry off. Use the matching buttons whenever needed.
 
 ![Pip with shampoo bubbles in the cleaning station](docs/bath.png)
 
-Finishing a bath counts towards **Wash a friend** once per day, just like the quick **Wash** button in **Play**. Each friend remembers their own bath step. Select that friend and open **Cleaning station** to continue.
+Finishing a bath counts towards **Wash a Furbling** once per day, just like the quick **Wash** button in **Play**. Each Furbling remembers their own bath step. Select them and open **Cleaning station** to continue.
 
 The latest feeding challenge, toilet stage, Egglets, waiting eggs, shell cracks and collections are part of the world save. Reopening a partly cleared screen starts that wipe step again.
 
@@ -263,12 +263,12 @@ When testing on a phone over an ordinary HTTP connection to your Mac, use **Down
 1. On the device with your progress, choose **Enable cloud saves**. The existing world is backed up too.
 2. Copy the recovery code somewhere private outside Safari. Anyone who has it can access, replace or delete the cloud save. There is no account or password reset.
 3. Check for **Cloud saved** before clearing website data. **Sync pending** means the latest change may only be on the tablet. Reopen the page when online or choose **Sync now**.
-4. On a fresh device, enter the code and choose **Find backup**. Review the stars, date and friend count before restoring. The app keeps up to five cloud versions per code. If devices disagree, choose which world to keep. The app does not merge scores.
+4. On a fresh device, enter the code and choose **Find backup**. Review the stars, date and Furbling count before restoring. The app keeps up to five cloud versions per code. If devices disagree, choose which world to keep. The app does not merge scores.
 5. **Stop syncing here** removes the local link. **Delete cloud copies** removes the active cloud record, leaving local progress intact. A device can link one world at a time.
 
 Local progress saves immediately. Cloud saves group changes until a three-second pause, or about 15 seconds during continuous play. **Sync now** and hiding the tab both try to upload pending changes immediately. After a successful sync, returning to an unchanged tab within a minute skips the automatic cloud check. Use **Sync now** to check for changes on another device sooner.
 
-**Download save** and **Open save file** also work without cloud saves. The JSON file contains pet names and progress in plain text. Keep it private. Importing a file unlinks the previous cloud save on this device.
+**Download save** and **Open save file** also work without cloud saves. The JSON file contains Furbling names and progress in plain text. Keep it private. Importing a file unlinks the previous cloud save on this device.
 
 The browser generates a random 128-bit recovery code and derives separate keys for access and AES-GCM encryption. The Worker stores a hash of the access token, a revision number and encrypted snapshots in D1. The recovery code, Bluetooth identifiers and raw touch reports are excluded from uploads. The Worker checks revisions before writes, limits requests and rejects oversized snapshots.
 
@@ -311,7 +311,7 @@ Tap the highlighted key or gently wiggle the antenna once per cue. Let go before
 
 ### Movie Theatre
 
-From World, tap the TV on the trail or choose **TV** in the phone backpack. From the main menu, choose **Entertainment**. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The friends currently in your group dance along. Choose who comes to the show in **Home → Play & care → Friends**.
+From World, tap the TV on the trail or choose **TV** in the phone backpack. From the main menu, choose **Entertainment**. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The Furblings currently in your group dance along. Choose who comes to the show in **Home → Play & care → Furblings**.
 
 Use the video controls to pause or rewind. If Safari waits for a second tap, press Play on the video. Tap the orange back arrow to stop a clip and return to the posters. The posters reappear automatically when a clip ends.
 
@@ -361,9 +361,9 @@ You can also open **What’s new** from Settings.
 
 Open **Home → Settings → Connection & conversations**, turn on **Let Furby start conversations**, then close the panel. The switch starts off and is remembered in this browser. Turn it off in the same place to cancel pending invitations. It leaves manual controls and the silent animations in **Play** available.
 
-With conversations on, Furby can celebrate a discovery while you’re in **Trips** or call your attention to a finished trip during a quiet moment with a friend. Tap the speech bubble to open the right landmark. The toy uses its built-in recordings. The names and details appear on screen.
+With conversations on, Furby can celebrate a discovery while you’re in **Trips** or call your attention to a finished trip during a quiet moment with a Furbling. Tap the speech bubble to open the right landmark. The toy uses its built-in recordings. The names and details appear on screen.
 
-At 25% Cleanliness or less, a friend can ask for a shower when you pat them in **Play** or in a **World** close-up. With conversations on, they can also ask during quiet time in **Play**. Tap the invitation or pat the head to open the bath. Each friend asks at most once every ten minutes during a session.
+At 25% Cleanliness or less, a Furbling can ask for a shower when you pat them in **Play** or in a **World** close-up. With conversations on, they can also ask during quiet time in **Play**. Tap the invitation or pat the head to open the bath. Each Furbling asks at most once every ten minutes during a session.
 
 Furby greets once per page session, including when you first enable the switch. A Bluetooth retry keeps that session. Leave **Remote → Reactions** or **Home → Play & care** open for about a minute to hear the first request. Furby waits for 45 seconds of quiet, leaves at least 90 seconds between invitations and stops after two unanswered requests until you interact again. Other activities, open dialogs, hidden tabs and lost connections pause the feature.
 
@@ -374,7 +374,7 @@ Furby greets once per page session, including when you first enable the switch. 
 | Catch | Tap the tummy during the invitation. Lifting still plays catch in **Play** outside invitations. |
 | Dance | Wiggle the antenna once Furby has asked. |
 
-You can also tap the yellow speech bubble. In **Play**, answering counts as the usual activity for the selected friend. Remote answers play the reaction only. Suggestions take account of hunger, happiness, energy and the activities you play together. Each friend’s counts for catch, cuddles and dancing are included in the world save. An ignored prompt never awards stars or changes the friend’s needs.
+You can also tap the yellow speech bubble. In **Play**, answering counts as the usual activity for the selected Furbling. Remote answers play the reaction only. Suggestions take account of hunger, happiness, energy and the activities you play together. Each Furbling’s counts for catch, cuddles and dancing are included in the world save. Ignoring a prompt leaves stars and care needs unchanged.
 
 ### Inside Furby
 

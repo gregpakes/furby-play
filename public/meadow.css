@@ -113,6 +113,7 @@
   color:#55276d;border-radius:24px;border:3px solid white;box-shadow:0 4px #a53c61,0 6px 16px #25144766
 }
 .meadowMovies #cinema .movieMode {top:8px;max-width:calc(100% - 320px);background:#161244ea}
+.meadowMovies #cinema:not(.showing) .movieMode {pointer-events:auto}
 @media(min-width:490px) and (max-width:620px) and (aspect-ratio > 4/5) {
   .meadowMovies #cinema .movieMode {left:calc(50% - 26px);max-width:calc(100% - 275px)}
 }
@@ -320,6 +321,7 @@
 .packControls>button:nth-last-child(-n+4) {background:linear-gradient(#fff9e0,#ffd77a);box-shadow:0 4px #e98d4b}
 #worldMenu [data-shortcut=library] {grid-column:1/-1;flex-direction:row;background:#adffe4;box-shadow:0 4px #28b2a0}
 #meadow[inert] > :not(canvas),#meadow [data-meadow=library] {display:none}
+#meadow[inert] + .libraryBackdrop {position:fixed;inset:0;z-index:5;touch-action:none}
 .packControls [data-shortcut=help]::before {content:'?';font-size:27px;line-height:28px}
 @media (max-height:440px) {
   #worldMenu {padding-block:6px 12px;width:min(90vw,465px)}
@@ -502,10 +504,14 @@
   #meadow .bathPanel .careCall {font-size:15px}
   #meadow .bathPanel .actionHints {margin:0 auto 2px}
   #meadow .bathPanel {border-radius:20px;gap:2px 7px}
+}
 @media(max-width:359px) {
   #meadow [data-meadow=machine] {padding-inline:9px}
   #meadow [data-meadow=machine] svg {display:none}
 }
+
+/* Taps on instructions and meters shouldn't reach the scenery underneath. */
+#meadow :is(.eggBalance,.eggChoices p,.meadowCounter p,.meadowTray,.belly,.meadowToilet p,.bathClean,.bathPanel,.filmActions) {pointer-events:auto}
 
 #meadow.atEggs > :not(canvas,.hatchery) {display:none}
 #meadow .hatchery {position:absolute;inset:0;pointer-events:none;font-size:clamp(15px,2.6vmin,22px)}
