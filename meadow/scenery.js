@@ -47,7 +47,7 @@ export function scenery(world,shapes) {
   const wheat=new T.Color(0xf7bc35),mint=new T.Color(0x22cfb8);
   const sand=new T.Color(0xffc27e), bank=new T.Color(0xffea9b), peach=new T.Color(0xffaf91);
   // Keep the foreground canopies clear of the cottage windows and paths.
-  const trunks=[tree,-57,-35,9.7,29,55.5,72,101];
+  const trunks=[tree,-57,-35,7.2,29,55.5,72,103.7];
   const left=millX-11, width=ridgeX-millX+22;
   const randomX=()=>left+width*rand();
   function sideRoad(x,d) {
@@ -123,6 +123,7 @@ export function scenery(world,shapes) {
     if (Math.abs(x-toiletX)<7 || Math.abs(x-pond)<3 || (Math.abs(x-2.4)<2.8 && z> -11) || Math.abs(x-cannonX)<3.5 || Math.abs(x-bathX)<4) continue;
     const tint=pick(i%3===0?pink:green);
     if ((Math.abs(x-millX+3)<1.84 || Math.abs(x-theatreX)<6.9) && z> -11)continue;
+    if(cottages.some(door=>Math.abs(door-x)<2.5 && z>trail(door)+doorstep-4))continue;
     plant(stem,0x936040,x,h+.52,z,.17,2.56,.17);
     plant(i%2?leaf:round,tint,x,h+1.05+size*.89,z,size*.8,size*1.1,size*.8);
   }
@@ -189,7 +190,7 @@ export function scenery(world,shapes) {
   }
 
   // Each cottage has a winding footpath and room for a visitor at the door.
-  const roofs=[0x39ba75,0x16cace,0xffab29,0xff557f,0xb676ef,0xff5730];
+  const roofs=[0x39ba75,0x16cace,0xffab29,0xff557f,0xb676ef,0xff5730,0x7084ff,0xffbc32];
   const homes=[];
   for (const [i,x] of cottages.entries()) {
     const size=.92+.09*Math.sin(x),tint=roofs[i];

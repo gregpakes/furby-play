@@ -110,6 +110,7 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
     const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46);
     const bob=walk?Math.abs(step)*.095:jump;
     const breath=.019*Math.sin(3.1*t);
+    const asleep=p.action==='sleeping';
     const wind=p.wind||0, puff=p.puff||0;
     if(pet)coatColour(pet.clean,p.rinse);
     fleece.scale.set(1+.18*puff,1+.17*puff,1);
@@ -140,6 +141,7 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
       const s=i?1:-1;
       const twitch=quiet?0:Math.max(0,Math.cos(t*2.45+i*1.8))**24;
       ear.rotation.z=-s*(angle+(p.offer?-.35:held?.41:0)+.071*Math.sin(t*3+i)+.27*twitch+step*.11+jump*.74);
+      if(asleep)ear.rotation.z-=s*.44;
       ear.rotation.z+=wind*(.6+.42*Math.cos(t*25+i))+s*puff*.57;
       ear.rotation.x=-.08+.1*Math.sin(t*3+i)-wind*.47;
       ear.rotation.y=s*(.34+.11*Math.sin(t*2+i));
@@ -151,7 +153,7 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
       feet[i].position.z=walk?Math.cos(p.stride)*s*.195:0;
       feet[i].rotation.x=held?.39+s*.25*Math.sin(8*t):flying?.65:step*s*.35;
       feet[i].rotation.z=.37*swing;
-      eyes[i](gaze-s*.038,height,quiet?0:p.blink,happy && (p.look>0 || jump>.04));
+      eyes[i](gaze-s*.038,height,asleep?1:quiet?0:p.blink,happy && (p.look>0 || jump>.04));
     });
     if(held) {
       // Move the complete articulated model about the selected ear. This

@@ -20,7 +20,7 @@ function entrance(x) {
 export const tree=-3.45, treeDepth=-4.3;
 export const gripHeight=2.03;
 // Nest family order, starting at the orchard.
-export const cottages=[2.6,-11,25,-39,60,83.5];
+export const cottages=[2.6,-11,25,-39,60,83.5,11.4,95.8];
 export const doorstep=-12.8;
 export const spur=(x,d)=>x+1.08*Math.sin(2*Math.PI*clamp(d/doorstep,0,1));
 export const water=-.35;
@@ -104,11 +104,11 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     wait=5;
     Object.assign(p,{x,d,y:floor(x,d),yaw:0,roll:0,wet:false,look:1.2,hop:0,squash:0,delighted:0});
   }
-  function walk(x,d=0,kind='walk') {
+  function walk(x,d=0,kind='walk',done) {
     returnTo=null;
-    goal={x:bounds(x),d:laneAt(x,d),kind};
+    goal={x:bounds(x),d:laneAt(x,d),kind,done};
     if (kind!=='wander' && kind!=='aside') home=goal.x;
-    wandering=kind==='wander' || kind==='aside' || kind==='join';
+    wandering=kind==='bed' || kind==='wander' || kind==='aside' || kind==='join';
     p.action='walking';
     p.look=0;
     p.roll=0;
@@ -138,7 +138,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     goal.place=x;
   }
   function cancelJourney() {
-    if (goal?.kind==='approach') {
+    if (goal?.kind==='approach' || goal?.kind==='bed') {
       home=p.x;
       rest();
     } else if (goal?.kind==='depart') goal.done=null;
@@ -220,6 +220,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
   }
   function step(dt,quiet=false) {
     p.time+=dt;
+    if(p.action==='sleeping')return;
     p.hop=p.action==='idle'?Math.max(0,p.hop-dt):0;
     p.squash*=Math.exp(-11*dt);
     p.delighted=Math.max(0,p.delighted-dt);
@@ -278,7 +279,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
       if (goal) {
         // Pass in front of mushrooms on the way to a different destination.
         const arriving=goal.kind==='arrive';
-        const visit=goal.kind==='visit' || goal.kind==='rest';
+        const visit=goal.kind==='visit' || goal.kind==='rest' || goal.kind==='bed';
         const approach=visit && Math.abs(p.x-goal.x)>2.5;
         let lane=goal.path?goal.d:laneAt(p.x,approach?0:goal.d);
         for (const cap of caps) {
@@ -297,6 +298,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
         let speed=Math.abs(dx)>10?7:3.35;
         if (goal.kind==='wander') speed=1.05;
         if (arriving || goal.kind==='rest' || goal.kind==='call' || goal.kind==='join') speed=8;
+        if (goal.kind==='bed') speed=Math.max(7.6,Math.abs(dx)*3.6);
         if (goal.path) speed=Math.max(goal.place===toiletX?6.4:3.45,Math.abs(dx)*3.6);
         const move=Math.min(length,dt*speed);
         if (length>.02) {

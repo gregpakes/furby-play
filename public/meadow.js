@@ -1,6 +1,7 @@
 import { earn, eggCost } from './egglets.js';
+import { energyClock, fallAsleep, inBed, tired, wake } from './sleep.js';
 import { occupancy } from './cottages.js';
-import { careFor, gardenFriends, families, refresh } from './progress.js';
+import { careFor, gardenFriends, homes, homeOf, refresh } from './progress.js';
 import { meadowAppearance } from './art.js';
 import { enableSound } from './sound.js';
 import { meadowSound } from './meadow-sound.js';
@@ -56,7 +57,7 @@ function players(state,previous=[]) {
   const slots=gardenFriends(state).filter(i=>i!==state.active);
   const cast=[state.active,...slots].map(slot=>{
     const {name,kind}=state.pets[slot];
-    return {name,slot,pet:state.pets[slot],...meadowAppearance(kind)};
+    return {name,slot,home:homeOf(state.pets[slot]),pet:state.pets[slot],...meadowAppearance(kind)};
   });
   // Day visitors keep a new meadow lively without adding pets to the save.
   if (cast.length<2) cast.push({name:'Poppy',coat:'#ff95bd',accent:'#cb3879',style:1});
@@ -74,7 +75,12 @@ export function meadow(island,state,connection,persist,showMovies,light,openCott
   let cast=players(state);
   island.innerHTML=`<section id="meadow" aria-label="World">
     <canvas aria-label="Tap a friend to see their needs and play, or press I for your selected friend. Swipe to explore." tabindex="0"></canvas>
-    <div class="houseSigns">${families.map((f,i)=>`<button hidden data-cottage="${i}"><span>${f.icon} ${f.name}</span><small></small></button>`).join('')}</div>
+    <div class="houseSigns">${homes.map((f,i)=>`<button hidden data-cottage="${i}"><span>${f.icon} ${f.name}</span><small></small></button>`).join('')}</div>
+    <section class="bedroom" aria-labelledby="roomTitle" hidden>
+      <div class="roomBar"><button data-outside>‹ World</button><h2 id="roomTitle"></h2><button data-family>Family</button></div>
+      <div class="beds">${[0,1,2].map(i=>`<button data-bed="${i}"><span></span><small></small></button>`).join('')}</div>
+      <p aria-live="polite"></p>
+    </section>
     <div class="meadowBar">
       <button id="worldHome" data-page="home" aria-label="Home">${icon('home')}<span>Home</span></button>
       <div class="meadowRoute">${control('left','Previous place')}<strong></strong>${control('right','Next place')}</div>
@@ -115,7 +121,7 @@ export function meadow(island,state,connection,persist,showMovies,light,openCott
       <div class="friendCardWorld">
         <div class="friendHeading"><div><h2 id="friendName"></h2><span class="friendType"></span></div><b class="friendLevel"></b></div>
         <div class="friendStats"></div>
-        <div class="friendCare"><button data-pet-action="feed"></button><button data-pet-action="nap">🌙 Nap</button></div>
+        <div class="friendCare"><button data-pet-action="feed"></button><button data-pet-action="nap">Nap</button><button data-bedtime>🌙 Go to bed</button></div>
         <div class="friendMoves"></div>
         <p class="friendTip" id="friendTip"></p>
       </div>
@@ -131,8 +137,9 @@ export function meadow(island,state,connection,persist,showMovies,light,openCott
       </fieldset>
       <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with friends. Tap Home for Play &amp; care and Cloud saves.</p>
       <p>Look for <b>Screen</b> and <b>Furby</b> tips as you play. On the trail, press the tongue to feed, pat the head or tummy for a hug, wiggle the antenna to bounce, or lift Furby to toss your friend.</p>
-      <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Lift a friend by either ear and flick to throw.</p>
+      <p>Swipe to explore. Tap a cottage to see the bedroom. Choose Walk in, then Tuck in. Use Family to call friends out or send them home. Lift a friend by either ear and flick to throw.</p>
       <p>Tap a friend or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
+      <p>Choose Go to bed for a walk home. Look for 💤 on the sign. At zero energy friends nap right on the trail. Everyone wakes up on their own.</p>
       <p>Tap the tree in Apple Orchard or drag an apple from a branch to a friend. Open the Backpack for Hug and Bounce.</p>
       <p>At the Food Cannon, tap Apple and tap the red handle for a quick meal. With other treats, finish the game first.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn Egglets.</p>
@@ -159,10 +166,19 @@ export function meadow(island,state,connection,persist,showMovies,light,openCott
   let lastNotice=notice.textContent;
   const canvas=root.querySelector('canvas');
   const signs=[...root.querySelectorAll('[data-cottage]')];
+  const dreams=Array.from({length:6},()=>{
+    const label=document.createElement('span');
+    label.className='sleepHint';
+    label.hidden=true;
+    root.append(label);
+    return label;
+  });
   function lights() {
-    return families.map((family,i)=>{
+    return homes.map((family,i)=>{
+      const asleep=state.pets.filter(p=>inBed(p) && family.kinds.includes(p.kind)).length;
       const count=occupancy(state,family);
-      signs[i].querySelector('small').textContent=count+' at home';
+      signs[i].querySelector('small').textContent=asleep?'💤 '+asleep+' asleep':count+' at home';
+      signs[i].classList.toggle('asleep',asleep>0);
       signs[i].classList.toggle('lit',count>0);
       return count;
     });
@@ -275,7 +291,7 @@ export function meadow(island,state,connection,persist,showMovies,light,openCott
     return resting ? ' '+resting.name+' went home to rest.' : '';
   }
   const hatchery=meadowEggs(root,state,connection,store,sound,light,()=>scene,()=>welcome('nest'),()=>{
-    const family=families.findIndex(f=>f.kinds.includes(state.pets[state.active].kind));
+    const family=homeOf(state.pets[state.active]);
     openCottages(family,true);
   },signal);
   const cinema=document.getElementById('cinema');
@@ -354,7 +370,8 @@ export function meadow(island,state,connection,persist,showMovies,light,openCott
   function selectionChanged(i) {
     selected=i;
     const {slot,name}=cast[i];
-    const label=name+(slot===undefined?' · Guest':'');
+    const pet=cast[i].pet;
+    const label=name+(slot===undefined?' · Guest':pet.sleep?' · 💤':tired(pet)?' · Sleepy':'');
     picker.querySelector('span').textContent=label;
     picker.setAttribute('aria-label',label+' · Switch friend');
     if (slot!==undefined && slot!==state.active) {
@@ -363,6 +380,116 @@ export function meadow(island,state,connection,persist,showMovies,light,openCott
     }
   }
   selectionChanged(0);
+  const bedroom=root.querySelector('.bedroom');
+  const outside=bedroom.querySelector('[data-outside]');
+  const roomText=bedroom.querySelector('p');
+  const bedButtons=[...bedroom.querySelectorAll('[data-bed]')];
+  let house,beds,visitor;
+  function updateBeds() {
+    for(const bed of beds){
+      const {button,kind}=bed;
+      const pet=state.pets.find(p=>p.kind===kind);
+      bed.inside=!!pet && pet===visitor;
+      bed.sleeping=!!pet && inBed(pet);
+      button.disabled=!pet || pet.away;
+      button.classList.toggle('occupied',bed.sleeping);
+      button.querySelector('span').textContent=pet?.name ?? 'Unhatched';
+      button.querySelector('small').textContent=!pet?'Empty bed':pet.away?'At home':
+        pet.sleep?(bed.sleeping?'💤 Wake up':'Wake outside'):bed.inside?'Tuck in':'Walk in';
+    }
+  }
+  function openBedroom(index,guest) {
+    house=index;
+    visitor=guest;
+    hint.textContent='';
+    root.classList.add('atBedroom');
+    bedroom.hidden=false;
+    const family=homes[index];
+    bedroom.querySelector('h2').textContent=family.icon+' '+family.name;
+    beds=family.kinds.map((kind,i)=>({kind,button:bedButtons[i]}));
+    updateBeds();
+    roomText.textContent=guest?'Tap '+guest.name+'’s bed to tuck them in.':'Choose a bed or open Family to meet everyone.';
+    scene.bedroom(index,beds);
+    outside.focus({preventScroll:true});
+  }
+  function closeBedroom(){
+    if(visitor)scene.leaveCottage(house);
+    visitor=null;
+    bedroom.hidden=true;
+    root.classList.remove('atBedroom');
+    scene.bedroom();
+    canvas.focus({preventScroll:true});
+  }
+  function sleepChanged(message) {
+    scene.syncSleep(lights());
+    selectionChanged(selected);
+    store();
+    if(bedroom.hidden)say(message,4000);
+    else {updateBeds();roomText.textContent=message;}
+  }
+  function tuck(pet,spot) {
+    fallAsleep(pet,spot);
+    visitor=null;
+    sound.cue('nap',selected);
+    sleepChanged(pet.name+(spot?' curled up for a nap.':' is sleeping at home.'));
+  }
+  function wakeFriend(i) {
+    const pet=cast[i].pet;
+    wake(pet);
+    sleepChanged(pet.name+' woke up!');
+  }
+  function goHome(index,automatic) {
+    const {pet,home}=cast[index];
+    scene.select(index);
+    say(pet.name+' is walking home…',5000);
+    scene.walkToCottage(home,()=>automatic?tuck(pet):openBedroom(home,pet));
+  }
+  root.querySelector('[data-bedtime]').onclick=()=>{
+    profile.close();
+    connection.toy.play('sleepy',signal);
+    goHome(selected,true);
+  };
+  outside.onclick=closeBedroom;
+  bedroom.querySelector('[data-family]').onclick=()=>{
+    closeBedroom();
+    openCottages(house);
+  };
+  bedButtons.forEach((button,i)=>button.onclick=()=>{
+    const index=cast.findIndex(m=>m.pet?.kind===beds[i].kind);
+    if(index<0)return;
+    const pet=cast[index].pet;
+    if(pet===visitor)return tuck(pet);
+    closeBedroom();
+    if(pet.sleep) {
+      wakeFriend(index);
+      scene.select(index);
+    } else goHome(index,false);
+  });
+
+  const spend=energyClock();
+  function tick(){
+    if(!scene || paused || document.hidden || !panel.hidden)return;
+    const now=Date.now();
+    // Another care action can refresh an expired nap between ticks.
+    const waking=cast.filter((m,i)=>m.pet?.sleep?.until<=now || (scene.asleep(i) && !m.pet.sleep));
+    if(waking.length){
+      waking.forEach(m=>wake(m.pet));
+      sleepChanged(waking.map(m=>m.name).join(', ')+' woke up!');
+    }
+    if(!scene.free || profile.active || watching || !bedroom.hidden)return;
+    if(spend(cast[selected].pet)){
+      selectionChanged(selected);
+      scene.repaint();
+      store();
+    }
+    cast.forEach(({pet},i)=>{
+      if(!pet || pet.energy>0 || pet.sleep)return;
+      const spot=scene.spot(i);
+      if(spot)tuck(pet,spot);
+    });
+  }
+  const timer=setInterval(tick,1000);
+  signal.addEventListener('abort',()=>clearInterval(timer),{once:true});
   function report(kind,index,springSplash) {
     const {slot}=cast[index];
     sound.cue(kind,index);
@@ -429,6 +556,7 @@ export function meadow(island,state,connection,persist,showMovies,light,openCott
   function unavailable() {
     if (signal.aborted) return;
     clearTimeout(toast);
+    if(!bedroom.hidden)closeBedroom();
     if (profile.active) profile.close();
     if (watching) movies(false);
     if (counter.active) counter.close();
@@ -453,7 +581,7 @@ export function meadow(island,state,connection,persist,showMovies,light,openCott
   }
   root.onclick=e=>{
     const house=e.target.closest('[data-cottage]');
-    if (house) return openCottages(Number(house.dataset.cottage));
+    if (house) return openBedroom(Number(house.dataset.cottage));
     const station=e.target.closest('[data-station]')?.dataset.station;
     if(station)return visit(station);
     const next=e.target.closest('[data-view]')?.dataset.view;
@@ -470,6 +598,7 @@ export function meadow(island,state,connection,persist,showMovies,light,openCott
   };
   window.addEventListener('keydown',e=>{
     if (paused || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(!bedroom.hidden){if(e.key==='Escape')closeBedroom();return;}
     if (profile.active) {
       if (e.key==='Escape') profile.close();
       return;
@@ -507,11 +636,11 @@ export function meadow(island,state,connection,persist,showMovies,light,openCott
   canvas.addEventListener('pointerdown',()=>{if (scene) hint.textContent='';},{signal});
   controls.addEventListener('pointerdown',()=>{hint.textContent='';},{signal});
   // Change the version when the interface between World and the cached
-  // renderer changes. This version adds cottage controls and updates the cast in place.
-  import('./meadow.min.js?v=5').then(({start})=>{
+  // renderer changes. This version adds bedrooms and trail naps.
+  import('./meadow.min.js?v=6').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
-      signs,counts:lights(),openCottages,
+      signs,dreams,counts:lights(),openBedroom,wakeFriend,
       report,locationChanged,travelChanged:trailHints,selectionChanged,view,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       openFriend(){hint.textContent='';profile.open(cast[selected],selected);},
@@ -548,19 +677,20 @@ export function meadow(island,state,connection,persist,showMovies,light,openCott
       selectionChanged(i);
     },
     walk(index) {
+      if(cast[selected].home===index)return goHome(selected,false);
       scene.walkToCottage(index);
       say('Walking up the hill · Still playing');
     },
     visit(slot,message) {
       cast=players(state,cast);
-      const index=families.findIndex(f=>f.kinds.includes(state.pets[slot].kind));
+      const index=homeOf(state.pets[slot]);
       scene.regroup(cast,lights(),{index,returning:state.pets[slot].away});
       selectionChanged(0);
       say(message,5000);
     },
-    get inActivity() { return profile.active || watching || counter.active || loo.active || hatchery.active || !station.hidden || !!scene?.travelling; },
+    get inActivity() { return !bedroom.hidden || profile.active || watching || counter.active || loo.active || hatchery.active || !station.hidden || !!scene?.travelling; },
     touch(parts,antenna) {
-      if(paused)return;
+      if(paused || !bedroom.hidden || cast[selected].pet?.sleep)return;
       if(profile.active)return profile.touch(parts);
       if(!station.hidden)return bath?.touch(parts,antenna);
       if(counter.active)return counter.touch(parts);

@@ -1,3 +1,4 @@
+import { restoreSleep, wake } from './sleep.js';
 import { earn, maxEggs } from './egglets.js';
 import { restoreVillage, places, specialty, supplies } from './village.js';
 import { restoreStyle } from './styles.js';
@@ -34,6 +35,13 @@ export const families = [
   });
   return {name,icon,kinds};
 });
+// The six star friends have beds too, without changing Nest rewards or egg order.
+export const homes=[...families,
+  {name:'Star Buds',icon:'⭐',kinds:[0,1,2]},
+  {name:'Sunbeams',icon:'☀️',kinds:[3,4,5]}
+];
+export const homeOf=p=>homes.findIndex(f=>f.kinds.includes(p.kind));
+
 // Stickers follow permanent kinds, including resting friends and older saves.
 export const familyCount = (state,family) => family.kinds.filter(kind=>state.pets.some(p=>p.kind===kind)).length;
 export const nextStar = state => state.pets.filter(p=>p.kind<starCount).length;
@@ -89,6 +97,7 @@ export function restore(data, now = Date.now()) {
       p.hugs = integer(saved.hugs);
       for (const move of gardenMoves) p.moves[move] = Math.min(9999,integer(saved.moves?.[move]));
       p.updated = Math.min(now, integer(saved.updated) || now);
+      restoreSleep(p,saved.sleep,now);
       pets[i] = p;
     }
   }
@@ -104,7 +113,7 @@ export function restore(data, now = Date.now()) {
       state.garden.learned.push(0);
     }
   }
-  for (const i of gardenFriends(state).slice(6)) pets[i].away=true;
+  for (const i of gardenFriends(state).slice(6)) {wake(pets[i]);pets[i].away=true;}
   if (pets[state.active].away) {
     state.active = gardenFriends(state)[0] ?? state.active;
     pets[state.active].away = false;
@@ -154,6 +163,7 @@ export function refresh(state, now = Date.now()) {
   refreshDay(state,now);
   // Absences never cost a pet or stars. A long rest restores energy.
   for (const p of state.pets) {
+    if(p.sleep?.until<=now)wake(p);
     const hours = Math.floor((now - p.updated) / 3600000);
     if (hours < 1) continue;
     for (const k of ['food','joy']) p[k] = Math.max(Math.min(20,p[k]), p[k] - hours * 3);
@@ -177,6 +187,7 @@ function welcome(state,kind) {
     const bag=state.village.bag;
     bag[item]=Math.min(9999,bag[item]+2);
   }
+  wake(state.pets[slot]);
   if (state.pets[slot].away) toggleVisit(state,slot);
   state.active=slot;
 }
@@ -245,6 +256,7 @@ export function useSupply(state,item) {
 export function careFor(state, action, snack, index=state.active) {
   refresh(state);
   const pet=state.pets[index];
+  wake(pet);
   return applyCare(state,action,preference(pet,snack),pet);
 }
 
@@ -428,13 +440,16 @@ export function toggleVisit(state,i) {
   if (!pet) return;
   const present=gardenFriends(state);
   if (pet.away && present.length>=6) {
-    state.pets[present.find(j=>j!==state.active)].away=true;
+    const resting=state.pets[present.find(j=>j!==state.active && !state.pets[j].sleep) ?? present.find(j=>j!==state.active)];
+    wake(resting);
+    resting.away=true;
   }
   if (i===state.active) {
     const next = gardenFriends(state).find(j=>j!==i);
     if (next===undefined) return;
     state.active = next;
   }
+  wake(pet);
   pet.away = !pet.away;
 }
 

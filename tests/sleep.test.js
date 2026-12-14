@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { restore, refresh, friends, homes, homeOf, gardenFriends, toggleVisit } from '../public/progress.js';
+import { energyClock, fallAsleep, napLength, tired } from '../public/sleep.js';
+import { cottages, doorstep, playground } from '../meadow/trail.js';
+
+test('every resident has exactly one bed and can reach it without earning a reward',()=>{
+  assert.equal(homes.length,cottages.length);
+  assert.deepEqual(homes.flatMap(f=>f.kinds).sort((a,b)=>a-b),friends.map((_,i)=>i));
+  for(const [i,x] of cottages.entries()){
+    assert.equal(homes[i].kinds.length,3);
+    assert.equal(homeOf({kind:homes[i].kinds[2]}),i);
+    const m=playground(kind=>assert.equal(kind,'ripple'),()=>.5,{x:x-9,d:1});
+    let arrived=0;
+    m.walk(x,doorstep,'bed',()=>arrived++);
+    for(let n=0;n<600;n++)m.step(1/120,true);
+    assert.equal(arrived,1);
+    assert.ok(Math.abs(m.p.d-doorstep)<.03);
+    m.walk(x,doorstep,'bed',assert.fail);
+    m.cancelJourney();
+    m.step(.01);
+  }
+});
+
+test('bed and trail naps survive reload, then wake independently with the same group and no chore',()=>{
+  const now=500000;
+  const state=restore({stars:35,pets:[{energy:0},{},{},{},{},{}]},now);
+  fallAsleep(state.pets[0],{x:4,d:.7},now);
+  fallAsleep(state.pets[3],null,now+1000);
+  const saved=restore(JSON.parse(JSON.stringify(state)),now+2000);
+  assert.deepEqual(saved.pets[0].sleep,{until:now+napLength,x:4,d:.7});
+  refresh(saved,now+napLength);
+  assert.equal(saved.pets[0].energy,100);
+  assert.ok(!saved.pets[0].sleep && saved.pets[3].sleep);
+  const back=restore(saved,now+napLength+1000);
+  assert.equal(back.pets[3].energy,100);
+  assert.ok(!back.pets[3].sleep);
+  assert.deepEqual(gardenFriends(back),[0,1,2,3,4,5]);
+  assert.equal(back.stars,35);
+  assert.deepEqual(back.today,[]);
+});
+
+test('the last player can sleep and a seventh player does not displace a sleeper',()=>{
+  const s=restore({stars:35,pets:[{},{},{},{},{},{},{kind:6,away:true}],play:{eggs:[1,0,0]}});
+  fallAsleep(s.pets[1]);
+  toggleVisit(s,6);
+  assert.ok(s.pets[1].sleep && !s.pets[1].away && s.pets[2].away);
+  const solo=restore();
+  fallAsleep(solo.pets[0]);
+  assert.ok(restore(solo).pets[0].sleep);
+  assert.equal(restore({pets:[{sleep:{until:Number.MAX_SAFE_INTEGER}}]}).pets[0].sleep,undefined);
+});
+
+test('tiredness builds slowly and stays with the selected resident',()=>{
+  const spend=energyClock(),a={energy:26},b={energy:1};
+  for(let i=0;i<59;i++){spend(a);spend(b);}
+  assert.equal(tired(a),false);
+  assert.ok(spend(a) && tired(a));
+  assert.equal(b.energy,1);
+  assert.ok(spend(b));
+  assert.equal(b.energy,0);
+  fallAsleep(a);
+  for(let i=0;i<100;i++)assert.equal(spend(a),false);
+  assert.equal(a.energy,25);
+});

@@ -10,12 +10,14 @@ import { company } from './company.js';
 import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
 import { eggMachine } from './egg-machine.js';
+import { tired } from '../public/sleep.js';
+import { bedroom } from './bedroom.js';
 import { closeUp } from './close-up.js';
 import { bathWalk } from './bath-walk.js';
 import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{signs,counts,openCottages,report,locationChanged,travelChanged,selectionChanged,view,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
+export function start(canvas,cast,{signs,dreams,counts,openBedroom,wakeFriend,report,locationChanged,travelChanged,selectionChanged,view,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -46,14 +48,14 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
   const bath=cleaningStation(scene,kit,bathAction);
   const bather=bathWalk(members,bath.seat,bathReady);
   const profile=closeUp();
-  const inRoom=()=>profile.busy || stage.busy || cannon.busy || loo.busy || machine.busy || bather.busy;
+  const room=bedroom(scene,kit,project);
+  const inRoom=()=>room.busy || profile.busy || stage.busy || cannon.busy || loo.busy || machine.busy || bather.busy;
   const {animate,impact,places,apples,homes}=scenery(scene,kit);
-  homes.forEach((home,i)=>home.light(counts[i]));
   let departure;
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
   let visitor=0,pickedUp=false,wasTravelling=false;
-  const travelling=()=>['approach','depart'].includes(members[current].destination);
+  const travelling=()=>['approach','depart','bed'].includes(members[current].destination);
   function choose(index) {
     if (index===current && members[index].p===p) return;
     members[current].cancelJourney();
@@ -172,7 +174,6 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
         departure={actor:actors[i],sim};
       }
     }
-    homes.forEach((home,i)=>home.light(counts[i]));
     actors.forEach(actor=>actor.visible=false);
     actors.splice(0,actors.length,...next.map(model));
     const arrival=hatch==='nest'?eggX:hatch==='star'?cam:undefined;
@@ -184,11 +185,51 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     }
     group.regroup(order,returning?undefined:door,reduced.matches,arrival);
     cast=next;
+    syncSleep(counts);
     current=0;
     ({p,walk,greet,hold,launch}=members[0]);
     if (door===undefined) focus(returning || hatch ? p.x : members[order.indexOf(-1)].p.x);
   }
+  function syncSleep(counts) {
+    dirty=true;
+    homes.forEach((home,i)=>home.light(counts[i]));
+    members.forEach((m,i)=>{
+      const sleep=cast[i].pet?.sleep;
+      if(m.sleep===sleep)return;
+      const previous=m.sleep;
+      m.sleep=sleep;
+      if(sleep) {
+        if(i===current)follow=false;
+        const x=sleep.x===undefined?cottages[cast[i].home]:bounds(sleep.x);
+        const d=sleep.x===undefined?doorstep:laneAt(x,sleep.d);
+        m.settle(x,d);
+        m.p.action='sleeping';
+        m.since=m.p.time;
+      } else if(previous) {
+        const {x,d}=m.p;
+        const inBed=previous.x===undefined;
+        m.settle(x,inBed && reduced.matches?0:d);
+        if(inBed && !reduced.matches)m.walk(x,0,'arrive');
+      }
+    });
+  }
+  function rouse() {
+    if(members[current].sleep)wakeFriend(current);
+  }
   function placeSigns() {
+    dreams.forEach((label,i)=>{
+      const m=members[i],pet=cast[i]?.pet;
+      const outside=m?.sleep?.x!==undefined;
+      const sleepy=pet && tired(pet) && m.p.action==='idle';
+      const hidden=inRoom() || (!outside && !sleepy);
+      if(label.hidden!==hidden)label.hidden=hidden;
+      if(hidden)return;
+      const {x,y,d}=m.p;
+      const at=project(x,y+(outside?1.6:2.1),trail(x)+d);
+      const text=outside?'Zzz':'🌙';
+      if(label.textContent!==text)label.textContent=text;
+      label.style.transform=`translate(${Math.round(at.x)}px,${Math.round(at.y)}px)`;
+    });
     homes.forEach(({x,y,z,size},i)=>{
       const roof=project(x,y+4*size,z);
       const sign=signs[i];
@@ -207,6 +248,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     focus(x);
   }
   function visit(x,open,earlyPickup=false) {
+    rouse();
     pickedUp=earlyPickup;
     focus(x);
     // Shortcuts can start anywhere in World. Cut to the destination
@@ -233,6 +275,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     // snack keeps its original recipient even when switching quickly.
     if (food.busy && !['left','right','next','find'].includes(id)) return;
     dirty=true;
+    if(!['left','right','find','next','call'].includes(id))rouse();
     if (id==='left'||id==='right') {
       const i=clamp(nearest(aim)+(id==='left'?-1:1),0,stops.length-1);
       browse(stops[i][0]);
@@ -274,6 +317,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
   function hit(q) {
     let distance=Infinity,index=-1;
     for (const [i,{p}] of members.entries()) {
+      if(members[i].sleep)continue;
       const z=trail(p.x)+p.d;
       const a=project(p.x,p.y,z), b=project(p.x,p.y+1.78,z);
       const r=Math.max(26,(a.y-b.y)*.54);
@@ -298,15 +342,16 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
   function tap(q) {
     pointRay(q);
     if (stage.hit(ray)) {screenTap=true;return;}
-    if (bath.hit(ray.ray)) return openBath();
+    if (bath.hit(ray.ray)) {rouse();return openBath();}
     if (loo.hit(ray.ray)) return visit(toiletX,openToilet);
     if (machine.hit(ray)) return visit(eggX,hatchery.open);
     if (cannon.hit(ray.ray)) return visit(cannonX,openCannon);
     for (const [i,{x,y,z,size}] of homes.entries()) {
       const centre=project(x,y+1.8*size,z);
       const radius=Math.max(22,centre.y-project(x,y+3.8*size,z).y);
-      if (Math.hypot(q.x-centre.x,(q.y-centre.y)*.89)<radius) return openCottages(i);
+      if (Math.hypot(q.x-centre.x,(q.y-centre.y)*.89)<radius) return openBedroom(i);
     }
+    rouse();
     const unit=scale();
     const apple=project(tree,pathFloor(tree,treeDepth)+3.05,trail(tree)+treeDepth+1.15);
     if (Math.hypot((q.x-apple.x)*.84,q.y-apple.y)<unit*2.64) return action('apple');
@@ -342,6 +387,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     // Ears can extend beyond the body hit area. Give the visible tip a
     // small touch target without enlarging the target for a food drop.
     for(const [i,actor] of actors.entries()) {
+      if(members[i].sleep)continue;
       if(Math.abs(members[i].p.x-cam)>depth*.38*camera.aspect+5)continue;
       for(const sign of [-1,1]) {
         const tip=actor.earPoint(sign,projected).project(camera);
@@ -468,13 +514,13 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     if(stopped || paused) return;
     const elapsed=last?(now-last)/1000:0;
     last=now;
-    const dt=Math.min(elapsed,.1);
+    const dt=clamp(elapsed,0,.1);
     frame=requestAnimationFrame(render);
     // Reduced motion leaves the audience still. Let the native video play
     // without repainting the entire theatre behind each frame.
     if (reduced.matches && !dirty && !cannon.moving && !loo.moving && (inRoom() ||
         (!gesture && !follow && lift<.001 && !food.busy && members.every(({p})=>
-          p.action==='idle' && !p.delighted && p.squash<.001)))) return;
+          (p.action==='idle' || p.action==='sleeping') && !p.delighted && p.squash<.001)))) return;
     if (!prepareFrame(elapsed)) return;
     dirty=false;
     // Substeps keep collisions stable when a frame runs late.
@@ -525,6 +571,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
       actors[visitor].pose(seatPose(members[visitor].p,cannon.seat,counter,.86),reduced.matches,0,false);
     }
     else for (let i=0;i<members.length;i++) {
+      if(members[i].sleep)continue;
       if(profile.visible && i===current){
         actors[i].visible=true;
         actors[i].pose(profile.pose,reduced.matches,0,false);
@@ -547,6 +594,17 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
         actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current);
       }
     }
+    // A sleeping resident keeps their slot but never joins a group activity.
+    members.forEach((m,i)=>{
+      if(!m.sleep)return;
+      const {p}=m;
+      const outside=m.sleep.x!==undefined && !inRoom();
+      actors[i].visible=outside;
+      if(!outside)return;
+      const t=reduced.matches?1:clamp((p.time-m.since)*2,0,1);
+      const drop=t*t*(3-2*t);
+      actors[i].pose({...p,roll:-1.26*drop,y:p.y-.17*drop,squash:.13*Math.sin(t*Math.PI)},reduced.matches,0,false);
+    });
     if (departure) {
       const {actor,sim}=departure;
       for (let left=dt;left>0;left-=1/120) sim.step(Math.min(left,1/120),true);
@@ -561,17 +619,59 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     sparkles(p,dt,reduced.matches || inRoom());
     drawEffects(dt);
     if (inRoom()) fx.visible=false;
+    if(room.busy) {
+      room.update(camera,actors,cast,dt,reduced.matches);
+      canvas.parentElement.classList.toggle('insideBedroom',room.inside);
+    }
     renderer.render(scene,camera);
   }
   const observer=new ResizeObserver(()=>{dirty=sizeDirty=true;});
   observer.observe(canvas);
+  syncSleep(counts);
   render(performance.now());
   return {action,regroup,
     select(i){choose(i);focus(p.x);},
-    walkToCottage(i){
-      focus(cottages[i]);
-      walk(cottages[i],doorstep,'visit');
+    syncSleep,
+    repaint(){dirty=true;},
+    asleep(i){return !!members[i].sleep;},
+    get free(){return !gesture && !food.busy && !inRoom() && !travelling();},
+    spot(i){
+      const {x,d,action,wet}=members[i].p;
+      if(!wet && ['idle','walking'].includes(action))return {x,d};
+    },
+    bedroom(index,beds){
+      dirty=true;
+      if(!beds) {
+        room.leave();
+        canvas.parentElement.classList.remove('insideBedroom');
+        return;
+      }
+      browse(cottages[index]);
+      room.enter(homes[index],beds,reduced.matches);
+    },
+    walkToCottage(i,done){
+      const x=cottages[i];
+      rouse();
+      food.reset();
+      focus(x);
+      if(!done)walk(x,doorstep,'visit');
+      else if(reduced.matches){members[current].settle(x,doorstep);done();}
+      else {
+        // Keep the climb visible even from the opposite end of World.
+        if(Math.abs(p.x-x)>12)members[current].settle(x+Math.sign(p.x-x)*10,.4);
+        focus(p.x);
+        cam=aim;
+        follow=true;
+        walk(x,doorstep,'bed',()=>{focus(x);done();});
+      }
       cue('call');
+    },
+    leaveCottage(index){
+      if(!members[current].sleep) {
+        const x=cottages[index];
+        if(reduced.matches)members[current].settle(x,0);
+        else walk(x,0,'arrive');
+      }
     },
     visit(place,index,earlyPickup) {
       if (gesture) release({pointerId:gesture.id});
@@ -597,7 +697,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
       if(!button && reduced.matches)positionCamera();
     },
     pet(kind){profile.react(kind);dirty=true;},
-    nextBather(){choose((current+1)%members.length);},
+    nextBather(){choose((current+1)%members.length);rouse();},
     visitBath(open){
       // Keep even the last friend in a full group in shot on narrow screens.
       browse(open?bathX:bather.landingX);

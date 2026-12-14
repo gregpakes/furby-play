@@ -450,17 +450,20 @@ test('phone cottage signs, visits and a seventh player stay in sync with an exis
   await expect(sign).toHaveAccessibleName(/Little Sprouts.*1 at home/);
   await expect(clouds).toContainText('0 at home');
   await sign.press('Enter');
+  await meadow.locator('[data-family]').press('Enter');
   await expect(dialog).toHaveAccessibleName(/Little Sprouts.*1\/3/);
   await expect(dialog.locator('.missing')).toHaveCount(2);
   await dialog.locator('[data-walk]').press('Enter');
   await expect(dialog).toBeHidden();
   expect((await saved()).pets[6].away).toBe(true);
   await sign.tap();
+  await meadow.locator('[data-family]').tap();
   await dialog.getByRole('button',{name:'Call out · Pebble'}).tap();
   await expect(meadow.locator('[role=status]')).toContainText('Nimbus went home to rest');
   await expect(sign).toContainText('0 at home');
   await expect(clouds).toContainText('1 at home');
   await sign.press('Enter');
+  await meadow.locator('[data-family]').press('Enter');
   await dialog.locator('[data-friend="6"]').press('Enter');
   await expect(dialog.locator('input')).toBeFocused();
   await dialog.locator('input').fill('Pebbles');
@@ -473,6 +476,8 @@ test('phone cottage signs, visits and a seventh player stay in sync with an exis
   await expect(meadow.locator('.meadowPick')).toHaveText('Pebbles');
   // The 3D door itself opens the same controls as the keyboard sign.
   await meadow.locator('canvas').tap({position:{x:226,y:254}});
+  await expect(meadow.locator('[data-bed]')).toHaveCount(3);
+  await meadow.locator('[data-family]').tap();
   await dialog.getByRole('button',{name:'Send home · Pebbles'}).tap();
   await expect(sign).toContainText('1 at home');
   await expect(meadow.locator('.meadowPick')).toHaveText('Pip');
@@ -921,6 +926,7 @@ test('star eggs, the Egg Machine and Pet name stay in the same World',async({pag
   await dialog.locator('[data-hatch]').press('Enter');
   await expect(meadow.locator('.meadowPick')).toHaveText('Pepper');
   await meadow.locator('[data-cottage="0"]').tap();
+  await meadow.locator('[data-family]').tap();
   await expect(dialog.locator('.nestHint')).toContainText('2/3');
   await expect(dialog.locator('[data-tab=care],[data-room]')).toHaveCount(0);
   await dialog.locator('[data-machine]').tap();

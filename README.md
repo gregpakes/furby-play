@@ -68,7 +68,11 @@ Open **World** and swipe sideways to explore ten places from Windmill Hill to Ra
 
 Friends from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
-Each cottage has a family sign showing how many friends are at home. Look for the lit window when someone is resting inside. Tap the cottage or its sign to meet the family. Choose **Walk up the hill** to visit the door while still playing, then wait for your friend to walk back or tap the grass to bring them back sooner.
+Tap a cottage or its sign to zoom through the door. Each family has three beds. The six star friends live in **Star Buds** and **Sunbeams**. Choose **Family** for **Call out**, **Send home** and names. A lit window means someone is home. A purple sign with 💤 shows how many are asleep.
+
+**Bedtime** · Tap a friend or press **I**, then choose **Go to bed**. Your friend walks home and gets tucked in automatically. To do it yourself, tap their cottage, choose **Walk in** on their bed and then **Tuck in**. You can also choose your friend’s cottage in **Backpack → Cottages** and use **Walk up the hill**.
+
+Only your chosen resident spends Energy on the trail, one point per minute. Games also use Energy. At 25% they get sleepy. At zero they curl up where they are. Either way, a 45-second sleep restores all their Energy, even if you leave. They keep their spot in the group and come back out on their own. Tap **Wake up** on their bed to play sooner.
 
 Follow the **Screen** tips along the trail and in **Care**. **With Furby** shows what a connected toy can do. When touch reports are available, the label changes to **Furby**. On the trail, press the tongue to feed, pat the head or tummy to hug, wiggle the antenna to bounce or lift Furby to toss your friend. The tips change inside each activity.
 
@@ -197,7 +201,7 @@ When a new friend hatches, a resident says hello. Follow the purple ring or choo
 ![Pip welcomes Mochi. Three empty hearts and a purple ring around Tap show where to start.](docs/welcome.png)
 
 - **Send home** gives a friend a break. If you send the selected friend home, another takes their place. At least one friend stays in **World**.
-- **Call out** returns a friend with their progress intact. When six friends are already playing, your chosen friend stays out. Of the other five, the one who joined your collection first goes home. Look for their name when the new friend arrives. Only active friends join group play and the [Movie Theatre](#movie-theatre) audience.
+- **Call out** returns a friend with their progress intact. When six friends are already playing, your chosen friend stays out. The earliest arrival among the other awake friends goes home first. Look for their name when the new friend arrives. Only active friends join group play and the [Movie Theatre](#movie-theatre) audience.
 - To rename a friend, bring them in, tap their portrait, edit **Pet name** and choose **Save & play**. You can also tap the name beside the egg in **Play** to open this screen.
 
 Open **Traits** for scout progress, favourite playmates and dances learned. Your save remembers which friends are away. A pair becomes **Close pals** after five shared turns and **Best friends** after twelve.

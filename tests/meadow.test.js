@@ -147,7 +147,7 @@ test('a dropped apple feeds only its recipient and nearby friends cheer',()=>{
   assert.deepEqual(events,[['apple',1]]);
 });
 
-test('all six hillside paths reach their doors and return to the near grass without earning care',()=>{
+test('all hillside paths reach their doors and return to the near grass without earning care',()=>{
   for(const x of cottages) {
     const events=[];
     const sim=playground(kind=>events.push(kind),()=>.5,{x:x-2});
