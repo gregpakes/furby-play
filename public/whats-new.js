@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${residentArt({kind:3,clean:100})}
+    <div><h4>Back from the shower</h4>
+      All six friends have room to stand after a wash, and the <b>Cleaning Station</b> in <b>World</b> shows how clean they are after time away.
+      If you switch apps while Furby gargles, watch for the green light when you come back.
+    </div>
+  </section>
   <section>${petArt(0)}
     <div><h4>Up close with a friend</h4>
       Tap a friend in <b>World</b> to see how full, happy, clean and rested they are, then tap the scenery to go back.

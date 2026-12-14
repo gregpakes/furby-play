@@ -84,11 +84,22 @@ export function bathControls(room,state,connection,light,store,station) {
   const target = drops.indexOf(comfyDrop(pet.kind));
   const lifetime = new AbortController();
   const {signal} = lifetime;
-  let phase, repeat, dryingTimer, waitForLift;
+  let phase, repeat, dryingTimer, waitForLift, paused=false;
   const call = room.querySelector('.careCall');
   const options = room.querySelector('.careOptions');
   const hint = room.querySelector('.careFoot span');
 
+  function readyToDry() {
+    dryingTimer=undefined;
+    // World suspends touch reports in the background. Wait for them to
+    // resume before choosing the prompt and unlocking the lift.
+    if (paused) return;
+    waitForLift=false;
+    call.textContent = toy.readsTouches?steps.dry[2]:station?'Tap the hairdryer or drag it up!':'Time to dry off!';
+    hint.textContent = toy.readsTouches?(station?'Or tap the hairdryer on screen.':'Or tap Furby’s tummy or either side.'):'';
+    if (toy.readsTouches) light(4,signal);
+    station?.show('dry','right','',target);
+  }
   function react() {
     if (repeat) toy.respond(repeat,signal);
     const setting=phase==='shower'?drops.indexOf(pet.bath):target;
@@ -100,18 +111,12 @@ export function bathControls(room,state,connection,light,store,station) {
       call.textContent = toy.readsTouches?'Gargling… wait for green!':'Gargling…';
       hint.textContent = '';
       if (toy.readsTouches) light(3,signal);
-      dryingTimer = setTimeout(()=>{
-        waitForLift = false;
-        call.textContent = toy.readsTouches?steps.dry[2]:station?'Tap the hairdryer or drag it up!':'Time to dry off!';
-        hint.textContent = toy.readsTouches?'Or tap Furby’s tummy or either side.':'';
-        if (toy.readsTouches) light(4,signal);
-        if (station && toy.readsTouches) hint.textContent='Or tap the hairdryer on screen.';
-        station?.show('dry','right','',target);
-      },1600);
+      dryingTimer = setTimeout(readyToDry,1600);
     }
   }
   function render(result) {
     clearTimeout(dryingTimer);
+    waitForLift=false;
     phase = result?.done ? 'clean' : steps[pet.bath] ? pet.bath : 'shower';
     room.dataset.phase = phase;
     if (!station) room.querySelector('.props').innerHTML = picture(pet,phase);
@@ -196,7 +201,11 @@ export function bathControls(room,state,connection,light,store,station) {
     if (signal.aborted || step!==phase || step==='clean' || (step==='dry' && waitForLift)) return;
     advance(step==='shower'?drops[setting]:steps[step][0]);
   }
-  return {id:'bath',touch,gesture,connected:connection.state==='connected',stop(){
+  function pause(value) {
+    paused=value;
+    if (!paused && waitForLift && dryingTimer===undefined) readyToDry();
+  }
+  return {id:'bath',touch,gesture,pause,connected:connection.state==='connected',stop(){
     clearTimeout(dryingTimer);
     lifetime.abort();
   }};

@@ -22,9 +22,12 @@ export function bathWalk(members,seat,arrived) {
     elapsed=0;
     pose={...p,x:start.x,y:start.y,d:start.d,yaw:start.yaw,action:'walking',
       roll:0,squash:0,hop:0,delighted:0,wet:false,seated:true,size:1};
-    // Give friends waiting on the path room when swapping bathers.
-    landing=[0,-1.9,1.9,-3.8,3.8].find(offset=>members.every(({p},i)=>
-      i===index || Math.hypot(p.x-bathX-offset,trail(p.x)+p.d-trail(bathX+offset)-1)>1.63)) ?? 0;
+    // Search outwards on both sides. A friend between spots can block two.
+    for(let n=0;;n++){
+      landing=Math.ceil(n/2)*(n%2?-1.9:1.9);
+      const x=bathX+landing,z=trail(x)+1;
+      if(members.every(({p},i)=>i===index || Math.hypot(p.x-x,trail(p.x)+p.d-z)>1.63))break;
+    }
   }
   function update(camera,dt,quiet) {
     if(index!==wanted && index!==-1) {
@@ -70,6 +73,7 @@ export function bathWalk(members,seat,arrived) {
     return smooth(t);
   }
   return {update,select(i){wanted=i;pending=i>=0;},get index(){return index;},
+    get landingX(){return index<0?bathX:bathX+landing;},
     get pose(){return elapsed===duration?seat:pose;},
     get busy(){return wanted>=0 || index>=0;}};
 }

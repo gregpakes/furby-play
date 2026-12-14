@@ -411,6 +411,26 @@ test('shake, tickle, change food and guest turns respect the shared Care save',a
   await expect(page.locator('#meadow output')).toHaveText('3');
 });
 
+test('Cleaning Station applies overnight cleanliness loss on entry without opening a friend card',async({page})=>{
+  test.setTimeout(60000);
+  const start=new Date('2026-12-13T20:00:00Z');
+  await page.clock.setFixedTime(start);
+  await page.goto('/#world');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.clock.setFixedTime(new Date(start.getTime()+12*3600000));
+  await page.keyboard.press('w');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  await page.keyboard.press('w');
+  const meter=view.getByRole('meter',{name:'Cleanliness'});
+  await expect(meter).toHaveJSProperty('value',47);
+  await view.locator('.meadowBath [data-buttons]').tap();
+  await view.locator('.meadowBath [data-drop=mild]').tap();
+  await expect(meter).toHaveJSProperty('value',47);
+  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).pets[0].clean,worldKey)).toBe(47);
+});
+
 test('Cleaning Station follows each friend from the trail to Care and back',async({page})=>{
   test.setTimeout(120000);
   await page.goto('/#play');

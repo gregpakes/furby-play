@@ -459,8 +459,8 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     pet(kind){profile.react(kind);dirty=true;},
     nextBather(){choose((current+1)%members.length);},
     visitBath(open){
-      // A shower tapped near the edge can put the return path out of shot.
-      focus(bathX);
+      // Keep even the last friend in a full group in shot on narrow screens.
+      focus(open?bathX:visit.landingX);
       bath.set('');
       visit.select(open?current:-1);
     },

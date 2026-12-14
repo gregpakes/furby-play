@@ -2990,6 +2990,39 @@ test('Meadow shower accepts fresh toy reports and buttons when a report is misse
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v3')).pets[0].hugs)).toBe(1);
 });
 
+test('Meadow shower restores the green lift cue after hiding during the gargle',async({page})=>{
+  test.setTimeout(80000);
+  await page.clock.install();
+  await page.setViewportSize({width:568,height:320});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow'),bath=view.locator('.meadowBath');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.keyboard.press('w');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  await page.keyboard.press('w');
+  await bath.locator('[data-buttons]').tap();
+  await bath.locator('[data-drop=mild]').tap();
+  await bath.locator('[data-bath=shampoo]').tap();
+  const hide=hidden=>page.evaluate(hidden=>{
+    Object.defineProperty(document,'hidden',{configurable:true,value:hidden});
+    document.dispatchEvent(new Event('visibilitychange'));
+  },hidden);
+  const light=()=>page.evaluate(()=>calls.writes.findLast(w=>w[0]===20));
+  await bath.locator('[data-bath=brush]').tap();
+  await hide(true);
+  await page.clock.fastForward(2000);
+  await expect.poll(light).toEqual([20,255,205,0]);
+  await expect(bath).toContainText('Gargling');
+  await hide(false);
+  await expect(bath).toContainText('Lift Furby');
+  await expect.poll(light).toEqual([20,0,255,35]);
+  await page.evaluate(()=>{report([33,0,0,0,1]);report([33,0,0,64,1]);});
+  await expect(bath).toContainText('squeaky clean');
+});
+
 test('World friend panel sends one reaction for each gesture and fresh toy touch',async({page})=>{
   test.setTimeout(80000);
   await page.setViewportSize({width:540,height:390});

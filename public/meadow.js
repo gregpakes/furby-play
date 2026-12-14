@@ -1,4 +1,4 @@
-import { careFor, gardenFriends } from './progress.js';
+import { careFor, gardenFriends, refresh } from './progress.js';
 import { meadowAppearance } from './art.js';
 import { enableSound } from './sound.js';
 import { meadowSound } from './meadow-sound.js';
@@ -162,6 +162,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
   }
   function bathReady() {
     bath?.stop();
+    refresh(state);
     const friend=cast[selected];
     const pet=friend.pet;
     station.querySelector('.bathPanel').hidden=false;
@@ -431,6 +432,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
       lastNotice=notice.textContent;
       paused=value;
       if (!value && bath && station.dataset.phase!=='clean' && bath.connected!==(connection.state==='connected')) bathReady();
+      else bath?.pause(value);
       profile.pause(value);
       counter.pause(value);
       sound.pause(value || !panel.hidden || watching);

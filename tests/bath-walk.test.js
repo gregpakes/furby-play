@@ -5,15 +5,32 @@ import { bathWalk } from '../meadow/bath-walk.js';
 import { bathX, bathZ, bathBase, pathFloor, playground, trail } from '../meadow/trail.js';
 import { frameTrail } from '../meadow/framing.js';
 
-function setup(start=0) {
+function setup(start=0,others=[bathX+5,2]) {
   const camera=new PerspectiveCamera(33,1.5,.1,150);
   frameTrail(camera,bathX,20.5,0);
-  const members=[start,bathX+5,2].map(x=>playground(assert.fail,()=>.5,{x}));
+  const members=[start,...others].map(x=>playground(assert.fail,()=>.5,{x}));
   const seat={x:bathX,d:bathZ-trail(bathX),size:2,seatHeight:bathBase+.61};
   const arrivals=[];
   const visit=bathWalk(members,seat,()=>arrivals.push(visit.index));
   return {members,arrivals,visit,frame:(quiet=false)=>visit.update(camera,1/60,quiet)};
 }
+
+test('all six friends land clear of each other after swapping at the shower',()=>{
+  const {members,visit,frame}=setup(0,[2,4,6,8,10]);
+  for(let i=0;i<members.length;i++){
+    visit.select(i);
+    assert.equal(frame(true),1);
+  }
+  visit.select(-1);
+  assert.equal(frame(true),0);
+  for(const [i,{p}] of members.entries()){
+    assert.equal(p.d,1);
+    assert.ok(Math.abs(p.x-bathX)<6);
+    for(const {p:q} of members.slice(0,i)){
+      assert.ok(Math.hypot(p.x-q.x,trail(p.x)-trail(q.x))>1.63);
+    }
+  }
+});
 
 test('the bather walks in from the trail, turns, and comes to rest in front of the shower',()=>{
   const {members,arrivals,visit,frame}=setup();
