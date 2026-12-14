@@ -105,7 +105,7 @@ After feeding one of your friends, tap the **Toilet** and then the bowl to revea
 
 ![The Fireball surprise after a chilli snack in World](docs/meadow-toilet.webp)
 
-One stop past **Food Cannon**, tap the flower shower at the **Cleaning Station**. Turn the dial, rub the head or tap the shampoo pump, then drag the toothbrush back and forth. After the gargle, tap the virtual hairdryer or drag it up. Choose **Buttons** for tap and keyboard alternatives. Keep the real Furby dry. Tap the name to switch friends without leaving the shower. When you leave, your friend stays by the station. A finished bath raises **Cleanliness** by up to 45 points. Bath progress and the daily wash star are shared with **Care**. Guests play without earning stars.
+One stop past **Food Cannon**, tap the flower shower at the **Cleaning Station**. Turn the dial, rub the head or tap the shampoo pump, then drag the toothbrush back and forth. After the gargle, tap the virtual hairdryer or drag it up. Choose **Buttons** for tap and keyboard alternatives. Keep the real Furby dry. Tap the name to switch friends without leaving the shower. When you leave, your friend stays by the station. Watch the mud wash off from head to toe. Finishing a bath brings **Cleanliness** to at least 95%. Bath progress and the daily wash star are shared with **Care**. Guests play without earning stars.
 
 In screen preview, touch the meadow to start the sound effects and quiet music. Toggle **World sounds** in **Help** or **?**. The sounds pause during movies. A connected toy supplies its own responses.
 
@@ -126,6 +126,8 @@ Already have fruit? The guide skips to the repair. Tap another closed club to se
 #### What does my friend need?
 
 In **Home → Play & care**, tap a friend or their request to see which care button lights up. Choose **Feed**, **Wash**, **Hug** or **Nap**. Tap the selected friend again to pet them. The bars show fullness, happiness, cleanliness and energy. **Feed** shows their favourite snack. With Furby connected, a tongue press also feeds the selected friend.
+
+Each friend keeps their own **Cleanliness** across World, Play, Care, Trips and games. Small mud spots appear below 90% and grow as the bar drops. Time takes six points a day and stops at 20%. Winning a game costs one point and collecting a club trip costs the helper two. A friend asks for a wash at 25% or less, so a full bath lasts nearly 12 days without extra play.
 
 **Feed** and **Wash** are always free. Open the **Care bag** to see how many supplies you have and how your friend feels about each one. Tap a place name to gather more. Tap an item to use one. If a friend asks for something you don’t have, the other item in the same row works too.
 

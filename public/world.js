@@ -8,7 +8,7 @@ import { cafe } from './furby.js';
 import { friends, starCount, nextStar, families, familyCount, treasures, nextEgg, nextFamily,
   games, worldKey, load, save, refresh, refreshDay, hatch, careFor, playTogether, gardenFriends,
   toggleVisit, meters, chores, need, wish, friendshipLevel, useSupply, canUse, preference, requestedSupply } from './progress.js';
-import { petArt, silhouette } from './art.js';
+import { petArt, residentArt, silhouette } from './art.js';
 import { petReaction, pokeBreaks, startPetting } from './petting.js';
 import { friendTraits, watchTraits } from './traits.js';
 import { gardenMarkup, gardenView, bondText } from './garden.js';
@@ -88,7 +88,7 @@ function familyAlbum(state) {
         <div class="trio">${f.kinds.map((kind,tier)=>{
           const slot=state.pets.findIndex(p=>p.kind===kind);
           return slot<0 ? `<div class="missing">${silhouette(kind)}<b>${treasures[tier]}</b>Not found</div>` :
-            `<div data-member="${slot}">${petArt(kind)}<b></b><span></span></div>`;
+            `<div data-member="${slot}">${residentArt(state.pets[slot])}<b></b><span></span></div>`;
         }).join('')}</div>
         ${done?'<small>✓ Collected in Stickers</small>':''}
       </section>`;
@@ -259,7 +259,7 @@ export function world(connection, light, navigate, meadowMovies) {
       Object.entries(cafe).map(([k,a]) => `<button data-snack="${k}"><span>${a.icon}</span>${a.label}</button>`).join('') :
       Object.entries(acts).map(([k,a]) => `<button data-care="${k}"><span>${a[0]}</span>${a[1]}</button>`).join('');
     panel.innerHTML = `
-        <div class="personality"><div class="portrait">${petArt(p.kind)}</div>
+        <div class="personality"><div class="portrait">${residentArt(p)}</div>
         <div class="friendTitle"><h2></h2><small>${friends[p.kind][1]}</small></div>
         ${snacks ? '<button data-back>‹ Back</button>' : `<b>💗 Level ${friendshipLevel(p)}</b>`}</div>
         ${snacks ? `<p>Favourite food · ${cafe[favourite].label}</p>` :
@@ -347,7 +347,7 @@ export function world(connection, light, navigate, meadowMovies) {
         const ready = canHatch() && i === state.pets.length;
         return `<div class="friendCard">
           <button ${p ? 'data-friend="'+i+'"' : ready ? 'data-hatch' : 'disabled'}>
-            ${petArt(kind,!p)}<b></b><small>${p ? f[1]+' · '+cafe[f[2]].icon : ready ? 'Ready!' : f[3]+' ★'}</small>
+            ${p?residentArt(p):petArt(kind,true)}<b></b><small>${p ? f[1]+' · '+cafe[f[2]].icon : ready ? 'Ready!' : f[3]+' ★'}</small>
             ${p?`<small>Scout ${rank(p)} · +1 ${supplyIcon(specialty(p))}${p.sick?' · Poorly':''}</small>`:''}
           </button>
           ${p ? '<button data-visit="'+i+'"></button><details class="traits"></details>' : ''}
@@ -459,13 +459,13 @@ export function world(connection, light, navigate, meadowMovies) {
     enableSound();
     show('games');
     const startCount = nextStar(state);
-    game = startGame(island,id,friend().kind,light,connection,() => {
+    game = startGame(island,id,friend(),light,connection,() => {
       game = null;
       const points = careFor(state,id);
       store();
       light(3);
       toy.respond({dance:'encore',fishing:'cheer',flying:'dance',diving:'treasure'}[id]);
-      island.innerHTML = `<div class="victory" role="status">${petArt(friend().kind)}<h2>You did it! +${points} ★</h2>
+      island.innerHTML = `<div class="victory" role="status">${residentArt(friend())}<h2>You did it! +${points} ★</h2>
         <p>${state.wins[id]===1 ? 'New sticker! '+clubs[id][1] : 'Games won here · '+state.wins[id]} · +1 ${supplies[places[id].item].name}</p>
         <div><button data-club="${id}">Play again</button>${startCount < starCount ? eggButton() : '<button data-page="world">World</button>'}</div></div>`;
     });

@@ -2,6 +2,7 @@ import * as T from 'three';
 import { bathX as x, bathZ as z, bathBase as y, trail, clamp } from './trail.js';
 import { hairdryer } from './hairdryer.js';
 import { glint } from './shapes.js';
+import { dirtLevel } from '../public/cleanliness.js';
 
 const aqua=0x31deed, blue=0x1460ca, gold=0xffac17, cream=0xfff6dc, pink=0xff4683;
 const size=1.48;
@@ -86,6 +87,9 @@ export function cleaningStation(scene,kit,act) {
   const spray=new T.InstancedMesh(round,new T.MeshPhongMaterial({shininess:50}),42);
   spray.frustumCulled=false;
   root.add(spray);
+  const runoff=new T.InstancedMesh(round,new T.MeshPhongMaterial({color:0xb06d3f,shininess:35}),20);
+  runoff.frustumCulled=false;
+  root.add(runoff);
   const sparkle=glint();
   const stars=Array.from({length:8},()=>part(root,sparkle,0xffe52d,0,0,0,1));
   const dot=new T.Object3D(),pos=new T.Vector3(),rotation=new T.Quaternion();
@@ -94,7 +98,7 @@ export function cleaningStation(scene,kit,act) {
   // Intersect the pointer with the prop's own plane. Distances below use
   // pad units, so dragging works at any zoom, aspect ratio and pixel ratio.
   const point=new T.Vector3();
-  let phase='',water,age=0,setting,drag;
+  let phase='',water,age=0,setting,drag,soil=0,rinseStart=0;
   function local(ray,plane) {
     ray.at((z+plane*size-ray.origin.z)/ray.direction.z,point);
     return root.worldToLocal(point);
@@ -149,7 +153,9 @@ export function cleaningStation(scene,kit,act) {
     if(finish)act(phase,g.dial);
     return true;
   }
-  function set(next,temperature,drop) {
+  function set(next,temperature,drop,clean=100) {
+    soil=dirtLevel(clean);
+    rinseStart=next==='brush' && phase==='shampoo'?seat.rinse??0:0;
     drag=null;
     setting=drop;
     phase=next;
@@ -160,10 +166,34 @@ export function cleaningStation(scene,kit,act) {
     root.visible=!inside && (k>0 || Math.abs(camera.position.x-x)<(camera.position.z-z)*camera.aspect*.4+7);
     if(!root.visible)return false;
     const cold=water==='cold',hot=water==='hot',washing=phase==='shampoo';
-    const running=phase==='shower' && (cold || hot) || washing;
     const brushing=phase==='brush',gargle=phase==='gargle',done=phase==='clean';
     if(!quiet)age+=dt;
     const t=quiet?0:age;
+    // Warm water loosens the upper patches. The shampoo rinse carries
+    // the rest down to the drain, even if the pump was tapped immediately.
+    const wet=quiet?1:clamp(t/1.35,0,1);
+    if(washing)seat.rinse=.44*wet;
+    else if(brushing)seat.rinse=rinseStart+(1-rinseStart)*wet;
+    else seat.rinse=gargle || phase==='dry' || done?1:0;
+    const running=phase==='shower' && (cold || hot) || washing || brushing && wet<1;
+    runoff.visible=soil>0 && !quiet && (washing || brushing) && t<1.68;
+    if(runoff.visible) {
+      let count=0;
+      for(let i=0;i<20;i++){
+        const f=(t-.13-i*.055)/.5;
+        if(f<0 || f>=1 || (i*7%20)/20>=soil)continue;
+        const a=i*2.4;
+        const side=i%2?1:-1;
+        const h=(washing?2.14:1.4)-i*.025;
+        const x=side*(washing?.68+.09*Math.cos(a):.37+.28*Math.cos(a));
+        dot.position.set(x*(1+.58*f),h-(h-.43)*f*f,.82+.28*f+.12*Math.cos(a));
+        dot.scale.set(.048,.06+.043*f,.043).multiplyScalar(1-f*f);
+        dot.updateMatrix();
+        runoff.setMatrixAt(count++,dot.matrix);
+      }
+      runoff.count=count;
+      runoff.instanceMatrix.needsUpdate=true;
+    }
     const selected=drag?.dial ?? setting;
     dial.rotation.z=phase && selected>=0?(2-selected)*.59:0;
     pump.position.y=drag?.bottle?2.02:2.14;

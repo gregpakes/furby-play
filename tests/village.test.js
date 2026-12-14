@@ -87,11 +87,12 @@ test('club repairs spend exact supplies, improve rewards and leave games playabl
 });
 
 test('a poorly scout can always find medicine, heal and improve',()=>{
-  const s=restore({pets:[{clean:30,trips:2}],village:{levels:{flying:1}}});
+  const s=restore({pets:[{clean:27,trips:2}],village:{levels:{flying:1}}});
   const v=s.village;
   const pip=s.pets[0];
   send(s,'flying');
   gather(s,'flying',v.trips.flying.end);
+  assert.equal(pip.clean,25);
   assert.equal(rank(pip),2);
   assert.match(wish(pip),/Medicine/);
   assert.ok(!send(s,'flying'));

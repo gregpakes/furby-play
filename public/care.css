@@ -94,10 +94,18 @@
 .bath[data-water=right] .spray {stroke:#43d6cf}
 .bath:is([data-phase=brush],[data-phase=dry],[data-phase=clean]) .spray,.bath[data-water=off] .spray {display:none}
 .bath .toothbrush {animation:scrub .65s ease-in-out infinite}
+.bath[data-phase=shampoo] .mud {opacity:.64}
+.bath:is([data-phase=brush],[data-phase=dry]) .mud {opacity:0}
 @media(prefers-reduced-motion:no-preference) {
+ .bath[data-phase=shampoo] .mud {animation:loosenMud 1s ease-out}
+ .bath[data-phase=brush] .mud {animation:rinseMud 1.3s ease-in both}
+ .bath[data-phase=brush] .spray {display:block;animation:waterDrop .65s linear 2,stopWater 1.3s forwards}
  .bath .dryer {animation:soapFloat .68s ease-in-out infinite}
  .bath[data-phase=dry] .bather {transform-origin:270px 178px;animation:blowDry .38s ease-in-out 4 alternate}
 }
+@keyframes loosenMud {from {opacity:1} to {opacity:.64}}
+@keyframes rinseMud {from {opacity:.64} to {opacity:0;transform:translateY(23px)}}
+@keyframes stopWater {0%,75% {opacity:1} to {opacity:0}}
 @keyframes blowDry {to {transform:rotate(-13deg) translateX(-12px)}}
 .bath[data-phase=clean] .bather {animation:cleanJump .85s ease-in-out}
 .bath[data-water=cold] .bather {animation:shiver .12s linear 7}

@@ -34,7 +34,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
   const slots=gardenFriends(state).filter(i=>i!==state.active);
   const cast=[state.active,...slots].map(slot=>{
     const {name,kind}=state.pets[slot];
-    return {name,slot,...meadowAppearance(kind)};
+    return {name,slot,pet:state.pets[slot],...meadowAppearance(kind)};
   });
   // Day visitors keep a new meadow lively without adding pets to the save.
   if (cast.length<2) cast.push({name:'Poppy',coat:'#ff95bd',accent:'#cb3879',style:1});
@@ -146,7 +146,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
   function bathReady() {
     bath?.stop();
     const friend=cast[selected];
-    const pet=state.pets[friend.slot];
+    const pet=friend.pet;
     station.querySelector('.bathPanel').hidden=false;
     function showCleanliness() {
       cleanliness.hidden=!pet;

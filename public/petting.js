@@ -1,4 +1,4 @@
-import { petArt } from './art.js';
+import { residentArt } from './art.js';
 
 const moves = {
   tap:    ['👆','Tap','Hello, friend!','head'],
@@ -90,8 +90,8 @@ export function startPetting(root,p,comfort,{host,reward}) {
     ${reward?.family?`<div class="familyPrize" role="status"><span>${reward.family.icon}</span>
       <div><strong>${reward.family.name} complete!</strong>See your reward in Stickers.</div></div>`:''}
     <div class="petMeadow">
-      <div class="petGreeting" role="status">${hello?petArt(host.kind):''}<b></b></div>
-      <button class="petTarget" type="button" aria-describedby="petHint">${petArt(p.kind)}<span aria-hidden="true"></span></button>
+      <div class="petGreeting" role="status">${hello?residentArt(host):''}<b></b></div>
+      <button class="petTarget" type="button" aria-describedby="petHint">${residentArt(p)}<span aria-hidden="true"></span></button>
     </div>
     ${hello?`<div class="confidence" role="status"><span aria-hidden="true">♡ ♡ ♡</span> <b></b></div>`:''}
     <p class="petHint" id="petHint"></p>

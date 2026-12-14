@@ -1,8 +1,14 @@
-import { petArt } from './art.js';
+import { petArt, residentArt } from './art.js';
 import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${residentArt({kind:1,clean:28})}
+    <div><h4>Muddy friends</h4>
+      Each friend picks up mud slowly as their <b>Cleanliness</b> drops.
+      Take them to the <b>Cleaning Station</b> in <b>World</b> or <b>Care</b> and watch the shampoo rinse it away!
+    </div>
+  </section>
   <section>${petArt(2)}
     <div><h4>Shower time in World</h4>
       Tap the <b>Cleaning Station</b> past the <b>Food Cannon</b> in <b>World</b> and watch your friend walk up to the shower.

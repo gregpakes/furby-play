@@ -1,4 +1,4 @@
-import { petArt } from './art.js';
+import { petArt, residentArt } from './art.js';
 import { landmark, supplyIcon } from './landmarks.js';
 import { gardenFriends, refresh, need, requestedSupply } from './progress.js';
 import { supplies, places, specialty, rank, assignment, outing, price, build, send, gather, clubPlan, sources, familiarPlaces } from './village.js';
@@ -182,9 +182,10 @@ export function tripView(root,state,store,react) {
     }) : [];
     if (choosing && requestedSupply(p)===extra) choices.reverse();
     const portrait=panel.querySelector('.portrait');
-    if (portrait.dataset.kind!==String(p.kind)) {
+    if (portrait.dataset.kind!==String(p.kind) || portrait.dataset.clean!==String(p.clean)) {
+      portrait.dataset.clean=p.clean;
       portrait.dataset.kind=p.kind;
-      portrait.innerHTML=petArt(p.kind);
+      portrait.innerHTML=residentArt(p);
     }
     find('.helper label span').textContent=trip?'Next helper':'My helper';
     const scout='Scout '+rank(p);
@@ -222,7 +223,7 @@ export function tripView(root,state,store,react) {
         const text=level===0?'Repair':'★'.repeat(level || 0);
         if (label.textContent!==text) label.textContent=text;
         button.classList.remove('working','ready');
-      } else if (!badge) button.insertAdjacentHTML('beforeend',`<i>${petArt(pets[trip.helper].kind)}</i>`);
+      } else if (!badge) button.insertAdjacentHTML('beforeend',`<i>${residentArt(pets[trip.helper])}</i>`);
     }
     detail();
     tick();

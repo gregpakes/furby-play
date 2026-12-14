@@ -1,6 +1,6 @@
 import { previewChime } from './sound.js';
 import { startBath } from './bath.js';
-import { petArt } from './art.js';
+import { residentArt } from './art.js';
 import { careStep, recipes, treasures, nextEgg, nextFamily, familyCount } from './progress.js';
 
 const titles = {cannon:'Food Cannon', toilet:'Toilet', eggs:'Egg nest', bath:'Cleaning station'};
@@ -95,7 +95,7 @@ export function startCare(root, id, state, connection, light, store, welcome) {
       (toy.readsTouches && expected !== 'tap' && expected !== 'side' ? `<button data-do="assist">${assist?'Use Furby only':'Show button'}</button>` : '') +
       (phase === 'ask' ? '<button data-do="change">Change food</button>' : '');
   }
-  const buddy = () => `<div class="guest">${petArt(state.pets[state.active].kind)}</div>`;
+  const buddy = () => `<div class="guest">${residentArt(state.pets[state.active])}</div>`;
   const launcher = () => `<div class="launcher">${icon('launcher')}</div>${buddy()}
     ${food?`<div class="projectile">${recipes[food][0]}</div>`:''}`;
   const shelf = () => Object.entries(recipes).map(([key,[symbol,label]])=>
@@ -228,7 +228,7 @@ export function startCare(root, id, state, connection, light, store, welcome) {
       return welcome({label,next,family:complete?family:null});
     }
     scene('hatched',baby.name+' hatched! +'+earn+' ★',
-      `<div class="baby">${petArt(baby.kind)}</div><div class="basket">${icon('nest')}</div>`+sparkles(),
+      `<div class="baby">${residentArt(baby)}</div><div class="basket">${icon('nest')}</div>`+sparkles(),
       '<button data-page="world">Play together</button>'+next,
       `${treasures[tier]} · Joined your friends! Reunion gift · +2 supplies`);
   }

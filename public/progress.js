@@ -155,7 +155,10 @@ export function refresh(state, now = Date.now()) {
   for (const p of state.pets) {
     const hours = Math.floor((now - p.updated) / 3600000);
     if (hours < 1) continue;
-    for (const k of ['food','clean','joy']) p[k] = Math.max(Math.min(20,p[k]), p[k] - hours * 3);
+    for (const k of ['food','joy']) p[k] = Math.max(Math.min(20,p[k]), p[k] - hours * 3);
+    // Keep quarter points so short visits and a single long absence cost
+    // the same. Time alone never drives a meter below its resting floor.
+    p.clean = Math.max(Math.min(20,p.clean),p.clean-hours/4);
     p.energy = clamp(p.energy + hours * 4);
     p.updated += hours * 3600000;
   }
@@ -252,7 +255,7 @@ function applyCare(state, action, taste, p=state.pets[state.active]) {
     joy: {joy:30},
     energy: {energy:45, joy:5},
     clean: {clean:45, joy:taste?.joy ?? 10},
-    game: {joy:30, energy:-12, food:-10, clean:-8}
+    game: {joy:30, energy:-12, food:-10, clean:-1}
   };
   for (const [stat, delta] of Object.entries(gains[task])) p[stat] = clamp(p[stat]+delta);
   p.hugs += game || taste===reactions[4] ? 2 : 1;
@@ -310,7 +313,11 @@ export function bathStep(state,action,p=state.pets[state.active]) {
     p.bath='';
     // Day visitors can play the same steps without washing a resident.
     const slot=state.pets.indexOf(p);
-    return {done:true, stars:slot<0?0:careFor(state,'clean',undefined,slot)};
+    if (slot<0) return {done:true,stars:0};
+    const stars=careFor(state,'clean',undefined,slot);
+    // One full shower takes off even the last patch of mud.
+    p.clean=Math.max(95,p.clean);
+    return {done:true,stars};
   } else return null;
   return {done:false};
 }

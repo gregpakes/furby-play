@@ -1,4 +1,4 @@
-import { petArt } from './art.js';
+import { residentArt } from './art.js';
 import { bathStep, comfyDrop, drops } from './progress.js';
 
 const steps = {
@@ -48,11 +48,11 @@ const dryer = `<g class="dryer" stroke="#552896" stroke-width="4" stroke-linejoi
     <path stroke="#fff" stroke-width="7" d="M366 88L334 80M362 104H315M366 120L334 130"/></g>
  </g>`;
 
-function picture(index,phase) {
+function picture(pet,phase) {
   return `<svg viewBox="0 0 540 318" aria-hidden="true">
     <ellipse cx="268" cy="282" rx="236" ry="26" fill="#6494bf" opacity=".23"/>
     ${shower}
-    <g class="bather"><svg x="166" y="3" width="208" height="206">${petArt(index)}</svg></g>
+    <g class="bather"><svg x="166" y="3" width="208" height="206">${residentArt(pet)}</svg></g>
     ${phase==='brush'?brush:phase==='dry'?dryer:soap}
     <image href="bath.svg" x="110" y="164" width="320" height="144"/>
     ${phase==='shampoo'?foam:''}
@@ -114,7 +114,7 @@ export function bathControls(room,state,connection,light,store,station) {
     clearTimeout(dryingTimer);
     phase = result?.done ? 'clean' : steps[pet.bath] ? pet.bath : 'shower';
     room.dataset.phase = phase;
-    if (!station) room.querySelector('.props').innerHTML = picture(pet.kind,phase);
+    if (!station) room.querySelector('.props').innerHTML = picture(pet,phase);
     let colour, buttons;
     hint.textContent = '';
     if (phase==='clean') {

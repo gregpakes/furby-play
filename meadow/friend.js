@@ -4,13 +4,13 @@ import { shadow } from './shapes.js';
 import { eye } from './eyes.js';
 import { pinna, plush } from './plumage.js';
 
-export function friend(scene,shapes,{coat,accent,style,nest}) {
+export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
   const {part,egg,group}=shapes;
   const character=group(scene),root=group(character),body=group(root);
   const ball=(parent,c,x,y,z,w,h=w,d=w,shine=false)=>part(parent,w<.14?shapes.round:egg,c,x,y,z,w,h,d,shine);
   const shade=shadow(character);
   const marker=part(character,shapes.ring,0xffe55c,0,0,0,.81,.59,.65);
-  const fleece=plush(coat,accent,style);
+  const {fleece,coatColour}=plush(coat,accent,style);
   body.add(fleece);
   const {angle,grip,geometry,material}=pinna(coat,accent,style);
   const ears=[],eyes=[],feet=[];
@@ -88,6 +88,7 @@ export function friend(scene,shapes,{coat,accent,style,nest}) {
     const bob=walk?Math.abs(step)*.095:jump;
     const breath=.019*Math.sin(3.1*t);
     const wind=p.wind||0, puff=p.puff||0;
+    if(pet)coatColour(pet.clean,p.rinse);
     fleece.scale.set(1+.18*puff,1+.17*puff,1);
     crown.scale.setScalar(1+.34*wind+.46*puff);
     const size=p.seated?p.size??.64:1;

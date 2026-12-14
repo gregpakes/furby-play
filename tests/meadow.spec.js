@@ -415,7 +415,7 @@ test('Cleaning Station follows each friend from the trail to Care and back',asyn
   test.setTimeout(120000);
   await page.goto('/#play');
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
-  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({stars:3,pets:[{},{}]})),worldKey);
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({stars:3,pets:[{clean:12},{}]})),worldKey);
   await page.reload();
   await page.goto('/#world');
   const view=page.locator('#meadow'),room=view.locator('.meadowBath');
@@ -428,6 +428,8 @@ test('Cleaning Station follows each friend from the trail to Care and back',asyn
   await shortcut(page,'right');
   await expect(title).toHaveText('Cleaning Station');
   await view.locator('canvas').tap({position:{x:270,y:169}});
+  const meter=room.getByRole('meter',{name:'Cleanliness'});
+  await expect(meter).toHaveJSProperty('value',12);
   await expect(room).toContainText('Keep the real Furby dry');
   await tap('[data-buttons]');
   await tap('[data-drop=cold]');
@@ -438,9 +440,11 @@ test('Cleaning Station follows each friend from the trail to Care and back',asyn
   await tap('[data-bath=shampoo]');
   await tap('[data-switch]');
   await expect(room).toContainText('Mochi');
+  await expect(meter).toHaveJSProperty('value',50);
   await tap('[data-drop=warm]');
   await tap('[data-switch]');
   await expect(room).toContainText('Guest');
+  await expect(meter).toBeHidden();
   for(const selector of ['[data-drop=cool]','[data-bath=shampoo]','[data-bath=brush]','[data-bath=dry]'])await tap(selector);
   await expect(room).toContainText('squeaky clean');
   expect((await save()).stars).toBe(3);
@@ -454,6 +458,7 @@ test('Cleaning Station follows each friend from the trail to Care and back',asyn
   await page.locator('[data-tab=care]').tap();
   await page.locator('[data-room=bath]').tap();
   await page.locator('.bath [data-bath=brush]').tap();
+  await expect(page.locator('.bath .mud')).toHaveCSS('opacity','0');
   await page.setViewportSize({width:320,height:568});
   await page.goto('/#world');
   await page.reload();
@@ -466,12 +471,18 @@ test('Cleaning Station follows each friend from the trail to Care and back',asyn
   await tap('[data-repeat]');
   await tap('[data-bath=dry]');
   await expect(room).toContainText('Pip is squeaky clean! +1');
+  await expect(meter).toHaveJSProperty('value',95);
   expect(await save()).toMatchObject({stars:4,today:['clean'],pets:[{bath:'',clean:95,hugs:1},{bath:'shampoo',clean:50}]});
   await page.keyboard.press('Escape');
   await expect(room).toBeHidden();
   await expect(title).toHaveText('Cleaning Station');
   await page.keyboard.press('ArrowRight');
   await expect(title).toHaveText('Rainbow Ridge');
+  await page.goto('/#play');
+  await page.reload();
+  await expect(page.locator('[data-pal="0"] svg')).toBeVisible();
+  await expect(page.locator('[data-pal="0"] .mud')).toHaveCount(0);
+  await expect(page.locator('[data-pal="1"] .mud')).toBeVisible();
 });
 
 test('wash with the dial, lather, brush and dryer without opening Buttons',async({page})=>{

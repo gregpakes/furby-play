@@ -449,7 +449,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     },
     bath(phase,water,setting){
       dirty=true;
-      bath.set(phase,water,setting);
+      bath.set(phase,water,setting,cast[current].pet?.clean);
     },
     toilet(phase,item,toFood){
       focus(toFood?cannonX:cam);
