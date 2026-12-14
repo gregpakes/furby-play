@@ -33,10 +33,11 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   const {animate,impact,places,apples}=scenery(scene,kit);
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
-  let visitor=0,pickedUp=false;
+  let visitor=0,pickedUp=false,reaction;
   const travelling=()=>['approach','depart'].includes(members[current].destination);
   function choose(index) {
     if (index===current) return;
+    reaction=null;
     members[current].cancelJourney();
     current=index;
     ({p,walk,greet,hold,launch}=members[index]);
@@ -133,6 +134,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     focus(x);
   }
   function visit(x,open,from) {
+    reaction=null;
     // A linked visit starts as soon as the player chooses the next room.
     // A brief lift on the way out counts for the whole trip.
     pickedUp=false;
@@ -161,6 +163,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     // Travel and selection don't interrupt the last part of a bite. The
     // snack keeps its original recipient even when switching quickly.
     if (food.busy && !['left','right','next','find'].includes(id)) return;
+    reaction=null;
     dirty=true;
     if (id==='left'||id==='right') {
       const i=clamp(nearest(aim)+(id==='left'?-1:1),0,stops.length-1);
@@ -277,6 +280,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   }
   function press(e) {
     if (!e.isPrimary || e.button!==0 || paused || inRoom() || gesture || food.busy) return;
+    reaction=null;
     screenTap=false;
     e.currentTarget.setPointerCapture(e.pointerId);
     const q=point(e);
@@ -378,11 +382,12 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
     frame=requestAnimationFrame(render);
     // Reduced motion leaves the audience still. Let the native video play
     // without repainting the entire theatre behind each frame.
-    if (reduced.matches && !dirty && !cannon.moving && !loo.moving && (inRoom() ||
+    if (reduced.matches && !dirty && !reaction && !cannon.moving && !loo.moving && (inRoom() ||
         (!gesture && !follow && lift<.001 && !food.busy && members.every(({p})=>
           p.action==='idle' && !p.delighted && p.squash<.001)))) return;
     if (!prepareFrame(elapsed)) return;
     dirty=false;
+    if (reaction && (reaction.age+=dt)>=reaction.duration) reaction=null;
     // Substeps keep collisions stable when a frame runs late.
     for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches);
     if (follow) {
@@ -426,7 +431,7 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
           continue;
         }
         const interest=i===current && look?look:Math.sin(p.time*1.16)*.55;
-        actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current);
+        actors[i].pose(p,reduced.matches,p.look || reduced.matches?0:interest,i===current,i===current?reaction:null);
       }
     }
     sparkles(p,dt,reduced.matches || inRoom());
@@ -438,6 +443,14 @@ export function start(canvas,cast,{report,locationChanged,selectionChanged,view,
   observer.observe(canvas);
   render(performance.now());
   return {action,
+    // A brief expression overlays the selected friend's movement without
+    // replacing a walk, cancelling a bite or changing the flight path.
+    react(part) {
+      if (gesture || stopped || paused || inRoom() || travelling() || food.busy) return false;
+      if (!follow) focus(p.x);
+      reaction={part,age:0,duration:part==='rock'||part==='heldTail'?1.8:1.2};
+      return true;
+    },
     // A pickup can be a short pulse on the way up the hill.
     pickupOnWalk(){pickedUp=true;},
     get travelling(){return travelling();},

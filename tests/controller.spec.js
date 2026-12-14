@@ -2880,6 +2880,51 @@ test('a connected head pat gives the active friend a hug in World',async({page})
   await expect(page.locator('#meadow [role=status]')).toHaveText('Big hugs!');
 });
 
+test('World sensor reactions follow selection, including guests, without echoing motion',async({page})=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:540,height:390});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  const status=view.locator('[role=status]');
+  const messages=await status.evaluate(node=>{
+    const results=[];
+    for (const [flags,motion,pose] of [
+      [2,0,1],[2,0,1],[4,0,1],[0,0,4],[0,0,8],[0,0,2],[0,8,1],[0,2,1],[20,0,1]
+    ]) {
+      report([33,0,flags,motion,pose]);
+      results.push(node.textContent);
+    }
+    report([33,0,0]);
+    return results;
+  });
+  expect(messages).toEqual(['Pip giggles!','Pip giggles!','Pip snuggles up!',
+    'Pip leans left!','Pip leans right!','Pip goes upside down!',
+    'Pip feels sleepy…','Pip wobbles!','Pip toots!']);
+  const saved=await getWorld(page);
+  expect(saved.pets[0].hugs).toBe(1);
+  await page.keyboard.press('n');
+  expect(await status.evaluate(node=>{
+    report([33,0,2]);
+    return node.textContent;
+  })).toBe('Poppy giggles!');
+  expect(await getWorld(page)).toEqual(saved);
+  await page.keyboard.press('n');
+  await page.locator('#worldMenuButton').tap();
+  await page.locator('#worldMenu [data-shortcut=help]').tap();
+  await expect(view.locator('.meadowHelp')).toBeVisible();
+  expect(await status.evaluate(node=>{
+    report([33,0,16]);
+    report([33,0,0]);
+    return node.textContent;
+  })).toBe('');
+  await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b[2])))
+    .toEqual([2,3,7,2]);
+});
+
 test('connected pickup, squeeze and antenna touches are separate steps in the Meadow Toilet',async({page})=>{
   test.setTimeout(60000);
   await page.setViewportSize({width:540,height:390});

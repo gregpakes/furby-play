@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(2)}
+    <div><h4>Tickles on the trail</h4>
+      In <b>World</b>, tap <b>Connect Furby</b> and tickle your toy’s tummy, squeeze a side or gently tilt it.
+      Watch the friend with the golden ring giggle, snuggle up or lean with you!
+    </div>
+  </section>
   <section>${petArt(3)}
     <div><h4>More room to explore</h4>
       The bottom right of <b>World</b> is clear for swiping. Drag an apple from the tree in <b>Apple Orchard</b> to a friend, or open the <b>Backpack</b> for <b>Hug</b> and <b>Bounce</b>.

@@ -28,6 +28,11 @@ const paths={
 const icon=id=>`<svg aria-hidden="true" viewBox="0 0 24 24">${paths[id]}</svg>`;
 const control=(id,label)=>`<button data-meadow="${id}" aria-label="${label}" title="${label}">${icon(id)}</button>`;
 
+const reactions={
+  tummy:'giggles!',side:'snuggles up!',tail:'toots!',heldTail:'lets out a long toot!',
+  left:'leans left!',right:'leans right!',inverted:'goes upside down!',
+  rock:'feels sleepy…',shake:'wobbles!'
+};
 
 export function meadow(island,state,connection,store,showMovies,light) {
   const slots=gardenFriends(state).filter(i=>i!==state.active);
@@ -71,6 +76,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
         <button data-view="far">Far</button>
       </fieldset>
       <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with friends. Tap Home for Play &amp; care and Cloud saves.</p>
+      <p>Try tickling your toy’s tummy or tilting it gently. Watch the friend with the golden ring!</p>
       <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Tap for a hug or lift a friend by either ear. Flick to throw.</p>
       <p>Tap the tree in Apple Orchard or drag an apple from a branch to a friend. Open the Backpack for Hug and Bounce.</p>
       <p>At the Food Cannon, tap Apple and tap the red handle for a quick meal. With other treats, finish the game first.</p>
@@ -184,6 +190,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
   }
   const picker=root.querySelector('.meadowPick');
   function selectionChanged(i) {
+    if (selected!==i) hint.textContent='';
     selected=i;
     const {slot,name}=cast[i];
     const label=name+(slot===undefined?' · Guest':'');
@@ -199,7 +206,7 @@ export function meadow(island,state,connection,store,showMovies,light) {
     const {slot}=cast[index];
     sound.cue(kind,index);
     if (kind==='ripple'||kind==='land') return;
-    const action={apple:'food',hug:'joy',splash:'clean'}[kind];
+    const action={apple:'food',hug:'joy',tummy:'joy',splash:'clean'}[kind];
     let earned=0;
     if (kind==='apple' && slot===undefined) cast[index].guestPlay.meal ||= 'snack';
     if (action && slot!==undefined) {
@@ -207,9 +214,13 @@ export function meadow(island,state,connection,store,showMovies,light) {
       store();
     }
     root.querySelector('output b').textContent=state.stars;
-    const message={apple:'Yum!',bounce:'Wheee!',splash:'Splish splash!',hug:'Big hugs!'}[kind];
+    const message=reactions[kind]?cast[index].name+' '+reactions[kind]:
+      {apple:'Yum!',bounce:'Wheee!',splash:'Splish splash!',hug:'Big hugs!'}[kind];
     say(message+(earned?' +'+earned+' ★':''));
-    connection.toy.respond({apple:'mouth',hug:'head',bounce:'giggle',splash:'spray'}[kind],signal);
+    // Motion can come from Furby's own motors. Don't echo it back to the toy.
+    const voice={apple:'mouth',hug:'head',bounce:'giggle',splash:'spray',
+      tummy:'tummy',side:'side',tail:'tail',heldTail:'heldTail'}[kind];
+    if (voice) connection.toy.respond(voice,signal);
   }
   function locationChanged(title,index,length) {
     sound.location(index);
@@ -325,10 +336,13 @@ export function meadow(island,state,connection,store,showMovies,light) {
         if(parts.includes('lift'))scene.pickupOnWalk();
         return;
       }
-      if (parts.includes('mouth')) action('apple');
-      else if (parts.includes('head')||parts.includes('tummy')) action('heart');
-      else if (parts.includes('antenna')) action('bounce');
-      else if (parts.includes('lift')) action('toss');
+      if (!scene || watching || !panel.hidden) return;
+      // A pickup often includes a side grip. Choose one response per report.
+      const part=['mouth','tail','heldTail','head','tummy','antenna','inverted','lift',
+        'shake','rock','left','right','side'].find(id=>parts.includes(id));
+      const move={mouth:'apple',head:'heart',antenna:'bounce',lift:'toss'}[part];
+      if (move) return action(move);
+      if (part && scene.react(part)) report(part,selected);
     },
     pause(value) {
       if (notice.textContent && notice.textContent!==lastNotice) say(notice.textContent,5500);
