@@ -72,7 +72,11 @@ Each cottage has a family sign showing how many Furblings are at home. Look for 
 
 Follow the **Screen** tips along the trail and in **Care**. **With Furby** shows what a connected toy can do. When touch reports are available, the label changes to **Furby**. On the trail, press the tongue to feed, pat the head to hug, wiggle the antenna to bounce or lift Furby to toss your Furbling. The tips change inside each activity.
 
-Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your Furbling to a bouncy mushroom on the path. At **Rainbow Ridge**, tap the [piano](#rainbow-piano) to make a tune, or tap the rainbow or the golden star for a shower of sparkles. With reduced motion enabled, the sails and star turn a single step.
+Tap the sails at **Windmill Hill** to send petals flying. Tap a giant cap in **Mushroom Grove** to lead your Furbling to a bouncy mushroom on the path. With reduced motion enabled, the sails turn a single step.
+
+At **Rainbow Ridge**, tap a stripe to light it up and play a note, or sweep across the colours to leave a sparkling tune. Drop a Furbling onto either side of the rainbow for a slide. Furblings also take turns sliding on their own. Tap the golden star for sparkles or hold it to gather everyone for a dance party.
+
+A connected Furby lights its antenna to match the colours, sings along when its voice is free, giggles on the slide and joins the dance. **World sounds** controls the on-screen music. With reduced motion enabled, Furblings skip straight to their landing or party poses and take no automatic rides.
 
 The camera starts on **Wide**. On phones choose **Help** in the backpack, or tap **?** on larger screens, to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
 
@@ -293,7 +297,7 @@ On the main menu, **Music** takes you to the piano in World and **Entertainment*
 
 ### Rainbow piano
 
-Tap the piano at **Rainbow Ridge** or choose **Backpack → Piano** in World. Tap the rainbow keys or press **1–8** to record a tune with your Furbling. **Play back** repeats your last eight notes and **Clear** starts a new tune. Tap **World** or the scenery, or press Escape to return to the trail. Your tune stays until you clear it or reload the page. The tablet plays every note, including during Bluetooth play. The antenna follows the note Furby is singing. **Furby sings along** is on by default. Fast taps play immediately on the tablet and wait their turn on the toy. Tap **Stop** beside the waiting count to cancel the remaining vocals and keep the tune. Turn off **Furby sings along** to play the tablet sound alone at a faster pace. Some toys sing “Do” at every pitch.
+At **Rainbow Ridge**, tap the piano to the left of the rainbow or choose **Backpack → Piano** in World. Tap the rainbow keys or press **1–8** to record a tune with your Furbling. **Play back** repeats your last eight notes and **Clear** starts a new tune. Tap **World** or the scenery, or press Escape to return to the trail. Your tune stays until you clear it or reload the page. The tablet plays every note, including during Bluetooth play. The antenna follows the note Furby is singing. **Furby sings along** is on by default. Fast taps play immediately on the tablet and wait their turn on the toy. Tap **Stop** beside the waiting count to cancel the remaining vocals and keep the tune. Turn off **Furby sings along** to play the tablet sound alone at a faster pace. Some toys sing “Do” at every pitch.
 
 ![A four-note tune on the rainbow piano](docs/piano.png)
 

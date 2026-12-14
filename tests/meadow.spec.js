@@ -1261,7 +1261,7 @@ test('Music, the Rainbow Ridge keyboard and the Backpack share one piano',async(
   if (!supported) return;
   await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
   const canvas=view.locator('canvas');
-  await canvas.tap({position:{x:283,y:233}});
+  await canvas.tap({position:{x:137,y:253}});
   await expect(piano).toHaveClass(/projected/);
   await page.keyboard.press('3');
   await expect(piano.locator('#melody')).toHaveText(/Do↑ · Mi$/);

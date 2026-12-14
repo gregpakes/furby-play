@@ -568,6 +568,8 @@
 #piano .key {flex:1;min-width:0;height:clamp(64px,17vh,150px);padding:0;align-items:center;
   border-radius:10px;font:600 clamp(14px,3.8vmin,34px) Fredoka,sans-serif}
 #piano .key::before {content:none}
+/* Wait for the orbit to settle before putting labels over the 3D keys. */
+body:has(#meadow[data-ready].atPiano) #piano:not(.projected) #keys {visibility:hidden}
 #piano.projected .key {background:transparent;height:100%;box-shadow:none;outline:none;transform:none;
   color:white;text-shadow:0 2px 2px #291353ac,0 0 5px #29135380}
 #piano.projected .key:focus-visible {box-shadow:inset 0 0 0 4px white}

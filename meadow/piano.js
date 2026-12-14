@@ -1,12 +1,16 @@
+import { Vector3, MathUtils } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { ridgeX, trail } from './trail.js';
+import { pianoX, pianoZ, pianoYaw, trail } from './trail.js';
 
-// A sloping keyboard below the star at Rainbow Ridge. The touch targets
+// A sloping keyboard beside the arch at Rainbow Ridge. The touch targets
 // use the same two edges as the key tops, including perspective on phones.
 export function rainbowPiano(scene,kit,project,fitKeys) {
   const {group,part,round,star}=kit;
-  const x=ridgeX,z=trail(x)-3.95;
-  const piano=group(scene,x,0,z);
+  const x=pianoX,y=.25,z=pianoZ;
+  const piano=group(scene,x,y,z);
+  piano.rotation.y=pianoYaw;
+  const local=new Vector3(),target=new Vector3();
+  const world=(u,h,d)=>piano.localToWorld(local.set(u,h,d));
   const casework=new RoundedBoxGeometry(1,1,1,2,.12);
   const deck=group(piano,0,1.28,0);
   const angle=.51;
@@ -44,9 +48,10 @@ export function rainbowPiano(scene,kit,project,fitKeys) {
   part(note,casework,0xffec48,.052,.29,0,.081,.62,.08,true);
   part(note,round,0xffec48,.156,.521,0,.084,.18,.064,true).rotation.z=.92;
   note.visible=false;
-  const seat={x,y:1.9,d:-5.35,seatHeight:1.91,seated:true,size:1.02,action:'idle',
-    time:0,hop:0,yaw:0,roll:0,blink:0,squash:0};
-  let active=-1,age=1,resize=true;
+  const perch=world(0,1.9,-1.4);
+  const seat={x:perch.x,y:perch.y,d:perch.z-trail(perch.x),seatHeight:perch.y+.01,seated:true,size:1.02,action:'idle',
+    time:0,hop:0,yaw:pianoYaw,roll:0,blink:0,squash:0};
+  let active=-1,age=1,resize=true,progress=0;
   function strike(i) {
     active=i;
     age=0;
@@ -57,13 +62,27 @@ export function rainbowPiano(scene,kit,project,fitKeys) {
   }
   function update(camera,dt,quiet) {
     const depth=Math.max(8.6,11.15/camera.aspect);
-    camera.position.set(x,1.6+depth*.296,z+depth);
-    camera.lookAt(x,1.6+depth*.052,z);
+    // Start with this frame's trail camera. Sweep around the fixed instrument
+    // while moving in, finishing on its centreline at every aspect ratio.
+    progress=quiet?1:Math.min(1,progress+dt/.82);
+    const zoom=MathUtils.smoothstep(progress,0,1);
+    const eye=camera.position;
+    const bearing=Math.atan2(eye.x-x,eye.z-z);
+    const distance=Math.hypot(eye.x-x,eye.z-z);
+    camera.getWorldDirection(target).multiplyScalar(distance).add(eye);
+    target.lerp(world(0,1.6+depth*.052,0),zoom);
+    const angleToPiano=MathUtils.lerp(bearing,pianoYaw,zoom);
+    const radius=MathUtils.lerp(distance,depth,zoom);
+    eye.set(x+radius*Math.sin(angleToPiano),MathUtils.lerp(eye.y,y+1.6+depth*.296,zoom),z+radius*Math.cos(angleToPiano));
+    camera.lookAt(target);
     camera.updateMatrixWorld();
-    if(resize) {
+    if(resize && zoom===1) {
       // Include the short vertical lip so a tap on the front still plays.
-      const edge=(d,h)=>project(x+2.8,deck.position.y+h*Math.cos(angle)-d*Math.sin(angle),
-        z+h*Math.sin(angle)+d*Math.cos(angle));
+      const edge=(d,h)=>{
+        const point=world(2.8,deck.position.y+h*Math.cos(angle)-d*Math.sin(angle),
+          h*Math.sin(angle)+d*Math.cos(angle));
+        return project(point.x,point.y,point.z);
+      };
       fitKeys(edge(-.885,.375),edge(.885,.025));
       resize=false;
     }
@@ -71,17 +90,18 @@ export function rainbowPiano(scene,kit,project,fitKeys) {
     const lift=hit && !quiet?Math.sin(Math.PI*Math.min(1,age/.45)):0;
     seat.time+=dt;
     seat.delighted=Number(hit);
-    seat.y=1.9+.22*lift;
+    seat.y=y+1.9+.22*lift;
     seat.roll=(active-3.5)*.05*lift;
     note.visible=hit && !quiet;
     note.position.set((active<4?-1:1)*(1.12+age),2.88+age*2.4,-.71);
     note.rotation.z=.23*Math.cos(9*age);
     note.scale.setScalar(1.32*lift);
     age+=dt;
+    return zoom;
   }
   return {seat,update,strike,
     hit:ray=>ray.intersectObject(piano).length>0,
     resize(){resize=true;},
-    reset(){resize=true;strike(-1);note.visible=false;}
+    reset(){progress=0;resize=true;strike(-1);note.visible=false;}
   };
 }

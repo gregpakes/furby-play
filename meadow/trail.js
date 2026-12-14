@@ -10,6 +10,7 @@ export const trail=x=>{
 };
 export const level=x=>.36*Math.sin(x*.25)+.16*Math.cos(x*.53);
 export const millX=-47-extraTrail, theatreX=-24-extraTrail, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, eggX=76.5, bathX=90, ridgeX=110;
+export const pianoX=ridgeX-9.05, pianoZ=trail(pianoX)-5.65, pianoYaw=.62;
 export const bathZ=trail(bathX)-6.8, bathBase=.94;
 export const libraryX=theatreX/2, libraryZ=-8.2, libraryBase=.54;
 export const toiletZ=-16, toiletBase=1.65;
@@ -21,6 +22,10 @@ function entrance(x) {
   if (x===toiletX) return [-2,-4,-6,-8,-10,-12,-14].map(d=>[toiletPath(d),d]);
   if (chain.has(x)) return [[x-1.5,.5]];
   if (x===cannonX) return [[x-2.08,-1.54]];
+  if (x===pianoX) {
+    const front=x+2.25*Math.sin(pianoYaw);
+    return [[front,pianoZ+2.25*Math.cos(pianoYaw)-trail(front)]];
+  }
   if (x===libraryX) return [[x,libraryZ+1.7-trail(x)]];
   if (x===theatreX) return [[x,-2.9]];
   return [[x,-2.65]];
@@ -48,6 +53,9 @@ export const terrain=(x,z)=>{
   // Keep the porcelain level on a grassy shelf above the jetty.
   const shelf=clamp((10-Math.hypot(x-toiletX,z-toiletZ))/5,0,1);
   h+=(toiletBase-h)*shelf*shelf*(3-2*shelf);
+  // Level the hillside under the angled keyboard, clear of the trail.
+  const piano=clamp(5.2-Math.hypot(x-pianoX,z-pianoZ),0,1)*clamp(-depth-2,0,1);
+  h+=(.26-h)*piano;
   const tiles=clamp((6.6-Math.hypot(x-bathX,z-bathZ))/2.6,0,1);
   h+=(bathBase-h)*tiles*tiles*(3-2*tiles);
   return h+(-.94-h)*clamp((1.32-shore(x,z))/.53,0,1);
@@ -64,7 +72,7 @@ export const pathFloor=(x,d)=>x>=jetty[0] && x<=jetty[1] && Math.abs(d)<=2.16?
 export const pathWidth=x=>2.42+1.18*Math.cos(x*.31)**4;
 // Friends can leave the painted track on both sides. Bend the far edge
 // around solid scenery so they can still be picked up in the clearings.
-const obstacles=[[millX,4], [theatreX,7.6], [libraryX,4.3], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [eggX,3], [bathX,4.5], [ridgeX,6.7]];
+const obstacles=[[millX,4], [theatreX,7.6], [libraryX,4.3], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [eggX,3], [bathX,4.5], [pianoX,3.4], [ridgeX,6.7]];
 export function laneAt(x,d) {
   if(x>=jetty[0] && x<=jetty[1])return clamp(d,-1.75,1.77);
   let back=7.8;
@@ -118,10 +126,30 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     returnTo=null;
     goal={x:bounds(x),d:laneAt(x,d),kind};
     if (kind!=='wander' && kind!=='aside') home=goal.x;
-    wandering=kind==='wander' || kind==='aside' || kind==='join';
+    wandering=kind==='wander' || kind==='aside' || kind==='join' || kind==='dance' || kind==='slide';
     p.action='walking';
     p.look=0;
     p.roll=0;
+  }
+  function poseAtRidge(x,d,action) {
+    rest();
+    home=p.x=x;
+    p.d=d;
+    p.y=floor(x,d);
+    p.wet=false;
+    p.yaw=facing=p.hop=p.roll=p.squash=p.look=0;
+    p.action=action;
+  }
+  function finishPose() {
+    if(p.action==='sliding' || p.action==='dancing' || p.action==='ready') {
+      rest();
+      p.delighted=.82;
+      p.hop=.46;
+      p.squash=.21;
+    } else if(goal?.kind==='dance'||goal?.kind==='slide') {
+      home=p.x;
+      rest();
+    }
   }
   function journey(x,leaving,quiet,done) {
     const path=entrance(x);
@@ -244,6 +272,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
       p.yaw+=Math.atan2(Math.sin(angle),Math.cos(angle))*(quiet?1:1-Math.exp(-dt*13));
       return;
     }
+    if (p.action==='sliding' || p.action==='dancing' || p.action==='ready')return;
     if (p.action==='held') {
       // A quick response under drag and a looser pendulum once the
       // pointer stops. Retain angular velocity through direction changes.
@@ -307,6 +336,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
         let speed=Math.abs(dx)>10?7:3.35;
         if (goal.kind==='wander') speed=1.05;
         if (arriving || goal.kind==='rest' || goal.kind==='call' || goal.kind==='join') speed=8;
+        if (goal.kind==='dance'||goal.kind==='slide')speed=Math.max(6,Math.abs(dx)*3.8);
         if (goal.path) speed=Math.max(goal.place===toiletX?6.4:3.45,Math.abs(dx)*3.6);
         const move=Math.min(length,dt*speed);
         if (length>.02) {
@@ -319,6 +349,8 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
         } else {
           const {kind,place,done}=goal;
           rest();
+          if (kind==='dance')poseAtRidge(p.x,p.d,'dancing');
+          if (kind==='slide')poseAtRidge(p.x,p.d,'ready');
           if (kind==='approach') {
             facing=Math.PI;
             if (place===millX || place===ridgeX) {
@@ -358,5 +390,5 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     const turn=facing-p.yaw;
     p.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7.5));
   }
-  return {p,step,greet,feed,walk,settle,journey,cancelJourney,hold,launch,notice,get destination(){return goal?.kind;}};
+  return {p,step,greet,feed,walk,settle,poseAtRidge,finishPose,journey,cancelJourney,hold,launch,notice,get destination(){return goal?.kind;}};
 }
