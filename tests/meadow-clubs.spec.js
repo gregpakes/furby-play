@@ -181,6 +181,9 @@ test('cast at Lily Pond, miss a bite and reel three fish for the upgraded reward
   }
   await expect(guide).toContainText('+2 fruit');
   await page.keyboard.press('Space');
+  await expect(guide.locator('button')).toBeHidden();
+  await page.clock.fastForward(1200);
+  await expect(guide.locator('button')).toContainText('Fish again');
   await page.reload();
   expect(await saved(page)).toMatchObject({wins:{fishing:1},stars:3,village:{
     levels:{fishing:2},bag:{fruit:2},trips:{}

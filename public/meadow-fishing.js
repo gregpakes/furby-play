@@ -45,6 +45,15 @@ export function meadowFishing(state,scene,sound,hint,save){
     });
     hint('Land it!',score()+' · Tap the ring',reel);
   }
+  function celebrate(title){
+    // Let the last tap finish before putting Replay under the same finger.
+    set('won',1100,()=>{
+      advance=null;
+      hint(title,'Fish again ›',start);
+    });
+    sound.cue('prize');
+    hint(title);
+  }
   function reel(){
     if(remaining!==undefined)return;
     if(phase==='bite'){
@@ -60,14 +69,12 @@ export function meadowFishing(state,scene,sound,hint,save){
       sound.cue('shine');
       hint('Caught one!',score());
     } else {
-      set('won');
-      sound.cue('prize');
-      if(guest)return hint('3/3 fish with '+guest.name+'!','Fish again ›',start);
+      if(guest)return celebrate('3/3 fish with '+guest.name+'!');
       const bag=state.village.bag,before=bag.fruit;
       const stars=careFor(state,'fishing',undefined,slot);
       bag.fruit=Math.min(9999,bag.fruit+level-1);
       save();
-      hint('3/3 fish! +'+stars+' ★ · +'+(bag.fruit-before)+' fruit','Fish again ›',start);
+      celebrate('3/3 fish! +'+stars+' ★ · +'+(bag.fruit-before)+' fruit');
     }
   }
   function start(){
@@ -81,7 +88,7 @@ export function meadowFishing(state,scene,sound,hint,save){
   return {
     get active(){return !!phase;},
     play(friend){
-      if(phase && phase!=='won')return reel();
+      if(phase && (phase!=='won' || advance))return reel();
       guest=friend && friend.slot===undefined?friend:null;
       slot=friend?.slot ?? state.active;
       start();
