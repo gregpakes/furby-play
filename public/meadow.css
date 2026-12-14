@@ -25,15 +25,8 @@
 #meadow .meadowRoute button {background:none;border:none;box-shadow:none;color:#8042c7;height:44px;width:44px}
 #meadow .meadowRoute button:disabled {opacity:.25}
 #meadow strong {font-weight:600;white-space:nowrap}
-.meadowActions {bottom:max(var(--gap),env(safe-area-inset-bottom))}
-.meadowActions>div {display:flex;gap:calc(var(--gap)*.66)}
+.meadowActions {bottom:max(var(--gap),env(safe-area-inset-bottom));right:auto;gap:calc(var(--gap)*.66)}
 #meadow .meadowActions button {width:var(--unit);height:var(--unit);border-radius:40%}
-#meadow [data-meadow=apple] {touch-action:none;cursor:grab}
-#meadow [data-meadow=apple]:active {cursor:grabbing}
-#meadow .meadowActions div+div button {color:#6a3244;background:linear-gradient(#fffcd4,#ffce5f)}
-#meadow .meadowActions div+div button:nth-child(2) {background:linear-gradient(#d7ffff,#66d6ff)}
-#meadow .meadowActions div+div button:last-child {background:linear-gradient(#fff0ff,#ff98d1)}
-#meadow .meadowActions div+div svg {stroke-width:1.45;width:72%;height:72%}
 #meadow [data-meadow=help]{position:absolute;top:calc(2*var(--gap) + var(--unit));right:var(--gap);width:44px;font-size:25px}
 #meadow [role=status]:not(:empty) {position:absolute;left:50%;bottom:calc(2*var(--gap) + var(--unit));transform:translateX(-50%);
  pointer-events:none;color:#57351d;background:#fff7dbee;border:3px solid white;border-radius:30px;box-shadow:var(--shade);
@@ -312,7 +305,7 @@
 @media (max-width:600px), (max-width:1000px) and (max-height:500px) {
   #meadow .meadowRoute,#meadow .meadowPick,#meadow output,#worldHome span,
   #meadow [data-meadow=movies],#meadow [data-meadow=help],
-  #meadow .meadowActions [data-meadow]:not([data-meadow=apple]) {display:none}
+  #meadow .meadowActions [data-meadow] {display:none}
   #meadow .meadowBar>#worldHome {padding:0;width:44px;height:44px}
   #meadow #connect {font-size:14px;height:44px}
   #meadow .meadowActions button {width:48px;height:48px}

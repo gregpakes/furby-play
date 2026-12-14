@@ -9,6 +9,11 @@ export const updates = `
       Tap the building with the book roof to search the Furbish <b>Dictionary</b> or try a round of <b>Practice</b>.
     </div>
   </section>
+  <section>${petArt(3)}
+    <div><h4>More room to explore</h4>
+      The bottom right of <b>World</b> is clear for swiping. Drag an apple from the tree in <b>Apple Orchard</b> to a friend, or open the <b>Backpack</b> for <b>Hug</b> and <b>Bounce</b>.
+    </div>
+  </section>
   <section>${petArt(0)}
     <div><h4>Find your friend on the way</h4>
       In <b>World</b>, <b>Find friend</b> follows a walk without stopping it, and <b>Escape</b> cancels the next stop even as the camera pulls back.
@@ -34,12 +39,6 @@ export const updates = `
   <section>${petArt(0)}
     <div><h4>Stay on the trail</h4>
       Everything in the <b>Backpack</b> now works inside <b>World</b>. For care, trips, friends and stickers, choose <b>Play &amp; care</b> on <b>Home</b>.
-    </div>
-  </section>
-  <section>${landmark('tree')}
-    <div><h4>More room to explore</h4>
-      On a phone, swipe through <b>World</b> with just four buttons around the edges.
-      Open the backpack for your stars, the place arrows, friend controls, TV and Help.
     </div>
   </section>
   <section>${petArt(1)}

@@ -8,7 +8,7 @@ Both welcome choices take you to the [main menu](https://furby-play.com/#home). 
 
 ![Furby Play main menu with World, Remote, Music, Entertainment, Games and Library](docs/home.webp)
 
-In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. On phones the only other buttons on the trail are **Home**, the backpack and the draggable apple. The **Backpack** opens over the current scene. Use it to switch friends, see your stars and move between places. You can also jump straight to the Library or Movie Theatre. Every control keeps you in World.
+In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. The **Backpack** at the bottom left opens over the current scene. Use it to switch friends, see your stars, move between places or open the Library or Movie Theatre. Every control keeps you in World.
 
 On the main menu, choose **Play & care** for **Play**, **Care**, **Trips**, **Friends** and **Stickers**. Tap **Games** for the games library. These activities share the same progress with World.
 
@@ -64,7 +64,7 @@ Open **World** and swipe sideways to explore nine places from Windmill Hill to R
 
 ![Pip, Poppy and Splash by the apple tree in World](docs/meadow-3d.webp)
 
-![Phone view with Home and Connect Furby above the trail and the backpack and apple below](docs/world-phone.webp)
+![Phone view with Home and Connect Furby above the trail and the backpack at the bottom left](docs/world-phone.webp)
 
 Friends from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
@@ -86,7 +86,7 @@ Tap a friend or the name in the backpack on phones, or below **Home** on larger 
 
 Tap the path to walk or tap your friend for a hug. Lift a friend by either ear. Move slowly for a gentle sway or sweep sideways and reverse direction for a bigger swing. Let go to drop them or flick to throw. Try the mushroom to the right of the apple tree for a series of bounces into Lily Pond. Picking an apple, hugging and splashing update the care meters in **Home → Play & care**. Tap **Home → Play & care → Trips** to send a helper or repair a club.
 
-Drag fruit from the tree in **Apple Orchard** or from the apple button anywhere on the trail. Hold it over a friend until they look up, then let go. Drag away to cancel. Tapping the button still sends the selected friend to the tree.
+Tap the tree in **Apple Orchard** to send your selected friend for a snack. You can also drag an apple from a branch, hold it over a friend until they look up and let go. Drag away to cancel. For a quick **Hug** or **Bounce** anywhere on the trail, open the **Backpack**.
 
 Past the jetty at **Lily Pond**, follow the pink path to the **Toilet** or move one stop further to the **Food Cannon**. Tap a treat or drag it into the opening. When the camera tilts up, pull the red handle down the spring and release. You can also tap the handle. A short pull springs back. Watch the fullness meter and see how your friend reacts to a favourite or a food they dislike.
 
