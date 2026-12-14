@@ -1428,11 +1428,11 @@ test('Toy gestures return to play from a landmark without interrupting the trip'
 test('send friends away and bring them back without changing who gets care or plays catch',async({page})=>{
   await page.addInitScript(()=>{ Math.random=()=>0; });
   await openGarden(page);
-  const friends = page.locator('.worldTabs [data-tab=friends]');
+  const friends = page.locator('.gardenFoot .openCottages');
   const home = page.locator('.worldTabs [data-tab=play]');
   await page.locator('[data-move=catch]').tap();
   await friends.tap();
-  await page.getByRole('button',{name:'Send away · Mochi'}).tap();
+  await page.getByRole('button',{name:'Send home · Mochi'}).tap();
   await expect(page.locator('[data-friend="1"]')).toBeDisabled();
   await home.tap();
   await expect(page.locator('.buddy span')).toHaveText(['Pip','Fin']);
@@ -1442,7 +1442,7 @@ test('send friends away and bring them back without changing who gets care or pl
   await page.clock.runFor(1100);
   await expect(page.locator('.bubble')).toHaveText('Pip caught it!');
   await friends.tap();
-  await page.getByRole('button',{name:'Send away · Pip'}).tap();
+  await page.getByRole('button',{name:'Send home · Pip'}).tap();
   await expect(page.locator('#nickname')).toHaveValue('Fin');
   await expect(page.locator('[data-visit="2"]')).toBeDisabled();
   await page.reload();
@@ -1457,7 +1457,7 @@ test('send friends away and bring them back without changing who gets care or pl
   await expect(page.locator('.spectator #coat2')).toHaveCount(1);
   await page.goto('/#play');
   await friends.tap();
-  await page.getByRole('button',{name:'Bring in · Mochi'}).tap();
+  await page.getByRole('button',{name:'Call out · Mochi'}).tap();
   await home.tap();
   await expect(page.locator('.buddy span')).toHaveText(['Mochi','Fin']);
   await expect(page.locator('.name')).toContainText('Fin');
@@ -2950,7 +2950,7 @@ test('trip discoveries speak once with conversations on and keep quiet after lea
   expect(await treasure()).toHaveLength(1);
   await tap('[data-task=collect]');
   await tap('[data-task=send]');
-  await tap('.worldTabs [data-tab=friends]');
+  await tap('.worldTabs [data-tab=stickers]');
   await page.clock.runFor(15000);
   expect(await treasure()).toHaveLength(1);
   await tap('.worldTabs [data-tab=trips]');
