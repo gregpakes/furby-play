@@ -69,7 +69,13 @@ async function mockBluetooth(page) {
   await page.goto('/#remote');
   await page.getByRole('button', {name:'Connect Furby'}).tap();
   await expect(page.locator('#status')).toHaveText('Connected');
+  // The dialog's close handler refreshes the active screen. Let it finish
+  // before a test opens the garden and sends the first sensor report.
+  await page.locator('#firstHello').evaluate(dialog=>{
+    dialog.addEventListener('close',()=>window.helloClosed=true,{once:true});
+  });
   await page.locator('#startPlay').tap();
+  await page.waitForFunction(()=>window.helloClosed);
 }
 
 test('first visit guides pairing, demonstrates both directions and skips the intro on return',async({page})=>{
@@ -1324,7 +1330,7 @@ test('dictionary works without Bluetooth and speaks only the requested name on t
   await mockBluetooth(page);
   const book=page.getByRole('region',{name:'Furbish dictionary'});
   const field=book.getByRole('searchbox');
-  await page.locator('[data-page=furbish]').tap();
+  await page.locator('[data-page=library]').tap();
   await field.fill('noo lah');
   await expect(book.getByText('Friend',{exact:true})).toBeVisible();
   await field.fill('ahbay');
@@ -1337,7 +1343,7 @@ test('dictionary works without Bluetooth and speaks only the requested name on t
   await page.goto('/#play');
   await expect(book).toBeHidden();
 
-  await page.locator('[data-page=furbish]').tap();
+  await page.locator('[data-page=library]').tap();
   await page.evaluate(()=>report([33,0,32]));
   await expect(page.locator('#stars')).toContainText('0');
   await field.fill('extra sprinkles');
@@ -1346,7 +1352,7 @@ test('dictionary works without Bluetooth and speaks only the requested name on t
 
   await page.goto('/#play');
   await page.locator('#connect').tap();
-  await page.locator('[data-page=furbish]').tap();
+  await page.locator('[data-page=library]').tap();
   await expect(book.getByText('Way-Toh')).toBeVisible();
   await expect(book.locator('[data-recording]')).toHaveCount(0);
   await field.fill('');
@@ -1850,7 +1856,7 @@ test('conversations stay out of music, activities, care, dialogs and hidden tabs
   await tap('[data-mode=game]');
   await quiet();
 
-  await tap('[data-page=furbish]');
+  await tap('[data-page=library]');
   await quiet();
 
   await page.goto('/#play');
@@ -2034,10 +2040,18 @@ for (const exit of ['world','background','disconnect']) {
   });
 }
 
-test('Furbish examples play the requested line, not the name, and wait for the speaker',async({page})=>{
+async function openSpeakingLibrary(page) {
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install();
   await mockBluetooth(page);
-  await page.locator('[data-page=furbish]').tap();
+  // A slow first WebGL frame must not consume the clue before the test
+  // can answer it. Advance the toy clock only with runFor below.
+  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+500)));
+  await page.locator('[data-page=library]').tap();
+}
+
+test('Furbish examples play the requested line, not the name, and wait for the speaker',async({page})=>{
+  await openSpeakingLibrary(page);
   const book=page.locator('#dictionary');
   await expect(book.locator('[data-example]')).toHaveCount(12);
   await book.getByRole('searchbox').fill('ah tah');
@@ -2062,9 +2076,7 @@ test('Furbish examples play the requested line, not the name, and wait for the s
 });
 
 test('Furbish practice replays, lets you retry and queues one praise after the clue',async({page})=>{
-  await page.clock.install();
-  await mockBluetooth(page);
-  await page.locator('[data-page=furbish]').tap();
+  await openSpeakingLibrary(page);
   await page.locator('[data-filter=Practice]').tap();
   await page.clock.runFor(100);
   const clue=[39,3,1,5];
@@ -2094,13 +2106,11 @@ test('Furbish practice replays, lets you retry and queues one praise after the c
 
 for(const exit of ['close','hidden','disconnect']) {
   test('Furbish practice drops pending praise on '+exit,async({page})=>{
-    await page.clock.install();
-    await mockBluetooth(page);
-    await page.locator('[data-page=furbish]').tap();
+    await openSpeakingLibrary(page);
     await page.locator('[data-filter=Practice]').tap();
     await page.clock.runFor(100);
     await page.getByRole('button',{name:'Friend',exact:true}).tap();
-    if (exit==='close') await page.locator('[data-page=remote]').tap();
+    if (exit==='close') await page.locator('#leaveLibrary').tap();
     if (exit==='hidden') await page.evaluate(()=>{
       Object.defineProperty(document,'hidden',{value:true});
       document.dispatchEvent(new Event('visibilitychange'));
@@ -2638,10 +2648,12 @@ test('Movie Theatre keeps the opening reaction when the download beats the pack 
   await mockBluetooth(page);
   await mockMovies(page);
   await page.locator('#primary [data-page=entertainment]').tap();
+  // Keep the three-second scan deadline under test control while WebKit renders.
+  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+1000)));
   await page.getByRole('button',{name:'Movie Theatre'}).tap();
   await page.clock.runFor(100);
   await page.getByRole('button',{name:'Play Just Like Fire'}).tap();
-  await page.clock.runFor(100);
+  await expect(page.locator('.loadingFilm')).toContainText('Checking');
   expect(await page.evaluate(()=>moviesRequested.length)).toBe(1);
   const reactions=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19));
   expect(await reactions()).toEqual([]);

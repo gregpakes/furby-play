@@ -1,7 +1,7 @@
 // Short synthesised voices and foley, all on the app's existing audio clock.
 // Disconnecting the meadow bus also silences notes scheduled ahead of time.
 export function meadowSound(enableSound,connection) {
-  let ctx,bus,noise,timer,place=2,phrase=0,enabled=true,paused=false;
+  let ctx,bus,noise,timer,place=3,phrase=0,enabled=true,paused=false;
   const key='furby.meadow.sound';
   try {enabled=localStorage.getItem(key)!=='off';} catch { /* Session only. */ }
   function silence() {
@@ -62,12 +62,13 @@ export function meadowSound(enableSound,connection) {
     if(!document.hidden && connection.state==='preview' && ctx.state==='running') {
       // Leave space between phrases. The pond has bubbling water, the hills
       // have birdsong, and the theatre has its own audio.
-      if(place===4) {
+      if(place===5) {
         note(0,.62,660,1300,.065,'noise');
         for(let i=0;i<5;i++)note(.12*i,.14,310+Math.random()*300,1290,.043);
       } else if(phrase++%2===0) {
-        const tunes=[[392,494,587,784],[440,523,659,523],[523,659,784,659,587],
-          [587,784,988,880],[392,523,587],[494,587,740,587],[523,659,784,1046],[587,740,880,1175],[659,784,988,1175,784]];
+        const tunes=[[392,494,587,784],[440,523,659,523],[523,392,494,587,523],[523,659,784,659,587],
+          [587,784,988,880],[392,523,587],[494,587,740,587],[523,659,784,1046],[587,740,880,1175],
+          [523,698,880,698],[659,784,988,1175,784]];
         bells(tunes[place],.26,.039);
       } else {
         for(const i of [0,1,3])note(.16*i,.19,1330+Math.random()*220,2410,.025);

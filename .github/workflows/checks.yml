@@ -7,20 +7,44 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   verify:
-    name: Test and dry run
+    name: Node tests and dry run
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - &checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      - &setup-node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: '22.21.1'
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: npx playwright install --with-deps --only-shell chromium webkit
-      - run: npm test
+      - run: npm run test:unit
+
+  browsers:
+    name: Playwright ${{ matrix.shard }}/${{ strategy.job-total }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    container:
+      # Keep the preinstalled browsers in sync with Playwright in package-lock.json.
+      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      options: --shm-size=2g
+    steps:
+      - *checkout
+      - *setup-node
+      - run: npm ci
+      # Mix consecutive WebGL tests with lighter cases in a reproducible order.
+      - run: npx playwright test --fully-parallel --shuffle=1 --shard=${{ matrix.shard }}/${{ strategy.job-total }}

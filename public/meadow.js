@@ -16,6 +16,7 @@ import { showActions } from './action-hints.js';
 const trailActions={
   'Windmill Hill':['Tap the sails','Pat the head to hug'],
   'Movie Theatre':['Tap the TV','Pat the head to hug'],
+  'Library':['Tap the Library to read','Pat the head to hug'],
   'Apple Orchard':['Drag an apple to a friend','Press the tongue to feed'],
   'Mushroom Grove':['Tap a mushroom','Wiggle the antenna to bounce'],
   'Lily Pond':['Tap the water to swim','Lift to toss your friend'],
@@ -27,6 +28,7 @@ const trailActions={
 };
 
 const paths={
+  library:'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" fill="#fffcde"/>',
   movies:'<path d="M2 6h20v14H2z" fill="#38d7ee"/><path d="m10 10 5 3-5 3z" fill="white"/><path d="m9 6-3-4m9 4 3-4"/>',
   home:'<path d="m2 11 10-9 10 9m-18-1v11h6v-7h4v7h6V10"/>',
   bag:'<g stroke="#63287b" stroke-width="1.65"><path d="M9 7V5a3 3 0 1 1 6 0v2" fill="#ffe79a"/><rect x="2" y="12" width="20" height="9" rx="3" fill="#ff954d"/><rect x="4.3" y="5" width="15.4" height="17" rx="5" fill="#ffcb47"/><rect x="7" y="13" width="10" height="6.5" rx="2" fill="#ff748d"/><path d="M10 9h4"/></g>',
@@ -56,7 +58,7 @@ const reactions={
   rock:'feels sleepy…',shake:'wobbles!'
 };
 
-export function meadow(island,state,connection,persist,showMovies,light) {
+export function meadow(island,state,connection,persist,showMovies,light,{showLibrary,startAtLibrary,onLibraryExit}) {
   const slots=gardenFriends(state).filter(i=>i!==state.active);
   const cast=[state.active,...slots].map(slot=>{
     const {name,kind}=state.pets[slot];
@@ -155,6 +157,7 @@ export function meadow(island,state,connection,persist,showMovies,light) {
       <p>At the Food Cannon, tap Apple and tap the red handle for a quick meal. With other treats, finish the game first.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furby go, then flush to earn Egglets.</p>
       <p>Bounce from a mushroom into Lily Pond to earn Egglets. Tap the Egglet count to visit the Egg Machine. Spend ${eggCost} Egglets, lay the egg and tap the shell three times.</p>
+      <p>One stop left of Apple Orchard, tap the Library to look up Furbish words and try Practice.</p>
       <p>Past the Egg Machine, tap the shower at the Cleaning Station. Turn the dial, rub in shampoo, scrub with the toothbrush and aim the hairdryer. Keep the real Furby dry.</p>
       <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
       <p>Tap the name to switch friends. Use Find to locate them or Call to gather everyone. Guests don’t earn stars or Egglets.</p>
@@ -164,6 +167,7 @@ export function meadow(island,state,connection,persist,showMovies,light) {
         <button data-meadow="close">Let’s play!</button>
       </div>
     </div>
+    ${control('library','Library')}
     ${control('movies','Movie Theatre')}
     <button data-meadow="exitMovies">${icon('left')} World</button>
     ${control('restore','Show buttons')}
@@ -288,6 +292,33 @@ export function meadow(island,state,connection,persist,showMovies,light) {
     }
     scene.welcome(index,joined);
   },signal);
+  const leaveLibrary=document.getElementById('leaveLibrary');
+  let reading=false;
+  function openLibrary() {
+    if (reading || watching || counter.active || loo.active || hatchery.active || profile.active || !station.hidden || !panel.hidden) return;
+    reading=true;
+    // Direct links can open and close before the renderer has loaded.
+    if (!scene) startAtLibrary=true;
+    if (scene) hint.textContent='';
+    sound.pause(true);
+    scene?.library(true);
+    leaveLibrary.parentElement.append(connect);
+    showLibrary(true);
+    root.inert=true;
+    leaveLibrary.focus({preventScroll:true});
+  }
+  function closeLibrary() {
+    reading=false;
+    root.inert=false;
+    root.querySelector('.meadowBar').append(connect);
+    showLibrary(false);
+    if (location.hash==='#library' || location.hash==='#furbish') history.replaceState(null,'','#world');
+    scene?.library(false);
+    sound.pause(paused);
+    canvas.focus({preventScroll:true});
+    onLibraryExit();
+  }
+  leaveLibrary.addEventListener('click',closeLibrary,{signal});
   const cinema=document.getElementById('cinema');
   const playing=new MutationObserver(()=>scene?.playing(cinema.classList.contains('dancing')));
   const bill=cinema.querySelector('.bill');
@@ -424,7 +455,7 @@ export function meadow(island,state,connection,persist,showMovies,light) {
     enter();
   }
   function action(id) {
-    if(loo.active || hatchery.active || !station.hidden || profile.active)return;
+    if(reading || loo.active || hatchery.active || !station.hidden || profile.active)return;
     if(counter.active)return;
     if (watching) return id==='exitMovies' && movies(false);
     if(id!=='clubs' && id!=='cycle')clubs.dismiss();
@@ -484,6 +515,10 @@ export function meadow(island,state,connection,persist,showMovies,light) {
   };
   window.addEventListener('keydown',e=>{
     if (paused || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (reading) {
+      if (e.key==='Escape') {e.preventDefault();closeLibrary();}
+      return;
+    }
     if (profile.active) {
       if (e.key==='Escape') profile.close();
       return;
@@ -524,7 +559,7 @@ export function meadow(island,state,connection,persist,showMovies,light) {
     if (e.key==='Escape' && root.classList.contains('meadowClear')) return action('restore');
     if (e.key==='Escape' && !panel.hidden) return help(false);
     if (e.key==='Escape' && scene?.travelling) return action('cancel');
-    const id={k:'cycle',ArrowLeft:'left',ArrowRight:'right',a:'apple',l:'cannon',u:'toilet',e:'eggs',w:'bath',b:'bounce',p:'pond',f:'find',c:'call',h:'heart',i:'inspect',t:'toss',n:'next'}[e.key];
+    const id={k:'cycle',ArrowLeft:'left',ArrowRight:'right',a:'apple',r:'library',l:'cannon',u:'toilet',e:'eggs',w:'bath',b:'bounce',p:'pond',f:'find',c:'call',h:'heart',i:'inspect',t:'toss',n:'next'}[e.key];
     if (id && !e.repeat) {e.preventDefault();sound.start();action(id);}
   },{signal,capture:true});
   canvas.addEventListener('webglcontextlost',unavailable,{signal,once:true});
@@ -532,10 +567,11 @@ export function meadow(island,state,connection,persist,showMovies,light) {
   controls.addEventListener('pointerdown',()=>{hint.textContent='';},{signal});
   // Change the version when the interface between World and the cached
   // renderer changes. This version includes the club stages and upgrade animations.
-  import('./meadow.min.js?v=7').then(({start})=>{
+  import('./meadow.min.js?v=8').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
-      report,locationChanged,travelChanged:trailHints,selectionChanged,view,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
+      startAtLibrary,reading,openLibrary,report,locationChanged,travelChanged:trailHints,selectionChanged,view,
+      openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       village:state.village,visits:clubs,
       openFriend(){hint.textContent='';profile.open(cast[selected],selected);},
@@ -554,12 +590,15 @@ export function meadow(island,state,connection,persist,showMovies,light) {
     balance.disabled=false;
     root.querySelector('#worldMenuButton').disabled=false;
     scene.pause(paused || !panel.hidden);
-    say(notice.textContent,3600);
+    if (reading) hint.textContent='';
+    else say(notice.textContent,3600);
   }).catch(error=>{console.error(error);unavailable();});
   return {
-    get inActivity() { return profile.active || clubs.games.active || clubs.fishing.active || watching || counter.active || loo.active || hatchery.active || !station.hidden || !!scene?.travelling; },
+    openLibrary,
+    get reading(){return reading;},
+    get inActivity() { return reading || clubs.games.active || clubs.fishing.active || profile.active || watching || counter.active || loo.active || hatchery.active || !station.hidden || !!scene?.travelling; },
     touch(parts,antenna) {
-      if(paused)return;
+      if(paused || reading)return;
       if(profile.active)return profile.touch(parts);
       if(!station.hidden)return bath?.touch(parts,antenna);
       if(counter.active)return counter.touch(parts);
@@ -597,10 +636,11 @@ export function meadow(island,state,connection,persist,showMovies,light) {
       clubs.fishing.pause(value);
       if(value)clubs.games.release();
       hatchery.pause(value);
-      sound.pause(value || !panel.hidden || watching);
+      sound.pause(value || !panel.hidden || watching || reading);
       scene?.pause(value || !panel.hidden);
     },
     stop(){
+      if(reading)showLibrary(false);
       bath?.stop();
       document.getElementById('settingsButton').before(connect);
       sound.silence();
