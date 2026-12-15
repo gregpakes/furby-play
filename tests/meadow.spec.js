@@ -1491,12 +1491,16 @@ test('sending Mochi home leaves Pip playing alone through a meal and flush',asyn
   const panel=view.locator('.meadowToilet');
   await expect(view.locator('.meadowPick')).toBeEnabled();
   await shortcut(page,'cottages');
-  await page.locator('.cottageDialog [data-stars]').tap();
-  await page.getByRole('button',{name:'Send home · Mochi'}).tap();
+  const cottages=page.locator('.cottageDialog');
+  await cottages.locator('[data-stars]').tap();
+  await cottages.getByRole('button',{name:'Send home · Mochi'}).tap();
+  // The close handler removes the dialog and resumes trail shortcuts.
+  await expect(cottages).toHaveCount(0);
   await expect(view.locator('.meadowPick')).toBeDisabled();
   await page.keyboard.press('n');
   await expect(view.locator('.meadowPick')).toHaveText('Pip');
   await page.keyboard.press('u');
+  await expect(view.locator('strong')).toHaveText('Toilet');
   await page.keyboard.press('u');
   await expect(panel).toContainText('Hungry!');
   await panel.getByRole('button',{name:'Food Cannon'}).tap();
