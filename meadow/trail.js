@@ -103,6 +103,14 @@ export const inPond=(x,d)=>shore(x,trail(x)+d)<1.24 && pathFloor(x,d)<water;
 const floor=(x,d)=>inPond(x,d)?water-.22:pathFloor(x,d);
 const springAt=(x,d)=>caps.find(cx=>Math.hypot(cx-x,d+.35)<.76);
 
+// A half turn is one footfall. Match the planted foot to travel on the
+// trail, but cap the cadence on fast trips so the steps stay readable.
+export const stepLength=.7;
+export function advanceStride(p,distance,dt,remaining=Infinity) {
+  p.stride+=Math.PI*Math.min(distance/stepLength,dt*5);
+  p.walkWeight=Math.min(1,p.walkWeight+dt*9,remaining/(stepLength/2));
+}
+
 // Decisions and physics never depend on rendering speed or camera position.
 export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}={}) {
   const p={x,d,y:floor(x,d),vx:0,vy:0,yaw,roll:0,
@@ -130,6 +138,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     goal={x:bounds(x),d:laneAt(x,d),kind};
     if (kind!=='wander' && kind!=='aside') home=goal.x;
     wandering=kind==='wander' || kind==='aside' || kind==='join' || kind==='errand' || kind==='dance' || kind==='slide';
+    if(p.action!=='walking')p.walkWeight=0;
     p.action='walking';
     p.look=0;
     p.roll=0;
@@ -347,7 +356,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
           facing=Math.atan2(dx,dz+dx*(trail(p.x+.1)-trail(p.x-.1))*5);
           p.x+=dx*move/length;
           p.d+=dz*move/length;
-          p.stride+=Math.min(move,dt*3.55)*6.3;
+          advanceStride(p,move,dt,goal.path?.length?Infinity:length-move);
         } else if (goal.path?.length) {
           [goal.x,goal.d]=goal.path.shift();
         } else {

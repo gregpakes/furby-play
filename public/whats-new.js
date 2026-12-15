@@ -2,6 +2,12 @@ import { petArt, residentArt } from './art.js';
 import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
+  <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section>${petArt(0)}
+    <div><h4>A little waddle</h4>
+      Tap the path in <b>World</b> and watch your Furbling rock from foot to foot, with a little ear flop on each step.
+    </div>
+  </section>
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section><img src="menu/movies.webp" loading="lazy" alt="">
     <div><h4>38 packs for your Furby</h4>
