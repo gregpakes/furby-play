@@ -17,7 +17,7 @@ button:active{transform:translateY(3px) scale(.97)}
 button svg{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 #whatsNewButton{gap:7px;min-height:44px;margin-right:auto;padding:0 16px;border-radius:24px;white-space:nowrap;background:#ffe184;color:#592e78;box-shadow:0 3px #f5b84e;font-size:18px}
 #connect,#forget{background:var(--violet);box-shadow:0 4px #5323bc;color:white;gap:8px;border-radius:40px;min-height:50px;padding:0 23px;font-size:1.15rem}
-#settingsButton,#settings [data-close],#tripHelp button,#whatsNew button,#close,#closeSaves{border:2px solid #e8def8;color:#7046bc;border-radius:30px;width:44px;height:44px;flex-shrink:0;font-size:1.6rem}
+#settingsButton,#settings [data-close],#whatsNew button,#close,#closeSaves{border:2px solid #e8def8;color:#7046bc;border-radius:30px;width:44px;height:44px;flex-shrink:0;font-size:1.6rem}
 #status{gap:8px;color:#766989;font-size:16px}
 #status:before{content:"";width:11px;height:11px;background:#b7adc7;border-radius:50%}
 #status.live:before{background:#13bb86}

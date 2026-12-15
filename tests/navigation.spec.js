@@ -73,9 +73,10 @@ test('the whole movie screen is reachable above the navigation on landscape phon
 });
 
 test('history follows the active destination and stops the activity being left', async ({page})=>{
-  await page.goto('/#play');
+  await page.goto('/#world');
   const current = page.locator('#primary [aria-current=page]');
-  await page.locator('.daily [data-tab=games]').tap();
+  await page.locator('#worldHome').tap();
+  await page.locator('[data-launch=games]').tap();
   await expect(current).toHaveAccessibleName('Games');
   await page.locator('[data-mode=game]').tap();
   await expect(page.locator('#prompt')).toBeVisible();
@@ -89,8 +90,7 @@ test('history follows the active destination and stops the activity being left',
   await expect(current).toHaveAccessibleName('Games');
   await expect(page.locator('#perform')).toHaveText('Play song');
   await page.goBack();
-  await expect(current).toHaveAccessibleName('World');
-  await expect(page.locator('.garden')).toBeVisible();
+  await expect(page.locator('#home')).toBeVisible();
   await page.goForward();
   await expect(page.locator('.clubs')).toBeVisible();
 });
@@ -100,6 +100,7 @@ test('Home fits a phone in either orientation with all six choices in reach',asy
   const menu=page.getByRole('navigation',{name:'Main menu'});
   await expect(menu).toBeVisible();
   await expect(page.locator('#primary')).toBeHidden();
+  await expect(page.locator('[data-launch=play]')).toHaveCount(0);
   expect(await menu.locator('button').allInnerTexts()).toEqual(['World','Remote','Music','Entertainment','Games','Library']);
   for(const [width,height] of [[320,568],[390,844],[568,320],[844,390],[768,1024],[1024,768]]) {
     await page.setViewportSize({width,height});

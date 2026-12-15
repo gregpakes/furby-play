@@ -328,3 +328,13 @@ test('a group hug credits each participant and only the leader learns their play
   assert.equal(s.pets[2].hugs,4);
   assert.equal(s.stars,8);
 });
+
+test('only participating Furblings learn dances, gain hugs and build bonds',()=>{
+  const s=restore({stars:8,pets:[{},{},{}]});
+  const before=structuredClone(s.pets[1]);
+  for(const move of ['dance','hug','catch'])playTogether(s,move,0,2,[0,2]);
+  assert.deepEqual(s.pets[1],before);
+  assert.equal(s.garden.learned[1],0);
+  assert.equal(s.garden.learned[2],1);
+  assert.deepEqual(s.garden.bonds,{'0-2':3});
+});

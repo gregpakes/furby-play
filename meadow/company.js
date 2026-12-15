@@ -101,6 +101,28 @@ export function company(size,emit,random=Math.random) {
     first.clock=second.clock=pair.duration+.8;
     nextAudience=pair.duration+3;
   }
+  // A chosen game gathers the awake cast around the camera. Give each
+  // participant the same cancellation token, just like an idle pair.
+  function play(kind,a,b,x,quiet) {
+    separate();
+    const rest=members.map((_,i)=>i).filter(i=>i!==a && i!==b && !members[i].sleep && !members[i].headingHome);
+    const order=[a,...(b>=0?[b]:[]),...rest];
+    const participants=kind==='catch'?order.slice(0,2):order;
+    const gap=kind==='hug'?1.23:1.86;
+    const left=clamp(x-(order.length-1)*gap/2,bounds(-Infinity),bounds(Infinity)-(order.length-1)*gap);
+    const line=rest.slice();
+    line.splice(Math.floor(line.length/2),0,a,...(b>=0?[b]:[]));
+    for(const [j,i] of line.entries()){
+      const m=members[i];
+      m.cheer=null;
+      m.settle(left+j*gap,(i===a || i===b) ? .65 : -.24);
+      m.due=5;
+    }
+    nextGame=8;
+    if(quiet)return;
+    pair={kind,a,b,participants,age:0,duration:3.6};
+    for(const i of participants)members[i].join(pair,kind==='catch'?members[i===a?b:a]?.p:null);
+  }
   function playTogether(dt) {
     nextGame-=dt;
     nextAudience-=dt;
@@ -175,5 +197,5 @@ export function company(size,emit,random=Math.random) {
       }
     }
   }
-  return {members,step,gather,regroup,separate,get pair(){return pair?.done?null:pair;}};
+  return {members,step,gather,play,regroup,separate,get pair(){return pair?.done?null:pair;}};
 }

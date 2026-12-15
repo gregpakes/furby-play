@@ -9,17 +9,16 @@ const play = {
 
 // These counters never fall. Deriving discoveries from them also credits
 // older worlds, regardless of the order friends joined or what they’re called.
-export function friendTraits(p,solo=false) {
+export function friendTraits(p) {
   const move=signatureMove(p.kind);
   const game=play[move];
-  const action=solo && move==='hug'?'Tap Hug in Play':game.action;
   const left=3-p.moves[move];
   const item=specialty(p);
   return [
     {id:move,...game,earned:left<=0,
-      hint:action+(left===1?' once more':left===2?' twice more':' 3 times')},
+      hint:game.action+(left===1?' once more':left===2?' twice more':' 3 times')},
     {id:'caring',name:'Caring',icon:'💝',earned:friendshipLevel(p)>=2,
-      hint:'Reach level 2 with snacks and hugs',effect:'Visits a poorly Furbling to cheer them up.'},
+      hint:'Reach level 2 with snacks and hugs',effect:'Cheers up a poorly playmate.'},
     {id:'explorer',name:'Explorer',icon:'🧭',earned:rank(p)>=2,
       hint:p.trips>=2?'Collect 1 more trip gift':'Collect '+(3-p.trips)+' trip gifts',
       effect:'Explores the '+places[sources[item]].name+' for '+item+'.'}

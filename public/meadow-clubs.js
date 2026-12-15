@@ -3,7 +3,7 @@ import { supplyIcon } from './landmarks.js';
 import { activities } from './club-games.js';
 import { meadowGames } from './meadow-games.js';
 import { meadowFishing, hookSeconds } from './meadow-fishing.js';
-import { places, sources, supplies, outing, assignment, price, build, send, gather, clubPlan } from './village.js';
+import { places, sources, supplies, outing, assignment, specialty, rank, familiarPlaces, price, build, send, gather, clubPlan } from './village.js';
 
 const targets={tree:'basket',bloom:'flowers',gems:'crystals'};
 
@@ -326,6 +326,21 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
       ()=>drop(place,friend.slot));
     offeringTrip=true;
   }
+  // A scout can suggest their speciality. Other helpers remember a place
+  // after two gifts. Never replace a countdown or send a helper on a timer.
+  const offered=new WeakSet();
+  function suggest({pet,slot}){
+    if(offeringTrip || selected || offered.has(pet) || pet.sick || Object.keys(v.trips).length)return;
+    const id=rank(pet)>=2?sources[specialty(pet)]:familiarPlaces(state,slot)[0];
+    if(!id)return;
+    offered.add(pet);
+    hint('Send '+pet.name+' to '+places[id].name+'?',places[id].action+' ›',()=>{
+      if(pet.sleep || pet.away || assignment(v,slot) || v.trips[id])return dismiss();
+      show(id,true);
+      start(id,false,slot);
+    });
+    offeringTrip=true;
+  }
   function tap({id,extra,rod,helper}){
     if(rod)return startFishing();
     if(repeated(id) && lastChange.action==='collect')return;
@@ -357,7 +372,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
   },{signal});
   pointer.addEventListener('click',()=>tap({id:'tree'}),{signal});
   signal.addEventListener('abort',()=>{clearTimeout(alarm);fishing.stop();});
-  return {tap,dismiss,position,find,fishing,games,hover,progress,arrive,offerTrip,nextStep,
+  return {tap,dismiss,position,find,go:(id,item)=>show(id,true,item),fishing,games,hover,progress,arrive,offerTrip,suggest,nextStep,
     sendHelper(){tap({id:selected,helper:true,extra:extraSelected});},
     get target(){return selected;},
     get anchor(){return selected || (!pointer.hidden?'tree':null);},

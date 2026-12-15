@@ -17,8 +17,6 @@
   <link rel="stylesheet" href="personalities.css">
   <link rel="stylesheet" href="world.css">
   <link rel="stylesheet" href="meadow.css">
-  <link rel="stylesheet" href="petting.css">
-  <link rel="stylesheet" href="trips.css">
   <link rel="stylesheet" href="care.css">
   <link rel="stylesheet" href="cinema.css">
   <link rel="stylesheet" href="welcome.css">
@@ -118,7 +116,11 @@
     <button data-page="library" aria-label="Library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Library</button>
   </nav>
   <dialog id="worldMenu" aria-labelledby="worldMenuTitle">
-    <form method="dialog"><h2 id="worldMenuTitle">Backpack</h2><button aria-label="Close menu">×</button></form>
+    <form method="dialog">
+      <h2 id="worldMenuTitle">Backpack</h2>
+      <button type="button" data-shortcut="clubs">Trips &amp; clubs</button>
+      <button aria-label="Close menu">×</button>
+    </form>
     <section class="inventory" aria-labelledby="inventoryTitle">
       <h3 id="inventoryTitle">Inventory</h3>
       <p>Tap a supply to find more</p>
@@ -140,7 +142,12 @@
       <button data-shortcut="help">Help</button>
       <button data-shortcut="piano">Piano</button>
       <button data-shortcut="library">Library</button>
-      <button data-shortcut="clubs">Trips &amp; clubs</button>
+      <button data-shortcut="bag">Care bag</button>
+      <button data-shortcut="daily">Daily goals</button>
+      <button data-shortcut="stickers">Stickers</button>
+      <button data-shortcut="catch">Play catch</button>
+      <button data-shortcut="dance">Dance</button>
+      <button data-shortcut="group">Group hug</button>
     </div>
   </dialog>
   <main>
@@ -154,9 +161,6 @@
       <button data-launch="library"><span>Library</span></button>
     </nav>
     <div class="homeExtras">
-      <button class="careShortcut" data-launch="play">
-        <img src="paw.svg" alt=""><span><b>Play &amp; care</b><small>Trips, Furblings and stickers</small></span>
-      </button>
       <button class="saveTip" aria-controls="backups" aria-haspopup="dialog"></button>
     </div>
     <section id="welcome" aria-labelledby="welcomeTitle">
@@ -190,7 +194,7 @@
       <h3>Remember these favourites?</h3>
       <div class="favourites">
         <div><img src="launcher.svg" alt=""><p><b>Food Cannon</b>Launch a snack and listen to Furby munch.</p></div>
-        <div><span id="welcomeEgg"></span><p><b>Egg nest</b>Pat Furby’s head to hatch a new Furbling.</p></div>
+        <div><span id="welcomeEgg"></span><p><b>Egg Machine</b>Pat Furby’s head to hatch a new Furbling.</p></div>
         <div><span id="welcomeFishing"></span><p><b>Fishing</b>Pull Furby’s tail to reel in a fish.</p></div>
       </div>
     </section>
@@ -219,7 +223,7 @@
       </section>
       <section aria-label="Activities">
         <div id="actions"></div>
-        <p class="remoteHint">These buttons make Furby react. <button data-page="play">Care for a Furbling in Play ›</button></p>
+        <p class="remoteHint">These buttons make Furby react. <button data-page="care">Care for a Furbling in World ›</button></p>
         <div id="game" hidden>
           <div class="challenge">
             <div>
@@ -480,7 +484,7 @@
         <div id="liveHelp" hidden>
           <label class="chatSetting">
             <span><b>Let Furby start conversations</b>
-              <small>Furby can say hello and ask for a snack, a cuddle or a game during quiet moments in Reactions and Play. Furby can also celebrate trip discoveries.</small>
+              <small>Furby can say hello and ask for a snack, a cuddle or a game during quiet moments in Reactions and World. Furby can also celebrate trip discoveries.</small>
               <small id="chatWarning" hidden>This choice only lasts until you reload.</small>
             </span>
             <input id="chatty" type="checkbox" role="switch" aria-label="Let Furby start conversations" autocomplete="off">

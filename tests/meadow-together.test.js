@@ -113,3 +113,25 @@ test('reactions follow the trick, replies follow the speaker, and a dance partne
   assert.notEqual(lead[0].kick,lead[1].kick);
   assert.ok(Math.abs(lead[0].kick-dance(1+.074*4)[1].kick)<1e-6);
 });
+
+test('Backpack games share one animation, stop on pickup and keep sleepers in place',()=>{
+  const {group,advance,events}=orchard();
+  const {members}=group;
+  const draw=together(new Group(),shapes());
+  group.play('dance',0,1,0,false);
+  advance(.3);
+  assert.equal(draw(group.pair,members).poses.length,3);
+  members[2].hold(0,2);
+  assert.equal(group.pair,null);
+  members[2].sleep=true;
+  const x=members[2].p.x;
+  group.play('hug',1,0,8,false);
+  assert.deepEqual(group.pair.participants,[1,0]);
+  assert.equal(members[2].p.x,x);
+  group.play('catch',0,1,0,false);
+  advance(.5);
+  assert.ok(draw(group.pair,members).poses[1].mouth>=0);
+  advance(4);
+  assert.equal(group.pair,null);
+  assert.deepEqual(events,[]);
+});

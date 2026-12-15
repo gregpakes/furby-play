@@ -3,7 +3,7 @@ import { dictionary } from './dictionary.js';
 import { personalities } from './personalities.js';
 import { songPlayer } from './songs.js';
 import { conversations } from './conversations.js';
-import { world, tabs } from './world.js';
+import { world } from './world.js';
 import { pianoSound, silence } from './sound.js';
 import { actions, cafe, care, vocalInterval } from './furby.js';
 
@@ -201,13 +201,9 @@ export function activities(connection, light, tones, restoreLight) {
       return;
     }
     if (mode==='home' || mode==='cinema' || mode==='furbish' || chat.touch(pressed)) return;
-    const freePlay = island.visible ? island.garden : mode==='play';
+    const freePlay = island.visible ? island.onTrail : mode==='play';
     const styled = freePlay && personality.touch(pressed);
-    if (island.touch(pressed,touchWords,side,styled,antenna)) {
-      // A gesture can leave a landmark without a click to restart conversations.
-      if (!freePlay && island.garden) chat.sync();
-      return;
-    }
+    if (island.touch(pressed,side,styled,antenna)) return;
     if (styled) {
       words.textContent = styled;
       return;
@@ -303,7 +299,7 @@ export function activities(connection, light, tones, restoreLight) {
     if (visible) choose('piano');
     else if (mode==='piano') choose('world');
   }
-  const island = world(connection,light,navigate,meadowMovies,meadowLibrary,meadowPiano);
+  const island = world(connection,light,meadowMovies,meadowLibrary,meadowPiano,()=>chat.sync());
   const movies = cinema(connection,island.gardenFriends);
   const book = dictionary(connection,island.vocabulary);
   const personality = personalities(connection,island,light,restoreLight,sync);
@@ -384,11 +380,11 @@ export function activities(connection, light, tones, restoreLight) {
       hash='cottages';
       history.replaceState(null,'','#cottages');
     }
-    const tab = hash==='cottages' || Object.hasOwn(tabs,hash) ? hash : 'world';
+    const destination = ['care','trips','stickers','cottages'].includes(hash) ? hash : null;
     const piano = hash==='music' || hash==='piano';
     const library = hash==='library' || hash==='furbish';
     const page = hash==='movies' ? 'entertainment' :
-      piano || library || tab!=='world' || hash==='meadow' ? 'world' :
+      piano || library || destination || hash==='play' || hash==='meadow' ? 'world' :
       Object.hasOwn(defaults,hash) ? hash : 'home';
     el('worldMenu').close();
     for (const button of pages) {
@@ -404,7 +400,7 @@ export function activities(connection, light, tones, restoreLight) {
     el('remote').hidden = page!=='remote';
     el('entertainment').hidden = page!=='entertainment';
     choose(hash==='movies' ? 'cinema' : defaults[page]);
-    island.show(page==='games' ? 'games' : tab);
+    island.show(page==='games' ? 'games' : 'world', destination);
     if (library) island.openLibrary();
     if (piano) island.openPiano();
     if (page === 'remote' && helloPending) offerFirstHello();

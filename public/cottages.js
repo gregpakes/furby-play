@@ -1,13 +1,18 @@
 import { outfits } from './outfits.js';
 import { inBed } from './sleep.js';
 import { eggCost } from './egglets.js';
-import { homes, families, familyCount, friends, starCount, nextStar, treasures, nextEgg, nextFamily, gardenFriends, toggleVisit } from './progress.js';
+import { homes, families, familyCount, friends, starCount, nextStar, treasures, nextEgg, nextFamily, favouritePal, gardenFriends, toggleVisit } from './progress.js';
 import { petArt, residentArt, silhouette } from './art.js';
 import { rank, specialty } from './village.js';
 import { supplyIcon } from './landmarks.js';
 import { cafe } from './furby.js';
-import { bondText } from './garden.js';
 import { friendTraits } from './traits.js';
+
+function bondText(state,i,candidates) {
+  const {pal,level,score} = favouritePal(state,i,candidates);
+  if (pal===undefined) return '';
+  return level+' · '+state.pets[pal].name+' ♡ '+score;
+}
 
 function nestHint(play) {
   const hint=play.ready ? (play.cracks>=0?`Crack the shell · ${play.cracks}/3`:'Lay your waiting egg.') :
@@ -16,9 +21,9 @@ function nestHint(play) {
     ${play.egglets} Egglets · ${eggCost} per egg. ${hint}</div><button data-machine>Egg Machine ›</button></div>`;
 }
 
-function traitCard(p,solo) {
+function traitCard(p) {
   const f=friends[p.kind];
-  const traits=friendTraits(p,solo);
+  const traits=friendTraits(p);
   const earned=traits.filter(t=>t.earned);
   const next=traits.find(t=>!t.earned);
   return `<summary><span>Traits · ${earned.length}/${traits.length}</span>
@@ -72,7 +77,7 @@ function card(state,kind,tier) {
   </div>`;
 }
 
-// The trail opens a modal. Play and saved links use the same controls without WebGL.
+// Open the family album over the current trail or bedroom.
 export function cottages(root,state,{family,store,select,play,visit,walk}) {
   function show(index) {
     const f=homes[index];
@@ -83,12 +88,12 @@ export function cottages(root,state,{family,store,select,play,visit,walk}) {
       <div class="houseTop">
         ${f?'<button data-all aria-label="All cottages">‹ Cottages</button>':''}
         <h2 id="houseTitle" tabindex="-1">${title}</h2>
-        ${visit?'<button data-dismiss aria-label="Close cottages">×</button>':''}
+        <button data-dismiss aria-label="Close cottages">×</button>
       </div>
       <div class="houseBody">
         <div class="houseLinks">
           <span id="gardenCount"></span>
-          ${f ? (walk?'<button data-walk>Walk up the hill</button>':'') : '<button data-stars>⭐ Star Furblings ↓</button>'}
+          ${f ? '<button data-walk>Walk up the hill</button>' : '<button data-stars>⭐ Star Furblings ↓</button>'}
         </div>
         <div class="visitNews" role="status"></div>
         ${f?'':`${album(state)}<h3 tabindex="-1">Star Furblings · ${nextStar(state)}/${starCount}</h3>`}
@@ -123,10 +128,8 @@ export function cottages(root,state,{family,store,select,play,visit,walk}) {
         move.textContent=p.away?'Call out':move.disabled?'Playing':'Send home';
         move.setAttribute('aria-label',move.textContent+' · '+p.name);
         const traits=move.nextElementSibling;
-        const solo=count===1 && !p.away;
-        if (traits.dataset.solo!==String(solo)) {
-          traits.dataset.solo=String(solo);
-          traits.innerHTML=traitCard(p,solo);
+        if (!traits.hasChildNodes()) {
+          traits.innerHTML=traitCard(p);
           const learned=state.pets.filter((_,j)=>state.garden.learned[i] & (1<<j)).length;
           traits.querySelector('.bond').textContent=[bondText(state,i),learned ? learned+' dance'+(learned===1?'':'s')+' learned' : ''].filter(Boolean).join(' · ');
         }
@@ -166,7 +169,6 @@ export function cottages(root,state,{family,store,select,play,visit,walk}) {
         form.scrollIntoView({block:'nearest'});
       } else if ('visit' in d) {
         const slot=Number(d.visit),p=state.pets[slot];
-        const active=state.active;
         const before=gardenFriends(state);
         if (!toggleVisit(state,slot)) {
           news.textContent='All six are sleeping. Call out again when one wakes up.';
@@ -176,13 +178,10 @@ export function cottages(root,state,{family,store,select,play,visit,walk}) {
         store();
         const resting=before.find(i=>state.pets[i].away);
         const message=[!p.away && p.name+' came out to play!',resting!==undefined && state.pets[resting].name+' went home to rest.'].filter(Boolean).join(' ');
-        if (visit) return visit(slot,message);
-        update(active!==state.active);
-        news.textContent=message;
-        if (resting!==undefined && !p.away) news.scrollIntoView({block:'nearest'});
+        visit(slot,message);
       }
     };
   }
-  if (visit) root.setAttribute('aria-labelledby','houseTitle');
+  root.setAttribute('aria-labelledby','houseTitle');
   show(family);
 }

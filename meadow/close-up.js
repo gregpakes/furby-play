@@ -5,8 +5,7 @@ import { clamp, trail } from './trail.js';
 // intact so a visit can end where it began, even in the middle of a walk.
 export function closeUp() {
   const pose={},eye=new T.Vector3(),rotation=new T.Quaternion();
-  const pitch=.12;
-  rotation.setFromAxisAngle(new T.Vector3(1,0,0),-pitch);
+  const across=new T.Vector3(1,0,0);
   let target,rect,zoom=0,move,age=0,clock=0;
   function update(camera,p,dt,quiet,w,h) {
     zoom=quiet?Number(!!target):clamp(zoom+(target?1:-1)*dt*2.6,0,1);
@@ -17,6 +16,9 @@ export function closeUp() {
     const distance=span/(2*Math.tan(camera.fov*Math.PI/360));
     const dx=(w/2-rect.x-rect.width/2)*span/h;
     const dy=(rect.y+rect.height/2-h/2)*span/h;
+    // When the card pushes the touch target to the top of a phone, tilt
+    // the lens down to keep the camera above the foreground hills.
+    rotation.setFromAxisAngle(across,Math.min(0,Math.atan2(dy,distance))-.12);
     eye.set(dx,dy,distance).applyQuaternion(rotation);
     eye.x+=p.x;
     eye.y+=p.y+.95;

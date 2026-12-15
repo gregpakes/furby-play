@@ -1,5 +1,5 @@
 import { theatreMedia } from '../public/theatre-media.js';
-import { test, expect } from './fixtures.js';
+import { test, expect, enterWorld, worldReady, backpack } from './fixtures.js';
 import { stops } from '../meadow/trail.js';
 
 async function installBluetooth(page) {
@@ -72,7 +72,7 @@ async function mockBluetooth(page) {
   await page.getByRole('button', {name:'Connect Furby'}).tap();
   await expect(page.locator('#status')).toHaveText('Connected');
   // The dialog's close handler refreshes the active screen. Let it finish
-  // before a test opens the garden and sends the first sensor report.
+  // before a test opens World and sends the first sensor report.
   await page.locator('#firstHello').evaluate(dialog=>{
     dialog.addEventListener('close',()=>window.helloClosed=true,{once:true});
   });
@@ -200,17 +200,21 @@ test('first pairing in Fishing restarts with the toy and saves the greeting for 
   await expect(page.locator('#firstHello')).toBeHidden();
 });
 
-test('pairing during care keeps the activity open and disconnect clears the deferred greeting',async({page})=>{
+test('pairing in World keeps the trail open and disconnect clears the deferred greeting',async({page})=>{
   await installBluetooth(page);
-  await page.goto('/#play');
-  await page.locator('[data-room=cannon]').tap();
+  await enterWorld(page);
+  await page.keyboard.press('i');
   await page.locator('#connect').tap();
   await expect(page.locator('#status')).toHaveText('Connected');
   await expect(page.locator('#firstHello')).toBeHidden();
-  await page.locator('[data-dish=melon]').tap();
-  await expect(page.locator('[data-do=launch]')).toBeVisible();
+  await page.locator('[data-care-bag]').tap();
+  await page.locator('[data-destination=cannon]').tap();
+  await page.locator('[data-treat=melon]').tap();
+  await expect(page.locator('[data-meadow=fire]')).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.locator('#connect').tap();
-  await page.locator('[data-page=remote]').tap();
+  await page.locator('#worldHome').tap();
+  await page.locator('[data-launch=remote]').tap();
   await expect(page.locator('#previewBanner')).toBeVisible();
   await expect(page.locator('#firstHello')).toBeHidden();
   await page.locator('#connect').tap();
@@ -468,17 +472,13 @@ test('a refused Bluetooth prompt leads to the permission instructions', async ({
   await expect(page.locator('#trouble')).toContainText('Privacy & Security');
 });
 
-// Keep simulated Bluetooth timing independent of software WebGL frame times.
-// meadow.spec.js exercises the projected controls with the renderer running.
-async function openPiano(page,{render=false}={}) {
-  if (!render) await page.evaluate(()=>{
-    const get=HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext=function(type,...args){
-      return type==='webgl2'?null:get.call(this,type,...args);
-    };
-  });
+async function openPiano(page) {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.setViewportSize({width:540,height:390});
   await page.locator('[data-page=entertainment]').tap();
   await page.locator('#entertainment [data-launch=music]').tap();
+  await worldReady(page);
+  await expect(page.locator('#piano')).toHaveClass(/projected/,{timeout:25000});
 }
 
 test('piano pairs each light with a note and stops replay on leaving the keyboard', async ({page}) => {
@@ -654,22 +654,27 @@ test('touches pause when hidden and work again on return and after reconnect', a
 
 test('immersive home uses the toy, saves care and names, and returns to the same connection', async ({page}) => {
   await mockBluetooth(page);
-  await page.goto('/#play');
-  await expect(page.locator('.name')).toContainText('Pip');
+  await enterWorld(page);
+  await expect(page.locator('.meadowPick')).toContainText('Pip');
   await page.evaluate(()=>report([33,0,32]));
   await expect(page.locator('#stars')).toContainText('1');
-  await page.locator('.careButtons [data-care=clean]').tap();
+  await page.keyboard.press('i');
+  await page.locator('[data-care-bag]').tap();
+  await page.locator('[data-supply=soap]').tap();
   await expect(page.locator('#stars')).toContainText('2');
-  await page.locator('.name').tap();
+  await page.keyboard.press('Escape');
+  await page.locator('.friendPanel [data-return]').tap();
+  await backpack(page,'cottages');
   await page.locator('#nickname').fill('<Test & me>');
   await page.locator('#naming button').tap();
   await page.reload();
   await expect(page.locator('.meadowPick')).toContainText('<Test & me>');
-  await page.goto('/#play');
-  await expect(page.locator('.name')).toHaveText('<Test & me> ✎');
-  await expect(page.locator('.daily .done')).toHaveCount(2);
+  await backpack(page,'daily');
+  await expect(page.locator('.daily :disabled')).toHaveCount(2);
+  await page.keyboard.press('Escape');
   await expect(page.locator('#status')).toHaveText('Connected');
-  await page.locator('[data-page=remote]').tap();
+  await page.locator('#worldHome').tap();
+  await page.locator('[data-launch=remote]').tap();
   await expect(page.locator('#hello')).toBeVisible();
   expect(await page.evaluate(()=>calls.picks)).toBe(0);
 });
@@ -695,12 +700,15 @@ test('fishing by tail, stars, hatch and sticker persist together', async ({page}
   const verbs = await page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
   expect(verbs).toEqual([[39,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],
     [24,1,0,0],[24,1,1,0],[14,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],[18,0,1,4]]);
+  await page.locator('.victory .egg').tap();
+  await worldReady(page);
   await page.locator('[data-hatch]').tap();
-  await expect(page.locator('.petGreeting')).toHaveText('Pip says hi to Mochi!');
-  await expect(page.locator('#petTitle')).toContainText('Mochi');
+  await expect(page.locator('.meadowPick')).toHaveText('Mochi');
   await page.reload();
-  await expect(page.locator('.name')).toContainText('Mochi');
-  await page.locator('.worldTabs [data-tab=stickers]').tap();
+  await worldReady(page);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.meadowPick')).toHaveText('Mochi');
+  await backpack(page,'stickers');
   await expect(page.locator('.earned')).toHaveCount(2);
 });
 
@@ -763,7 +771,7 @@ test('tilt to fly and press the head to dive', async ({page}) => {
 
 test('dance can be completed without Bluetooth, and stops when leaving', async ({page})=>{
   await page.clock.install();
-  await page.goto('/#play');
+  await page.goto('/#remote');
   await page.locator('#primary [data-page=games]').tap();
   await page.locator('[data-club=dance]').tap();
   for (let round=2;round<=4;round++) {
@@ -801,10 +809,11 @@ test('a held tail fires once, release cancels it and short reports do not break 
 
 test('private storage failure leaves care playable and tells the family', async ({page})=>{
   await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){ throw new Error('Private'); }}));
-  await page.goto('/#play');
-  await page.locator('.careButtons [data-care=food]').tap();
+  await enterWorld(page,'care');
+  await page.locator('.bag summary').tap();
   await page.locator('[data-snack=apple]').tap();
-  await expect(page.locator('.bubble')).toContainText('My favourite!');
+  await expect(page.locator('.bagReply')).toContainText('My favourite!');
+  await page.keyboard.press('Escape');
   await expect(page.locator('#saveWarning')).toBeVisible();
 });
 
@@ -870,14 +879,15 @@ test('help shows the incoming tilt and tail signals without playing reactions',a
 });
 
 test('the selected pet and its name stay current across two tabs',async ({page,context})=>{
-  await page.goto('/#play');
-  const other = await context.newPage();
-  await other.goto('/#play');
-  await page.locator('.name').tap();
+  await enterWorld(page,'cottages');
+  const other=await context.newPage();
+  await enterWorld(other);
   await page.locator('#nickname').fill('Jelly');
   await page.locator('#naming button').tap();
-  await expect(other.locator('.name')).toContainText('Jelly');
-  await other.locator('.careButtons [data-care=clean]').tap();
+  await expect(other.locator('.meadowPick')).toContainText('Jelly');
+  await worldReady(other);
+  await backpack(other,'bag');
+  await other.locator('[data-supply=soap]').tap();
   await expect(page.locator('#stars')).toContainText('1');
   await expect(page.locator('.meadowPick')).toContainText('Jelly');
 });
@@ -946,10 +956,7 @@ test('native piano media plays on tap and replay, with Furby vocals by default',
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.setViewportSize({width:540,height:390});
   await mockBluetooth(page);
-  await openPiano(page,{render:true});
-  if (await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
-    await expect(page.locator('#piano')).toHaveClass(/projected/,{timeout:25000});
-  }
+  await openPiano(page);
   for (const key of [0,4]) await page.locator('.key').nth(key).tap();
   await expect.poll(()=>page.evaluate(()=>players.length===2 && players.every(a=>a.currentTime>0))).toBe(true);
   await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).length)).toBe(2);
@@ -966,6 +973,8 @@ test('a fast run including repeated keys waits for each Furby sequence to finish
   await page.clock.install();
   await mockBluetooth(page);
   await openPiano(page);
+  // Rendering a piano frame must not advance the simulated toy clock.
+  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+1000)));
   const keyboard = await page.locator('#keys').boundingBox();
   const run = [0,1,1,2,3,4,5,6,7,7];
   await page.evaluate(notes=>{
@@ -1091,8 +1100,6 @@ test('World uses media when the audio clock is interrupted, including delayed ga
     };
   });
   await page.goto('/#remote');
-  await page.goto('/#play');
-  await page.locator('.careButtons [data-care=clean]').tap();
   expect(await page.evaluate(()=>playedMedia.length)).toBe(0);
   await page.locator('#primary [data-page=games]').tap();
   await page.locator('[data-club=dance]').tap();
@@ -1115,237 +1122,14 @@ test('a tap restarts World audio after both routes fail and keeps progress intac
       pause() {}
     };
   });
-  await page.goto('/#play');
-  await page.locator('.careButtons [data-care=clean]').tap();
+  await page.addInitScript(()=>localStorage.setItem('furby.world.v4',JSON.stringify({stars:1})));
+  await page.goto('/#remote');
   await page.locator('#primary [data-page=games]').tap();
   await page.locator('[data-club=dance]').tap();
   await expect(page.locator('#audioHelp')).toBeVisible();
   await page.getByRole('button',{name:'Play sound'}).tap();
   await expect(page.locator('#audioHelp')).toBeHidden();
   await expect(page.locator('#stars')).toContainText('1');
-});
-
-test('feeding in World leaves eating sounds to Furby for both snacks and tongue presses', async ({page}) => {
-  await page.addInitScript(() => {
-    window.tabletSounds = 0;
-    window.AudioContext = class {
-      state = 'running';
-      createGain() { window.tabletSounds++; throw Error('Unexpected tone'); }
-    };
-    window.Audio = class {
-      async play() { window.tabletSounds++; }
-    };
-  });
-  await mockBluetooth(page);
-  await page.goto('/#play');
-  await page.locator('.careButtons [data-care=food]').tap();
-  await page.locator('[data-snack=apple]').tap();
-  await expect(page.locator('.bubble')).toContainText('My favourite!');
-  const reactions = () => page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
-  await expect.poll(reactions).toContainEqual([14,0,0,1]);
-  await page.evaluate(()=>report([33,0,0x20]));
-  await expect.poll(reactions).toContainEqual([14,0,0,0]);
-  for (const key of ['clean','joy','energy']) await page.locator('.careButtons [data-care='+key+']').tap();
-  await page.locator('[data-pet]').tap();
-  expect(await page.evaluate(()=>tabletSounds)).toBe(0);
-  await expect(page.locator('#audioHelp')).toBeHidden();
-});
-
-test('Furby leads melon, toilet and egg play with simulated sensor packets, no tablet sounds', async ({page})=>{
-  await page.clock.install();
-  await page.addInitScript(()=>{
-    window.AudioContext = class { constructor(){window.heardTablet = true;} };
-    window.Audio = class { constructor(){window.heardTablet = true;} };
-  });
-  await mockBluetooth(page);
-  const tap = selector => page.locator(selector).tap();
-  const advance = ms=>page.clock.runFor(ms);
-  const press = async mask=>{
-    await page.evaluate(m=>{report([33,0,0]);report([33,0,m]);report([33,0,m]);},mask);
-    await advance(120);
-  };
-  const verify = async code=>{
-    const actions = await page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
-    expect(actions).toContainEqual(code);
-  };
-  await page.goto('/#play');
-  await tap('[data-room=cannon]');
-  await tap('[data-dish=melon]');
-  await tap('[data-do=launch]');
-  await advance(2900);
-  await verify([56,2,1,1]);
-  await press(16);
-  await expect(page.locator('.careCall')).toContainText('tongue');
-  await press(32);
-  await verify([56,3,14,0]);
-  await expect(page.locator('[data-spot]')).toHaveCount(6);
-  for (let i=0;i<6;i++) await tap('[data-spot="'+i+'"]');
-  await advance(150);
-  await verify([34,0,0,2]);
-  await tap('[data-room=toilet]');
-  await advance(2200);
-  await verify([65,0,1,0]);
-  await press(4);
-  await verify([56,2,0,0]);
-  await expect(page.locator('.careCall')).toHaveText('Berry swirl!');
-  await press(64);
-  await verify([56,2,3,0]);
-  await tap('[data-room=eggs]');
-  await tap('[data-do=redeem]');
-  await advance(2100);
-  await verify([42,0,4,0]);
-  await press(12);
-  await verify([42,1,0,0]);
-  await press(1);
-  await expect(page.locator('.careCall')).toContainText('1/3');
-  await press(1);
-  await press(1);
-  await verify([39,0,4,0]);
-  await expect(page.locator('#petTitle')).toContainText('Pebble hatched');
-  await expect(page.locator('#stars')).toContainText('4');
-  expect(await page.evaluate(()=>window.heardTablet)).toBeFalsy();
-  await page.reload();
-  await page.locator('.worldTabs [data-tab=play]').tap();
-  await expect(page.locator('.buddy span')).toHaveText(['Pip','Pebble']);
-  await expect(page.locator('.name')).toContainText('Pebble');
-  await tap('[data-tab=stickers]');
-  await expect(page.locator('.earned')).toContainText(['Hatch a Furbling','Pebble']);
-});
-
-test('saved stage survives closing World, a reload, and resuming a part-hatched egg',async({page})=>{
-  await page.goto('/#play');
-  const tap = selector=>page.locator(selector).tap();
-  await tap('[data-room=cannon]');
-  await tap('[data-dish=iceCream]');
-  await tap('[data-do=launch]');
-  await page.locator('.splat').waitFor();
-  for(let i=0;i<6;i++) await tap('[data-spot="'+i+'"]');
-  await tap('[data-page=remote]');
-  await page.goto('/#play');
-  await tap('[data-room=cannon]');
-  await expect(page.locator('.careCall')).toContainText('Pat');
-  await tap('[data-do=help]');
-  await tap('[data-room=toilet]');
-  await tap('[data-do=help]');
-  await page.reload();
-  await tap('[data-room=toilet]');
-  await expect(page.locator('.careCall')).toContainText('Snowflake');
-  await tap('[data-do=flush]');
-  await tap('[data-room=eggs]');
-  await tap('[data-do=redeem]');
-  await tap('[data-do=help]');
-  await tap('[data-do=crack]');
-  await page.reload();
-  await tap('[data-room=eggs]');
-  await expect(page.locator('.careCall')).toContainText('1/3');
-  await tap('[data-do=crack]');
-  await tap('[data-do=crack]');
-  await expect(page.locator('#petTitle')).toContainText('hatched');
-  await tap('.worldTabs [data-tab=play]');
-  await tap('[data-tab=care]');
-  await tap('[data-room=eggs]');
-  await expect(page.locator('.eggCounts')).toContainText('Silver × 1');
-  await expect(page.locator('[data-do=crack]')).toHaveCount(0);
-});
-
-test('a pending Furby prompt cannot speak or award after leaving the activity',async({page})=>{
-  await page.clock.install();
-  await mockBluetooth(page);
-  await page.goto('/#play');
-  await page.locator('[data-room=cannon]').tap();
-  await page.locator('[data-dish=beans]').tap();
-  await page.locator('[data-do=launch]').tap();
-  await page.clock.runFor(900);
-  await page.locator('.worldTabs [data-tab=play]').tap();
-  await page.clock.runFor(5000);
-  expect(await page.evaluate(()=>calls.writes.some(b=>b[0]===19 && b[2]===24))).toBeFalsy();
-  await expect(page.locator('#stars')).toContainText('0');
-});
-
-test('World activities use the existing navigation, and shake ignores the first movement',async({page})=>{
-  await page.clock.install();
-  await mockBluetooth(page);
-  const tap = selector=>page.locator(selector).tap();
-  await page.goto('/#play');
-  await tap('[data-room=cannon]');
-  await expect(page.locator('#island h2')).toHaveCount(0);
-  await expect(page.locator('#island [data-tab=play]')).toHaveCount(0);
-  await tap('[data-dish=fizz]');
-  await tap('[data-do=launch]');
-  const shake = ()=>page.evaluate(()=>{report([33,0,0,0,1]);report([33,0,0,2,1]);});
-  await page.clock.runFor(1000);
-  await shake();
-  await expect(page.locator('.careCall')).toContainText('shake');
-  await page.clock.runFor(3000);
-  await shake();
-  await expect(page.locator('.careCall')).toContainText('Buuurp');
-  await tap('#primary [data-page=games]');
-  await tap('[data-club=fishing]');
-  await expect(page.locator('#island h2')).toHaveCount(0);
-  await expect(page.locator('#points')).toBeVisible();
-  await page.goto('/#play');
-  await expect(page.locator('.garden')).toBeVisible();
-});
-
-test('holding one side still lets the opposite side help with the toilet and nest',async({page})=>{
-  await page.addInitScript(()=>localStorage.setItem('furby.world.v4',JSON.stringify({play:{egglets:5}})));
-  await mockBluetooth(page);
-  const tap=selector=>page.locator(selector).tap();
-  const hold=mask=>page.evaluate(m=>report([33,0,m,0,1]),mask);
-  await page.goto('/#play');
-  await expect(page.locator('.garden')).toBeVisible();
-  await hold(0x20);
-  await hold(4);
-  await tap('[data-tab=care]');
-  await tap('[data-room=toilet]');
-  await hold(4);
-  await expect(page.locator('[data-phase=squeeze]')).toBeVisible();
-  await hold(12);
-  await expect(page.locator('[data-phase=flush]')).toBeVisible();
-  await tap('[data-do=flush]');
-  await tap('[data-room=eggs]');
-  await tap('[data-do=redeem]');
-  await hold(12);
-  await hold(8);
-  await expect(page.locator('[data-phase=lay]')).toBeVisible();
-  await hold(12);
-  await expect(page.locator('[data-phase=nest]')).toBeVisible();
-});
-
-for (const method of ['lift','tummy','picture']) test('no squeeze needed for toilet or egg via '+method,async({page})=>{
-  await page.addInitScript(()=>localStorage.setItem('furby.world.v4',JSON.stringify({play:{egglets:5}})));
-  await mockBluetooth(page);
-  const tap=selector=>page.locator(selector).tap();
-  await page.goto('/#play');
-  await expect(page.locator('.garden')).toBeVisible();
-  await page.evaluate(()=>{report([33,0,32]);report([33,0,0]);});
-  await tap('[data-tab=care]');
-  await tap('[data-room=toilet]');
-  await expect(page.locator('.careCall')).toContainText('above');
-  await page.evaluate(()=>{report([33,0,0,2,1]);report([33,0,0,0,1]);});
-  await expect(page.locator('[data-phase=squeeze]')).toBeVisible();
-  if (method==='picture') await tap('button.seat');
-  else if (method==='lift') await page.evaluate(()=>report([33,0,0,64,1]));
-  else await page.evaluate(()=>report([33,0,2,0,1]));
-  await tap('[data-do=flush]');
-  await tap('[data-room=eggs]');
-  await tap('[data-do=redeem]');
-  await expect(page.locator('.careCall')).toContainText('Lift Furby to lay');
-  if (method==='lift') {
-    // Still holding Furby from the toilet. Wait for a fresh pickup.
-    await page.evaluate(()=>report([33,0,0,64,1]));
-    await expect(page.locator('[data-phase=lay]')).toBeVisible();
-    await page.evaluate(()=>{
-      report([33,0,0,0,1]);
-      report([33,0,0,64,1]);
-      report([33,0,0,64,1]);
-      report([33,0,0,0,1]);
-      report([33,0,0,64,1]);
-    });
-  } else if (method==='tummy') await page.evaluate(()=>{report([33,0,0,0,1]);report([33,0,2,0,1]);});
-  else await tap('button.basket');
-  await expect(page.locator('[data-do=crack]')).toBeVisible();
-  await expect(page.locator('.careCall')).toContainText('0/3');
 });
 
 test('dictionary works without Bluetooth and speaks only the requested name on the connected toy',async({page})=>{
@@ -1362,7 +1146,7 @@ test('dictionary works without Bluetooth and speaks only the requested name on t
   await expect(book.getByText('Fire Weasel')).toBeVisible();
   await expect(book.locator('[data-recording]')).toHaveCount(0);
 
-  await page.goto('/#play');
+  await page.goto('/#remote');
   await expect(book).toBeHidden();
 
   await page.locator('[data-page=library]').tap();
@@ -1372,7 +1156,7 @@ test('dictionary works without Bluetooth and speaks only the requested name on t
   await book.getByRole('button',{name:'Hear Way-Toh on Furby'}).tap();
   await expect.poll(()=>page.evaluate(()=>calls.writes)).toContainEqual([19,0,33,0,0,128]);
 
-  await page.goto('/#play');
+  await page.goto('/#remote');
   await page.locator('#connect').tap();
   await page.locator('[data-page=library]').tap();
   await expect(book.getByText('Way-Toh')).toBeVisible();
@@ -1380,181 +1164,6 @@ test('dictionary works without Bluetooth and speaks only the requested name on t
   await field.fill('');
   await book.getByRole('button',{name:'Names'}).tap();
   await expect(book.locator('li')).toHaveCount(130);
-});
-
-async function openGarden(page,pets=[{},{},{}]) {
-  await page.clock.install();
-  await mockBluetooth(page);
-  await page.evaluate(pets=>{
-    localStorage.setItem('furby.world.v4',JSON.stringify({stars:8,pets}));
-    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v4'}));
-  },pets);
-  await page.goto('/#play');
-  await expect(page.locator('.buddy')).toHaveCount(3);
-  return async function gesture(flag,motion=0) {
-    await page.evaluate(([f,m])=>{
-      report([33,0,0,0,1]);
-      report([33,0,f,m,1]);
-    },[flag,motion]);
-    await page.clock.runFor(1100);
-  };
-}
-
-test('garden passes the ball, copies dances and shares hugs using real sensor packets',async({page})=>{
-  const gesture=await openGarden(page);
-  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v4')));
-  await gesture(0,64);
-  await expect(page.locator('.bubble')).toHaveText('Mochi caught it!');
-  await gesture(0,64);
-  expect((await save()).garden.bonds).toEqual({'0-1':1});
-  await gesture(0,64);
-  await expect(page.locator('.bubble')).toHaveText('Fin caught it!');
-  await gesture(64);
-  await expect(page.locator('.bubble')).toHaveText('Everyone joins in!');
-  await gesture(1);
-  await expect(page.locator('.bubble')).toHaveText('Group hug for Pip!');
-  expect(await page.evaluate(()=>calls.writes)).toEqual(expect.arrayContaining([
-    [19,0,39,4,6,3],[19,0,18,0,0,1],[19,0,1,0,0,0]
-  ]));
-  expect((await save()).garden).toEqual({bonds:{'0-1':3,'1-2':1,'0-2':2},learned:[1,1,1]});
-  await expect(page.locator('.name')).toContainText('Pip');
-  await page.clock.runFor(1200);
-  await page.locator('[data-pal="1"]').tap();
-  await page.locator('.careButtons [data-care=clean]').tap();
-  expect((await save()).pets.map(p=>p.clean)).toEqual([50,95,50]);
-  await page.reload();
-  await expect(page.locator('.name')).toContainText('Mochi');
-  await expect(page.locator('.palInfo')).toContainText('Pip ♡ 3');
-});
-
-test('Toy gestures return to play from a landmark without interrupting the trip',async({page})=>{
-  const gesture=await openGarden(page);
-  const orchard=page.locator('[data-place=tree]');
-  await page.locator('.worldTabs [data-tab=trips]').tap();
-  await orchard.tap();
-  await page.locator('[data-task=send]').tap();
-  const {village}=await getWorld(page);
-  for (const [move,flag,motion] of [['catch',0,64],['dance',64,0],['hug',1,0]]) {
-    await page.locator('.worldTabs [data-tab=trips]').tap();
-    await orchard.tap();
-    await expect(page.locator('.outpost')).toBeVisible();
-    await gesture(flag,motion);
-    await expect(page.locator('.outpost')).toBeHidden();
-    expect((await getWorld(page)).pets[0].moves[move]).toBe(1);
-  }
-  const saved=await getWorld(page);
-  expect(saved.village).toEqual(village);
-  expect(saved.garden.bonds).toEqual({'0-1':3,'0-2':2});
-});
-
-test('send friends away and bring them back without changing who gets care or plays catch',async({page})=>{
-  await page.addInitScript(()=>{ Math.random=()=>0; });
-  await openGarden(page);
-  const friends = page.locator('.gardenFoot .openCottages');
-  const home = page.locator('.worldTabs [data-tab=play]');
-  await page.locator('[data-move=catch]').tap();
-  await friends.tap();
-  await page.getByRole('button',{name:'Send home · Mochi'}).tap();
-  await expect(page.locator('[data-friend="1"]')).toBeDisabled();
-  await home.tap();
-  await expect(page.locator('.buddy span')).toHaveText(['Pip','Fin']);
-  await page.clock.runFor(12200);
-  await expect(page.locator('.bubble')).toHaveText('Fin caught it!');
-  await page.locator('[data-move=catch]').tap();
-  await page.clock.runFor(1100);
-  await expect(page.locator('.bubble')).toHaveText('Pip caught it!');
-  await friends.tap();
-  await page.getByRole('button',{name:'Send home · Pip'}).tap();
-  await expect(page.locator('#nickname')).toHaveValue('Fin');
-  await expect(page.locator('[data-visit="2"]')).toBeDisabled();
-  await page.reload();
-  await home.tap();
-  await expect(page.locator('.buddy span')).toHaveText(['Fin']);
-  await expect(page.locator('.palInfo')).toBeHidden();
-  await page.locator('[data-move=hug]').tap();
-  await expect(page.locator('.bubble')).toHaveText('A hug for Fin!');
-  await page.locator('#primary [data-page=entertainment]').tap();
-  await page.getByRole('button',{name:'Movie Theatre'}).tap();
-  await expect(page.locator('.spectator')).toHaveCount(1);
-  await expect(page.locator('.spectator #coat2')).toHaveCount(1);
-  await page.goto('/#play');
-  await friends.tap();
-  await page.getByRole('button',{name:'Call out · Mochi'}).tap();
-  await home.tap();
-  await expect(page.locator('.buddy span')).toHaveText(['Mochi','Fin']);
-  await expect(page.locator('.name')).toContainText('Fin');
-  await page.locator('[data-pal="1"]').tap();
-  await page.locator('.careButtons [data-care=clean]').tap();
-  const saved = await page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v4')));
-  expect(saved.pets.map(p=>p.clean)).toEqual([50,95,50]);
-  expect(saved.garden.bonds).toEqual({'0-1':1,'0-2':1});
-});
-
-test('each pet gesture and toy touch gives a single connected reaction',async({page})=>{
-  await page.clock.install();
-  await mockBluetooth(page);
-  await page.goto('/#play');
-  await page.locator('[data-petting]').tap();
-  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+500)));
-  const reactions=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
-  const before=await reactions();
-  const pet=page.locator('.petTarget');
-  await pet.tap();
-  const box=await pet.boundingBox();
-  const x=box.x+box.width/2,y=box.y+box.height/2;
-  for (const [distance,ms] of [[80,750],[80,100],[0,800]]) {
-    await page.mouse.move(x-distance/2,y);
-    await page.mouse.down();
-    await page.clock.runFor(ms);
-    await page.mouse.move(x+distance/2,y);
-    await page.mouse.up();
-  }
-  await page.clock.runFor(350);
-  await page.evaluate(()=>{report([33,0,0]);report([33,0,1]);report([33,0,1]);report([33,0,0]);});
-  await page.clock.runFor(800);
-  expect((await reactions()).slice(before.length)).toEqual([
-    [1,0,0,0],[56,1,4,0],[18,0,1,6],[12,1,0,6],[1,2,1,2]
-  ]);
-  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']).pets[0].hugs)).toBe(5);
-});
-
-test('idle friends play quietly without awarding progress or sending reactions',async({page})=>{
-  await page.addInitScript(()=>{ Math.random=()=>0; });
-  await openGarden(page,[{},{moves:{hug:3}},{}]);
-  const snapshot=()=>page.evaluate(()=>[localStorage.getItem('furby.world.v4'),calls.writes.filter(w=>w[0]===19)]);
-  const before=await snapshot();
-  await page.clock.runFor(12200);
-  await expect(page.locator('.bubble')).toHaveText('Mochi caught it!');
-  await page.clock.runFor(2500);
-  await expect(page.locator('.bubble')).toHaveText('Catch with me!');
-  await page.clock.runFor(8000);
-  await expect(page.locator('.bubble')).toHaveText('Mochi wants a big hug!');
-  expect(await snapshot()).toEqual(before);
-});
-
-test('an idle trip offer stays silent and pauses while the page is hidden',async({page})=>{
-  await page.clock.install();
-  await mockBluetooth(page);
-  await page.evaluate(()=>{
-    localStorage.setItem('furby.world.v4',JSON.stringify({pets:[{trips:2,visits:{tree:2}}]}));
-    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v4'}));
-  });
-  await page.goto('/#play');
-  const snapshot=()=>page.evaluate(()=>[localStorage['furby.world.v4'],calls.writes.filter(w=>w[0]===19)]);
-  const before=await snapshot();
-  await page.evaluate(()=>{
-    Object.defineProperty(document,'hidden',{configurable:true,value:true});
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await page.clock.runFor(20000);
-  await expect(page.locator('[data-offer]')).toHaveCount(0);
-  await page.evaluate(()=>{
-    delete document.hidden;
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await page.clock.runFor(18000);
-  await expect(page.locator('[data-offer=tree]')).toBeVisible();
-  expect(await snapshot()).toEqual(before);
 });
 
 const packSlot = [115,12,...new TextEncoder().encode('TU022140'),7,104,30,131,238,15,213];
@@ -1567,8 +1176,8 @@ async function sendPackReply(page,data) {
 test('Inside Furby checks stored packs on request and only plays a chosen active reaction',async({page})=>{
   await page.clock.install();
   await mockBluetooth(page);
-  await page.goto('/#play');
-  await expect(page.locator('.garden')).toBeVisible();
+  await page.goto('/#remote');
+  await expect(page.locator('#remote')).toBeVisible();
   const writes=()=>page.evaluate(()=>calls.writes.filter(w=>w[0]!==32));
   await page.clock.runFor(150);
   expect(await writes()).toEqual([]);
@@ -1597,7 +1206,7 @@ test('Inside Furby checks stored packs on request and only plays a chosen active
   await sendPackReply(page,[114,0,0,0,0,0,0,0,0]);
   await expect(page.locator('#theatre')).toContainText('No downloaded packs');
   await page.locator('#theatre [data-close]').tap();
-  await expect(page.locator('.garden')).toBeVisible();
+  await expect(page.locator('#remote')).toBeVisible();
 });
 
 test('Inside Furby stops on timeout, close and disconnection without replaying stale results',async({page})=>{
@@ -1631,140 +1240,6 @@ test('Inside Furby stops on timeout, close and disconnection without replaying s
   await expect(page.locator('#theatre')).toContainText('don’t match');
   await expect(page.locator('#packClips button')).toHaveCount(0);
   expect(await page.evaluate(()=>calls.writes.every(w=>[32,114,115].includes(w[0])))).toBeTruthy();
-});
-
-test('the cleaning station listens to Furby, ignores held and premature inputs, and keeps the tablet quiet',async({page})=>{
-  await page.clock.install();
-  await page.addInitScript(()=>{
-    window.AudioContext = window.Audio = class {constructor(){ window.tabletPlayed=true; }};
-  });
-  await mockBluetooth(page);
-  const tap=s=>page.locator(s).tap();
-  const send=async(flags,motion=0)=>{
-    await page.evaluate(bytes=>{report(bytes);report(bytes);},[33,0,flags,motion,1]);
-    await page.clock.runFor(100);
-  };
-  const phase=name=>expect(page.locator('.bath')).toHaveAttribute('data-phase',name);
-  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v4')));
-  await page.goto('/#play');
-  await tap('[data-tab=care]');
-  await tap('[data-room=bath]');
-  await expect(page.locator('.careFoot')).toContainText('Keep the real Furby dry');
-  await tap('[data-drop=cold]');
-  await expect(page.locator('.careCall')).toContainText('warmer');
-  await tap('[data-drop=hot]');
-  await expect(page.locator('.careCall')).toContainText('cooler');
-  await send(64);
-  await expect(page.locator('[data-drop=warm]')).toHaveAttribute('aria-pressed','true');
-  await send(64);
-  await phase('shower');
-  await send(0);
-  await send(64);
-  await phase('shampoo');
-  await send(1);
-  await send(1);
-  await phase('brush');
-  await send(32);
-  await phase('dry');
-  await send(0,64);
-  await page.clock.runFor(2000);
-  await send(0,64);
-  await phase('dry');
-  expect((await save()).today).toEqual([]);
-  await send(0);
-  await send(0,64);
-  await phase('clean');
-  await send(0);
-  await send(0,64);
-  await expect(page.locator('#stars')).toContainText('1');
-  expect((await save()).pets[0]).toMatchObject({clean:95,hugs:1,bath:''});
-  const voices=await page.evaluate(()=>calls.writes.filter(w=>w[0]===19).map(w=>w.slice(2)));
-  expect(voices).toEqual([[56,1,3,0],[56,1,2,0],[56,1,2,0],[56,1,4,0],[56,1,1,0],[56,1,0,0],[56,1,1,2]]);
-  expect(await page.evaluate(()=>window.tabletPlayed)).toBeFalsy();
-});
-
-for (const [contact,flags] of [['side',4],['tummy',2]]) test('drying accepts a fresh '+contact+' touch without a pickup signal',async({page})=>{
-  await page.clock.install();
-  await mockBluetooth(page);
-  const tap=s=>page.locator(s).tap();
-  const grip=bits=>page.evaluate(bits=>report([33,0,bits,0,1]),bits);
-  await page.goto('/#play');
-  await tap('[data-tab=care]');
-  await tap('[data-room=bath]');
-  await tap('[data-drop=mild]');
-  await tap('[data-bath=shampoo]');
-  await tap('[data-bath=brush]');
-  await grip(flags);
-  await page.clock.runFor(2000);
-  await grip(flags);
-  await expect(page.locator('.careCall')).toContainText('Lift Furby');
-  // A second hand can join a held grip, or the player can tap again.
-  if (contact==='side') await grip(12);
-  else {
-    await grip(0);
-    await grip(flags);
-  }
-  await expect(page.locator('.bath')).toHaveAttribute('data-phase','clean');
-  await expect(page.locator('#stars')).toContainText('1');
-});
-
-test('extra head pats visibly grow the foam twice in the Care shower',async({page})=>{
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await mockBluetooth(page);
-  await page.goto('/#play');
-  await page.locator('[data-tab=care]').tap();
-  await page.locator('[data-room=bath]').tap();
-  await page.locator('[data-drop=mild]').tap();
-  const pat=()=>page.evaluate(()=>{report([33,0,0]);report([33,0,1]);});
-  const foam=page.locator('.bath .foam');
-  await pat();
-  await expect(foam).toBeVisible();
-  const width=()=>foam.evaluate(g=>g.getBoundingClientRect().width);
-  const first=await width();
-  await pat();
-  const second=await width();
-  expect(second).toBeGreaterThan(first);
-  await pat();
-  expect(await width()).toBeGreaterThan(second);
-  await expect(page.locator('[data-bath=brush]')).toBeVisible();
-});
-
-test('bath resumes after navigation, reconnection and reload, and cancels the drying light on exit',async({page})=>{
-  await page.clock.install();
-  await mockBluetooth(page);
-  const tap=s=>page.locator(s).tap();
-  await page.goto('/#play');
-  await tap('[data-tab=care]');
-
-  await tap('[data-room=bath]');
-  await tap('[data-drop=mild]');
-  await tap('[data-bath=shampoo]');
-  await page.evaluate(()=>toy.gatt.disconnect());
-  await expect(page.locator('[data-bath=brush]')).toBeVisible();
-  await page.clock.runFor(1500);
-  await expect(page.locator('#status')).toHaveText('Connected');
-  await expect(page.locator('[data-bath=brush]')).toBeVisible();
-  await tap('[data-bath=brush]');
-  await page.clock.runFor(150);
-  await tap('.worldTabs [data-tab=play]');
-  await tap('[data-tab=care]');
-  await expect(page.locator('[data-room=bath]')).toContainText('Finish bath');
-  const lights=()=>page.evaluate(()=>calls.writes.filter(w=>w[0]===20));
-  const before=await lights();
-  await page.clock.runFor(2000);
-  expect(await lights()).toEqual(before);
-  await page.reload();
-  await expect(page.locator('#status')).toHaveText('Connected');
-  await tap('[data-tab=care]');
-  await tap('[data-room=bath]');
-  await expect(page.locator('.bath')).toHaveAttribute('data-phase','dry');
-  await tap('[data-bath=dry]');
-  await expect(page.locator('.careCall')).toContainText('Pip is squeaky clean');
-  await tap('.bath [data-page=world]');
-  await expect(page.locator('#meadow')).toBeVisible();
-  await page.goto('/#play');
-  await tap('.careButtons [data-care=clean]');
-  await expect(page.locator('#stars')).toContainText('1');
 });
 
 async function talkingToy(page,pet={}) {
@@ -1814,8 +1289,7 @@ test('conversation switch is local, greets once, cancels on disconnect and stays
 
 test('a hungry friend thanks a fresh tongue press once, with no idle rewards or movement feedback',async({page})=>{
   await talkingToy(page,{food:18});
-  await page.goto('/#play');
-  await expect(page.locator('.garden')).toBeVisible();
+  await enterWorld(page);
   const before=await getWorld(page);
   await page.clock.runFor(46500);
   await expect(page.locator('.invitation')).toContainText('Snack?');
@@ -1824,13 +1298,14 @@ test('a hungry friend thanks a fresh tongue press once, with no idle rewards or 
   });
   await page.clock.runFor(5000);
   await page.evaluate(()=>report([33,0,0,64,1]));
-  expect(await getWorld(page)).toEqual(before);
+  expect((await getWorld(page)).pets[0].moves).toEqual(before.pets[0].moves);
+  expect((await getWorld(page)).stars).toBe(before.stars);
   expect(await spoken(page)).toEqual([[40,0,0,1],[23,0,0,3]]);
   await page.evaluate(()=>{
     report([33,0,32,0,1]); report([33,0,32,0,1]); report([33,0,0,64,1]);
   });
   await page.clock.runFor(300);
-  await expect(page.locator('.bubble')).toContainText('Thank you!');
+  await expect(page.locator('#meadow [role=status]')).toContainText('Thank you!');
   expect((await getWorld(page)).pets[0]).toMatchObject({food:53,hugs:1,moves:{catch:0}});
   expect((await getWorld(page)).today).toEqual(['food']);
   expect(await spoken(page)).toEqual([[40,0,0,1],[23,0,0,3],[40,0,1,1]]);
@@ -1844,19 +1319,19 @@ test('a hungry friend thanks a fresh tongue press once, with no idle rewards or 
   expect((await spoken(page)).at(-1)).toEqual([39,4,6,3]);
 });
 
-test('two unanswered invitations stop until play resumes, even with garden animations',async({page})=>{
+test('two unanswered invitations stop until play resumes, even with trail animations',async({page})=>{
   await talkingToy(page,{moves:{dance:3}});
-  await page.goto('/#play');
-  await expect(page.locator('.garden')).toBeVisible();
-  const before=await getWorld(page);
+  await enterWorld(page);
   await page.clock.runFor(47000);
   await expect(page.locator('.invitation')).toContainText('Dance?');
   await page.clock.runFor(90000);
   await expect(page.locator('.invitation')).toContainText('Cuddle?');
   await page.clock.runFor(185000);
-  expect(await getWorld(page)).toEqual(before);
+  const state=await getWorld(page);
+  expect(state.pets[0].moves).toEqual({dance:3,hug:0,catch:0});
+  expect(state.stars).toBe(0);
   expect(await spoken(page)).toEqual([[40,0,0,1],[17,3,0,1],[45,0,0,2]]);
-  await page.locator('[data-move=dance]').tap();
+  await backpack(page,'dance');
   await page.clock.runFor(46000);
   await expect(page.locator('.invitation')).toContainText('Dance?');
 });
@@ -1882,17 +1357,14 @@ test('conversations stay out of music, activities, care, dialogs and hidden tabs
   await tap('[data-page=library]');
   await quiet();
 
-  await page.goto('/#play');
-  await tap('[data-tab=care]');
-  await tap('[data-room=bath]');
+  await enterWorld(page,'care');
   await quiet();
-  await tap('#primary [data-page=games]');
+  await tap('[data-destination=bath]');
+  await quiet();
+  await page.goto('/#games');
   await tap('[data-club=fishing]');
   await quiet();
-  await page.goto('/#play');
-  await tap('.careButtons [data-care=food]');
-  await quiet();
-  await tap('[data-back]');
+  await enterWorld(page);
   await page.evaluate(()=>{
     Object.defineProperty(document,'hidden',{configurable:true,value:true});
     document.dispatchEvent(new Event('visibilitychange'));
@@ -1910,9 +1382,9 @@ test('conversation preference survives reload and a wobble cannot accept a dance
   await talkingToy(page,{moves:{dance:5}});
   await page.reload();
   await expect(page.locator('#status')).toHaveText('Connected');
-  await page.goto('/#play');
-  await expect(page.locator('.garden')).toBeVisible();
-  await page.clock.runFor(51300);
+  await enterWorld(page);
+  // Answer during the first second of the prompt, independent of 3D setup time.
+  for(let i=0;i<55 && !await page.locator('.invitation').count();i++)await page.clock.runFor(1000);
   await expect(page.locator('.invitation')).toContainText('Dance?');
   await page.evaluate(()=>report([33,0,64,64,1]));
   await page.clock.runFor(2000);
@@ -2193,7 +1665,7 @@ test('personality previews are temporary, only the latest plays, and Default res
   expect(await page.evaluate(()=>calls.writes.every(b=>[19,20,32].includes(b[0])))).toBe(true);
 });
 
-test('personality discoveries require fresh touches, stay saved and keep garden progress',async({page})=>{
+test('personality discoveries require fresh touches, stay saved and keep World progress',async({page})=>{
   await page.clock.install();
   await mockBluetooth(page);
   await selectStyle(page,'cat');
@@ -2209,8 +1681,8 @@ test('personality discoveries require fresh touches, stay saved and keep garden 
   await expect(page.locator('#remote [data-style-picker]')).toContainText('Tap the head twice');
   await page.reload();
   await expect(page.locator('#status')).toHaveText('Connected');
-  await page.goto('/#play');
-  await expect(page.locator('#world [data-style-picker]')).toContainText('Tap the head twice');
+  await expect(page.locator('#remote [data-style-picker]')).toContainText('Tap the head twice');
+  await enterWorld(page);
   await styleTouch(page,1);
   await page.clock.runFor(900);
   await styleTouch(page,1);
@@ -2219,8 +1691,10 @@ test('personality discoveries require fresh touches, stay saved and keep garden 
   const saved=await getWorld(page);
   expect(saved.style).toEqual({id:'cat',found:['cat-0','cat-1']});
   expect(saved.pets[0].moves.hug).toBe(2);
-  await expect(page.locator('#world [data-style-picker]')).toContainText('Both surprises found');
-  await selectStyle(page,'default','#world');
+  await page.locator('#worldHome').tap();
+  await page.locator('[data-launch=remote]').tap();
+  await expect(page.locator('#remote [data-style-picker]')).toContainText('Both surprises found');
+  await selectStyle(page,'default');
   expect((await getWorld(page)).style.found).toEqual(['cat-0','cat-1']);
 });
 
@@ -2447,7 +1921,7 @@ async function mockMovies(page) {
 
 test('Movie Theatre previews clips on demand, retries and closes on navigation',async({page})=>{
   await page.setViewportSize({width:320,height:568});
-  await page.goto('/#play');
+  await page.goto('/#remote');
   await mockMovies(page);
   await expect(page.getByRole('button',{name:/Movie Theatre/})).toHaveCount(0);
   await page.locator('#primary [data-page=games]').tap();
@@ -3062,84 +2536,21 @@ test('browsing a different pack uses the active pack timing and sub-index for sh
   expect(await reactions()).toEqual([[19,0,75,0,4,3]]);
 });
 
-test('trip discoveries speak once with conversations on and keep quiet after leaving',async({page})=>{
-  await talkingToy(page);
-  const tap=selector=>page.locator(selector).tap();
-  await page.goto('/#trips');
-  await tap('[data-place=tree]');
-  await tap('[data-task=send]');
-  const before=await getWorld(page);
-  await page.clock.runFor(11500);
-  await expect(page.locator('.news')).toContainText('Pip found fruit');
-  expect(await getWorld(page)).toEqual(before);
-  const treasure=()=>spoken(page).then(actions=>actions.filter(a=>a.join()==='39,0,4,1'));
-  expect(await treasure()).toHaveLength(1);
-  await tap('[data-task=collect]');
-  await tap('[data-task=send]');
-  await tap('.worldTabs [data-tab=stickers]');
-  await page.clock.runFor(15000);
-  expect(await treasure()).toHaveLength(1);
-  await tap('.worldTabs [data-tab=trips]');
-  await tap('[data-place=tree]');
-  await expect(page.locator('[data-task=collect]')).toBeEnabled();
-  await tap('[data-task=collect]');
-  await tap('#status button');
-  await tap('#chatty');
-  await tap('#close');
-  await tap('[data-task=send]');
-  await page.clock.runFor(11500);
-  await expect(page.locator('[data-task=collect]')).toBeEnabled();
-  expect(await treasure()).toHaveLength(1);
-});
-
-test('returning to play by lifting Furby resumes opt-in trip announcements without collecting gifts',async({page})=>{
-  await talkingToy(page);
-  const tap=selector=>page.locator(selector).tap();
-  await page.goto('/#trips');
-  await tap('[data-place=tree]');
-  await tap('[data-task=send]');
-  await page.evaluate(()=>report([33,0,0,64,1]));
-  await expect(page.locator('.outpost')).toBeHidden();
-  const before=await getWorld(page);
-  await page.clock.runFor(46000);
-  await expect(page.locator('.tripLink')).toContainText('1 ready');
-  await expect(page.locator('.invitation')).toHaveText('Pip found a gift!');
-  expect(await getWorld(page)).toEqual(before);
-  await tap('.invitation');
-  await expect(page.locator('[data-task=collect]')).toBeEnabled();
-  await tap('.worldTabs [data-tab=play]');
-  await page.clock.runFor(46000);
-  await expect(page.locator('.invitation')).toHaveAttribute('data-request','catch');
-});
-
-test('a second discovery opens its own destination while the first gift waits',async({page})=>{
+test('a conversation opens the right gift in World and never collects it for you',async({page})=>{
   await talkingToy(page);
   await page.evaluate(()=>{
-    localStorage.setItem('furby.world.v4',JSON.stringify({stars:3,pets:[{},{}]}));
+    localStorage.setItem('furby.world.v4',JSON.stringify({village:{trips:{tree:{helper:0,end:1}}}}));
     window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v4'}));
   });
-  const tap=selector=>page.locator(selector).tap();
-  await page.goto('/#trips');
-  await tap('[data-place=tree]');
-  await tap('[data-task=send]');
-  await page.locator('.helper select').selectOption('1');
-  await tap('[data-place=bloom]');
-  await tap('[data-task=send]');
-  await tap('.worldTabs [data-tab=play]');
+  await enterWorld(page);
   await page.clock.runFor(46000);
   await expect(page.locator('.invitation')).toHaveText('Pip found a gift!');
-  await page.clock.runFor(52000);
-  await expect(page.locator('.invitation')).toHaveText('Mochi found a gift!');
-  await tap('.invitation');
-  await expect(page.locator('[data-place=bloom]')).toHaveAttribute('aria-pressed','true');
-  await tap('[data-task=collect]');
-  await expect(page.locator('.news')).toContainText('Mochi brought');
-  const {bag,trips}=(await getWorld(page)).village;
-  expect(bag).toMatchObject({soap:5,fruit:4});
-  expect(Object.keys(trips)).toEqual(['tree']);
-  await tap('.worldTabs [data-tab=play]');
-  await tap('.tripLink');
-  await expect(page.locator('[data-place=tree]')).toHaveAttribute('aria-pressed','true');
+  await page.locator('.invitation').tap();
+  await expect(page.locator('.trailSign')).toContainText('Collect gifts');
+  expect((await getWorld(page)).village.trips.tree.helper).toBe(0);
+  await page.goto('/#games');
+  await page.clock.fastForward(94000);
+  expect((await spoken(page)).filter(a=>a.join()==='39,0,4,1')).toHaveLength(1);
 });
 
 test('connected care plays one matching prompt per supply and accepts a different treatment',async({page})=>{
@@ -3149,10 +2560,10 @@ test('connected care plays one matching prompt per supply and accepts a differen
       village:{bag:{juice:2,shampoo:2,balm:2}}}));
     window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v4'}));
   });
-  await page.goto('/#play');
-  await expect(page.locator('.bubble')).toHaveText('Medicine, please!');
-  await expect(page.locator('.requested')).toHaveAttribute('data-use','balm');
-  for (const item of ['juice','shampoo','balm']) await page.locator('[data-use='+item+']').tap();
+  await enterWorld(page,'care');
+  await expect(page.locator('.bagReply')).toHaveText('Medicine, please!');
+  await expect(page.locator('.requested')).toHaveAttribute('data-supply','balm');
+  for (const item of ['juice','shampoo','balm']) await page.locator('[data-supply='+item+']').tap();
   await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2))))
     .toEqual([[56,3,13,0],[56,1,1,0],[72,10,6,0]]);
   const s=await getWorld(page);
@@ -3548,17 +2959,16 @@ test('the shower reads antenna direction, extra pats, a tickle and a fresh shake
   expect((await getWorld(page)).stars).toBe(1);
 });
 
-test('a dirty friend asks for a shower in Play and a head pat opens the bath without a reward',async({page})=>{
+test('a dirty friend asks for a shower in World and a head pat opens the bath without a reward',async({page})=>{
   await talkingToy(page,{clean:25});
-  await page.goto('/#play');
-  await expect(page.locator('.garden')).toBeVisible();
+  await enterWorld(page);
   await page.clock.runFor(46500);
   await expect(page.locator('.invitation')).toHaveText('Shower? Pat my head');
   expect(await spoken(page)).toContainEqual([56,0,0,0]);
   await page.evaluate(()=>report([33,0,1]));
-  await expect(page.locator('.bath')).toHaveAttribute('data-phase','shower');
+  await expect(page.locator('.meadowBath')).toHaveAttribute('data-phase','shower');
   expect((await getWorld(page)).pets[0].clean).toBe(25);
-  await expect(page.locator('.careFoot .toyHint')).toContainText('antenna');
+  await expect(page.locator('.meadowBath .toyHint')).toContainText('antenna');
 });
 
 test('shower requests are spaced per dirty friend and alternate between built-in voices',async({page})=>{

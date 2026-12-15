@@ -4,8 +4,8 @@ const minutes=[1,3,5];
 export const buildTime=level=>minutes[level-1]*60000;
 export const maxBuildTime=minutes.reduce((total,n)=>total+n*60000,0);
 
-// Reserve consecutive finish times, even when several eggs hatched in
-// Play. Once the work starts there's no need to return between levels.
+// Reserve consecutive finish times, even when several eggs hatched
+// together. Once the work starts there's no need to return between levels.
 export function startBuilds(residents,now) {
   let until=now,level=0;
   for(const pet of residents){
