@@ -64,7 +64,7 @@ test('old Play and Care links lead into the same World controls',async({page})=>
   await page.keyboard.press('Escape');
   await expect(page.locator('.friendType')).not.toContainText('Poorly');
   await page.keyboard.press('Escape');
-  await page.goto('/#care');
+  await enterWorld(page,'care');
   await expect(page.locator('.journal')).toBeVisible();
   expect((await saved(page)).village.bag).toMatchObject({medicine:1,balm:1});
 });
