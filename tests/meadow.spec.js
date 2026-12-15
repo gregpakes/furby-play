@@ -15,6 +15,41 @@ async function shortcut(page,key,keyboard=false) {
   }
 }
 
+async function holdRenderer(page) {
+  const {promise:gate,resolve:release}=Promise.withResolvers();
+  await page.route('**/meadow.min.js*',async route=>{
+    await gate;
+    await route.continue();
+  });
+  return release;
+}
+
+test('a slow World load shows pairing errors and keeps Home available',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'bluetooth',{value:{
+    async requestDevice(){throw new DOMException('Denied','NotAllowedError');}
+  }}));
+  const release=await holdRenderer(page);
+  await page.goto('/#home');
+  await page.locator('#home [data-launch=world]').tap();
+  const view=page.locator('#meadow');
+  const loading=view.getByRole('progressbar',{name:'Loading World'});
+  try {
+    await expect(loading).toHaveCSS('opacity','1');
+    await expect(view.locator('canvas')).toBeHidden();
+    await expect(view.locator('#worldMenuButton')).toBeHidden();
+    await view.locator('#connect').tap();
+    const status=view.locator('[role=status]');
+    await expect(status).toContainText('Bluetooth access was blocked');
+    await expect(status).toBeVisible();
+    await expect(status).toBeInViewport({ratio:1});
+    await view.locator('#worldHome').tap();
+    await expect(page.locator('#home')).toBeVisible();
+    await expect(view).toHaveCount(0);
+  } finally {
+    release();
+  }
+});
+
 test('World loads 3D on demand, pans independently and shares care progress',async({page})=>{
   test.setTimeout(60000);
   const errors=[];
@@ -30,7 +65,7 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   const view=page.locator('#meadow');
   if (supported) {
     await expect(view).toHaveAttribute('data-ready','true',{timeout:12000});
-    await expect(view.locator('button:visible:not([data-cottage])')).toHaveCount(5);
+    await expect(view.locator('button:visible:not([data-cottage])')).toHaveCount(6);
     await expect(view.locator('[data-meadow=machine]')).toHaveText('0 Egglets');
     const picker=view.locator('.meadowPick');
     await expect(picker).toHaveText('Pip');
@@ -214,6 +249,8 @@ test('World lines up news with Home and keeps Egglets clear of the play tips',as
     expect(button.x+button.width).toBeLessThan((await view.locator('#connect').boundingBox()).x);
     const egg=await balance.boundingBox();
     const tips=await view.locator('.trailActions').boundingBox();
+    const backpack=await view.locator('#worldMenuButton').boundingBox();
+    expect(tips.x>backpack.x+backpack.width || tips.y+tips.height<backpack.y).toBe(true);
     expect(egg.height).toBeGreaterThanOrEqual(44);
     expect(width-egg.x-egg.width).toBeLessThan(30);
     expect(height-egg.y-egg.height).toBeLessThan(30);
@@ -230,8 +267,14 @@ test('World keeps Hug and Bounce in the Backpack and leaves room to swipe above 
   const view=page.locator('#meadow');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
   // Run the ride at phone size to keep software-rendered frames inexpensive.
-  for (const [width,height] of [[1024,768],[320,568]]) {
+  const speaker=view.getByRole('button',{name:'World sounds',exact:true});
+  for (const [width,height] of [[1024,768],[540,390],[320,568]]) {
     await page.setViewportSize({width,height});
+    await expect(speaker).toBeInViewport({ratio:1});
+    const box=await speaker.boundingBox();
+    expect(box.x).toBeLessThan(30);
+    expect(height-box.y-box.height).toBeLessThan(30);
+    expect(box.x+box.width).toBeLessThan((await view.locator('#worldMenuButton').boundingBox()).x);
     await expect(view.locator('[data-meadow=apple]:visible,[data-meadow=heart]:visible,[data-meadow=bounce]:visible')).toHaveCount(0);
     expect(await page.evaluate(()=>document.elementFromPoint(innerWidth-40,innerHeight-96).matches('#meadow canvas'))).toBe(true);
   }
@@ -255,6 +298,7 @@ test('a browser without WebGL can reach Play from a legacy link',async({page})=>
   await page.goto('/#meadow');
   await page.locator('#meadow canvas').tap({position:{x:20,y:175}});
   await expect(page.locator('#meadow [role=status]')).toContainText('WebGL 2');
+  await expect(page.locator('.meadowLoading')).toHaveCount(0);
   await expect(page.locator('.meadowActions [data-meadow]:visible')).toHaveCount(0);
   await expect(page.locator('#worldMenuButton')).toBeHidden();
   await page.locator('#worldHome').tap();
@@ -291,6 +335,7 @@ test('the Library door and Backpack open the same book and return to the trail',
   await expect(search).toHaveValue('friend');
   await page.keyboard.press('Escape');
   await expect(book).toBeHidden();
+  await expect(view.locator('canvas')).toBeFocused();
   expect(await canvas.evaluate(node=>node===document.querySelector('#meadow canvas'))).toBe(true);
   await page.keyboard.press('ArrowRight');
   await expect(view.locator('strong')).toHaveText('Apple Orchard');
@@ -298,30 +343,46 @@ test('the Library door and Backpack open the same book and return to the trail',
 
 test('leaving the Library before the renderer loads starts outside its door',async({page})=>{
   test.setTimeout(60000);
-  const {promise:gate,resolve:release}=Promise.withResolvers();
-  await page.route('**/meadow.min.js*',async route=>{
-    await gate;
-    await route.continue();
-  });
+  const release=await holdRenderer(page);
   const request=page.waitForRequest('**/meadow.min.js*');
   await page.goto('/#library',{waitUntil:'domcontentloaded'});
   try {
     // Cached versions through 6 have no Library API.
     const url=new URL((await request).url());
     expect(Number(url.searchParams.get('v'))).toBeGreaterThan(6);
+    await expect(page.locator('.meadowLoading')).toBeHidden();
     await page.locator('#leaveLibrary').tap();
     await expect(page).toHaveURL(/#world$/);
+    await expect(page.locator('.meadowLoading')).toHaveCSS('opacity','1');
   } finally {
     release();
   }
   test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')));
   const view=page.locator('#meadow');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  await expect(view.locator('.meadowLoading')).toHaveCount(0);
+  await expect(view.locator('canvas')).toBeVisible();
+  await expect(view.locator('canvas')).toBeFocused();
   await expect(view.locator('strong')).toHaveText('Library');
   await page.keyboard.press('f');
   await expect(view.locator('strong')).toHaveText('Library');
   await page.keyboard.press('r');
   await expect(page.locator('#dictionary')).toBeVisible();
+});
+
+test('finishing a slow Library exit keeps focus on the control the player chose',async({page})=>{
+  const release=await holdRenderer(page);
+  await page.goto('/#library',{waitUntil:'domcontentloaded'});
+  const connect=page.locator('#meadow #connect');
+  try {
+    await page.locator('#leaveLibrary').press('Enter');
+    await expect(page.locator('.meadowLoading')).toBeVisible();
+    await connect.focus();
+  } finally {
+    release();
+  }
+  await expect(page.locator('.meadowLoading')).toHaveCount(0,{timeout:20000});
+  await expect(connect).toBeFocused();
 });
 
 test('a save in another tab preserves the Library round and both tabs’ progress',async({page,context})=>{
@@ -344,6 +405,7 @@ test('a save in another tab preserves the Library round and both tabs’ progres
   await expect(view.locator('output')).toHaveText('1');
   if(await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
     await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+    await expect(view.locator('canvas')).toBeFocused();
     await expect(view.locator('strong')).toHaveText('Library');
   }
 });
@@ -485,8 +547,8 @@ test('drag an apple from the tree and use the separate Food Cannon',async({page}
   await expect(counter).toBeHidden();
   await expect(view.locator('strong')).toHaveText('Food Cannon');
   await shortcut(page,'help');
-  await view.locator('[data-meadow=sound]').tap();
-  await expect(view.locator('[data-meadow=sound]')).toHaveAttribute('aria-pressed','false');
+  await view.locator('.meadowHelp [data-meadow=sound]').tap();
+  await expect(view.locator('.meadowHelp [data-meadow=sound]')).toHaveAttribute('aria-pressed','false');
   expect(await page.evaluate(()=>localStorage.getItem('furby.meadow.sound'))).toBe('off');
 });
 
@@ -1481,6 +1543,7 @@ test('another tab can save during piano replay and the updated trail opens at Ra
   await expect(page.locator('#meadow output')).toHaveText('1');
   if(supported){
     await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:25000});
+    await expect(page.locator('#meadow canvas')).toBeFocused();
     await expect(page.locator('.meadowRoute strong')).toHaveText('Rainbow Ridge');
   }
 });
