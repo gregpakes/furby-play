@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { tailoring } from './costume.js';
 
 // Shared smooth primitives. Scenery is batched by shape and stretch of trail.
 export function shapes() {
@@ -113,7 +114,8 @@ export function shapes() {
     build(add.bind(null,pieces));
     batch(parent,pieces);
   }
-  return {egg,round,leaf,bud,stem,box,cone,star,ring,part,group,material,plant:add.bind(null,squads),batch,spring,assemble};
+  const dress=tailoring({egg,round,leaf,cone,group,assemble});
+  return {egg,round,leaf,bud,stem,box,cone,star,ring,part,group,material,dress,plant:add.bind(null,squads),batch,spring,assemble};
 }
 
 export function glint() {

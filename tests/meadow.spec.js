@@ -1137,6 +1137,8 @@ test('tap a trail friend to inspect and care for just that friend, including on 
   const meter=(name,value)=>expect(card.getByRole('meter',{name})).toHaveJSProperty('value',value);
   await tap(270);
   await expect(card.getByRole('heading')).toHaveText('Pip');
+  await expect(card.locator('.friendType')).toHaveText('Bookworm');
+  await expect(card.locator('.friendWords')).toContainText('please!');
   await meter('Fullness',17);
   await meter('Happiness',19);
   await meter('Cleanliness',31);
@@ -1164,6 +1166,9 @@ test('tap a trail friend to inspect and care for just that friend, including on 
   expect(s.village.bag.fruit).toBe(0);
   expect(s.pets).toMatchObject([{hugs:0,joy:19,food:17},{hugs:4,food:58,energy:74}]);
   await page.keyboard.press('i');
+  // Renaming Mochi to Peach doesn't change the outfit or greeting.
+  await expect(card.locator('.friendType')).toHaveText('Dreamer');
+  await expect(card.locator('.friendWords')).toHaveText('Five more minutes…');
   await meter('Energy',74);
   await card.getByRole('heading').tap();
   await expect(card).toBeVisible();
@@ -1640,4 +1645,114 @@ test('another tab can save during piano replay and the updated trail opens at Ra
     await expect(page.locator('#meadow canvas')).toBeFocused();
     await expect(page.locator('.meadowRoute strong')).toHaveText('Rainbow Ridge');
   }
+});
+
+test('saving a nickname changes the visiting Splash immediately and reversibly',async({page})=>{
+  test.setTimeout(60000);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow'),picker=view.locator('.meadowPick');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  for(const [name,guest] of [['Splash','Ripple'],['Pip','Splash']]){
+    await shortcut(page,'cottages');
+    const dialog=page.locator('.cottageDialog');
+    await dialog.getByLabel('Furbling name').fill(name);
+    await dialog.getByRole('button',{name:'Save & play'}).tap();
+    // The dialog's close handler resumes trail keyboard controls.
+    await expect(dialog).toHaveCount(0);
+    await expect(picker).toHaveText(name);
+    await page.keyboard.press('n');
+    await expect(picker).toHaveText('Poppy · Guest');
+    await page.keyboard.press('n');
+    await expect(picker).toHaveText(guest+' · Guest');
+    await page.keyboard.press('n');
+    await expect(picker).toHaveText(name);
+  }
+});
+
+test('a resident Splash keeps the lifeguard spot after a rename',async({page})=>{
+  test.setTimeout(60000);
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({
+    play:{eggs:[6,6,6]},active:1,pets:[{kind:0},{kind:23,name:'Sandy'}]
+  })),worldKey);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow'),picker=view.locator('.meadowPick');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  await expect(picker).toHaveText('Sandy');
+  await page.keyboard.press('n');
+  await expect(picker).toHaveText('Pip');
+  await page.keyboard.press('n');
+  await expect(picker).toHaveText('Ripple · Guest');
+  await page.keyboard.press('n');
+  await page.keyboard.press('i');
+  await expect(view.locator('.friendType')).toHaveText('Lifeguard');
+  await expect(view.locator('.friendPanel h2')).toHaveText('Sandy');
+});
+
+// Keep animation time deterministic even when software WebGL takes
+// longer than a frame. Hold the clock steady between assertions.
+async function openAnimatedWorld(page) {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(()=>{
+    const raf=requestAnimationFrame;
+    window.trailTime=1000;
+    window.requestAnimationFrame=cb=>raf(()=>cb(window.trailTime));
+  });
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  return view;
+}
+
+async function advanceWorld(page,frames) {
+  await page.evaluate(async frames=>{
+    await new Promise(requestAnimationFrame);
+    for(let i=0;i<frames;i++){
+      window.trailTime+=100;
+      await new Promise(requestAnimationFrame);
+    }
+  },frames);
+}
+
+test('Splash watches Pip read and plays catch without the hints covering their faces',async({page})=>{
+  test.setTimeout(90000);
+  // The extra row of tips appears above the basket guide when out of fruit.
+  await emptyBag(page);
+  const view=await openAnimatedWorld(page);
+  await advanceWorld(page,20);
+  const speech=view.locator('.meadowSpeech');
+  await expect(speech).toBeVisible();
+  await expect(speech).toHaveText('Read it aloud!');
+  await expect(speech).toHaveAccessibleName('Splash says “Read it aloud!”');
+  const tips=view.locator('.trailActions');
+  await expect(tips).toHaveCSS('opacity','0');
+  await expect(view.locator('.trailGuide')).toBeVisible();
+  await advanceWorld(page,21);
+  await expect(speech).toBeHidden();
+  await expect(tips).toHaveCSS('opacity','0');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(tips).toHaveCSS('opacity','1');
+});
+
+test('Skye carries the thought bubble and tap target through a leap',async({page})=>{
+  test.setTimeout(90000);
+  await page.addInitScript(key=>{
+    localStorage.setItem(key,JSON.stringify({
+      play:{eggs:[4,4,4]},active:1,pets:[{kind:0},{kind:17,food:20}]
+    }));
+  },worldKey);
+  await page.setViewportSize({width:960,height:600});
+  const view=await openAnimatedWorld(page);
+  const thought=view.getByRole('img',{name:/Skye/});
+  await expect(thought).toBeVisible();
+  const before=await thought.boundingBox();
+  await advanceWorld(page,19);
+  const peak=await thought.boundingBox();
+  expect(before.y-peak.y).toBeGreaterThan(15);
+  // The raised antenna is above the standing tap circle.
+  await page.touchscreen.tap(480,354);
+  await expect(view.locator('.friendPanel h2')).toHaveText('Skye');
+  await expect(view.locator('.friendPanel')).toBeVisible();
 });

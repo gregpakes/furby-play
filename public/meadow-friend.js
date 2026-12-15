@@ -1,4 +1,4 @@
-import { canUse, careFor, favouriteSnack, feedFavourite, friends, friendshipLevel, meters, refresh, wish } from './progress.js';
+import { canUse, careFor, favouriteSnack, feedFavourite, friendshipLevel, meters, need, refresh, wish } from './progress.js';
 import { cafe } from './furby.js';
 import { askForShower } from './conversations.js';
 import { showActions } from './action-hints.js';
@@ -59,9 +59,9 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
     panel.hidden=false;
     get('h2').textContent=friend.name;
     get('.friendLevel').hidden=get('.friendStats').hidden=get('.friendCare').hidden=!p;
-    get('.friendType').textContent=p?friends[p.kind][1]+(p.sick?' · Poorly':''):'Guest · Here to play';
+    get('.friendType').textContent=p?friend.outfit.role+(p.sick?' · Poorly':''):'Guest · Here to play';
     target.setAttribute('aria-label','Pet '+friend.name);
-    bubble.textContent=p?wish(p):'Let’s play!';
+    bubble.textContent=p?(need(p)?wish(p):friend.outfit.greeting):'Let’s play!';
     update();
     scene().inspect(target);
     back.focus({preventScroll:true});
