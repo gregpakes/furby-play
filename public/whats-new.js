@@ -5,7 +5,7 @@ export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
   <section>${petArt(0)}
     <div><h4>A little waddle</h4>
-      Tap the path in <b>World</b> and watch your Furbling rock from foot to foot, with a little ear flop on each step.
+      Some Furblings stroll while others hurry along. Tap the path in <b>World</b> to see their little toe kicks and floppy ears.
     </div>
   </section>
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
