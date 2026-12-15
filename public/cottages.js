@@ -1,3 +1,4 @@
+import { outfits } from './outfits.js';
 import { inBed } from './sleep.js';
 import { eggCost } from './egglets.js';
 import { homes, families, familyCount, friends, starCount, nextStar, treasures, nextEgg, nextFamily, gardenFriends, toggleVisit } from './progress.js';
@@ -24,7 +25,7 @@ function traitCard(p,solo) {
       <span class="badges">${earned.map(t=>`<span>${t.icon} ${t.name}</span>`).join('')}</span>
       ${next?`<small>${next.hint}</small>`:''}
     </summary>
-    <div class="profile">${f[1]} · ${cafe[f[2]].icon} · Scout ${rank(p)} · +1 ${supplyIcon(specialty(p))}${p.sick?' · Poorly':''}
+    <div class="profile">${outfits[f[0]].role} · ${f[1]} · ${cafe[f[2]].icon} · Scout ${rank(p)} · +1 ${supplyIcon(specialty(p))}${p.sick?' · Poorly':''}
       <small class="bond"></small>
     </div>
     ${traits.map(t=>`<p><strong>${t.earned?t.icon:'🔒'} ${t.name}</strong>${t.earned?t.effect:t.hint}</p>`).join('')}`;

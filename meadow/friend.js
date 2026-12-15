@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { clamp, trail, pathFloor, water, gripHeight, stepLength } from './trail.js';
 import { shadow } from './shapes.js';
+import { gait, routine } from './routines.js';
 import { eye } from './eyes.js';
 import { pinna, plush } from './plumage.js';
 
@@ -21,37 +22,37 @@ export function seatPose(p,seat,k,arc) {
 // Each foot spends half the cycle flat, travelling back at trail speed.
 // Match that velocity at both ends of the swing so the toes roll through
 // lift-off and come down softly ahead of the body.
-function stepFoot(foot,phase,weight,pace) {
+function stepFoot(foot,phase,weight,pace,extraLift) {
   const swing=phase<1;
   const t=swing?phase:phase-1;
   const lift=swing?Math.sin(Math.PI*t):0;
   const reach=swing?2*t*t*(3-2*t)-t-.5:.5-t;
   const kick=weight*lift*lift;
-  foot.position.y=-.69+.16*kick;
+  foot.position.y=-.69+(.16+extraLift)*kick;
   foot.position.z=weight*stepLength(pace)*reach+.22*(1-pace)*kick;
   foot.rotation.x=weight*lift*(.39*Math.cos(Math.PI*t)-.52);
 }
 
-export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
+export function friend(scene,shapes,look) {
+  const {accent,trim,iris,crest,style,nest,pet}=look;
   const {part,egg,group}=shapes;
   const character=group(scene),root=group(character),body=group(root);
   const ball=(parent,c,x,y,z,w,h=w,d=w,shine=false)=>part(parent,w<.14?shapes.round:egg,c,x,y,z,w,h,d,shine);
   const shade=shadow(character);
   const marker=part(character,shapes.ring,0xffe55c,0,0,0,.81,.59,.65);
-  const {fleece,coatColour}=plush(coat,accent,style);
+  const {fleece,coatColour}=plush(look);
   body.add(fleece);
   // Root the antenna in the fleece, behind the forehead crest.
-  part(body,shapes.stem,0xffd4ef,0,.78,0,.052,.3,.052,true);
+  part(body,shapes.stem,trim,0,.78,0,.052,.3,.052,true);
   const bulb=new T.Mesh(shapes.round,new T.MeshPhongMaterial({
-    color:0xff70ac,emissive:0xb42158,specular:0xffffff,shininess:24
+    color:trim,emissive:accent,specular:0xffffff,shininess:24
   }));
   bulb.name='antennaBulb';
   bulb.position.y=.95;
   bulb.scale.setScalar(.12);
   body.add(bulb);
-  const {angle,grip,geometry,material}=pinna(coat,accent,style);
+  const {angle,grip,geometry,material}=pinna(look);
   const ears=[],eyes=[],feet=[];
-  const iris=[0x42d398,0x9167e8,0xffb629,0x1bc5cb,0xfa7b47,0x84cf29][style];
   const footShape=shapes.round.clone();
   const pos=footShape.attributes.position;
   for(let i=0;i<pos.count;i++) {
@@ -84,33 +85,62 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
   const jaw=group(beak,0,-.026,0);
   ball(jaw,0xff8316,0,-.024,.062,.102,.042,.111,true);
   ball(jaw,0xff6d76,0,.002,.098,.072,.021,.057);
-  // Crests are small enough to keep a clear silhouette between the ears.
+  // Crest pieces move with the existing blow-dry and petting poses.
   const crown=group(body,0,.42,.434);
   crown.rotation.x=-.66;
-  const tuft=(x,y,width,height,tilt,c=accent)=>{
-    const mesh=part(crown,shapes.leaf,c,x,y,0,width,height,.066);
+  const plumes=group(crown);
+  const costume=shapes.dress(body,look.outfit);
+  const tuft=(x,y,width,height,tilt,c=trim)=>{
+    const mesh=part(plumes,shapes.leaf,c,x,y,0,width,height,.066);
     mesh.rotation.z=tilt;
   };
-  if (style===0) {
-    for (const s of [-1,1]) tuft(.06*s,.05,.074,.139,-s*.58,s<0?0x4cc43a:0xa9e528);
-  } else if (style===1) {
-    for (const s of [-1,1]) tuft(.049*s,.022,.078,.119,-s*.63,0xd0457d);
-  } else if (style===3) {
-    for (const s of [-1,0,1]) tuft(.084*s,.054,.053,s?.105:.156,-s*.45,0xe3761e);
-    ball(crown,0xff4871,0,.006,.065,.053);
-  } else if (style===4) {
-    for (const s of [-1,1]) {
-      tuft(.084*s,.064,.071,.151,-s*.74);
-      tuft(.065*s,-.018,.045,.075,-s*1.19,0xf981d3);
+  for (const s of [-1,1]) {
+    switch (crest) {
+      case 'sprout':
+        tuft(.098*s,.113,.09,s<0?.16:.21,-s*.84,s<0?accent:trim);
+        break;
+      case 'puffs':
+        ball(plumes,trim,.13*s,.085,0,.105);
+        break;
+      case 'flower':
+        tuft(.112*s,.079,.077,.141,-s*1.46);
+        tuft(.072*s,.17,.076,.134,-s*.51);
+        break;
+      case 'wings':
+        tuft(.123*s,.138,.081,.204,-s*.69);
+        tuft(.126*s,.026,.059,.137,-s*1.34,accent);
+        break;
+      case 'tufts':
+        part(plumes,shapes.cone,accent,.206*s,.124,0,.134,.315,.114).rotation.z=-s*.38;
+        tuft(.202*s,.11,.061,.101,-s*.38);
+        break;
+      case 'crown':
+      case 'crystal':
+        part(plumes,shapes.cone,trim,.13*s,.115,0,.1,.29,.095).rotation.z=-s*.48;
+        break;
+      case 'sun':
+        tuft(.16*s,.057,.068,.158,-s*1.13);
+        tuft(.102*s,.134,.076,.176,-s*.58,accent);
+        break;
+      case 'fin':
+        tuft(s*.098,.082,.08,.158,-.63);
+        break;
+      case 'flame':
+        tuft(.103*s,.096,.065,.155,-s*.5,accent);
+        break;
     }
-  } else {
-    for(const s of [-1,0,1]) tuft(.069*s,.045,.069,s?.11:.155,-s*.53-.21);
   }
-  if (nest) part(crown,shapes.star,0xffe459,0,-.012,.075,.099,.099,.099,true);
+  if (crest==='puffs') ball(plumes,trim,0,.174,0,.14);
+  if (crest==='flower') ball(plumes,accent,0,.108,.054,.086);
+  if (crest==='crown' || crest==='crystal')
+    part(plumes,shapes.cone,crest==='crown'?trim:accent,0,.16,0,.123,.39,.112);
+  if (crest==='fin' || crest==='flame' || crest==='sun')
+    tuft(.012,.15,.101,.202,crest==='fin'?-.62:crest==='flame'?-.23:0);
+  if (nest) part(crown,shapes.star,0xffe459,0,-.028,.118,.102,.102,.102,true);
   const tail=group(body,0,-.255,-.497);
-  if (style===1 || style===3) ball(tail,0xfff6ed,0,.018,-.166,.19);
+  if (style===1 || style===3) ball(tail,trim,0,.018,-.166,.19);
   else for (const s of [-1,0,1]) {
-    const plume=part(tail,shapes.leaf,s?accent:coat,s*.108,0,-.164,.103,.22,.091);
+    const plume=part(tail,shapes.leaf,s?accent:trim,s*.108,0,-.164,.103,.22,.091);
     plume.rotation.set(-1.22,-s*.34,0);
   }
   const anchor=new T.Vector3(),hangOffset=new T.Vector3();
@@ -118,7 +148,8 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
   function earPoint(side,out) {
     return ears[side===1?1:0].localToWorld(out.copy(grip));
   }
-  function pose(p,quiet,attention,active,reaction) {
+  const perform=routine(root,shapes,look.identity);
+  function pose(p,quiet,attention,active,reaction,member,shared) {
     const t=quiet?0:p.time, walk=!p.offer && p.action==='walking', held=p.action==='held';
     const flying=p.action==='flying' || p.action==='sliding';
     const weight=walk && !quiet?p.walkWeight??1:0;
@@ -131,10 +162,19 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
     // The ear above the landing foot folds a beat behind the body.
     const flop=weight*.15*Math.cos(2*stride-.85);
     const lag=weight*.24*Math.sin(stride-1.25);
-    const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46);
+    // Only the outdoor pass supplies a trail member. Activities and direct
+    // interactions always own the whole pose, even during a camera blend.
+    const free=member && !quiet && !p.offer && !reaction && !p.wet && !p.seated && !p.bathing;
+    const available=free && p.action==='idle';
+    const act=perform(available?member.routine:0) || (available && shared);
+    const strideStyle=free && walk && member.destination==='wander'?gait(look.identity,step):null;
+    const motion=act || strideStyle;
+    const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46)+(act?.bounce??0);
     const breath=.019*Math.sin(3.1*t);
     const asleep=p.action==='sleeping';
     const wind=p.wind||0, puff=p.puff||0;
+    costume.visible=!p.bathing;
+    plumes.visible=!look.outfit.coversCrest || !!p.bathing;
     if(pet)coatColour(pet.clean,p.rinse);
     fleece.scale.set(1+.18*puff,1+.17*puff,1);
     crown.scale.setScalar(1+.34*wind+.46*puff);
@@ -147,15 +187,32 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
     const squash=p.squash+.06*dip;
     body.position.set(-.115*step,breath-squash*.69-.075*dip+.035*rise,0);
     body.scale.set(1+squash*.43,1+breath-squash,1+squash*.46);
+    const idle=1-(act?.weight??0);
     const curious=!p.offer && !quiet && p.action==='idle' && !p.look;
-    const tiltHead=curious?.11*Math.sin(t*1.71):0;
+    const tiltHead=curious?idle*.11*Math.sin(t*1.71):0;
     const nod=.42-.21*pace;
     body.rotation.set(p.offer?-.26:held?-.24:walk?-.13+nod*dip:-.096+.037*Math.sin(t*2),
-      curious?.16*Math.sin(t*1.13):.095*step,tiltHead+step*.21);
+      curious?idle*.16*Math.sin(t*1.13):.095*step,tiltHead+step*.21);
+    // Keep the planted foot still during a wandering sway or bounce.
+    // A performance can move the entire actor, including both feet.
+    if(act){
+      root.position.x+=act.side??0;
+      root.rotation.y+=act.spin??0;
+    } else if(strideStyle){
+      body.position.x+=strideStyle.side??0;
+      body.position.y+=strideStyle.bounce??0;
+    }
+    if(motion){
+      body.rotation.x+=motion.pitch??0;
+      body.rotation.y+=motion.turn??0;
+      body.rotation.z+=motion.lean??0;
+      body.position.y-=.62*(motion.squish??0);
+      body.scale.y-=motion.squish??0;
+    }
     const part=reaction?.part;
     const smiling=part==='tummy' || part==='side';
     const happy=p.delighted>0 || smiling;
-    bulb.material.emissiveIntensity=part?3:1;
+    bulb.material.emissiveIntensity=part?3:1+(act?.glow??0);
     tail.rotation.set(0,p.showTail?.76+.15*Math.sin(t*5):.61*Math.sin(t*3.1),0);
     const stretch=p.stretch||0;
     tail.position.set(p.showTail?-.22:0,-.255,p.showTail?-.65-.13*stretch:-.497);
@@ -163,14 +220,16 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
     tail.scale.z+=1.04*stretch;
     crown.rotation.z=.13*Math.sin(t*3.7)-step*.12+wind*(.69+.38*Math.sin(t*30));
     jaw.rotation.x=wind?.91:p.offer?.91:p.action==='eating'?.41+.38*Math.sin(t*18):happy||held||flying?.56:.04+.18*weight+.09*rise;
+    jaw.rotation.x+=act?.mouth??0;
     const glance=curious?.13*Math.tanh(6*Math.sin(t*1.78+style)):0;
-    const gaze=clamp((p.offer?.look??attention)*.22+glance,-.2,.2);
-    const height=p.offer||held?.13:walk?.045:curious?.091*Math.sin(t*2.1):-.025;
+    const gaze=(act?.gaze??0)+idle*clamp((p.offer?.look??attention)*.22+glance,-.2,.2);
+    const height=(act?.eyes??0)+idle*(p.offer||held?.13:walk?.045:curious?.091*Math.sin(t*2.1):-.025);
     const swing=held?p.roll-.34*p.ear:0;
     ears.forEach((ear,i)=>{
       const s=i?1:-1;
       const twitch=quiet?0:Math.max(0,Math.cos(t*2.45+i*1.8))**24;
       ear.rotation.z=-s*(angle+(p.offer?-.35:held?.41:0)+.071*Math.sin(t*3+i)+.27*twitch+flop+jump*.74)-lag;
+      ear.rotation.z-=s*(motion?.ears??0);
       if(asleep)ear.rotation.z-=s*.44;
       ear.rotation.z+=wind*(.6+.42*Math.cos(t*25+i))+s*puff*.57;
       ear.rotation.x=-.08+.1*Math.sin(t*3+i)-wind*.47;
@@ -179,14 +238,16 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
       ear.scale.y=pinned?1.17+.17*Math.abs(swing):1;
       if(pinned)ear.rotation.set(-.035,s*.06,-s*.052);
       else ear.rotation.z+=swing*.25;
-      if(weight)stepFoot(feet[i],(stride/Math.PI+1-i)%2,weight,pace);
+      if(weight)stepFoot(feet[i],(stride/Math.PI+1-i)%2,weight,pace,motion?.foot??0);
       else {
-        feet[i].position.y=-.69;
-        feet[i].position.z=0;
-        feet[i].rotation.x=held?.39+s*.25*Math.sin(8*t):flying?.65:0;
+        const kick=Math.max(0,s*(act?.kick??0));
+        feet[i].position.y=-.69+.245*kick;
+        feet[i].position.z=.56*kick;
+        feet[i].rotation.x=held?.39+s*.25*Math.sin(8*t):flying?.65:-.74*kick;
       }
       feet[i].rotation.z=.37*swing;
-      eyes[i](gaze-s*.038,height,asleep || part==='rock'?1:quiet?0:p.blink,
+      const lid=Math.max(p.blink??0,act?.blink??0,i===0?act?.wink??0:0);
+      eyes[i](gaze-s*.038,height,asleep || part==='rock'?1:quiet?0:lid,
         smiling || happy && (p.look>0 || jump>.04));
     });
     if (reaction && !quiet) express(reaction);
@@ -260,5 +321,11 @@ export function friend(scene,shapes,{coat,accent,style,nest,pet}) {
     }
   }
   const normal=new T.Vector3(),slope=new T.Vector3();
-  return {model:character,pose,earPoint,set visible(value) {character.visible=value;}};
+  return {
+    model:character,pose,earPoint,
+    // Use the last rendered position, including the sideways sway and lift
+    // of a routine. Hidden actors may still carry a pose from another room.
+    get centre(){return character.visible?root.position:null;},
+    set visible(value){character.visible=value;}
+  };
 }

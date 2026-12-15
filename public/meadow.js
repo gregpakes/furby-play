@@ -1,4 +1,6 @@
 import { earn, eggCost } from './egglets.js';
+import { outfits } from './outfits.js';
+import { looks } from './looks.js';
 import { energyClock, fallAsleep, inBed, tired, wake } from './sleep.js';
 import { startBuilds, cottageLevel } from './cottage-levels.js';
 import { occupancy } from './cottages.js';
@@ -75,8 +77,13 @@ function players(state,previous=[]) {
     return {name,slot,home:homeOf(state.pets[slot]),pet:state.pets[slot],...meadowAppearance(kind)};
   });
   // Day visitors keep a new meadow lively without adding pets to the save.
-  if (cast.length<2) cast.push({name:'Poppy',coat:'#ff95bd',accent:'#cb3879',style:1});
-  if (cast.length<3) cast.push({name:'Splash',coat:'#79dfff',accent:'#2971ce',style:2});
+  if (cast.length<2) cast.push({name:'Poppy',identity:'Poppy',...looks.Mochi,style:1,crest:'flower',outfit:outfits.Saffron});
+  if (cast.length<3) {
+    // A resident keeps their identity after a rename. Also avoid confusing
+    // a different resident nicknamed Splash with the usual visitor.
+    const visitor=cast.some(m=>m.identity==='Splash' || m.name.toLowerCase()==='splash')?'Ripple':'Splash';
+    cast.push({name:visitor,identity:visitor,...looks[visitor],style:2,outfit:outfits[visitor]});
+  }
   // Guests can finish a meal and flush during this visit, independently
   // of the shared Care save and of each other.
   for (const friend of cast) {
@@ -1014,7 +1021,19 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     },
     select() {
       const i=cast.findIndex(m=>m.slot===state.active);
-      cast[i].name=state.pets[state.active].name;
+      const name=state.pets[state.active].name;
+      // A nickname can change the last guest. Keep the current order
+      // and ongoing activities unless the guest actually needs to change.
+      if(cast[i].name!==name && cast.at(-1).slot===undefined) {
+        const next=players(state,cast);
+        if(next.at(-1).identity!==cast.at(-1).identity) {
+          cast=next;
+          scene.regroup(cast,lights(),{});
+          selectionChanged(0);
+          return;
+        }
+      }
+      cast[i].name=name;
       scene.select(i);
       selectionChanged(i);
     },

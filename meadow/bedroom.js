@@ -37,8 +37,8 @@ function furnish(scene,kit) {
     parent.add(halo);
   }
   // The same rolled ears as the friends on the trail, sewn into the bedheads.
-  function ears(parent,x,y,z,size,coat,lining,style) {
-    const {geometry,material}=pinna(coat,lining,style);
+  function ears(parent,x,y,z,size,look) {
+    const {geometry,material}=pinna(look);
     for(const s of [-1,1]) {
       const ear=new T.Mesh(geometry,material);
       ear.position.set(x+s*.57*size,y,z);
@@ -66,7 +66,7 @@ function furnish(scene,kit) {
     add(cushion,trim,0,1.22,-2.51,60,.15,.17);
 
     // A sleeping face on the wall, with a star crest and a little orange beak.
-    ears(set,0,3.5,-2.31,1.08,trim,roof,1);
+    ears(set,0,3.5,-2.31,1.08,{coat:trim,accent:roof,trim:cream,style:1});
     add(egg,trim,0,3.235,-2.3,1.04,.91,.26);
     add(egg,cream,0,3.235,-2.17,.95,.83,.24);
     for(const s of [-1,1]){
@@ -101,7 +101,8 @@ function furnish(scene,kit) {
       add(egg,c,0,y,1.6,(tableX+.58)*r,.022,3.57*r);
   }
 
-  function makeBed({coat,accent,style}) {
+  function makeBed(look) {
+    const {coat,accent}=look;
     const root=kit.group(room),frame=kit.group(root),quilt=kit.group(root);
     const head=kit.group(root),finishing=kit.group(root);
     shadow(root,0,.37,3.88,5.36);
@@ -126,7 +127,7 @@ function furnish(scene,kit) {
       add(star,accent,0,1.29,1.07,.32,.32,.14,.15,0,-Math.PI/2);
       add(star,gold,0,1.33,1.07,.25,.25,.17,.15,0,-Math.PI/2);
     });
-    ears(finishing,0,1.88,-1.49,1.04,coat,accent,style);
+    ears(finishing,0,1.88,-1.49,1.04,look);
     kit.assemble(finishing,add=>{
       // Pairs of little three-toed feet peep out below the quilt.
       add(cushion,coat,0,.65,1.61,2.43,.53,.27);

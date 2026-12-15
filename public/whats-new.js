@@ -3,6 +3,21 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section>${petArt(23)}
+    <div><h4>Room for Splash and Ripple</h4>
+      In <b>World</b>, call Splash out of <b>Cottages</b> and watch Ripple give them room to arrive. Nickname a Furbling Splash and Ripple takes the guest spot as soon as you tap <b>Save &amp; play</b>.
+    </div>
+  </section>
+  <section>${petArt(0)}
+    <div><h4>Furblings play together</h4>
+      Use <b>Call</b> in <b>World</b> to gather your Furblings, then watch them toss a ball, chat and copy each other’s dance moves. On short screens, the extra tips fade so you can see who asks Pip to read aloud!
+    </div>
+  </section>
+  <section>${petArt(17)}
+    <div><h4>Catch Skye mid-leap</h4>
+      In <b>World</b>, taps and thought bubbles now follow your Furbling’s jumps. When your own Splash is playing, look for Ripple in pink spots as a guest!
+    </div>
+  </section>
   <section>${petArt(1)}
     <div><h4>Stay cosy in your cottage</h4>
       Open <b>Family</b> in a cottage and the music keeps playing. Tap <b>×</b> to go straight back to the same bedroom, even if you’re halfway through tucking someone in.
@@ -45,6 +60,17 @@ export const updates = `
     </div>
   </section>
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(7)}
+    <div><h4>Catch Honey flipping a pancake</h4>
+      Watch your Furblings wander in <b>World</b>. Pip turns a page, Plum bops to the beat and each of the 24 has a little trick to spot!
+    </div>
+  </section>
+  <section>${petArt(18)}
+    <div><h4>Spot your Furbling</h4>
+      Look for Pip’s round glasses, Honey’s chef hat and Maple’s tiger stripes in <b>Cottages</b>.
+      Tap any of the 24 Furblings in <b>World</b> to discover their role and see what they say!
+    </div>
+  </section>
   <section>${petArt(0)}
     <div><h4>On the way to World</h4>
       If <b>World</b> takes a moment to open, your selected Furbling now keeps you company while the trail loads.
