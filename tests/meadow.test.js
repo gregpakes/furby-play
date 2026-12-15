@@ -253,6 +253,26 @@ test('changing the group keeps ongoing actions with their friends and resizes th
   assert.equal(members[1].p.action,'idle');
 });
 
+test('calling out Splash leaves a separate spot for the new guest Ripple',()=>{
+  for (const quiet of [false,true]) {
+    const {members,regroup,step}=company(3,assert.fail,()=>.45);
+    const door=cottages[5];
+    // Pip stays out. Both the resident Splash and the guest Ripple are
+    // new to the cast, replacing Poppy and the visiting Splash.
+    regroup([0,-1,-1],door,quiet);
+    const [,splash,ripple]=members;
+    assert.equal(splash.destination,quiet?undefined:'arrive');
+    assert.equal(ripple.p.action,'idle');
+    for(let frame=0;frame<3*120;frame++){
+      const a=splash.p,b=ripple.p;
+      assert.ok(Math.hypot(a.x-b.x,trail(a.x)+a.d-trail(b.x)-b.d)>1.55);
+      step(1/120,quiet);
+    }
+    assert.equal(splash.p.action,'idle');
+    assert.equal(splash.p.x,door);
+  }
+});
+
 test('guests and returning friends get clear spots on a still trail',()=>{
   const {members,regroup}=company(3,assert.fail);
   const mochi=members[1];

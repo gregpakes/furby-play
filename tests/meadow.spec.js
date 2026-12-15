@@ -1573,6 +1573,29 @@ test('another tab can save during piano replay and the updated trail opens at Ra
   }
 });
 
+test('saving a nickname changes the visiting Splash immediately and reversibly',async({page})=>{
+  test.setTimeout(60000);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow'),picker=view.locator('.meadowPick');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  for(const [name,guest] of [['Splash','Ripple'],['Pip','Splash']]){
+    await shortcut(page,'cottages');
+    const dialog=page.locator('.cottageDialog');
+    await dialog.getByLabel('Furbling name').fill(name);
+    await dialog.getByRole('button',{name:'Save & play'}).tap();
+    // The dialog's close handler resumes trail keyboard controls.
+    await expect(dialog).toHaveCount(0);
+    await expect(picker).toHaveText(name);
+    await page.keyboard.press('n');
+    await expect(picker).toHaveText('Poppy · Guest');
+    await page.keyboard.press('n');
+    await expect(picker).toHaveText(guest+' · Guest');
+    await page.keyboard.press('n');
+    await expect(picker).toHaveText(name);
+  }
+});
+
 test('a resident Splash keeps the lifeguard spot after a rename',async({page})=>{
   test.setTimeout(60000);
   await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({

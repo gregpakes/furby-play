@@ -27,13 +27,15 @@ export function company(size,emit,random=Math.random) {
   // Snacks also hold this array, so replace its contents in place.
   function regroup(order,door,quiet,arrival) {
     separate();
-    // A returning friend or a new guest may inherit an occupied starting slot.
-    // Reserve all retained positions first, regardless of the new cast order.
+    // Residents come first in the cast. Only the one called out walks
+    // from the door. A new guest gets a clear spot beside the path.
+    const arriving=order.indexOf(-1);
+    // Reserve retained positions first, regardless of the new cast order.
     const next=order.map((old,i)=>i===0 && arrival!==undefined ? undefined : members[old]);
     for (let i=0;i<next.length;i++) {
       if (next[i]) continue;
       const hatch=i===0 && arrival!==undefined;
-      if (!hatch && door!==undefined && !quiet) {
+      if (i===arriving && !hatch && door!==undefined && !quiet) {
         next[i]=create([door,doorstep,0],i);
         next[i].walk(door,0,'arrive');
         continue;

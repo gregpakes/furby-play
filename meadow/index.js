@@ -248,7 +248,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     syncSleep(counts);
     current=0;
     ({p,walk,greet,hold,launch}=members[0]);
-    if (door===undefined) focus(returning || hatch ? p.x : members[order.indexOf(-1)].p.x);
+    if (door===undefined) focus(p.x);
     if(building)cam=aim=arrival;
   }
   function syncSleep(counts) {
