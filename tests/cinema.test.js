@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { followMovie } from '../public/cinema.js';
-import { movies, programmes } from '../public/movie-library.js';
+import { movies, newMovies, videoOnly, programmes } from '../public/movie-library.js';
 import { packs } from '../public/pack-index.js';
 import { readFileSync } from 'node:fs';
 import { reactionFor } from '../public/packs.js';
@@ -18,11 +18,15 @@ function mockFrames(t) {
   return { step:()=>frame(), idle:()=>!frame };
 }
 
-test('35 media files have distinct artwork, integrity hashes and matching pack labels',()=>{
+test('all 66 media files have artwork, distinct integrity hashes and matching pack labels',()=>{
   const posters = readFileSync(new URL('../public/posters.svg',import.meta.url),'utf8');
-  assert.equal(programmes.size,11);
-  assert.equal(movies.length,35);
-  assert.equal(new Set(movies.map(m=>m.hash)).size,35);
+  assert.equal(programmes.size,15);
+  assert.equal(movies.length,66);
+  assert.equal(new Set(movies.map(m=>m.hash)).size,66);
+  assert.deepEqual(new Set(movies.map(m=>m.title)),new Set([...packs.values()].flatMap(p=>p.clips.map(c=>c[0]))));
+  assert.equal(newMovies.length,31);
+  assert.equal(videoOnly.length,23);
+  assert.ok(videoOnly.every(m=>newMovies.includes(m) && !m.tracks.size));
   for (const movie of movies) {
     assert.ok(posters.includes(`<symbol id="${movie.file}"`));
     assert.equal(movie.file,movie.title.toLowerCase().replace(/[^a-z]/g,''));
@@ -30,12 +34,25 @@ test('35 media files have distinct artwork, integrity hashes and matching pack l
   }
 });
 
+test('recovered clips use only the pack-specific schedules supported by the archive',()=>{
+  assert.deepEqual(Object.fromEntries(newMovies.filter(m=>m.tracks.size).map(m=>[m.file,[...m.tracks.keys()]])),{
+    boyweightlifter:['TU011090','TU011100'],cattakesbath:['TU002560'],jump:['TU013390'],
+    mlpvalentine:['TU013390'],myhouse:['TU002560'],nunchucks:['TU002560'],
+    pommelmushroom:['TU011100'],wedonttalkanymore:['TU011090']
+  });
+  const track=(file,id)=>movies.find(m=>m.file===file).tracks.get(id);
+  assert.deepEqual(track('myhouse','TU002560'),{index:2,cues:[0,11.35]});
+  assert.deepEqual(track('jump','TU013390'),{index:2,cues:[1.39,19.9]});
+  assert.equal(track('partyrock','TU011090'),undefined);
+  assert.equal(track('starving','TU011100'),undefined);
+});
+
 test('every pack uses its own reaction numbers, timings and single closing cue',t=>{
   const frame = mockFrames(t);
   for (const [id,films] of programmes) {
     const clips = packs.get(id).clips;
-    assert.equal(films.length,5);
-    for (const [index,movie] of films.entries()) {
+    for (const movie of films) {
+      const index = clips.findIndex(([title])=>title===movie.title);
       const [title,sub,first,last] = clips[index];
       const track = movie.tracks.get(id);
       assert.equal(movie.title,title);

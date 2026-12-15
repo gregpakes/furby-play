@@ -173,4 +173,97 @@
   <symbol id="doghand" viewBox="0 0 160 120">
     <use href="#bark" x="-3" y="0" width="142" height="106.5"/><use href="#pawprint" x="78" y="40" width="84" height="63"/>
   </symbol>
+  <symbol id="attention" viewBox="0 0 160 120">
+    <path fill="#ffe177" d="M18 32H57L113 7V94L56 68H18Z"/><path fill="#ff417e" d="M32 68H58L72 108H46Z"/><path fill="none" stroke="#fff6db" stroke-width="8" stroke-linecap="round" d="M133 24l11-10m-9 36h17m-19 23 11 11"/>
+  </symbol>
+  <symbol id="believer" viewBox="0 0 160 120">
+    <use href="#goldstar" x="0" y="0" width="160" height="120"/><use href="#heart" x="39" y="31" width="82" height="61.5"/><path fill="none" stroke="#fff6db" stroke-width="5" stroke-linecap="round" d="m19 25 8 7m104 0 10-9"/>
+  </symbol>
+  <symbol id="boyweightlifter" viewBox="0 0 160 120">
+    <g transform="rotate(-19 80 60)"><path fill="none" stroke="#fff6db" stroke-width="13" stroke-linecap="round" d="M18 60H142"/><path fill="none" stroke="#332058" stroke-width="21" stroke-linecap="round" d="M36 26V94M124 26V94"/><path fill="none" stroke="#60fff0" stroke-width="14" stroke-linecap="round" d="M15 39V81M145 39V81"/></g><use href="#goldstar" x="98" y="65" width="62" height="46.5"/>
+  </symbol>
+  <symbol id="breakdancecorgi" viewBox="0 0 160 120">
+    <g transform="rotate(165 80 60)"><use href="#bark" x="18" y="9" width="128" height="96"/></g><use href="#quaver" x="102" y="4" width="64" height="48"/><use href="#goldstar" x="1" y="60" width="52" height="39"/>
+  </symbol>
+  <symbol id="catlaser" viewBox="0 0 160 120">
+    <use href="#catsing" x="-10" y="10" width="133" height="99.75"/><path fill="none" stroke="#ff417e" stroke-width="5" stroke-linecap="round" d="M149 3 110 85"/><circle cx="110" cy="85" r="12" fill="#ff417e"/><circle cx="110" cy="85" r="6" fill="#fff6db"/>
+  </symbol>
+  <symbol id="cattakesbath" viewBox="0 0 160 120">
+    <use href="#catsing" x="9" y="2" width="126" height="94.5"/><path fill="#60fff0" d="M7 62H151Q144 114 81 114T7 62"/><path fill="none" stroke="#fff6db" stroke-width="10" stroke-linecap="round" d="M9 62H151"/><circle cx="26" cy="48" r="13" fill="#fff6db"/><circle cx="128" cy="34" r="18" fill="#fff6db"/><circle cx="99" cy="54" r="10" fill="#fff6db"/>
+  </symbol>
+  <symbol id="chickenvideo" viewBox="0 0 160 120">
+    <circle cx="80" cy="27" r="17" fill="#ff417e"/><circle cx="60" cy="24" r="12" fill="#ff417e"/><circle cx="100" cy="24" r="12" fill="#ff417e"/><circle cx="80" cy="68" r="47" fill="#fff6db"/><circle cx="61" cy="56" r="6" fill="#332058"/><circle cx="99" cy="56" r="6" fill="#332058"/><path fill="#ff9846" d="M56 75 80 62 105 75 80 90Z"/>
+  </symbol>
+  <symbol id="dontmind" viewBox="0 0 160 120">
+    <circle cx="80" cy="62" r="50" fill="#ffe177"/><path fill="none" stroke="#332058" stroke-width="6" stroke-linecap="round" d="M46 54q10 10 20 0m27 0q10 10 20 0M64 77q16 14 32 0"/><use href="#quaver" x="99" y="0" width="66" height="49.5"/>
+  </symbol>
+  <symbol id="fishing" viewBox="0 0 160 120">
+    <path fill="#ff9846" d="M54 59Q98 2 147 59Q104 117 54 59L13 91 17 27Z"/><path fill="#ffe177" d="M61 60 96 25 88 60 98 94Z"/><circle cx="116" cy="50" r="8" fill="#332058"/><circle cx="136" cy="19" r="9" fill="#60fff0"/><circle cx="152" cy="34" r="6" fill="#60fff0"/>
+  </symbol>
+  <symbol id="ghost" viewBox="0 0 160 120">
+    <path fill="#fff6db" d="M25 109V57A55 53 0 0 1 135 57V109L114 94 94 112 78 95 57 112 42 95Z"/><circle cx="61" cy="56" r="6" fill="#332058"/><circle cx="99" cy="56" r="6" fill="#332058"/><circle cx="80" cy="77" r="9" fill="#332058"/><use href="#goldstar" x="112" y="6" width="48" height="36"/>
+  </symbol>
+  <symbol id="holiday" viewBox="0 0 160 120">
+    <circle cx="79" cy="53" r="43" fill="#ffe177"/><path fill="#ff9846" d="M3 74Q62 49 150 87L98 115H27Z"/><path fill="none" stroke="#332058" stroke-width="10" stroke-linecap="round" d="M72 101Q80 71 59 40"/><path fill="#60fff0" d="M59 40Q11 9 2 49L47 40Q6 49 32 74L58 43Q87 79 107 53L65 38Q92 48 110 24Q77 6 59 40"/>
+  </symbol>
+  <symbol id="jump" viewBox="0 0 160 120">
+    <path fill="#60fff0" d="M19 53 80 3 141 53H103V96H57V53Z"/><path fill="none" stroke="#fff6db" stroke-width="5" stroke-linecap="round" d="M23 73v20m111-20v20m-94 5v12m76-12v12"/><use href="#goldstar" x="43" y="16" width="74" height="55.5"/>
+  </symbol>
+  <symbol id="kidzbop" viewBox="0 0 160 120">
+    <use href="#vinyl" x="4" y="6" width="142" height="106.5"/><use href="#quaver" x="34" y="23" width="92" height="69"/><use href="#goldstar" x="103" y="0" width="62" height="46.5"/>
+  </symbol>
+  <symbol id="lifeoftheparty" viewBox="0 0 160 120">
+    <use href="#partyrock" x="-8" y="3" width="140" height="105"/><path fill="#ff417e" d="M136 8 85 54 154 68Z"/><circle cx="136" cy="8" r="8" fill="#ffe177"/><use href="#quaver" x="103" y="68" width="57" height="42.75"/>
+  </symbol>
+  <symbol id="merfurb" viewBox="0 0 160 120">
+    <path fill="#60fff0" d="M18 22Q74 85 90 56Q91 3 148 7Q144 36 121 46Q151 48 151 85Q117 85 99 65Q88 133 20 108Z"/><use href="#pawprint" x="8" y="35" width="82" height="61.5"/><use href="#goldstar" x="73" y="0" width="47" height="35.25"/>
+  </symbol>
+  <symbol id="metafurb" viewBox="0 0 160 120">
+    <circle cx="80" cy="60" r="54" fill="#332058"/><circle cx="80" cy="60" r="44" fill="#c59aff"/><use href="#pawprint" x="24" y="16" width="112" height="84"/><use href="#heart" x="57" y="54" width="46" height="34.5"/><use href="#goldstar" x="106" y="5" width="54" height="40.5"/>
+  </symbol>
+  <symbol id="mlpvalentine" viewBox="0 0 160 120">
+    <path fill="#fff6db" d="M10 21H150V105H10Z"/><path fill="#c59aff" d="M10 21 80 77 150 21Z"/><use href="#heart" x="24" y="17" width="112" height="84"/><use href="#goldstar" x="113" y="0" width="46" height="34.5"/>
+  </symbol>
+  <symbol id="myhouse" viewBox="0 0 160 120">
+    <path fill="#fff6db" d="M36 47H124V111H36Z"/><path fill="#ff417e" d="M5 56 80 3 155 56Z"/><path fill="#332058" d="M62 112V87A18 18 0 0 1 98 87V112Z"/><use href="#heart" x="50" y="21" width="60" height="45"/>
+  </symbol>
+  <symbol id="mylittlepony" viewBox="0 0 160 120">
+    <path fill="none" stroke="#ff417e" stroke-width="18" stroke-linecap="round" d="M18 94A62 69 0 0 1 142 94"/><path fill="none" stroke="#ffe177" stroke-width="14" stroke-linecap="round" d="M33 94A47 54 0 0 1 127 94"/><path fill="none" stroke="#60fff0" stroke-width="14" stroke-linecap="round" d="M47 94A33 40 0 0 1 113 94"/><circle cx="25" cy="91" r="20" fill="#fff6db"/><circle cx="47" cy="98" r="16" fill="#fff6db"/><use href="#goldstar" x="93" y="57" width="72" height="54"/>
+  </symbol>
+  <symbol id="naturedoc" viewBox="0 0 160 120">
+    <path fill="#60fff0" d="M22 98Q4 12 146 5Q144 124 22 98"/><path fill="none" stroke="#332058" stroke-width="7" stroke-linecap="round" d="M10 111 116 30M50 78 54 44M78 61 115 63"/><circle cx="124" cy="86" r="22" fill="#ff417e"/><circle cx="114" cy="81" r="5" fill="#332058"/><circle cx="130" cy="91" r="5" fill="#332058"/>
+  </symbol>
+  <symbol id="nunchucks" viewBox="0 0 160 120">
+    <use href="#goldstar" x="11" y="3" width="146" height="109.5"/><path fill="none" stroke="#fff6db" stroke-width="6" stroke-linecap="round" d="M8 52Q-2 18 58 13M150 69Q152 102 103 109"/><path fill="#ff417e" d="M88 21 51 68H77L69 100 108 48H84Z"/>
+  </symbol>
+  <symbol id="pommelmushroom" viewBox="0 0 160 120">
+    <path fill="#fff6db" d="M54 47H107L112 95Q80 126 48 95Z"/><path fill="#ff417e" d="M12 61Q20 5 80 5T148 61Q80 80 12 61"/><circle cx="80" cy="30" r="17" fill="#fff6db"/><circle cx="38" cy="46" r="9" fill="#fff6db"/><circle cx="122" cy="46" r="9" fill="#fff6db"/><circle cx="68" cy="85" r="5" fill="#332058"/><circle cx="92" cy="85" r="5" fill="#332058"/>
+  </symbol>
+  <symbol id="riptide" viewBox="0 0 160 120">
+    <path fill="#60fff0" d="M5 89Q32 26 72 20Q119 11 130 56Q94 36 90 70T154 92Q78 134 5 89"/><path fill="none" stroke="#fff6db" stroke-width="6" stroke-linecap="round" d="M12 86Q61 7 106 30M38 102Q58 74 66 51"/><circle cx="127" cy="18" r="7" fill="#fff6db"/><circle cx="145" cy="39" r="5" fill="#fff6db"/><use href="#quaver" x="88" y="38" width="72" height="54"/>
+  </symbol>
+  <symbol id="saysomething" viewBox="0 0 160 120">
+    <path fill="#fff6db" d="M12 46Q12 9 77 9T146 46Q146 86 81 86L42 111 47 81Q12 76 12 46"/><circle cx="48" cy="47" r="9" fill="#ff417e"/><circle cx="79" cy="47" r="9" fill="#ff417e"/><circle cx="110" cy="47" r="9" fill="#ff417e"/>
+  </symbol>
+  <symbol id="slowmotion" viewBox="0 0 160 120">
+    <use href="#besttimeever" x="13" y="5" width="136" height="102"/><path fill="none" stroke="#ff417e" stroke-width="8" stroke-linecap="round" d="M6 40H43M14 60H56M4 80H32"/>
+  </symbol>
+  <symbol id="starving" viewBox="0 0 160 120">
+    <use href="#pancakes" x="0" y="18" width="136" height="102"/><use href="#heart" x="90" y="1" width="70" height="52.5"/>
+  </symbol>
+  <symbol id="trex" viewBox="0 0 160 120">
+    <path fill="#60fff0" d="M7 62Q65 103 62 40Q64 3 118 11Q153 12 151 56H95Q100 73 131 70L121 82H95L106 112H82L72 96 57 114H37L48 91Q16 89 7 62"/><circle cx="94" cy="35" r="8" fill="#332058"/><path fill="#fff6db" d="M103 56H143L134 67 124 56 113 67Z"/><path fill="#ffe177" d="M60 58 40 42 61 39 49 15 74 20Z"/>
+  </symbol>
+  <symbol id="unsteady" viewBox="0 0 160 120">
+    <g transform="rotate(17 80 60)"><path fill="none" stroke="#fff6db" stroke-width="8" stroke-linecap="round" d="M14 62H146"/><circle cx="36" cy="38" r="20" fill="#ff417e"/><use href="#goldstar" x="91" y="10" width="68" height="51"/></g><path fill="#ffe177" d="M44 110 80 58 116 110Z"/>
+  </symbol>
+  <symbol id="wakemeup" viewBox="0 0 160 120">
+    <circle cx="42" cy="28" r="23" fill="#ff417e"/><circle cx="118" cy="28" r="23" fill="#ff417e"/><path fill="none" stroke="#332058" stroke-width="9" stroke-linecap="round" d="M57 93 41 111M103 93 119 111"/><use href="#besttimeever" x="18" y="12" width="124" height="93"/><path fill="none" stroke="#fff6db" stroke-width="5" stroke-linecap="round" d="M6 12 14 21M153 12 146 21"/>
+  </symbol>
+  <symbol id="wedonttalkanymore" viewBox="0 0 160 120">
+    <path fill="#fff6db" d="M12 46Q12 9 77 9T146 46Q146 86 81 86L42 111 47 81Q12 76 12 46"/><path fill="none" stroke="#332058" stroke-width="8" stroke-linecap="round" d="M62 31 98 65M98 31 62 65"/><use href="#heart" x="99" y="62" width="61" height="45.75"/>
+  </symbol>
+  <symbol id="yourbirthday" viewBox="0 0 160 120">
+    <use href="#birthdaycake" x="-5" y="12" width="140" height="105"/><use href="#goldstar" x="94" y="2" width="69" height="51.75"/><path fill="none" stroke="#fff6db" stroke-width="4" stroke-linecap="round" d="M14 25 21 32M133 57 149 50"/>
+  </symbol>
 </svg>
