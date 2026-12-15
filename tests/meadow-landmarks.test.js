@@ -8,7 +8,9 @@ import { restore } from '../public/progress.js';
 import { landmarks } from '../meadow/landmarks.js';
 import { cameraDepth, frameTrail } from '../meadow/framing.js';
 import { eggMachine } from '../meadow/egg-machine.js';
-import { eggX, trail, level, ridgeX, millX, groveX } from '../meadow/trail.js';
+import { arch, radius } from '../meadow/rainbow.js';
+import { rainbowPiano } from '../meadow/piano.js';
+import { eggX, trail, level, ridgeX, pianoX, pianoZ, pianoYaw, millX, groveX } from '../meadow/trail.js';
 
 function build() {
   const scene=new T.Scene(),kit=shapes();
@@ -235,4 +237,91 @@ test('the Egg Machine finishes one roll per turn and skips animation for reduced
   machine.set('',egg);
   step(true);
   assert.equal(machine.busy,false);
+});
+
+test('the piano fits both phone orientations and lights the key under each label',()=>{
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.1,150);
+  const project=(x,y,z)=>new T.Vector3(x,y,z).project(camera);
+  let back,front;
+  const piano=rainbowPiano(scene,shapes(),project,(a,b)=>{back=a;front=b;});
+  scene.updateMatrixWorld();
+  const pointer=new T.Raycaster();
+  for(const aspect of [320/568,568/320,1024/768]) {
+    camera.aspect=aspect;
+    camera.updateProjectionMatrix();
+    piano.resize();
+    piano.update(camera,0,true);
+    assert.ok(back.x>0 && back.x<front.x && front.x<1);
+    assert.ok(back.y>front.y && front.y>-.56);
+    for(let i=0;i<8;i++){
+      const x=(i-3.5)/4*(back.x+front.x)/2;
+      pointer.setFromCamera(new T.Vector2(x,(front.y+back.y)/2),camera);
+      const key=pointer.intersectObject(scene)[0].object;
+      const y=key.position.y;
+      piano.strike(i);
+      assert.ok(key.position.y<y && key.material.emissiveIntensity>0);
+      piano.update(camera,.1,true);
+      assert.equal(Math.abs(piano.seat.roll),0);
+      piano.reset();
+      assert.equal(key.position.y,y);
+      assert.equal(key.material.emissiveIntensity,0);
+    }
+  }
+});
+
+test('the whole piano sits to the left of the rainbow on the trail',()=>{
+  const scene=new T.Scene();
+  const piano=rainbowPiano(scene,shapes());
+  scene.updateMatrixWorld();
+  const trailScene=new T.Scene();
+  const destinations=clubs(trailScene,shapes(),{fishing:3,flying:3,diving:3,dance:3});
+  trailScene.updateMatrixWorld();
+  const {star}=build();
+  for(const aspect of [390/844,320/568,4/3,844/390])for(const view of ['close','wide','far']){
+    const camera=new T.PerspectiveCamera(33,aspect,.1,150);
+    frameTrail(camera,ridgeX,cameraDepth(aspect,view),0);
+    // Project the rotated meshes. A world-aligned box includes empty corners.
+    const screen=new T.Box3(),point=new T.Vector3();
+    scene.traverseVisible(mesh=>{
+      if(!mesh.isMesh)return;
+      const vertices=mesh.geometry.attributes.position;
+      for(let i=0;i<vertices.count;i++){
+        point.fromBufferAttribute(vertices,i).applyMatrix4(mesh.matrixWorld).project(camera);
+        screen.expandByPoint(point);
+      }
+    });
+    const left=new T.Vector3(arch.x-radius(0),arch.y+1,arch.z).project(camera);
+    assert.ok(screen.min.x>-1 && screen.max.x<left.x,[aspect,view,screen.min.x,screen.max.x,left.x].join(', '));
+    const pointer=new T.Raycaster();
+    // Club taps take priority on the trail. Keep even the outer keys clear.
+    for(const offset of [-2.45,0,2.45]){
+      const key=new T.Vector3(pianoX+offset*Math.cos(pianoYaw),1.6,pianoZ-offset*Math.sin(pianoYaw));
+      pointer.ray=aim(ridgeX,key,aspect,view);
+      assert.ok(piano.hit(pointer));
+      assert.equal(destinations.hit(pointer),undefined);
+    }
+    pointer.ray=aim(ridgeX,star.position,aspect,view);
+    assert.ok(!piano.hit(pointer));
+  }
+});
+
+test('the camera arcs from the trail to face the keys before the labels appear',()=>{
+  const camera=new T.PerspectiveCamera(33,4/3,.1,150);
+  let fitted=0;
+  const piano=rainbowPiano(new T.Scene(),shapes(),()=>{},()=>fitted++);
+  const frame=dt=>{
+    frameTrail(camera,ridgeX,cameraDepth(camera.aspect,'wide'),0);
+    piano.update(camera,dt,false);
+    const {x,z}=camera.position;
+    return {angle:Math.atan2(x-pianoX,z-pianoZ),distance:Math.hypot(x-pianoX,z-pianoZ)};
+  };
+  const start=frame(0),mid=frame(.41);
+  assert.equal(fitted,0);
+  const end=frame(.41);
+  assert.ok(start.angle<mid.angle && mid.angle<end.angle);
+  assert.ok(start.distance>mid.distance && mid.distance>end.distance);
+  assert.ok(Math.abs(end.angle-pianoYaw)<1e-6);
+  assert.equal(fitted,1);
+  piano.reset();
+  assert.deepEqual(frame(0),start);
 });

@@ -3,6 +3,17 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section><img src="menu/music.webp" loading="lazy" alt="">
+    <div><h4>Play the piano at Rainbow Ridge</h4>
+      In <b>World</b>, tap the piano to the left of the rainbow at <b>Rainbow Ridge</b> or choose <b>Backpack → Piano</b>.
+      Your Furbling dances as you play, and <b>Play back</b> repeats your last eight notes.
+    </div>
+  </section>
+  <section>${petArt(1)}
+    <div><h4>Make a splash with a rubber duck</h4>
+      In <b>World</b>, visit the <b>Cleaning Station</b> for a daisy shower. Rub your Furbling’s head to build up the bubbles and watch the duck bob in the ripples.
+    </div>
+  </section>
   <section>${landmark('dance',2)}
     <div><h4>Clearer cues in World</h4>
       With reduced motion on, tap the side where the <b>Dance</b> star turns gold. In <b>World</b>, Fishing keeps your chosen guest, the hold ring names each supply and swiping away or switching Furblings clears a trip offer.
@@ -35,7 +46,7 @@ export const updates = `
   <section>${landmark('dance',3)}
     <div><h4>Fly, dive and dance in World</h4>
       Hold a Furbling over an open club until the little ring fills, then steer through hoops, dodge jellyfish or tap to the beat.
-      Upgrade <b>Flying</b> for wider hoops, <b>Diving</b> for more air and <b>Dance</b> for more time to hit each beat.
+      Upgrade <b>Flying</b> for wider hoops, <b>Diving</b> by the <b>Lily Pond</b> jetty for more air and <b>Dance</b> for more time to hit each beat.
     </div>
   </section>
   <section>${landmark('fishing',2)}

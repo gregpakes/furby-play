@@ -16,14 +16,16 @@ export function frameTrail(camera,x,depth,lift) {
   // Face the arch head-on and leave space above it for a rider's ears.
   const ridge=clamp(1-Math.abs(x-ridgeX)/10,0,1);
   const arch=ridge*ridge*(3-2*ridge);
-  // Fit the whole span in Close, then preserve the extra distance chosen
+  // Frame the piano on the left and both ends of the slide on the right.
+  // Fit them in Close, then preserve the extra distance chosen
   // for Wide and Far. Clamping each view separately collapses them on phones.
-  const extraWidth=21/camera.aspect-7-cameraDepth(camera.aspect,'close');
+  const extraWidth=32.5/camera.aspect-4-cameraDepth(camera.aspect,'close');
   depth+=arch*Math.max(0,20-depth,extraWidth);
+  const centre=x-3.5*arch;
   const library=clamp(1-Math.abs(x-libraryX)/6,0,1);
-  camera.position.set(x+(1-rise-arch-library*library*(3-2*library))*3.94*Math.sin(x*.183),level(x)*.42+lift+.283*depth+1.38*rise,z*.39+depth);
+  camera.position.set(centre+(1-rise-arch-library*library*(3-2*library))*3.94*Math.sin(x*.183),level(x)*.42+lift+.283*depth+1.38*rise,z*.39+depth);
   const marquee=clamp(1-Math.abs(x-theatreX)/7,0,1);
-  camera.lookAt(x,y+.154*depth+.93*marquee*marquee*(3-2*marquee)+.96*rise+arch*(.79-.14*Math.max(0,depth-20.5)),z);
+  camera.lookAt(centre,y+.154*depth+.93*marquee*marquee*(3-2*marquee)+.96*rise+arch*(.79-.14*Math.max(0,depth-20.5)),z);
   camera.updateMatrixWorld();
   return depth;
 }

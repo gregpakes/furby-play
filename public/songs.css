@@ -41,7 +41,7 @@
 #perform.stopping {background:#d32f67;box-shadow:0 4px #9e2152}
 #perform.stopping::before {border:0;border-radius:3px;width:15px;height:15px;background:white}
 #songNote {font-size:15px;color:#695984}
-#songs:not([hidden]) + #piano .key.pressed {outline:4px solid #48278e;box-shadow:inset 0 -8px #38125933,0 0 0 8px #fdd86a}
+#songs .key.pressed {outline:4px solid #48278e;box-shadow:inset 0 -8px #38125933,0 0 0 8px #fdd86a}
 @media(max-width:740px){
  #songList {gap:7px;margin-bottom:15px}
  #songList button {flex-direction:column;gap:4px;font-size:16px;padding:6px 2px;border-radius:18px}
@@ -57,7 +57,7 @@
  .songControls .sing {flex-basis:auto}
  #perform {min-width:124px;padding:8px 13px;font-size:19px}
  #songNote {width:100%;font-size:14px;text-align:center}
- #songs:not([hidden]) + #piano .key {height:85px}
+ #songs .key {height:85px}
 }
 @media(max-width:400px){
  #songList button {font-size:15px}

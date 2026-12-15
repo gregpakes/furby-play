@@ -70,7 +70,7 @@ function careBag(p,bag) {
     <summary>Care bag · ${count}</summary>${groups.join('')}</details>`;
 }
 
-export function world(connection, light, navigate, meadowMovies, meadowLibrary) {
+export function world(connection, light, navigate, meadowMovies, meadowLibrary, meadowPiano) {
   const root = el('world');
   let state = load();
   let balance=state.play.egglets, rewardTimer;
@@ -161,15 +161,15 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
     announced.add(trip);
     return {place,text:state.pets[trip.helper].name+' found a gift!'};
   }
-  function trail(startAtLibrary=false) {
+  function trail(startAt) {
     const trailState=state;
     meadowView=meadow(island,state,connection,store,meadowMovies,light,{
-      openCottages,showLibrary:meadowLibrary,startAtLibrary,
-      onLibraryExit() {
+      openCottages,showLibrary:meadowLibrary,showPiano:meadowPiano,startAt,
+      onReturnToTrail(place) {
         // A save from another tab replaced the state behind the paused scene.
         if (trailState===state) return;
         leaveScene();
-        trail(true);
+        trail(place);
         island.querySelector('canvas').focus({preventScroll:true});
       }
     });
@@ -685,9 +685,9 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
     balance=state.play.egglets;
     discoveries=watchTraits(state);
     residents=gardenFriends(state);
-    // Practice uses the latest scores immediately. Rebuild the cast when
-    // the reader leaves so a save doesn't cancel a clue or clear a search.
-    if (meadowView?.reading) {
+    // Use the new save now, but keep the current scene until the player
+    // returns to the trail so we don't interrupt a clue, search or tune.
+    if (meadowView?.deferTrailRefresh) {
       el('stars').textContent = '⭐ ' + state.stars;
       return;
     }
@@ -720,6 +720,8 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
   }
   return {show, touch, pause, sync, friend, accept, discovery, vocabulary, setStyle,
     openLibrary:()=>meadowView.openLibrary(),
+    openPiano:()=>meadowView.openPiano(),
+    pianoNote:i=>meadowView.pianoNote(i),
     gardenFriends:()=>gardenFriends(state).map(i=>state.pets[i].kind),
     get style(){ return state.style; },
     get visible(){ return !root.hidden; },

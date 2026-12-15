@@ -35,9 +35,8 @@
   transform: translateY(4px);
   box-shadow: inset 0 4px #31144e29;
 }
-.tune {justify-content:center}
-.tune, .challenge { display:flex; align-items:center; gap:12px; margin:16px 0 }
-.tune button, #again {
+.challenge { display:flex; align-items:center; gap:12px; margin:16px 0 }
+#again {
   border-radius: 24px;
   font-size: 18px;
   min-height: 44px;
@@ -45,9 +44,6 @@
   background: var(--violet);
   color: white;
 }
-.tune #clear { background:#eee5ff; color:#5b28b6 }
-.tune button:disabled { opacity:.64; cursor:default; transform:none }
-#melody { font-size:clamp(16px,2vw,22px); color:#57398c }
 .challenge { background:white; padding:14px 22px; border-radius:22px; box-shadow:0 3px #e8def8 }
 .challenge h2 { font-size:clamp(22px,2.3vw,29px) }
 .challenge p { margin:3px 0 0; color:#66577f }
@@ -63,11 +59,10 @@
   .key::before { top:8px }
   #targets { grid-template-columns:repeat(2,1fr); gap:14px }
   #targets .action { flex-direction:column; min-height:86px }
-  .challenge,.tune { flex-wrap:wrap; gap:8px; padding:12px }
+  .challenge { flex-wrap:wrap; gap:8px; padding:12px }
   .challenge div { width:100% }
   .challenge p { font-size:15px }
   #score { margin:0; padding:5px 10px }
-  .tune { padding:0; justify-content:center; text-align:center }
   #switcher .subnav {flex:1;max-width:375px}
   #switcher .subnav button {flex:auto;padding-inline:5px}
   #shuffle {font-size:15px;gap:4px;padding:8px 10px;min-height:44px;white-space:nowrap}
@@ -105,30 +100,6 @@
 #dictionary .subnav button {min-width:110px}
 #entertainment .subnav button {min-width:min(21vw,110px);gap:5px;white-space:nowrap}
 #entertainment .subnav svg {width:1.55em;height:1.55em;stroke:none;transform:rotate(-10deg)}
-.pianoTop {display:flex;position:relative;isolation:isolate;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 28% 90%,#ffe8a3,transparent 40%),linear-gradient(115deg,#ffcbdf,#d8bfff 55%,#abeaff);
-  box-shadow:0 5px #c496ef;border-radius:30px;min-height:244px;padding:14px 6%;gap:5%;margin-bottom:24px}
-.pianoTop::before {content:'';position:absolute;inset:0;z-index:-1;
-  background:radial-gradient(circle,#fff9 2px,transparent 3px) 10px 12px/61px 48px,
-    radial-gradient(circle,#fff 1.5px,transparent 2px) 6px 29px/117px 67px}
-.pianoFriend {width:36%;position:relative}
-.pianoFriend svg {display:block;width:100%;height:clamp(175px,28vh,290px);overflow:visible}
-.pianoFriend::before,.pianoFriend::after {position:absolute;color:#9e4ed3;content:'♫';font-size:clamp(30px,5vw,65px);top:0;transform:rotate(-15deg)}
-.pianoFriend::after {content:'♪';right:4%;top:7%;transform:rotate(20deg);color:#f03788}
-.recording {text-align:center;width:55%;padding:24px 12px;background:#fffaf1f2;border:4px solid white;border-radius:25px;box-shadow:0 5px #41236e24}
-.recording:has(#stopSinging:not([hidden])) {padding-block:8px}
-.recording h2 {font-size:clamp(27px,4vw,46px)}
-#melody {display:block;margin-top:9px}
-#stopSinging {margin:10px auto 0;min-height:44px;padding:8px 16px;background:#eee5ff;color:#5b28b6;border-radius:28px;font-size:17px}
-@media(max-width:740px){
-  .pianoTop {padding:10px;gap:3%;min-height:186px;margin-bottom:18px;border-radius:22px}
-  .recording {padding:9px 5px;width:59%;border-radius:18px}
-  .recording h2 {font-size:clamp(19px,5vw,26px)}
-  .pianoFriend svg {height:auto}
-  .pianoFriend::before,.pianoFriend::after {top:-22px;font-size:26px}
-  #melody {font-size:15px;margin-top:5px}
-  #stopSinging {padding:6px 9px;font-size:15px;margin-top:4px}
-}
 /* The same shelves that flank the door frame the pages in the reading room. */
 #dictionary {position:fixed;inset:max(12px,env(safe-area-inset-top)) 0 max(14px,env(safe-area-inset-bottom));
   z-index:6;display:flex;flex-direction:column;max-height:860px;width:min(94%,680px);margin:auto;

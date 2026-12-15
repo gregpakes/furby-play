@@ -133,6 +133,7 @@
       <button data-shortcut="bounce">Bounce</button>
       <button data-shortcut="movies">TV</button>
       <button data-shortcut="help">Help</button>
+      <button data-shortcut="piano">Piano</button>
       <button data-shortcut="library">Library</button>
       <button data-shortcut="clubs">Trips &amp; clubs</button>
       <div class="packStock" aria-label="Bag"></div>
@@ -228,9 +229,22 @@
         </div>
       </section>
     </div>
+    <section id="piano" aria-label="Rainbow piano" hidden>
+      <div class="pianoBar">
+        <button id="leavePiano"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>World</button>
+        <button data-launch="entertainment">Songs</button>
+      </div>
+      <button id="stopSinging" hidden>Stop singing</button>
+      <div class="tune">
+        <span id="melody" aria-live="polite">Tap notes to make a tune</span>
+        <label class="sing"><input type="checkbox" id="singAlong" checked> Furby sings along</label>
+        <button id="replay" disabled>Play back</button>
+        <button id="clear" disabled>Clear</button>
+      </div>
+    </section>
     <section id="entertainment" aria-label="Entertainment" hidden>
       <nav class="subnav" aria-label="Entertainment activities">
-        <button data-mode="piano">Piano</button>
+        <button data-launch="music">Piano</button>
         <button data-mode="songs">Songs</button>
         <button data-mode="cinema" aria-controls="cinema"><svg aria-hidden="true"><use href="posters.svg#popcorn"/></svg>Movie Theatre</button>
       </nav>
@@ -251,23 +265,8 @@
           <label class="sing"><input id="accompany" type="checkbox" checked> iPad music</label>
           <small id="songNote"></small>
         </div>
-      </section>
-      <div id="piano" hidden>
-        <div class="pianoTop">
-          <div class="pianoFriend" aria-hidden="true"><svg viewBox="0 0 410 365"><use href="#singer"/></svg></div>
-          <div class="recording">
-            <h2>Rainbow piano</h2>
-            <span id="melody" aria-live="polite">Tap notes to make a tune</span>
-            <button id="stopSinging" hidden>Stop singing</button>
-          </div>
-        </div>
         <div id="keys" role="group" aria-label="Rainbow piano"></div>
-        <div class="tune">
-          <label class="sing"><input type="checkbox" id="singAlong" checked> Furby sings along</label>
-          <button id="replay" disabled>Play back</button>
-          <button id="clear" disabled>Clear</button>
-        </div>
-      </div>
+      </section>
       <section id="cinema" hidden aria-label="Movie Theatre">
         <div class="cinemaBody">
           <div class="danceFloor" aria-hidden="true"></div>
