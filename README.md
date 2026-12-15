@@ -26,7 +26,7 @@ On the main menu, choose **Play & care** for **Play**, **Care**, **Trips** and *
 | [Entertainment](https://furby-play.com/#movies) | Visit [Movie Theatre](#movie-theatre). |
 | [Library](https://furby-play.com/#library) | Search the [Dictionary](#furbish-dictionary) or guess the meaning of a word in [Practice](#practice). |
 
-Tap **What’s new** on the main menu or in Settings to see recent changes. The gear opens [Settings](#settings) for connection help, **Save & restore** and **Inside Furby**. The last option appears when a toy is connected.
+In **World**, a yellow **What’s new** button appears beside **Home** until you open the latest news in this browser. You can always read it again from the main menu or Settings. The gear opens [Settings](#settings) for connection help, **Save & restore** and **Inside Furby**. The last option appears when a toy is connected.
 
 **Hatch your first Furbling in Preview.** Open **Games → Fishing** and tap **Reel!** when the float dips. Catch three fish to earn two stars plus one for your first win of the day. Tap **Hatch an egg!** to welcome Mochi, then open **Home → Entertainment** to see Pip and Mochi in the audience.
 
@@ -69,6 +69,20 @@ Open **World** and swipe sideways to explore eleven places from Windmill Hill to
 Furblings from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
 Each cottage has a family sign showing how many Furblings are at home. Look for the lit window when someone is resting inside. Tap the cottage or its sign to meet the family. Choose **Walk up the hill** to visit the door while still playing, then wait for your Furbling to walk back or tap the grass to bring them back sooner.
+
+Drag an apple from the tree into the basket to send a Furbling for fruit. You can also tap the basket, dew flowers or crystals. Tap a bottle or jar beside them for juice, shampoo or balm. When the timer finishes, tap the wrapped gift.
+
+Tap a boarded-up club or choose **Backpack → Trips & clubs**. The sign above the roof shows what you have and what you need. Tap it to find missing supplies or pay for a repair or upgrade. Hold a Furbling over a club or supply spot for 1.5 seconds until the ring fills. Move away to cancel. A quick drop on an open club lets you choose whether to send a helper on a trip. Swipe away to keep exploring. **K** cycles through the four clubs. With the trail focused, **Enter** sends an available Furbling to the selected open club.
+
+To try **Fishing**, follow the arrow to the basket in Apple Orchard. Tap the wrapped gift when it appears, then **Go to Fishing** and **Repair Fishing**. Hold a Furbling over the open hut or rod until the cast starts. You can also choose **Go fishing** or tap the rod at Lily Pond.
+
+Tap the green float to hook a fish. Tap again when the fish is inside the green ring. **Space** or a tail pull works for both actions. You get three passes, but tapping outside the ring loses the fish. Each fish swims faster than the last. Catch three to win. The first rod gives you three seconds to hook a fish and one fruit per win. Each upgrade adds a second to hook, a little more time inside the ring and one more fruit. Guests play for fun. Swipe away or press **Escape** to leave the pond.
+
+Hold a Furbling over another open club to play, or tap the club and choose its play button. Each upgrade adds one extra supply per win. Choose **World** or press **Escape** to return to the trail.
+
+- **Flying** — Hold the screen or **Space** to climb and release to glide. Fly through five hoops before missing three. Each upgrade widens the hoops by 20% of their original size.
+- **Diving** — Tap or drag to swim, or use the arrow keys. Find five pearls before running out of air. Each jellyfish sting costs three seconds. Upgrades raise your air supply from 18 to 24 to 30 seconds.
+- **Dance** — Tap to start. Tap the left or right half of the screen or press the matching arrow when a star reaches its pad. Hit eight of twelve beats. Each upgrade gives you another 50 ms on either side of the beat.
 
 Follow the **Screen** tips along the trail and in **Care**. **With Furby** shows what a connected toy can do. When touch reports are available, the label changes to **Furby**. On the trail, press the tongue to feed, pat the head to hug, wiggle the antenna to bounce or lift Furby to toss your Furbling. The tips change inside each activity.
 
@@ -133,7 +147,7 @@ On a keyboard, use the left and right arrows to explore, N to switch Furblings, 
 
 ### Egg Machine
 
-Tap the pink **Egglets** counter at the top of **World** or go one stop right of **Food Cannon** and tap the **Egg Machine**.
+Tap the egg icon with your **Egglets** count at the bottom right of **World** or go one stop right of **Food Cannon** and tap the **Egg Machine**.
 
 For a first egg with Pip, choose **Food Cannon** at the machine. Load the chilli, pull down and choose **Pull tail**. On a fresh save the challenge and first snack earn six Egglets. Choose **Toilet → Help Furbling go → Flush** for four more from the flush and new surprise. Choose **Egg Machine** to return. You can also choose **Bounce +2** at the machine to ride the mushrooms into **Lily Pond** as often as you like. Guests play for fun, so these shortcuts use your own Furbling.
 
@@ -325,9 +339,9 @@ Use the video controls to pause or rewind. If Safari waits for a second tap, pre
 
 You can watch all 35 clips in **Video only** mode. With Furby connected, **♪** marks installed packs and the clips Furby can join. You can pick a clip during the check. Playback waits for the result.
 
-Browsing only filters the videos. When you play a marked clip, the theatre keeps the current pack if it matches. Otherwise it automatically activates a verified copy on Furby before starting the video. The selected pack stays active afterwards. For shared clips, the theatre prefers the pack you’re browsing if the active one doesn’t match. An unmarked clip plays without reactions. Movie Theatre never downloads a pack to the toy.
+Browsing only filters the videos. When you play a marked clip, the theatre keeps the current pack if it matches. If the clip needs a different stored pack, choose **Switch & play** to activate it or **Cancel** to keep the current one. The selected pack stays active afterwards. For shared clips, the theatre prefers the pack you’re browsing if the active one doesn’t match. An unmarked clip plays without reactions. Playing a clip never downloads a pack to the toy.
 
-To add reactions, open **Settings → Inside Furby → [Movie pack library](#movie-pack-library)**. If the motions change but the sound stays the same after a switch, restart Furby and reconnect.
+In **World**, tap **Furby packs** above the posters to [add reactions](#movie-pack-library). The pack you’re browsing comes first. You can look through the titles before tapping **Connect Furby**. If the motions change but the sound stays the same after a switch, restart Furby and reconnect.
 
 If Furby reconnects during a movie, the theatre checks the pack again and resumes at the next matching cue. If a clip fails to load, tap its poster to retry. Changing clips, leaving the theatre or switching apps stops playback and cancels pending downloads and reactions. A reaction that has already started on the toy may finish.
 
@@ -390,11 +404,13 @@ Checking is read-only. No pack information goes to cloud saves. See [how the che
 
 #### Movie pack library
 
-Connect Furby and open **Settings → Inside Furby → Movie pack library**. Each of the [11 English packs](docs/bluetooth.md#movie-theatre) has five movies. The library shows their titles, file size, status and free slots. You can download any of the 11 individually. Furby has eight slots large enough for the bigger packs and six smaller slots. Only TU022140 fits a small slot, so you can store at most nine different movie packs at once. Other files and incomplete copies also take up slots.
+Open **World → Movie Theatre → Furby packs** or connect Furby and open **Settings → Inside Furby → Movie pack library**. Search the 38 English packs by title or ID. **With video** shows the 11 packs with synchronised movies. **Reactions only** shows the other 27, including TU002560 with three mapped titles. After connecting, **On Furby** shows verified copies and **Can send** shows packs that fit.
 
-1. Pick **Download** beside a pack. Review the titles and the change to the active pack. Use fresh batteries and keep Furby close.
-2. Choose **Download & activate**. Leave Safari open and the iPad awake for several minutes. The app checks the file from GitHub, sends a new copy to Furby and verifies it before activation. Existing files stay on the toy.
-3. Once the pack is active, try a numbered reaction or a **♪** clip in Movie Theatre. Use **Activate** to switch to a stored pack without downloading it again.
+Furby chooses a free slot. There are two large slots (2 MB), six medium (1 MB) and six small (0.5 MB). TU002560 needs a large slot. Ten packs fit even the small slots. The rest need a medium or large slot. Incomplete copies and other files take up space too.
+
+1. Pick **Send to Furby** beside a pack (**Download** in Settings). Review the titles and the change to the active pack. Use fresh batteries and keep Furby close.
+2. Choose **Send & activate** (**Download & activate** in Settings). Leave Safari open and the iPad awake for several minutes. The app checks the file from GitHub, sends a new copy to Furby and verifies it before activation. Existing files stay on the toy.
+3. Once the pack is active, tap **Try reactions** in World and pick a number. For a pack with video, you can also tap **Show clips** and pick a **♪** poster. In Settings, the numbered buttons appear after activation. Use **Activate** to switch to a stored pack without downloading it again.
 
 A cancelled transfer can leave a partial file. Check again before retrying. The app cannot erase packs or reclaim occupied slots. If Furby reports uncertain storage, reconnect and check again.
 
@@ -500,8 +516,8 @@ The test suite runs Node tests and exercises the local Worker in Chromium and We
 
 Read [how the original Android activities worked](docs/original-activities.md) and [ideas for Furby Play](docs/feature-ideas.md).
 
-Thank you to **[Furby-ReConnect](https://github.com/Furby-ReConnect)** for preserving the **[Furby Connect World CDN](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN)**. Their archive supplies the Movie Theatre videos, the catalogues that tell us when Furby reacts and the 11 English movie packs available in **Inside Furby**.
+Thank you to **[Furby-ReConnect](https://github.com/Furby-ReConnect)** for preserving the **[Furby Connect World CDN](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN)**. Their archive supplies the Movie Theatre videos, the catalogues that tell us when Furby reacts and the 38 English packs available in **Furby packs** and **Inside Furby**.
 
-The controller uses community documentation from [bluefluff](https://github.com/Jeija/bluefluff/tree/master/doc), including the [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md), and the [FurBLE](https://github.com/pdjstone/furby-web-bluetooth) example. It sends built-in actions, antenna colours, a keepalive, sensor controls, pack queries and selected reactions. Pack transfers are limited to the 11 verified English movie packs. It cannot install firmware or arbitrary files.
+The controller uses community documentation from [bluefluff](https://github.com/Jeija/bluefluff/tree/master/doc), including the [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md), and the [FurBLE](https://github.com/pdjstone/furby-web-bluetooth) example. It sends built-in actions, antenna colours, a keepalive, sensor controls, pack queries and selected reactions. Pack transfers are limited to the 38 verified English packs. It cannot install firmware or arbitrary files.
 
 Fredoka and Nunito are bundled with their SIL Open Font Licences in `public/fonts/`. This is an unofficial project independent of Hasbro. The original APK, expansion archives, images and audio are excluded from the repository.

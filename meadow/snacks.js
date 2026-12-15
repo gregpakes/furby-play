@@ -76,11 +76,19 @@ export function snacks(scene,kit,apples,members,project,cue) {
     start.set(tree+1.27,pathFloor(tree,treeDepth)+2.74,trail(tree)+treeDepth+1.9);
     fly(.74,.41,true);
   }
+  function harvest(basket) {
+    if(flight || source)return;
+    source=apples.reduce((a,b)=>a.x<b.x?a:b);
+    source.show(false);
+    start.set(source.x,source.y,source.z);
+    fly(.52,.53,true);
+    flight.basket=basket;
+  }
   function draw(dt,quiet) {
     if(!flight)return;
     const {duration,height,fromTree}=flight;
     const t=quiet?1:Math.min(1,(flight.time+=dt)/duration);
-    arc(treat.position,start,mouth(end,recipient.p),t,height);
+    arc(treat.position,start,flight.basket || mouth(end,recipient.p),t,height);
     treat.scale.setScalar(Math.min(1,(1-t)*4));
     treat.rotation.z=Math.sin(t*Math.PI)*.58;
     if(t===1) {
@@ -89,5 +97,5 @@ export function snacks(scene,kit,apples,members,project,cue) {
       if(!fromTree)eater.feed();
     }
   }
-  return {pick,begin,aim,release,reset,fromTree,draw,get busy(){return !!flight;}};
+  return {pick,begin,aim,release,reset,fromTree,harvest,draw,get busy(){return !!flight;}};
 }

@@ -3,7 +3,7 @@
 #meadow {position:fixed;inset:0;background:linear-gradient(#62d4fa,#e2fff5 50%,#99d451);z-index:5;
   --gap:clamp(9px,2.6vmin,26px);--unit:clamp(48px,8.2vmin,70px);--shade:0 4px 0 #59349085,0 6px 16px #39265b36;
   --actions-end:calc(max(var(--gap),env(safe-area-inset-left)) + 4 * var(--unit) + 3 * var(--gap));
-  --trail-right:max(var(--gap),env(safe-area-inset-right));
+  --trail-right:calc(max(var(--gap),env(safe-area-inset-right)) + 94px);
   --trail-width:calc(100% - var(--actions-end) - var(--trail-right));
   --bar-top:max(var(--gap),env(safe-area-inset-top));
   --sign-clearance:calc(var(--bar-top) + 2 * var(--unit) + var(--gap) + 8px);
@@ -33,18 +33,32 @@
 .meadowBar {top:var(--bar-top)}
 #meadow .meadowBar>#worldHome {padding:0 14px 0 10px;height:calc(var(--unit)*.82)}
 #meadow .meadowBar>#worldHome svg {width:1.45em}
+#meadow #whatsNewButton {margin-left:10px;padding:0 13px;height:calc(var(--unit)*.82);font-size:clamp(15px,2.4vmin,19px);
+  color:#592e78;background:linear-gradient(#fff298,#ffc341)}
+#meadow #whatsNewButton svg {width:1.35em}
+#meadow #whatsNewButton:not([data-unread]) {display:none}
+@media(max-width:1000px) {
+  #meadow .meadowBar:has(#whatsNewButton[data-unread]) #worldHome {padding:0;width:44px}
+  #meadow .meadowBar:has(#whatsNewButton[data-unread]) #worldHome span {display:none}
+  #meadow #whatsNewButton {padding:0 9px;font-size:15px}
+}
+@media(max-width:359px), (min-width:601px) and (max-width:700px) and (height > 500px) {
+  #meadow #whatsNewButton svg {display:none}
+}
 #meadow #connect {gap:5px;white-space:nowrap;padding:0 13px 0 8px;height:calc(var(--unit)*.82);
   font-size:clamp(15px,2.6vmin,22px);background:linear-gradient(#228cef,#2351c8)}
 #meadow #connect svg {display:block;width:1.24em}
 #meadow #connect.live {background:linear-gradient(#17ae8f,#007458)}
 #meadow output {position:absolute;top:calc(var(--unit) + var(--gap));right:104px;padding:0 17px 0 2px;height:calc(var(--unit)*.82);min-width:84px}
 #meadow output svg {width:2.1em;height:108%;margin-left:-.38em;transform:rotate(-12deg);stroke-width:1.2}
-#meadow [data-meadow=machine] {position:absolute;top:calc(var(--unit) + var(--gap));left:50%;transform:translateX(-50%);
-  padding:0 14px 0 8px;background:linear-gradient(#f04e85,#b21662);gap:4px}
-#meadow [data-meadow=machine] svg {width:1.55em;height:1.55em;flex:none}
-#meadow [data-meadow=machine] span {white-space:nowrap}
+#meadow [data-meadow=machine] {position:fixed;right:max(var(--gap),env(safe-area-inset-right));
+  bottom:max(var(--gap),env(safe-area-inset-bottom));padding:0 11px 0 6px;gap:4px;
+  background:#fff8ed;color:#693663;border-width:2px;font-size:clamp(16px,2.3vmin,20px);box-shadow:0 3px #53377766}
+#meadow [data-meadow=machine] svg {width:1.55em;height:1.55em;flex:none;stroke-width:1.6}
+#meadow [data-meadow=machine] span {min-width:24px}
+#meadow [data-meadow=machine] small {display:none}
 #meadow [data-meadow=machine] span::after {content:"";display:block;height:4px;border-radius:3px;margin-top:2px;
-  background:linear-gradient(to right,#ffef8e var(--filled),#7e1648 var(--filled))}
+  background:linear-gradient(to right,#d43979 var(--filled),#ead2de var(--filled))}
 .meadowRoute {background:#fff8df;color:#52306e;left:50%;transform:translateX(-50%);position:absolute;gap:8px;height:calc(var(--unit)*.82)}
 #meadow .meadowRoute button {background:none;border:none;box-shadow:none;color:#8042c7;height:44px;width:44px}
 #meadow .meadowRoute button:disabled {opacity:.25}
@@ -111,13 +125,23 @@
 }
 .meadowMovies #cinema .screen {inset:0;width:100%;pointer-events:auto}
 .meadowMovies #cinema [data-close] {pointer-events:auto;right:max(10px,env(safe-area-inset-right))}
-.meadowMovies #cinema .movieMode {top:1%;max-width:60%;background:#161244ea}
-.meadowMovies #cinema:not(.showing) .movieMode {pointer-events:auto}
-@media(max-aspect-ratio:4/5) {
-  .meadowMovies #cinema .movieMode {top:max(57px,9%);max-width:84%}
+#moviePacks {display:none}
+.meadowMovies #cinema:not(.showing) #moviePacks {
+  display:flex;position:absolute;pointer-events:auto;right:max(9px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));
+  height:44px;gap:6px;padding:0 13px;font-size:16px;background:linear-gradient(#fff5bc,#ffbf46);
+  color:#55276d;border-radius:24px;border:3px solid white;box-shadow:0 4px #a53c61,0 6px 16px #25144766
 }
-@media(max-width:520px) and (aspect-ratio > 4/5) {
-  .meadowMovies #cinema .movieMode {left:auto;right:6px;top:6px;transform:none;max-width:calc(100% - 135px)}
+.meadowMovies #cinema .movieMode {top:8px;max-width:calc(100% - 320px);background:#161244ea}
+.meadowMovies #cinema:not(.showing) .movieMode {pointer-events:auto}
+@media(min-width:490px) and (max-width:620px) and (aspect-ratio > 4/5) {
+  .meadowMovies #cinema .movieMode {left:calc(50% - 26px);max-width:calc(100% - 275px)}
+}
+@media(max-aspect-ratio:4/5) {
+  .meadowMovies #cinema .movieMode {top:max(62px,9%);max-width:94%}
+}
+@media(max-width:489px) and (aspect-ratio > 4/5) {
+  .meadowMovies #cinema .movieMode {top:auto;bottom:9px;max-width:94%}
+  .meadowMovies #meadow .filmActions {visibility:hidden}
 }
 @keyframes screenArrival {0%,88% {opacity:0;visibility:hidden} 100% {opacity:1;visibility:visible}}
 
@@ -307,6 +331,7 @@
 .packRoute button:disabled {opacity:.25}
 #worldMenu .packFriend button {padding-left:16px;flex:1;min-width:0;justify-content:space-between;background:#fff;border-radius:28px}
 #worldMenu .packFriend [data-shortcut=machine] {flex:none;padding:0 10px;background:#b21662;color:white}
+#worldMenu [data-shortcut=machine] :is(b,small) {font:inherit}
 .packFriend button span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .packFriend>span {display:flex;align-items:center;padding-inline:12px;gap:5px}
 .packFriend svg {width:22px;height:22px;flex:none}
@@ -336,12 +361,75 @@
   #meadow [data-meadow=movies],#meadow [data-meadow=help],
   #meadow .meadowActions :is([data-meadow=find],[data-meadow=call]) {display:none}
   #meadow .meadowBar>#worldHome {padding:0;width:44px;height:44px}
+  #meadow #whatsNewButton {height:44px}
   #meadow #connect {font-size:14px;height:44px}
-  #meadow [data-meadow=machine] {position:static;transform:none;font-size:14px;padding:0 9px 0 6px}
   #meadow .meadowActions button {width:48px;height:48px}
   #meadow [role=status]:not(:empty) {left:var(--actions-end);right:var(--trail-right);
     transform:none;margin-inline:auto;max-width:var(--trail-width);font-size:14px;
     bottom:var(--gap);padding:6px 10px;text-align:center}
+}
+@media(max-width:359px) {
+  #meadow #whatsNewButton {margin-left:6px;padding-inline:6px;font-size:14px}
+}
+
+#worldMenu [data-shortcut=clubs] {grid-column:1/-1;background:#ffda6f;padding:0 12px;font-size:16px}
+#worldMenu .packStock {flex-wrap:wrap;justify-content:space-evenly;gap:4px;padding:6px;font-size:15px}
+.packStock span,#meadow .trailSign small {display:flex;align-items:center;justify-content:center;gap:3px}
+.packStock svg.supply,#meadow .trailSign svg.supply {width:21px;height:21px;stroke:none;stroke-width:2}
+#meadow .trailSign {position:absolute;transform:translate(-50%,-100%);flex-direction:column;
+  font-size:clamp(15px,2.2vmin,20px);line-height:1.1;background:#fff9de;color:#572c76;
+  border-radius:22px;padding:5px 11px;max-width:min(90vw,250px);overflow-wrap:anywhere}
+#meadow .trailSign::after {content:'';position:absolute;top:100%;border:9px solid transparent;border-top-color:white}
+#meadow .trailSign.beside::after {top:50%;left:100%;transform:translateY(-50%);border-color:transparent transparent transparent white}
+#meadow .trailSign small {font-size:.92em;margin-top:3px;color:#195e81}
+#meadow .trailSign:disabled {pointer-events:none}
+#meadow.meadowClear .trailSign {display:none}
+
+#meadow .trailGuide {position:absolute;bottom:max(var(--gap),env(safe-area-inset-bottom));left:var(--actions-end);
+  right:var(--trail-right);margin-inline:auto;width:max-content;max-width:var(--trail-width);text-align:center;
+  font-size:clamp(15px,2.2vmin,20px);line-height:1.12;pointer-events:none}
+#meadow .trailGuide p,#meadow .trailGuide button {margin:0;padding:6px 16px;border:3px solid white;
+  border-radius:23px;box-shadow:var(--shade);color:#fff;background:#50267de8}
+#meadow .trailGuide button {max-width:100%;flex-direction:column;background:var(--purple)}
+#meadow .trailGuide small {display:block;color:#ffe992;font-size:.93em;margin-top:2px}
+#meadow .trailPointer {position:absolute;width:34px;line-height:0;cursor:pointer;
+  transform:translate(-50%,-100%);filter:drop-shadow(0 3px 2px #5a244eaa)}
+@media (prefers-reduced-motion:no-preference) {
+  #meadow .trailPointer svg {animation:trailPoint 1.1s ease-in-out infinite}
+  @keyframes trailPoint {50% {transform:translateY(-6px)}}
+}
+#meadow.meadowClear :is(.trailGuide,.trailPointer),
+#meadow [role=status]:not(:empty) ~ .trailGuide {display:none}
+#meadow .holdRing {position:absolute;width:38px;height:38px;border:2px solid white;z-index:2;
+  pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;box-shadow:var(--shade);
+  background:conic-gradient(#ffdd36 var(--fill,0%),#49206baf 0)}
+#meadow .holdRing::before {content:'';position:absolute;inset:6px;border-radius:50%;background:#51217c}
+#meadow .holdRing::after {content:'★';position:absolute;inset:0;color:white;text-align:center;font:18px/34px sans-serif}
+#meadow.playingClub > :not(canvas,.clubRound) {display:none}
+#meadow.playingClub canvas {cursor:pointer}
+.clubRound {position:absolute;inset:0;pointer-events:none;color:white;font-size:clamp(15px,2.3vmin,22px)}
+#meadow .clubRound [data-leave],.clubScore {position:absolute;top:max(var(--gap),env(safe-area-inset-top))}
+#meadow .clubRound [data-leave] {left:max(var(--gap),env(safe-area-inset-left));padding:0 13px}
+.clubScore,.clubPrompt {border-radius:26px;background:#3b196fe8;box-shadow:var(--shade);
+  border:3px solid white;line-height:1.15;text-align:center}
+.clubScore {right:max(var(--gap),env(safe-area-inset-right));display:flex;align-items:center;gap:10px;
+  min-height:44px;padding:6px 14px}
+.clubScore span,.clubPrompt small {color:#ffea74}
+.clubPrompt {position:absolute;left:50%;bottom:max(var(--gap),env(safe-area-inset-bottom));
+  transform:translateX(-50%);max-width:94%;width:max-content;padding:6px 19px}
+.clubPrompt p {margin:0}
+.clubPrompt small {font-size:.91em}
+#meadow .clubPrompt button {margin:6px auto 0;background:#ffcf39;color:#45206f;padding:0 14px}
+@media(max-width:360px){.clubScore {font-size:14px;gap:6px;padding:6px 9px}}
+.clubRound[data-result=won] .clubPrompt {border-color:#ffdf58;background:#432077}
+@media(prefers-reduced-motion:no-preference) {
+  .clubRound[data-result] .clubPrompt {animation:showClubResult .46s ease-out}
+  .clubRound[data-result] [data-replay-club] {overflow:hidden;animation:revealReplay .32s ease-out}
+  @keyframes revealReplay {
+    from {opacity:0;min-height:0;height:0;margin-top:0}
+    to {opacity:1;min-height:44px;height:44px;margin-top:6px}
+  }
+  @keyframes showClubResult {from {opacity:0;translate:0 10px}}
 }
 
 #meadow.atBath > :not(canvas,.meadowBath) {display:none}
@@ -483,7 +571,9 @@
 #meadow .trailActions {
   left:var(--actions-end);right:var(--trail-right);margin-inline:auto;max-width:var(--trail-width)
 }
-#meadow.meadowClear .trailActions,#meadow [role=status]:not(:empty) + .trailActions {display:none}
+#meadow.meadowClear .trailActions,#meadow [role=status]:not(:empty) ~ .trailActions,
+#meadow .trailGuide:not([hidden]) ~ .trailPointer[hidden] ~ .trailActions {display:none}
+#meadow .trailGuide:not([hidden]) ~ .trailPointer:not([hidden]) ~ .trailActions {bottom:calc(68px + var(--gap))}
 #meadow .filmActions {display:none;left:50%;transform:translateX(-50%)}
 .meadowMovies:has(#cinema .bill:not([hidden])) #meadow .filmActions {
   display:grid!important;max-width:94%;font-size:14px;padding:4px 10px
@@ -497,7 +587,9 @@
   #meadow .trailActions {padding:4px 7px;font-size:13px;gap:2px}
 }
 @media(max-width:410px) {
-  #meadow .trailActions {left:var(--gap);max-width:94%;bottom:calc(58px + max(var(--gap),env(safe-area-inset-bottom)))}
+  #meadow .trailGuide :is(p,button) {font-size:13px;padding:4px}
+  #meadow .trailGuide:not([hidden]) ~ .trailPointer:not([hidden]) ~ .trailActions {bottom:calc(85px + max(var(--gap),env(safe-area-inset-bottom)))}
+  #meadow .trailActions,#meadow [role=status]:not(:empty) {left:var(--gap);right:var(--gap);max-width:94%;bottom:calc(58px + max(var(--gap),env(safe-area-inset-bottom)))}
 }
 @media(max-height:500px),(max-width:400px) {
   #meadow .bathPanel .actionHints,#meadow .friendCardWorld .actionHints {font-size:13px;gap:2px}
@@ -505,15 +597,13 @@
   #meadow .bathPanel .actionHints {margin:0 auto 2px}
   #meadow .bathPanel {border-radius:20px;gap:2px 7px}
 }
-@media(max-width:359px) {
-  #meadow [data-meadow=machine] {padding-inline:9px}
-  #meadow [data-meadow=machine] svg {display:none}
-}
 
 #meadow [data-meadow=cottages] {display:none}
 @media (max-height:380px) and (min-width:500px) {
   #worldMenu [data-shortcut=cottages] svg {display:none}
 }
+/* The hillside cottage can sit directly behind a club's upgrade button. */
+#meadow .trailSign:not([hidden]) ~ .houseSigns,
 #meadow.meadowClear .houseSigns {display:none}
 #meadow [data-cottage] {
   position:absolute;top:0;left:0;translate:-50% -100%;flex-direction:column;transition:none;

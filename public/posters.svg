@@ -1,4 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="reaction" viewBox="0 0 100 100">
+    <path fill="#b8fff1" d="M7 44Q7 12 46 12t39 32q0 30-39 30L21 89l4-19Q7 62 7 44"/>
+    <path stroke="#196a79" stroke-width="6" stroke-linecap="round" fill="none" d="M23 42v5m11-14v23m11-31v39m11-30v21m11-14v7"/>
+    <path fill="#ffe076" d="m81 2 4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/>
+  </symbol>
   <symbol id="popcorn" viewBox="0 0 100 100">
     <g fill="#fff1b4" stroke="#ffc351" stroke-width="3">
       <path d="M19 44Q1 25 22 23Q18 7 36 13Q48-8 60 12Q81 5 79 23Q99 26 81 44Z"/>

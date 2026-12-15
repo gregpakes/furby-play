@@ -190,20 +190,35 @@
 
 /* Movie packs share the posters from the theatre. */
 #theatre #browsePacks {width:100%;margin-bottom:14px;justify-content:space-between;padding-inline:19px}
+#theatre #packConnect {width:100%;margin-bottom:16px;background:#2351c8;color:white;box-shadow:0 3px #142d8c}
 #browsePacks[aria-expanded=false]::after {content:'›';font-size:26px}
 #packSpace {font-size:15px;text-align:center;margin:0 0 12px}
+.packFilters {display:flex;flex-wrap:wrap;gap:8px}
+.packFilters input,.packFilters select {
+  min-width:0;min-height:44px;border:2px solid #d7c6fa;border-radius:16px;
+  padding:6px 10px;background:white;font:700 16px Nunito,sans-serif;color:var(--ink)
+}
+.packFilters input {flex:2 1 165px}
+.packFilters select {flex:1 1 145px;background:#f5efff}
+#packCount {margin:8px 0;font-size:14px;color:#645a79}
 #packList {display:grid;gap:12px}
 #packList article {
-  display:grid;grid-template-columns:54px 1fr auto;column-gap:12px;
+  display:grid;grid-template-columns:54px minmax(0,1fr) auto;column-gap:12px;
   background:#f5efff;border-radius:19px;padding:14px;align-items:center
 }
 #packList article.activePack {background:#dbf9ee}
 #packList svg {width:54px;height:54px;grid-row:1/3;background:#6e42c4;border-radius:15px;padding:4px}
-#packList h3 {font-size:19px;margin:0}
+#packList .toyOnly svg {background:#177e86}
+#packList h3 {font-size:19px;margin:0;line-height:1.15;overflow-wrap:anywhere}
 #packList small {grid-column:2}
 #packList p {grid-column:1/-1;margin:10px 0 0;font-size:15px}
+#packList p b {color:#6332b4}
+#packList .toyOnly p b {color:#13686d}
 #packList strong {grid-column:1/-1;color:#934815;margin-top:7px;font-size:14px}
 #packList button {grid-column:3;grid-row:1/3;background:var(--violet);color:white;box-shadow:0 3px #5129af}
+#packList .activePack>div {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 3px}
+#packList .activePack button {flex:1;margin:0}
+#packList .activePack button+button {background:white;color:#572ca6;box-shadow:0 3px #addecf}
 @media(max-width:490px) {
   #packList article {grid-template-columns:50px 1fr;padding:12px}
   #packList svg {width:50px;height:50px}
