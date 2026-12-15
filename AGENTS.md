@@ -8,8 +8,9 @@
 
 ## Keep What’s new current
 
-- When a PR adds a feature, changes how people play or fixes a problem players are likely to notice, update `public/whats-new.js` in the same PR. Skip internal changes, tests and documentation-only edits.
-- Put the newest changes first, reusing the date heading for the same day. In a sentence or two, tell players what changed and where to try it. Use the labels they see in the app.
+- When a PR adds a feature, changes how people play or fixes a problem players are likely to notice, add a new `whats-new/YYYY-MM-DD-HHMM-short-slug.html` file in the same PR. Use UTC and a unique descriptive slug. Skip internal changes, tests and documentation-only edits.
+- Follow the [entry example](README.md#whats-new-entries). In a sentence or two, tell players what changed and where to try it. Use the labels they see in the app.
+- Run `npm run build:news` to preview. The build sorts entries, groups them by day and generates `public/whats-new.js`. Leave the archive files and generated module alone.
 
 ## Verify and open the PR
 

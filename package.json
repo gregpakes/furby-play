@@ -10,9 +10,11 @@
     "test:unit": "node --test tests/*.test.js",
     "check": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy",
+    "build:news": "node scripts/build-whats-new.js",
     "build:meadow": "node scripts/build-meadow.js",
-    "precheck": "npm run build:meadow",
-    "prepare": "npm run build:meadow"
+    "build": "npm run build:meadow && npm run build:news",
+    "precheck": "npm run build",
+    "prepare": "npm run build"
   },
   "devDependencies": {
     "@fontsource-variable/fredoka": "^5.3.1",
