@@ -1331,7 +1331,8 @@ test('earn and hatch a first egg without leaving the same 3D World',async({page}
   expect(await meal(page)).toMatchObject({egglets:0,ready:0,eggs:[1,0,0]});
 });
 
-for(const [aim,x,y] of [['the pointer',457,284],['Pip’s feet',460,210]]) {
+// Aim at the cap or one grip height above it, below the soap flowers.
+for(const [aim,x,y] of [['the pointer',457,293],['Pip’s feet',459,221]]) {
   test(`dropping with ${aim} on the orchard mushroom starts the ride to Lily Pond`,async({page})=>{
     test.setTimeout(75000);
     await page.goto('/#world');

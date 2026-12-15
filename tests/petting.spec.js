@@ -61,6 +61,7 @@ test('the touch area responds once per gesture and ignores scrolling and cancell
   await page.clock.install();
   await open(page,{pets:[{name:'Pip',hugs:0}]});
   await page.keyboard.press('i');
+  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+1000)));
   const target='.friendTarget';
   await page.locator(target).tap();
   await expect(page.locator('.friendWords')).toHaveText('Hello, friend!');
@@ -88,7 +89,12 @@ test('repeated pokes give a short break with no extra credit',async({page})=>{
   await page.clock.install();
   await open(page);
   await page.keyboard.press('i');
-  for(let i=0;i<4;i++) await page.locator('[data-pet-action=tap]').tap();
+  // Keep each tap inside the 600 ms window even on a slow 3D renderer.
+  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+1000)));
+  for(let i=0;i<4;i++) {
+    await page.locator('[data-pet-action=tap]').tap();
+    await page.clock.fastForward(100);
+  }
   await expect(page.locator('.friendWords')).toContainText('break');
   expect((await saved(page)).pets[0].hugs).toBe(3);
   await page.clock.runFor(2000);
