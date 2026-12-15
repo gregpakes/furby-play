@@ -68,6 +68,8 @@ Open **World** and swipe sideways to explore eleven places from Windmill Hill to
 
 Furblings from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
+Every new family member adds a level to their cottage. The first builds a porch and garden, the second adds side rooms and the third raises towers with flags. Watch the scaffolding go up in **World**. Each upgrade takes eight seconds from the first time you see it on the trail. Work continues if you leave. Reunions and visits leave the level unchanged.
+
 Follow the family decorations along the trail. Look for the Wild Whiskers’ cat ears, the Royal Stars’ jewelled crown or the Moon Moths’ wings. Tap a cottage or its sign to zoom through the door into a matching bedroom. The three quilts match the colours of the Furblings who sleep there. The six star Furblings live in **Star Buds** and **Sunbeams**. Choose **Family** for **Call out**, **Send home** and names. A lit window means someone is home. A purple sign with 💤 shows how many are asleep.
 
 **Bedtime** · Tap a Furbling or press **I**, then choose **Go to bed**. Your Furbling walks home and gets tucked in automatically. To do it yourself, tap their cottage, choose **Walk in** on their bed and then **Tuck in**. You can also choose your Furbling’s cottage in **Backpack → Cottages** and use **Walk up the hill**.

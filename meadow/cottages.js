@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { extensions } from './construction.js';
 import { trail, terrain, cottages, doorstep } from './trail.js';
 import { cottageThemes, cottageShapes } from './cottage-themes.js';
 
@@ -37,7 +38,7 @@ export function buildCottages(scene,shapes,dome) {
       plant(round,step%2?0xffcb83:0xf3b367,x,terrain(x,front)+.025,front,.59,.085,.29);
     }
 
-    // Give the eaves and the garden a matching detail on both sides.
+    // The family roofline is recognisable before the first egg hatches.
     for(const s of [-1,1]) {
       place(round,wall,.86*s,1.21,.79,.29,.325,.177);
       place(round,0x72e3ff,.863*s,1.21,.825,.231,.257,.17);
@@ -51,47 +52,34 @@ export function buildCottages(scene,shapes,dome) {
             place(round,s<0?rose:cream,side+.25*Math.sin(a),2.65+.25*Math.cos(a),1.34,.17,.22,.14,-a);
           }
           place(round,gold,side,2.65,1.49,.21);
-          place(round,0x39c989,side,.16,1.16,.53,.52,.5);
-          place(round,0xff4868,side,.58,1.25,.37,.26,.36);
-          place(round,cream,side,.68,1.55,.085);
           break;
         case 'cloud':
           cloud(place,side,2.41,1.69,.59);
-          cloud(place,side,.28,1.11,.6);
           break;
         case 'paw':
           place(leaf,wall,1.02*s,3.24,0,.59,.84,.39,-s*.42);
           place(leaf,rose,1.055*s,3.25,.16,.4,.63,.33,-s*.42);
           for(const j of [-1,0,1]) {
             place(round,wall,1.06*s,2.6+.17*j,1.38,.49,.047,.055,s*j*.32);
-            place(round,cream,side+.27*j,.51-.1*j*j,1.17,.16,.19,.21);
           }
-          place(round,cream,side,.16,1.16,.48,.37,.32);
-          place(round,rose,side,.18,1.41,.31,.22,.14);
           break;
         case 'crown':
           place(leaf,gold,s*.8,3.38,.87,.42,.82,.23,-s*.68);
           place(round,cream,s*1.3,3.95,.95,.15);
           place(star,gold,side,2.57,1.39,.34,.34,.35,-s*.26);
-          place(jewel,s<0?mint:rose,side,.46,1.08,.56,.59,.54,0,.49);
-          place(ring,gold,side,.46,1.08,.49,.49,.49,0,0,Math.PI/2);
           break;
         case 'moth':
           place(leaf,0x8749de,s*1.32,3.09,.48,.68,1.16,.25,-s*.87);
           place(round,rose,s*1.64,2.26,.57,.52,.62,.24,s*.62);
           place(round,mint,s*1.54,3.26,.73,.29,.29,.09);
           place(star,cream,s*.91,2.72,1.46,.21,.21,.19);
-          place(crescent,gold,side,.45,1.06,.51,.51,.65,s*.16);
-          place(star,cream,side+.17,.61,1.21,.14,.14,.15);
           break;
         case 'flame':
           place(star,gold,side,2.65,1.36,.33,.33,.33,-s*.26);
-          flameCharm(place,side,.44,1.18,.55,0xf43a24);
           break;
         case 'planet':
           place(round,s===1?rose:0xb39cff,s*1.69,2.65,.13,.34);
           place(star,cream,s*.8,3.12,1.05,.23,.23,.23,s*.29);
-          place(star,gold,side,.43,1.13,.53,.53,.74,-s*.24);
           break;
         case 'sun':
           for(let j=1;j<=5;j++){
@@ -99,7 +87,6 @@ export function buildCottages(scene,shapes,dome) {
             place(leaf,0xff9b24,s*1.68*Math.sin(a),2.15+1.65*Math.cos(a),.12,.29,.56,.22,-s*a);
           }
           place(round,cream,side,2.53,1.34,.22,.16,.15);
-          cloud(place,side,.24,1.12,.61);
           break;
       }
     }
@@ -113,7 +100,43 @@ export function buildCottages(scene,shapes,dome) {
     if(motif==='planet')place(ring,mint,0,2.51,0,2.21,2.21,2.21,0,.42,1.12);
     if(motif==='sun')place(leaf,0xff9b24,0,3.79,.12,.3,.51,.22);
 
-    return {x,y,z,size,theme,light(on){
+    const plot=shapes.group(scene,x,y,z);
+    plot.scale.setScalar(size);
+    const upgrade=extensions(plot,shapes,theme,plaster,add=>{
+      for(const side of [-1.04,1.04]){
+        switch(motif){
+          case 'sprout':
+            add(round,0x39c989,side,.16,1.16,.53,.52,.5);
+            add(round,0xff4868,side,.58,1.25,.37,.26,.36);
+            add(round,cream,side,.68,1.55,.085);
+            break;
+          case 'cloud':
+          case 'sun':
+            cloud(add,side,.28,1.11,.6);
+            break;
+          case 'paw':
+            for(const j of [-1,0,1])add(round,cream,side+.27*j,.51-.1*j*j,1.17,.16,.19,.21);
+            add(round,cream,side,.16,1.16,.48,.37,.32);
+            add(round,rose,side,.18,1.41,.31,.22,.14);
+            break;
+          case 'crown':
+            add(jewel,side<0?mint:rose,side,.46,1.08,.56,.59,.54,0,.49);
+            add(ring,gold,side,.46,1.08,.49,.49,.49,0,0,Math.PI/2);
+            break;
+          case 'moth':
+            add(crescent,gold,side,.45,1.06,.51,.51,.65,side*.16);
+            add(star,cream,side+.17,.61,1.21,.14,.14,.15);
+            break;
+          case 'flame':
+            flameCharm(add,side,.44,1.18,.55,0xf43a24);
+            break;
+          case 'planet':
+            add(star,gold,side,.43,1.13,.53,.53,.74,-side*.24);
+        }
+      }
+    });
+    upgrade({level:0});
+    return {x,y,z,size,theme,upgrade,light(on){
       pane.material.color.set(on?0xffeb75:0x52cfff);
       pane.material.emissive.set(on?0xffb631:0x000000);
     }};

@@ -1,3 +1,4 @@
+import { buildTime } from './cottage-levels.js';
 import { restoreSleep, wake } from './sleep.js';
 import { earn, maxEggs } from './egglets.js';
 import { restoreVillage, places, specialty, supplies } from './village.js';
@@ -98,6 +99,9 @@ export function restore(data, now = Date.now()) {
       for (const move of gardenMoves) p.moves[move] = Math.min(9999,integer(saved.moves?.[move]));
       p.updated = Math.min(now, integer(saved.updated) || now);
       restoreSleep(p,saved.sleep,now);
+      const until=saved.buildUntil;
+      if(kind!==0 && (until===0 || (Number.isSafeInteger(until) && until>now && until<=now+buildTime)))
+        p.buildUntil=until;
       pets[i] = p;
     }
   }
@@ -184,7 +188,7 @@ function welcome(state,kind) {
   let slot=state.pets.findIndex(p=>p.kind===kind);
   if (slot<0) {
     slot=state.pets.length;
-    state.pets.push({...pet(kind,Date.now()),away:true});
+    state.pets.push({...pet(kind,Date.now()),away:true,buildUntil:0});
     state.garden.learned.push(0);
   } else {
     // A reunion egg brings a gift even after the collection is complete.

@@ -2,6 +2,12 @@ import { petArt, residentArt } from './art.js';
 import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
+  <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section>${petArt(7)}
+    <div><h4>Watch your cottage grow</h4>
+      Hatch a new family member and look for the scaffolding in <b>World</b>. The first Furbling adds a porch and garden, the second adds side rooms and the third earns star-topped towers.
+    </div>
+  </section>
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${petArt(1)}
     <div><h4>Play the rainbow</h4>

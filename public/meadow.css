@@ -517,6 +517,8 @@
 }
 #meadow [data-cottage]::after {content:'';position:absolute;top:100%;border:7px solid transparent;border-top-color:white}
 #meadow [data-cottage] small {font:900 .9em Nunito;color:#604f80}
+#meadow [data-cottage].building::before {content:"";position:absolute;bottom:0;width:72%;height:4px;
+  border-radius:6px;box-shadow:0 0 0 1px white;background:linear-gradient(to right,#00b78c var(--built),#52387b var(--built))}
 #meadow [data-cottage].lit {background:#ffe693}
 #meadow [data-cottage].lit small {color:#7a3c0e}
 

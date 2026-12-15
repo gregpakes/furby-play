@@ -18,7 +18,7 @@ import { bathWalk } from './bath-walk.js';
 import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{signs,placeThoughts,counts,openBedroom,wakeFriend,report,locationChanged,travelChanged,selectionChanged,view,ridgeCue,stopRidge,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
+export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,openBedroom,wakeFriend,report,locationChanged,travelChanged,selectionChanged,view,ridgeCue,stopRidge,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -202,7 +202,9 @@ export function start(canvas,cast,{signs,placeThoughts,counts,openBedroom,wakeFr
     }
     actors.forEach(actor=>actor.visible=false);
     actors.splice(0,actors.length,...next.map(model));
-    const arrival=hatch==='nest'?eggX:hatch==='star'?cam:undefined;
+    const building=hatch && next[0].pet?.buildUntil===0;
+    const arrival=building?cottages[next[0].home]:
+      hatch==='nest'?eggX:hatch==='star'?cam:undefined;
     // Walk the original visitor back from the machine, unless that friend
     // went home or is the hatchling already standing on the trail.
     if (hatch==='nest') {
@@ -215,6 +217,7 @@ export function start(canvas,cast,{signs,placeThoughts,counts,openBedroom,wakeFr
     current=0;
     ({p,walk,greet,hold,launch}=members[0]);
     if (door===undefined) focus(returning || hatch ? p.x : members[order.indexOf(-1)].p.x);
+    if(building)cam=aim=arrival;
   }
   function syncSleep(counts) {
     dirty=true;
@@ -242,14 +245,19 @@ export function start(canvas,cast,{signs,placeThoughts,counts,openBedroom,wakeFr
   function rouse() {
     if(members[current].sleep)wakeFriend(current);
   }
+  let nextBuildFrame=Infinity;
   function placeSigns() {
-    homes.forEach(({x,y,z,size},i)=>{
+    nextBuildFrame=Infinity;
+    homes.forEach(({x,y,z,size,upgrade},i)=>{
       const roof=project(x,y+4.35*size,z);
       const sign=signs[i];
       const hidden=inRoom() || roof.x<0 || roof.x>w;
       if (sign.hidden!==hidden) sign.hidden=hidden;
-      if (hidden) return;
-      const left=clamp(roof.x,70,w-70);
+      const build=updateCottage(i,!hidden && roof.x>.1*w && roof.x<.9*w);
+      upgrade(build,reduced.matches);
+      if(hidden)return;
+      if(build.builder?.buildUntil)nextBuildFrame=last+100;
+      const left=clamp(roof.x,80,w-80);
       // The sign's bottom follows the roof, keeping its full height below the controls.
       sign.style.transform=`translate(${Math.round(left)}px,max(${Math.round(roof.y-6)}px,calc(var(--sign-clearance) + 100%)))`;
     });
@@ -375,6 +383,9 @@ export function start(canvas,cast,{signs,placeThoughts,counts,openBedroom,wakeFr
       const centre=project(x,y+1.8*size,z);
       const radius=Math.max(22,centre.y-project(x,y+4.05*size,z).y);
       if (Math.hypot(q.x-centre.x,(q.y-centre.y)*.89)<radius) return openBedroom(i);
+      const {level}=updateCottage(i,false);
+      if(level>=2 && Math.abs(q.x-centre.x)<1.12*radius &&
+        q.y<centre.y+.85*radius && q.y>centre.y-(level===3?radius:.07*radius))return openBedroom(i);
     }
     rouse();
     const unit=scale();
@@ -603,7 +614,7 @@ export function start(canvas,cast,{signs,placeThoughts,counts,openBedroom,wakeFr
     if (reading && !dirty) return;
     // Reduced motion leaves the audience still. Let the native video play
     // without repainting the entire theatre behind each frame.
-    if (reduced.matches && !dirty && !reaction && !places.glowing() && !ridge.party && !cannon.moving && !loo.moving && (inRoom() ||
+    if (reduced.matches && now<nextBuildFrame && !dirty && !reaction && !places.glowing() && !ridge.party && !cannon.moving && !loo.moving && (inRoom() ||
         (!gesture && !follow && lift<.001 && !food.busy && members.every(({p})=>
           (p.action==='idle' || p.action==='sleeping') && !p.delighted && p.squash<.001)))) return;
     if (!prepareFrame(elapsed)) return;
@@ -738,6 +749,13 @@ export function start(canvas,cast,{signs,placeThoughts,counts,openBedroom,wakeFr
   }
   const observer=new ResizeObserver(()=>{dirty=sizeDirty=true;});
   observer.observe(canvas);
+  // A hatch in Play, or a reload during the reveal, starts by the new
+  // resident's home. A direct trip to the Library still takes precedence.
+  const until=cast[0].pet?.buildUntil;
+  if(!startAtLibrary && (until===0 || until>Date.now()) && !cast[0].pet.sleep){
+    cam=aim=cottages[cast[0].home];
+    members[0].settle(cam,.55);
+  }
   syncSleep(counts);
   // Paint immediately, then start timing on the first animation frame.
   // Its timestamp can precede performance.now() during a slow startup.
@@ -841,7 +859,11 @@ export function start(canvas,cast,{signs,placeThoughts,counts,openBedroom,wakeFr
     eggs(phase,data,next){
       dirty=true;
       if(!phase && visitor>=0)leave(eggX,next);
-      machine.set(phase,data);
+      // Cut directly from the hatch reveal to a distant family home.
+      // Zooming back along the whole trail would sweep past every landmark.
+      const newHome=!phase && !next && cast[current].pet?.buildUntil===0;
+      if(newHome)focus(cottages[cast[current].home]);
+      machine.set(phase,data,newHome);
     },
     turn(angle){machine.drag(angle);dirty=true;},
     toilet(phase,item,next){

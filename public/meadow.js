@@ -1,5 +1,6 @@
 import { earn, eggCost } from './egglets.js';
 import { energyClock, fallAsleep, inBed, tired, wake } from './sleep.js';
+import { buildTime, cottageLevel } from './cottage-levels.js';
 import { occupancy } from './cottages.js';
 import { careFor, gardenFriends, homes, homeOf, nextMeterUpdate, refresh } from './progress.js';
 import { meadowAppearance } from './art.js';
@@ -85,7 +86,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   let cast=players(state);
   island.innerHTML=`<section id="meadow" aria-label="World">
     <canvas aria-label="Tap a Furbling to see their needs and play, or press I for your selected Furbling. Swipe to explore." tabindex="0"></canvas>
-    <div class="houseSigns">${homes.map((f,i)=>`<button hidden data-cottage="${i}"><span>${f.icon} ${f.name}</span><small></small></button>`).join('')}</div>
+    <div class="houseSigns">${homes.map((f,i)=>`<button hidden data-cottage="${i}"><span>${f.icon} ${f.name}</span><small><b></b><span></span></small></button>`).join('')}</div>
     <section class="bedroom" aria-labelledby="roomTitle" hidden>
       <div class="roomBar"><button data-outside>‹ World</button><h2 id="roomTitle"></h2><button data-family>Family</button></div>
       <div class="beds">${[0,1,2].map(i=>`<button data-bed="${i}"><span></span><small></small></button>`).join('')}</div>
@@ -147,7 +148,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       </fieldset>
       <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with Furblings. Tap Home for Play &amp; care and Cloud saves.</p>
       <p>Look for <b>Screen</b> and <b>Furby</b> tips as you play. On the trail, press the tongue to feed, pat the head for a hug, wiggle the antenna to bounce, or lift Furby to toss your Furbling.</p>
-      <p>Swipe to explore. Tap a cottage to see the bedroom. Choose Walk in, then Tuck in. Use Family to call Furblings out or send them home. Lift a Furbling by either ear and flick to throw.</p>
+      <p>Swipe to explore. Each new family member builds another level on their cottage. Tap a cottage to see the bedroom. Choose Walk in, then Tuck in. Use Family to call Furblings out or send them home. Lift a Furbling by either ear and flick to throw.</p>
       <p>Tap a Furbling or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
       <p>Choose Go to bed for a walk home. Look for 💤 on the sign. At zero energy Furblings nap right on the trail. Everyone wakes up on their own.</p>
       <p>Try tickling your toy’s tummy or tilting it gently. Watch the Furbling with the golden ring!</p>
@@ -181,11 +182,33 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   let lastNotice=notice.textContent;
   const canvas=root.querySelector('canvas');
   const signs=[...root.querySelectorAll('[data-cottage]')];
+  const residents=[],levels=[];
+  function updateCottage(i,visible) {
+    if(levels[i] && !levels[i].builder)return levels[i];
+    const now=Date.now(),status=cottageLevel(residents[i],now);
+    levels[i]=status;
+    const {level,builder,progress}=status;
+    if(visible && builder?.buildUntil===0){
+      builder.buildUntil=now+buildTime;
+      store();
+    }
+    const sign=signs[i],label=sign.querySelector('b');
+    const text=builder?'Building '+(level+1)+' · ':level?'Level '+level+' · ':'';
+    if(label.textContent!==text){
+      label.textContent=text;
+      sign.classList.toggle('building',!!builder);
+    }
+    if(builder)sign.style.setProperty('--built',Math.floor(progress*100)+'%');
+    return status;
+  }
   function lights() {
     return homes.map((family,i)=>{
-      const asleep=state.pets.filter(p=>inBed(p) && family.kinds.includes(p.kind)).length;
+      residents[i]=state.pets.filter(p=>family.kinds.includes(p.kind));
+      levels[i]=null;
+      updateCottage(i,false);
+      const asleep=residents[i].filter(inBed).length;
       const count=occupancy(state,family);
-      signs[i].querySelector('small').textContent=asleep?'💤 '+asleep+' asleep':count+' at home';
+      signs[i].querySelector('small span').textContent=asleep?'💤 '+asleep+' asleep':count+' at home';
       signs[i].classList.toggle('asleep',asleep>0);
       signs[i].classList.toggle('lit',count>0);
       return count;
@@ -757,11 +780,11 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     if(exit && e.detail && exit===sceneryExit(e.target))exit();
   },{signal});
   // Change the version when the interface between World and the cached
-  // renderer changes. This version adds bedrooms and trail naps.
-  import('./meadow.min.js?v=12').then(({start})=>{
+  // renderer changes. This version adds cottage upgrades.
+  import('./meadow.min.js?v=13').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
-      signs,placeThoughts,counts:lights(),openBedroom,wakeFriend,startAtLibrary,reading,openLibrary,
+      signs,updateCottage,placeThoughts,counts:lights(),openBedroom,wakeFriend,startAtLibrary,reading,openLibrary,
       report,locationChanged,travelChanged:trailHints,selectionChanged,view,ridgeCue,stopRidge,openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       openFriend(){hint.textContent='';profile.open(cast[selected],selected);},
