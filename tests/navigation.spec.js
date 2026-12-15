@@ -43,10 +43,8 @@ test('all six navigation buttons fit on phones and tablets and stay in view whil
       b.scrollWidth<=b.clientWidth && b.getBoundingClientRect().height>=44
     ))).toBe(true);
     await nav.getByRole('button',{name:labels[4]}).tap();
-    await expect(page.locator('#piano')).toBeVisible();
-    await expect(nav.locator('[aria-current=page]')).toHaveAccessibleName(labels[4]);
-    await page.locator('[data-mode=songs]').tap();
     await expect(page.locator('#songs')).toBeVisible();
+    await expect(nav.locator('[aria-current=page]')).toHaveAccessibleName(labels[4]);
     const activities = page.getByRole('navigation',{name:'Entertainment activities'});
     expect(await activities.locator('button').allInnerTexts()).toEqual(['Piano','Songs','Movie Theatre']);
     const cinema = activities.getByRole('button',{name:'Movie Theatre'});
@@ -65,7 +63,7 @@ test('the whole movie screen is reachable above the navigation on landscape phon
   await page.goto('/#entertainment');
   for (const [width,height] of [[568,320],[667,375],[844,390]]) {
     await page.setViewportSize({width,height});
-    await page.locator('[data-mode=piano]').tap();
+    await page.locator('[data-mode=songs]').tap();
     await page.locator('[data-mode=cinema]').tap();
     const screen = await page.locator('#cinema .screen').boundingBox();
     const nav = await page.locator('#primary').boundingBox();
@@ -123,7 +121,7 @@ test('Home only loads the World engine for World destinations',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
   await page.locator('#explore').tap();
-  for(const [name,selector] of [['Remote','#tickle'],['Music','#piano'],['Entertainment','#cinema .screen'],['Games','.clubs']]){
+  for(const [name,selector] of [['Remote','#tickle'],['Entertainment','#cinema .screen'],['Games','.clubs']]){
     await page.locator('#home').getByRole('button',{name}).tap();
     await expect(page.locator(selector)).toBeVisible();
     await expect(page.locator('#home')).toBeHidden();

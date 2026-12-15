@@ -31,14 +31,14 @@ export function spreadThoughts(row,width,size) {
   }
 }
 
-export function thoughtBubbles(root,cast) {
+export function thoughtBubbles(root) {
   const bar=root.querySelector('.meadowBar');
   const bubbles=[],visible=[];
   let size;
-  return (anchors,width,height)=>{
+  return (anchors,width,height,cast)=>{
     visible.length=0;
-    for (let i=0;i<anchors.length;i++) {
-      const point=anchors[i],pet=cast[i].pet;
+    for (let i=0;i<Math.max(anchors.length,bubbles.length);i++) {
+      const point=anchors[i],pet=cast[i]?.pet;
       const request=point && pet && need(pet);
       let bubble=bubbles[i];
       if (!request) {
@@ -52,10 +52,11 @@ export function thoughtBubbles(root,cast) {
         bubble.setAttribute('role','img');
         root.insertBefore(bubble,bar);
       }
-      if (bubble.hidden || bubble.dataset.need!==request) {
+      const label=pet.name+' · '+wish(pet);
+      if (bubble.hidden || bubble.dataset.need!==request || bubble.getAttribute('aria-label')!==label) {
         bubble.dataset.need=request;
         bubble.textContent=thoughts[request];
-        bubble.setAttribute('aria-label',pet.name+' · '+wish(pet));
+        bubble.setAttribute('aria-label',label);
         bubble.hidden=false;
       }
       visible.push({bubble,x:Math.round(point.x),y:Math.round(point.y)});

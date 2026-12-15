@@ -1,26 +1,27 @@
 import { eggCost } from './egglets.js';
 import { supplyIcon } from './landmarks.js';
 import { tripHelp, tripView } from './trips.js';
-import { supplies, places, sources, rank, specialty } from './village.js';
+import { supplies, places, sources, rank } from './village.js';
 import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
 import { cafe } from './furby.js';
 import { askForShower } from './conversations.js';
-import { friends, starCount, nextStar, families, familyCount, treasures, nextEgg, nextFamily,
+import { friends, starCount, nextStar, families, familyCount,
   games, worldKey, load, save, refresh, refreshDay, hatch, careFor, playTogether, gardenFriends,
-  toggleVisit, meters, chores, need, wish, friendshipLevel, useSupply, canUse, preference, requestedSupply } from './progress.js';
-import { petArt, residentArt, silhouette } from './art.js';
+  meters, chores, need, wish, friendshipLevel, useSupply, canUse, preference, requestedSupply } from './progress.js';
+import { petArt, residentArt } from './art.js';
 import { petReaction, pokeBreaks, startPetting } from './petting.js';
-import { friendTraits, watchTraits } from './traits.js';
+import { watchTraits } from './traits.js';
 import { gardenMarkup, gardenView, bondText } from './garden.js';
 import { clubs, startGame } from './games.js';
 import { enableSound, previewChime } from './sound.js';
 import { stations, startCare } from './care.js';
+import { cottages } from './cottages.js';
 import { meadow } from './meadow.js';
 
 const el = id => document.getElementById(id);
-export const tabs = {play:'Play', care:'Care', trips:'Trips', friends:'Furblings', stickers:'Stickers'};
+export const tabs = {play:'Play', care:'Care', trips:'Trips', stickers:'Stickers'};
 const rewards = [
   ...games.map(g => [clubs[g][1],clubs[g][0],s => s.wins[g] > 0]),
   ['🌈','Finish a daily list',s => s.days > 0],
@@ -69,46 +70,7 @@ function careBag(p,bag) {
     <summary>Care bag · ${count}</summary>${groups.join('')}</details>`;
 }
 
-function nestHint(play) {
-  const hint=play.ready ? (play.cracks>=0?'Finish cracking your egg.':'Lay your waiting egg.') :
-    'Earn Egglets from games, trips or care. Use the Egg Machine in World or Care → Egg nest.';
-  return `<div class="nestHint"><div><strong>Next egg · ${treasures[nextEgg(play)]} · ${nextFamily(play).name}</strong>
-    ${hint}</div>${play.ready?'<button data-room="eggs">Egg nest ›</button>':'<button data-tab="care">Go to Care ›</button>'}</div>`;
-}
-
-function familyAlbum(state) {
-  const complete=families.filter(f=>familyCount(state,f)===f.kinds.length).length;
-  return `<details class="familyAlbum" open>
-    <summary>Nest families · ${complete}/${families.length}</summary>
-    ${complete===families.length ? '<p>All six families together! Find their rewards in Stickers.</p>' : nestHint(state.play)}
-    <div class="families">${families.map(f=>{
-      const count=familyCount(state,f);
-      const done=count===f.kinds.length;
-      return `<section class="family${done?' complete':''}">
-        <h3>${f.icon} ${f.name} <span>${count}/${f.kinds.length}</span></h3>
-        <div class="trio">${f.kinds.map((kind,tier)=>{
-          const slot=state.pets.findIndex(p=>p.kind===kind);
-          return slot<0 ? `<div class="missing">${silhouette(kind)}<b>${treasures[tier]}</b>Not found</div>` :
-            `<div data-member="${slot}">${residentArt(state.pets[slot])}<b></b><span></span></div>`;
-        }).join('')}</div>
-        ${done?'<small>✓ Collected in Stickers</small>':''}
-      </section>`;
-    }).join('')}</div>
-  </details>`;
-}
-
-function traitCard(p,solo) {
-  const traits=friendTraits(p,solo);
-  const earned=traits.filter(t=>t.earned);
-  const next=traits.find(t=>!t.earned);
-  return `<summary><span>Traits · ${earned.length}/${traits.length}</span>
-      <span class="badges">${earned.map(t=>`<span>${t.icon} ${t.name}</span>`).join('')}</span>
-      ${next?`<small>${next.hint}</small>`:''}
-    </summary>
-    ${traits.map(t=>`<p><strong>${t.earned?t.icon:'🔒'} ${t.name}</strong>${t.earned?t.effect:t.hint}</p>`).join('')}`;
-}
-
-export function world(connection, light, navigate, meadowMovies, meadowLibrary) {
+export function world(connection, light, navigate, meadowMovies, meadowLibrary, meadowPiano) {
   const root = el('world');
   let state = load();
   let balance=state.play.egglets, rewardTimer;
@@ -186,8 +148,8 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
   }
   function eggButton() {
     const count = nextStar(state);
-    if (count === starCount) return '<button data-tab="friends">All six star Furblings!</button>';
-    return `<button class="egg" data-${canHatch() ? 'hatch' : 'tab="friends"'}>${petArt(count,true)}
+    if (count === starCount) return '<button data-tab="cottages">All six star Furblings!</button>';
+    return `<button class="egg" data-${canHatch() ? 'hatch' : 'tab="cottages"'}>${petArt(count,true)}
       ${canHatch() ? 'Hatch an egg!' : (friends[count][3]-state.stars) + ' ★ to hatch'}</button>`;
   }
   // While caring for a friend, only the existing opt-in conversation clock may speak.
@@ -199,15 +161,15 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
     announced.add(trip);
     return {place,text:state.pets[trip.helper].name+' found a gift!'};
   }
-  function trail(startAtLibrary=false) {
+  function trail(startAt) {
     const trailState=state;
     meadowView=meadow(island,state,connection,store,meadowMovies,light,{
-      showLibrary:meadowLibrary,startAtLibrary,
-      onLibraryExit() {
+      openCottages,showLibrary:meadowLibrary,showPiano:meadowPiano,startAt,
+      onReturnToTrail(place) {
         // A save from another tab replaced the state behind the paused scene.
         if (trailState===state) return;
         leaveScene();
-        trail(true);
+        trail(place);
       }
     });
   }
@@ -252,8 +214,8 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
         ${gardenMarkup(state,toy.readsTouches)}
         <div class="nursery"></div>
         <div class="daily"></div>
-        <div class="gardenFoot"><button class="tripLink" data-tab="trips" hidden></button><button data-tab="friends" data-rename class="name"></button>
-          <div class="hatching"></div><button data-style-picker aria-haspopup="dialog" aria-controls="personalities">${styleLabel(state.style)}</button>
+        <div class="gardenFoot"><button class="tripLink" data-tab="trips" hidden></button><button data-tab="cottages" data-rename class="name"></button>
+          <button class="openCottages" data-tab="cottages">🏡 Cottages</button><div class="hatching"></div><button data-style-picker aria-haspopup="dialog" aria-controls="personalities">${styleLabel(state.style)}</button>
         </div>
       </div>`;
       giftNotice();
@@ -356,70 +318,40 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
     toy.respond(answer || {catch:'catchBall',dance:'danceMove',hug:'head'}[move]);
   }
 
-  function collection() {
-    const kinds = state.pets.map(p=>p.kind);
-    for (let i=nextStar(state);i<starCount;i++) kinds.push(i);
-    island.innerHTML = `<div class="pageTitle"><h2>My Furblings · ${state.pets.length}/${friends.length}</h2>
-      <span id="gardenCount" role="status"></span>${nextStar(state)<starCount ? eggButton() : ''}</div>
-      ${familyAlbum(state)}
-      <form id="naming"><label for="nickname">Furbling name</label><input id="nickname" maxlength="18" autocomplete="off" required>
-        <button>Save &amp; play</button></form>
-      <p class="tip">Six Furblings can play together. Bringing another in gives one a rest.</p>
-      <div class="friends">${kinds.map((kind,i) => {
-        const f=friends[kind], p=state.pets[i];
-        const ready = canHatch() && i === state.pets.length;
-        return `<div class="friendCard">
-          <button ${p ? 'data-friend="'+i+'"' : ready ? 'data-hatch' : 'disabled'}>
-            ${p?residentArt(p):petArt(kind,true)}<b></b><small>${p ? f[1]+' · '+cafe[f[2]].icon : ready ? 'Ready!' : f[3]+' ★'}</small>
-            ${p?`<small>Scout ${rank(p)} · +1 ${supplyIcon(specialty(p))}${p.sick?' · Poorly':''}</small>`:''}
-          </button>
-          ${p ? '<button data-visit="'+i+'"></button><details class="traits"></details>' : ''}
-        </div>`;
-      }).join('')}</div>`;
-    island.querySelectorAll('.friends b').forEach((b,i) => {
-      b.textContent = state.pets[i]?.name || (i === state.pets.length && canHatch() ? 'Hatch!' : 'Mystery egg');
+  function openCottages(family,rename=false) {
+    const dialog=meadowView && document.createElement('dialog');
+    if (dialog) {
+      dialog.className='cottageDialog';
+      island.append(dialog);
+      dialog.onclose=()=>{
+        dialog.remove();
+        sync();
+      };
+    }
+    cottages(dialog || island,state,{
+      family,store,select:()=>meadowView?.select(),
+      play() {
+        if (!dialog) return navigate('world');
+        dialog.close();
+        meadowView.select();
+      },
+      visit:dialog && ((slot,message)=>{
+        dialog.close();
+        meadowView.visit(slot,message);
+      }),
+      walk:dialog && (index=>{
+        dialog.close();
+        meadowView.walk(index);
+      })
     });
-    island.querySelectorAll('[data-friend]').forEach((btn,i)=>{
-      const bond = bondText(state,i);
-      const learned = state.pets.filter((_,j)=>state.garden.learned[i] & (1<<j)).length;
-      if (!bond && !learned) return;
-      const caption = document.createElement('small');
-      caption.textContent = [bond,learned ? learned+' dance'+(learned===1?'':'s')+' learned' : ''].filter(Boolean).join(' · ');
-      btn.append(caption);
-    });
-    updateCollection();
-    el('naming').onsubmit = event => {
-      event.preventDefault();
-      friend().name = el('nickname').value.trim() || friend().name;
-      store();
-      navigate('world');
-    };
-  }
-  function updateCollection(resetName = true) {
-    const count = gardenFriends(state).length;
-    el('gardenCount').textContent = count===1 ? 'Keep one Furbling playing' : count+' playing';
-    island.querySelectorAll('[data-member]').forEach(member=>{
-      const p=state.pets[member.dataset.member];
-      member.querySelector('b').textContent=p.name;
-      member.querySelector('span').textContent=p.away?'Resting':'Playing';
-    });
-    island.querySelectorAll('[data-friend]').forEach((button,i)=>{
-      const p = state.pets[i];
-      button.disabled = p.away;
-      button.setAttribute('aria-pressed',String(i===state.active));
-      const visit = button.nextElementSibling;
-      visit.disabled = !p.away && count===1;
-      visit.textContent = p.away ? 'Bring in' : visit.disabled ? 'Playing' : 'Send away';
-      visit.setAttribute('aria-label',visit.textContent+' · '+p.name);
-      // The Group hug button reads Hug when a friend plays alone.
-      const traits=button.parentElement.querySelector('.traits');
-      const solo=count===1 && !p.away;
-      if (traits.dataset.solo!==String(solo)) {
-        traits.dataset.solo=String(solo);
-        traits.innerHTML=traitCard(p,solo);
+    if (dialog) {
+      dialog.showModal();
+      if (rename) {
+        el('nickname').focus();
+        el('naming').scrollIntoView({block:'center'});
       }
-    });
-    if (resetName) el('nickname').value = friend().name;
+      sync();
+    }
   }
   function care() {
     island.innerHTML = `<h2></h2>${stations(state.play,friend())}
@@ -435,7 +367,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
       <p class="tip">${connection.state === 'connected' ? 'Furby leads! Follow the voice and lights. Tap Show buttons for help.' : 'Screen preview · Connect Furby to hear the calls and play with the toy.'}</p>`;
   }
   function stickers() {
-    island.innerHTML = `<div class="pageTitle"><h2>Stickers · ${rewards.filter(r=>r[2](state)).length}/${rewards.length}</h2>${eggButton()}</div>
+    island.innerHTML = `<div class="pageTitle"><button class="openCottages" data-tab="cottages">🏡 Cottages</button><h2>Stickers · ${rewards.filter(r=>r[2](state)).length}/${rewards.length}</h2>${eggButton()}</div>
       <div class="stamps">${rewards.map(([icon,title,has]) =>
         `<div class="${has(state)?'earned':''}"><span>${icon}</span>${title}<small>${has(state)?'✓ Collected':'To unlock'}</small></div>`).join('')}</div>
       <p class="tip">Complete today’s three tasks for 2 bonus stars. Each task also earns a star.</p>`;
@@ -462,7 +394,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
     }
     root.querySelector('.worldTabs [data-page=games]').hidden = tab!=='games';
     el('gamesTitle').hidden = tab!=='games';
-    if (!root.hidden) ({world:trail, play:playPanel, trips:outings, care, games:menu, friends:collection, stickers})[tab]();
+    if (!root.hidden) ({world:trail, play:playPanel, trips:outings, care, games:menu, cottages:openCottages, stickers})[tab]();
     else island.replaceChildren();
     if (switching && tab!=='world' && !root.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       island.firstElementChild?.animate([{opacity:.55},{opacity:1}],{duration:180,easing:'ease-out'});
@@ -475,7 +407,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
     snacks = false;
     message = '';
     refresh(state);
-    room = startCare(island,id,state,connection,light,store,reward=>openPetting(true,reward));
+    room = startCare(island,id,state,connection,light,store,(reward,resting)=>openPetting(true,reward,resting));
     if (island.getBoundingClientRect().top < 0) island.scrollIntoView();
   }
 
@@ -512,12 +444,12 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
     snacks = false;
     playPanel();
   }
-  function openPetting(welcome=false,reward) {
+  function openPetting(welcome=false,reward,resting) {
     leaveScene();
     // The welcome includes the resident greeting. Don't repeat it on return.
     residents=gardenFriends(state);
     const host=welcome && state.pets[residents.find(i=>i!==state.active)];
-    petting=startPetting(island,friend(),comfort,{host,reward});
+    petting=startPetting(island,friend(),comfort,{host,reward,resting:state.pets[resting]});
   }
   function comfort(kind) {
     const p=friend();
@@ -606,15 +538,18 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
         if (shift) window.scrollBy({top:shift,behavior:'instant'});
         lastSupplyTap={time:event.timeStamp,x:event.clientX+scrollX,y:event.clientY+scrollY};
       }
+    } else if ('machine' in d) {
+      if (meadowView) {
+        button.closest('dialog').close();
+        sync();
+      } else navigate('world');
+      meadowView.eggs();
     } else if (d.tab) {
       navigate(d.tab);
-      if (d.tab==='friends') {
-        // Shortcuts in Play can leave the album scrolled halfway down.
-        root.querySelector('.worldTabs').scrollIntoView({block:'start'});
-        if ('rename' in d) {
-          island.querySelector('.familyAlbum').open=false;
-          el('naming').scrollIntoView({block:'nearest'});
-        }
+      if (d.tab==='cottages') root.querySelector('.worldTabs').scrollIntoView({block:'start'});
+      if ('rename' in d) {
+        el('nickname').focus();
+        el('naming').scrollIntoView({block:'center'});
       }
     }
     else if ('petting' in d) openPetting();
@@ -639,23 +574,21 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
     }
     else if (d.snack) tend('food',d.snack);
     else if ('back' in d) { snacks=false; message=''; playPanel(); }
-    else if ('friend' in d) {
-      state.active = Number(d.friend);
-      store();
-      updateCollection();
-    } else if ('visit' in d) {
-      const previous = state.active;
-      toggleVisit(state,Number(d.visit));
-      store();
-      updateCollection(previous!==state.active);
-    } else if ('hatch' in d && hatch(state)) {
+    else if ('hatch' in d) {
+      const before=gardenFriends(state);
+      if (!hatch(state)) return;
+      const resting=before.find(i=>state.pets[i].away);
       store();
       light(3);
       toy.play('hello');
       previewChime(connection,'hatch');
+      if (meadowView) {
+        button.closest('dialog').close();
+        return meadowView.hatchStar();
+      }
       residents=gardenFriends(state);
       navigate('play');
-      openPetting(true);
+      openPetting(true,undefined,resting);
     } else if ('pet' in d) petPal('tap');
   });
 
@@ -751,9 +684,9 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
     balance=state.play.egglets;
     discoveries=watchTraits(state);
     residents=gardenFriends(state);
-    // Practice uses the latest scores immediately. Rebuild the cast when
-    // the reader leaves so a save doesn't cancel a clue or clear a search.
-    if (meadowView?.reading) {
+    // Use the new save now, but keep the current scene until the player
+    // returns to the trail so we don't interrupt a clue, search or tune.
+    if (meadowView?.deferTrailRefresh) {
       el('stars').textContent = '⭐ ' + state.stars;
       return;
     }
@@ -786,6 +719,8 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary) 
   }
   return {show, touch, pause, sync, friend, accept, discovery, vocabulary, setStyle,
     openLibrary:()=>meadowView.openLibrary(),
+    openPiano:()=>meadowView.openPiano(),
+    pianoNote:i=>meadowView.pianoNote(i),
     gardenFriends:()=>gardenFriends(state).map(i=>state.pets[i].kind),
     get style(){ return state.style; },
     get visible(){ return !root.hidden; },

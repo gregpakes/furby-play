@@ -9,7 +9,7 @@ import { actions, cafe, care, vocalInterval } from './furby.js';
 
 const el = id => document.getElementById(id);
 const lists = { play: actions, cafe, care };
-const greetings = { play: 'Hi there!', cafe: 'Feed me!', care: 'Hug me!', piano: 'La la la!', songs:'Sing with me!', game: 'Ready?' };
+const greetings = { play: 'Hi there!', cafe: 'Feed me!', care: 'Hug me!', songs:'Sing with me!', game: 'Ready?' };
 const notes = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Ti', 'Do'];
 const targets = {
   head: ['👋', 'Head', 'Pat my head'],
@@ -129,7 +129,7 @@ export function activities(connection, light, tones, restoreLight) {
     const key = el('keys').children[index];
     el('keys').querySelector('.pressed')?.classList.remove('pressed');
     key.classList.add('pressed');
-    words.textContent = notes[index] + '!';
+    island.pianoNote(index);
     if (sing.checked && connection.state === 'connected') {
       queueVoice(signal=>{
         light(index,signal);
@@ -161,7 +161,6 @@ export function activities(connection, light, tones, restoreLight) {
     stopMusic();
     tune.length = 0;
     showTune();
-    words.textContent = greetings.piano;
   };
   el('replay').onclick = () => {
     if (playback) return stopMusic();
@@ -223,7 +222,6 @@ export function activities(connection, light, tones, restoreLight) {
       answer(pressed);
       return;
     }
-    if (mode === 'piano' && (playback || singing)) return;
     words.textContent = touchWords[part];
     toy.respond(part);
   }
@@ -301,7 +299,11 @@ export function activities(connection, light, tones, restoreLight) {
     if (visible) choose('furbish');
     else if (mode==='furbish') choose('world');
   }
-  const island = world(connection,light,navigate,meadowMovies,meadowLibrary);
+  function meadowPiano(visible) {
+    if (visible) choose('piano');
+    else if (mode==='piano') choose('world');
+  }
+  const island = world(connection,light,navigate,meadowMovies,meadowLibrary,meadowPiano);
   const movies = cinema(connection,island.gardenFriends);
   const book = dictionary(connection,island.vocabulary);
   const personality = personalities(connection,island,light,restoreLight,sync);
@@ -356,14 +358,14 @@ export function activities(connection, light, tones, restoreLight) {
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
     words.textContent = greetings[mode] || '';
     el('actions').hidden = el('shuffle').hidden = !lists[mode];
-    el('piano').hidden = mode !== 'piano' && mode !== 'songs';
+    el('piano').hidden = mode !== 'piano';
+    // Move the accessible keyboard with its audio handlers between the two activities.
+    if (mode==='piano' || mode==='songs') el(mode).append(el('keys'));
     el('songs').hidden = mode !== 'songs';
     movies.show(mode==='cinema');
     el('remote').querySelector('[data-style-picker]').hidden = mode!=='play';
     el('switcher').hidden = mode === 'game';
     el('backGames').hidden = mode !== 'game';
-    el('piano').querySelector('.pianoTop').hidden = mode === 'songs';
-    el('piano').querySelector('.tune').hidden = mode === 'songs';
     if (mode==='songs') songs.sync();
     el('game').hidden = mode !== 'game';
     if (lists[mode]) {
@@ -374,15 +376,19 @@ export function activities(connection, light, tones, restoreLight) {
   }
 
   const pages = el('primary').querySelectorAll('[data-page]');
-  const defaults = {home:'home',remote:'play',world:'world',games:'games',entertainment:'piano'};
+  const defaults = {home:'home',remote:'play',world:'world',games:'games',entertainment:'songs'};
   function route() {
     const welcoming = document.body.classList.contains('welcoming');
-    const hash = welcoming ? 'home' : location.hash.slice(1) || el('startScreen').value;
-    const tab = Object.hasOwn(tabs,hash) ? hash : 'world';
-    const media = hash==='music' || hash==='movies';
+    let hash = welcoming ? 'home' : location.hash.slice(1) || el('startScreen').value;
+    if (hash==='friends') {
+      hash='cottages';
+      history.replaceState(null,'','#cottages');
+    }
+    const tab = hash==='cottages' || Object.hasOwn(tabs,hash) ? hash : 'world';
+    const piano = hash==='music' || hash==='piano';
     const library = hash==='library' || hash==='furbish';
-    const page = media ? 'entertainment' :
-      library || tab!=='world' || hash==='meadow' ? 'world' :
+    const page = hash==='movies' ? 'entertainment' :
+      piano || library || tab!=='world' || hash==='meadow' ? 'world' :
       Object.hasOwn(defaults,hash) ? hash : 'home';
     el('worldMenu').close();
     for (const button of pages) {
@@ -400,6 +406,7 @@ export function activities(connection, light, tones, restoreLight) {
     choose(hash==='movies' ? 'cinema' : defaults[page]);
     island.show(page==='games' ? 'games' : tab);
     if (library) island.openLibrary();
+    if (piano) island.openPiano();
     if (page === 'remote' && helloPending) offerFirstHello();
     chat.sync();
     scrollToActivity();

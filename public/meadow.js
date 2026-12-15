@@ -1,5 +1,6 @@
 import { earn, eggCost } from './egglets.js';
-import { careFor, gardenFriends, nextMeterUpdate, refresh } from './progress.js';
+import { occupancy } from './cottages.js';
+import { careFor, gardenFriends, families, nextMeterUpdate, refresh } from './progress.js';
 import { meadowAppearance, residentArt } from './art.js';
 import { enableSound } from './sound.js';
 import { meadowSound } from './meadow-sound.js';
@@ -24,10 +25,12 @@ const trailActions={
   'Food Cannon':['Tap the cannon','Press the tongue to feed'],
   'Egg Machine':['Tap the Egg Machine','Pat the head to hug'],
   'Cleaning Station':['Tap the shower','Pat the head to hug'],
-  'Rainbow Ridge':['Tap the rainbow or star','Lift to toss your Furbling']
+  'Rainbow Ridge':['Tap the piano, rainbow or star','Lift to toss your Furbling']
 };
 
 const paths={
+  piano:'<rect x="2" y="4" width="20" height="16" rx="2" fill="#fff9dd"/><path d="M7 4v16m5-16v16m5-16v16M7 5v7m10-7v7"/>',
+  cottages:'<path d="M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7"/>',
   library:'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" fill="#fffcde"/>',
   movies:'<path d="M2 6h20v14H2z" fill="#38d7ee"/><path d="m10 10 5 3-5 3z" fill="white"/><path d="m9 6-3-4m9 4 3-4"/>',
   home:'<path d="m2 11 10-9 10 9m-18-1v11h6v-7h4v7h6V10"/>',
@@ -58,7 +61,7 @@ const reactions={
   rock:'feels sleepy…',shake:'wobbles!'
 };
 
-export function meadow(island,state,connection,persist,showMovies,light,{showLibrary,startAtLibrary,onLibraryExit}) {
+function players(state,previous=[]) {
   const slots=gardenFriends(state).filter(i=>i!==state.active);
   const cast=[state.active,...slots].map(slot=>{
     const {name,kind}=state.pets[slot];
@@ -70,14 +73,23 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
   // Guests can finish a meal and flush during this visit, independently
   // of the shared Care save and of each other.
   for (const friend of cast) {
-    if (friend.slot===undefined) friend.guestPlay={pending:'',step:0,meal:'',flush:false};
+    if (friend.slot!==undefined) continue;
+    const guest=previous.find(m=>m.slot===undefined && m.name===friend.name);
+    friend.guestPlay=guest?.guestPlay ?? {pending:'',step:0,meal:'',flush:false};
+    friend.guest=guest?.guest;
   }
+  return cast;
+}
+
+export function meadow(island,state,connection,persist,showMovies,light,{openCottages,showLibrary,showPiano,startAt,onReturnToTrail}) {
+  let cast=players(state);
   island.innerHTML=`<section id="meadow" aria-label="World">
     <div class="meadowLoading" role="progressbar" aria-labelledby="loadingWorld">
       ${residentArt(cast[0].pet)}
       <div id="loadingWorld">Loading World<span aria-hidden="true"><i></i><i></i><i></i></span></div>
     </div>
     <canvas aria-label="Tap a Furbling to see their needs and play, or press I for your selected Furbling. Swipe to explore." tabindex="0"></canvas>
+    <div class="houseSigns">${families.map((f,i)=>`<button hidden data-cottage="${i}"><span>${f.icon} ${f.name}</span><small></small></button>`).join('')}</div>
     <div class="meadowBar">
       <button id="worldHome" data-page="home" aria-label="Home">${icon('home')}<span>Home</span></button>
       <div class="meadowRoute">${control('left','Previous place')}<strong></strong>${control('right','Next place')}</div>
@@ -90,7 +102,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
       ${control('find','Find Furbling')}${control('call','Call everyone here')}
     </div>
     <!-- The Backpack copies the icons and labels and forwards clicks here. -->
-    <div hidden>${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
+    <div hidden>${control('cottages','Cottages')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
     <p role="status"></p>
     <div class="trailActions" aria-live="polite" hidden></div>
     <div class="filmActions" hidden></div>
@@ -134,7 +146,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
       </fieldset>
       <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with Furblings. Tap Home for Play &amp; care and Cloud saves.</p>
       <p>Look for <b>Screen</b> and <b>Furby</b> tips as you play. On the trail, press the tongue to feed, pat the head for a hug, wiggle the antenna to bounce, or lift Furby to toss your Furbling.</p>
-      <p>Swipe to explore. Tap a cottage to walk up the hill or the grass to come back. Lift a Furbling by either ear and flick to throw.</p>
+      <p>Swipe to explore. Tap a cottage to call a Furbling out or send one home. Choose Walk up the hill for a visit. Find all six families and star Furblings in Backpack → Cottages. Lift a Furbling by either ear and flick to throw.</p>
       <p>Tap a Furbling or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
       <p>Try tickling your toy’s tummy or tilting it gently. Watch the Furbling with the golden ring!</p>
       <p>Tap the tree in Apple Orchard or drag an apple from a branch to a Furbling. Open the Backpack for Hug and Bounce.</p>
@@ -144,7 +156,9 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
       <p>Bounce from a mushroom into Lily Pond to earn Egglets. Tap the Egglet count to visit the Egg Machine. Spend ${eggCost} Egglets, lay the egg and tap the shell three times.</p>
       <p>One stop left of Apple Orchard, tap the Library to look up Furbish words and try Practice.</p>
       <p>Past the Egg Machine, tap the shower at the Cleaning Station. Turn the dial, rub in shampoo, scrub with the toothbrush and aim the hairdryer. Keep the real Furby dry.</p>
-      <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails and the rainbow star too!</p>
+      <p>Tap the TV for Movie Theatre or a mushroom for a bounce. Try the windmill sails too!</p>
+      <p>At Rainbow Ridge, tap or swipe the colours to make music. Drop a Furbling on the rainbow to slide. Hold the golden star for a dance party!</p>
+      <p>Tap the piano to the left of the rainbow or choose Piano in the Backpack. Play back repeats your last eight notes.</p>
       <p>Tap the name to switch Furblings. Use Find to locate them or Call to gather everyone. Guests don’t earn stars or Egglets.</p>
       <button data-meadow="sound"></button>
       <div class="meadowOptions">
@@ -152,6 +166,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
         <button data-meadow="close">Let’s play!</button>
       </div>
     </div>
+    ${control('piano','Rainbow piano')}
     ${control('library','Library')}
     ${control('movies','Movie Theatre')}
     <button data-meadow="exitMovies">${icon('left')} World</button>
@@ -166,7 +181,16 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
   const notice=document.getElementById('notice');
   let lastNotice=notice.textContent;
   const canvas=root.querySelector('canvas');
-  const placeThoughts=thoughtBubbles(root,cast);
+  const signs=[...root.querySelectorAll('[data-cottage]')];
+  function lights() {
+    return families.map((family,i)=>{
+      const count=occupancy(state,family);
+      signs[i].querySelector('small').textContent=count+' at home';
+      signs[i].classList.toggle('lit',count>0);
+      return count;
+    });
+  }
+  const placeThoughts=thoughtBubbles(root);
   const hint=root.querySelector('[role=status]');
   const trailTip=root.querySelector('.trailActions');
   function trailHints(){
@@ -276,26 +300,68 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
   }
   station.querySelector('[data-leave]').addEventListener('click',closeBath,{signal});
   switcher.addEventListener('click',()=>{scene.nextBather();openBath();},{signal});
-  const hatchery=meadowEggs(root,state,connection,store,sound,light,()=>scene,()=>{
-    const slot=state.active;
-    let index=cast.findIndex(member=>member.slot===slot);
-    const joined=index<0;
-    if(joined) {
-      // Use a visitor's place, or the resident who just went to rest.
-      index=cast.findIndex(member=>member.slot===undefined || state.pets[member.slot].away);
-      if(index<0)index=cast.length;
-      const {name,kind}=state.pets[slot];
-      cast[index]={slot,name,pet:state.pets[slot],...meadowAppearance(kind)};
-    }
-    scene.welcome(index,joined);
+  let pendingEggs=false;
+  function welcome(hatch) {
+    const resting=cast.find(m=>m.slot!==undefined && state.pets[m.slot].away);
+    cast=players(state,cast);
+    scene.regroup(cast,lights(),{hatch});
+    selectionChanged(0);
+    root.querySelector('output b').textContent=state.stars;
+    return resting ? ' '+resting.name+' went home to rest.' : '';
+  }
+  const hatchery=meadowEggs(root,state,connection,store,sound,light,()=>scene,()=>welcome('nest'),()=>{
+    const family=families.findIndex(f=>f.kinds.includes(state.pets[state.active].kind));
+    openCottages(family,true);
   },signal);
+  const piano=document.getElementById('piano');
+  const keys=document.getElementById('keys');
+  const leavePiano=document.getElementById('leavePiano');
+  let atPiano=false,releaseKey;
+  function openPiano() {
+    stopRidge();
+    atPiano=true;
+    if (!scene) startAt='piano';
+    sound.pause(true);
+    root.classList.add('atPiano');
+    piano.querySelector('.pianoBar').append(connect);
+    showPiano(true);
+    scene?.piano(true);
+    leavePiano.focus({preventScroll:true});
+  }
+  function hidePiano() {
+    atPiano=false;
+    clearTimeout(releaseKey);
+    root.classList.remove('atPiano');
+    keys.removeAttribute('style');
+    piano.classList.remove('projected');
+    showPiano(false);
+  }
+  function closePiano() {
+    hidePiano();
+    root.querySelector('.meadowBar').append(connect);
+    if (location.hash==='#music' || location.hash==='#piano') history.replaceState(null,'','#world');
+    scene?.piano(false);
+    returnToTrail('piano');
+  }
+  leavePiano.addEventListener('click',closePiano,{signal});
+  // Map the button grid onto the trapezoid formed by the sloping key tops.
+  // The projection is symmetric around the centre of the screen.
+  function fitKeys(back,front) {
+    const width=2*back.x-canvas.clientWidth;
+    const height=front.y-back.y;
+    const scale=width/(2*front.x-canvas.clientWidth);
+    Object.assign(keys.style,{width:width+'px',height:height+'px',top:back.y+'px',
+      transform:'matrix3d(1,0,0,0,0,'+scale+',0,'+(scale-1)/height+',0,0,1,0,0,0,0,1)'});
+    piano.classList.add('projected');
+  }
   const leaveLibrary=document.getElementById('leaveLibrary');
   let reading=false;
   function openLibrary() {
     if (reading || watching || counter.active || loo.active || hatchery.active || profile.active || !station.hidden || !panel.hidden) return;
+    stopRidge();
     reading=true;
     // Direct links can open and close before the renderer has loaded.
-    if (!scene) startAtLibrary=true;
+    if (!scene) startAt='library';
     if (scene) hint.textContent='';
     sound.pause(true);
     scene?.library(true);
@@ -311,16 +377,19 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     showLibrary(false);
     if (location.hash==='#library' || location.hash==='#furbish') history.replaceState(null,'','#world');
     scene?.library(false);
+    returnToTrail('library');
+  }
+  function returnToTrail(place) {
     sound.pause(paused);
-    onLibraryExit();
+    onReturnToTrail(place);
     if (!signal.aborted && !loading.isConnected) canvas.focus({preventScroll:true});
   }
   function finishLoading() {
     if (!loading.isConnected) return;
     loading.remove();
-    // Both an early Library exit and a rebuild after a save in another tab
-    // start at the door. Respect any control the player focused meanwhile.
-    if (startAtLibrary && !reading && document.activeElement===document.body) {
+    // An early exit or a save in another tab can leave the trail loading.
+    // Respect any control the player focused in the meantime.
+    if (startAt && !reading && !atPiano && document.activeElement===document.body) {
       canvas.focus({preventScroll:true});
     }
   }
@@ -390,7 +459,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
   }
   showView();
   document.body.classList.add('inMeadow');
-  root.addEventListener('pointerdown',sound.start,{signal});
+  root.addEventListener('pointerdown',sound.start,{signal,capture:true});
   root.addEventListener('click',sound.start,{signal,capture:true});
   function say(text,delay=2100) {
     clearTimeout(toast);
@@ -434,14 +503,45 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
       tummy:'tummy',side:'side',tail:'tail',heldTail:'heldTail'}[kind];
     if (voice) connection.toy.respond(voice,signal);
   }
+  let ridge;
+  function stopRidge() {
+    ridge?.voice.abort();
+    ridge?.light?.abort();
+    ridge=null;
+  }
+  signal.addEventListener('abort',stopRidge,{once:true});
+  function ridgeCue(kind,index) {
+    const stripe=kind==='beat'?[0,2,3,5,4,3,2,1,0,2,4,5,3,2,1,0][index]:index;
+    if(kind!=='party')sound.cue(kind,stripe);
+    if(connection.state!=='connected')return;
+    const {toy}=connection;
+    // Only this visit owns these queued reactions. A previous note may still
+    // be finishing when the player comes back and starts another one.
+    const session=ridge??={voice:new AbortController(),singing:false};
+    const voice=session.voice.signal;
+    if(kind==='party')return toy.respond('danceMove',voice);
+    if(kind==='slide')return toy.respond('giggle',voice);
+    // Discard superseded colours independently of the song.
+    session.light?.abort();
+    session.light=new AbortController();
+    light([0,2,3,4,5,7][stripe],session.light.signal);
+    if(kind==='beat') {
+      if(index===7 || index===13)toy.respond(index===7?'beatbox':'cheer',voice);
+    } else if(!session.singing && !toy.vocalDelay) {
+      session.singing=true;
+      toy.note([0,1,2,4,5,7][stripe],voice).finally(()=>session.singing=false);
+    }
+  }
   function locationChanged(title,index,length) {
-    sound.location(index);
+    if(title!=='Rainbow Ridge')stopRidge();
+    sound.location(title);
     root.querySelector('strong').textContent=title;
     trailHints();
     root.querySelector('[data-meadow=left]').disabled=index===0;
     root.querySelector('[data-meadow=right]').disabled=index===length-1;
   }
   function help(show) {
+    if(show)stopRidge();
     panel.hidden=!show;
     sound.pause(paused || show);
     scene?.pause(paused || show);
@@ -461,9 +561,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     enter();
   }
   function action(id) {
-    if(reading || loo.active || hatchery.active || !station.hidden || profile.active)return;
+    if(atPiano || reading || loo.active || hatchery.active || !station.hidden || profile.active)return;
     if(counter.active)return;
     if (watching) return id==='exitMovies' && movies(false);
+    if (id==='cottages') return openCottages();
     if (id==='machine')return visit(id);
     if (id==='sound') {sound.toggle();showSound();return;}
     if (id==='restore' || id==='hide') {
@@ -481,12 +582,14 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     if (signal.aborted) return;
     finishLoading();
     clearTimeout(toast);
+    if (atPiano) {keys.removeAttribute('style');piano.classList.remove('projected');}
     if (profile.active) profile.close();
     if (watching) movies(false);
     if (counter.active) counter.close();
     if (loo.active) loo.close();
     if (!station.hidden) closeBath();
     if (hatchery.active) hatchery.close();
+    stopRidge();
     sound.silence();
     scene?.stop();
     scene=null;
@@ -494,6 +597,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     delete root.dataset.ready;
     root.classList.remove('meadowClear');
     document.getElementById('worldMenu').close();
+    root.querySelector('.houseSigns').hidden=true;
     controls.hidden=true;
     picker.hidden=true;
     balance.hidden=true;
@@ -504,6 +608,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     hint.textContent='World needs WebGL 2. Tap Home for Play & care or Games.';
   }
   root.onclick=e=>{
+    const house=e.target.closest('[data-cottage]');
+    if (house) return openCottages(Number(house.dataset.cottage));
     const station=e.target.closest('[data-station]')?.dataset.station;
     if(station)return visit(station);
     const next=e.target.closest('[data-view]')?.dataset.view;
@@ -520,6 +626,11 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
   };
   window.addEventListener('keydown',e=>{
     if (paused || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (atPiano) {
+      if (e.key==='Escape') closePiano();
+      else if (!e.repeat && /^[1-8]$/.test(e.key)) keys.children[Number(e.key)-1].click();
+      return;
+    }
     if (reading) {
       if (e.key==='Escape') {e.preventDefault();closeLibrary();}
       return;
@@ -554,7 +665,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     if (e.key==='Escape' && root.classList.contains('meadowClear')) return action('restore');
     if (e.key==='Escape' && !panel.hidden) return help(false);
     if (e.key==='Escape' && scene?.travelling) return action('cancel');
-    const id={ArrowLeft:'left',ArrowRight:'right',a:'apple',r:'library',l:'cannon',u:'toilet',e:'eggs',w:'bath',b:'bounce',p:'pond',f:'find',c:'call',h:'heart',i:'inspect',t:'toss',n:'next'}[e.key];
+    const id={ArrowLeft:'left',ArrowRight:'right',a:'apple',m:'piano',r:'library',l:'cannon',u:'toilet',e:'eggs',w:'bath',b:'bounce',p:'pond',f:'find',c:'call',h:'heart',i:'inspect',t:'toss',n:'next'}[e.key];
     if (id && !e.repeat) {e.preventDefault();sound.start();action(id);}
   },{signal,capture:true});
   canvas.addEventListener('webglcontextlost',unavailable,{signal,once:true});
@@ -567,6 +678,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     if(paused)return;
     if(reading && target===libraryBackdrop)return closeLibrary;
     if(target!==canvas)return;
+    if(atPiano)return closePiano;
     if(hatchery.active)return hatchery.close;
     if(loo.active)return loo.close;
     if(counter.active)return counter.close;
@@ -595,11 +707,13 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
   // when the module is cached. Start the download in parallel.
   const painted=new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   // Change the version when the interface between World and the cached
-  // renderer changes. Version 9 distinguishes bath gestures from scenery taps.
-  Promise.all([import('./meadow.min.js?v=9'),painted]).then(([{start}])=>{
+  // renderer changes. Version 12 adds the piano at Rainbow Ridge.
+  Promise.all([import('./meadow.min.js?v=12'),painted]).then(([{start}])=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
-      startAtLibrary,reading,openLibrary,report,locationChanged,travelChanged:trailHints,selectionChanged,placeThoughts,view,
+      startAtPiano:startAt==='piano',atPiano,openPiano,fitKeys,
+      signs,counts:lights(),openCottages,
+      startAtLibrary:startAt==='library',reading,openLibrary,report,locationChanged,travelChanged:trailHints,selectionChanged,placeThoughts,view,ridgeCue,stopRidge,
       openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       openFriend(){hint.textContent='';profile.open(cast[selected],selected);},
@@ -620,14 +734,49 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
     root.querySelector('#worldMenuButton').disabled=false;
     scene.pause(paused || !panel.hidden);
     if (reading) hint.textContent='';
+    else if (pendingEggs) visit('machine');
     else say(notice.textContent,3600);
   }).catch(error=>{console.error(error);unavailable();});
   return {
-    openLibrary,
-    get reading(){return reading;},
-    get inActivity() { return reading || profile.active || watching || counter.active || loo.active || hatchery.active || !station.hidden || !!scene?.travelling; },
+    openLibrary,openPiano,
+    pianoNote(i) {
+      scene?.pianoNote(i);
+      // Reduced motion redraws only on input. Release even a repeated key.
+      clearTimeout(releaseKey);
+      releaseKey=setTimeout(()=>{
+        keys.querySelector('.pressed')?.classList.remove('pressed');
+        scene?.pianoNote(-1);
+      },450);
+    },
+    get deferTrailRefresh(){return reading || atPiano;},
+    eggs() {
+      if (scene) visit('machine');
+      else pendingEggs=true;
+    },
+    hatchStar() {
+      const name=state.pets[state.active].name;
+      say('Welcome, '+name+'!'+welcome('star'),5000);
+    },
+    select() {
+      const i=cast.findIndex(m=>m.slot===state.active);
+      cast[i].name=state.pets[state.active].name;
+      scene.select(i);
+      selectionChanged(i);
+    },
+    walk(index) {
+      scene.walkToCottage(index);
+      say('Walking up the hill · Still playing');
+    },
+    visit(slot,message) {
+      cast=players(state,cast);
+      const index=families.findIndex(f=>f.kinds.includes(state.pets[slot].kind));
+      scene.regroup(cast,lights(),{index,returning:state.pets[slot].away});
+      selectionChanged(0);
+      say(message,5000);
+    },
+    get inActivity() { return atPiano || reading || profile.active || watching || counter.active || loo.active || hatchery.active || !station.hidden || !!scene?.travelling; },
     touch(parts,antenna) {
-      if(paused || reading)return;
+      if(paused || atPiano || reading)return;
       if(profile.active)return profile.touch(parts);
       if(!station.hidden)return bath?.touch(parts,antenna);
       if(counter.active)return counter.touch(parts);
@@ -650,6 +799,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
       lastNotice=notice.textContent;
       if (paused!==value) {
         paused=value;
+        if(paused)stopRidge();
         refreshMeters();
       }
       if(!value){
@@ -661,11 +811,12 @@ export function meadow(island,state,connection,persist,showMovies,light,{showLib
       profile.pause(value);
       counter.pause(value);
       hatchery.pause(value);
-      sound.pause(value || !panel.hidden || watching || reading);
+      sound.pause(value || !panel.hidden || watching || reading || atPiano);
       scene?.pause(value || !panel.hidden);
     },
     stop(){
       clearTimeout(meterTimer);
+      if(atPiano)hidePiano();
       if(reading)showLibrary(false);
       bath?.stop();
       document.getElementById('settingsButton').before(connect);

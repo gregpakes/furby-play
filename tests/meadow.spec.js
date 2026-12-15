@@ -65,7 +65,7 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   const view=page.locator('#meadow');
   if (supported) {
     await expect(view).toHaveAttribute('data-ready','true',{timeout:12000});
-    await expect(view.locator('button:visible')).toHaveCount(4);
+    await expect(view.locator('button:visible:not([data-cottage])')).toHaveCount(4);
     await expect(view.locator('[data-meadow=machine]')).toHaveText('0 Egglets');
     const picker=view.locator('.meadowPick');
     await expect(picker).toHaveText('Pip');
@@ -661,6 +661,88 @@ test('shake, tickle, change food and guest turns respect the shared Care save',a
   await expect(page.locator('#meadow output')).toHaveText('3');
 });
 
+test('cottage signs return after the Egg Machine and stay tappable below the controls',async({page})=>{
+  await page.setViewportSize({width:1024,height:520});
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow'),dialog=page.locator('.cottageDialog');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  const sign=view.locator('[data-cottage="5"]');
+  await page.keyboard.press('e');
+  await expect(sign).toBeVisible();
+  await page.keyboard.press('e');
+  await expect(view.locator('.hatchery')).toBeVisible();
+  await expect(sign).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(view.locator('.hatchery')).toBeHidden();
+  // Reduced motion can stop rendering here, before another input arrives.
+  await expect(sign).toBeVisible();
+  await sign.tap();
+  await dialog.locator('[data-walk]').tap();
+  await expect(dialog).toBeHidden();
+  await sign.tap();
+  await expect(dialog).toHaveAccessibleName(/Fire Fuzzies/);
+});
+
+test('phone cottage signs, visits and a seventh player stay in sync with an existing save',async({page})=>{
+  test.setTimeout(90000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/#play');
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
+    stars:24,play:{eggs:[2,0,0]},pets:[{},{kind:9,name:'Nimbus'},{kind:1},{kind:2},{kind:3},{kind:4},{kind:6,away:true,clean:20}]
+  })),worldKey);
+  await page.reload();
+  await page.goto('/#world');
+  const meadow=page.locator('#meadow');
+  const sign=meadow.locator('[data-cottage="0"]');
+  const clouds=meadow.locator('[data-cottage="1"]');
+  const dialog=page.locator('.cottageDialog');
+  const saved=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey);
+  await expect(meadow).toHaveAttribute('data-ready','true',{timeout:20000});
+  await expect(sign).toBeInViewport({ratio:1});
+  await expect(sign).toHaveAccessibleName(/Little Sprouts.*1 at home/);
+  await expect(clouds).toContainText('0 at home');
+  await sign.press('Enter');
+  await expect(dialog).toHaveAccessibleName(/Little Sprouts.*1\/3/);
+  await expect(dialog.locator('.missing')).toHaveCount(2);
+  await dialog.locator('[data-walk]').press('Enter');
+  await expect(dialog).toBeHidden();
+  expect((await saved()).pets[6].away).toBe(true);
+  await sign.tap();
+  await dialog.getByRole('button',{name:'Call out · Pebble'}).tap();
+  await expect(meadow.locator('[role=status]')).toContainText('Nimbus went home to rest');
+  await expect(sign).toContainText('0 at home');
+  await expect(clouds).toContainText('1 at home');
+  await sign.press('Enter');
+  await dialog.locator('[data-friend="6"]').press('Enter');
+  await expect(dialog.locator('input')).toBeFocused();
+  await dialog.locator('input').fill('Pebbles');
+  await dialog.locator('input').press('Enter');
+  await expect(meadow.locator('.meadowPick')).toHaveText('Pebbles');
+  await expect(meadow.getByRole('img',{name:/Pebbles/})).toHaveText('🫧');
+  await page.reload();
+  await expect(meadow).toHaveAttribute('data-ready','true',{timeout:20000});
+  await expect(sign).toContainText('0 at home');
+  await expect(clouds).toContainText('1 at home');
+  await expect(meadow.locator('.meadowPick')).toHaveText('Pebbles');
+  // The 3D door itself opens the same controls as the keyboard sign.
+  await meadow.locator('canvas').tap({position:{x:226,y:254}});
+  await dialog.getByRole('button',{name:'Send home · Pebbles'}).tap();
+  await expect(sign).toContainText('1 at home');
+  await expect(meadow.getByRole('img',{name:/Pebbles/})).toHaveCount(0);
+  await expect(meadow.locator('.meadowPick')).toHaveText('Pip');
+  await shortcut(page,'cottages',true);
+  await dialog.locator('[data-house="5"]').press('Enter');
+  await expect(dialog.locator('.missing b')).toHaveText(['Silver egg','Gold egg','Diamond egg']);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  expect((await saved()).pets.filter(p=>!p.away)).toHaveLength(5);
+  expect(errors).toEqual([]);
+});
+
 test('Screen and With Furby tips follow all eleven stops without blocking the trail',async({page})=>{
   test.setTimeout(80000);
   await page.goto('/#world');
@@ -1093,6 +1175,8 @@ test('a circular turn pays once, a cancelled turn costs nothing and Care can fin
 
 test('an existing shell hatches on the trail without funds and survives leaving the reveal',async({page})=>{
   test.setTimeout(90000);
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
   const panel=await eggMachine(page,{stars:8,play:{ready:1,cracks:2,eggs:[1,1,0],egglets:9}});
   await expect(panel.locator('[data-spin]')).toBeDisabled();
   await expect(panel).toContainText('Hatch your egg or earn more Egglets');
@@ -1109,6 +1193,7 @@ test('an existing shell hatches on the trail without funds and survives leaving 
   await eggMachine(page);
   await expect(panel.locator('[data-nest]')).toBeHidden();
   expect(await meal(page)).toMatchObject({egglets:9,ready:0,eggs:[1,1,1]});
+  expect(errors).toEqual([]);
 });
 
 test('a reunion keeps a nickname, awards one gift and brings the friend onto the trail',async({page})=>{
@@ -1126,6 +1211,44 @@ test('a reunion keeps a nickname, awards one gift and brings the friend onto the
   expect(saved.village.bag.fruit).toBe(2);
   expect(saved.pets).toHaveLength(19);
   expect(saved.pets[saved.active]).toMatchObject({kind:6,name:'Rocky',away:false});
+});
+
+test('star eggs, the Egg Machine and Furbling name stay in the same World',async({page})=>{
+  test.setTimeout(90000);
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/#home');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
+    stars:35,pets:[{},{},{},{},{}],play:{ready:1,cracks:2}
+  })),worldKey);
+  await page.reload();
+  await page.goto('/#world');
+  const meadow=page.locator('#meadow'),dialog=page.locator('.cottageDialog');
+  await expect(meadow).toHaveAttribute('data-ready','true',{timeout:25000});
+  const canvas=await meadow.locator('canvas').elementHandle();
+  await shortcut(page,'cottages',true);
+  await dialog.locator('[data-stars]').press('Enter');
+  await dialog.locator('[data-hatch]').press('Enter');
+  await expect(meadow.locator('.meadowPick')).toHaveText('Pepper');
+  await meadow.locator('[data-cottage="0"]').tap();
+  await expect(dialog.locator('.nestHint')).toContainText('2/3');
+  await expect(dialog.locator('[data-tab=care],[data-room]')).toHaveCount(0);
+  await dialog.locator('[data-machine]').tap();
+  const panel=meadow.locator('.hatchery');
+  await panel.locator('[data-nest]').tap();
+  await panel.locator('[data-shell]').tap();
+  await expect(panel).toContainText('Welcome, Pebble!');
+  await expect(panel).toContainText('Pip went home to rest.');
+  await panel.getByRole('button',{name:'Furbling name'}).tap();
+  await expect(dialog).toHaveAccessibleName(/Little Sprouts.*1\/3/);
+  await expect(dialog.locator('input')).toBeFocused();
+  await dialog.locator('input').fill('Rocky');
+  await dialog.locator('input').press('Enter');
+  await expect(meadow.locator('.meadowPick')).toHaveText('Rocky');
+  await expect(page).toHaveURL(/#world$/);
+  expect(await canvas.evaluate(el=>el.isConnected)).toBe(true);
+  await page.reload();
+  await expect(meadow.locator('.meadowPick')).toHaveText('Rocky');
 });
 
 test('a guest can eat, return to the Toilet and flush without using a saved meal',async({page})=>{
@@ -1161,4 +1284,136 @@ test('a guest can eat, return to the Toilet and flush without using a saved meal
   await panel.getByRole('button',{name:'Back to World'}).tap();
   await expect(panel).toBeHidden();
   expect(await meal(page)).toMatchObject({meal:'chilli',flush:true,egglets:7});
+});
+
+test('Music, the Rainbow Ridge keyboard and the Backpack share one piano',async({page})=>{
+  test.setTimeout(90000);
+  await page.goto('/#home');
+  await page.locator('#home [data-launch=music]').tap();
+  await expect(page).toHaveURL(/#music$/);
+  const view=page.locator('#meadow');
+  const piano=page.locator('#piano');
+  const keys=piano.locator('.key');
+  await expect(piano).toBeVisible();
+  await expect(page.locator('#entertainment')).toBeHidden();
+  const supported=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
+  if (supported) await expect(piano).toHaveClass(/projected/,{timeout:25000});
+  for (const [width,height] of [[320,568],[568,320],[540,390]]) {
+    await page.setViewportSize({width,height});
+    await expect(keys.first()).toBeInViewport({ratio:1});
+    await expect(keys.last()).toBeInViewport({ratio:1});
+    await keys.first().tap();
+    await keys.last().tap();
+    await expect(piano.locator('#replay')).toBeInViewport({ratio:1});
+  }
+  await expect(piano.locator('#melody')).toHaveText('Do · Do↑ · Do · Do↑ · Do · Do↑');
+  await piano.locator('#replay').tap();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#world$/);
+  await expect(piano).toBeHidden();
+  await expect(piano.locator('#replay')).toHaveText('Play back');
+  if (!supported) return;
+  await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
+  const canvas=view.locator('canvas');
+  await canvas.tap({position:{x:137,y:253}});
+  await expect(piano).toHaveClass(/projected/);
+  await page.keyboard.press('3');
+  await expect(piano.locator('#melody')).toHaveText(/Do↑ · Mi$/);
+  await canvas.tap({position:{x:25,y:135}});
+  await expect(piano).toBeHidden();
+  await page.keyboard.press('ArrowLeft');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  await shortcut(page,'piano');
+  await expect(piano).toHaveClass(/projected/);
+  await expect(piano.locator('#melody')).toHaveText(/Do↑ · Mi$/);
+  await page.locator('#leavePiano').tap();
+  await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
+  await expect(view.locator('#connect')).toBeVisible();
+});
+
+test('a full-motion Music link handles an early first animation timestamp',async({page})=>{
+  test.setTimeout(60000);
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(()=>{
+    const raf=requestAnimationFrame;
+    window.requestAnimationFrame=callback=>{
+      window.requestAnimationFrame=raf;
+      return raf(()=>callback(1));
+    };
+  });
+  await page.goto('/#music');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  await expect(page.locator('#piano')).toHaveClass(/projected/,{timeout:25000});
+  await page.keyboard.press('8');
+  await expect(page.locator('#melody')).toHaveText('Do↑');
+  await page.locator('#leavePiano').tap();
+  await expect(page.locator('.meadowRoute strong')).toHaveText('Rainbow Ridge');
+  expect(errors).toEqual([]);
+});
+
+test('Bluetooth errors appear above the piano without covering its controls',async({page})=>{
+  test.setTimeout(60000);
+  await page.addInitScript(()=>{
+    let denied=true;
+    Object.defineProperty(navigator,'bluetooth',{value:{
+      async requestDevice(){
+        if (!denied) throw new Error('Connection failed');
+        denied=false;
+        throw new DOMException('Denied','NotAllowedError');
+      }
+    }});
+  });
+  await page.goto('/#music');
+  if(await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
+    await expect(page.locator('#piano')).toHaveClass(/projected/,{timeout:25000});
+  }
+  const notice=page.locator('#notice');
+  for(const [width,height,message] of [[320,568,'Bluetooth access was blocked'],[568,320,'We couldn’t connect']]){
+    await page.setViewportSize({width,height});
+    await page.locator('#connect').tap();
+    await expect(notice).toContainText(message);
+    await expect(notice).toBeInViewport({ratio:1});
+    // A visible status element can still be underneath the full-screen canvas.
+    expect(await notice.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el &&
+        r.top>=document.querySelector('#connect').getBoundingClientRect().bottom &&
+        r.bottom<=document.querySelector('#keys').getBoundingClientRect().top;
+    })).toBe(true);
+    await page.locator('.key').first().tap();
+  }
+  await expect(page.locator('#melody')).toHaveText('Do · Do');
+});
+
+test('another tab can save during piano replay and the updated trail opens at Rainbow Ridge',async({page,context})=>{
+  test.setTimeout(60000);
+  await page.goto('/#music');
+  const supported=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
+  const piano=page.locator('#piano');
+  if (supported) await expect(piano).toHaveClass(/projected/,{timeout:25000});
+  const other=await context.newPage();
+  await other.goto('/#play');
+  await page.bringToFront();
+  const canvas=await page.locator('#meadow canvas').elementHandle();
+  await piano.evaluate(el=>{
+    for(const key of el.querySelectorAll('.key')) key.click();
+    el.querySelector('#replay').click();
+  });
+  await other.evaluate(()=>document.querySelector('.careButtons [data-care=clean]').click());
+  await expect(page.locator('#stars')).toContainText('1');
+  await expect(page).toHaveURL(/#music$/);
+  await expect(piano).toBeVisible();
+  await expect(page.locator('#replay')).toHaveText('Stop');
+  expect(await canvas.evaluate(el=>el.isConnected)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#world$/);
+  await expect(piano).toBeHidden();
+  await expect(page.locator('#meadow output')).toHaveText('1');
+  if(supported){
+    await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:25000});
+    await expect(page.locator('#meadow canvas')).toBeFocused();
+    await expect(page.locator('.meadowRoute strong')).toHaveText('Rainbow Ridge');
+  }
 });

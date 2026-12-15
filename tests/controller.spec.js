@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures.js';
+import { stops } from '../meadow/trail.js';
 
 async function installBluetooth(page) {
   await page.addInitScript(() => {
@@ -466,11 +467,23 @@ test('a refused Bluetooth prompt leads to the permission instructions', async ({
   await expect(page.locator('#trouble')).toContainText('Privacy & Security');
 });
 
+// Keep simulated Bluetooth timing independent of software WebGL frame times.
+// meadow.spec.js exercises the projected controls with the renderer running.
+async function openPiano(page,{render=false}={}) {
+  if (!render) await page.evaluate(()=>{
+    const get=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...args){
+      return type==='webgl2'?null:get.call(this,type,...args);
+    };
+  });
+  await page.locator('[data-page=entertainment]').tap();
+  await page.locator('#entertainment [data-launch=music]').tap();
+}
+
 test('piano pairs each light with a note and stops replay on leaving the keyboard', async ({page}) => {
   await page.clock.install();
   await mockBluetooth(page);
-  await page.locator('[data-page=entertainment]').tap();
-  await page.getByRole('button', {name:'Piano', exact:true}).tap();
+  await openPiano(page);
   await expect(page.locator('#singAlong')).toBeChecked();
   await page.getByRole('button', {name:'Do', exact:true}).tap();
   await page.getByRole('button', {name:'High Do'}).tap();
@@ -481,11 +494,12 @@ test('piano pairs each light with a note and stops replay on leaving the keyboar
   await page.clock.runFor(2000);
   await page.locator('#replay').tap();
   await page.clock.runFor(100);
+  await page.goBack();
   await page.locator('[data-page=remote]').tap();
   await page.locator('[data-mode=cafe]').tap();
   await page.clock.fastForward(1500);
   await expect.poll(() => page.evaluate(() => calls.writes.filter(b => b[0]!==32))).toEqual([...expected,...pair]);
-  await page.locator('[data-page=entertainment]').tap();
+  await openPiano(page);
   await page.locator('#clear').tap();
   await expect(page.locator('#replay')).toBeDisabled();
 });
@@ -507,7 +521,7 @@ for (const connected of [false,true]) test('Web Audio fallback schedules all eig
   });
   if (connected) await mockBluetooth(page);
   else await page.goto('/#remote');
-  await page.locator('[data-page=entertainment]').tap();
+  await openPiano(page);
   if (connected) await page.locator('#singAlong').uncheck();
   for (const key of [7,0,1,2,3,4,5,6,7]) await page.locator('.key').nth(key).tap();
   await expect(page.locator('#melody')).toHaveText('Do · Re · Mi · Fa · Sol · La · Ti · Do↑');
@@ -927,8 +941,14 @@ test('native piano media plays on tap and replay, with Furby vocals by default',
       return audio;
     };
   });
+  test.setTimeout(60000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.setViewportSize({width:540,height:390});
   await mockBluetooth(page);
-  await page.locator('[data-page=entertainment]').tap();
+  await openPiano(page,{render:true});
+  if (await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
+    await expect(page.locator('#piano')).toHaveClass(/projected/,{timeout:25000});
+  }
   for (const key of [0,4]) await page.locator('.key').nth(key).tap();
   await expect.poll(()=>page.evaluate(()=>players.length===2 && players.every(a=>a.currentTime>0))).toBe(true);
   await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).length)).toBe(2);
@@ -944,7 +964,7 @@ test('native piano media plays on tap and replay, with Furby vocals by default',
 test('a fast run including repeated keys waits for each Furby sequence to finish',async ({page})=>{
   await page.clock.install();
   await mockBluetooth(page);
-  await page.locator('[data-page=entertainment]').tap();
+  await openPiano(page);
   const keyboard = await page.locator('#keys').boundingBox();
   const run = [0,1,1,2,3,4,5,6,7,7];
   await page.evaluate(notes=>{
@@ -973,7 +993,7 @@ test('a fast run including repeated keys waits for each Furby sequence to finish
 test('silent sensors use timed vocals and stopping drops pending notes',async ({page})=>{
   await page.clock.install();
   await mockBluetooth(page);
-  await page.locator('[data-page=entertainment]').tap();
+  await openPiano(page);
   const burst=()=>page.evaluate(()=>{for(const key of document.querySelectorAll('.key')) key.click();});
   const pitches=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b[5]));
   await burst();
@@ -988,9 +1008,10 @@ test('silent sensors use timed vocals and stopping drops pending notes',async ({
   await expect(page.locator('#replay')).toBeEnabled();
   expect(await pitches()).toEqual([0,1]);
   for (const selector of ['#clear','[data-page=remote]','#connect']) {
-    await page.locator('[data-page=entertainment]').tap();
+    if (await page.locator('#piano').isHidden()) await openPiano(page);
     await burst();
     await page.clock.runFor(120);
+    if (selector==='[data-page=remote]') await page.goBack();
     await page.locator(selector).tap();
     await page.clock.runFor(2200);
     await expect(page.locator('#stopSinging')).toBeHidden();
@@ -1017,7 +1038,7 @@ test('Furby side taps can fly without any tilt, and lock the catch',async ({page
 test('an active voice extends the gap and replay respects the current note',async ({page})=>{
   await page.clock.install();
   await mockBluetooth(page);
-  await page.locator('[data-page=entertainment]').tap();
+  await openPiano(page);
   await page.locator('.key').first().tap();
   await page.clock.runFor(100);
   await page.evaluate(()=>report([32,12]));
@@ -1428,11 +1449,11 @@ test('Toy gestures return to play from a landmark without interrupting the trip'
 test('send friends away and bring them back without changing who gets care or plays catch',async({page})=>{
   await page.addInitScript(()=>{ Math.random=()=>0; });
   await openGarden(page);
-  const friends = page.locator('.worldTabs [data-tab=friends]');
+  const friends = page.locator('.gardenFoot .openCottages');
   const home = page.locator('.worldTabs [data-tab=play]');
   await page.locator('[data-move=catch]').tap();
   await friends.tap();
-  await page.getByRole('button',{name:'Send away · Mochi'}).tap();
+  await page.getByRole('button',{name:'Send home · Mochi'}).tap();
   await expect(page.locator('[data-friend="1"]')).toBeDisabled();
   await home.tap();
   await expect(page.locator('.buddy span')).toHaveText(['Pip','Fin']);
@@ -1442,7 +1463,7 @@ test('send friends away and bring them back without changing who gets care or pl
   await page.clock.runFor(1100);
   await expect(page.locator('.bubble')).toHaveText('Pip caught it!');
   await friends.tap();
-  await page.getByRole('button',{name:'Send away · Pip'}).tap();
+  await page.getByRole('button',{name:'Send home · Pip'}).tap();
   await expect(page.locator('#nickname')).toHaveValue('Fin');
   await expect(page.locator('[data-visit="2"]')).toBeDisabled();
   await page.reload();
@@ -1457,7 +1478,7 @@ test('send friends away and bring them back without changing who gets care or pl
   await expect(page.locator('.spectator #coat2')).toHaveCount(1);
   await page.goto('/#play');
   await friends.tap();
-  await page.getByRole('button',{name:'Bring in · Mochi'}).tap();
+  await page.getByRole('button',{name:'Call out · Mochi'}).tap();
   await home.tap();
   await expect(page.locator('.buddy span')).toHaveText(['Mochi','Fin']);
   await expect(page.locator('.name')).toContainText('Fin');
@@ -1848,10 +1869,11 @@ test('conversations stay out of music, activities, care, dialogs and hidden tabs
     const requests=(await spoken(page)).filter(w=>['39,4,3,0','45,0,0,2','23,0,0,3'].includes(w.join(',')));
     expect(requests).toEqual([]);
   }
-  await page.locator('[data-page=entertainment]').tap();
+  await openPiano(page);
   await tap('.key');
   await tap('#replay');
   await quiet();
+  await page.goBack();
   await page.locator('#primary [data-page=games]').tap();
   await tap('[data-mode=game]');
   await quiet();
@@ -1961,11 +1983,11 @@ test('sing-along preview cuts tablet playback on mute and preserves the piano tu
     };
   });
   await page.goto('/#remote');
-  await page.locator('[data-page=entertainment]').tap();
+  await openPiano(page);
   await page.locator('#singAlong').uncheck();
   await page.locator('.key').nth(2).tap();
   await page.locator('.key').last().tap();
-  await page.locator('[data-mode=songs]').tap();
+  await page.locator('#piano [data-launch=entertainment]').tap();
   expect(await page.evaluate(()=>players.every(player=>player.paused))).toBe(true);
   await expect(page.locator('#songNote')).toContainText('Preview');
   const active=()=>page.evaluate(()=>players.slice(2).filter(a=>!a.paused).length);
@@ -1980,7 +2002,7 @@ test('sing-along preview cuts tablet playback on mute and preserves the piano tu
   await page.locator('#accompany').check();
   await page.clock.runFor(1800);
   expect(await active()).toBe(1);
-  await page.locator('[data-mode=piano]').tap();
+  await page.locator('#entertainment [data-launch=music]').tap();
   await page.clock.runFor(5000);
   expect(await active()).toBe(0);
   await expect(page.locator('#melody')).toHaveText('Mi · Do↑');
@@ -2213,11 +2235,12 @@ test('personality cancels queued clips across reconnect, games, piano and backgr
   await page.clock.runFor(200);
   expect(await spoken(page)).toEqual([[74,0,2,0],[18,0,1,8]]);
   await styleTouch(page,1);
-  await page.locator('[data-page=entertainment]').tap();
+  await openPiano(page);
   await page.locator('.key').first().tap();
   await styleTouch(page,1);
   await page.clock.runFor(4400);
   expect((await spoken(page)).slice(2)).toEqual([[71,0,0,0]]);
+  await page.goBack();
   await page.locator('#primary [data-page=games]').tap();
   await page.locator('[data-mode=game]').tap();
   await styleTouch(page,1);
@@ -2475,7 +2498,7 @@ test('switching Entertainment tabs cancels songs, pending movies and playback',a
   });
   await clip.tap();
   await expect(page.locator('.loadingFilm')).toBeVisible();
-  await page.locator('[data-mode=piano]').tap();
+  await page.locator('[data-mode=songs]').tap();
   expect(await page.evaluate(()=>pendingMovie.aborted)).toBe(true);
   await cinema.tap();
   await clip.tap();
@@ -2754,7 +2777,7 @@ test('Movie Theatre follows a restored TU011010 and cancels on pause, seek and c
   await page.locator('#cinema [data-close]').tap();
   await expect(player).toHaveCount(0);
   await expect(page.locator('.bill')).toBeVisible();
-  await page.locator('[data-mode=piano]').tap();
+  await page.locator('[data-mode=songs]').tap();
   await expect(page.locator('#cinema')).toBeHidden();
   expect(await reactions()).toHaveLength(4);
 });
@@ -2821,7 +2844,7 @@ test('trip discoveries speak once with conversations on and keep quiet after lea
   expect(await treasure()).toHaveLength(1);
   await tap('[data-task=collect]');
   await tap('[data-task=send]');
-  await tap('.worldTabs [data-tab=friends]');
+  await tap('.worldTabs [data-tab=stickers]');
   await page.clock.runFor(15000);
   expect(await treasure()).toHaveLength(1);
   await tap('.worldTabs [data-tab=trips]');
@@ -3407,4 +3430,95 @@ test('Escape cancels the next destination while the camera leaves the Food Canno
   }),{timeout:15000}).toContain('Big hugs!');
   await expect(view.locator('strong')).toHaveText('Food Cannon');
   await expect(view.locator('.meadowToilet')).toBeHidden();
+});
+
+async function connectedRainbow(page,width,stop='Rainbow Ridge') {
+  test.setTimeout(120000);
+  await page.setViewportSize({width,height:390});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'World requires WebGL 2');
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:45000});
+  const steps=stops.findIndex(([,title])=>title===stop)-stops.findIndex(([x])=>x===0);
+  for(let i=0;i<steps;i++)await page.keyboard.press('ArrowRight');
+  await expect(view.locator('strong')).toHaveText(stop);
+  const writes=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]!==32));
+  await page.evaluate(()=>{
+    calls.writes=[];
+    window.pitches=[];
+    const create=AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator=function(){
+      const source=create.call(this);
+      const set=source.frequency.setValueAtTime.bind(source.frequency);
+      source.frequency.setValueAtTime=(hz,t)=>{
+        pitches.push(hz);
+        return set(hz,t);
+      };
+      return source;
+    };
+  });
+  return {view,writes};
+}
+
+test('a connected rainbow sweep plays every pitch from the Cleaning Station view',async({page})=>{
+  const {view,writes}=await connectedRainbow(page,844,'Cleaning Station');
+  // The left side of the arch is visible before the camera reaches the ridge.
+  await page.mouse.move(673,109);
+  await page.mouse.down();
+  await page.mouse.move(696,129);
+  await page.mouse.up();
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  await expect.poll(writes,{timeout:15000}).toContainEqual([20,145,0,255]);
+  expect(await page.evaluate(()=>pitches.filter(f=>f<=1046.5))).toEqual([523.25,587.33,659.25,784,880,1046.5]);
+});
+
+test('leaving Rainbow Ridge drops singing queued behind a slow antenna write',async({page})=>{
+  const {view,writes}=await connectedRainbow(page,540);
+  await page.evaluate(()=>{
+    window.beforeWrite=([command])=>{
+      if(command===20)return new Promise(resolve=>{window.releaseLight=resolve;});
+    };
+  });
+  await page.mouse.click(337,128);
+  await page.waitForFunction(()=>!!window.releaseLight);
+  await page.keyboard.press('ArrowLeft');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  // A head pat goes through the same GATT queue, after any lingering notes.
+  await page.evaluate(()=>{
+    window.beforeWrite=undefined;
+    releaseLight();
+    report([33,0,0]);
+    report([33,0,1]);
+  });
+  await expect.poll(writes,{timeout:15000}).toContainEqual([19,0,1,0,0,0]);
+  expect((await writes()).some(b=>b[0]===19 && b[2]===71)).toBe(false);
+});
+
+test('Rainbow Ridge plays a sweep, lights a connected antenna and reacts to a party and slide',async({page})=>{
+  const {view,writes}=await connectedRainbow(page,540);
+  // In Wide, the crown of the arch is directly above the star.
+  await page.mouse.move(337,128);
+  await page.mouse.down();
+  await expect.poll(writes,{timeout:15000}).toContainEqual([20,255,0,90]);
+  await expect.poll(writes,{timeout:15000}).toContainEqual([19,0,71,0,0,0]);
+  await page.mouse.move(337,158);
+  await page.mouse.up();
+  await expect.poll(writes,{timeout:15000}).toContainEqual([20,145,0,255]);
+  expect(await page.evaluate(()=>pitches.filter(f=>f<=1046.5))).toEqual([523.25,587.33,659.25,784,880,1046.5]);
+  // Even if a slow frame lets the first note finish, one move cannot queue five voices.
+  expect((await writes()).filter(b=>b[2]===71).length).toBeLessThanOrEqual(2);
+  await page.mouse.move(338,184);
+  await page.mouse.down();
+  await expect.poll(writes,{timeout:15000}).toContainEqual([19,0,18,0,0,1]);
+  await page.mouse.up();
+  await expect.poll(writes,{timeout:15000}).toContainEqual([20,255,0,90]);
+  await page.mouse.move(359,279);
+  await page.mouse.down();
+  await page.mouse.move(337,128);
+  await page.mouse.up();
+  await expect.poll(writes,{timeout:15000}).toContainEqual([19,0,18,0,1,6]);
+  await expect(view.locator('output')).toHaveText('0');
+  await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
 });
