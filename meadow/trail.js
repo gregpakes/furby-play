@@ -450,6 +450,14 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
       event('bounce',cap);
     }
   }
+  // A deliberate drop or walk starts at the centre of the chosen spring,
+  // regardless of which lane the friend came from.
+  function bounce(cap) {
+    p.x=cap;
+    p.d=-.35;
+    p.y=floor(p.x,p.d)+1.02;
+    launch(4.8,12.1,cap);
+  }
   function step(dt,quiet=false) {
     p.time+=dt;
     if(quiet || p.offer)stopRoutine();
@@ -573,10 +581,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
           }
           if (kind==='depart' || kind==='return') {facing=0;p.look=1.2;}
           if (kind==='apple') { p.action='eating'; wait=1.15; facing=.1; p.delighted=1.25; event('apple',tree); }
-          if (kind==='spring') {
-            p.y=floor(p.x,p.d)+1;
-            launch(4.8,12.1,springAt(p.x,p.d));
-          }
+          if (kind==='spring') bounce(x);
           if (kind==='errand') {p.look=2; facing=.15; p.hop=.46; wait=31;}
           if (kind==='visit' || kind==='arrive') {p.look=2; facing=.1; p.hop=.46; wait=4;}
           // The final stride may stop just shy of the exact garden key.
@@ -606,7 +611,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
     const turn=facing-p.yaw;
     p.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7.5));
   }
-  return {p,step,greet,feed,walk,settle,poseAtRidge,finishPose,journey,cancelJourney,hold,launch,notice,perform,stopRoutine,available,join,
+  return {p,step,greet,feed,walk,settle,poseAtRidge,finishPose,journey,cancelJourney,hold,launch,bounce,notice,perform,stopRoutine,available,join,
     get paired(){return !!pairing && !pairing.done;},
     get routine(){return remaining?1-remaining/routineDuration:0;},
     get destination(){return goal?.kind;},

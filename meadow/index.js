@@ -411,6 +411,16 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     ray.setFromCamera(cursor,camera);
     return ray.ray;
   }
+  function capAt(q,unit,drop=false) {
+    // A player can place the pointer on the cap or lower the Furbling's
+    // feet onto it while holding an ear above the mushroom.
+    for(const x of caps) {
+      const y=pathFloor(x,-.35)+.7,z=trail(x)-.35;
+      const top=project(x,y,z);
+      const high=drop?project(x,y+gripHeight,z).y:top.y;
+      if(Math.hypot(q.x-top.x,q.y-clamp(q.y,high,top.y))<Math.max(26,.83*unit))return x;
+    }
+  }
   function tap(q) {
     const sleeper=hit(q,true);
     if(sleeper>=0) {
@@ -436,13 +446,8 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     const unit=scale();
     const apple=project(tree,pathFloor(tree,treeDepth)+3.05,trail(tree)+treeDepth+1.15);
     if (Math.hypot((q.x-apple.x)*.84,q.y-apple.y)<unit*2.64) return action('apple');
-    for(const x of caps) {
-      const top=project(x,pathFloor(x,-.35)+.7,trail(x)-.35);
-      if (Math.hypot(q.x-top.x,q.y-top.y)<Math.max(26,.83*unit)){
-        rouse();
-        walk(x,-.35,'spring');follow=true;return;
-      }
-    }
+    const cap=capAt(q,unit);
+    if(cap!==undefined){rouse();walk(cap,-.35,'spring');follow=true;return;}
     const landmark=places.target(ray.ray);
     if(landmark!==undefined) return visit(landmark,()=>{
       places.activate(landmark,reduced.matches);
@@ -664,6 +669,12 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
         focus(ridgeX);
         places.pulse(stripe.index);
         ridge.slide(current,stripe.side,reduced.matches);
+        return;
+      }
+      const cap=places.groveTarget(ray.ray)??capAt(q,g.unit,true);
+      if(cap!==undefined) {
+        members[current].bounce(cap);
+        follow=true;
         return;
       }
       if(Math.hypot(vx,vy)>=1)cue('throw',current);
