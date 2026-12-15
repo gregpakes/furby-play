@@ -1,23 +1,45 @@
 # Furby Play
 
-[Open Furby Play](https://furby-play.com/) to raise Furblings, play games and watch clips from Furby Connect World in your browser. This unofficial fan project works with or without a **2016 Furby Connect**.
+[Open Furby Play](https://furby-play.com/) to watch clips from Furby Connect World, raise Furblings and play games in your browser. This unofficial fan project works with or without a **2016 Furby Connect**.
 
 - **Without a toy**, choose **Explore without a Furby**. In **Preview** you can [hatch your first two Furblings](#hatch-mochi-and-pebble), play the piano and practise Furbish.
 - **With a toy**, choose **Connect my Furby** for setup help. Pair over Bluetooth to hear Furby sing, pull its tail to reel in a fish or pat its head to hatch an egg. On iPad, [set up Safari with beacio](#use-it-on-an-ipad).
 
 | From [Home](https://furby-play.com/#home) | What you can do |
 | --- | --- |
+| [Movie Theatre](https://furby-play.com/#movies) | Watch 66 clips. Furby can react in time to 43 of them with the matching [movie packs](#movie-pack-library). |
 | [World](https://furby-play.com/#world) | Explore 11 places on the 3D trail, meet all 24 Furblings, repair four clubs and upgrade eight family cottages. |
 | [Remote](https://furby-play.com/#remote) | Pick an antenna colour, try reactions, offer pretend snacks and [choose a personality](#choose-a-personality). |
-| [Movie Theatre](https://furby-play.com/#movies) | Watch 66 clips. Furby can react in time to 43 of them with the matching [movie packs](#movie-pack-library). |
 
-World, including the Library and piano, needs WebGL 2. You can open Remote and Movie Theatre without loading World. Look for the Movie Theatre link above the two big buttons on Home or on the [welcome screen](https://furby-play.com/#welcome).
+World, including the Library and piano, needs WebGL 2. You can open Remote and Movie Theatre without loading World.
 
 Your progress saves in this browser. To take your Furblings to another device, [download a save file or enable encrypted cloud saves](#save--restore).
 
-[World guide](#furby-world) · [Remote controls](#remote) · [Games](#games) · [Music and movies](#entertainment) · [Furbish](#furbish-dictionary) · [Settings](#settings) · [Connection help](#if-furby-goes-quiet-or-disconnects) · [Local development](#local-development-and-tests)
+[Movie Theatre](#movie-theatre) · [World guide](#furby-world) · [Remote controls](#remote) · [Games](#games) · [Music](#entertainment) · [Furbish](#furbish-dictionary) · [Settings](#settings) · [Connection help](#if-furby-goes-quiet-or-disconnects) · [Local development](#local-development-and-tests)
 
-![Furby Play main menu with World and Remote](docs/home.webp)
+## Movie Theatre
+
+- **From Home**, tap [Movie Theatre](https://furby-play.com/#movies) above the World and Remote buttons. You can also open it from the [welcome screen](https://furby-play.com/#welcome) without pairing a toy.
+- **From World**, tap the TV on the trail or choose **Backpack → TV**. Your Furblings dance in front of the screen. Choose who comes along in **Backpack → Cottages**. Tap **World** to step back outside.
+
+![Pip, Mochi and Pebble at the World Movie Theatre with All 66 clips selected and Furby packs above the posters](docs/meadow-theatre.webp)
+
+Use the arrows to browse, then tap a poster to play. In World you can also swipe across the posters. Only the selected video downloads (about 4–15 MB), so you need an internet connection.
+
+Use the video controls to pause or rewind. If Safari waits for a second tap, press Play on the video. Tap the orange back arrow to stop a clip and return to the posters. The posters reappear automatically when a clip ends.
+
+| Choose | What you’ll find |
+| --- | --- |
+| **All 66 clips** | Each video once. You can watch every clip without a toy. |
+| **31 new clips** | The recovered videos, eight with timed reactions. |
+| **Video only · 23 clips** | Clips that play without a pack check or toy reactions. |
+| A pack ID | Clips from that pack. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. |
+
+With Furby connected, **♪** marks installed packs and the clips Furby can join. Browsing only filters the videos. When you play a marked clip, the theatre keeps the current pack if it matches. If the clip needs a different stored pack, choose **Switch & play** to activate it or **Cancel** to keep the current one. The selected pack stays active afterwards. For shared clips, the theatre prefers the pack you’re browsing if the active one doesn’t match. An unmarked clip plays without reactions. Playing a clip never downloads a pack to the toy.
+
+In **World**, tap **Furby packs** above the posters to [add reactions](#movie-pack-library). The pack you’re browsing comes first. You can look through the titles before tapping **Connect Furby**. If the motions change but the sound stays the same after a switch, restart Furby and reconnect.
+
+If Furby reconnects during a movie, the theatre checks the pack again and resumes at the next matching cue. If a clip fails to load, tap its poster to retry. Changing clips, leaving the theatre or switching apps stops playback and cancels pending downloads and reactions. A reaction that has already started on the toy may finish.
 
 ## Hatch Mochi and Pebble
 
@@ -359,7 +381,7 @@ Tap **Show buttons** for on-screen help during connected play. **Hear again** re
 
 ## Entertainment
 
-Use **Backpack → Piano** or **Backpack → TV** in World. The [Entertainment link](https://furby-play.com/#entertainment) opens **Songs** and **Movie Theatre** directly. You can bookmark it or the [Games link](https://furby-play.com/#games) to return to activities that don’t appear in the main menu.
+Use **Backpack → Piano** or **Backpack → TV** in World. The [Entertainment link](https://furby-play.com/#entertainment) opens **Songs** and [Movie Theatre](#movie-theatre) directly. You can bookmark it or the [Games link](https://furby-play.com/#games) to return to activities that don’t appear in the main menu.
 
 ### Rainbow piano
 
@@ -376,30 +398,6 @@ Tap the highlighted key or gently wiggle the antenna once per cue. Let go before
 **Stop** cancels the remaining notes and movements. Furby can finish the sound or movement already in progress. Switching songs, leaving the activity, hiding the page or disconnecting also stops the performance. The **iPad music** setting stays in this browser.
 
 ![Rainbow Hop selected in Songs](docs/songs.png)
-
-### Movie Theatre
-
-- **From Home or the welcome screen**, tap [Movie Theatre](https://furby-play.com/#movies) to open the blue TV. You can switch between **Songs** and **Movie Theatre** here.
-- **From World**, tap the TV on the trail or choose **Backpack → TV**. Your Furblings dance in front of the screen. Choose who comes along in **Backpack → Cottages**. Tap **World** to step back outside.
-
-![Pip, Mochi and Pebble at the World Movie Theatre with All 66 clips selected and Furby packs above the posters](docs/meadow-theatre.webp)
-
-Use the arrows to browse, then tap a poster to play. In World you can also swipe across the posters. Only the selected video downloads (about 4–15 MB), so you need an internet connection.
-
-Use the video controls to pause or rewind. If Safari waits for a second tap, press Play on the video. Tap the orange back arrow to stop a clip and return to the posters. The posters reappear automatically when a clip ends.
-
-| Choose | What you’ll find |
-| --- | --- |
-| **All 66 clips** | Each video once. You can watch every clip without a toy. |
-| **31 new clips** | The recovered videos, eight with timed reactions. |
-| **Video only · 23 clips** | Clips that play without a pack check or toy reactions. |
-| A pack ID | Clips from that pack. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. |
-
-With Furby connected, **♪** marks installed packs and the clips Furby can join. Browsing only filters the videos. When you play a marked clip, the theatre keeps the current pack if it matches. If the clip needs a different stored pack, choose **Switch & play** to activate it or **Cancel** to keep the current one. The selected pack stays active afterwards. For shared clips, the theatre prefers the pack you’re browsing if the active one doesn’t match. An unmarked clip plays without reactions. Playing a clip never downloads a pack to the toy.
-
-In **World**, tap **Furby packs** above the posters to [add reactions](#movie-pack-library). The pack you’re browsing comes first. You can look through the titles before tapping **Connect Furby**. If the motions change but the sound stays the same after a switch, restart Furby and reconnect.
-
-If Furby reconnects during a movie, the theatre checks the pack again and resumes at the next matching cue. If a clip fails to load, tap its poster to retry. Changing clips, leaving the theatre or switching apps stops playback and cancels pending downloads and reactions. A reaction that has already started on the toy may finish.
 
 ## Furbish dictionary
 
@@ -421,9 +419,11 @@ Vocabulary references include the [original Furbish dictionary](https://manuals.
 
 ## Settings
 
-Tap the gear beside the connection button. Choose **How to connect** for setup help. Once paired, this becomes **Connection & conversations**. You can also tap **Connected** to open it directly. Try **Turn antenna blue** or touch the toy to see which input the app detects. Close the guide to resume play.
+On **Home**, tap the gear beside the connection button. Choose **How to connect** for setup help. Once paired, this becomes **Connection & conversations**. You can also tap **Connected** to open it directly. Try **Turn antenna blue** or touch the toy to see which input the app detects. Close the guide to resume play.
 
 Choose **Start screen** to open **Main menu**, **World** or **Remote** on future visits in this browser. Direct links open the destination you picked. **Welcome screen** and **Home → About Furby Play** both [reopen the introduction](https://furby-play.com/#welcome), even with a toy connected. In Preview, **Explore without a Furby** cancels a connection in progress.
+
+![Furby Play main menu with World and Remote](docs/home.webp)
 
 Choose [Save & restore](#save--restore) to back up your World or [Inside Furby](#inside-furby) to check the content stored on the toy.
 
