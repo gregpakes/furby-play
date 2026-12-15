@@ -8,6 +8,11 @@ export const updates = `
       Some Furblings stroll while others hurry along. Tap the path in <b>World</b> to see their little toe kicks and floppy ears.
     </div>
   </section>
+  <section>${petArt(1)}
+    <div><h4>Pairing on a small screen</h4>
+      If you tap <b>Connect Furby</b> while <b>World</b> loads, the full pairing message now fits on your phone.
+    </div>
+  </section>
   <section>${petArt(2)}
     <div><h4>Music all along the trail</h4>
       Tap <b>World</b> in Preview to hear the background tune change as you explore, even at <b>Lily Pond</b>. Tap the speaker at the bottom left to mute the music and sound effects or turn them back on.
