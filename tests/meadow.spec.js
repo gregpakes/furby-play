@@ -1780,6 +1780,21 @@ test('Splash watches Pip read and plays catch without the hints covering their f
   await expect(tips).toHaveCSS('opacity','1');
 });
 
+test('a Music lover invites friends to dance on the trail without earning another turn',async({page})=>{
+  test.setTimeout(90000);
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({
+    stars:15,active:3,pets:[{},{},{},{moves:{dance:3}}]
+  })),worldKey);
+  const view=await openAnimatedWorld(page);
+  const progress=()=>page.evaluate(key=>localStorage.getItem(key),worldKey);
+  const before=await progress();
+  await advanceWorld(page,41);
+  const speech=view.locator('.meadowSpeech');
+  await expect(speech).toBeVisible();
+  await expect(speech).toHaveAccessibleName('Sunny says “Dance party!”');
+  expect(await progress()).toBe(before);
+});
+
 test('Skye carries the thought bubble and tap target through a leap',async({page})=>{
   test.setTimeout(90000);
   await page.addInitScript(key=>{

@@ -1250,13 +1250,13 @@ test('Inside Furby stops on timeout, close and disconnection without replaying s
   expect(await page.evaluate(()=>calls.writes.every(w=>[32,114,115].includes(w[0])))).toBeTruthy();
 });
 
-async function talkingToy(page,pet={}) {
+async function talkingToy(page,state={pets:[{}]}) {
   await page.clock.install();
   await mockBluetooth(page);
-  await page.evaluate(pet=>{
-    localStorage.setItem('furby.world.v4',JSON.stringify({pets:[pet]}));
+  await page.evaluate(state=>{
+    localStorage.setItem('furby.world.v4',JSON.stringify(state));
     window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v4'}));
-  },pet);
+  },state);
   await page.locator('#status button').tap();
   await expect(page.locator('#chatty')).not.toBeChecked();
   await page.locator('#chatty').tap();
@@ -1302,7 +1302,7 @@ test('conversation switch is local, greets once, cancels on disconnect and stays
 });
 
 test('a hungry friend thanks a fresh tongue press once, with no idle rewards or movement feedback',async({page})=>{
-  await talkingToy(page,{food:18});
+  await talkingToy(page,{pets:[{food:18}]});
   await enterWorld(page);
   const before=await getWorld(page);
   await page.clock.runFor(46500);
@@ -1333,8 +1333,20 @@ test('a hungry friend thanks a fresh tongue press once, with no idle rewards or 
   expect((await spoken(page)).at(-1)).toEqual([39,4,6,3]);
 });
 
+test('switching with N clears the old snack invitation and the next tongue press feeds the selected friend',async({page})=>{
+  await talkingToy(page,{stars:3,pets:[{food:18},{food:24}]});
+  await enterWorld(page);
+  await page.clock.runFor(46500);
+  await expect(page.locator('.invitation')).toContainText('Snack?');
+  await page.keyboard.press('n');
+  await expect(page.locator('.meadowPick')).toHaveText('Mochi');
+  await expect(page.locator('.invitation')).toHaveCount(0);
+  await page.evaluate(()=>report([33,0,32]));
+  await expect.poll(async()=>(await getWorld(page)).pets.map(p=>p.food)).toEqual([18,59]);
+});
+
 test('two unanswered invitations stop until play resumes, even with trail animations',async({page})=>{
-  await talkingToy(page,{moves:{dance:3}});
+  await talkingToy(page,{pets:[{moves:{dance:3}}]});
   await enterWorld(page);
   await page.clock.runFor(47000);
   await expect(page.locator('.invitation')).toContainText('Dance?');
@@ -1393,7 +1405,7 @@ test('conversations stay out of music, activities, care, dialogs and hidden tabs
 });
 
 test('conversation preference survives reload and a wobble cannot accept a dance invitation',async({page})=>{
-  await talkingToy(page,{moves:{dance:5}});
+  await talkingToy(page,{pets:[{moves:{dance:5}}]});
   await page.reload();
   await expect(page.locator('#status')).toHaveText('Connected');
   await enterWorld(page);
@@ -2974,7 +2986,7 @@ test('the shower reads antenna direction, extra pats, a tickle and a fresh shake
 });
 
 test('a dirty friend asks for a shower in World and a head pat opens the bath without a reward',async({page})=>{
-  await talkingToy(page,{clean:25});
+  await talkingToy(page,{pets:[{clean:25}]});
   await enterWorld(page);
   await page.clock.runFor(46500);
   await expect(page.locator('.invitation')).toHaveText('Shower? Pat my head');

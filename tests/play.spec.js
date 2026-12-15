@@ -88,6 +88,32 @@ test('Daily goals reset at midnight and lead to care and Fishing on the trail',a
   await expect(page).toHaveURL(/#world$/);
 });
 
+test('a guest can browse the journal but cannot spend a resident’s supplies or start a daily goal',async({page})=>{
+  await open(page);
+  await page.keyboard.press('n');
+  await expect(page.locator('.meadowPick')).toContainText('Poppy');
+  const before=await saved(page);
+  for(const [section,selector] of [['stickers','nav [data-section=care]'],['daily','.daily [data-section=care]'],['daily','.daily [data-source=fishing]']]) {
+    await backpack(page,section);
+    await page.locator(selector).first().tap();
+    await expect(page.locator('.journal')).toHaveCount(0);
+    await expect(page.locator('#meadow [role=status]')).toContainText('Choose one of your own Furblings');
+  }
+  await expect(page.locator('.trailSign')).toBeHidden();
+  await expect(page.locator('.meadowPick')).toContainText('Poppy');
+  expect(await saved(page)).toEqual(before);
+});
+
+test('an old Care link cannot open the bag for a sleeping resident',async({page})=>{
+  await open(page,{pets:[{sleep:{until:Date.now()+40000}}]},'care');
+  await expect(page.locator('.journal')).toHaveCount(0);
+  await expect(page.locator('.meadowPick')).toContainText('💤');
+  await backpack(page,'daily');
+  await page.locator('.daily [data-source=fishing]').tap();
+  await expect(page.locator('#meadow [role=status]')).toContainText('Wake Pip first');
+  await expect(page.locator('.trailSign')).toBeHidden();
+});
+
 test('an empty Care bag can send a friend for their preferred treatment on a phone',async({page})=>{
   await page.setViewportSize({width:320,height:640});
   await page.clock.install();
@@ -156,6 +182,25 @@ test('two quick taps on shampoo cannot spend another supply',async({page})=>{
   expect(s.today).toEqual(['clean']);
   expect(s.stars).toBe(1);
   expect(s.play.meal).toBe('');
+});
+
+test('scrolling juice under the same finger allows a second tap straight after shampoo',async({page})=>{
+  await page.setViewportSize({width:375,height:667});
+  await open(page,{pets:[{clean:12}],village:{bag:{juice:1,shampoo:1}}},'care');
+  await page.evaluate(()=>document.fonts.ready);
+  await page.locator('.journal .pages').evaluate(pages=>{
+    const rect=item=>pages.querySelector('[data-supply='+item+']').getBoundingClientRect();
+    pages.scrollTop=0;
+    const {x,y,width,height}=rect('juice');
+    const clientX=x+width/2,clientY=y+height/2;
+    const tap=()=>document.elementFromPoint(clientX,clientY).dispatchEvent(
+      new MouseEvent('click',{bubbles:true,detail:1,clientX,clientY}));
+    pages.scrollTop=rect('shampoo').y-y;
+    tap();
+    pages.scrollTop=0;
+    tap();
+  });
+  expect((await saved(page)).today).toEqual(['clean','food']);
 });
 
 test('old Friends links open Cottages, including full houses, the last player and star eggs',async({page})=>{

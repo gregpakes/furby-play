@@ -110,6 +110,7 @@ export function together(scene,kit) {
           {lean:-side*.32*pulse(t),squish:.12*pulse(t),blink:pulse(t),glow:pulse(t)*2,ears:.4*pulse(t)}:
           {lean:.32*beat,kick:beat,bounce:.24*beat**2,ears:.3*beat,glow:beat**2,turn:.32*beat};
       }
+      if(pair.invitation)say(a,kind==='hug'?'Group hug!':'Dance party!',.05,.65);
     } else if(kind==='watch'){
       const [line,style]=lines[cast[a].identity];
       poses[b]=watch(style,t);

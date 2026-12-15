@@ -1,9 +1,13 @@
 import { bounds, clamp, playground, routineDuration, trail, theatreX, pond, groveX, doorstep } from './trail.js';
+import { need } from '../public/progress.js';
+import { friendTraits } from '../public/traits.js';
+import { assignment } from '../public/village.js';
 
 // Positions are anchored to the path. The camera never enters the simulation.
 const starts=[[0,.55,-.42],[-2.04,.93,.82],[1.92,.08,-.87],[theatreX,.72,.48],[groveX,.94,-.71],[pond+.85,.28,-.64]];
 const depth=p=>trail(p.x)+p.d;
 const spacing=1.84;
+const playRadius=4.3;
 
 // Reserve space on arrival because reduced motion disables idle sidesteps.
 function openSpot(x,others) {
@@ -83,7 +87,7 @@ export function company(size,emit,random=Math.random) {
   }
   function partner(i) {
     const p=members[i].p;
-    let nearest=-1,best=4.3;
+    let nearest=-1,best=playRadius;
     for(let j=0;j<members.length;j++){
       const other=members[j],q=other.p;
       if(i===j || other.cheer || !other.available() || Math.abs(p.x-q.x)<1.56)continue;
@@ -100,6 +104,29 @@ export function company(size,emit,random=Math.random) {
     second.join(pair,first.p);
     first.clock=second.clock=pair.duration+.8;
     nextAudience=pair.duration+3;
+  }
+  function startGroup(kind,participants,invitation=false) {
+    const [a,b=-1]=participants;
+    pair={kind,a,b,participants,invitation,age:0,duration:3.6};
+    for(const i of participants)members[i].join(pair,kind==='catch'?members[i===a?b:a]?.p:null);
+  }
+  // Idle invitations use the same poses as a Backpack game, without moving
+  // anyone away from their spot or sending a player action to the save.
+  function invite(a,cast,village) {
+    const leader=cast?.[a].pet;
+    if(!leader || leader.sleep || need(leader) || assignment(village,cast[a].slot))return false;
+    const [move]=friendTraits(leader);
+    if(!move.earned || move.id==='catch')return false;
+    const here=members[a].p,participants=[a];
+    for(const [i,m] of members.entries()){
+      if(i===a || m.cheer || !m.available() || m.headingHome || m.sleep)continue;
+      const {pet,slot}=cast[i];
+      if(pet && (need(pet) || assignment(village,slot)))continue;
+      if(Math.hypot(here.x-m.p.x,depth(here)-depth(m.p))<playRadius)participants.push(i);
+    }
+    if(participants.length<2)return false;
+    startGroup(move.id,participants,true);
+    return true;
   }
   // A chosen game gathers the awake cast around the camera. Give each
   // participant the same cancellation token, just like an idle pair.
@@ -120,10 +147,9 @@ export function company(size,emit,random=Math.random) {
     }
     nextGame=8;
     if(quiet)return;
-    pair={kind,a,b,participants,age:0,duration:3.6};
-    for(const i of participants)members[i].join(pair,kind==='catch'?members[i===a?b:a]?.p:null);
+    startGroup(kind,participants);
   }
-  function playTogether(dt) {
+  function playTogether(dt,cast,village) {
     nextGame-=dt;
     nextAudience-=dt;
     if(pair && (pair.done || (pair.age+=dt)>=pair.duration))separate();
@@ -131,10 +157,12 @@ export function company(size,emit,random=Math.random) {
     for(let offset=0;offset<members.length;offset++){
       const a=(turn+offset)%members.length;
       if(members[a].cheer || !members[a].available())continue;
-      const b=partner(a);
-      if(b===-1)continue;
-      startPair(games[game%games.length],a,b);
-      game++;
+      if(!invite(a,cast,village)) {
+        const b=partner(a);
+        if(b===-1)continue;
+        startPair(games[game%games.length],a,b);
+        game++;
+      }
       turn=(a+1)%members.length;
       nextGame=9.5+1.5*Math.sin(members[a].p.time);
       break;
@@ -144,11 +172,11 @@ export function company(size,emit,random=Math.random) {
   // Stagger the cast so that everyone gets a turn, even after a group
   // call. Don't use the movement RNG to choose animation timing.
   let gapUntilNext=0;
-  function step(dt,quiet,busy=false) {
+  function step(dt,quiet,busy=false,cast,village) {
     gapUntilNext-=dt;
     if(quiet || busy)separate();
     for (const m of members) m.step(dt,quiet);
-    if(!quiet && !busy)playTogether(dt);
+    if(!quiet && !busy)playTogether(dt,cast,village);
     for (const m of members) {
       const p=m.p;
       if(!quiet)m.due-=dt;

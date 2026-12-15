@@ -747,7 +747,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     ridge.step(dt,atRidge,reduced.matches,gesture || reaction || food.busy || travelling());
     // Substeps keep collisions stable when a frame runs late.
     const busy=!!(reaction || gesture?.drag || food.busy || travelling() || visits.target || visits.fishing.active);
-    for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches,busy);
+    for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches,busy,cast,village);
     if(inRoom() || reduced.matches || busy)group.separate();
     const shared=playPair(group.pair,members,cast);
     if (follow) {

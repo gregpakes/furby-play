@@ -72,6 +72,7 @@ function bag(state) {
 // The journal belongs to one live trail. Closing it resumes the same camera,
 // selected resident and any open close-up.
 export function journal(island,state,connection,view,sync,section) {
+  if(section==='care' && !view.requireResident())return;
   const dialog=document.createElement('dialog');
   dialog.className='journal';
   dialog.setAttribute('aria-labelledby','journalTitle');
@@ -103,6 +104,8 @@ export function journal(island,state,connection,view,sync,section) {
     const button=event.target.closest('button');
     if(!button || button.disabled)return;
     const {section:next,source,destination,supply,snack}=button.dataset;
+    // Guests can browse goals and stickers, but only a resident can earn them.
+    if((next==='care' || source==='fishing') && !view.requireResident())return dialog.close();
     if(next)return render(next);
     if(source || destination) {
       dialog.close();
@@ -110,10 +113,12 @@ export function journal(island,state,connection,view,sync,section) {
       return view.travel(source,destination,button.dataset.item);
     }
     if(!supply && !snack)return;
-    // A second tap after the layout changes must not spend another item.
+    // Reject a second tap after a layout change, but allow scrolling a
+    // different supply under the same finger.
+    const x=event.clientX+pages.scrollLeft,y=event.clientY+pages.scrollTop;
     if(event.detail && guard && event.timeStamp-guard.time<350 &&
-      Math.hypot(event.clientX-guard.x,event.clientY-guard.y)<24)return;
-    guard={time:event.timeStamp,x:event.clientX,y:event.clientY};
+      Math.hypot(x-guard.x,y-guard.y)<24)return;
+    guard={time:event.timeStamp,x,y};
     const result=snack?{earned:careFor(state,'food',snack),taste:preference(pet,snack)}:useSupply(state,supply);
     if(!result || result.earned===false)return;
     const medicine=supply && supplies[supply].need==='medicine';

@@ -572,7 +572,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   }
   const picker=root.querySelector('.meadowPick');
   function selectionChanged(i) {
-    if (selected!==i) {
+    const changed=selected!==i;
+    if (changed) {
       hint.textContent='';
       clubs.dismiss();
     }
@@ -586,6 +587,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       state.active=slot;
       store();
     }
+    if(changed)syncChat();
   }
   selectionChanged(0);
   const bedroom=root.querySelector('.bedroom');
@@ -837,7 +839,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       !hatchery.active && !clubs.games.active && !clubs.fishing.active && !clubs.target &&
       !scene.travelling && !!cast[selected].pet && !cast[selected].pet.sleep;
   }
-  function resident(){
+  function requireResident(){
     const {pet}=cast[selected];
     if(!pet)say('Choose one of your own Furblings first.');
     else if(pet.sleep)say('Wake '+pet.name+' first.');
@@ -845,7 +847,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     return false;
   }
   function join(move,answer,styled){
-    if(!resident() || !scene || paused)return;
+    if(!requireResident() || !scene || paused)return;
     clubs.dismiss();
     const leader=state.active;
     const present=cast.filter((m,i)=>m.pet && !m.pet.sleep && scene.canJoin(i)).map(m=>m.slot);
@@ -874,10 +876,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     if(id!=='clubs' && id!=='cycle')clubs.dismiss();
     if (id==='cottages') return openCottages();
     if (id==='daily' || id==='stickers')return openJournal(id);
-    if (id==='bag') {
-      if(!resident())return;
-      return openJournal('care');
-    }
+    if (id==='bag')return openJournal('care');
     if (id==='group' || id==='catch' || id==='dance')return join(id==='group'?'hug':id);
     if (id==='machine')return visit(id);
     if (id==='restore' || id==='hide') {
@@ -1079,7 +1078,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     ready();
   }).catch(error=>{console.error(error);unavailable();});
   return {
-    openLibrary,openPiano,closeBedroom,
+    openLibrary,openPiano,closeBedroom,requireResident,
     get onTrail(){return onTrail();},
     invite(node) {
       const box=root.querySelector('.trailInvite');

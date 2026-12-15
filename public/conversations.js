@@ -153,6 +153,8 @@ export function conversations(connection,island,mode,personality) {
   }
 
   function sync() {
+    // Keyboard selection changes the resident without a click.
+    if (pending && pending.pet!==island.friend()) return activity();
     // A dialog's delayed close event can follow a click that already
     // restarted the clock. Don't tear down a greeting in progress.
     if (!available()) stop();

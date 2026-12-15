@@ -5,13 +5,13 @@ import {company} from '../meadow/company.js';
 import {shapes} from '../meadow/shapes.js';
 import {together} from '../meadow/together.js';
 import {meadowAppearance} from '../public/art.js';
-import {friends} from '../public/progress.js';
+import {friends,restore} from '../public/progress.js';
 
-function orchard() {
+function orchard(cast,village) {
   const events=[];
   const group=company(3,kind=>events.push(kind),()=>.65);
   function advance(seconds,quiet=false,busy=false){
-    for(let i=0;i<seconds*120;i++)group.step(1/120,quiet,busy);
+    for(let i=0;i<seconds*120;i++)group.step(1/120,quiet,busy,cast,village);
   }
   return {group,advance,events};
 }
@@ -37,6 +37,42 @@ test('nearby friends watch a solo trick, then take turns playing without awardin
   }
   assert.deepEqual(games.slice(0,3),['catch','chat','dance']);
   assert.deepEqual(events,[]);
+});
+
+for(const [slot,move,line] of [[1,'hug','Group hug!'],[3,'dance','Dance party!']]) {
+  test('an earned '+move+' invites nearby friends without awarding progress',()=>{
+    const state=restore({stars:15,pets:[{},{},{},{}]});
+    const cast=[slot,0,2].map(slot=>({slot,pet:state.pets[slot]}));
+    const {group,advance,events}=orchard(cast,state.village);
+    state.pets[slot].moves[move]=3;
+    const before=structuredClone(state);
+    for(let i=0;i<60 && group.pair?.participants?.length!==3;i++)advance(.5);
+    const {pair,members}=group;
+    assert.equal(pair.kind,move);
+    assert.equal(pair.a,0);
+    assert.deepEqual(pair.participants,[0,1,2]);
+    const draw=together(new Group(),shapes());
+    const {poses,speech}=draw({...pair,age:1},members,cast);
+    assert.equal(speech.line,line);
+    assert.equal(poses.filter(Boolean).length,3);
+    assert.deepEqual(state,before);
+    assert.deepEqual(events,[]);
+    members[2].hold(0,2);
+    assert.equal(group.pair,null);
+  });
+}
+
+test('an unearned trait, a trip or an unmet need keeps a resident from starting a party',()=>{
+  for(const reason of ['unearned','trip','hungry']) {
+    const state=restore({stars:8,pets:[{},{moves:{hug:3}},{}]});
+    const cast=[1,0,2].map(slot=>({slot,pet:state.pets[slot]}));
+    if(reason==='unearned')state.pets[1].moves.hug=2;
+    if(reason==='trip')state.village.trips.tree={helper:1};
+    if(reason==='hungry')state.pets[1].food=12;
+    const {group,advance}=orchard(cast,state.village);
+    advance(4);
+    assert.equal(group.pair.kind,'catch',reason);
+  }
 });
 
 test('a pickup, food, a call, a cast change or reduced motion ends both halves of a game',()=>{
