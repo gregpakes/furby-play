@@ -1,4 +1,4 @@
-import { careStep,giveApple,launchFood,preference,recipes } from './progress.js';
+import { careFor,careStep,launchFood,preference,recipes } from './progress.js';
 import { foodSupply } from './village.js';
 import { wipeGame } from './meadow-wipe.js';
 import { showActions } from './action-hints.js';
@@ -33,8 +33,7 @@ export function counterArt(icon) {
   </div>`;
 }
 
-// Care and Meadow share one pending dish and recipe step. Guests can play
-// the same gestures with their own meal and the shared bag.
+// Care and Meadow share one pending dish and recipe step.
 export function meadowCannon(root,state,connection,store,sound,light,scene,signal) {
   const panel=root.querySelector('.meadowCounter');
   const get=s=>panel.querySelector(s);
@@ -43,12 +42,13 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
   const canvas=root.querySelector('canvas'),toy=connection.toy;
   const bag=state.village.bag;
   const wipe=wipeGame(get('.smear'),()=>advance('wipe'),sound,signal);
-  let phase='',dish,friend,pet,taste,expected,drag,paused=false,play,timer,ignoreUntil,travel,startBalance;
+  const {play}=state;
+  let phase='',dish,friend,pet,taste,expected,drag,paused=false,timer,ignoreUntil,travel,startBalance;
   const speak=move=>toy.respond(move,signal);
   function hints(){
     if(phase==='ask')showActions(tip,connection,gestures[expected],prompts[expected][0]);
     else if(phase==='pick')showActions(tip,connection,'Fruit ×'+bag.fruit+' · Juice ×'+bag.juice+
-      (!bag.fruit || !bag.juice?' · Restock in Apple Orchard':pet?' · Pick a treat':' · Guests use supplies too'));
+      (!bag.fruit || !bag.juice?' · Restock in Apple Orchard':' · Pick a treat'));
     else if(phase==='loaded')showActions(tip,connection,treats[dish]+' costs 1 '+foodSupply(dish)+' · Tap or pull down the red handle');
     else if(phase==='wipe')showActions(tip,connection,'Wipe away the '+mess[dish]+'!');
     else tip.classList.remove('actionHints');
@@ -69,24 +69,21 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
     help.hidden=!button;
     help.textContent=button;
     toilet.hidden=phase!=='done' && phase!=='full';
-    belly.hidden=!pet || !['pick','loaded','flight','done'].includes(phase);
-    if(pet){
-      get('meter').value=pet.food;
-      get('.belly span').textContent=pet.food>=100?'Full!':friend.name;
-    }
+    belly.hidden=!['pick','loaded','flight','done'].includes(phase);
+    get('meter').value=pet.food;
+    get('.belly span').textContent=pet.food>=100?'Full!':friend.name;
     scene().cannon(phase,dish,taste?.joy,expected,onLeave);
   }
   function open(member) {
     friend=member;
-    pet=state.pets[member.slot];
-    play=member.guestPlay??state.play;
+    pet=member.pet;
     root.classList.add('atCounter');
     panel.hidden=false;
     expected=taste=null;
     dish=play.pending;
     if(dish) {
-      startBalance=state.play.egglets;
-      taste=pet?preference(pet,dish):null;
+      startBalance=play.egglets;
+      taste=preference(pet,dish);
       challenge();
     } else if(play.flush)change('full','Time to flush first!');
     else pick();
@@ -103,7 +100,7 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
     if(play.pending) {
       play.pending='';
       play.step=0;
-      if(pet)store();
+      store();
     }
     dish=expected=taste=null;
     for(const button of tray.querySelectorAll('[data-treat]')){
@@ -111,13 +108,13 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
       button.disabled=!bag[item];
       button.setAttribute('aria-description','Uses 1 '+item+' · '+bag[item]+' left');
     }
-    startBalance=state.play.egglets;
+    startBalance=play.egglets;
     change('pick');
   }
   function load(food) {
     if(phase!=='pick' || paused || !bag[foodSupply(food)])return;
     dish=food;
-    taste=pet?preference(pet,dish):null;
+    taste=preference(pet,dish);
     change('loaded');
     sound.cue(taste?.joy===0?'dislike':taste?.joy===25?'hungry':'pick');
     light(3,signal);
@@ -126,7 +123,7 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
   function launch() {
     if(phase!=='loaded' || paused || fire.hidden)return;
     if(dish!=='apple'){
-      if(!launchFood(state,dish,play))return pick();
+      if(!launchFood(state,dish))return pick();
       store();
     }
     change('flight');
@@ -140,7 +137,7 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
       sound.cue(dish);
       return challenge(1450);
     }
-    const earned=giveApple(state,friend);
+    const earned=careFor(state,'food','apple',friend.slot);
     if(earned===false)return pick();
     store();
     speak('munch');
@@ -175,15 +172,8 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
     const response=action==='wipe'?'wiped':dish==='chilli'?'spit':prompts[action][3];
     speak(response);
     sound.cue(response);
-    let earned=0;
-    if(pet) {
-      earned=careStep(state,action);
-      store();
-    } else if(++play.step===recipes[dish][2].length) {
-      play.meal=dish;
-      play.pending='';
-      play.step=0;
-    }
+    const earned=careStep(state,action);
+    store();
     if(play.pending)challenge(1200);
     else finish(earned);
   }
@@ -192,7 +182,7 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
     expected=null;
     const reaction=recipes[dish]?.[3]??'Yum!';
     const opinion=taste?' '+taste.reply:'';
-    const gain=pet?play.egglets-startBalance:0;
+    const gain=play.egglets-startBalance;
     const reward=gain?' +'+gain+' Egglets · '+play.egglets+' total':'';
     change('done',reaction+opinion+reward+(earned?' · +'+earned+' ★':''));
     light(4,signal);

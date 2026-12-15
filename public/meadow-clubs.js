@@ -271,14 +271,14 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     show(id);
   }
   function startFishing(friend=scene().player()){
-    if(friend.pet?.sleep)return say(friend.name+' is sleeping');
+    if(friend.pet.sleep)return say(friend.name+' is sleeping');
     sign.hidden=true;
     selected=followSign=goal=null;
     fishing.play(friend);
   }
   function startGame(id,friend=scene().player()){
     if(id==='fishing')return startFishing(friend);
-    if(friend.pet?.sleep)return say(friend.name+' is sleeping');
+    if(friend.pet.sleep)return say(friend.name+' is sleeping');
     if(!v.levels[id])return;
     sign.hidden=true;
     selected=followSign=goal=null;
@@ -294,14 +294,10 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
       hint(friend.name+' is helping at '+places[busy].name);
       return false;
     }
-    if(!places[id].cost && friend.slot===undefined){
-      hint('Choose one of your own Furblings');
-      return false;
-    }
     const action=place.extra?'Get '+places[id].extra:
       v.levels[id]===0?'Inspect '+places[id].name:
       id==='fishing'?'Hold here to fish':activities[id]?.play || places[id].action;
-    hint(action,friend.name+(friend.slot===undefined?' · Just for fun':''));
+    hint(action,friend.name);
     ring.hidden=false;
     ring.setAttribute('aria-label',action);
     return true;
@@ -321,7 +317,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
   }
   function offerTrip(place,friend){
     const {id}=place;
-    if(!v.levels[id] || friend.slot===undefined || v.trips[id] || assignment(v,friend.slot))return;
+    if(!v.levels[id] || v.trips[id] || assignment(v,friend.slot))return;
     hint('Send '+friend.name+' on a trip?',places[id].name+' · '+outing(v,id,pets[friend.slot]).seconds+'s',
       ()=>drop(place,friend.slot));
     offeringTrip=true;
@@ -340,7 +336,6 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     }
   }
   function drop({id,extra},slot){
-    if(slot===undefined)return say('Guests can’t go on trips');
     if(v.trips[id] || v.levels[id]===0 || repeated(id))return show(id);
     show(id);
     start(id,extra,slot);

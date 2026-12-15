@@ -259,14 +259,6 @@ export function feedFavourite(state,index) {
   return earned===false ? false : {snack,earned};
 }
 
-// Both the tree and the quick Food Cannon snack can feed a visiting guest.
-export function giveApple(state,friend) {
-  if (friend.slot!==undefined) return careFor(state,'food','apple',friend.slot);
-  if (!spend(state.village.bag,'fruit')) return false;
-  friend.guestPlay.meal ||= 'snack';
-  return 0;
-}
-
 export function useSupply(state,item) {
   const p=state.pets[state.active], bag=state.village.bag;
   if (!Object.hasOwn(supplies,item) || !bag[item]) return false;
@@ -374,7 +366,6 @@ export function bathStep(state,action,p=state.pets[state.active]) {
   } else if (p.bath==='brush' && action==='mouth') p.bath='dry';
   else if (p.bath==='dry' && action==='lift') {
     p.bath='';
-    // Day visitors can play the same steps without washing a resident.
     const slot=state.pets.indexOf(p);
     if (slot<0) return {done:true,stars:0};
     earn(state.play,'bath');
@@ -399,7 +390,8 @@ export const recipes = {
 export const treasures = ['Silver','Gold','Diamond'];
 
 // Only recipes have a challenge to resume. A quick apple is paid for on delivery.
-export function launchFood(state,dish,play=state.play) {
+export function launchFood(state,dish) {
+  const {play}=state;
   if (play.pending || play.flush || !Object.hasOwn(recipes,dish)) return false;
   if (!spend(state.village.bag,foodSupply(dish))) return false;
   play.pending=dish;

@@ -11,7 +11,8 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
   const button=panel.querySelector('[data-use]');
   const canvas=root.querySelector('canvas');
   const toy=connection.toy;
-  let phase='',press,earned=0,gain=0,play,guest;
+  const {play}=state;
+  let phase='',press,earned=0,gain=0;
   function controls(next) {
     phase=next;
     const surprise=recipes[play.meal]?.[5] || 'Rainbow';
@@ -25,11 +26,10 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
       reveal:['What’s in the bubbles?'],
       prize:[surprise+'!','Flush'],
       swirl:['Whoosh!'],
-      clean:guest?['All clean! Guests play without earning Egglets.','Back to World']:
-        ['+'+gain+' Egglets · '+play.egglets+' Egglets total · +'+earned+' ★',funded?'Egg Machine':'Food Cannon']
+      clean:['+'+gain+' Egglets · '+play.egglets+' Egglets total · +'+earned+' ★',funded?'Egg Machine':'Food Cannon']
     }[next];
     if(next==='empty')button.dataset.station='cannon';
-    else if(next==='clean' && !guest)button.dataset.station=funded?'machine':'cannon';
+    else if(next==='clean')button.dataset.station=funded?'machine':'cannon';
     else delete button.dataset.station;
     help.textContent=message;
     const moves={
@@ -45,9 +45,7 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
     button.hidden=!label;
     button.textContent=label??'';
   }
-  function open(friend,pickedUp) {
-    guest=!!friend.guestPlay;
-    play=friend.guestPlay??state.play;
+  function open(pickedUp) {
     root.classList.add('atToilet');
     panel.hidden=false;
     const start=toy.readsTouches && !pickedUp && !toy.holding?'hold':'ready';
@@ -67,7 +65,6 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
     setScene('',null,next);
   }
   function use() {
-    if(phase==='clean' && guest)return close();
     if(phase==='hold') {
       controls('ready');
       setScene(phase,play.meal);
@@ -77,16 +74,11 @@ export function meadowToilet(root,state,connection,store,sound,setScene,signal) 
     if(phase!=='ready' && phase!=='prize')return;
     const flushing=phase==='prize';
     const meal=play.meal;
-    if(guest) {
-      play.flush=!flushing;
-      if(flushing)play.meal='';
-    } else {
-      const before=play.egglets;
-      earned=careStep(state,flushing?'flush':'squeeze');
-      gain=play.egglets-before;
-      store();
-      root.querySelector('output b').textContent=state.stars;
-    }
+    const before=play.egglets;
+    earned=careStep(state,flushing?'flush':'squeeze');
+    gain=play.egglets-before;
+    store();
+    root.querySelector('output b').textContent=state.stars;
     controls(flushing?'swirl':'reveal');
     setScene(phase,meal);
     sound.cue(flushing?'flush':'bubbles');

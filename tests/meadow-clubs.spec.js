@@ -238,13 +238,14 @@ test('hover a friend over the hut or rod to cast, then release without throwing'
   }
 });
 
-async function openCourse(page,number){
+async function openCourse(page,number,group={pets:[{}]}){
   await page.clock.install();
   await page.goto('/#home');
   test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
-  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
-    pets:[{}],village:{levels:{fishing:1,flying:1,diving:1,dance:1},trips:{},bag:{fruit:3,soap:3,medicine:6}}
-  })),worldKey);
+  await page.evaluate(([key,group])=>localStorage.setItem(key,JSON.stringify({
+    ...group,
+    village:{levels:{fishing:1,flying:1,diving:1,dance:1},trips:{},bag:{fruit:3,soap:3,medicine:6}}
+  })),[worldKey,group]);
   await page.reload();
   await page.goto('/#world');
   await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:25000});
@@ -255,11 +256,11 @@ async function openCourse(page,number){
   return page.locator('.trailSign');
 }
 
-test('Go fishing keeps the selected guest without paying the saved Furbling',async({page})=>{
+test('Go fishing awards the win to the selected Furbling',async({page})=>{
   test.setTimeout(75000);
-  await openCourse(page,0);
+  await openCourse(page,0,{stars:3,pets:[{},{}]});
   await page.keyboard.press('n');
-  await expect(page.locator('.meadowPick')).toContainText('Poppy');
+  await expect(page.locator('.meadowPick')).toHaveText('Mochi');
   const before=await saved(page);
   const guide=page.locator('.trailGuide');
   await guide.getByRole('button',{name:/Go fishing/}).tap();
@@ -270,11 +271,12 @@ test('Go fishing keeps the selected guest without paying the saved Furbling',asy
     await page.clock.fastForward(1800);
     await page.keyboard.press('Space');
   }
-  await expect(guide).toContainText('3/3 fish with Poppy!');
+  await expect(guide).toContainText('3/3 fish! +3 ★ · +1 fruit');
   const after=await saved(page);
-  expect(after.wins).toEqual(before.wins);
-  expect(after.stars).toEqual(before.stars);
-  expect(after.village.bag).toEqual(before.village.bag);
+  expect(after.wins.fishing).toBe(1);
+  expect(after.stars).toBe(before.stars+3);
+  expect(after.village.bag.fruit).toBe(before.village.bag.fruit+1);
+  expect(after.pets).toMatchObject([before.pets[0],{hugs:2}]);
 });
 
 test('the hold ring and guide distinguish each bottle from its main supply',async({page})=>{
@@ -371,7 +373,7 @@ test('Diving and Dance pay the upgraded supply reward once per win on the trail'
 });
 
 async function offerFlyingTrip(page){
-  await openCourse(page,2);
+  await openCourse(page,2,{stars:3,pets:[{},{}]});
   for(let i=0;i<44;i++)await page.clock.fastForward(100);
   await page.mouse.move(185,260);
   await page.mouse.down();

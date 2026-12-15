@@ -3174,10 +3174,11 @@ test('a connected head pat gives the active friend a hug in World',async({page})
   await expect(page.locator('#meadow [role=status]')).toHaveText('Big hugs!');
 });
 
-test('World sensor reactions follow selection, including guests, without echoing motion',async({page})=>{
+test('World sensor reactions follow the selected Furbling without echoing motion',async({page})=>{
   test.setTimeout(60000);
   await page.setViewportSize({width:540,height:390});
   await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(()=>localStorage.setItem('furby.world.v4',JSON.stringify({stars:3,pets:[{},{}]})));
   await mockBluetooth(page);
   await page.locator('#primary [data-page=world]').tap();
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
@@ -3204,8 +3205,8 @@ test('World sensor reactions follow selection, including guests, without echoing
   expect(await status.evaluate(node=>{
     report([33,0,2]);
     return node.textContent;
-  })).toBe('Poppy giggles!');
-  expect(await getWorld(page)).toEqual(saved);
+  })).toBe('Mochi giggles!');
+  expect(await getWorld(page)).toMatchObject({active:1,pets:[saved.pets[0],{hugs:1}]});
   await page.keyboard.press('n');
   await page.locator('#worldMenuButton').tap();
   await page.locator('#worldMenu [data-shortcut=help]').tap();
@@ -3276,11 +3277,14 @@ test('a held tail only extends a pull accepted for the same friend on the trail'
   await page.setViewportSize({width:540,height:390});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install();
+  await page.addInitScript(()=>localStorage.setItem('furby.world.v4',JSON.stringify({stars:3,pets:[{},{}]})));
   await mockBluetooth(page);
   await page.locator('#primary [data-page=world]').tap();
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   const view=page.locator('#meadow');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  // Keep the short-lived reaction visible even on slow WebGL frames.
+  await page.clock.pauseAt(new Date(Date.now()+120000));
   async function hold(before,after) {
     await view.evaluate((root,[before,after])=>{
       const click=id=>root.querySelector('[data-meadow='+id+']').click();
@@ -3296,7 +3300,8 @@ test('a held tail only extends a pull accepted for the same friend on the trail'
   }
   expect(await hold(null,'next')).toBe('');
   expect(await hold('help','close')).toBe('');
-  expect(await hold()).toBe('Poppy lets out a long toot!');
+  expect(await hold()).toBe('Mochi lets out a long toot!');
+  await page.clock.resume();
   await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b[2])))
     .toEqual([7,7,19]);
 });

@@ -45,7 +45,7 @@ export function thoughtBubbles(root) {
         if (bubble && !bubble.hidden) bubble.hidden=true;
         continue;
       }
-      // A reunion can replace a guest or another resident mid-visit.
+      // A reunion can change the order of the Furblings mid-visit.
       if (!bubble) {
         bubble=bubbles[i]=document.createElement('span');
         bubble.className='meadowThought';

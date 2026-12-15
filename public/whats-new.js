@@ -9,6 +9,11 @@ export const updates = `
     </div>
   </section>
   <section>${petArt(0)}
+    <div><h4>Start the trail with Pip</h4>
+      Only Furblings in your collection now join you in <b>World</b>. Earn 3 stars to hatch Mochi in <b>Backpack → Cottages → Star Furblings</b> or spend 10 Egglets at the <b>Egg Machine</b> to hatch a new friend.
+    </div>
+  </section>
+  <section>${petArt(0)}
     <div><h4>A little waddle</h4>
       Some Furblings stroll while others hurry along. Tap the path in <b>World</b> to see their little toe kicks and floppy ears.
     </div>
@@ -76,7 +81,7 @@ export const updates = `
   </section>
   <section>${landmark('dance',2)}
     <div><h4>Clearer cues in World</h4>
-      With reduced motion on, tap the side where the <b>Dance</b> star turns gold. In <b>World</b>, Fishing keeps your chosen guest, the hold ring names each supply and swiping away or switching Furblings clears a trip offer.
+      With reduced motion on, tap the side where the <b>Dance</b> star turns gold. In <b>World</b>, Fishing keeps your chosen Furbling, the hold ring names each supply and swiping away or switching Furblings clears a trip offer.
     </div>
   </section>
   <section>${petArt(1)}
@@ -210,7 +215,7 @@ export const updates = `
   </section>
   <section>${landmark('tree')}
     <div><h4>Ready after one apple</h4>
-      Tap <b>Food Cannon</b> at the <b>Toilet</b>, choose <b>Apple</b> and tap the red handle. Guests can go too, and the Toilet now recognises a grip if you’re already holding your toy.
+      Tap <b>Food Cannon</b> at the <b>Toilet</b>, choose <b>Apple</b> and tap the red handle. The Toilet now recognises a grip if you’re already holding your toy.
     </div>
   </section>
   <section>${petArt(1)}
