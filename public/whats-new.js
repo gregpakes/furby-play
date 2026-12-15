@@ -3,9 +3,9 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
-  <section>${petArt(4)}
-    <div><h4>Follow the paths through World</h4>
-      In <b>World</b>, follow the winding paths up to <b>Windmill Hill</b> and the <b>Egg Machine</b>. Look for stepping stones, flower beds and little groves on the hills as you swipe along the trail.
+  <section>${petArt(1)}
+    <div><h4>Stay cosy in your cottage</h4>
+      Open <b>Family</b> in a cottage and the music keeps playing. Tap <b>×</b> to go straight back to the same bedroom, even if you’re halfway through tucking someone in.
     </div>
   </section>
   <section>${petArt(0)}
@@ -16,6 +16,11 @@ export const updates = `
   <section>${petArt(1)}
     <div><h4>Pairing on a small screen</h4>
       If you tap <b>Connect Furby</b> while <b>World</b> loads, the full pairing message now fits on your phone.
+    </div>
+  </section>
+  <section>${petArt(4)}
+    <div><h4>Follow the paths through World</h4>
+      In <b>World</b>, follow the winding paths up to <b>Windmill Hill</b> and the <b>Egg Machine</b>. Look for stepping stones, flower beds and little groves on the hills as you swipe along the trail.
     </div>
   </section>
   <section>${supplyIcon('fruit')}

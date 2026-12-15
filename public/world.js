@@ -322,6 +322,12 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
     toy.respond(answer || {catch:'catchBall',dance:'danceMove',hug:'head'}[move]);
   }
 
+  // Only actions that continue on the trail leave the bedroom. Dismissing
+  // the dialog with × or Escape leaves the visit underneath it intact.
+  function leaveCottages(dialog) {
+    dialog.close();
+    meadowView.closeBedroom();
+  }
   function openCottages(family,rename=false) {
     const dialog=meadowView && document.createElement('dialog');
     if (dialog) {
@@ -336,15 +342,15 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
       family,store,select:()=>meadowView?.select(),
       play() {
         if (!dialog) return navigate('world');
-        dialog.close();
+        leaveCottages(dialog);
         meadowView.select();
       },
       visit:dialog && ((slot,message)=>{
-        dialog.close();
+        leaveCottages(dialog);
         meadowView.visit(slot,message);
       }),
       walk:dialog && (index=>{
-        dialog.close();
+        leaveCottages(dialog);
         meadowView.walk(index);
       })
     });
@@ -555,7 +561,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
       }
     } else if ('machine' in d) {
       if (meadowView) {
-        button.closest('dialog').close();
+        leaveCottages(button.closest('dialog'));
         sync();
       } else navigate('world');
       meadowView.eggs();
@@ -603,7 +609,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
       toy.play('hello');
       previewChime(connection,'hatch');
       if (meadowView) {
-        button.closest('dialog').close();
+        leaveCottages(button.closest('dialog'));
         return meadowView.hatchStar();
       }
       residents=gardenFriends(state);
@@ -670,7 +676,10 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
   }
   function sync() {
     if (root.hidden) return;
-    if (meadowView) return meadowView.pause(document.hidden || !!document.querySelector('dialog[open]'));
+    if (meadowView) {
+      const blocked=document.hidden || !!document.querySelector('dialog[open]:not(.cottageDialog)');
+      return meadowView.pause(blocked,!!island.querySelector('.cottageDialog[open]'));
+    }
     if (document.hidden || document.querySelector('dialog[open]')) pause();
     else if (petting) return;
     else if (room) {
