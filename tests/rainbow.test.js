@@ -145,3 +145,17 @@ test('reduced motion gives the landing and party poses without a moving ride',()
   assert.equal(cues.length,end);
   assert.ok(members.every(m=>m.p.action==='idle'));
 });
+
+test('the slide and dance party take over from an outdoor routine',()=>{
+  for(const action of ['slide','dance']) {
+    const {members,ridge,run}=visit();
+    run(.95,false);
+    assert.ok(members[0].routine);
+    if(action==='slide')ridge.slide(0,1,false);
+    else ridge.dance(false);
+    assert.equal(members[0].routine,0);
+    run(2);
+    assert.equal(members[0].p.action,action==='slide'?'sliding':'dancing');
+    assert.equal(members[0].routine,0);
+  }
+});

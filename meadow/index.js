@@ -12,6 +12,7 @@ import { rainbowPiano } from './piano.js';
 import { theatre } from './theatre.js';
 import { rainbow } from './rainbow.js';
 import { company } from './company.js';
+import { together } from './together.js';
 import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
 import { library } from './library.js';
@@ -37,6 +38,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
   const sparkles=flightTrail(scene,camera);
   const kit=shapes();
   const group=company(cast.length,event);
+  const playPair=together(scene,kit);
   const {members,step,gather}=group;
   const ridge=rainbow(members,(kind,index)=>{
     if(kind==='landing') {
@@ -246,7 +248,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     syncSleep(counts);
     current=0;
     ({p,walk,greet,hold,launch}=members[0]);
-    if (door===undefined) focus(returning || hatch ? p.x : members[order.indexOf(-1)].p.x);
+    if (door===undefined) focus(p.x);
     if(building)cam=aim=arrival;
   }
   function syncSleep(counts) {
@@ -382,10 +384,11 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
   function hit(q,sleepers=false) {
     let distance=Infinity,index=-1;
     for (const [i,{p}] of members.entries()) {
+      const centre=actors[i].centre;
       const {sleep}=members[i];
-      if(sleepers ? sleep?.x===undefined : sleep || p.action==='sliding')continue;
-      const z=trail(p.x)+p.d;
-      const a=project(p.x,p.y,z), b=project(p.x,p.y+1.78,z);
+      if(!centre || (sleepers ? sleep?.x===undefined : sleep || p.action==='sliding'))continue;
+      const {x,y,z}=centre;
+      const a=project(x,y-.82,z), b=project(x,y+.96,z);
       const r=Math.max(26,(a.y-b.y)*.54);
       const gap=Math.hypot(q.x-b.x,q.y-(a.y+b.y)/2);
       if (gap<r && gap<distance) {index=i;distance=gap;}
@@ -466,7 +469,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     // Ears can extend beyond the body hit area. Give the visible tip a
     // small touch target without enlarging the target for a food drop.
     for(const [i,actor] of actors.entries()) {
-      if(members[i].sleep || members[i].p.action==='sliding')continue;
+      if(!actor.centre || members[i].sleep || members[i].p.action==='sliding')continue;
       if(Math.abs(members[i].p.x-cam)>depth*.38*camera.aspect+5)continue;
       for(const sign of [-1,1]) {
         const tip=actor.earPoint(sign,projected).project(camera);
@@ -741,7 +744,10 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       (Math.abs(cam-ridgeX)<4 || ridge.party || ridge.riding);
     ridge.step(dt,atRidge,reduced.matches,gesture || reaction || food.busy || travelling());
     // Substeps keep collisions stable when a frame runs late.
-    for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches);
+    const busy=!!(reaction || gesture?.drag || food.busy || travelling() || visits.target || visits.fishing.active);
+    for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches,busy);
+    if(inRoom() || reduced.matches || busy)group.separate();
+    const shared=playPair(group.pair,members,cast);
     if (follow) {
       velocity=0;
       aim=followAim(aim,p.x,w/scale(),members[current].destination);
@@ -772,6 +778,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     const night=stage.update(camera,dt,reading || reduced.matches);
     if (reading) {
       for (const actor of actors) actor.visible=false;
+      placeThoughts([],w,h,cast);
       shelves.read(camera);
       renderer.render(scene,camera);
       return;
@@ -828,7 +835,8 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
         const pose=ridge.pose(p,i,reduced.matches);
         if(pose.action==='sliding' && !reduced.matches)
           places.sparkle(projected.set(pose.x,pose.y+.23,trail(pose.x)+pose.d));
-        actors[i].pose(pose,reduced.matches,p.look || reduced.matches?0:interest,i===current,i===current?reaction:null);
+        actors[i].pose(pose,reduced.matches,p.look || reduced.matches?0:interest,i===current,
+          i===current?reaction:null,inRoom()?null:members[i],shared?.poses[i]);
       }
     }
     // A sleeping resident keeps their slot but never joins a group activity.
@@ -867,12 +875,12 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     // Anchor above the antenna in screen pixels, clear of ears and dragged fruit.
     anchors.length=members.length;
     for (const [i,{p,sleep}] of members.entries()) {
-      const show=!indoors && cast[i].pet && !p.offer &&
-        (p.action==='idle' || p.action==='walking' || sleep?.x!==undefined);
-      const point=show && project(p.x,p.y+(sleep?1.5:2.05),trail(p.x)+p.d);
+      const show=!indoors && !p.offer && (p.action==='idle' || p.action==='walking' || sleep?.x!==undefined);
+      const centre=show && actors[i].centre;
+      const point=centre && project(centre.x,sleep?p.y+1.5:centre.y+1.23,centre.z);
       anchors[i]=point && point.x>=0 && point.x<=w && point.y>=0 && point.y<=h ? point : null;
     }
-    placeThoughts(anchors,w,h,cast);
+    placeThoughts(anchors,w,h,cast,shared?.speech,group.pair);
     renderer.render(scene,camera);
   }
   const observer=new ResizeObserver(()=>{dirty=sizeDirty=true;});
@@ -953,6 +961,8 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
         members[i].walk(cam-2.65,.55,'errand');
       }
       for(const actor of actors)actor.visible=false;
+      group.separate();
+      playPair(null);
       course.start(id,actors[i]);
     },
     gamePoint(q){return course.point(q,w,h);},
@@ -992,6 +1002,8 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       if (gesture || stopped || paused || inRoom() || travelling() || food.busy) return false;
       if (part==='tail') tailPending=true;
       frameReaction();
+      members[current].stopRoutine();
+      members[current].due=Math.max(2,members[current].due);
       reaction={part,age:0,duration:part==='rock'||part==='heldTail'?1.8:1.2};
       return true;
     },
@@ -1016,6 +1028,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     setView(next){view=next;dirty=true;},
     inspect(button){
       focus(cam);
+      if(button)members[current].stopRoutine();
       profile.inspect(button,reduced.matches);
       if(!button && reduced.matches)positionCamera();
     },

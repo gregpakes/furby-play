@@ -60,13 +60,17 @@ These styles use existing recordings and lights. Some clips include a yawn or a 
 
 ### Explore World
 
-Open **World** and swipe sideways to explore eleven places from Windmill Hill to Rainbow Ridge. Up to six of your Furblings wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three Furblings playing, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
+Open **World** and swipe sideways to explore eleven places from Windmill Hill to Rainbow Ridge. Up to six of your Furblings wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three Furblings playing, Poppy or Splash can join as guests. Ripple takes the guest spot when your own Splash is playing. Guests play without joining your collection or earning stars.
 
 ![Pip, Poppy and Splash by the apple tree in World](docs/meadow-3d.webp)
 
 ![Phone view with Home and Connect Furby above the trail and the backpack at the bottom left](docs/world-phone.webp)
 
-Furblings from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
+All 24 Furblings have [distinct coats, crests and outfits](docs/furbling-looks.md). Nest siblings share an ear shape and a small gold star above their eyes. Tap a Furbling in **World** to find out who’s a baker, a magician or a lifeguard.
+
+Use **Call** to bring friends together, then give them a moment. Nearby Furblings play catch, copy each other’s dance moves and chat in speech bubbles. Watch who asks Pip to read aloud!
+
+Watch them between walks, too. Honey flips a pancake, Saffron spins and bows, and Pip sneaks in a page of reading. [Spot all 24 routines](docs/furbling-looks.md#what-to-watch-for-in-world) with motion enabled. You can pick up or feed a Furbling at any time during a routine.
 
 Every new family member adds a level to their cottage. The first builds a porch and garden, the second adds side rooms and the third raises towers with flags. Watch the scaffolding go up in **World**. The three upgrades take 1, 3 and 5 minutes. Work starts when you see the cottage on the trail or enter its bedroom. If several siblings hatch together, their upgrades run one after another, even while you’re away. Reunions and visits leave the level unchanged.
 

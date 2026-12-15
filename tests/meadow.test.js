@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Group,Vector3 } from 'three';
+import { meadowAppearance } from '../public/art.js';
 import { friend } from '../meadow/friend.js';
 import { shapes } from '../meadow/shapes.js';
 import {playground,gripHeight,trail,tree,pathFloor,bounds,orchardCap,pondSpring,cottages,doorstep,spur,pond} from '../meadow/trail.js';
@@ -191,7 +192,7 @@ test('all cottage paths reach their doors and return to the near grass without e
 test('the selected ear holds its position through swings on every coat and ear style',()=>{
   const kit=shapes(),tip=new Vector3(),hand=new Vector3();
   for(let style=0;style<6;style++){
-    const model=friend(new Group(),kit,{style,coat:'#83e9aa',accent:'#299876'});
+    const model=friend(new Group(),kit,meadowAppearance(style));
     for(const side of [-1,1]){
       const {p,hold,launch,play}=meadow();
       hold(0,2,side);
@@ -278,6 +279,26 @@ test('changing the group keeps ongoing actions with their friends and resizes th
   assert.equal(members[1].p.action,'idle');
 });
 
+test('calling out Splash leaves a separate spot for the new guest Ripple',()=>{
+  for (const quiet of [false,true]) {
+    const {members,regroup,step}=company(3,assert.fail,()=>.45);
+    const door=cottages[5];
+    // Pip stays out. Both the resident Splash and the guest Ripple are
+    // new to the cast, replacing Poppy and the visiting Splash.
+    regroup([0,-1,-1],door,quiet);
+    const [,splash,ripple]=members;
+    assert.equal(splash.destination,quiet?undefined:'arrive');
+    assert.equal(ripple.p.action,'idle');
+    for(let frame=0;frame<3*120;frame++){
+      const a=splash.p,b=ripple.p;
+      assert.ok(Math.hypot(a.x-b.x,trail(a.x)+a.d-trail(b.x)-b.d)>1.55);
+      step(1/120,quiet);
+    }
+    assert.equal(splash.p.action,'idle');
+    assert.equal(splash.p.x,door);
+  }
+});
+
 test('guests and returning friends get clear spots on a still trail',()=>{
   const {members,regroup}=company(3,assert.fail);
   const mochi=members[1];
@@ -308,5 +329,44 @@ test('a hatchling has its own place on a still trail, even after successive hatc
     const [baby,...others]=members;
     assert.equal(baby.p.x,bounds(baby.p.x));
     assert.ok(others.every(m=>Math.abs(m.p.x-baby.p.x)>1.8));
+  }
+});
+
+test('outdoor routines take turns, repeat between walks and give no rewards',()=>{
+  const events=[],starts=[],walking=new Set();
+  const {members,step,regroup}=company(3,kind=>events.push(kind),()=>.65);
+  for(let tick=0;tick<45*120;tick++) {
+    const before=members.map(m=>m.routine);
+    step(1/120,false);
+    members.forEach((m,i)=>{
+      if(m.routine && !before[i])starts.push({i,tick});
+      if(m.destination==='wander')walking.add(i);
+      if(m.routine)assert.equal(m.p.action,'idle');
+    });
+  }
+  for(const i of members.keys())assert.ok(starts.filter(s=>s.i===i).length>=2);
+  for(let j=1;j<starts.length;j++)assert.ok(starts[j].tick-starts[j-1].tick>=1.39*120);
+  assert.equal(walking.size,3);
+  assert.deepEqual(events,[]);
+  regroup([2,0,-1],undefined,false);
+  for(let tick=0;tick<600;tick++) {
+    step(1/120,true);
+    assert.ok(members.every(m=>!m.routine));
+  }
+  for(let tick=0;tick<1800 && !members[2].routine;tick++)step(1/120,false);
+  assert.ok(members[2].routine);
+});
+
+test('interruptions and reduced motion end a routine immediately',()=>{
+  for(const interrupt of [
+    m=>m.greet(),m=>m.feed(),m=>m.walk(1),m=>m.hold(0,2),m=>m.notice(1,1,true),
+    m=>m.step(.01,true),m=>{m.p.offer={look:1};m.step(.01);}
+  ]) {
+    const m=playground(()=>{});
+    assert.ok(m.perform());
+    m.step(.1);
+    assert.ok(m.routine>0);
+    interrupt(m);
+    assert.equal(m.routine,0);
   }
 });
