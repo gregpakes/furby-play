@@ -15,7 +15,7 @@ export function gait(name,step) {
       return {lean:.16*step,pitch:.08,ears:.2};
     case 'Saffron':case 'Marigold':case 'Snow':case 'Fin':
       return {pitch:-.18,foot:.15,ears:-.13,lean:-.09*step};
-    case 'Frost':case 'Lagoon':case 'Skye':case 'Splash':
+    case 'Frost':case 'Lagoon':case 'Ripple':case 'Skye':case 'Splash':
       return {lean:.24*step,pitch:.12,ears:.27,side:-.06*step};
     case 'Plum':case 'Pepper':case 'Sunny':case 'Maple':case 'Poppy':
       return {bounce:.115*step*step,ears:.22*step,lean:.11*step};
@@ -202,7 +202,7 @@ function rehearse(stage,{part,group,assemble,round,egg,box,cone,ring,star,leaf,s
         return {pitch:.16+.21*sniff,turn:.41,lean:-.23*sniff,blink:sniff,ears:.32*sniff,eyes:-.14};
       };
     }
-    case 'Lagoon': {
+    case 'Lagoon':case 'Ripple': {
       const bubbles=[bubble(),bubble(),bubble()];
       return (t,k)=>{
         bubbles.forEach((o,i)=>{

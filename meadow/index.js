@@ -317,9 +317,10 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
   function hit(q) {
     let distance=Infinity,index=-1;
     for (const [i,{p}] of members.entries()) {
-      if(p.action==='sliding')continue;
-      const z=trail(p.x)+p.d;
-      const a=project(p.x,p.y,z), b=project(p.x,p.y+1.78,z);
+      const centre=actors[i].centre;
+      if(!centre || p.action==='sliding')continue;
+      const {x,y,z}=centre;
+      const a=project(x,y-.82,z), b=project(x,y+.96,z);
       const r=Math.max(26,(a.y-b.y)*.54);
       const gap=Math.hypot(q.x-b.x,q.y-(a.y+b.y)/2);
       if (gap<r && gap<distance) {index=i;distance=gap;}
@@ -389,7 +390,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     // Ears can extend beyond the body hit area. Give the visible tip a
     // small touch target without enlarging the target for a food drop.
     for(const [i,actor] of actors.entries()) {
-      if(members[i].p.action==='sliding')continue;
+      if(!actor.centre || members[i].p.action==='sliding')continue;
       if(Math.abs(members[i].p.x-cam)>depth*.38*camera.aspect+5)continue;
       for(const sign of [-1,1]) {
         const tip=actor.earPoint(sign,projected).project(camera);
@@ -699,7 +700,8 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     // Anchor above the antenna in screen pixels, clear of ears and dragged fruit.
     for (const [i,{p}] of members.entries()) {
       const show=!indoors && cast[i].pet && !p.offer && (p.action==='idle' || p.action==='walking');
-      const point=show && project(p.x,p.y+2.05,trail(p.x)+p.d);
+      const centre=show && actors[i].centre;
+      const point=centre && project(centre.x,centre.y+1.23,centre.z);
       anchors[i]=point && point.x>=0 && point.x<=w && point.y>=0 && point.y<=h ? point : null;
     }
     anchors.length=members.length;

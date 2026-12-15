@@ -2,6 +2,12 @@ import { petArt, residentArt } from './art.js';
 import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
+  <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section>${petArt(17)}
+    <div><h4>Catch Skye mid-leap</h4>
+      In <b>World</b>, taps and thought bubbles now follow your Furbling’s jumps. When your own Splash is playing, look for Ripple in pink spots as a guest!
+    </div>
+  </section>
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${petArt(7)}
     <div><h4>Catch Honey flipping a pancake</h4>

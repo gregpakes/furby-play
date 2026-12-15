@@ -71,7 +71,12 @@ function players(state,previous=[]) {
   });
   // Day visitors keep a new meadow lively without adding pets to the save.
   if (cast.length<2) cast.push({name:'Poppy',identity:'Poppy',...looks.Mochi,style:1,crest:'flower',outfit:outfits.Saffron});
-  if (cast.length<3) cast.push({name:'Splash',identity:'Splash',...looks.Splash,style:2,outfit:outfits.Splash});
+  if (cast.length<3) {
+    // A resident keeps their identity after a rename. Also avoid confusing
+    // a different resident nicknamed Splash with the usual visitor.
+    const visitor=cast.some(m=>m.identity==='Splash' || m.name==='Splash')?'Ripple':'Splash';
+    cast.push({name:visitor,identity:visitor,...looks[visitor],style:2,outfit:outfits[visitor]});
+  }
   // Guests can finish a meal and flush during this visit, independently
   // of the shared Care save and of each other.
   for (const friend of cast) {

@@ -280,5 +280,11 @@ export function friend(scene,shapes,look) {
     }
   }
   const normal=new T.Vector3(),slope=new T.Vector3();
-  return {pose,earPoint,set visible(value) {character.visible=value;}};
+  return {
+    pose,earPoint,
+    // Use the last rendered position, including the sideways sway and lift
+    // of a routine. Hidden actors may still carry a pose from another room.
+    get centre(){return character.visible?root.position:null;},
+    set visible(value){character.visible=value;}
+  };
 }

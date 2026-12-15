@@ -35,5 +35,6 @@ export const looks={
 
   Ash:       look('#596481','#252239','#ff8152','#ffb12d','flames','crystal'),
   Peach:     look('#ffb58c','#d63b68','#ffe37a','#36ad92','flames','flame'),
+  Ripple:    look('#80e9ff','#2756a5','#ffadc8','#5837ac','spots','puffs'),
   Splash:    look('#389fff','#34379a','#5effea','#ff7c47','flames','fin')
 };

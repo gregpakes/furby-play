@@ -1367,3 +1367,59 @@ test('another tab can save during piano replay and the updated trail opens at Ra
     await expect(page.locator('.meadowRoute strong')).toHaveText('Rainbow Ridge');
   }
 });
+
+test('a resident Splash keeps the lifeguard spot after a rename',async({page})=>{
+  test.setTimeout(60000);
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({
+    play:{eggs:[6,6,6]},active:1,pets:[{kind:0},{kind:23,name:'Sandy'}]
+  })),worldKey);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow'),picker=view.locator('.meadowPick');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  await expect(picker).toHaveText('Sandy');
+  await page.keyboard.press('n');
+  await expect(picker).toHaveText('Pip');
+  await page.keyboard.press('n');
+  await expect(picker).toHaveText('Ripple · Guest');
+  await page.keyboard.press('n');
+  await page.keyboard.press('i');
+  await expect(view.locator('.friendType')).toHaveText('Lifeguard');
+  await expect(view.locator('.friendPanel h2')).toHaveText('Sandy');
+});
+
+test('Skye carries the thought bubble and tap target through a leap',async({page})=>{
+  test.setTimeout(90000);
+  await page.setViewportSize({width:960,height:600});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(key=>{
+    localStorage.setItem(key,JSON.stringify({
+      play:{eggs:[4,4,4]},active:1,pets:[{kind:0},{kind:17,food:20}]
+    }));
+    // Advance the trail in fixed steps and hold at the top of the first
+    // leap, even when software WebGL takes longer than a frame.
+    const raf=requestAnimationFrame;
+    window.trailTime=1000;
+    window.requestAnimationFrame=cb=>raf(()=>cb(window.trailTime));
+  },worldKey);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  const thought=view.getByRole('img',{name:/Skye/});
+  await expect(thought).toBeVisible();
+  const before=await thought.boundingBox();
+  await page.evaluate(async()=>{
+    await new Promise(requestAnimationFrame);
+    for(let i=0;i<19;i++){
+      window.trailTime+=100;
+      await new Promise(requestAnimationFrame);
+    }
+  });
+  const peak=await thought.boundingBox();
+  expect(before.y-peak.y).toBeGreaterThan(15);
+  // The raised antenna is above the standing tap circle.
+  await page.touchscreen.tap(480,354);
+  await expect(view.locator('.friendPanel h2')).toHaveText('Skye');
+  await expect(view.locator('.friendPanel')).toBeVisible();
+});

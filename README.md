@@ -60,7 +60,7 @@ These styles use existing recordings and lights. Some clips include a yawn or a 
 
 ### Explore World
 
-Open **World** and swipe sideways to explore eleven places from Windmill Hill to Rainbow Ridge. Up to six of your Furblings wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three Furblings playing, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
+Open **World** and swipe sideways to explore eleven places from Windmill Hill to Rainbow Ridge. Up to six of your Furblings wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three Furblings playing, Poppy or Splash can join as guests. Ripple takes the guest spot when your own Splash is playing. Guests play without joining your collection or earning stars.
 
 ![Pip, Poppy and Splash by the apple tree in World](docs/meadow-3d.webp)
 

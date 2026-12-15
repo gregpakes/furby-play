@@ -35,5 +35,6 @@ export const outfits={
 
   Ash:outfit('Inventor','It only smokes a little!','#1c6785','#ffb733',{hat:'pilot',wear:'overalls'}),
   Peach:outfit('Painter','You’ve got paint on you!','#df3253','#424caa',{hat:'beret',wear:'paint'}),
+  Ripple:outfit('Swimmer','Pop the bubbles!','#572d91','#ff5c91',{frames:'round',wear:'float'}),
   Splash:outfit('Lifeguard','No running by the pool!','#f53447','#ffec70',{hat:'visor',wear:'whistle'})
 };
