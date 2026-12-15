@@ -578,7 +578,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
     else if ('hatch' in d) {
       const before=gardenFriends(state);
       if (!hatch(state)) {
-        const news=button.closest('.cottages').querySelector('.visitNews');
+        const news=button.closest('.cottages')?.querySelector('.visitNews') ?? island.querySelector('.bubble');
         news.textContent=hatchWait;
         news.scrollIntoView({block:'nearest'});
         return;
