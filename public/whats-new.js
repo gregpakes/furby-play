@@ -18,6 +18,11 @@ export const updates = `
       In <b>World</b>, taps and thought bubbles now follow your Furbling’s jumps. When your own Splash is playing, look for Ripple in pink spots as a guest!
     </div>
   </section>
+  <section>${petArt(1)}
+    <div><h4>Stay cosy in your cottage</h4>
+      Open <b>Family</b> in a cottage and the music keeps playing. Tap <b>×</b> to go straight back to the same bedroom, even if you’re halfway through tucking someone in.
+    </div>
+  </section>
   <section>${petArt(0)}
     <div><h4>A little waddle</h4>
       Some Furblings stroll while others hurry along. Tap the path in <b>World</b> to see their little toe kicks and floppy ears.

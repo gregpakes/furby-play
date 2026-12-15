@@ -635,7 +635,9 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     outside.focus({preventScroll:true});
   }
   function closeBedroom(){
-    if(visitor)scene.leaveCottage(house);
+    if(bedroom.hidden)return;
+    // Family can change the selection while the visitor waits to be tucked in.
+    if(visitor)scene.leaveCottage(house,cast.findIndex(m=>m.pet===visitor));
     visitor=null;
     bedroom.hidden=true;
     root.classList.remove('atBedroom');
@@ -672,10 +674,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     goHome(selected,true);
   };
   outside.onclick=closeBedroom;
-  bedroom.querySelector('[data-family]').onclick=()=>{
-    closeBedroom();
-    openCottages(house);
-  };
+  bedroom.querySelector('[data-family]').onclick=()=>openCottages(house);
   function useBed(i) {
     const index=cast.findIndex(m=>m.pet?.kind===beds[i].kind);
     if(index<0)return;
@@ -831,7 +830,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     if (signal.aborted) return;
     finishLoading();
     clearTimeout(toast);
-    if(!bedroom.hidden)closeBedroom();
+    closeBedroom();
     if (atPiano) {keys.removeAttribute('style');piano.classList.remove('projected');}
     if (profile.active) profile.close();
     if (watching) movies(false);
@@ -969,8 +968,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   // when the module is cached. Start the download in parallel.
   const painted=new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   // Change the version when the interface between World and the cached
-  // renderer changes. Version 17 includes shared activities and the fruit inventory check.
-  Promise.all([import('./meadow.min.js?v=17'),painted]).then(([{start}])=>{
+  // renderer changes. Version 18 supports shared activities and tracks the bedroom visitor.
+  Promise.all([import('./meadow.min.js?v=18'),painted]).then(([{start}])=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
       startAtPiano:startAt==='piano',atPiano,openPiano,fitKeys,
@@ -1002,7 +1001,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     else say(notice.textContent,3600);
   }).catch(error=>{console.error(error);unavailable();});
   return {
-    openLibrary,openPiano,
+    openLibrary,openPiano,closeBedroom,
     pianoNote(i) {
       scene?.pianoNote(i);
       // Reduced motion redraws only on input. Release even a repeated key.
@@ -1076,7 +1075,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       if (move) return action(move);
       if (part && scene.react(part)) report(part,selected);
     },
-    pause(value) {
+    pause(blocked,cottagesOpen=false) {
+      const value=blocked || cottagesOpen;
       if (notice.textContent && notice.textContent!==lastNotice) say(notice.textContent,5500);
       lastNotice=notice.textContent;
       if (paused!==value) {
@@ -1095,7 +1095,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       clubs.fishing.pause(value);
       if(value)clubs.games.release();
       hatchery.pause(value);
-      sound.pause(value || !panel.hidden || watching || reading || atPiano);
+      // Family blocks bedroom controls but keeps the current tune playing.
+      sound.pause(blocked || (cottagesOpen && bedroom.hidden) || !panel.hidden || watching || reading || atPiano);
       scene?.pause(value || !panel.hidden);
     },
     stop(){
