@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import { families, friends, starCount } from '../public/progress.js';
-import { bathArt, meadowAppearance, petArt, residentArt, silhouette } from '../public/art.js';
+import { meadowAppearance, petArt, residentArt, silhouette } from '../public/art.js';
 import { friend } from '../meadow/friend.js';
 import { shapes } from '../meadow/shapes.js';
 import { playground } from '../meadow/trail.js';
@@ -111,8 +111,7 @@ test('all 24 signature outfits follow the resident and come off only for a bath'
     costumes.add([hat,frames,wear].join());
     const resident={kind,name:'Pip',clean:15};
     assert.match(residentArt(resident),/class="costume"/);
-    assert.match(bathArt(resident),/class="mud"/);
-    for(const hidden of [bathArt(resident),silhouette(kind),petArt(kind,true)])
+    for(const hidden of [silhouette(kind),petArt(kind,true)])
       assert.doesNotMatch(hidden,/class="costume"/);
     const scene=new T.Scene();
     const actor=friend(scene,kit,look);

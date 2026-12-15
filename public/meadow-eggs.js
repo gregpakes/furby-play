@@ -117,7 +117,7 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
         const name=state.pets[state.active].name;
         const reunion=before===state.pets.length;
         const award=reunion?'Reunion gift · +2 supplies':familyCount(state,family)===family.kinds.length?family.name+' complete!':family.name;
-        const resting=welcome();
+        const resting=welcome(reunion);
         show('welcome',(reunion?'Welcome back, ':'Welcome, ')+name+'! +'+earned+' ★ · '+award+resting,data);
         sound.cue('shine');
         toy.respond(['silverEgg','goldEgg','diamondEgg'][data.tier],signal);

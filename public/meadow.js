@@ -4,7 +4,8 @@ import { looks } from './looks.js';
 import { energyClock, fallAsleep, inBed, tired, wake } from './sleep.js';
 import { startBuilds, cottageLevel } from './cottage-levels.js';
 import { occupancy } from './cottages.js';
-import { careFor, gardenFriends, giveApple, homes, homeOf, nextMeterUpdate, refresh } from './progress.js';
+import { careFor, playTogether, favouritePal, gardenFriends, giveApple, homes, homeOf, nextMeterUpdate, refresh } from './progress.js';
+import { friendTraits } from './traits.js';
 import { meadowAppearance, residentArt } from './art.js';
 import { enableSound } from './sound.js';
 import { meadowSound } from './meadow-sound.js';
@@ -36,6 +37,11 @@ const trailActions={
 
 const speaker='<path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/>';
 const paths={
+  daily:'<rect x="3" y="5" width="18" height="16" rx="4" fill="#fff"/><path d="M7 3v5m10-5v5M8 14l3 3 6-6"/>',
+  stickers:'<path d="M3 7q0-4 4-4h10q4 0 4 4v7l-7 7H7q-4 0-4-4Zm11 14v-4q0-3 3-3h4" fill="#ffd561"/><path d="M8 9h.1m6 0h.1M9 13q2 2 4 0"/>',
+  catch:'<circle cx="12" cy="12" r="10" fill="#ff8eaa"/><path d="M2 12h20M8 3q9 9 0 18M16 3q-9 9 0 18" fill="#fff3ae"/>',
+  dance:'<path d="M9 17V5l12-3v12M9 9l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5" fill="#ffd86a"/><ellipse cx="18" cy="15" rx="3" ry="2.5" fill="#ffd86a"/>',
+  group:'<path d="M12 21C-8 7 8 0 12 8 16 0 32 7 12 21Z" fill="#ff82b5"/><path d="M1 13q4 4 8 0m14 0q-4 4-8 0"/>',
   sound:speaker+'<path d="M16 9q3 3 0 6m3-10q6 7 0 14"/>',
   muted:speaker+'<path d="m16 9 6 6m0-6-6 6"/>',
   piano:'<rect x="2" y="4" width="20" height="16" rx="2" fill="#fff9dd"/><path d="M7 4v16m5-16v16m5-16v16M7 5v7m10-7v7"/>',
@@ -85,7 +91,7 @@ function players(state,previous=[]) {
     cast.push({name:visitor,identity:visitor,...looks[visitor],style:2,outfit:outfits[visitor]});
   }
   // Guests can finish a meal and flush during this visit, independently
-  // of the shared Care save and of each other.
+  // of the World save and of each other.
   for (const friend of cast) {
     if (friend.slot!==undefined) continue;
     const guest=previous.find(m=>m.slot===undefined && m.name===friend.name);
@@ -95,7 +101,7 @@ function players(state,previous=[]) {
   return cast;
 }
 
-export function meadow(island,state,connection,persist,showMovies,light,{openCottages,showLibrary,showPiano,startAt,onReturnToTrail}) {
+export function meadow(island,state,connection,persist,showMovies,light,{openCottages,openJournal,ready,syncChat,showLibrary,showPiano,startAt,onReturnToTrail}) {
   let cast=players(state);
   island.innerHTML=`<section id="meadow" aria-label="World">
     <div class="meadowLoading" role="progressbar" aria-labelledby="loadingWorld">
@@ -124,8 +130,11 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       ${control('find','Find Furbling')}${control('call','Call everyone here')}
     </div>
     <!-- The Backpack copies the icons and labels and forwards clicks here. -->
-    <div hidden>${control('cottages','Cottages')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
+    <div hidden>${control('stickers','Stickers')}${control('daily','Daily goals')}
+      ${control('catch','Play catch')}${control('dance','Dance')}${control('group','Group hug')}
+      ${control('cottages','Cottages')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
     <p role="status"></p>
+    <div class="trailInvite"></div>
     <div class="trailGuide" hidden>
       <p aria-live="polite"></p>
       <button hidden></button>
@@ -167,7 +176,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <div class="friendCardWorld">
         <div class="friendHeading"><div><h2 id="friendName"></h2><span class="friendType"></span></div><b class="friendLevel"></b></div>
         <div class="friendStats"></div>
-        <div class="friendCare"><button data-pet-action="feed"><span></span><small></small></button><button data-pet-action="nap">Nap</button><button data-bedtime>🌙 Go to bed</button></div>
+        <div class="friendCare"><button data-pet-action="feed"><span></span><small></small></button><button data-pet-action="nap">Nap</button><button data-bedtime>🌙 Go to bed</button><button data-care-bag>Inventory</button></div>
         <div class="friendMoves"></div>
         <p class="friendTip" id="friendTip"></p>
       </div>
@@ -182,18 +191,19 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
         <button data-view="wide">Wide</button>
         <button data-view="far">Far</button>
       </fieldset>
-      <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with Furblings. Tap Home for Play &amp; care and Cloud saves.</p>
+      <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with Furblings. Choose Inventory for supplies and shortcuts to care stations. Open Daily goals or Stickers to see your progress. Find cloud saves on Home.</p>
       <p>Look for <b>Screen</b> and <b>Furby</b> tips as you play. On the trail, press the tongue to feed, pat the head for a hug, wiggle the antenna to bounce, or lift Furby to toss your Furbling.</p>
       <p>Swipe to explore. Each new family member adds a level to their cottage. New arrivals can use a sleeping bag until their bed is ready. Tap a cottage to see the bedroom. Choose Walk in, then Tuck in. Use Family to call Furblings out or send them home. Lift a Furbling by either ear and flick to throw.</p>
-      <p>Open Inventory in the Backpack. Pick a picture, then tap Use to give your Furbling one or Find more to visit its collection spot. Tap a Furbling or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
+      <p>In Inventory, tap a picture to see how your Furbling feels about it. Hearts mark favourites. Tap Use to give one or Find more to visit its collection spot. Tap a Furbling or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
       <p>Choose Go to bed for a walk home. Look for 💤 on the sign. At zero energy Furblings nap right on the trail. Everyone wakes up on their own.</p>
       <p>Try tickling your toy’s tummy or tilting it gently. Watch the Furbling with the golden ring!</p>
       <p>Tap the tree in Apple Orchard or drag an apple from a branch to a Furbling. Each apple uses 1 Fruit, even for guests. Open the Backpack for Hug and Bounce.</p>
       <p>Drag an apple into the basket, or tap the basket, dew flowers or crystals. Tap a bottle or jar for the other supply. Tap a wrapped gift to collect it.</p>
+      <p>Choose Play catch, Dance or Group hug in the Backpack to build friendships. See favourite playmates, learned dances and traits in Cottages. Try each Furbling’s special move three times.</p>
       <p>Tap a club or use Trips &amp; clubs in the Backpack to find one. Tap its sign for supplies, repairs and upgrades. Hold a Furbling over a club until the ring fills to play. For a helper trip, let go early and choose Send.</p>
       <p>Hold a Furbling over the open Fishing hut or the rod at Lily Pond until they cast. Tap the green float to hook a fish. Tap again when the fish is inside the green ring. Space or a tail pull works too. Catch three to win. Swipe away to leave.</p>
       <p>Hold to climb through the flying hoops and release to glide. In Diving, steer to pearls and dodge jellyfish. In Dance, tap the matching side as a star hits its pad.</p>
-      <p>Thought bubbles show what each Furbling needs. Try the Cleaning Station for a wash, tap a sleepy Furbling for Nap or give medicine or balm in Backpack → Inventory.</p>
+      <p>Thought bubbles show what each Furbling needs. Try the Cleaning Station for a wash, tap a sleepy Furbling for Nap or give medicine or balm in Inventory.</p>
       <p>At the Food Cannon, tap Apple and tap the red handle for a quick meal. With other treats, finish the game first.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furbling go, then flush to earn Egglets.</p>
       <p>Bounce from a mushroom into Lily Pond to earn Egglets. Tap the Egglet count to visit the Egg Machine. Spend ${eggCost} Egglets, lay the egg and tap the shell three times.</p>
@@ -265,7 +275,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   const trailTip=root.querySelector('.trailActions');
   function trailHints(){
     const moves=trailActions[root.querySelector('strong').textContent];
-    if(scene?.travelling)trailTip.hidden=true;
+    if(!scene || scene.travelling)trailTip.hidden=true;
     else if(moves)showActions(trailTip,connection,...moves);
   }
   showActions(root.querySelector('.filmActions'),connection,'Swipe to browse · tap a poster to play');
@@ -282,6 +292,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   }
   function store() {
     persist();
+    root.querySelector('output b').textContent=state.stars;
     showBalance();
   }
   showBalance();
@@ -314,6 +325,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     store();
     if(kind==='feed')clubs.nextStep();
   },sound,()=>scene,signal);
+  root.querySelector('[data-care-bag]').onclick=()=>openJournal('care');
   const counter=meadowCannon(root,state,connection,()=>{store();clubs.nextStep();},sound,light,()=>scene,signal);
   const loo=meadowToilet(root,state,connection,store,sound,(...args)=>scene.toilet(...args),signal);
   const clubs=meadowClubs(root,state,store,sound,()=>scene,say,signal);
@@ -381,7 +393,9 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   station.querySelector('[data-leave]').addEventListener('click',closeBath,{signal});
   switcher.addEventListener('click',()=>{scene.nextBather();openBath();},{signal});
   let pendingEggs=false;
-  function welcome(hatch) {
+  function welcome(hatch,reunion=false) {
+    const host=cast.find(m=>m.pet && !m.pet.away && m.slot!==state.active);
+    if(!reunion)profile.welcome(state.pets[state.active],host?.name);
     const resting=cast.find(m=>m.slot!==undefined && state.pets[m.slot].away);
     cast=players(state,cast);
     scene.regroup(cast,lights(),{hatch});
@@ -389,7 +403,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     root.querySelector('output b').textContent=state.stars;
     return resting ? ' '+resting.name+' went home to rest.' : '';
   }
-  const hatchery=meadowEggs(root,state,connection,store,sound,light,()=>scene,()=>welcome('nest'),()=>{
+  const hatchery=meadowEggs(root,state,connection,store,sound,light,()=>scene,reunion=>welcome('nest',reunion),()=>{
     const family=homeOf(state.pets[state.active]);
     openCottages(family,true);
   },signal);
@@ -558,7 +572,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   }
   const picker=root.querySelector('.meadowPick');
   function selectionChanged(i) {
-    if (selected!==i) {
+    const changed=selected!==i;
+    if (changed) {
       hint.textContent='';
       clubs.dismiss();
     }
@@ -572,6 +587,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       state.active=slot;
       store();
     }
+    if(changed)syncChat();
   }
   selectionChanged(0);
   const bedroom=root.querySelector('.bedroom');
@@ -689,7 +705,17 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   }
 
   const spend=energyClock();
+  let idle=0,free=false;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  for(const type of ['keydown','pointerdown'])window.addEventListener(type,()=>{idle=0;},{signal});
   function tick(){
+    const trail=onTrail();
+    if(free!==trail){
+      free=trail;
+      idle=0;
+      syncChat();
+    }
+    if(trail && !reduced.matches && ++idle===18)clubs.suggest(cast[selected]);
     if(!scene || paused || document.hidden || !panel.hidden)return;
     const now=Date.now();
     // Another care action can refresh an expired nap between ticks.
@@ -807,6 +833,41 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     if(hatchery.active)return hatchery.close(enter);
     enter();
   }
+  function onTrail() {
+    return !!scene && !paused && !watching && !reading && !atPiano && panel.hidden &&
+      bedroom.hidden && !profile.active && station.hidden && !counter.active && !loo.active &&
+      !hatchery.active && !clubs.games.active && !clubs.fishing.active && !clubs.target &&
+      !scene.travelling && !!cast[selected].pet && !cast[selected].pet.sleep;
+  }
+  function requireResident(){
+    const {pet}=cast[selected];
+    if(!pet)say('Choose one of your own Furblings first.');
+    else if(pet.sleep)say('Wake '+pet.name+' first.');
+    else return true;
+    return false;
+  }
+  function join(move,answer,styled){
+    if(!requireResident() || !scene || paused)return;
+    clubs.dismiss();
+    const leader=state.active;
+    const present=cast.filter((m,i)=>m.pet && !m.pet.sleep && scene.canJoin(i)).map(m=>m.slot);
+    const partner=favouritePal(state,leader,present).pal ?? present.find(i=>i!==leader);
+    const buddy=cast.findIndex((m,i)=>i!==selected && m.slot===partner && scene.canJoin(i));
+    if(!scene.playTogether(move,buddy))return;
+    playTogether(state,move,leader,partner,present);
+    store();
+    const {name,pet}=cast[selected];
+    const [trait]=friendTraits(pet);
+    const title=trait.earned && trait.id===move?trait.icon+' '+trait.name+'! ':'';
+    const line=move==='catch'?(buddy>=0?name+' and '+cast[buddy].name+' play catch!':name+' plays catch!'):
+      move==='dance'?name+' leads the dance!':'Group hug with '+name+'!';
+    say(styled || title+line,3400);
+    sound.cue(move==='dance'?'danceBeat':move==='catch'?'throw':'hug',selected);
+    if(!styled) {
+      light({catch:3,dance:7,hug:0}[move],signal);
+      connection.toy.respond(answer || {catch:'catchBall',dance:'danceMove',hug:'head'}[move],signal);
+    }
+  }
   function action(id) {
     if(atPiano || reading || loo.active || hatchery.active || !station.hidden || profile.active)return;
     if(counter.active)return;
@@ -814,6 +875,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     if (id==='sound') {sound.toggle();showSound();return;}
     if(id!=='clubs' && id!=='cycle')clubs.dismiss();
     if (id==='cottages') return openCottages();
+    if (id==='daily' || id==='stickers')return openJournal(id);
+    if (id==='group' || id==='catch' || id==='dance')return join(id==='group'?'hug':id);
     if (id==='machine')return visit(id);
     if (id==='restore' || id==='hide') {
       root.classList.toggle('meadowClear',id==='hide');
@@ -828,11 +891,17 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     scene.action(id==='heart'?'hug':id);
   }
   function unavailable() {
-    if (signal.aborted) return;
+    if (signal.aborted || root.querySelector('.noGraphics'))return;
     finishLoading();
     clearTimeout(toast);
     closeBedroom();
-    if (atPiano) {keys.removeAttribute('style');piano.classList.remove('projected');}
+    if (atPiano) hidePiano();
+    if (reading) {
+      reading=false;
+      root.inert=false;
+      showLibrary(false);
+    }
+    root.querySelector('.meadowBar').append(connect);
     if (profile.active) profile.close();
     if (watching) movies(false);
     if (counter.active) counter.close();
@@ -846,6 +915,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     scene=null;
     clearTimeout(meterTimer);
     delete root.dataset.ready;
+    trailTip.hidden=true;
     root.classList.remove('meadowClear');
     document.getElementById('worldMenu').close();
     root.querySelector('.houseSigns').hidden=true;
@@ -856,7 +926,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     root.querySelector('.meadowRoute').hidden=true;
     root.querySelector('[data-meadow=help]').hidden=true;
     root.querySelector('[data-meadow=movies]').hidden=true;
-    hint.textContent='World needs WebGL 2. Tap Home for Play & care or Games.';
+    for(const dialog of island.querySelectorAll('dialog[open]'))dialog.close();
+    root.querySelector('.trailInvite').replaceChildren();
+    root.insertAdjacentHTML('beforeend','<div class="noGraphics"><button data-page="world">Try again</button><button data-page="remote">Remote</button></div>');
+    hint.textContent='World couldn’t start. Check that WebGL 2 is available and try again.';
   }
   root.onclick=e=>{
     const house=e.target.closest('[data-cottage]');
@@ -876,11 +949,12 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     if(id) action(id);
   };
   window.addEventListener('keydown',e=>{
+    if (!scene && !reading && !atPiano)return;
     if (paused || e.metaKey || e.ctrlKey || e.altKey) return;
     if(!bedroom.hidden){if(e.key==='Escape')closeBedroom();return;}
     if (atPiano) {
       if (e.key==='Escape') closePiano();
-      else if (!e.repeat && /^[1-8]$/.test(e.key)) keys.children[Number(e.key)-1].click();
+      else if (scene && !e.repeat && /^[1-8]$/.test(e.key)) keys.children[Number(e.key)-1].click();
       return;
     }
     if (reading) {
@@ -995,19 +1069,44 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     balance.disabled=false;
     root.querySelector('#worldMenuButton').disabled=false;
     scene.pause(paused || !panel.hidden);
+    trailHints();
     if(reading)hint.textContent='';
     else if (pendingEggs) visit('machine');
     else say(notice.textContent,3600);
+    free=onTrail();
+    ready();
   }).catch(error=>{console.error(error);unavailable();});
   return {
-    openLibrary,openPiano,closeBedroom,
+    openLibrary,openPiano,closeBedroom,requireResident,
     get selectedPet(){return cast[selected].pet;},
-    restock:clubs.restock,
-    supplyUsed(){
+    get onTrail(){return onTrail();},
+    invite(node) {
+      const box=root.querySelector('.trailInvite');
+      box.replaceChildren(node);
+      return ()=>{if(box.contains(node))box.replaceChildren();};
+    },
+    accept(kind,answer,reply) {
+      if(!onTrail())return;
+      if(kind==='bath')return visit('bath');
+      if(kind!=='food')return join(kind,answer);
+      if(!canFeedApple())return;
+      careFor(state,'food');
       store();
-      root.querySelector('output b').textContent=state.stars;
-      selectionChanged(selected);
-      clubs.stockChanged();
+      clubs.nextStep();
+      connection.toy.respond(answer,signal);
+      say(reply);
+    },
+    trips(id){if(id)clubs.go(id);else clubs.find();},
+    travel(source,destination,item) {
+      if(profile.active)profile.close();
+      if(source)clubs.go(source,item);
+      else visit(destination);
+    },
+    cared(reply) {
+      store();
+      clubs.nextStep();
+      profile.cared(reply);
+      scene.redraw();
     },
     pianoNote(i) {
       scene?.pianoNote(i);
@@ -1025,7 +1124,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     },
     hatchStar() {
       const name=state.pets[state.active].name;
-      say('Welcome, '+name+'!'+welcome('star'),5000);
+      say('Welcome, '+name+'!'+welcome('star')+' Tap '+name+' to say hi!',5000);
     },
     select() {
       const i=cast.findIndex(m=>m.slot===state.active);
@@ -1058,8 +1157,13 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       say(message,5000);
     },
     get inActivity() { return atPiano || reading || !bedroom.hidden || clubs.games.active || clubs.fishing.active || profile.active || watching || counter.active || loo.active || hatchery.active || !station.hidden || !!scene?.travelling; },
-    touch(parts,antenna) {
+    touch(parts,antenna,styled) {
       if(paused || atPiano || reading || !bedroom.hidden || cast[selected].pet?.sleep)return;
+      if(styled){
+        if(parts.includes('head'))join('hug',null,styled);
+        else {careFor(state,'joy');store();say(styled);}
+        return;
+      }
       if(profile.active)return profile.touch(parts);
       if(!station.hidden)return bath?.touch(parts,antenna);
       if(counter.active)return counter.touch(parts);

@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fffaf0">
-  <title>Furby Play</title>
+  <title>Furby Play – Bring your Furby Connect back to life</title>
+  <meta name="description" content="Play Furby Connect World favourites in your browser. Watch Movie Theatre clips, hatch Furblings and play games with or without a 2016 Furby Connect.">
   <meta name="apple-mobile-web-app-title" content="Furby Play">
   <link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152.png">
   <link rel="apple-touch-icon" sizes="167x167" href="/apple-touch-icon-167.png">
@@ -17,12 +18,11 @@
   <link rel="stylesheet" href="personalities.css">
   <link rel="stylesheet" href="world.css">
   <link rel="stylesheet" href="meadow.css">
-  <link rel="stylesheet" href="petting.css">
-  <link rel="stylesheet" href="trips.css">
   <link rel="stylesheet" href="care.css">
   <link rel="stylesheet" href="cinema.css">
   <link rel="stylesheet" href="welcome.css">
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="remote.css">
   <script type="module" src="app.js"></script>
 </head>
 <body class="starting">
@@ -90,7 +90,7 @@
     </div>
     <button id="welcomeHelp" aria-haspopup="dialog" aria-controls="connectGuide"><span aria-hidden="true">?</span> How to connect</button>
     <div class="headerInfo">
-      <button id="whatsNewButton" aria-haspopup="dialog" aria-controls="whatsNew">
+      <button id="whatsNewButton" aria-label="What’s new" aria-haspopup="dialog" aria-controls="whatsNew">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3 2.3 6.7L19 12l-6.7 2.3L10 21l-2.3-6.7L1 12l6.7-2.3Z" fill="white"/><path d="M19 2v5m-2.5-2.5h5M20 17v4m-2-2h4"/></svg>
         What’s new
       </button>
@@ -105,20 +105,17 @@
       <span>Settings</span>
     </button>
   </header>
-  <div id="previewBanner" hidden>
-    <b>Screen preview</b> <span>Connect your toy to hear Furby talk and respond to touch.</span>
-    <button id="previewHelp" aria-haspopup="dialog" aria-controls="connectGuide">Show me how ›</button>
-  </div>
   <nav id="primary" aria-label="Main">
     <button data-page="home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 11 10-9 10 9m-18-1v11h6v-7h4v7h6V10"/></svg>Home</button>
-    <button data-page="remote" aria-label="Remote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6V3m-3 0h6M6 7h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4Zm0 7h4m-2-2v4m7-1h.1m2.9-3h.1"/></svg>Remote</button>
     <button data-page="world" aria-label="World"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2Q3 12 12 22 21 12 12 2Z"/></svg>World</button>
-    <button data-page="games" aria-label="Games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h8q4 0 5 6l1 6q0 5-6 0l-1-1H9l-1 1q-6 5-6 0l1-6q1-6 5-6Zm-2 6h4M8 9v4m7-1h.1m2.9-2h.1"/></svg>Games</button>
-    <button data-page="entertainment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l12-3v12M9 10l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Zm12-2a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Z"/></svg><span>Entertainment</span><span>Media</span></button>
-    <button data-page="library" aria-label="Library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Library</button>
+    <button data-page="remote" aria-label="Remote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6V3m-3 0h6M6 7h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4Zm0 7h4m-2-2v4m7-1h.1m2.9-3h.1"/></svg>Remote</button>
   </nav>
   <dialog id="worldMenu" aria-labelledby="worldMenuTitle">
-    <form method="dialog"><h2 id="worldMenuTitle">Backpack</h2><button aria-label="Close menu">×</button></form>
+    <form method="dialog">
+      <h2 id="worldMenuTitle">Backpack</h2>
+      <button type="button" data-shortcut="clubs">Trips &amp; clubs</button>
+      <button aria-label="Close menu">×</button>
+    </form>
     <div class="packControls" hidden>
       <div class="packRoute">
         <button data-shortcut="left"></button><b></b><button data-shortcut="right"></button>
@@ -135,37 +132,39 @@
       <button data-shortcut="help">Help</button>
       <button data-shortcut="piano">Piano</button>
       <button data-shortcut="library">Library</button>
-      <button data-shortcut="clubs">Trips &amp; clubs</button>
+      <button data-shortcut="daily">Daily goals</button>
+      <button data-shortcut="stickers">Stickers</button>
+      <button data-shortcut="catch">Play catch</button>
+      <button data-shortcut="dance">Dance</button>
+      <button data-shortcut="group">Group hug</button>
     </div>
   </dialog>
   <main>
     <div id="notice" role="status" hidden></div>
+    <div class="homeIntro">
+      <h2>Bring your Furby&nbsp;Connect back to life!</h2>
+      <p>Visit the <a href="#movies">Movie Theatre</a>, hatch Furblings and play games. <a href="#welcome">About Furby Play <span aria-hidden="true">›</span></a></p>
+    </div>
     <nav id="home" aria-label="Main menu" hidden>
       <button data-launch="world"><span>World</span></button>
       <button data-launch="remote"><span>Remote</span></button>
-      <button data-launch="music"><span>Music</span></button>
-      <button data-launch="movies"><span>Entertainment</span></button>
-      <button data-launch="games"><span>Games</span></button>
-      <button data-launch="library"><span>Library</span></button>
     </nav>
     <div class="homeExtras">
-      <button class="careShortcut" data-launch="play">
-        <img src="paw.svg" alt=""><span><b>Play &amp; care</b><small>Trips, Furblings and stickers</small></span>
-      </button>
       <button class="saveTip" aria-controls="backups" aria-haspopup="dialog"></button>
     </div>
     <section id="welcome" aria-labelledby="welcomeTitle">
       <div class="introduction">
         <div class="introCopy">
-          <h2 id="welcomeTitle">Play with your<br><em>Furby again!</em></h2>
-          <p>Miss Furby Connect World? We’re bringing back favourites from the original app. Pair your <strong>2016 Furby Connect</strong> toy over Bluetooth to play along.</p>
-          <div class="startChoices">
+          <h2 id="welcomeTitle" tabindex="-1">Bring your <em>Furby Connect</em> back to life!</h2>
+          <p>The <a href="#movies">Movie Theatre</a> is back with <strong>66 clips</strong> from Furby Connect World. Hatch Furblings and play games in your browser. Pair your <strong>2016 Furby Connect</strong> over Bluetooth to hear it sing and react.</p>
+          <div id="startChoices">
             <button id="getStarted" aria-haspopup="dialog" aria-controls="connectGuide">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l13 12-6 5V1l6 5L5 18"/></svg>
               <span>Connect my Furby</span>
             </button>
             <button id="explore">Explore without a Furby <span aria-hidden="true">›</span></button>
           </div>
+          <a id="welcomeHome" href="#home" hidden>Go to Home <span aria-hidden="true">›</span></a>
         </div>
         <div class="toyScene">
           <svg class="toySparkles" viewBox="0 0 500 400" aria-hidden="true">
@@ -182,39 +181,33 @@
           </div>
         </div>
       </div>
-      <h3>Remember these favourites?</h3>
+      <h3>How your Furby plays along</h3>
       <div class="favourites">
+        <div><img src="menu/movies.webp" alt=""><p><b>Movie Theatre</b>Pick a clip marked ♪ to hear Furby react.</p></div>
         <div><img src="launcher.svg" alt=""><p><b>Food Cannon</b>Launch a snack and listen to Furby munch.</p></div>
-        <div><span id="welcomeEgg"></span><p><b>Egg nest</b>Pat Furby’s head to hatch a new Furbling.</p></div>
+        <div><span id="welcomeEgg"></span><p><b>Egg Machine</b>Pat Furby’s head three times to hatch a Furbling.</p></div>
         <div><span id="welcomeFishing"></span><p><b>Fishing</b>Pull Furby’s tail to reel in a fish.</p></div>
       </div>
     </section>
     <p id="audioHelp" role="status" hidden>Audio couldn’t start. <button id="retrySound">Play sound</button></p>
     <section id="world" aria-label="Furby World" hidden></section>
     <div id="remote">
-      <div class="row" id="switcher">
-        <nav class="subnav" aria-label="Remote controls">
+      <section class="friend" aria-label="Furby">
+        <div id="words" aria-live="polite">Hi there!</div>
+        <svg class="pet" viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>
+        <button data-style-picker aria-haspopup="dialog" aria-controls="personalities">🎭 Personality</button>
+      </section>
+      <section class="handset" aria-label="Toy controls">
+        <button id="backGames" data-page="games" hidden>‹ All games</button>
+        <h2>Antenna light</h2>
+        <div id="palette" role="group" aria-label="Antenna colours"></div>
+        <nav id="switcher" class="subnav" aria-label="Remote controls">
           <button data-mode="play" aria-pressed="true">Reactions</button>
           <button data-mode="cafe" aria-pressed="false">Café</button>
           <button data-mode="care" aria-pressed="false">Routines</button>
         </nav>
-        <button id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l11-11 3 3L6 23zm8-8 3 3M5 3v6M2 6h6M19 1v6m-3-3h6M20 16v4m-2-2h4"/></svg>Surprise me</button>
-      </div>
-      <button id="backGames" data-page="games" hidden>‹ All games</button>
-      <section class="scene" aria-label="Furby and antenna controls">
-        <div class="friend">
-          <div id="words" aria-live="polite">Hi there!</div>
-          <svg class="pet" viewBox="0 0 410 365" aria-hidden="true"><use href="#singer"/></svg>
-        </div>
-        <div class="lights">
-          <h2>Antenna light</h2>
-          <div id="palette" role="group" aria-label="Antenna colours"></div>
-          <button data-style-picker aria-haspopup="dialog" aria-controls="personalities">🎭 Personality</button>
-        </div>
-      </section>
-      <section aria-label="Activities">
         <div id="actions"></div>
-        <p class="remoteHint">These buttons make Furby react. <button data-page="play">Care for a Furbling in Play ›</button></p>
+        <button id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l11-11 3 3L6 23zm8-8 3 3M5 3v6M2 6h6M19 1v6m-3-3h6M20 16v4m-2-2h4"/></svg>Surprise me</button>
         <div id="game" hidden>
           <div class="challenge">
             <div>
@@ -231,7 +224,6 @@
     <section id="piano" aria-label="Rainbow piano" hidden>
       <div class="pianoBar">
         <button id="leavePiano"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>World</button>
-        <button data-launch="entertainment">Songs</button>
       </div>
       <button id="stopSinging" hidden>Stop singing</button>
       <div class="tune">
@@ -243,7 +235,6 @@
     </section>
     <section id="entertainment" aria-label="Entertainment" hidden>
       <nav class="subnav" aria-label="Entertainment activities">
-        <button data-launch="music">Piano</button>
         <button data-mode="songs">Songs</button>
         <button data-mode="cinema" aria-controls="cinema"><svg aria-hidden="true"><use href="posters.svg#popcorn"/></svg>Movie Theatre</button>
       </nav>
@@ -335,6 +326,10 @@
       </section>
     </section>
   </main>
+  <div id="previewBanner" hidden>
+    <span>Connect your toy to hear Furby talk.</span>
+    <button id="previewHelp" aria-haspopup="dialog" aria-controls="connectGuide">Show me how</button>
+  </div>
   <footer>Unofficial fan project for Furby Connect. Independent of Hasbro.</footer>
   <dialog id="settings" aria-labelledby="settingsTitle">
     <div class="guide-head">
@@ -350,7 +345,7 @@
         </select>
       </label>
       <button id="help" aria-haspopup="dialog" aria-controls="connectGuide">How to connect</button>
-      <button id="revisit" hidden>Welcome screen</button>
+      <button id="revisit">Welcome screen</button>
       <button id="saveButton" aria-controls="backups" aria-haspopup="dialog">Save &amp; restore</button>
       <button aria-haspopup="dialog" aria-controls="whatsNew">What’s new</button>
       <button id="inside" aria-haspopup="dialog" aria-controls="theatre" hidden>Inside Furby</button>
@@ -475,7 +470,7 @@
         <div id="liveHelp" hidden>
           <label class="chatSetting">
             <span><b>Let Furby start conversations</b>
-              <small>Furby can say hello and ask for a snack, a cuddle or a game during quiet moments in Reactions and Play. Furby can also celebrate trip discoveries.</small>
+              <small>Furby can say hello and ask for a snack, a cuddle or a game during quiet moments in Reactions and World. Furby can also celebrate trip discoveries.</small>
               <small id="chatWarning" hidden>This choice only lasts until you reload.</small>
             </span>
             <input id="chatty" type="checkbox" role="switch" aria-label="Let Furby start conversations" autocomplete="off">

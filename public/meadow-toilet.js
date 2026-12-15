@@ -2,8 +2,8 @@ import { eggCost } from './egglets.js';
 import { careStep,recipes } from './progress.js';
 import { showActions } from './action-hints.js';
 
-// Both entrances use the same meal, pending surprise and egg inventory as
-// World → Care. Save each step before the animation, even on a quick exit.
+// The meal, pending surprise and egg inventory survive a reload.
+// Save each step before the animation, even on a quick exit.
 export function meadowToilet(root,state,connection,store,sound,setScene,signal) {
   const panel=root.querySelector('.meadowToilet');
   const exit=panel.querySelector('[data-leave]');

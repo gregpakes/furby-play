@@ -106,7 +106,7 @@ export function restore(data, now = Date.now()) {
   const state = {stars, pets, wins, today, style:restoreStyle(data?.style), furbish:restoreWords(data?.furbish), play, village:restoreVillage(data?.village,pets,now), garden:restoreGarden(data?.garden,pets.length), day:data?.day, days:integer(data?.days),
     active:Math.min(pets.length-1,integer(data?.active))};
   // Older saves counted nest eggs as stickers. Keep them as residents too,
-  // without displacing the player's chosen garden group.
+  // without displacing the player's group of active friends.
   for (let kind=starCount;kind<friends.length;kind++) {
     if (play.eggs[kind%3]>Math.floor((kind-starCount)/3) && !pets.some(p=>p.kind===kind)) {
       pets.push({...pet(kind,now),away:true});
@@ -524,15 +524,15 @@ export function favouritePal(state,i,candidates=state.pets.keys()) {
   return {pal,score,level:score>=12?'Best friends':score>=5?'Close pals':'Playmates'};
 }
 
-export function playTogether(state,move,leader,partner) {
+export function playTogether(state,move,leader,partner,participants=gardenFriends(state)) {
   refresh(state);
   const {pets,garden} = state;
   // Count the player's choice once for the selected friend, even if another
-  // friend is holding the ball. Autonomous garden play never calls this.
+  // friend is holding the ball. Autonomous trail play never calls this.
   const {moves} = pets[state.active];
   moves[move] = Math.min(9999,moves[move]+1);
   const group = move!=='catch';
-  for (const i of gardenFriends(state)) {
+  for (const i of participants) {
     if (!group && i!==leader && i!==partner) continue;
     const hugging = move==='hug' && i===state.active && need(pets[i])==='joy';
     pets[i].joy = clamp(pets[i].joy + (move==='hug'?15:6));

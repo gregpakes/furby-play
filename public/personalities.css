@@ -1,17 +1,3 @@
-#island [data-style-picker],#remote [data-style-picker]{
-  display:flex; gap:6px; align-items:center; justify-content:center;
-  font:600 clamp(16px,1.75vw,20px)/1.15 Fredoka,sans-serif; min-height:44px;
-  background:#f0e6ff; color:#5625a4; padding:6px 12px; border-radius:25px; box-shadow:0 3px #dfcff7
-}
-[data-style-picker]::after{content:'›';font-size:23px}
-#remote [data-style-picker]{width:100%;margin:16px auto 0}
-@media(min-width:741px){
- .lights:has([data-style-picker]:not([hidden])){padding:14px 16px}
- .lights:has([data-style-picker]:not([hidden])) #palette{margin:12px auto 0;max-width:clamp(234px,38vh,340px);gap:12px}
-}
-@media(max-height:730px) and (min-width:741px){
- .lights:has([data-style-picker]:not([hidden])) #palette{max-width:235px}
-}
 #personalities .guide-head{padding-bottom:6px}
 #personalities button{border-radius:22px;min-height:46px;padding:8px 15px;font-size:19px;color:#5526a8;background:#efe7ff}
 #personalities #closeStyles{font-size:26px;width:46px;padding:0}
@@ -49,9 +35,6 @@
  #styleHint,#styleDescription,#styleStatus{font-size:14px}
  #personalities .styleActions button{padding:6px 10px;font-size:17px}
  .styleActions{gap:8px}
-}
-@media(max-width:480px){
-  #words:not(:has(.invitation)){max-width:41%;white-space:normal;text-align:center;right:56%;font-size:16px}
 }
 @media(max-height:650px){
   #personalities .guide-head{padding-block:5px}

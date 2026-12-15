@@ -38,3 +38,19 @@ export const test = base.extend({
     await use(context);
   }
 });
+
+export async function worldReady(page) {
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  await page.locator('#meadow[data-ready=true]').waitFor({timeout:25000});
+}
+
+export async function enterWorld(page,route='world') {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/#'+route);
+  await worldReady(page);
+}
+
+export async function backpack(page,key) {
+  await page.locator('#worldMenuButton').tap();
+  await page.locator('[data-shortcut='+key+']').tap();
+}

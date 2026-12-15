@@ -1,23 +1,27 @@
 .starting > :is(header,nav,main,footer) {visibility:hidden}
 body:not(.welcoming) :is(#welcome,#welcomeHelp),
-.welcoming header > :not(.brand,#welcomeHelp),
+.welcoming header > :not(.brand,#welcomeHelp,#connect),
+.welcoming #welcomeHelp:not([hidden]) ~ #connect,
 .welcoming #primary,.welcoming main > :not(#welcome,#notice) {display:none}
 .brand small {display:block;font-size:12px;color:#736087;white-space:nowrap}
 .welcoming {padding-bottom:22px}
 .welcoming header {justify-content:space-between;margin-bottom:clamp(18px,3vh,32px)}
-.welcoming .brand small {font-size:15px}
+.welcoming .brand small {display:none}
 #welcomeHelp {gap:8px;border:2px solid #e3d7f7;min-height:46px;padding:0 17px;border-radius:28px;font-size:18px;color:#6734ca}
 #welcomeHelp span {background:#eee5ff;border-radius:50%;width:25px;line-height:25px}
 
 .introduction {display:grid;grid-template-columns:1fr 1fr;align-items:center;
   border-radius:42px;background:linear-gradient(115deg,#f1eaff 18%,#e5e4ff 58%,#c4f5ff);
   padding:3.5% 2.5% 3.5% 5%;box-shadow:0 6px #d9cdff}
-#welcomeTitle {font-size:clamp(42px,5.65vw,68px);line-height:1.02;letter-spacing:-.025em}
-#welcomeTitle em {font-style:normal;color:#753be8}
-.introCopy p {font-size:clamp(17px,1.75vw,21px);line-height:1.44;color:#53456e;font-weight:700;text-wrap:pretty;max-width:38ch;margin:20px 0 25px}
-.introCopy strong {font-weight:1000;color:var(--ink)}
-.startChoices {width:fit-content}
-#getStarted,#greet {background:var(--violet);color:white;gap:10px;padding:0 28px;min-height:58px;border-radius:40px;
+#welcome {scroll-margin-top:110px}
+#welcomeTitle {font-size:clamp(42px,5.25vw,64px);line-height:1;letter-spacing:-.025em}
+#welcomeTitle em {display:block;font-style:normal;color:#753be8}
+.introCopy p {font-size:clamp(17px,1.7vw,20px);line-height:1.4;color:#53456e;font-weight:700;text-wrap:pretty;max-width:42ch;margin:18px 0 22px}
+.introCopy strong {font-weight:1000;color:var(--ink);white-space:nowrap}
+.introCopy p a,.homeIntro a {color:#5824ad;font-weight:1000;text-underline-offset:3px;white-space:nowrap}
+#startChoices {width:fit-content}
+#welcomeHome {display:flex;align-items:center;width:fit-content;text-decoration:none;font:600 1rem Fredoka,sans-serif}
+#getStarted,#welcomeHome,#greet {background:var(--violet);color:white;gap:10px;padding:0 28px;min-height:58px;border-radius:40px;
   box-shadow:0 5px #5021b0,0 8px 16px #5d22b429;font-size:clamp(21px,2.1vw,26px)}
 #explore,#startPlay {font-size:18px;color:#5830ac;background:transparent;min-height:46px;margin:10px auto 0;gap:8px}
 #explore span {font-size:25px}
@@ -33,55 +37,50 @@ body:not(.welcoming) :is(#welcome,#welcomeHelp),
 .miniLights {width:33%;aspect-ratio:1;border-radius:22%;background:
   radial-gradient(circle at 30% 30%,#ff5797 17%,transparent 18%),radial-gradient(circle at 70% 30%,#ffbc27 17%,transparent 18%),
   radial-gradient(circle at 30% 70%,#4bda91 17%,transparent 18%),radial-gradient(circle at 70% 70%,#8a56f9 17%,white 18%)}
-#welcome h3 {text-align:center;font:600 clamp(24px,2.7vw,32px) Fredoka;margin:clamp(26px,4vh,45px) 0 18px}
-.favourites {display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+#welcome h3 {text-align:center;font:600 clamp(24px,2.7vw,32px) Fredoka;margin:clamp(24px,3.5vh,36px) 0 16px}
+.favourites {display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .favourites > div {display:flex;align-items:center;gap:5%;padding:6%;border-radius:26px;background:#ffe5eb}
-.favourites > div:nth-child(2) {background:#ffefbf}
+.favourites > div:first-child {background:#e7e0ff}
+.favourites > div:nth-child(3) {background:#ffefbf}
 .favourites > div:last-child {background:#d5f6f2}
 .favourites :is(img,span) {width:31%;flex:none;display:grid;justify-items:center}
 .favourites svg {width:100%}
 #welcomeEgg svg {width:62%;transform:rotate(10deg)}
-.favourites p {margin:0;font-size:clamp(15px,1.45vw,17px);font-weight:750;line-height:1.32}
-.favourites b {display:block;font:600 clamp(20px,2vw,24px) Fredoka;margin-bottom:5px}
+.favourites p {margin:0;font-size:clamp(15px,1.35vw,16px);font-weight:750;line-height:1.32}
+.favourites b {display:block;font:600 clamp(19px,1.8vw,22px) Fredoka;margin-bottom:5px}
 
 #firstPair img {width:84px;float:right;margin-left:8px}
 #firstHello {text-align:center;background:#fffaf1;width:min(94%,425px)}
 #firstHello svg {width:46%;margin:22px auto 10px}
 #firstHello p {font-size:18px}
 #greet {margin:auto;min-height:51px;font-size:21px}
-#previewBanner {display:flex;align-items:center;justify-content:center;gap:10px;border-radius:18px;background:#ffecb7;
-  margin:0 0 14px;padding:0 14px;font-size:15px;line-height:1.3}
-#previewBanner b {font-weight:1000}
-#previewHelp {background:transparent;color:#5928b3;font-size:17px;min-height:44px;white-space:nowrap}
 
-@media(max-width:950px) {
-  .favourites > div {flex-direction:column;text-align:center;padding:16px 10px;gap:10px}
-  .favourites :is(img,span) {width:90px;height:76px;align-items:center}
-  #previewBanner {font-size:14px;gap:6px}
-  #previewBanner b {white-space:nowrap}
-  body:not(.welcoming) .brand small {display:none}
+@media(max-width:1100px) {
+  .favourites {grid-template-columns:repeat(2,1fr)}
+  .favourites > div {padding:12px 5%}
+  .favourites :is(img,span) {width:24%;max-width:88px;height:76px;object-fit:contain;align-items:center}
 }
-@media(min-width:741px) and (max-height:800px) {
-  body:has(#previewBanner:not([hidden])) .scene {height:300px}
+@media(max-width:950px) {
+  body:not(.welcoming) .brand small {display:none}
 }
 @media(max-width:740px) {
   .brand {margin-right:auto}
-  .welcoming .brand small {font-size:clamp(10px,3vw,14px)}
   .welcoming h1 {font-size:clamp(23px,7vw,32px)}
   #welcomeHelp {font-size:15px;padding:0 10px;gap:4px}
   .introduction {grid-template-columns:1fr;justify-items:center;text-align:center;padding:18px 4% 10px;border-radius:30px}
   .introCopy {display:contents}
-  #welcomeTitle {font-size:clamp(34px,8.6vw,48px)}
-  .toyScene {grid-row:2;width:min(78%,34vh,300px)}
-  .introCopy p {font-size:clamp(16px,3.9vw,18px);margin:12px auto 16px;line-height:1.35}
-  #getStarted {min-height:50px;padding-inline:22px}
+  #welcomeTitle {font-size:clamp(34px,9.8vw,48px)}
+  .toyScene {grid-row:2;width:min(78%,30vh,300px)}
+  .introCopy p {font-size:clamp(16px,3.9vw,18px);margin:20px auto 16px;line-height:1.35}
+  #getStarted,#welcomeHome {min-height:50px;padding-inline:22px}
   #explore {font-size:16px}
+}
+@media(max-width:650px) {
   .favourites {grid-template-columns:1fr;gap:12px}
-  .favourites > div {text-align:left;flex-direction:row;padding:12px 5%;gap:5%}
-  .favourites :is(img,span) {width:24%;max-width:88px}
-  #previewBanner {display:grid;grid-template-columns:1fr auto;padding:8px 12px;gap:2px 6px}
-  #previewBanner span {grid-column:1}
-  #previewHelp {grid-area:1/2/3/3;font-size:15px;padding:0}
+}
+@media(max-width:740px) and (max-height:640px) {
+  .toyScene {width:24vh}
+  .introCopy p {margin:13px auto 12px}
 }
 @media(max-width:420px) {
   #welcomeHelp span {display:none}

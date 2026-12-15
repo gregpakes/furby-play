@@ -23,10 +23,31 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
   get('.friendMoves').innerHTML=moves.map((kind,i)=>
     `<button data-pet-action="${kind}"><span aria-hidden="true">${petReaction(kind).icon}</span>${labels[i]}</button>`).join('');
   let visitor,index,lifetime,paused=false;
+  const welcomes=new WeakMap();
+  const hearts=document.createElement('span');
+  hearts.className='welcomeHearts';
+  get('.friendStage').prepend(hearts);
+  function confidence(p) {
+    const greeting=welcomes.get(p);
+    hearts.hidden=!greeting;
+    if(!greeting)return;
+    hearts.textContent='♥'.repeat(greeting.count)+'♡'.repeat(3-greeting.count);
+    if(!greeting.count)bubble.textContent=greeting.host+' says hi! Pat, stroke or cuddle me.';
+    if(greeting.count===3){
+      bubble.textContent='Ready to play!';
+      welcomes.delete(p);
+      get('.suggested')?.classList.remove('suggested');
+    } else {
+      get('.suggested')?.classList.remove('suggested');
+      get('[data-pet-action='+['tap','stroke','cuddle'][greeting.count]+']').classList.add('suggested');
+    }
+  }
   function update() {
     if(!visitor)return;
     const p=visitor.pet;
     if(!p)return hints();
+    get('.friendType').textContent=visitor.outfit.role+(p.sick?' · Poorly':'');
+    get('[data-care-bag]').classList.toggle('urgent',p.sick);
     const {snack,item}=favouriteSnack(p);
     const count=state.village.bag[item];
     const full=!canUse(p,item);
@@ -63,6 +84,7 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
     target.setAttribute('aria-label','Pet '+friend.name);
     bubble.textContent=p?(need(p)?wish(p):friend.outfit.greeting):'Let’s play!';
     update();
+    confidence(p);
     scene().inspect(target);
     back.focus({preventScroll:true});
   }
@@ -105,6 +127,10 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
     scene().pet(kind);
     sound.cue(cue,index);
     bubble.textContent=message+(earned?' +'+earned+' ★':'');
+    if(welcomes.has(p) && moves.includes(kind)){
+      welcomes.get(p).count++;
+      confidence(p);
+    }
   }
   const cancel=listenForPetting(target,react,signal);
   function close() {
@@ -112,6 +138,7 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
     cancel();
     lifetime.abort();
     visitor=null;
+    get('.suggested')?.classList.remove('suggested');
     panel.hidden=true;
     root.classList.remove('meeting');
     scene().inspect(null);
@@ -132,7 +159,10 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
     if(kind)react(kind);
   },{signal});
   signal.addEventListener('abort',()=>lifetime?.abort(),{once:true});
-  return {open,close,update,get active(){return !!visitor;},
+  return {open,close,update,
+    welcome(p,host){welcomes.set(p,{host:host || 'Everyone',count:0});},
+    cared(reply){if(visitor){bubble.textContent=reply;update();}},
+    get active(){return !!visitor;},
     pause(value){paused=value;if(value)cancel();else update();},
     touch(parts){
       const kind=petTouch(parts);
