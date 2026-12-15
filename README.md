@@ -1,26 +1,32 @@
 # Furby Play
 
-[Open Furby Play](https://furby-play.com/) to watch clips from Furby Connect World, raise Furblings and play games in your browser. This unofficial fan project works with or without a **2016 Furby Connect**.
+**Your 2016 Furby Connect can play along again.** We’ve brought favourites from *Furby Connect World* back to life in a new 3D world. Furby Play is an unofficial fan project that runs in your browser. You don’t need the original app.
 
-- **Without a toy**, choose **Explore without a Furby**. In **Preview** you can [hatch your first two Furblings](#hatch-mochi-and-pebble), play the piano and practise Furbish.
-- **With a toy**, choose **Connect my Furby** for setup help. Pair over Bluetooth to hear Furby sing, pull its tail to reel in a fish or pat its head to hatch an egg. On iPad, [set up Safari with beacio](#use-it-on-an-ipad).
+[Open World](https://furby-play.com/#world) · [Movie Theatre](https://furby-play.com/#movies) · [Remote](https://furby-play.com/#remote) · [Connect on iPad](#use-it-on-an-ipad) · [World guide](#world-guide)
 
-| From [Home](https://furby-play.com/#home) | What you can do |
-| --- | --- |
-| [Movie Theatre](https://furby-play.com/#movies) | Watch 66 clips. Furby can react in time to 43 of them with the matching [movie packs](#movie-pack-library). |
-| [World](https://furby-play.com/#world) | Explore 11 places on the 3D trail, meet all 24 Furblings, repair four clubs and upgrade eight family cottages. |
-| [Remote](https://furby-play.com/#remote) | Pick an antenna colour, try reactions, offer pretend snacks and [choose a personality](#choose-a-personality). |
+## Furby World
 
-World, including the Library and piano, needs WebGL 2. You can open Remote and Movie Theatre without loading World.
+Meet Pip in **Apple Orchard**. Drag an apple from the tree for a snack, then drop Pip on the red mushroom for a ride all the way to **Lily Pond**. Connect Furby over Bluetooth and you can feed Pip by pressing the toy’s tongue or reel in a fish by pulling its tail.
 
-Your progress saves in this browser. To take your Furblings to another device, [download a save file or enable encrypted cloud saves](#save--restore).
+![Pip, Poppy and Splash in Apple Orchard with the Backpack at the bottom left and Egglets at the bottom right](docs/meadow-3d.webp)
 
-[Movie Theatre](#movie-theatre) · [World guide](#furby-world) · [Remote controls](#remote) · [Games](#games) · [Music](#entertainment) · [Furbish](#furbish-dictionary) · [Settings](#settings) · [Connection help](#if-furby-goes-quiet-or-disconnects) · [Local development](#local-development-and-tests)
+Swipe along the trail to explore 11 places, repair four clubs and meet all 24 Furblings. As families grow, you can build extra rooms in their eight cottages. When you come back, your Furblings remember their names, their friends and the dances they’ve learnt.
 
-## Movie Theatre
+- **With a toy**, [open Furby Play](https://furby-play.com/) and choose **Connect my Furby**. If you’re already in World, tap **Connect Furby** at the top right.
+- **Without a toy**, choose **Explore without a Furby**. You can play in **Preview**, [hatch Mochi and Pebble](#hatch-mochi-and-pebble) and save your progress in this browser.
 
-- **From Home**, tap [Movie Theatre](https://furby-play.com/#movies) above the World and Remote buttons. You can also open it from the [welcome screen](https://furby-play.com/#welcome) without pairing a toy.
+## Furby Connect World favourites
+
+Remember firing a chilli from the [Food Cannon](#food-cannon) and hearing Furby ask for help? We’ve got the toy and the game talking to each other again. Load **Chilli**, pull the red handle and wait for the prompt. Give Furby’s tail a gentle tug and listen to it spit the chilli out.
+
+Even the [Toilet](#toilet) is back. Lift Furby clear of the screen, squeeze its side to reveal a surprise and wiggle its antenna to flush. Take 10 Egglets to the [Egg Machine](#egg-machine), turn the crank and choose **Lay egg**. Pat Furby’s head three times and watch the shell crack on screen.
+
+### Movie Theatre
+
+You can watch **Grandma Drummer**, **Cake by the Ocean** and **Just Like Fire** with Furby again. Thanks to the [Furby-ReConnect archive](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN), we’ve brought back **66 original clips**. We’ve also restored the cues that let Furby react at just the right moment in **43 of them** with the matching [movie packs](#movie-pack-library).
+
 - **From World**, tap the TV on the trail or choose **Backpack → TV**. Your Furblings dance in front of the screen. Choose who comes along in **Backpack → Cottages**. Tap **World** to step back outside.
+- **From [Home](https://furby-play.com/#home)**, tap [Movie Theatre](https://furby-play.com/#movies) above the World and Remote buttons. You can also open it from the [welcome screen](https://furby-play.com/#welcome) without pairing a toy.
 
 ![Pip, Mochi and Pebble at the World Movie Theatre with All 66 clips selected and Furby packs above the posters](docs/meadow-theatre.webp)
 
@@ -41,7 +47,17 @@ In **World**, tap **Furby packs** above the posters to [add reactions](#movie-pa
 
 If Furby reconnects during a movie, the theatre checks the pack again and resumes at the next matching cue. If a clip fails to load, tap its poster to retry. Changing clips, leaving the theatre or switching apps stops playback and cancels pending downloads and reactions. A reaction that has already started on the toy may finish.
 
-## Hatch Mochi and Pebble
+## World guide
+
+[Open World](https://furby-play.com/#world) and tap the path to walk. The gold ring shows which Furbling you’re playing with. World, including the Library and piano, needs WebGL 2. You can open [Remote](#remote) and [Movie Theatre](#movie-theatre) without loading World.
+
+Your progress saves in this browser. To take your Furblings to another device, [download a save file or enable encrypted cloud saves](#save--restore).
+
+- **In World** · [Backpack](#backpack) · [Explore World](#explore-world) · [Club games](#club-games) · [Care](#care) · [Egg Machine](#egg-machine) · [Cottages](#cottages)
+- **More ways to play** · [Movie Theatre](#movie-theatre) · [Remote](#remote) · [Games](#games) · [Music](#entertainment) · [Furbish](#furbish-dictionary)
+- **Help** · [Settings](#settings) · [Connection help](#if-furby-goes-quiet-or-disconnects) · [Local development](#local-development-and-tests)
+
+### Hatch Mochi and Pebble
 
 On your first visit in **Preview**, help Pip finish a snack and discover a surprise. You’ll earn enough for both a star egg and a nest egg.
 
@@ -52,38 +68,6 @@ On your first visit in **Preview**, help Pip finish a snack and discover a surpr
 5. Choose **Play together** again. Tap the house above either new Furbling and choose **Start upgrade** to make room in their [cottage](#cottages) for free.
 
 ![Mochi, Pip and Pebble at the Egg Machine with house buttons above the two hatchlings](docs/hatchlings.webp)
-
-## Remote
-
-Open [Remote](https://furby-play.com/#remote), choose one of eight antenna colours, then tap a reaction or **Surprise me**. In Preview the picture and speech bubble respond. With a connected toy you can also hear Furby and see its antenna light up.
-
-| Activity | What to try |
-| --- | --- |
-| Reactions | Try Say hi, Tickle, Sing, Snack, Meow or Hiccup. |
-| Café | Pick one of six snacks and listen for a crunch, a slurp or even a pizza rap. |
-| Routines | Give Furby a pretend shower, brush its teeth, visit the toilet, cuddle, sing a lullaby or yawn. The lullaby leaves the toy awake. |
-
-The Café and Routines buttons play built-in reactions on the toy. To feed or wash a Furbling and save their progress, tap **World** to go straight to the [trail](#furby-world).
-
-Try a gentle tail pull or press the tongue with a finger. Look for **Toot!** or **Nom nom!** in the speech bubble. Release before trying again. Pet the head, tickle the tummy or side, or wiggle the antenna for other reactions.
-
-![Remote in Preview with antenna colours and the Reactions tab selected](docs/preview.png)
-
-### Choose a personality
-
-Open **Remote → Reactions → Personality** next to Furby. Pick **DJ**, **Princess**, **Ninja**, **Pirate**, **Cat** or **Popstar**. Tap **Preview** to hear a built-in dream and see the antenna colour on a connected toy. To save your choice, tap the button with its name, such as **Choose Pirate**. Closing the picker leaves your choice unchanged.
-
-Try **Say hi** in Reactions, then pat Furby’s head. Release it and tap the tummy within six seconds to find a surprise. The personality button gives a hint for the next one. Each personality has two surprises. You can repeat them, and **Default** restores the usual reactions while keeping your discoveries. Your choice and discoveries are part of Furby World saves.
-
-These styles use existing recordings and lights. Some clips include a yawn or a snore. The labels on screen describe the reaction and may differ from the words you hear. Automatic greetings follow **Let Furby start conversations**. The piano, game prompts and care activities keep their original controls. Switching cancels queued reactions. A sound already playing on Furby can finish.
-
-![Personality picker with Pirate ready to preview](docs/personalities.png)
-
-## Furby World
-
-Open [World](https://furby-play.com/#world) to meet Pip in **Apple Orchard**. Tap the path to walk or swipe sideways to explore. The gold ring shows which Furbling you’re playing with. You can tap **Connect Furby** at the top right at any time on the trail.
-
-![Pip, Poppy and Splash in Apple Orchard with the Backpack at the bottom left and Egglets at the bottom right](docs/meadow-3d.webp)
 
 ### Backpack
 
@@ -359,6 +343,32 @@ Local progress saves immediately. Cloud saves group changes until a three-second
 The browser generates a random 128-bit recovery code and derives separate keys for access and AES-GCM encryption. The Worker stores a hash of the access token, a revision number and encrypted snapshots in D1. The recovery code, Bluetooth identifiers and raw touch reports are excluded from uploads. The Worker checks revisions before writes, limits requests and rejects oversized snapshots.
 
 If you’re moving from an older version, the app copies your latest local World and its cloud link to save version 4. Reload older tabs before playing again. Existing recovery codes and downloaded files still work. After the first new upload, older versions can no longer overwrite or delete that backup.
+
+## Remote
+
+Open [Remote](https://furby-play.com/#remote), choose one of eight antenna colours, then tap a reaction or **Surprise me**. In Preview the picture and speech bubble respond. With a connected toy you can also hear Furby and see its antenna light up.
+
+| Activity | What to try |
+| --- | --- |
+| Reactions | Try Say hi, Tickle, Sing, Snack, Meow or Hiccup. |
+| Café | Pick one of six snacks and listen for a crunch, a slurp or even a pizza rap. |
+| Routines | Give Furby a pretend shower, brush its teeth, visit the toilet, cuddle, sing a lullaby or yawn. The lullaby leaves the toy awake. |
+
+The Café and Routines buttons play built-in reactions on the toy. To feed or wash a Furbling and save their progress, tap **World** to go straight to the [trail](#furby-world).
+
+Try a gentle tail pull or press the tongue with a finger. Look for **Toot!** or **Nom nom!** in the speech bubble. Release before trying again. Pet the head, tickle the tummy or side, or wiggle the antenna for other reactions.
+
+![Remote in Preview with antenna colours and the Reactions tab selected](docs/preview.png)
+
+### Choose a personality
+
+Open **Remote → Reactions → Personality** next to Furby. Pick **DJ**, **Princess**, **Ninja**, **Pirate**, **Cat** or **Popstar**. Tap **Preview** to hear a built-in dream and see the antenna colour on a connected toy. To save your choice, tap the button with its name, such as **Choose Pirate**. Closing the picker leaves your choice unchanged.
+
+Try **Say hi** in Reactions, then pat Furby’s head. Release it and tap the tummy within six seconds to find a surprise. The personality button gives a hint for the next one. Each personality has two surprises. You can repeat them, and **Default** restores the usual reactions while keeping your discoveries. Your choice and discoveries are part of Furby World saves.
+
+These styles use existing recordings and lights. Some clips include a yawn or a snore. The labels on screen describe the reaction and may differ from the words you hear. Automatic greetings follow **Let Furby start conversations**. The piano, game prompts and care activities keep their original controls. Switching cancels queued reactions. A sound already playing on Furby can finish.
+
+![Personality picker with Pirate ready to preview](docs/personalities.png)
 
 ## Games
 
