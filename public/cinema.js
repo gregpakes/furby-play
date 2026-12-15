@@ -1,8 +1,8 @@
+import { theatreMedia } from './theatre-media.js';
 import { friends } from './progress.js';
 import { crests } from './art.js';
 import { programmes, movies, newMovies, videoOnly } from './movie-library.js';
 
-const archive = 'https://raw.githubusercontent.com/Furby-ReConnect/Furby-Connect-World-CDN/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/';
 // Use media time so loading and buffering don't advance the performance.
 // Drop missed reactions rather than sending a burst after a seek or slow frame.
 export function followMovie(video, cues, react) {
@@ -256,8 +256,8 @@ export function cinema(connection,gardenFriends) {
     task.signal.addEventListener('abort',()=>clearTimeout(timeout),{once:true});
     let bytes;
     try {
-      // The archive serves octet-stream. Give Safari a verified MP4 blob.
-      const response = await fetch(archive+movie.file+'.mp4',{
+      // Give Safari a verified MP4 blob.
+      const response = await fetch(theatreMedia+movie.file+'.mp4',{
         signal:task.signal, credentials:'omit', redirect:'error', referrerPolicy:'no-referrer',
         integrity:'sha256-'+movie.hash
       });

@@ -1,3 +1,5 @@
+import { maxBuildTime } from './cottage-levels.js';
+import { restoreSleep, wake } from './sleep.js';
 import { earn, maxEggs } from './egglets.js';
 import { restoreVillage, places, specialty, supplies } from './village.js';
 import { restoreStyle } from './styles.js';
@@ -34,6 +36,13 @@ export const families = [
   });
   return {name,icon,kinds};
 });
+// The six star friends have beds too, without changing Nest rewards or egg order.
+export const homes=[...families,
+  {name:'Star Buds',icon:'⭐',kinds:[0,1,2]},
+  {name:'Sunbeams',icon:'☀️',kinds:[3,4,5]}
+];
+export const homeOf=p=>homes.findIndex(f=>f.kinds.includes(p.kind));
+
 // Stickers follow permanent kinds, including resting friends and older saves.
 export const familyCount = (state,family) => family.kinds.filter(kind=>state.pets.some(p=>p.kind===kind)).length;
 export const nextStar = state => state.pets.filter(p=>p.kind<starCount).length;
@@ -89,6 +98,10 @@ export function restore(data, now = Date.now()) {
       p.hugs = integer(saved.hugs);
       for (const move of gardenMoves) p.moves[move] = Math.min(9999,integer(saved.moves?.[move]));
       p.updated = Math.min(now, integer(saved.updated) || now);
+      restoreSleep(p,saved.sleep,now);
+      const until=saved.buildUntil;
+      if(kind!==0 && (until===0 || (Number.isSafeInteger(until) && until>now && until<=now+maxBuildTime)))
+        p.buildUntil=until;
       pets[i] = p;
     }
   }
@@ -104,7 +117,7 @@ export function restore(data, now = Date.now()) {
       state.garden.learned.push(0);
     }
   }
-  for (const i of gardenFriends(state).slice(6)) pets[i].away=true;
+  for (const i of gardenFriends(state).slice(6)) {wake(pets[i]);pets[i].away=true;}
   if (pets[state.active].away) {
     state.active = gardenFriends(state)[0] ?? state.active;
     pets[state.active].away = false;
@@ -159,6 +172,7 @@ export function refresh(state, now = Date.now()) {
   refreshDay(state,now);
   // Absences never cost a pet or stars. A long rest restores energy.
   for (const p of state.pets) {
+    if(p.sleep?.until<=now)wake(p);
     const hours = Math.floor((now - p.updated) / meterHour);
     if (hours < 1) continue;
     for (const k of ['food','joy']) p[k] = Math.max(Math.min(20,p[k]), p[k] - hours * 3);
@@ -172,9 +186,11 @@ export function refresh(state, now = Date.now()) {
 
 function welcome(state,kind) {
   let slot=state.pets.findIndex(p=>p.kind===kind);
+  // Leave a ready egg intact when every place is reserved for a nap.
+  if ((slot<0 || state.pets[slot].away) && !makeRoom(state)) return false;
   if (slot<0) {
     slot=state.pets.length;
-    state.pets.push({...pet(kind,Date.now()),away:true});
+    state.pets.push({...pet(kind,Date.now()),away:true,buildUntil:0});
     state.garden.learned.push(0);
   } else {
     // A reunion egg brings a gift even after the collection is complete.
@@ -182,15 +198,16 @@ function welcome(state,kind) {
     const bag=state.village.bag;
     bag[item]=Math.min(9999,bag[item]+2);
   }
-  if (state.pets[slot].away) toggleVisit(state,slot);
+  wake(state.pets[slot]);
+  state.pets[slot].away=false;
   state.active=slot;
+  return true;
 }
 
 export function hatch(state) {
   const kind=nextStar(state);
   if (kind>=starCount || state.stars<friends[kind][3]) return false;
-  welcome(state,kind);
-  return true;
+  return welcome(state,kind);
 }
 
 // Nest friends inherit their family's favourite snack and other tastes.
@@ -250,6 +267,7 @@ export function useSupply(state,item) {
 export function careFor(state, action, snack, index=state.active) {
   refresh(state);
   const pet=state.pets[index];
+  wake(pet);
   return applyCare(state,action,preference(pet,snack),pet);
 }
 
@@ -397,12 +415,15 @@ export function careStep(state, action) {
     state.stars++;
   } else if (action === 'lay' && p.ready && p.cracks < 0) {
     p.cracks = 0;
-  } else if (action === 'crack' && p.ready && p.cracks >= 0 && ++p.cracks === 3) {
+  } else if (action === 'crack' && p.ready && p.cracks >= 0) {
+    if (p.cracks<2) {
+      p.cracks++;
+      return 0;
+    }
     const tier = nextEgg(p);
+    if (!welcome(state,nextFamily(p).kinds[tier])) return 0;
     state.stars += tier + 1;
-    const kind=nextFamily(p).kinds[tier];
     p.eggs[tier]++;
-    welcome(state,kind);
     p.cracks = -1;
     p.ready--;
   }
@@ -430,19 +451,32 @@ export function gardenFriends(state) {
   return state.pets.flatMap((p,i)=>p.away ? [] : [i]);
 }
 
+function makeRoom(state) {
+  const present=gardenFriends(state);
+  if (present.length<6) return true;
+  // A nap may have finished while the cottage or egg screen was open.
+  refresh(state);
+  const awake=present.filter(i=>!state.pets[i].sleep);
+  const resting=awake.find(i=>i!==state.active) ?? awake[0];
+  if (resting===undefined) return false;
+  state.pets[resting].away=true;
+  return true;
+}
+
 export function toggleVisit(state,i) {
   const pet = state.pets[i];
-  if (!pet) return;
-  const present=gardenFriends(state);
-  if (pet.away && present.length>=6) {
-    state.pets[present.find(j=>j!==state.active)].away=true;
-  }
-  if (i===state.active) {
+  if (!pet) return false;
+  if (pet.away) {
+    if (!makeRoom(state)) return false;
+    if (state.pets[state.active].away) state.active=i;
+  } else if (i===state.active) {
     const next = gardenFriends(state).find(j=>j!==i);
-    if (next===undefined) return;
+    if (next===undefined) return false;
     state.active = next;
   }
+  wake(pet);
   pet.away = !pet.away;
+  return true;
 }
 
 export function favouritePal(state,i,candidates=state.pets.keys()) {

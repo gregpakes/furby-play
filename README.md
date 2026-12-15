@@ -68,7 +68,13 @@ Open **World** and swipe sideways to explore eleven places from Windmill Hill to
 
 Furblings from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
-Each cottage has a family sign showing how many Furblings are at home. Look for the lit window when someone is resting inside. Tap the cottage or its sign to meet the family. Choose **Walk up the hill** to visit the door while still playing, then wait for your Furbling to walk back or tap the grass to bring them back sooner.
+Every new family member adds a level to their cottage. The first builds a porch and garden, the second adds side rooms and the third raises towers with flags. Watch the scaffolding go up in **World**. The three upgrades take 1, 3 and 5 minutes. Work starts when you see the cottage on the trail or enter its bedroom. If several siblings hatch together, their upgrades run one after another, even while you’re away. Reunions and visits leave the level unchanged.
+
+Follow the family decorations along the trail. Look for the Wild Whiskers’ cat ears, the Royal Stars’ jewelled crown or the Moon Moths’ wings. Tap a cottage or its sign to zoom through the door into a matching bedroom. Every bedroom starts with one bed. The first upgrade adds cushioned stools and a moon window. The second brings a bookcase, a star rug and a dressing table with a mirror. The third adds plush toys and a canopy of star lights. The second and third upgrades each add a bed with a quilt in its owner’s colours. Look under the family name for the time left. New arrivals can sleep in matching sleeping bags while their beds are built. The six star Furblings live in **Star Buds** and **Sunbeams**. Choose **Family** for **Call out**, **Send home** and names. A lit window means someone is home. A purple sign with 💤 shows how many are asleep.
+
+**Bedtime** · Tap a Furbling or press **I**, then choose **Go to bed**. Your Furbling walks home and gets tucked in automatically. To do it yourself, tap their cottage, choose **Walk in** on their bed and then **Tuck in**. You can also choose your Furbling’s cottage in **Backpack → Cottages** and use **Walk up the hill**.
+
+Only your chosen resident spends Energy on the trail, one point per minute. Games also use Energy. At 25% they get sleepy. At zero they curl up where they are. Either way, a 45-second sleep restores all their Energy, even if you leave. They keep their spot in the group and come back out on their own. Tap **Wake up** on their bed to play sooner.
 
 Drag an apple from the tree into the basket to send a Furbling for fruit. You can also tap the basket, dew flowers or crystals. Tap a bottle or jar beside them for juice, shampoo or balm. When the timer finishes, tap the wrapped gift.
 
@@ -223,7 +229,7 @@ When an egg hatches, one of your Furblings welcomes the newcomer. Follow the pur
 ![Pip welcomes Mochi. Three empty hearts and a purple ring around Tap show where to start.](docs/welcome.png)
 
 - **Send home** gives a Furbling a break. If you send the selected Furbling home, another takes their place. At least one Furbling stays in **World**.
-- **Call out** returns a Furbling with their progress intact. When six Furblings are already playing, your chosen Furbling stays out. Of the other five, the one who joined your collection first goes home. Look for their name when the new Furbling arrives. Only active Furblings join group play and the [Movie Theatre](#movie-theatre) audience.
+- **Call out** returns a Furbling with their progress intact. When six Furblings are already playing, your chosen Furbling stays out. The earliest arrival among the other awake Furblings goes home first. Look for their name when the new Furbling arrives. Only active Furblings join group play and the [Movie Theatre](#movie-theatre) audience.
 - To rename a Furbling, call them out, tap their portrait, edit **Furbling name** and choose **Save & play**. You can also tap the name beside the egg in **Play** to open this screen.
 
 Open **Traits** for scout progress, favourite playmates and dances learned. Your save remembers which Furblings are away. A pair becomes **Close pals** after five shared turns and **Best friends** after twelve.
@@ -409,7 +415,7 @@ Open **World → Movie Theatre → Furby packs** or connect Furby and open **Set
 Furby chooses a free slot. There are two large slots (2 MB), six medium (1 MB) and six small (0.5 MB). TU002560 needs a large slot. Ten packs fit even the small slots. The rest need a medium or large slot. Incomplete copies and other files take up space too.
 
 1. Pick **Send to Furby** beside a pack (**Download** in Settings). Review the titles and the change to the active pack. Use fresh batteries and keep Furby close.
-2. Choose **Send & activate** (**Download & activate** in Settings). Leave Safari open and the iPad awake for several minutes. The app checks the file from GitHub, sends a new copy to Furby and verifies it before activation. Existing files stay on the toy.
+2. Choose **Send & activate** (**Download & activate** in Settings). Leave Safari open and the iPad awake for several minutes. The app checks the file from `media.furby-play.com`, sends a new copy to Furby and verifies it before activation. Existing files stay on the toy.
 3. Once the pack is active, tap **Try reactions** in World and pick a number. For a pack with video, you can also tap **Show clips** and pick a **♪** poster. In Settings, the numbered buttons appear after activation. Use **Activate** to switch to a stored pack without downloading it again.
 
 A cancelled transfer can leave a partial file. Check again before retrying. The app cannot erase packs or reclaim occupied slots. If Furby reports uncertain storage, reconnect and check again.
@@ -419,7 +425,7 @@ A cancelled transfer can leave a partial file. Check again before retrying. The 
 If Furby has a partial TU011010, no active pack and a free slot large enough, **Inside Furby** offers **Restore complete pack**. This experimental feature writes to Furby’s storage. Bluetooth tests use a simulated toy.
 
 1. Fit fresh batteries, connect in Safari and keep the iPad online. Allow several minutes.
-2. Tap **Restore complete pack** and read the warning. **Start restore** downloads the [archived pack](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/blob/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/tu011010.dlc) directly from GitHub, checks it against the partial file and sends a separate copy over Bluetooth.
+2. Tap **Restore complete pack** and read the warning. **Start restore** downloads the [archived pack](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/blob/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/tu011010.dlc) from `media.furby-play.com`, checks it against the partial file and sends a separate copy over Bluetooth.
 3. Keep Furby close and the tab visible with the screen awake. Wait for **verified and active** before trying a reaction. The original partial row can still appear under **Stored packs**.
 
 Stopping, switching apps or losing the connection may leave another partial file occupying a slot. Reconnect and tap **Check again**. If **Activate saved pack** appears, tap it and then **Activate pack** to use the complete copy without another transfer. The app cannot erase files or resume an interrupted transfer.
@@ -493,6 +499,14 @@ The Cloudflare build token needs permission to deploy the Worker and apply D1 mi
 
 The [Worker with static assets](https://developers.cloudflare.com/workers/static-assets/) redirects HTTP visits to HTTPS for Web Bluetooth. Keep the same hostname for everyday play. A different hostname has its own permissions and storage.
 
+### Movie Theatre storage
+
+The app and local worktrees fetch individual clips and packs from `media.furby-play.com`, a custom domain on the `furby-play-media` R2 bucket. The [media URL](public/theatre-media.js) includes the source catalogue revision. Keep MP4 and DLC files outside the repository, including `public/`. One backup directory outside all worktrees is enough. Builds and tests require no media downloads or R2 credentials.
+
+- Each revision contains lowercase filenames such as `grandmadrummer.mp4` and `tu011010.dlc`. Serve MP4s as `video/mp4` and packs as `application/octet-stream`. The [CORS policy](scripts/theatre-cors.json) allows credential-free reads from production and any local port. Leave the development `r2.dev` URL disabled.
+- For a new revision, verify the backup against [movie SHA-256 hashes](public/movie-library.js) and [pack hashes and sizes](public/pack-index.js). Upload the complete set under a new revision prefix. Retain previous revisions for existing sessions and rollback. Published objects use `Cache-Control: public, max-age=31536000, immutable`.
+- Verify the public responses, including CORS and hashes, before switching the URL and [content security policy](public/_headers) together in a PR. Test playback and the pack download from a local worktree. The Worker needs no R2 binding.
+
 ## Local development and tests
 
 Use Node.js 22.21 or later and npm.
@@ -516,7 +530,7 @@ The test suite runs Node tests and exercises the local Worker in Chromium and We
 
 Read [how the original Android activities worked](docs/original-activities.md) and [ideas for Furby Play](docs/feature-ideas.md).
 
-Thank you to **[Furby-ReConnect](https://github.com/Furby-ReConnect)** for preserving the **[Furby Connect World CDN](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN)**. Their archive supplies the Movie Theatre videos, the catalogues that tell us when Furby reacts and the 38 English packs available in **Furby packs** and **Inside Furby**.
+Thank you to **[Furby-ReConnect](https://github.com/Furby-ReConnect)** for preserving the **[Furby Connect World CDN](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN)**. Their archive is the source of the Movie Theatre videos, the catalogues that tell us when Furby reacts and the 38 English packs available in **Furby packs** and **Inside Furby**.
 
 The controller uses community documentation from [bluefluff](https://github.com/Jeija/bluefluff/tree/master/doc), including the [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md), and the [FurBLE](https://github.com/pdjstone/furby-web-bluetooth) example. It sends built-in actions, antenna colours, a keepalive, sensor controls, pack queries and selected reactions. Pack transfers are limited to the 38 verified English packs. It cannot install firmware or arbitrary files.
 

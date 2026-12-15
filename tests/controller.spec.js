@@ -1,3 +1,4 @@
+import { theatreMedia } from '../public/theatre-media.js';
 import { test, expect } from './fixtures.js';
 import { stops } from '../meadow/trail.js';
 
@@ -2305,7 +2306,7 @@ test('Inside Furby explains a partial TU011010 download and never plays or chang
 
 test('Inside Furby waits for explicit restore and rejects a bad file before any storage write',async({page})=>{
   let downloads=0;
-  await page.route('https://raw.githubusercontent.com/**/tu011010.dlc',route=>{
+  await page.route(theatreMedia+'tu011010.dlc',route=>{
     downloads++;
     return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},body:'incorrect file'});
   });
@@ -2423,7 +2424,7 @@ test('privacy preferences skip reporting without blocking Bluetooth play', async
   expect(await page.evaluate(() => localStorage.getItem('furby.countSeed'))).toBeNull();
 });
 
-// Give the real player a controllable media clock. No GitHub or codec
+// Give the real player a controllable media clock. No network or codec
 // dependency in CI. Bluetooth still uses the normal notification and write path.
 async function mockMovies(page) {
   await page.evaluate(()=>{
@@ -2471,7 +2472,7 @@ test('Movie Theatre previews clips on demand, retries and closes on navigation',
     await panel.locator('.posters button').nth(i%3).tap();
     await expect(panel.locator('video[controls][playsinline]')).toBeVisible();
     const [url,integrity] = await page.evaluate(()=>moviesRequested.at(-1));
-    expect(url.endsWith('/'+file+'.mp4')).toBe(true);
+    expect(url).toBe(theatreMedia+file+'.mp4');
     expect(integrity).toMatch(/^sha256-.{44}$/);
   }
   await page.evaluate(()=>{location.hash='';});
@@ -2598,7 +2599,7 @@ test('movie pack library shows space, checks downloads and confirms stored switc
   await page.clock.install();
   await mockBluetooth(page);
   let downloads=0;
-  await page.route('https://raw.githubusercontent.com/**/tu022140.dlc',route=>{
+  await page.route(theatreMedia+'tu022140.dlc',route=>{
     downloads++;
     return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},body:'bad pack'});
   });
@@ -2701,7 +2702,7 @@ test('World Movie Theatre previews packs, pairs, confirms sending and returns to
   await page.emulateMedia({reducedMotion:'reduce'});
   await installBluetooth(page);
   let downloads=0;
-  await page.route('https://raw.githubusercontent.com/**/tu022140.dlc',route=>{
+  await page.route(theatreMedia+'tu022140.dlc',route=>{
     downloads++;
     return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},body:'bad pack'});
   });

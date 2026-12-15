@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.js';
 import {worldKey} from '../public/progress.js';
+import {buildTime} from '../public/cottage-levels.js';
 
 test.use({viewport:{width:540,height:390},reducedMotion:'reduce'});
 
@@ -743,7 +744,7 @@ test('Cloud Hoppers stays tappable before reading What’s new',async({page})=>{
   await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
   const news=view.getByRole('button',{name:'What’s new'});
   const sign=view.getByRole('button',{name:/Cloud Hoppers/});
-  const cottage=page.locator('.cottageDialog');
+  const cottage=view.locator('.bedroom');
   // The cottage must remain tappable on both landscape phone sizes.
   for (const [width,height] of [[540,390],[480,320]]) {
     await page.setViewportSize({width,height});
@@ -774,9 +775,11 @@ test('cottage signs return after the Egg Machine and stay tappable below the con
   // Reduced motion can stop rendering here, before another input arrives.
   await expect(sign).toBeVisible();
   await sign.tap();
+  await view.locator('[data-family]').tap();
   await dialog.locator('[data-walk]').tap();
   await expect(dialog).toBeHidden();
   await sign.tap();
+  await view.locator('[data-family]').tap();
   await expect(dialog).toHaveAccessibleName(/Fire Fuzzies/);
 });
 
@@ -798,21 +801,31 @@ test('phone cottage signs, visits and a seventh player stay in sync with an exis
   const dialog=page.locator('.cottageDialog');
   const saved=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey);
   await expect(meadow).toHaveAttribute('data-ready','true',{timeout:20000});
-  await expect(sign).toBeInViewport({ratio:1});
   await expect(sign).toHaveAccessibleName(/Little Sprouts.*1 at home/);
   await expect(clouds).toContainText('0 at home');
-  await sign.press('Enter');
+  // A keyboard press does not wait for visibility. After a visit, wait for
+  // the next trail frame to project the sign before trying to focus it.
+  async function enterFamily(){
+    await expect(sign).toBeInViewport({ratio:1,timeout:15000});
+    await sign.press('Enter');
+    const family=meadow.locator('[data-family]');
+    await expect(family).toBeVisible();
+    await family.press('Enter');
+    await expect(dialog).toBeVisible();
+  }
+  await enterFamily();
   await expect(dialog).toHaveAccessibleName(/Little Sprouts.*1\/3/);
   await expect(dialog.locator('.missing')).toHaveCount(2);
   await dialog.locator('[data-walk]').press('Enter');
   await expect(dialog).toBeHidden();
   expect((await saved()).pets[6].away).toBe(true);
   await sign.tap();
+  await meadow.locator('[data-family]').tap();
   await dialog.getByRole('button',{name:'Call out · Pebble'}).tap();
   await expect(meadow.locator('[role=status]')).toContainText('Nimbus went home to rest');
   await expect(sign).toContainText('0 at home');
   await expect(clouds).toContainText('1 at home');
-  await sign.press('Enter');
+  await enterFamily();
   await dialog.locator('[data-friend="6"]').press('Enter');
   await expect(dialog.locator('input')).toBeFocused();
   await dialog.locator('input').fill('Pebbles');
@@ -826,6 +839,8 @@ test('phone cottage signs, visits and a seventh player stay in sync with an exis
   await expect(meadow.locator('.meadowPick')).toHaveText('Pebbles');
   // The 3D door itself opens the same controls as the keyboard sign.
   await meadow.locator('canvas').tap({position:{x:226,y:254}});
+  await expect(meadow.locator('[data-bed]')).toHaveCount(1);
+  await meadow.locator('[data-family]').tap();
   await dialog.getByRole('button',{name:'Send home · Pebbles'}).tap();
   await expect(sign).toContainText('1 at home');
   await expect(meadow.getByRole('img',{name:/Pebbles/})).toHaveCount(0);
@@ -1269,6 +1284,41 @@ test('a circular turn pays once, a cancelled turn costs nothing and Care can fin
   expect(await meal(page)).toMatchObject({egglets:3,ready:1,cracks:-1,eggs:[1,0,0]});
 });
 
+test('a new egg starts a timed cottage upgrade on the trail and beds work during the build',async({page})=>{
+  test.setTimeout(75000);
+  const panel=await eggMachine(page,{play:{ready:1,cracks:2,eggs:[1,0,0]}});
+  const now=await page.evaluate(()=>Date.now());
+  const time=ms=>page.evaluate(value=>{Date.now=()=>value;},now+ms);
+  await time(0);
+  await panel.locator('[data-nest]').tap();
+  await panel.locator('[data-shell]').tap();
+  await expect(panel).toContainText('Welcome, Honey!');
+  const deadline=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)).pets.find(p=>p.kind===7).buildUntil,worldKey);
+  expect(await deadline()).toBe(0);
+  const duration=buildTime(2);
+  await time(duration);
+  await panel.getByRole('button',{name:'Play together'}).tap();
+  const sign=page.locator('[data-cottage="0"]');
+  await expect(sign).toBeInViewport();
+  await expect(sign).toContainText('Building 2');
+  await expect.poll(deadline).toBe(now+2*duration);
+  await time(duration*1.5);
+  await expect(sign).toHaveCSS('--built','50%');
+  await sign.tap();
+  const room=page.locator('.bedroom');
+  await expect(room.locator('[data-bed]')).toHaveCount(1);
+  await expect(room.locator('[data-bedroll]')).toContainText('Honey');
+  await expect(room.locator('.roomBuild')).toHaveText('Level 2 · 1:30');
+  await time(2*duration);
+  await expect(room.locator('[data-bed]')).toHaveCount(2);
+  await expect(room.locator('[data-bedroll]')).toHaveCount(0);
+  await expect(room.locator('.roomBuild')).toBeHidden();
+  await expect(room).toContainText('Honey’s bed is ready!');
+  await page.keyboard.press('Escape');
+  await expect(sign).toContainText('Level 2');
+  await expect(sign).not.toHaveClass(/building/);
+});
+
 test('an existing shell hatches on the trail without funds and survives leaving the reveal',async({page})=>{
   test.setTimeout(90000);
   const errors=[];
@@ -1326,7 +1376,11 @@ test('star eggs, the Egg Machine and Furbling name stay in the same World',async
   await dialog.locator('[data-stars]').press('Enter');
   await dialog.locator('[data-hatch]').press('Enter');
   await expect(meadow.locator('.meadowPick')).toHaveText('Pepper');
-  await meadow.locator('[data-cottage="0"]').tap();
+  // A new hatch brings the camera to the family's construction site.
+  await expect(meadow.locator('[data-cottage="7"]')).toBeInViewport();
+  await expect(meadow.locator('[data-cottage="7"]')).toContainText('Building 3');
+  await shortcut(page,'cottages',true);
+  await dialog.locator('[data-house="0"]').tap();
   await expect(dialog.locator('.nestHint')).toContainText('2/3');
   await expect(dialog.locator('[data-tab=care],[data-room]')).toHaveCount(0);
   await dialog.locator('[data-machine]').tap();
