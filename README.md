@@ -2,7 +2,9 @@
 
 [Open Furby Play](https://furby-play.com/) to play with a 2016 Furby Connect or try the activities on screen in **Preview**. You can raise Furblings, earn stars, make music, watch movies and practise Furbish without pairing a toy. To hear Furby sing and respond to your touch, [connect it over Bluetooth](#use-it-on-an-ipad).
 
-On your first visit, tap **Connect my Furby** for setup help or **Explore without a Furby** to play on screen. Choosing **Explore without a Furby** also cancels any connection in progress. The browser remembers your choice. In Preview, use **Home → Settings → How to connect** for connection help or **Settings → Welcome screen** to revisit the introduction before pairing. Direct links to activities skip the introduction.
+On your first visit, tap **Connect my Furby** for setup help or **Explore without a Furby** to play on screen. Choosing **Explore without a Furby** also cancels any connection in progress. The browser remembers your choice. In Preview, use **Home → Settings → How to connect** for connection help. Direct links to activities skip the introduction.
+
+Tap **Movie Theatre** on the welcome screen or Home to [browse all 66 clips](https://furby-play.com/#movies) without pairing. Choose **Home → About Furby Play** or **Settings → Welcome screen** to [revisit the introduction](https://furby-play.com/#welcome), even with a Furby connected.
 
 Both welcome choices take you to the [main menu](https://furby-play.com/#home). Tap **World** to explore the 3D trail or **Remote** to use the toy controls straight away. Tap **World** on Remote to go straight to the trail, or **Home** to see both choices again. In **Settings → Start screen**, you can choose **Main menu**, **World** or **Remote** for future visits in this browser. Direct links always open the destination you picked.
 

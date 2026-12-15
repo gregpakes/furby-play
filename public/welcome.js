@@ -32,20 +32,16 @@ export function welcome(connection, playArea, help, lightBlue) {
   start.onchange = () => {
     try { localStorage.setItem(startKey,start.value); } catch { /* This visit only. */ }
   };
-  const previouslyPaired = connection.remembered;
-  const firstVisit = !location.hash && !visited && !savedWorld && !hasStart;
-  let showing = !connection.remembered && (firstVisit || location.hash === '#welcome');
+  let previouslyPaired = connection.remembered;
+  const showWelcome = () => location.hash === '#welcome' ||
+    (!location.hash && !visited && !savedWorld && !hasStart && !connection.remembered);
+  let showing = showWelcome();
 
   el('welcomeEgg').innerHTML = egg(1);
   el('welcomeFishing').innerHTML = landmark('fishing');
   el('welcomeHelp').onclick = el('previewHelp').onclick = help;
   el('getStarted').onclick = () => connection.busy ? connection.pause() : help();
-  el('revisit').onclick = () => {
-    showing = true;
-    display();
-    playArea.navigate('welcome');
-    el('getStarted').focus();
-  };
+  el('revisit').onclick = () => { location.hash = 'welcome'; };
   el('explore').onclick = () => {
     if (connection.busy) connection.pause();
     leave('preview');
@@ -53,9 +49,10 @@ export function welcome(connection, playArea, help, lightBlue) {
     el('home').querySelector('button').focus({preventScroll:true});
   };
   window.addEventListener('hashchange', () => {
-    showing = location.hash === '#welcome' && !connection.remembered;
+    showing = showWelcome();
     display();
     playArea.route();
+    if (showing) el('welcomeTitle').focus({preventScroll:true});
   });
 
   function leave(choice) {
@@ -73,7 +70,9 @@ export function welcome(connection, playArea, help, lightBlue) {
   function display() {
     document.body.classList.toggle('welcoming', showing);
     el('previewBanner').hidden = showing || connection.busy || connection.state === 'connected';
-    el('revisit').hidden = connection.remembered || connection.busy;
+    el('startChoices').hidden = connection.remembered;
+    el('welcomeHome').hidden = !connection.remembered;
+    el('welcomeHelp').hidden = connection.remembered;
     el('getStarted').querySelector('span').textContent = connection.busy ? 'Cancel connection' : 'Connect my Furby';
     el('welcomeHelp').disabled = connection.busy;
   }
@@ -94,9 +93,14 @@ export function welcome(connection, playArea, help, lightBlue) {
   document.body.classList.remove('starting');
   return () => {
     if (connection.state === 'connected') {
-      if (!previouslyPaired && visited !== 'connected') playArea.offerFirstHello();
-      leave('connected');
+      // Only a new pairing completes onboarding. Reconnecting in the
+      // background must leave an explicitly opened welcome page in place.
+      if (!previouslyPaired) {
+        if (visited !== 'connected') playArea.offerFirstHello();
+        leave('connected');
+      }
     } else if (hello.open) hello.close();
+    previouslyPaired = connection.remembered;
     display();
   };
 }

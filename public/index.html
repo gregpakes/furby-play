@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fffaf0">
-  <title>Furby Play</title>
+  <title>Furby Play – Bring your Furby Connect back to life</title>
+  <meta name="description" content="Play Furby Connect World favourites in your browser. Watch Movie Theatre clips, hatch Furblings and play games with or without a 2016 Furby Connect.">
   <meta name="apple-mobile-web-app-title" content="Furby Play">
   <link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152.png">
   <link rel="apple-touch-icon" sizes="167x167" href="/apple-touch-icon-167.png">
@@ -146,6 +147,10 @@
   </dialog>
   <main>
     <div id="notice" role="status" hidden></div>
+    <div class="homeIntro">
+      <h2>Bring your Furby&nbsp;Connect back to life!</h2>
+      <p>Visit the <a href="#movies">Movie Theatre</a>, hatch Furblings and play games. <a href="#welcome">About Furby Play <span aria-hidden="true">›</span></a></p>
+    </div>
     <nav id="home" aria-label="Main menu" hidden>
       <button data-launch="world"><span>World</span></button>
       <button data-launch="remote"><span>Remote</span></button>
@@ -156,15 +161,16 @@
     <section id="welcome" aria-labelledby="welcomeTitle">
       <div class="introduction">
         <div class="introCopy">
-          <h2 id="welcomeTitle">Play with your<br><em>Furby again!</em></h2>
-          <p>Miss Furby Connect World? We’re bringing back favourites from the original app. Pair your <strong>2016 Furby Connect</strong> toy over Bluetooth to play along.</p>
-          <div class="startChoices">
+          <h2 id="welcomeTitle" tabindex="-1">Bring your <em>Furby Connect</em> back to life!</h2>
+          <p>The <a href="#movies">Movie Theatre</a> is back with <strong>66 clips</strong> from Furby Connect World. Hatch Furblings and play games in your browser. Pair your <strong>2016 Furby Connect</strong> over Bluetooth to hear it sing and react.</p>
+          <div id="startChoices">
             <button id="getStarted" aria-haspopup="dialog" aria-controls="connectGuide">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l13 12-6 5V1l6 5L5 18"/></svg>
               <span>Connect my Furby</span>
             </button>
             <button id="explore">Explore without a Furby <span aria-hidden="true">›</span></button>
           </div>
+          <a id="welcomeHome" href="#home" hidden>Go to Home <span aria-hidden="true">›</span></a>
         </div>
         <div class="toyScene">
           <svg class="toySparkles" viewBox="0 0 500 400" aria-hidden="true">
@@ -181,10 +187,11 @@
           </div>
         </div>
       </div>
-      <h3>Remember these favourites?</h3>
+      <h3>How your Furby plays along</h3>
       <div class="favourites">
+        <div><img src="menu/movies.webp" alt=""><p><b>Movie Theatre</b>Pick a clip marked ♪ to hear Furby react.</p></div>
         <div><img src="launcher.svg" alt=""><p><b>Food Cannon</b>Launch a snack and listen to Furby munch.</p></div>
-        <div><span id="welcomeEgg"></span><p><b>Egg Machine</b>Pat Furby’s head to hatch a new Furbling.</p></div>
+        <div><span id="welcomeEgg"></span><p><b>Egg Machine</b>Pat Furby’s head three times to hatch a Furbling.</p></div>
         <div><span id="welcomeFishing"></span><p><b>Fishing</b>Pull Furby’s tail to reel in a fish.</p></div>
       </div>
     </section>
@@ -344,7 +351,7 @@
         </select>
       </label>
       <button id="help" aria-haspopup="dialog" aria-controls="connectGuide">How to connect</button>
-      <button id="revisit" hidden>Welcome screen</button>
+      <button id="revisit">Welcome screen</button>
       <button id="saveButton" aria-controls="backups" aria-haspopup="dialog">Save &amp; restore</button>
       <button aria-haspopup="dialog" aria-controls="whatsNew">What’s new</button>
       <button id="inside" aria-haspopup="dialog" aria-controls="theatre" hidden>Inside Furby</button>
