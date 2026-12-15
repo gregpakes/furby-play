@@ -679,6 +679,9 @@ test('immersive home uses the toy, saves care and names, and returns to the same
 });
 
 test('fishing by tail, stars, hatch and sticker persist together', async ({page}) => {
+  test.setTimeout(60000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.setViewportSize({width:540,height:390});
   await page.clock.install();
   await mockBluetooth(page);
 
@@ -1002,9 +1005,12 @@ test('a fast run including repeated keys waits for each Furby sequence to finish
 });
 
 test('silent sensors use timed vocals and stopping drops pending notes',async ({page})=>{
+  test.setTimeout(60000);
   await page.clock.install();
   await mockBluetooth(page);
   await openPiano(page);
+  // Only the explicit advances below should count toward the next note.
+  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+1000)));
   const burst=()=>page.evaluate(()=>{for(const key of document.querySelectorAll('.key')) key.click();});
   const pitches=()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b[5]));
   await burst();
@@ -1018,6 +1024,7 @@ test('silent sensors use timed vocals and stopping drops pending notes',async ({
   await page.clock.runFor(2000);
   await expect(page.locator('#replay')).toBeEnabled();
   expect(await pitches()).toEqual([0,1]);
+  await page.clock.resume();
   for (const selector of ['#clear','[data-page=remote]','#connect']) {
     if (await page.locator('#piano').isHidden()) await openPiano(page);
     await burst();

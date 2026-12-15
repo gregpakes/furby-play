@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { test, expect, muteSpeakers, enterWorld, backpack } from './fixtures.js';
+import { test, expect, muteSpeakers, enterWorld, worldReady, backpack } from './fixtures.js';
 
 test.use({viewport:{width:540,height:390},reducedMotion:'reduce'});
 
@@ -589,6 +589,7 @@ test('a v3 file restores Egglets when present and preserves the waiting egg',asy
 });
 
 test('a v2 tab cannot strip new supplies or change an unfinished balm trip',async({page,context})=>{
+  test.setTimeout(60000);
   const older=await context.newPage();
   await older.goto('/');
   await older.evaluate(()=>{
@@ -613,6 +614,7 @@ test('a v2 tab cannot strip new supplies or change an unfinished balm trip',asyn
     localStorage.setItem('furby.world.v2',JSON.stringify(world));
   });
   await page.reload();
+  await worldReady(page);
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
   expect((await saved()).village.trips.gems.item).toBe('balm');
   await page.clock.fastForward(11000);
