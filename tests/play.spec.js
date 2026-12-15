@@ -26,7 +26,7 @@ test('a gathering trip unlocks a club, a win can still be played and a scout can
   await expect(page.locator('.news')).toContainText('Needs medicine');
   await expect(page.locator('#stars')).toContainText('2');
   await tap('.worldTabs [data-tab=play]');
-  await tap('[data-find]');
+  await tap('[data-restock=medicine]');
   await expect(page.locator('[data-place=gems]')).toHaveAttribute('aria-pressed','true');
   await tap('[data-task=send]');
   await page.clock.fastForward(9000);
@@ -34,6 +34,7 @@ test('a gathering trip unlocks a club, a win can still be played and a scout can
   await tap('.worldTabs [data-tab=play]');
   await tap('[data-use=medicine]');
   await expect(page.locator('.bubble')).toHaveText('All better!');
+  await tap('[data-supply=fruit]');
   await tap('[data-use=fruit]');
   await expect(page.locator('.meters progress').first()).toHaveAttribute('value','100');
   await page.locator('.worldTabs [data-tab=trips]').tap();
@@ -490,7 +491,7 @@ test('friends show their own needs and greet returning residents',async({page})=
   await page.clock.fastForward(11500);
   await page.locator('[data-choose="0"]').tap();
   await expect(page.locator('.requested')).toHaveText(/Feed/);
-  for (const [i,label] of [[1,'Wash'],[2,'Nap'],[3,'Find medicine']]) {
+  for (const [i,label] of [[1,'Wash'],[2,'Nap'],[3,'Find more']]) {
     await page.locator('[data-pal="'+i+'"]').tap();
     await expect(page.locator('.requested')).toContainText(label);
   }
@@ -536,7 +537,7 @@ test('Caring and Music lover react differently in Play without changing progress
   await expect(page.locator('#traitNews')).toBeEmpty();
   expect(await saved()).toBe(before);
   await page.locator('[data-pal="4"]').tap();
-  await expect(page.locator('.requested')).toHaveText(/Find medicine/);
+  await expect(page.locator('.requested')).toHaveAttribute('data-restock','medicine');
 });
 
 test('collecting a third trip gift unlocks Explorer for the helper who went',async({page})=>{
@@ -626,13 +627,17 @@ test('a poorly friend can find balm with an empty bag and cannot use empty suppl
   await page.setViewportSize({width:320,height:640});
   await openPlay(page,{village:{bag:{}},stars:3,pets:[{},{sick:true}],active:1});
   await expect(page.locator('.bubble')).toHaveText('Balm, please!');
-  const bag=page.locator('.bag');
-  await expect(bag.locator('[data-use]')).toHaveCount(6);
-  await expect(bag.locator('[data-use]:enabled')).toHaveCount(0);
-  await expect(bag.locator('[data-go]')).toHaveText(['Orchard ›','Dew flowers ›','Find balm · Crystals ›']);
-  await expect(bag).toContainText('Itchy fur · Try balm. Medicine works too.');
+  const inventory=page.locator('.inventory');
+  await expect(inventory.locator('[data-supply]')).toHaveCount(6);
+  await expect(inventory.locator('[data-supply=balm]')).toHaveAttribute('aria-pressed','true');
+  await expect(inventory).toContainText('Itchy fur');
+  for(const item of ['fruit','juice','soap','shampoo','medicine','balm']){
+    await inventory.locator('[data-supply='+item+']').tap();
+    await expect(inventory.locator('[data-use='+item+']')).toBeDisabled();
+    await expect(inventory.locator('[data-restock='+item+']')).toBeEnabled();
+  }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
-  await bag.locator('[data-find]').tap();
+  await inventory.locator('[data-restock=balm]').tap();
   await expect(page.locator('.destination button').first()).toContainText('Gather balm');
   await page.locator('[data-task=extra]').tap();
   await page.reload();
@@ -656,14 +661,24 @@ test('a poorly friend can find balm with an empty bag and cannot use empty suppl
   expect(s.village.bag.balm).toBe(0);
 });
 
+test('Inventory prioritises the chosen supply when two share a collection spot',async({page})=>{
+  await openPlay(page,{pets:[{food:12}],village:{bag:{}}});
+  const panel=page.locator('.inventory');
+  await panel.locator('[data-supply=juice]').tap();
+  await panel.getByRole('button',{name:'Find more Juice at Orchard'}).tap();
+  await expect(page.locator('.destination button').first()).toHaveAttribute('data-task','extra');
+  await expect(page.locator('.destination button').first()).toContainText('Gather juice');
+});
+
 test('another food meets the request without spending the preferred item or paying twice',async({page})=>{
   await openPlay(page,{pets:[{food:12}],village:{bag:{fruit:1,juice:2}}});
   await expect(page.locator('.bubble')).toHaveText('Fruit, please!');
-  await expect(page.locator('[data-use=fruit]')).toContainText('Favourite');
+  await expect(page.locator('[data-supply=fruit]')).toHaveAccessibleName('Fruit ×1 · Favourite');
+  await page.locator('[data-supply=juice]').tap();
   const juice=page.locator('[data-use=juice]');
   await juice.dblclick();
   await expect(juice).toBeDisabled();
-  await expect(juice).toContainText('I like that!');
+  await expect(page.locator('.supplyFriend')).toContainText('I like that!');
   await expect(page.locator('.bubble')).toHaveText('I like that! +1 ★');
   const s=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
   expect(s.village.bag).toMatchObject({fruit:1,juice:1});
@@ -691,7 +706,8 @@ test('two taps on shampoo do not feed the friend after their need clears',async(
   expect(s.stars).toBe(1);
   expect(s.play.meal).toBe('');
   expect(Math.abs((await button.boundingBox()).y-y)).toBeLessThan(5);
-  // A deliberate scroll can put another supply under that same finger.
+  // Deliberately choosing another supply lets us use it straight away.
+  await page.locator('[data-supply=juice]').tap();
   const juice=page.locator('[data-use=juice]');
   await juice.evaluate(el=>el.scrollIntoView({block:'center'}));
   expect(Math.abs((await juice.boundingBox()).y-y)).toBeLessThan(5);

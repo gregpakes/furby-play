@@ -1077,6 +1077,14 @@ test('Backpack shows six supplies and takes an empty bag to the right bottle',as
   for(const name of ['Fruit','Juice','Soap','Shampoo','Medicine','Balm']){
     await expect(menu.getByRole('button',{name:new RegExp(name+' ×0')})).toBeInViewport({ratio:1});
   }
+  await expect(menu.locator('[data-supply] svg.supply')).toHaveCount(6);
+  for (const picture of await menu.locator('[data-supply] svg.supply').all()) {
+    await expect(picture).toBeInViewport({ratio:1});
+  }
+  await menu.locator('[data-supply=juice]').tap();
+  await expect(menu.locator('.supplyFriend svg')).toBeVisible();
+  await expect(menu.locator('.supplyFriend')).toContainText('Pip likes juice');
+  await expect(menu.locator('[data-use=juice]')).toBeDisabled();
   await menu.locator('[data-restock=juice]').tap();
   const sign=view.locator('.trailSign');
   await expect(sign).toContainText('Get juice');
@@ -1085,8 +1093,8 @@ test('Backpack shows six supplies and takes an empty bag to the right bottle',as
   await expect(sign).toContainText('Collect gifts');
   await sign.tap();
   await page.locator('#worldMenuButton').tap();
-  await expect(menu.locator('[data-restock=juice] b')).toHaveText('1');
-  await expect(menu.locator('[data-restock=fruit] b')).toHaveText('0');
+  await expect(menu.locator('[data-supply=juice] b')).toHaveText('1');
+  await expect(menu.locator('[data-supply=fruit] b')).toHaveText('0');
 });
 
 test('Feed apple spends orchard fruit and the empty bag survives a reload',async({page})=>{

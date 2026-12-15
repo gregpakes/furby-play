@@ -37,8 +37,8 @@ export function tripHelp() {
       <section>${petArt(0)}
         <div><h3>Look after a Furbling</h3>
           In <b>Play</b>, tap a Furbling who needs help. Look for the button with a purple ring.
-          Open <b>Care bag</b> to see what they like. Either item in a pair helps.
-          <b>Feed</b> uses one Fruit or Juice. <b>Wash</b> uses one Soap. Tap a place to get more.
+          Pick a picture in <b>Inventory</b> to see what they like. Tap <b>Use</b> to give them one or <b>Find more</b> to gather supplies.
+          <b>Feed</b> uses one Fruit or Juice. <b>Wash</b> uses one Soap.
           Choose <b>Pet &amp; cuddle</b> to stroke, tickle or hold them.
         </div>
       </section>
@@ -155,7 +155,7 @@ export function tripView(root,state,store,react) {
     }
   }
 
-  function detail() {
+  function detail(restock) {
     // Care and trips share the same bag. Read it again on each selection.
     for (const [item,n] of Object.entries(v.bag)) {
       const count=find('[data-stock='+item+'] b');
@@ -180,7 +180,7 @@ export function tripView(root,state,store,react) {
       const gift=bundle(k,outing(v,selected,p,k).amount);
       return `<button data-task="${k===item?'send':'extra'}">${label} · +${gift} · ${seconds}s</button>`;
     }) : [];
-    if (choosing && requestedSupply(p)===extra) choices.reverse();
+    if (choosing && (restock || requestedSupply(p))===extra) choices.reverse();
     const portrait=panel.querySelector('.portrait');
     if (portrait.dataset.kind!==String(p.kind) || portrait.dataset.clean!==String(p.clean)) {
       portrait.dataset.clean=p.clean;
@@ -290,7 +290,7 @@ export function tripView(root,state,store,react) {
     if (rect.bottom>bottom-8 || rect.top<0) action.scrollIntoView({block:'nearest'});
   }
 
-  function select(id,viaGuide=false,scroll=true) {
+  function select(id,viaGuide=false,scroll=true,restock) {
     opened=null;
     if (selected) find('[data-place='+selected+']').setAttribute('aria-pressed','false');
     selected=id;
@@ -299,7 +299,7 @@ export function tripView(root,state,store,react) {
     picker.value=String(state.active);
     find('.news').textContent='';
     find('[data-place='+id+']').setAttribute('aria-pressed','true');
-    detail();
+    detail(restock);
     if (scroll) reveal();
   }
 

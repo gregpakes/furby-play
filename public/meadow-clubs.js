@@ -3,7 +3,7 @@ import { supplyIcon } from './landmarks.js';
 import { activities } from './club-games.js';
 import { meadowGames } from './meadow-games.js';
 import { meadowFishing, hookSeconds } from './meadow-fishing.js';
-import { places, sources, supplies, outing, assignment, price, build, send, gather, clubPlan } from './village.js';
+import { places, sources, outing, assignment, price, build, send, gather, clubPlan } from './village.js';
 
 const targets={tree:'basket',bloom:'flowers',gems:'crystals'};
 
@@ -16,7 +16,6 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
   sign.className='trailSign';
   sign.hidden=true;
   root.querySelector('canvas').after(sign);
-  const bag=document.querySelector('#worldMenu .packStock');
   const guide=root.querySelector('.trailGuide');
   const tip=guide.querySelector('p'),resume=guide.querySelector('button');
   const pointer=root.querySelector('.trailPointer');
@@ -68,22 +67,6 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     hint('Tap the basket','Get fruit to fix Fishing');
     pointer.hidden=false;
   }
-  function stock(){
-    bag.innerHTML=Object.entries(v.bag).map(([item,n])=>{
-      const name=supplies[item].name;
-      const source=places[sources[item]].name;
-      return `<button data-restock="${item}" aria-label="${name} ×${n} · Visit ${source}">
-        ${supplyIcon(item)}<span>${name}<small>${source} ›</small></span><b>${n}</b></button>`;
-    }).join('');
-  }
-  bag.addEventListener('click',event=>{
-    const item=event.target.closest('[data-restock]')?.dataset.restock;
-    if(!item)return;
-    bag.closest('dialog').close();
-    goal=null;
-    show(sources[item],true,item);
-  },{signal});
-  root.querySelector('#worldMenuButton').addEventListener('click',stock,{signal});
   function dismiss(){
     if(!selected && !fishing.active && !offeringTrip)return false;
     fishing.stop();
@@ -358,6 +341,14 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
   pointer.addEventListener('click',()=>tap({id:'tree'}),{signal});
   signal.addEventListener('abort',()=>{clearTimeout(alarm);fishing.stop();});
   return {tap,dismiss,position,find,fishing,games,hover,progress,arrive,offerTrip,nextStep,
+    restock(item){
+      goal=null;
+      show(sources[item],true,item);
+    },
+    stockChanged(){
+      if(selected && places[selected].cost)show(selected);
+      else if(!selected)nextStep();
+    },
     sendHelper(){tap({id:selected,helper:true,extra:extraSelected});},
     get target(){return selected;},
     get anchor(){return selected || (!pointer.hidden?'tree':null);},

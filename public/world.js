@@ -1,6 +1,6 @@
 import { hatchWait } from './sleep.js';
 import { eggCost } from './egglets.js';
-import { supplyIcon } from './landmarks.js';
+import { inventoryPanel } from './inventory.js';
 import { tripHelp, tripView } from './trips.js';
 import { supplies, places, sources, rank, foodSupply } from './village.js';
 import { styleLabel } from './styles.js';
@@ -10,7 +10,7 @@ import { cafe } from './furby.js';
 import { askForShower } from './conversations.js';
 import { friends, starCount, nextStar, families, familyCount,
   games, worldKey, load, save, refresh, refreshDay, hatch, careFor, playTogether, gardenFriends,
-  meters, chores, need, wish, friendshipLevel, useSupply, canUse, preference, requestedSupply } from './progress.js';
+  meters, chores, need, wish, friendshipLevel, useSupply, preference } from './progress.js';
 import { petArt, residentArt } from './art.js';
 import { petReaction, pokeBreaks, startPetting } from './petting.js';
 import { watchTraits } from './traits.js';
@@ -47,30 +47,6 @@ const acts = {
   energy:['🌙','Nap','Sweet dreams…','lullaby']
 };
 
-function careBag(p,bag) {
-  const request=requestedSupply(p);
-  const count=Object.values(bag).reduce((sum,n)=>sum+n,0);
-  const groups=['food','clean','medicine'].map(need=>{
-    const items=Object.keys(supplies).filter(k=>supplies[k].need===need);
-    const source=sources[items[0]];
-    const treating=need==='medicine' && p.sick;
-    const find=treating && !items.some(k=>bag[k]);
-    const tip=treating ? `<p>${supplies[request].symptom} · Try ${request}. ${supplies[items.find(k=>k!==request)].name} works too.</p>` : '';
-    const buttons=items.map(k=>{
-      const disabled=!bag[k] || !canUse(p,k);
-      return `<button data-use="${k}" ${disabled?'disabled':''}>
-        <span>${supplyIcon(k)} ${supplies[k].name} ×${bag[k]}</span>
-        <small>${preference(p,k).label}</small></button>`;
-    }).join('');
-    return `<section class="${treating?'urgent':''}">
-      <div><b>${meters[need] || 'Health'}</b><button data-go="${source}" ${find?'data-find':''}>
-        ${find?'Find '+request+' · ':''}${places[source].name} ›</button></div>
-      ${tip}<div>${buttons}</div></section>`;
-  });
-  return `<details class="bag" ${count || request?'open':''}>
-    <summary>Care bag · ${count}</summary>${groups.join('')}</details>`;
-}
-
 export function world(connection, light, navigate, meadowMovies, meadowLibrary, meadowPiano) {
   const root = el('world');
   let state = load();
@@ -100,6 +76,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
     <p id="saveWarning" role="status" hidden>Progress lasts for this visit only. Safari couldn’t save it.</p>
     ${tripHelp()}`;
   const island = el('island');
+  const inventory=inventoryPanel();
   const help = el('tripHelp');
   const queueBackup = backups(() => state, restored => {
     state = restored;
@@ -209,7 +186,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
     const next=Math.min(...trips.filter(t=>t.end>now).map(t=>t.end));
     if (Number.isFinite(next)) giftTimer=setTimeout(giftNotice,next-now);
   }
-  function playPanel() {
+  function playPanel(selection) {
     if (!garden) {
       island.innerHTML = `<div class="habitat">
         ${gardenMarkup(state,toy.readsTouches)}
@@ -255,25 +232,23 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
           `<div class="meters">${Object.entries(meters).map(([k,label]) =>
             `<label>${label}<progress max="100" value="${p[k]}">${p[k]}%</progress></label>`).join('')}</div>`}
         <div class="careButtons ${snacks ? 'snacks' : ''}">${buttons}</div>
-        ${snacks?'<button data-go="tree">Restock at the Orchard ›</button>':careBag(p,bag)}
+        ${snacks?'<button data-go="tree">Restock at the Orchard ›</button>':''}
         ${snacks?'':'<button data-petting>💗 Pet &amp; cuddle</button>'}
         <button data-room="${next[0]}" class="nextCare">${next[1]} <span>›</span></button>
         <div class="palInfo" hidden></div>
         <p class="playHint">Club trips and games earn stars. Stars hatch new Furblings!</p>`;
     panel.querySelector('h2').textContent=snacks?'Snack time':p.name;
-    if (!snacks) highlightCare(panel);
+    if (!snacks) {
+      panel.querySelector('.careButtons').after(inventory.render(p,bag,selection));
+      highlightCare(panel);
+    }
     updateBond();
   }
 
   function highlightCare(panel) {
-    panel.querySelector('.requested')?.classList.remove('requested');
+    panel.querySelector('.careButtons .requested')?.classList.remove('requested');
     const request=need(friend());
-    if (request) {
-      const target=request==='medicine' ?
-        panel.querySelector('[data-use='+requestedSupply(friend())+']:enabled') || panel.querySelector('[data-find],.urgent [data-use]:enabled') :
-        panel.querySelector('[data-care='+request+']');
-      target?.classList.add('requested');
-    }
+    if (request) panel.querySelector('[data-care='+request+']')?.classList.add('requested');
   }
   function updateDaily() {
     const now=Date.now();
@@ -449,10 +424,8 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
       const item=action==='food'?foodSupply(snack):'soap';
       snacks=false;
       message='Out of '+item+'! Visit '+places[sources[item]].name+'.';
-      playPanel();
-      const bag=island.querySelector('.bag');
-      bag.open=true;
-      bag.querySelector('[data-go='+sources[item]+']').scrollIntoView({block:'nearest'});
+      playPanel({item});
+      inventory.panel.querySelector('[data-restock]').scrollIntoView({block:'nearest'});
       return;
     }
     if(answer)toy.respond(answer);
@@ -508,7 +481,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
     message = text;
     garden?.say(text);
   }
-  // Suppress a double tap on the rebuilt bag, but allow a different item
+  // Suppress a double tap after care, but allow a different item
   // scrolled under the same fingertip. Record the position after reflow.
   let lastSupplyTap;
   root.addEventListener('click', event => {
@@ -519,6 +492,46 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
       event.stopPropagation();
     } else lastSupplyTap=null;
   }, true);
+  inventory.panel.addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if (!button || button.disabled) return;
+    const {restock,use}=button.dataset;
+    if (!restock && !use) {lastSupplyTap=null;return;}
+    if (restock) {
+      if (meadowView) {
+        el('worldMenu').close();
+        meadowView.restock(restock);
+      } else {
+        navigate('trips');
+        trips.select(sources[restock],false,true,restock);
+      }
+      return;
+    }
+    // A guest has no meters. The save still points to the last resident.
+    if (meadowView && meadowView.selectedPet!==friend()) return;
+    const result=useSupply(state,use);
+    if (!result) return;
+    const top=button.getBoundingClientRect().top;
+    const {need,voice}=supplies[use];
+    if (need==='food' && !meadowView) previewChime(connection,'feed');
+    if (voice) toy.play(voice);
+    else toy.respond('better');
+    message=need==='medicine'?'All better!':result.taste.reply;
+    if (result.earned) message+=' +'+result.earned+' ★';
+    if (meadowView) {
+      meadowView.supplyUsed();
+      inventory.render(friend(),state.village.bag,{item:use,reply:message});
+    } else {
+      store();
+      playPanel({item:use,reply:message});
+      // Keep the used row under the pointer when the garden changes height.
+      const shift=button.getBoundingClientRect().top-top;
+      if (event.detail) {
+        if (shift) window.scrollBy({top:shift,behavior:'instant'});
+        lastSupplyTap={time:event.timeStamp,x:event.clientX+scrollX,y:event.clientY+scrollY};
+      }
+    }
+  });
   root.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
@@ -536,29 +549,6 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
     } else if (d.playTrip) {
       navigate('games');
       play(d.playTrip);
-    } else if (d.use) {
-      const result=useSupply(state,d.use);
-      if (!result) return;
-      const top=button.getBoundingClientRect().top;
-      store();
-      const {need,voice}=supplies[d.use];
-      if (need==='food') previewChime(connection,'feed');
-      if (voice) toy.play(voice);
-      else toy.respond('better');
-      message=need==='medicine'?'All better!':result.taste.reply;
-      if (result.earned) message+=' +'+result.earned+' ★';
-      playPanel();
-      const bag=island.querySelector('.bag');
-      bag.open=true;
-      const feedback=bag.querySelector('[data-use='+d.use+'] small');
-      feedback.textContent=result.taste.reply;
-      feedback.classList.add('reply');
-      // Keep the used row under the pointer.
-      const shift=feedback.parentElement.getBoundingClientRect().top-top;
-      if (event.detail) {
-        if (shift) window.scrollBy({top:shift,behavior:'instant'});
-        lastSupplyTap={time:event.timeStamp,x:event.clientX+scrollX,y:event.clientY+scrollY};
-      }
     } else if ('machine' in d) {
       if (meadowView) {
         leaveCottages(button.closest('dialog'));
@@ -746,6 +736,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
     if (button) button.textContent = styleLabel(state.style);
   }
   return {show, touch, pause, sync, friend, accept, discovery, vocabulary, setStyle,
+    openInventory:()=>inventory.render(meadowView.selectedPet,state.village.bag),
     openLibrary:()=>meadowView.openLibrary(),
     openPiano:()=>meadowView.openPiano(),
     pianoNote:i=>meadowView.pianoNote(i),

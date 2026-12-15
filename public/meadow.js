@@ -185,7 +185,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with Furblings. Tap Home for Play &amp; care and Cloud saves.</p>
       <p>Look for <b>Screen</b> and <b>Furby</b> tips as you play. On the trail, press the tongue to feed, pat the head for a hug, wiggle the antenna to bounce, or lift Furby to toss your Furbling.</p>
       <p>Swipe to explore. Each new family member adds a level to their cottage. New arrivals can use a sleeping bag until their bed is ready. Tap a cottage to see the bedroom. Choose Walk in, then Tuck in. Use Family to call Furblings out or send them home. Lift a Furbling by either ear and flick to throw.</p>
-      <p>Open the Backpack to check your Inventory. Tap a supply to visit its collection spot. Tap a Furbling or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
+      <p>Open Inventory in the Backpack. Pick a picture, then tap Use to give your Furbling one or Find more to visit its collection spot. Tap a Furbling or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
       <p>Choose Go to bed for a walk home. Look for 💤 on the sign. At zero energy Furblings nap right on the trail. Everyone wakes up on their own.</p>
       <p>Try tickling your toy’s tummy or tilting it gently. Watch the Furbling with the golden ring!</p>
       <p>Tap the tree in Apple Orchard or drag an apple from a branch to a Furbling. Each apple uses 1 Fruit, even for guests. Open the Backpack for Hug and Bounce.</p>
@@ -193,7 +193,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <p>Tap a club or use Trips &amp; clubs in the Backpack to find one. Tap its sign for supplies, repairs and upgrades. Hold a Furbling over a club until the ring fills to play. For a helper trip, let go early and choose Send.</p>
       <p>Hold a Furbling over the open Fishing hut or the rod at Lily Pond until they cast. Tap the green float to hook a fish. Tap again when the fish is inside the green ring. Space or a tail pull works too. Catch three to win. Swipe away to leave.</p>
       <p>Hold to climb through the flying hoops and release to glide. In Diving, steer to pearls and dodge jellyfish. In Dance, tap the matching side as a star hits its pad.</p>
-      <p>Thought bubbles show what each Furbling needs. Try the Cleaning Station for a wash, tap a sleepy Furbling for Nap or find medicine in Home → Play &amp; care → Care bag.</p>
+      <p>Thought bubbles show what each Furbling needs. Try the Cleaning Station for a wash, tap a sleepy Furbling for Nap or give medicine or balm in Backpack → Inventory.</p>
       <p>At the Food Cannon, tap Apple and tap the red handle for a quick meal. With other treats, finish the game first.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furbling go, then flush to earn Egglets.</p>
       <p>Bounce from a mushroom into Lily Pond to earn Egglets. Tap the Egglet count to visit the Egg Machine. Spend ${eggCost} Egglets, lay the egg and tap the shell three times.</p>
@@ -1001,6 +1001,14 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   }).catch(error=>{console.error(error);unavailable();});
   return {
     openLibrary,openPiano,closeBedroom,
+    get selectedPet(){return cast[selected].pet;},
+    restock:clubs.restock,
+    supplyUsed(){
+      store();
+      root.querySelector('output b').textContent=state.stars;
+      selectionChanged(selected);
+      clubs.stockChanged();
+    },
     pianoNote(i) {
       scene?.pianoNote(i);
       // Reduced motion redraws only on input. Release even a repeated key.
@@ -1099,6 +1107,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       scene?.pause(value || !panel.hidden);
     },
     stop(){
+      document.getElementById('worldMenu').close();
       clearTimeout(meterTimer);
       if(atPiano)hidePiano();
       if(reading)showLibrary(false);

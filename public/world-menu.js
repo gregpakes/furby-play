@@ -20,12 +20,14 @@ export function worldMenu(playArea) {
   }
   document.getElementById('world').addEventListener('click',event=>{
     if (!event.target.closest('#worldMenuButton')) return;
+    tools.before(playArea.openInventory());
     packControls(event.target.closest('#meadow'));
     menu.showModal();
     menu.scrollTop=0;
     playArea.sync();
   });
   menu.addEventListener('click',event=>{
+    if (event.target.closest('[data-use]')) packControls(document.getElementById('meadow'));
     const shortcut=event.target.closest('[data-shortcut]')?.dataset.shortcut;
     if (shortcut) {
       menu.close();
