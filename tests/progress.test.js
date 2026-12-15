@@ -1,9 +1,10 @@
+import { hatchStar } from './star-egg.js';
 import { makeEgg } from '../public/egglets.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { friendTraits, watchTraits } from '../public/traits.js';
 import { send, gather } from '../public/village.js';
-import { favouritePal, playTogether, gardenFriends, toggleVisit, careFor, feedFavourite, launchFood, bathStep, hatch, restore, refresh, wish,
+import { favouritePal, playTogether, gardenFriends, toggleVisit, careFor, feedFavourite, launchFood, bathStep, restore, refresh, wish,
   families, familyCount, nextFamily, careStep } from '../public/progress.js';
 
 test('nest hints follow all six trios and reunions leave every family complete',()=>{
@@ -103,10 +104,10 @@ test('unlock boundaries, switching, safe bounds and recovery',()=>{
   assert.equal(s.active,0);
   assert.equal(s.pets[0].energy,0);
   assert.equal(s.pets[0].food,100);
-  assert.equal(hatch(s),false);
+  assert.equal(hatchStar(s),false);
   s.stars = 35;
-  for (let i=1;i<=5;i++) {assert.ok(hatch(s));assert.equal(s.active,i);}
-  assert.equal(hatch(s),false);
+  for (let i=1;i<=5;i++) {assert.ok(hatchStar(s));assert.equal(s.active,i);}
+  assert.equal(hatchStar(s),false);
   refresh(s,Date.now()+7*86400000);
   assert.equal(s.pets[5].energy,100);
   assert.equal(s.pets[5].clean,20);
@@ -175,7 +176,7 @@ test('garden friendships follow friends through hatching, renaming and restoring
   const s = restore({stars:8,pets:[{},{}]});
   assert.deepEqual(s.garden,{bonds:{},learned:[0,0]});
   playTogether(s,'dance',1);
-  assert.ok(hatch(s));
+  assert.ok(hatchStar(s));
   assert.deepEqual(s.garden.learned,[2,2,0]);
   for (let i=0;i<4;i++) playTogether(s,'catch',0,1);
   assert.equal(s.pets[2].joy,65);
@@ -201,7 +202,7 @@ test('away friends keep their slots and progress but sit out garden play',()=>{
   assert.deepEqual(s.garden,{bonds:{'0-1':6,'0-2':3},learned:[4,0,4]});
   assert.equal(favouritePal(s,0,gardenFriends(s)).pal,2);
   assert.equal(favouritePal(s,0).pal,1);
-  assert.ok(hatch(s));
+  assert.ok(hatchStar(s));
   const back = restore(JSON.parse(JSON.stringify(s)));
   assert.deepEqual(gardenFriends(back),[0,2,3]);
   toggleVisit(back,1);

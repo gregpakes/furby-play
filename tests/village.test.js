@@ -1,6 +1,7 @@
+import { hatchStar } from './star-egg.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { restore, hatch, careStep, careFor, gardenFriends, playTogether, toggleVisit, wish, nextStar, useSupply, preference, requestedSupply, friends } from '../public/progress.js';
+import { restore, careStep, careFor, gardenFriends, playTogether, toggleVisit, wish, nextStar, useSupply, preference, requestedSupply, friends } from '../public/progress.js';
 import { supplies, build, send, gather, outing, rank, specialty, familiarPlaces, clubPlan } from '../public/village.js';
 
 function crack(state) {
@@ -15,10 +16,10 @@ test('nest arrivals interleave with star unlocks and preserve names, bonds and v
   s.pets[1].name='Pebbles';
   playTogether(s,'dance',1);
   assert.equal(nextStar(s),1);
-  hatch(s);
+  hatchStar(s);
   assert.equal(s.pets[2].name,'Mochi');
   for (let i=1;i<18;i++) crack(s);
-  while(hatch(s)) continue;
+  while(hatchStar(s)) continue;
   assert.equal(s.pets.length,24);
   assert.equal(gardenFriends(s).length,6);
   assert.equal(new Set(s.pets.map(p=>p.kind)).size,24);

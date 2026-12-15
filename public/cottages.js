@@ -1,7 +1,8 @@
 import { outfits } from './outfits.js';
 import { inBed } from './sleep.js';
 import { eggCost } from './egglets.js';
-import { homes, families, familyCount, friends, starCount, nextStar, treasures, nextEgg, nextFamily, favouritePal, gardenFriends, toggleVisit } from './progress.js';
+import { needsRoom, planBuilds } from './cottage-levels.js';
+import { homes, homeOf, families, familyCount, friends, starCount, nextStar, starReady, treasures, nextEgg, nextFamily, favouritePal, gardenFriends, toggleVisit } from './progress.js';
 import { petArt, residentArt, silhouette } from './art.js';
 import { rank, specialty } from './village.js';
 import { supplyIcon } from './landmarks.js';
@@ -18,7 +19,7 @@ function nestHint(play) {
   const hint=play.ready ? (play.cracks>=0?`Crack the shell · ${play.cracks}/3`:'Lay your waiting egg.') :
     play.egglets>=eggCost ? 'Turn the crank for an egg!' : 'Earn Egglets at the Food Cannon or Toilet.';
   return `<div class="nestHint"><div><strong>Next egg · ${treasures[nextEgg(play)]} · ${nextFamily(play).name}</strong>
-    ${play.egglets} Egglets · ${eggCost} per egg. ${hint}</div><button data-machine>Egg Machine ›</button></div>`;
+    ${play.egglets} Egglets · ${eggCost} per turn. ${hint}</div><button data-machine>Egg Machine ›</button></div>`;
 }
 
 function traitCard(p) {
@@ -38,7 +39,11 @@ function traitCard(p) {
 
 // A family is defined by kinds. Slots belong to the save and can arrive in any order.
 export function occupancy(state,family) {
-  return state.pets.filter(p=>(p.away || inBed(p)) && family.kinds.includes(p.kind)).length;
+  return state.pets.filter(p=>!needsRoom(p) && (p.away || inBed(p)) && family.kinds.includes(p.kind)).length;
+}
+
+export function restMessage(pet) {
+  return pet.name+(needsRoom(pet)?' is taking a break.':' went home to rest.');
 }
 
 function album(state) {
@@ -66,9 +71,9 @@ function card(state,kind,tier) {
   const p=state.pets[slot], f=friends[kind];
   if (!p && kind>=starCount) return `<div class="missing">${silhouette(kind)}<b>${treasures[tier]} egg</b>Unhatched</div>`;
   if (!p) {
-    const ready=kind===nextStar(state) && state.stars>=f[3];
-    return `<div class="friendCard"><button ${ready?'data-hatch':'disabled'}>${petArt(kind,true)}
-      <b>${ready?'Hatch!':'Mystery egg'}</b><small>${ready?'Ready!':f[3]+' ★'}</small></button></div>`;
+    const ready=kind===nextStar(state) && starReady(state);
+    return `<div class="friendCard"><button ${ready?'data-machine="star"':'disabled'}>${petArt(kind,true)}
+      <b>${ready?'Egg Machine ›':'Star egg'}</b><small>${ready?'Star egg ready!':f[3]+' ★'}</small></button></div>`;
   }
   return `<div class="friendCard">
     <button data-friend="${slot}">${residentArt(p)}<b></b><span></span>
@@ -78,9 +83,11 @@ function card(state,kind,tier) {
 }
 
 // Open the family album over the current trail or bedroom.
-export function cottages(root,state,{family,store,select,play,visit,walk}) {
+export function cottages(root,state,{family,store,select,play,visit,walk,upgrade}) {
   function show(index) {
     const f=homes[index];
+    const residents=f?state.pets.filter(p=>f.kinds.includes(p.kind)):[];
+    const plan=planBuilds(residents);
     const kinds=f?.kinds ?? Array.from({length:starCount},(_,i)=>i);
     const title=f ? `${f.icon} ${f.name} · ${familyCount(state,f)}/${f.kinds.length}` :
       `Cottages · ${state.pets.length}/${friends.length}`;
@@ -91,6 +98,9 @@ export function cottages(root,state,{family,store,select,play,visit,walk}) {
         <button data-dismiss aria-label="Close cottages">×</button>
       </div>
       <div class="houseBody">
+        ${plan.length?`<div class="upgradeHint"><div><strong></strong>
+          Free · ${plan.reduce((sum,step)=>sum+step.duration,0)/60000} min${residents.some(p=>p.buildUntil>Date.now())?' after the current work':''}</div>
+          <button data-upgrade>Start upgrade</button></div>`:''}
         <div class="houseLinks">
           <span id="gardenCount"></span>
           ${f ? '<button data-walk>Walk up the hill</button>' : '<button data-stars>⭐ Star Furblings ↓</button>'}
@@ -105,6 +115,8 @@ export function cottages(root,state,{family,store,select,play,visit,walk}) {
       </div>
     </section>`;
     const panel=root.firstElementChild;
+    if(plan.length)panel.querySelector('.upgradeHint strong').textContent='Make room for '+
+      new Intl.ListFormat('en').format(plan.map(({pet})=>pet.name));
     const input=panel.querySelector('input');
     const news=panel.querySelector('.visitNews');
     const form=panel.querySelector('form');
@@ -124,8 +136,9 @@ export function cottages(root,state,{family,store,select,play,visit,walk}) {
         button.querySelector('b').textContent=p.name;
         button.querySelector('span').textContent=p.sleep?'Sleeping':p.away?'Resting':i===state.active?'Playing · Chosen':'Playing';
         const move=button.nextElementSibling;
-        move.disabled=!p.away && count===1;
-        move.textContent=p.away?'Call out':move.disabled?'Playing':'Send home';
+        const waiting=needsRoom(p);
+        move.disabled=!p.away && (waiting?!!f:count===1);
+        move.textContent=waiting && !f?'Upgrade':p.away?'Call out':waiting?'Needs room':move.disabled?'Playing':'Send home';
         move.setAttribute('aria-label',move.textContent+' · '+p.name);
         const traits=move.nextElementSibling;
         if (!traits.hasChildNodes()) {
@@ -150,6 +163,7 @@ export function cottages(root,state,{family,store,select,play,visit,walk}) {
       if (!button || button.disabled) return;
       const d=button.dataset;
       if ('dismiss' in d) root.close();
+      else if ('upgrade' in d) upgrade(index);
       else if ('walk' in d) walk(index);
       else if ('stars' in d) {
         panel.querySelector('h3').focus();
@@ -169,6 +183,11 @@ export function cottages(root,state,{family,store,select,play,visit,walk}) {
         form.scrollIntoView({block:'nearest'});
       } else if ('visit' in d) {
         const slot=Number(d.visit),p=state.pets[slot];
+        if(needsRoom(p) && !f){
+          show(homeOf(p));
+          root.querySelector('[data-upgrade]').focus();
+          return;
+        }
         const before=gardenFriends(state);
         if (!toggleVisit(state,slot)) {
           news.textContent='All six are sleeping. Call out again when one wakes up.';
@@ -177,7 +196,7 @@ export function cottages(root,state,{family,store,select,play,visit,walk}) {
         }
         store();
         const resting=before.find(i=>state.pets[i].away);
-        const message=[!p.away && p.name+' came out to play!',resting!==undefined && state.pets[resting].name+' went home to rest.'].filter(Boolean).join(' ');
+        const message=[!p.away && p.name+' came out to play!',resting!==undefined && restMessage(state.pets[resting])].filter(Boolean).join(' ');
         visit(slot,message);
       }
     };

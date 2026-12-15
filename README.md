@@ -29,7 +29,7 @@ Open **Backpack → Inventory** to look after a Furbling or jump to a station. C
 
 In **World**, a yellow **What’s new** button appears beside **Home** until you open the latest news in this browser. You can always read it again from the main menu or Settings. The gear opens [Settings](#settings) for connection help, **Save & restore** and **Inside Furby**. The last option appears when a toy is connected.
 
-**Hatch your first Furbling in Preview.** Open **World → Backpack → Trips & clubs**, repair Fishing with one Fruit and [catch fish at Lily Pond](#explore-world). Catch three fish to earn two stars plus one for your first win of the day. Tap **Backpack → Cottages** and choose the ready egg to welcome Mochi. Visit the **Movie Theatre** on the trail to see Pip and Mochi in the audience.
+**Hatch your first Furbling in Preview.** Open **World → Backpack → Trips & clubs**, repair Fishing with one Fruit and [catch fish at Lily Pond](#explore-world). Catch three fish to earn two stars plus one for your first win of the day. Tap the egg icon in **World**, choose **Lay star egg** and tap the shell three times to welcome Mochi. Visit the **Movie Theatre** on the trail to see Pip and Mochi in the audience.
 
 ## Remote
 
@@ -73,7 +73,9 @@ Use **Call** to bring friends together, then give them a moment. Nearby Furbling
 
 Watch them between walks, too. Honey flips a pancake, Saffron spins and bows, and Pip sneaks in a page of reading. [Spot all 24 routines](docs/furbling-looks.md#what-to-watch-for-in-world) with motion enabled. You can pick up or feed a Furbling at any time during a routine.
 
-Every new family member adds a level to their cottage. The first builds a porch and garden, the second adds side rooms and the third raises towers with flags. Watch the scaffolding go up in **World**. The three upgrades take 1, 3 and 5 minutes. Work starts when you see the cottage on the trail or enter its bedroom. If several siblings hatch together, their upgrades run one after another, even while you’re away. Reunions and visits leave the level unchanged.
+After hatching, choose **Play together** to meet your new Furbling by the **Egg Machine**. Tap the house above them and choose **Start upgrade** to make room in their cottage. You can also open **Family** in the bedroom. Your Furbling can play and nap outdoors while you decide. If several siblings are waiting, you’ll see all their names and the total build time before you start.
+
+Cottage upgrades are free. The first builds a porch and garden in 1 minute, the second adds side rooms in 3 minutes and the third raises towers with flags in 5 minutes. Watch the scaffolding go up in **World**. Once you start, upgrades run one after another, even while you’re away. Reunions and visits leave the level unchanged.
 
 Follow the family decorations along the trail. Look for the Wild Whiskers’ cat ears, the Royal Stars’ jewelled crown or the Moon Moths’ wings. Tap a cottage or its sign to zoom through the door into a matching bedroom. Every bedroom starts with one bed. The first upgrade adds cushioned stools and a moon window. The second brings a bookcase, a star rug and a dressing table with a mirror. The third adds plush toys and a canopy of star lights. The second and third upgrades each add a bed with a quilt in its owner’s colours. Look under the family name for the time left. New arrivals can sleep in matching sleeping bags while their beds are built. The six star Furblings live in **Star Buds** and **Sunbeams**. Choose **Family** for **Call out**, **Send home** and names. A lit window means someone is home. A purple sign with 💤 shows how many are asleep.
 
@@ -164,9 +166,11 @@ World, including the Library and piano, needs WebGL 2. If the scene can’t load
 
 ### Egg Machine
 
-Tap the egg icon with your **Egglets** count at the bottom right of **World** or go one stop right of **Food Cannon** and tap the **Egg Machine**.
+Watch for a floating sign by your **Egglets** count at the bottom right of **World**. It appears when you have 10 Egglets for a turn or an egg waiting to hatch. Tap the sign or the egg icon to go straight to the **Egg Machine**. You can also find it one stop right of **Food Cannon**.
 
-For a first egg with Pip, choose **Food Cannon** at the machine. Load the chilli, pull down and choose **Pull tail**. On a fresh save the challenge and first snack earn six Egglets. Choose **Toilet → Help Furbling go → Flush** for four more from the flush and new surprise. Choose **Egg Machine** to return. You can also choose **Bounce +2** at the machine to ride the mushrooms into **Lily Pond** as often as you like. Guests play for fun, so these shortcuts use your own Furbling.
+**Star eggs** unlock in order at 3, 8, 15, 24 and 35 total stars. Look for a star on the egg icon in **World**. Choose **Lay star egg** and tap the purple shell three times. You keep all your stars and Egglets. If a nest egg is waiting too, choose **Free star egg** or **Switch to nest egg** at the machine. Each shell saves its own progress.
+
+For a first **nest egg** with Pip, choose **Food Cannon** at the machine. Load the chilli, pull down and choose **Pull tail**. On a fresh save the challenge and first snack earn six Egglets. Choose **Toilet → Help Furbling go → Flush** for four more from the flush and new surprise. Choose **Egg Machine** to return. You can also choose **Bounce +2** at the machine to ride the mushrooms into **Lily Pond** as often as you like. Guests play for fun, so these shortcuts use your own Furbling.
 
 Drag the red handle in a circle in either direction, or choose **Turn crank**. A full turn spends 10 Egglets. For example, if you start with 13, you keep three. Let go early to cancel.
 
@@ -214,7 +218,7 @@ After two visits to the same gathering spot, your helper may offer to return dur
 
 ### Cottages
 
-Open **World → Backpack → Cottages**. Choose **Star Furblings** to find Pip. Five more unlock at 3, 8, 15, 24 and 35 total stars. Tap a ready egg to hatch it. The [Egg Machine](#egg-machine) adds 18 other Furblings, bringing the collection to 24. If you already have hatchling stickers, the matching Furblings unlock automatically. Tap **Call out** to invite them back.
+Open **World → Backpack → Cottages**. Choose **Star Furblings** to find Pip and see how many stars you need for the next egg. When it’s ready, tap **Egg Machine** on its card to [hatch it in World](#egg-machine). Five star eggs and 18 nest eggs bring the collection to 24. If you already have hatchling stickers, the matching Furblings unlock automatically. Tap **Call out** to invite them back.
 
 **Nest families** groups the 18 hatchlings into six trios. Each silhouette shows which egg colour to look for. Choose **Egg Machine** to turn the crank or finish a waiting egg in **World**. Tap **Furbling name** to name your hatchling right in its cottage. Choose any family to open its cottage.
 

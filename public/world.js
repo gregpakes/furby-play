@@ -1,6 +1,5 @@
-import { hatchWait } from './sleep.js';
 import { backups } from './backup.js';
-import { games, worldKey, load, save, refresh, hatch,
+import { games, worldKey, load, save, refresh,
   careFor, gardenFriends } from './progress.js';
 import { residentArt } from './art.js';
 import { watchTraits } from './traits.js';
@@ -127,6 +126,10 @@ export function world(connection, light, meadowMovies, meadowLibrary, meadowPian
         leaveCottages(dialog);
         meadowView.visit(slot,message);
       },
+      upgrade(index) {
+        leaveCottages(dialog);
+        meadowView.upgrade(index);
+      },
       walk(index) {
         leaveCottages(dialog);
         meadowView.walk(index);
@@ -192,22 +195,7 @@ export function world(connection, light, meadowMovies, meadowLibrary, meadowPian
     if('machine' in d) {
       leaveCottages(button.closest('dialog'));
       sync();
-      meadowView.eggs();
-    }
-    if('hatch' in d) {
-      const dialog=button.closest('dialog');
-      if (!hatch(state)) {
-        const news=dialog.querySelector('.visitNews');
-        news.textContent=hatchWait;
-        news.scrollIntoView({block:'nearest'});
-        return;
-      }
-      store();
-      light(3);
-      toy.play('hello');
-      leaveCottages(dialog);
-      sync();
-      meadowView.hatchStar();
+      meadowView.eggs(d.machine==='star');
     }
   });
 

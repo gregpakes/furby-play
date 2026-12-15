@@ -219,6 +219,9 @@ test('old Friends links open Cottages, including full houses, the last player an
   await page.locator('[data-all]').press('Enter');
   await page.getByRole('button',{name:/Star Furblings/}).press('Enter');
   await expect(page.locator('[data-visit="0"]')).toBeDisabled();
-  await page.locator('[data-hatch]').press('Enter');
-  await expect(page.locator('.meadowPick')).toHaveText('Mochi');
+  await expect(page.locator('[data-hatch]')).toHaveCount(0);
+  await page.locator('[data-machine=star]').press('Enter');
+  await expect(page.getByRole('button',{name:'Lay star egg'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.meadowPick')).toHaveText('Pip');
 });

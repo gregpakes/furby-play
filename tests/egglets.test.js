@@ -1,11 +1,39 @@
+import { hatchStar } from './star-egg.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeEgg, maxEggs } from '../public/egglets.js';
-import { launchFood, useSupply, bathStep, careFor, careStep, comfyDrop, games, hatch, nextStar, playTogether, restore } from '../public/progress.js';
+import { launchFood, useSupply, bathStep, careFor, careStep, comfyDrop, games, nextStar, starReady, playTogether, restore } from '../public/progress.js';
 import { build, gather, send } from '../public/village.js';
 
 const reload = state => restore(JSON.parse(JSON.stringify(state)));
 const balance = state => state.play.egglets;
+test('free star shells resume independently and unlock in order without changing the nest or stars',()=>{
+  const nest={ready:2,cracks:2,eggs:[1,0,0],egglets:13};
+  let s=restore({stars:2,play:{...nest,starCracks:2}});
+  assert.equal(s.play.starCracks,-1);
+  assert.equal(hatchStar(s),false);
+  for(const [index,stars] of [3,8,15,24,35].entries()) {
+    s.stars=stars;
+    assert.ok(starReady(s));
+    careStep(s,'crack',true);
+    assert.equal(s.play.starCracks,-1);
+    careStep(s,'lay',true);
+    for(let tap=0;tap<3;tap++) {
+      s=reload(s);
+      assert.equal(nextStar(s),index+1);
+      assert.equal(s.play.starCracks,tap);
+      careStep(s,'crack',true);
+    }
+    assert.equal(s.pets[s.active].kind,index+1);
+    assert.equal(starReady(s),false);
+    assert.equal(s.stars,stars);
+    assert.partialDeepStrictEqual(s.play,{...nest,starCracks:-1});
+  }
+  assert.equal(hatchStar(s),false);
+  assert.equal(careStep(s,'crack'),2);
+  assert.equal(s.pets[s.active].name,'Honey');
+});
+
 test('a full queue cannot consume a turn',()=>{
   const {play}=restore({play:{ready:maxEggs,egglets:10,cracks:2}});
   assert.equal(makeEgg(play),false);
@@ -129,7 +157,7 @@ function simulate(rounds) {
     while (makeEgg(s.play)) {
       for (const action of ['lay','crack','crack','crack']) careStep(s,action);
     }
-    while (hatch(s)) continue;
+    while (hatchStar(s)) continue;
   }
   return [s.stars,nextStar(s),s.play.eggs.reduce((a,b)=>a+b),s.pets.length,balance(s)];
 }

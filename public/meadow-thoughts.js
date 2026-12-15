@@ -1,3 +1,4 @@
+import { needsRoom } from './cottage-levels.js';
 import { need, thoughts, wish } from './progress.js';
 
 // Keep the left-to-right order of the antennas. Pack overlapping bubbles
@@ -31,7 +32,7 @@ export function spreadThoughts(row,width,size) {
   }
 }
 
-export function thoughtBubbles(root) {
+export function thoughtBubbles(root,openCottages) {
   const bar=root.querySelector('.meadowBar');
   const bubbles=[],visible=[];
   const chat=document.createElement('span');
@@ -47,24 +48,31 @@ export function thoughtBubbles(root) {
     visible.length=0;
     for (let i=0;i<Math.max(anchors.length,bubbles.length);i++) {
       const point=anchors[i],pet=cast[i]?.pet;
-      const request=point && pet && (pet.sleep?'asleep':need(pet));
+      const request=point && pet && (pet.sleep?'asleep':needsRoom(pet)?'home':need(pet));
       let bubble=bubbles[i];
       if (!request) {
         if (bubble && !bubble.hidden) bubble.hidden=true;
         continue;
       }
       // A reunion can replace a guest or another resident mid-visit.
-      if (!bubble) {
-        bubble=bubbles[i]=document.createElement('span');
+      const home=request==='home';
+      if (!bubble || home!==(bubble.tagName==='BUTTON')) {
+        bubble?.remove();
+        bubble=bubbles[i]=document.createElement(home?'button':'span');
         bubble.className='meadowThought';
-        bubble.setAttribute('role','img');
+        if(home){
+          bubble.type='button';
+          bubble.setAttribute('aria-haspopup','dialog');
+          bubble.onclick=()=>openCottages(Number(bubble.dataset.home));
+        } else bubble.setAttribute('role','img');
         root.insertBefore(bubble,bar);
       }
+      if(home && bubble.dataset.home!==String(cast[i].home))bubble.dataset.home=cast[i].home;
       if (bubble.hidden || bubble.dataset.need!==request || bubble.dataset.friend!==pet.name) {
         bubble.dataset.friend=pet.name;
         bubble.dataset.need=request;
-        bubble.textContent=pet.sleep?'Zzz':thoughts[request];
-        bubble.setAttribute('aria-label',pet.name+' · '+(pet.sleep?'Asleep':wish(pet)));
+        bubble.textContent=home?'🏠':pet.sleep?'Zzz':thoughts[request];
+        bubble.setAttribute('aria-label',home?'Upgrade cottage for '+pet.name:pet.name+' · '+(pet.sleep?'Asleep':wish(pet)));
         bubble.hidden=false;
       }
       visible.push({bubble,x:Math.round(point.x),y:Math.round(point.y)});
@@ -73,7 +81,7 @@ export function thoughtBubbles(root) {
     // exchange after the other friend has left the frame.
     const point=speech && anchors[speech.speaker];
     const speaker=point && cast[speech.speaker];
-    const show=point && anchors[speech.listener] && !(speaker.pet && need(speaker.pet));
+    const show=point && anchors[speech.listener] && !(speaker.pet && (needsRoom(speaker.pet) || need(speaker.pet)));
     if(!show && !chat.hidden)chat.hidden=true;
     if (!visible.length && !show) return;
     const font=Math.round(Math.max(18,Math.min(30,.037*Math.min(width,height))));
@@ -81,7 +89,7 @@ export function thoughtBubbles(root) {
       size=font;
       root.style.setProperty('--thought-size',size+'px');
     }
-    spreadThoughts(visible,width,size);
+    spreadThoughts(visible,width,visible.some(({bubble})=>bubble.dataset.need==='home')?Math.max(22,size):size);
     if(show){
       const label=speaker.name+' says “'+speech.line+'”';
       if(chat.hidden || chat.getAttribute('aria-label')!==label){

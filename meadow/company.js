@@ -225,5 +225,8 @@ export function company(size,emit,random=Math.random) {
       }
     }
   }
-  return {members,step,gather,play,regroup,separate,get pair(){return pair?.done?null:pair;}};
+  function arrive(i,x) {
+    members[i].settle(openSpot(x,members.filter((_,j)=>i!==j)),.55);
+  }
+  return {members,step,gather,play,regroup,separate,arrive,get pair(){return pair?.done?null:pair;}};
 }

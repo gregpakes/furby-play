@@ -6,7 +6,7 @@ import { landscape } from '../meadow/landscape.js';
 import { shapes } from '../meadow/shapes.js';
 import { meadowAppearance } from '../public/art.js';
 import assert from 'node:assert/strict';
-import { restore, refresh, hatch, careStep, friends, homes, homeOf, gardenFriends, toggleVisit } from '../public/progress.js';
+import { restore, refresh, careStep, friends, homes, homeOf, gardenFriends, toggleVisit } from '../public/progress.js';
 import { energyClock, fallAsleep, napLength, tired } from '../public/sleep.js';
 import { cottages, doorstep, playground } from '../meadow/trail.js';
 
@@ -175,16 +175,17 @@ test('calling out a resident swaps the last awake player without disturbing five
 });
 
 test('six naps reserve the whole group until a place opens for a call or hatch',()=>{
-  const s=restore({stars:35,pets:[{},{},{},{},{},{kind:6}],play:{eggs:[1,1,0],ready:1,cracks:2}});
+  const s=restore({stars:35,pets:[{},{},{},{},{},{kind:6}],play:{eggs:[1,1,0],ready:1,cracks:2,starCracks:2}});
   for(const p of s.pets.slice(0,6))fallAsleep(p);
   const sleeping=structuredClone(s);
   assert.equal(toggleVisit(s,6),false);
-  assert.equal(hatch(s),false);
+  const crackStar=state=>{careStep(state,'crack',true);return state.play.starCracks===-1;};
+  assert.equal(crackStar(s),false);
   assert.equal(careStep(s,'crack'),0);
   assert.deepEqual(s,sleeping);
   // An expired nap can free a place even while the cottage panel is open.
   s.pets[0].sleep.until=Date.now()-1;
-  for(const action of [state=>toggleVisit(state,6),hatch,state=>careStep(state,'crack')]){
+  for(const action of [state=>toggleVisit(state,6),crackStar,state=>careStep(state,'crack')]){
     const state=structuredClone(s);
     assert.ok(action(state));
     assert.equal(state.pets[0].away,true);
