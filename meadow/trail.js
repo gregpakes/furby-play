@@ -405,7 +405,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
         }
         // Aim a short stride ahead so the walker follows each bend of the
         // painted path instead of cutting straight across the hillside.
-        const hillside=arriving || (visit && !approach);
+        const hillside=arriving || (visit && !approach) || (goal.kind==='return' && gardenAt.has(goal.x));
         const dz=hillside?clamp(lane-p.d,-.45,.45):lane-p.d;
         const dx=(hillside?spur(goal.x,p.d+dz):goal.x)-p.x;
         const length=Math.hypot(dx,dz);
@@ -427,7 +427,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
         } else if (goal.path?.length) {
           [goal.x,goal.d]=goal.path.shift();
         } else {
-          const {kind,place,done}=goal;
+          const {kind,place,done,x}=goal;
           rest();
           if (kind==='dance')poseAtRidge(p.x,p.d,'dancing');
           if (kind==='slide')poseAtRidge(p.x,p.d,'ready');
@@ -447,7 +447,9 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
           }
           if (kind==='errand') {p.look=2; facing=.15; p.hop=.46; wait=31;}
           if (kind==='visit' || kind==='arrive') {p.look=2; facing=.1; p.hop=.46; wait=4;}
-          if (kind==='apple' || kind==='visit' || kind==='swim') returnTo=p.x;
+          // The final stride may stop just shy of the exact garden key.
+          if (kind==='visit') returnTo=x;
+          if (kind==='apple' || kind==='swim') returnTo=p.x;
           done?.();
           if (kind==='call' || kind==='join') {p.look=1.2; facing=0;}
         }

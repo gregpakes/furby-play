@@ -155,6 +155,12 @@ test('all cottage paths reach their doors and return to the near grass without e
     for(let i=0;i<750;i++)sim.step(1/120,true);
     assert.equal(sim.p.action,'idle');
     assert.ok(Math.abs(sim.p.d-doorstep(x))<.03 && Math.abs(sim.p.x-x)<.03);
+    // Let the visitor return on its own before walking on to the near grass.
+    for(let i=0;i<1400 && sim.p.d<0;i++){
+      sim.step(1/120);
+      assert.ok(Math.abs(sim.p.x-spur(x,sim.p.d))<.1);
+    }
+    assert.ok(sim.p.d>=0);
     sim.walk(x,4.6);
     for(let i=0;i<760;i++)sim.step(1/120,true);
     assert.ok(sim.p.d>4.5);
