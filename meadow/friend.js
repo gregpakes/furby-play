@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { clamp, trail, pathFloor, water, gripHeight } from './trail.js';
+import { clamp, trail, pathFloor, water, gripHeight, stepLength } from './trail.js';
 import { shadow } from './shapes.js';
 import { gait, routine } from './routines.js';
 import { eye } from './eyes.js';
@@ -17,6 +17,20 @@ export function seatPose(p,seat,k,arc) {
     seatHeight:p.y+((seat.seatHeight??.634)-p.y)*k,
     yaw:p.yaw+Math.atan2(Math.sin(turn),Math.cos(turn))*k,
     pitch:(seat.pitch??0)*k,size:1+(seat.size-1)*k};
+}
+
+// Each foot spends half the cycle flat, travelling back at trail speed.
+// Match that velocity at both ends of the swing so the toes roll through
+// lift-off and come down softly ahead of the body.
+function stepFoot(foot,phase,weight,pace,extraLift) {
+  const swing=phase<1;
+  const t=swing?phase:phase-1;
+  const lift=swing?Math.sin(Math.PI*t):0;
+  const reach=swing?2*t*t*(3-2*t)-t-.5:.5-t;
+  const kick=weight*lift*lift;
+  foot.position.y=-.69+(.16+extraLift)*kick;
+  foot.position.z=weight*stepLength(pace)*reach+.22*(1-pace)*kick;
+  foot.rotation.x=weight*lift*(.39*Math.cos(Math.PI*t)-.52);
 }
 
 export function friend(scene,shapes,look) {
@@ -54,6 +68,7 @@ export function friend(scene,shapes,look) {
     ear.add(shell);
     ears.push(ear);
     const foot=group(root,sign*.263,-.7,0);
+    foot.name='foot';
     foot.rotation.y=sign*.22;
     part(foot,footShape,accent,0,0,.062,.204,.139,.244);
     feet.push(foot);
@@ -137,15 +152,24 @@ export function friend(scene,shapes,look) {
   function pose(p,quiet,attention,active,reaction,member,shared) {
     const t=quiet?0:p.time, walk=!p.offer && p.action==='walking', held=p.action==='held';
     const flying=p.action==='flying' || p.action==='sliding';
-    const step=walk?Math.sin(p.stride):0;
+    const weight=walk && !quiet?p.walkWeight??1:0;
+    const stride=weight?p.stride:0;
+    const pace=p.pace??.5;
+    const wave=Math.sin(stride);
+    const step=wave*weight;
+    const rise=step*wave;
+    const dip=weight-rise;
+    // The ear above the landing foot folds a beat behind the body.
+    const flop=weight*.15*Math.cos(2*stride-.85);
+    const lag=weight*.24*Math.sin(stride-1.25);
     // Only the outdoor pass supplies a trail member. Activities and direct
     // interactions always own the whole pose, even during a camera blend.
     const free=member && !quiet && !p.offer && !reaction && !p.wet && !p.seated && !p.bathing;
     const available=free && p.action==='idle';
     const act=perform(available?member.routine:0) || (available && shared);
-    const motion=act || (free && walk && member.destination==='wander'?gait(look.identity,step):null);
-    const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46)+(motion?.bounce??0);
-    const bob=(walk?Math.abs(step)*.095:0)+jump;
+    const strideStyle=free && walk && member.destination==='wander'?gait(look.identity,step):null;
+    const motion=act || strideStyle;
+    const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46)+(act?.bounce??0);
     const breath=.019*Math.sin(3.1*t);
     const asleep=p.action==='sleeping';
     const wind=p.wind||0, puff=p.puff||0;
@@ -156,18 +180,29 @@ export function friend(scene,shapes,look) {
     crown.scale.setScalar(1+.34*wind+.46*puff);
     const size=p.seated?p.size??.64:1;
     root.scale.setScalar(size);
-    root.position.set(p.x,p.y+.82*size+bob+(p.wet?.055*Math.sin(5*t):0),trail(p.x)+p.d);
+    root.position.set(p.x,p.y+.82*size+jump+(p.wet?.055*Math.sin(5*t):0),trail(p.x)+p.d);
     root.rotation.set(p.pitch??0,p.yaw,p.roll,'ZXY');
-    body.position.y=breath-p.squash*.69;
-    body.scale.set(1+p.squash*.43,1+breath-p.squash,1+p.squash*.46);
+    // Rock over the supporting foot. Only the plush body bobs, leaving
+    // the planted sole at ground level through the weight transfer.
+    const squash=p.squash+.06*dip;
+    body.position.set(-.115*step,breath-squash*.69-.075*dip+.035*rise,0);
+    body.scale.set(1+squash*.43,1+breath-squash,1+squash*.46);
     const idle=1-(act?.weight??0);
     const curious=!p.offer && !quiet && p.action==='idle' && !p.look;
     const tiltHead=curious?idle*.11*Math.sin(t*1.71):0;
-    body.rotation.set(p.offer?-.26:held?-.24:walk?.13:-.096+.037*Math.sin(t*2),
-      curious?idle*.16*Math.sin(t*1.13):0,tiltHead+step*.066);
+    const nod=.42-.21*pace;
+    body.rotation.set(p.offer?-.26:held?-.24:walk?-.13+nod*dip:-.096+.037*Math.sin(t*2),
+      curious?idle*.16*Math.sin(t*1.13):.095*step,tiltHead+step*.21);
+    // Keep the planted foot still during a wandering sway or bounce.
+    // A performance can move the entire actor, including both feet.
+    if(act){
+      root.position.x+=act.side??0;
+      root.rotation.y+=act.spin??0;
+    } else if(strideStyle){
+      body.position.x+=strideStyle.side??0;
+      body.position.y+=strideStyle.bounce??0;
+    }
     if(motion){
-      root.position.x+=motion.side??0;
-      root.rotation.y+=motion.spin??0;
       body.rotation.x+=motion.pitch??0;
       body.rotation.y+=motion.turn??0;
       body.rotation.z+=motion.lean??0;
@@ -183,17 +218,17 @@ export function friend(scene,shapes,look) {
     tail.position.set(p.showTail?-.22:0,-.255,p.showTail?-.65-.13*stretch:-.497);
     tail.scale.setScalar(p.showTail?1.88:1);
     tail.scale.z+=1.04*stretch;
-    crown.rotation.z=.13*Math.sin(t*3.7)+step*.18+wind*(.69+.38*Math.sin(t*30));
-    jaw.rotation.x=wind?.91:p.offer?.91:p.action==='eating'?.41+.38*Math.sin(t*18):happy||held||flying?.56:.04;
+    crown.rotation.z=.13*Math.sin(t*3.7)-step*.12+wind*(.69+.38*Math.sin(t*30));
+    jaw.rotation.x=wind?.91:p.offer?.91:p.action==='eating'?.41+.38*Math.sin(t*18):happy||held||flying?.56:.04+.18*weight+.09*rise;
     jaw.rotation.x+=act?.mouth??0;
     const glance=curious?.13*Math.tanh(6*Math.sin(t*1.78+style)):0;
     const gaze=(act?.gaze??0)+idle*clamp((p.offer?.look??attention)*.22+glance,-.2,.2);
-    const height=(act?.eyes??0)+idle*(p.offer||held?.13:walk?-.09:curious?.091*Math.sin(t*2.1):-.025);
+    const height=(act?.eyes??0)+idle*(p.offer||held?.13:walk?.045:curious?.091*Math.sin(t*2.1):-.025);
     const swing=held?p.roll-.34*p.ear:0;
     ears.forEach((ear,i)=>{
       const s=i?1:-1;
       const twitch=quiet?0:Math.max(0,Math.cos(t*2.45+i*1.8))**24;
-      ear.rotation.z=-s*(angle+(p.offer?-.35:held?.41:0)+.071*Math.sin(t*3+i)+.27*twitch+step*.11+jump*.74);
+      ear.rotation.z=-s*(angle+(p.offer?-.35:held?.41:0)+.071*Math.sin(t*3+i)+.27*twitch+flop+jump*.74)-lag;
       ear.rotation.z-=s*(motion?.ears??0);
       if(asleep)ear.rotation.z-=s*.44;
       ear.rotation.z+=wind*(.6+.42*Math.cos(t*25+i))+s*puff*.57;
@@ -203,10 +238,13 @@ export function friend(scene,shapes,look) {
       ear.scale.y=pinned?1.17+.17*Math.abs(swing):1;
       if(pinned)ear.rotation.set(-.035,s*.06,-s*.052);
       else ear.rotation.z+=swing*.25;
-      const kick=Math.max(0,s*(act?.kick??0));
-      feet[i].position.y=-.69+Math.max(0,s*step)*(.175+(motion?.foot??0))+.245*kick;
-      feet[i].position.z=walk?Math.cos(p.stride)*s*.195:.56*kick;
-      feet[i].rotation.x=held?.39+s*.25*Math.sin(8*t):flying?.65:step*s*.35-.74*kick;
+      if(weight)stepFoot(feet[i],(stride/Math.PI+1-i)%2,weight,pace,motion?.foot??0);
+      else {
+        const kick=Math.max(0,s*(act?.kick??0));
+        feet[i].position.y=-.69+.245*kick;
+        feet[i].position.z=.56*kick;
+        feet[i].rotation.x=held?.39+s*.25*Math.sin(8*t):flying?.65:-.74*kick;
+      }
       feet[i].rotation.z=.37*swing;
       const lid=Math.max(p.blink??0,act?.blink??0,i===0?act?.wink??0:0);
       eyes[i](gaze-s*.038,height,asleep || part==='rock'?1:quiet?0:lid,

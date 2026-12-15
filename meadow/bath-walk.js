@@ -1,4 +1,4 @@
-import { bathX, bathZ, bathBase, pathFloor, trail, clamp } from './trail.js';
+import { bathX, bathZ, bathBase, pathFloor, trail, clamp, advanceStride } from './trail.js';
 
 const smooth=t=>t*t*(3-2*t);
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -21,7 +21,7 @@ export function bathWalk(members,seat,arrived) {
     duration=approach+1.35;
     elapsed=0;
     pose={...p,x:start.x,y:start.y,d:start.d,yaw:start.yaw,action:'walking',
-      roll:0,squash:0,hop:0,delighted:0,wet:false,seated:true,size:1};
+      roll:0,squash:0,hop:0,delighted:0,wet:false,seated:true,size:1,walkWeight:0};
     // Search outwards on both sides. A friend between spots can block two.
     for(let n=0;;n++){
       landing=Math.ceil(n/2)*(n%2?-1.9:1.9);
@@ -68,7 +68,7 @@ export function bathWalk(members,seat,arrived) {
     pose.yaw=turn(pose.yaw,turn(towards,0,settle),Math.min(1,dt*12+settle));
     if(!inbound)pose.yaw=turn(0,pose.yaw,Math.min(1,Math.abs(elapsed-approach)/.17));
     pose.time+=dt;
-    pose.stride+=dist*4.7;
+    advanceStride(pose,dist,dt);
     pose.action=settle?'idle':'walking';
     pose.x=x;
     pose.d=d;

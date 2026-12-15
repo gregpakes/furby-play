@@ -115,8 +115,19 @@ const springAt=(x,d)=>caps.find(cx=>Math.hypot(cx-x,d+.35)<.76);
 
 export const routineDuration=2.65;
 
+// A half turn is one footfall. A stroll takes two steps a second,
+// a brisk walk just under four. Cap the cadence on fast trips.
+export const stepLength=pace=>.525+.355*pace;
+export function advanceStride(p,distance,dt,remaining=Infinity) {
+  if(!dt)return;
+  p.pace=clamp((distance/dt-1.05)/(3.35-1.05),0,1);
+  const length=stepLength(p.pace);
+  p.stride+=Math.PI*Math.min(distance/length,dt*4);
+  p.walkWeight=Math.min(1,p.walkWeight+dt*9,remaining/(length/2));
+}
+
 // Decisions and physics never depend on rendering speed or camera position.
-export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}={}) {
+export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,wanderSpeed=1.05}={}) {
   const p={x,d,y:floor(x,d),vx:0,vy:0,yaw,roll:0,
     action:'idle',stride:0,time:phase,look:0,squash:0,blink:0,wet:inPond(x,d),delighted:0,hop:0};
   let goal, wait=3+Math.sin(phase)*1.3, home=x, facing=p.yaw, spin=0, nextBlink=1.3+Math.sin(phase), hops=0;
@@ -172,6 +183,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     goal={x:bounds(x),d:laneAt(x,d),kind,done,automatic};
     if (kind!=='wander' && kind!=='aside') home=goal.x;
     wandering=kind==='bed' || kind==='wander' || kind==='aside' || kind==='join' || kind==='errand' || kind==='dance' || kind==='slide';
+    if(p.action!=='walking')p.walkWeight=0;
     p.action='walking';
     p.look=0;
     p.roll=0;
@@ -386,7 +398,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
         // Cover distant stretches briskly, then take readable steps at
         // the landmark. Keep the gait legible even on a long crossing.
         let speed=Math.abs(dx)>10?7:3.35;
-        if (goal.kind==='wander') speed=1.05;
+        if (goal.kind==='wander') speed=wanderSpeed;
         if (arriving || goal.kind==='rest' || goal.kind==='call' || goal.kind==='join') speed=8;
         if (goal.kind==='bed') speed=Math.max(7.6,Math.abs(dx)*3.6);
         if (goal.kind==='errand') speed=Math.max(5,Math.abs(dx)*1.25);
@@ -397,7 +409,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
           facing=Math.atan2(dx,dz+dx*(trail(p.x+.1)-trail(p.x-.1))*5);
           p.x+=dx*move/length;
           p.d+=dz*move/length;
-          p.stride+=Math.min(move,dt*3.55)*6.3;
+          advanceStride(p,move,dt,goal.path?.length?Infinity:length-move);
         } else if (goal.path?.length) {
           [goal.x,goal.d]=goal.path.shift();
         } else {
