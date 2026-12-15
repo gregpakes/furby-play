@@ -4,13 +4,13 @@
 
 On your first visit, tap **Connect my Furby** for setup help or **Explore without a Furby** to play on screen. Choosing **Explore without a Furby** also cancels any connection in progress. The browser remembers your choice. In Preview, use **Home → Settings → How to connect** for connection help or **Settings → Welcome screen** to revisit the introduction before pairing. Direct links to activities skip the introduction.
 
-Both welcome choices take you to the [main menu](https://furby-play.com/#home). Tap **World** to explore the 3D trail or **Remote** to use the toy controls straight away. Tap **Home** to come back. In **Settings → Start screen**, you can choose **Main menu**, **World** or **Remote** for future visits in this browser. Direct links always open the destination you picked.
+Both welcome choices take you to the [main menu](https://furby-play.com/#home). Tap **World** to explore the 3D trail or **Remote** to use the toy controls straight away. Tap **World** on Remote to go straight to the trail, or **Home** to see both choices again. In **Settings → Start screen**, you can choose **Main menu**, **World** or **Remote** for future visits in this browser. Direct links always open the destination you picked.
 
 ![Furby Play main menu with World and Remote](docs/home.webp)
 
 In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. The **Backpack** at the bottom left opens over the current scene. Use it to switch Furblings, see your stars, move between places or open the Library, Piano or Movie Theatre. Choose **Cottages** to visit a family or find **Star Furblings**.
 
-Open **Backpack → Care bag** to look after a Furbling or jump to a station. Choose **Daily goals** or **Stickers** to see what you’ve earned. The game goal takes you to Fishing on the trail. You can also earn stars and rewards in **Remote → Games**.
+Open **Backpack → Care bag** to look after a Furbling or jump to a station. Choose **Daily goals** or **Stickers** to see what you’ve earned. The game goal takes you to Fishing on the trail.
 
 | Open in Furby Play | What to try |
 | --- | --- |
@@ -27,7 +27,7 @@ Open **Backpack → Care bag** to look after a Furbling or jump to a station. Ch
 
 In **World**, a yellow **What’s new** button appears beside **Home** until you open the latest news in this browser. You can always read it again from the main menu or Settings. The gear opens [Settings](#settings) for connection help, **Save & restore** and **Inside Furby**. The last option appears when a toy is connected.
 
-**Hatch your first Furbling in Preview.** Open **Remote → Games → Fishing** and tap **Reel!** when the float dips. Catch three fish to earn two stars plus one for your first win of the day. Tap **Home → World → Backpack → Cottages** and choose the ready egg to welcome Mochi. Visit the **Movie Theatre** on the trail to see Pip and Mochi in the audience.
+**Hatch your first Furbling in Preview.** Open **World → Backpack → Trips & clubs**, repair Fishing with one Fruit and [catch fish at Lily Pond](#explore-world). Catch three fish to earn two stars plus one for your first win of the day. Tap **Backpack → Cottages** and choose the ready egg to welcome Mochi. Visit the **Movie Theatre** on the trail to see Pip and Mochi in the audience.
 
 ## Remote
 
@@ -205,7 +205,7 @@ Choose **Backpack → Inventory** and tap the supply you want. Tap the sign on t
 
 After two visits to the same gathering spot, your helper may offer to return during a quiet moment on the trail. Choose the offer to start the trip or press Escape to dismiss it. With reduced motion enabled you can still send helpers yourself.
 
-- **Fishing**, **Flying**, **Diving** and **Dance** each have three levels. Each upgrade changes the building and earns more per trip. Select a club to see exactly what supplies you still need. Tap a hint to visit the right place. You can also play the four original games from **Home → Remote → Games**. Each win earns supplies.
+- **Fishing**, **Flying**, **Diving** and **Dance** each have three levels. Each upgrade changes the building and earns more per trip. Select a club to see exactly what supplies you still need. Tap a hint to visit the right place. Each win earns supplies.
 - **Scout** shows a Furbling’s skill. The icon marks their speciality. They bring back one extra item on trips for that supply. Gathering takes 10 seconds and a club trip takes 30 seconds. At three and eight completed trips, that Furbling gets two seconds faster.
 - **Collect gifts** when you return. The trip finishes even if you close the app. Nothing goes into the bag until you collect it. Choose **Backpack → Trips & clubs** to jump to a finished trip.
 - Club trips make Furblings hungry and dirty. A Furbling who finishes a club trip with cleanliness at 25 or less feels poorly. They can still gather supplies. Visit **Crystals** and bring back medicine or balm. Give them either treatment from the **Care bag** before their next club trip.
@@ -276,7 +276,7 @@ The browser generates a random 128-bit recovery code and derives separate keys f
 
 ## Games
 
-Open **Home → Remote → Games** or tap **Games** on the navigation bar. Each win in the four games below earns two stars for your World. Your first win in each game also unlocks a sticker.
+Older [Games bookmarks](https://furby-play.com/#games) still open the original toy controls. Each win in the four games below earns two stars for your World. Your first win in each game also unlocks a sticker.
 
 | Game | In Preview | With Furby connected |
 | --- | --- | --- |
@@ -293,7 +293,7 @@ Tap **Show buttons** for on-screen help during connected play. **Hear again** re
 
 ## Entertainment
 
-Choose **Remote → Entertainment** (**Media** on phones) for **Songs** or **Movie Theatre**. To play the rainbow piano, choose **World → Backpack → Piano** from Home.
+In **World**, use **Backpack → Piano** to play the rainbow piano or **Backpack → TV** to watch a clip. Older [Entertainment bookmarks](https://furby-play.com/#entertainment) still open **Songs** and **Movie Theatre**.
 
 ### Rainbow piano
 
@@ -303,7 +303,7 @@ At **Rainbow Ridge**, tap the piano to the left of the rainbow or choose **Backp
 
 ### Sing along with Furby
 
-Open **Entertainment → Songs**, choose a song and tap **Play song**. Try **Twinkle Twinkle** for repeated notes, **Hot Cross Buns** for a beatbox break or **Rainbow Hop** for both beatboxing and dancing. Furby sings the lead pitch and the iPad fills in faster notes. Turn off **iPad music** to hear Furby alone. Some toys sing “Do” at every pitch.
+Open [Songs](https://furby-play.com/#entertainment), choose a song and tap **Play song**. Try **Twinkle Twinkle** for repeated notes, **Hot Cross Buns** for a beatbox break or **Rainbow Hop** for both beatboxing and dancing. Furby sings the lead pitch and the iPad fills in faster notes. Turn off **iPad music** to hear Furby alone. Some toys sing “Do” at every pitch.
 
 Tap the highlighted key or gently wiggle the antenna once per cue. Let go before the next beat. During a dance or beatbox break, any key counts. Gold dots show where you joined in. Tap **Play again** for another go.
 
@@ -313,13 +313,13 @@ Tap the highlighted key or gently wiggle the antenna once per cue. Let go before
 
 ### Movie Theatre
 
-From World, tap the TV on the trail or choose **TV** in the phone backpack. From Remote, choose **Entertainment → Movie Theatre**. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The Furblings currently in your group dance along. Choose who comes to the show in **World → Backpack → Cottages**.
+From World, tap the TV on the trail or choose **TV** in the phone backpack. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The Furblings currently in your group dance along. Choose who comes to the show in **World → Backpack → Cottages**.
 
 Use the video controls to pause or rewind. If Safari waits for a second tap, press Play on the video. Tap the orange back arrow to stop a clip and return to the posters. The posters reappear automatically when a clip ends.
 
-| Entertainment on a tablet | Media on a phone |
+| Movie Theatre on a tablet | Movie Theatre on a phone |
 | --- | --- |
-| ![Movie Theatre with Pip choosing a clip](docs/movie-theatre.png) | <img src="docs/movie-theatre-phone.png" alt="Movie Theatre under Media on a phone" width="260"> |
+| ![Movie Theatre with Pip choosing a clip](docs/movie-theatre.png) | <img src="docs/movie-theatre-phone.png" alt="Movie Theatre on a phone" width="260"> |
 
 The first list shows each video once. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. Tapping a picture downloads only that video (about 4–15 MB). An internet connection is required.
 

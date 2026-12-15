@@ -11,7 +11,9 @@ html:has(> .atRemote) {
 #previewHelp {background:transparent;color:#5c3fbd;font-size:16px;min-height:44px;white-space:nowrap}
 #previewBanner:not([hidden])+footer {margin-top:8px}
 
+/* Keep the header and navigation in view on a direct #remote visit. */
 #remote {
+  scroll-margin-top:240px;
   display:grid;grid-template-columns:42% 1fr;max-width:960px;margin:clamp(18px,3.8vh,40px) auto 0;
   background:white;border-radius:36px;border:6px solid white;
   box-shadow:0 3px 0 #e5def2,0 15px 40px #50388510;
@@ -151,12 +153,10 @@ html:has(> .atRemote) {
   .atRemote:has(#remote:not([hidden])) :is(.brand,#whatsNewButton) {display:none}
   .atRemote:has(#remote:not([hidden])) #connect {font-size:15px;padding-inline:9px}
   .atRemote:has(#remote:not([hidden])) #primary {
-    position:static;margin:0;border-radius:24px;grid-template-columns:repeat(4,1fr);padding:3px;
+    position:static;margin:0;border-radius:24px;grid-template-columns:repeat(3,1fr);padding:3px;
   }
   #remote {margin-top:0;border-width:4px;border-radius:26px}
   .atRemote:has(#remote:not([hidden])) #primary button {min-height:44px;gap:4px;font-size:15px;flex-direction:row}
-  .atRemote:has(#remote:not([hidden])) #primary span:first-of-type {display:none}
-  .atRemote:has(#remote:not([hidden])) #primary span:last-child {display:inline}
   #palette {margin-block:0 6px}
   #actions {margin-block:10px;gap:8px}
   .action {flex-direction:row;font-size:15px;min-height:48px;gap:4px}

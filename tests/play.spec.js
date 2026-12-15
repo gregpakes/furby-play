@@ -40,8 +40,7 @@ test('the backpack keeps the same scene and Home leaves World directly',async({p
 
 test('the Games menu names the selected friend and shows All games only during play',async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('furby.world.v4',JSON.stringify({stars:3,active:1,pets:[{},{}]})));
-  await page.goto('/#remote');
-  await page.locator('#primary [data-page=games]').tap();
+  await page.goto('/#games');
   const title=page.getByRole('heading',{name:'Play with Mochi'});
   const back=page.getByRole('button',{name:/All games/});
   await expect(title).toBeVisible();
