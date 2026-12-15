@@ -170,7 +170,6 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
         if (trailState===state) return;
         leaveScene();
         trail(place);
-        island.querySelector('canvas').focus({preventScroll:true});
       }
     });
   }

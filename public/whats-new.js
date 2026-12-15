@@ -9,6 +9,12 @@ export const updates = `
     </div>
   </section>
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section>${petArt(0)}
+    <div><h4>On the way to World</h4>
+      If <b>World</b> takes a moment to open, your selected Furbling now keeps you company while the trail loads.
+      You can still tap <b>Connect Furby</b> and see pairing messages while you wait.
+    </div>
+  </section>
   <section><img src="menu/movies.webp" loading="lazy" alt="">
     <div><h4>38 packs for your Furby</h4>
       In <b>World → Movie Theatre → Furby packs</b>, you can browse all 38 packs even while Furby reconnects or if a storage check fails.
