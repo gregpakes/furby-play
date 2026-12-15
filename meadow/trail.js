@@ -138,11 +138,11 @@ export const plots=[
 // same column values once, while picking and walks use the defaults.
 export const terrain=(x,z,depth=z-trail(x),elevation=level(x))=>{
   let h=elevation+.027*depth;
-  // Fade out the trail height on the near bank so it does not repeat
-  // every dip in the path all the way to the camera.
+  // Start the near bank beyond the walkable lane. Fade out the height
+  // of the trail here so the foreground does not repeat every dip.
   if(depth>=-2) {
-    if(depth>3.5){
-      const rim=smooth(clamp((depth-3.5)/5.5,0,1));
+    if(depth>4.6){
+      const rim=smooth(clamp((depth-4.6)/4.6,0,1));
       h+=rim*(.57+.42*Math.sin(x*.36+z*.37)+.23*Math.cos(x*.62)-.74*elevation);
     }
     return shoreline(x,z,h);
