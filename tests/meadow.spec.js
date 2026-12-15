@@ -30,7 +30,7 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   const view=page.locator('#meadow');
   if (supported) {
     await expect(view).toHaveAttribute('data-ready','true',{timeout:12000});
-    await expect(view.locator('button:visible:not([data-cottage])')).toHaveCount(5);
+    await expect(view.locator('button:visible:not([data-cottage])')).toHaveCount(6);
     await expect(view.locator('[data-meadow=machine]')).toHaveText('0 Egglets');
     const picker=view.locator('.meadowPick');
     await expect(picker).toHaveText('Pip');
@@ -214,6 +214,8 @@ test('World lines up news with Home and keeps Egglets clear of the play tips',as
     expect(button.x+button.width).toBeLessThan((await view.locator('#connect').boundingBox()).x);
     const egg=await balance.boundingBox();
     const tips=await view.locator('.trailActions').boundingBox();
+    const backpack=await view.locator('#worldMenuButton').boundingBox();
+    expect(tips.x>backpack.x+backpack.width || tips.y+tips.height<backpack.y).toBe(true);
     expect(egg.height).toBeGreaterThanOrEqual(44);
     expect(width-egg.x-egg.width).toBeLessThan(30);
     expect(height-egg.y-egg.height).toBeLessThan(30);
@@ -230,8 +232,14 @@ test('World keeps Hug and Bounce in the Backpack and leaves room to swipe above 
   const view=page.locator('#meadow');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
   // Run the ride at phone size to keep software-rendered frames inexpensive.
-  for (const [width,height] of [[1024,768],[320,568]]) {
+  const speaker=view.getByRole('button',{name:'World sounds',exact:true});
+  for (const [width,height] of [[1024,768],[540,390],[320,568]]) {
     await page.setViewportSize({width,height});
+    await expect(speaker).toBeInViewport({ratio:1});
+    const box=await speaker.boundingBox();
+    expect(box.x).toBeLessThan(30);
+    expect(height-box.y-box.height).toBeLessThan(30);
+    expect(box.x+box.width).toBeLessThan((await view.locator('#worldMenuButton').boundingBox()).x);
     await expect(view.locator('[data-meadow=apple]:visible,[data-meadow=heart]:visible,[data-meadow=bounce]:visible')).toHaveCount(0);
     expect(await page.evaluate(()=>document.elementFromPoint(innerWidth-40,innerHeight-96).matches('#meadow canvas'))).toBe(true);
   }
@@ -485,8 +493,8 @@ test('drag an apple from the tree and use the separate Food Cannon',async({page}
   await expect(counter).toBeHidden();
   await expect(view.locator('strong')).toHaveText('Food Cannon');
   await shortcut(page,'help');
-  await view.locator('[data-meadow=sound]').tap();
-  await expect(view.locator('[data-meadow=sound]')).toHaveAttribute('aria-pressed','false');
+  await view.locator('.meadowHelp [data-meadow=sound]').tap();
+  await expect(view.locator('.meadowHelp [data-meadow=sound]')).toHaveAttribute('aria-pressed','false');
   expect(await page.evaluate(()=>localStorage.getItem('furby.meadow.sound'))).toBe('off');
 });
 

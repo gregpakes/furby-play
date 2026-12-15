@@ -8,6 +8,11 @@ export const updates = `
       In <b>World</b>, taps and thought bubbles now follow your Furbling’s jumps. When your own Splash is playing, look for Ripple in pink spots as a guest!
     </div>
   </section>
+  <section>${petArt(2)}
+    <div><h4>Music all along the trail</h4>
+      Tap <b>World</b> in Preview to hear the background tune change as you explore, even at <b>Lily Pond</b>. Tap the speaker at the bottom left to mute the music and sound effects or turn them back on.
+    </div>
+  </section>
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section>${petArt(7)}
     <div><h4>Catch Honey flipping a pancake</h4>
