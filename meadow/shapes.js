@@ -113,7 +113,7 @@ export function shapes() {
     build(add.bind(null,pieces));
     batch(parent,pieces);
   }
-  return {egg,round,leaf,bud,stem,box,cone,star,ring,part,group,plant:add.bind(null,squads),batch,spring,assemble};
+  return {egg,round,leaf,bud,stem,box,cone,star,ring,part,group,material,plant:add.bind(null,squads),batch,spring,assemble};
 }
 
 export function glint() {

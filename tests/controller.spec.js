@@ -2053,7 +2053,9 @@ for (const exit of ['world','background','disconnect']) {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     if (exit==='disconnect') await page.evaluate(()=>toy.gatt.disconnect());
-    await page.clock.runFor(6000);
+    // Check the pending notes without rendering six seconds of World frames in software.
+    if (exit==='world') await page.clock.fastForward(6000);
+    else await page.clock.runFor(6000);
     expect(await spoken(page)).toHaveLength(7);
     await expect(page.locator('#perform')).toHaveText('Play song');
     await expect(page.locator('.key.pressed')).toHaveCount(0);
@@ -2567,7 +2569,7 @@ test('movie pack library shows space, checks downloads and confirms stored switc
   await movieInventory(page);
   const browse=page.locator('#browsePacks');
   await browse.tap();
-  await expect(page.locator('#packList article')).toHaveCount(11);
+  await expect(page.locator('#packList article')).toHaveCount(38);
   await expect(page.locator('#packSpace')).toContainText('12 of 14');
   await expect(page.locator('[data-pack=TU010950]')).toContainText('Active');
   await expect(page.locator('[data-pack=TU011010]')).toContainText('Stored');
@@ -2597,6 +2599,183 @@ test('movie pack library shows space, checks downloads and confirms stored switc
   expect(await writes()).toEqual([[96,1],[97]]);
 });
 
+// Exercise the World dialog without requiring WebGL or a second scan by the cinema.
+test('Furby packs keeps the reading position through automatic Bluetooth retries',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.evaluate(()=>{
+    window.asleep=true;
+    toy.gatt.disconnect();
+    document.getElementById('moviePacks').click();
+  });
+  const panel=page.locator('#theatre');
+  await panel.getByRole('combobox').selectOption('toy');
+  const body=panel.locator('.guide-body');
+  await body.evaluate(el=>{el.scrollTop=1200;});
+  await page.clock.runFor(3200);
+  expect(await page.evaluate(()=>calls.connects.length)).toBeGreaterThanOrEqual(3);
+  await expect(panel.locator('#packConnect')).toHaveText('Cancel');
+  await expect(panel.locator('article:visible')).toHaveCount(27);
+  expect(await body.evaluate(el=>el.scrollTop)).toBe(1200);
+  await panel.locator('#packConnect').tap();
+  await expect(panel.locator('#packConnect')).toHaveText('Reconnect');
+});
+
+test('Furby packs stays searchable after an unclear scan and unlocks only after a good retry',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.evaluate(()=>document.getElementById('moviePacks').click());
+  const panel=page.locator('#theatre');
+  const retry=panel.getByRole('button',{name:'Check again'});
+  const filter=panel.getByRole('combobox');
+  await page.clock.runFor(3200);
+  await expect(panel.locator('[role=status]')).toContainText('No clear reply');
+  await expect(retry).toBeInViewport();
+  await expect(panel.locator('article:visible')).toHaveCount(38);
+  await expect(panel.locator('#packList button')).toHaveCount(0);
+  await panel.getByRole('searchbox').fill('Believer');
+  await expect(panel.locator('[data-pack=TU022120]')).toBeVisible();
+  await panel.getByRole('searchbox').clear();
+  await retry.tap();
+  await page.clock.runFor(100);
+  await sendPackReply(page,packSummary);
+  await sendPackReply(page,packSlot);
+  await filter.selectOption('installed');
+  await expect(panel.getByRole('button',{name:'Try reactions'})).toBeVisible();
+  await retry.tap();
+  await page.clock.runFor(100);
+  await sendPackReply(page,packSummary);
+  await sendPackReply(page,[115,12,...new TextEncoder().encode('TU011010'),2,164,164,182,27,246,227]);
+  await expect(panel.locator('[role=status]')).toContainText('incomplete');
+  await expect(panel.locator('summary')).toBeVisible();
+  await expect(retry).toBeInViewport();
+  await expect(filter).toHaveValue('');
+  await expect(filter.locator('option:disabled')).toHaveCount(2);
+  await expect(panel.locator('article:visible')).toHaveCount(38);
+  await expect(panel.locator('#packList button, #packClips button')).toHaveCount(0);
+  await expect(panel.locator('#packRestore')).toBeHidden();
+  expect(await page.evaluate(()=>calls.writes.every(w=>[32,114,115].includes(w[0])))).toBeTruthy();
+});
+
+test('World Movie Theatre previews packs, pairs, confirms sending and returns to verified clips',async({page})=>{
+  test.setTimeout(90000);
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await installBluetooth(page);
+  let downloads=0;
+  await page.route('https://raw.githubusercontent.com/**/tu022140.dlc',route=>{
+    downloads++;
+    return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},body:'bad pack'});
+  });
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:30000});
+  await page.locator('#worldMenuButton').tap();
+  await page.locator('[data-shortcut=movies]').tap();
+  const shelf=page.locator('.filmShelf select');
+  await shelf.selectOption('TU022140');
+  await page.getByRole('button',{name:'Furby packs'}).tap();
+  const panel=page.locator('#theatre');
+  const cards=panel.locator('article');
+  await expect(cards).toHaveCount(38);
+  await expect(cards.first()).toContainText('Best Song');
+  const search=panel.getByRole('searchbox');
+  const filter=panel.getByRole('combobox');
+  const visible=panel.locator('article:visible');
+  await filter.selectOption('toy');
+  await expect(visible).toHaveCount(27);
+  await search.fill('nunchucks');
+  await expect(visible).toHaveCount(1);
+  await expect(visible).toContainText('TU002560');
+  await expect(visible).toContainText('1236 kB');
+  await expect(visible).toContainText('Reactions only');
+  await search.fill('');
+  await filter.selectOption('video');
+  await expect(visible).toHaveCount(11);
+  await filter.selectOption('');
+  await expect(cards.locator('button')).toHaveCount(0);
+  expect(await page.evaluate(()=>calls.picks)).toBe(0);
+  // Simulate one complete stored copy. A fresh scan after closing the
+  // library must also see the newly activated pack.
+  await page.evaluate(()=>{
+    let active=0;
+    window.beforeWrite=([command])=>{
+      if (command===114) report([114,0,0,0,1,0,0,0,active]);
+      if (command===115) report([115,0,...new TextEncoder().encode('TU011010'),12,229,236,199,100,22,238]);
+      if (command===97) active=1;
+      if (command===96 || command===97) report([220,0]);
+    };
+  });
+  await panel.getByRole('button',{name:'Connect Furby'}).tap();
+  const send=cards.first().getByRole('button',{name:/Send to Furby/});
+  await send.tap();
+  await expect(panel.locator('#restorePlan')).toContainText('fresh batteries');
+  await panel.getByRole('button',{name:'Cancel'}).tap();
+  await expect(send).toBeFocused();
+  expect(downloads).toBe(0);
+  await send.tap();
+  await panel.getByRole('button',{name:'Send & activate'}).tap();
+  await expect(panel.locator('[role=status]')).toContainText('wrong size');
+  const changes=()=>page.evaluate(()=>calls.writes.filter(b=>[80,96,97].includes(b[0])));
+  expect(await changes()).toEqual([]);
+  await panel.getByRole('button',{name:'Check again'}).tap();
+  await panel.getByRole('button',{name:/Activate Grandma Drummer/}).tap();
+  await panel.getByRole('button',{name:'Activate pack'}).tap();
+  await expect(panel.locator('[role=status]')).toContainText('verified and active');
+  expect(await changes()).toEqual([[96,0],[97]]);
+  expect(downloads).toBe(1);
+  await panel.getByRole('button',{name:'Show clips'}).tap();
+  await expect(panel).toBeHidden();
+  await expect(shelf).toHaveValue('TU011010');
+  await expect(page.locator('.posters .withToy')).toHaveCount(3);
+  await expect(page.locator('#cinema video')).toHaveCount(0);
+  await page.locator('[data-meadow=exitMovies]').tap();
+  await expect(page.locator('#moviePacks')).toBeHidden();
+});
+
+test('World can activate a renamed reactions-only pack and play it without a video',async({page})=>{
+  test.setTimeout(90000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:30000});
+  await page.evaluate(()=>{
+    let active=1;
+    window.beforeWrite=([command,index])=>{
+      if (command===114) report([114,0,0,0,3,0,0,0,active]);
+      if (command===115 && index===0) report([115,0,...new TextEncoder().encode('TU011010'),12,229,236,199,100,22,238]);
+      if (command===115 && index===1) report([115,1,...new TextEncoder().encode('TU981234'),6,237,46,253,175,180,232]);
+      if (command===97) active=2;
+      if (command===96 || command===97) report([220,0]);
+    };
+  });
+  await page.locator('[data-meadow=movies]').tap();
+  await page.locator('#moviePacks').tap();
+  const panel=page.locator('#theatre');
+  const large=panel.locator('[data-pack=TU002560]');
+  await expect(large).toContainText('Needs a free 2 MB slot');
+  await expect(large.locator('button')).toHaveCount(0);
+  await panel.getByRole('combobox').selectOption('installed');
+  await expect(panel.locator('article:visible')).toHaveCount(2);
+  await panel.getByRole('searchbox').fill('tu022120');
+  await panel.getByRole('button',{name:/Activate Dog Hand/}).tap();
+  await expect(panel.locator('#restorePlan')).toContainText('TU011010 stays stored');
+  await expect(panel.locator('#restorePlan')).toContainText('no synced video');
+  await expect(panel.locator('#packClips button:visible')).toHaveCount(0);
+  await panel.locator('#startRestore').tap();
+  await panel.getByRole('button',{name:'Try reactions'}).tap();
+  await panel.getByRole('button',{name:'Believer, reaction 2'}).tap();
+  await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>[80,96,97,19].includes(b[0]))))
+    .toEqual([[96,1],[97],[19,0,75,0,2,4]]);
+  await panel.locator('#browsePacks').tap();
+  await expect(panel.locator('[data-pack=TU022120]')).toContainText('Active');
+  await panel.locator('[data-close]').tap();
+  await expect(page.locator('.filmShelf select')).toHaveValue('TU011010');
+  await expect(page.locator('.posters .switchPack')).toHaveCount(3);
+  await expect(page.locator('#cinema video')).toHaveCount(0);
+});
+
 test('Movie Theatre keeps shared tracks, then switches stored packs before the opening cue',async({page})=>{
   await page.clock.install();
   await mockBluetooth(page);
@@ -2612,7 +2791,14 @@ test('Movie Theatre keeps shared tracks, then switches stored packs before the o
   await page.clock.runFor(100);
   expect(await writes()).toEqual([[19,0,75,0,4,3]]);
   await page.locator('#cinema [data-close]').tap();
-  await page.getByRole('button',{name:/Play Just Like Fire with Furby/}).tap();
+  const fire = page.getByRole('button',{name:/Play Just Like Fire with Furby/});
+  await fire.tap();
+  await expect(page.locator('.movieSwitch')).toContainText('TU010950 will stay stored');
+  await page.locator('.movieSwitch').getByRole('button',{name:'Cancel'}).tap();
+  await expect(fire).toBeVisible();
+  expect(await writes()).toEqual([[19,0,75,0,4,3]]);
+  await fire.tap();
+  await page.getByRole('button',{name:'Switch & play'}).tap();
   await expect(page.locator('.loadingFilm')).toContainText('Switching Furby');
   await movieInventory(page);
   await expect(page.locator('video')).toHaveCount(0);
@@ -2627,6 +2813,7 @@ test('Movie Theatre keeps shared tracks, then switches stored packs before the o
   await page.locator('#cinema [data-close]').tap();
   await page.locator('.filmShelf select').selectOption('TU010950');
   await page.locator('[data-film=dogsteals]').tap();
+  await page.getByRole('button',{name:'Switch & play'}).tap();
   await expect(page.locator('.loadingFilm')).toContainText('Switching Furby');
   await movieInventory(page,2);
   expect((await writes()).at(-1)).toEqual([96,0]);
@@ -2649,12 +2836,14 @@ test('Movie Theatre cancels a pending switch and refuses a changed inventory',as
   await page.locator('.filmShelf select').selectOption('TU011010');
   const film=page.locator('[data-film=justlikefire]');
   await film.tap();
+  await page.getByRole('button',{name:'Switch & play'}).tap();
   await expect(page.locator('.loadingFilm')).toContainText('Switching Furby');
   await page.clock.runFor(100);
   await page.locator('#cinema [data-close]').tap();
   await movieInventory(page);
   await expect(film).toHaveClass(/switchPack/);
   await film.tap();
+  await page.getByRole('button',{name:'Switch & play'}).tap();
   await expect(page.locator('.loadingFilm')).toContainText('Switching Furby');
   await page.clock.runFor(100);
   await sendPackReply(page,packSummary);
@@ -3008,6 +3197,35 @@ test('a distant friend is back in view on the first frame of a sensor reaction',
     await new Promise(requestAnimationFrame);
     return [message,root.querySelector('.meadowRoute strong').textContent];
   })).toEqual(['Pip giggles!','Apple Orchard']);
+});
+
+test('a tail pull reels in World Fishing and goes back to the trail after leaving',async({page})=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:540,height:390});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.evaluate(()=>{
+    localStorage['furby.world.v4']=JSON.stringify({pets:[{}],village:{levels:{fishing:2}}});
+  });
+  await page.reload();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const guide=page.locator('.trailGuide');
+  await expect(guide).toContainText('Go fishing',{timeout:20000});
+  await page.clock.pauseAt(new Date(Date.now()+120000));
+  await guide.locator('button').tap();
+  const pull=()=>page.evaluate(()=>{report([33,0,16]);report([33,0,0]);});
+  await page.clock.fastForward(2700);
+  await pull();
+  await expect(guide).toContainText('Wait for the fish');
+  await page.clock.fastForward(1800);
+  await pull();
+  await expect(guide).toContainText('1/3 fish');
+  await page.keyboard.press('Escape');
+  await pull();
+  await expect(page.locator('#meadow [role=status]')).toHaveText('Pip toots!');
 });
 
 test('a held tail only extends a pull accepted for the same friend on the trail',async({page})=>{
