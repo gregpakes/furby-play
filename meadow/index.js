@@ -896,6 +896,9 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     members[0].settle(cam,.55);
   }
   syncSleep(counts);
+  // Queue shader compilation for the whole trail while World is loading.
+  // Otherwise the first pan past each new material can stall on WebGL linking.
+  renderer.compile(scene,camera);
   // Paint immediately, then start timing on the first animation frame.
   // Its timestamp can precede performance.now() during a slow startup.
   render(0);
