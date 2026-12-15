@@ -1,4 +1,5 @@
 import { eggCost, makeEgg, maxEggs, rates } from './egglets.js';
+import { hatchWait } from './sleep.js';
 import { careStep, nextEgg, nextFamily, familyCount, treasures } from './progress.js';
 import { showActions } from './action-hints.js';
 
@@ -122,6 +123,10 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
         toy.respond(['silverEgg','goldEgg','diamondEgg'][data.tier],signal);
         light(4,signal);
         back.focus({preventScroll:true});
+        return;
+      }
+      if(cracking && data.marks===2) {
+        hint.textContent=hatchWait;
         return;
       }
       toy.respond(cracking?'crack':'laid',signal);

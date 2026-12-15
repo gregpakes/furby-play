@@ -67,6 +67,7 @@ export function company(size,emit,random=Math.random) {
     line.splice(centre,0,members[leader]);
     line.forEach((m,i)=>{
       const distance=Math.abs(i-centre);
+      if(m.p.action==='sleeping' || m.headingHome)return;
       m.walk(left+i*gap,distance?.38-distance*.21:.78,distance?'join':'call');
     });
   }
@@ -139,7 +140,7 @@ export function company(size,emit,random=Math.random) {
       let near, distance=4.6;
       for (const other of members) {
         const q=other.p;
-        if (p===q || q.action==='held') continue;
+        if (p===q || q.action==='held' || q.action==='sleeping') continue;
         const gap=Math.hypot(q.x-p.x,depth(q)-depth(p));
         if (gap<distance) {near=other;distance=gap;}
       }

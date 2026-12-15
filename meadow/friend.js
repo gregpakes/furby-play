@@ -147,6 +147,7 @@ export function friend(scene,shapes,look) {
     const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46)+(motion?.bounce??0);
     const bob=(walk?Math.abs(step)*.095:0)+jump;
     const breath=.019*Math.sin(3.1*t);
+    const asleep=p.action==='sleeping';
     const wind=p.wind||0, puff=p.puff||0;
     costume.visible=!p.bathing;
     plumes.visible=!look.outfit.coversCrest || !!p.bathing;
@@ -194,6 +195,7 @@ export function friend(scene,shapes,look) {
       const twitch=quiet?0:Math.max(0,Math.cos(t*2.45+i*1.8))**24;
       ear.rotation.z=-s*(angle+(p.offer?-.35:held?.41:0)+.071*Math.sin(t*3+i)+.27*twitch+step*.11+jump*.74);
       ear.rotation.z-=s*(motion?.ears??0);
+      if(asleep)ear.rotation.z-=s*.44;
       ear.rotation.z+=wind*(.6+.42*Math.cos(t*25+i))+s*puff*.57;
       ear.rotation.x=-.08+.1*Math.sin(t*3+i)-wind*.47;
       ear.rotation.y=s*(.34+.11*Math.sin(t*2+i));
@@ -207,7 +209,7 @@ export function friend(scene,shapes,look) {
       feet[i].rotation.x=held?.39+s*.25*Math.sin(8*t):flying?.65:step*s*.35-.74*kick;
       feet[i].rotation.z=.37*swing;
       const lid=Math.max(p.blink??0,act?.blink??0,i===0?act?.wink??0:0);
-      eyes[i](gaze-s*.038,height,part==='rock'?1:quiet?0:lid,
+      eyes[i](gaze-s*.038,height,asleep || part==='rock'?1:quiet?0:lid,
         smiling || happy && (p.look>0 || jump>.04));
     });
     if (reaction && !quiet) express(reaction);

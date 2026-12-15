@@ -36,7 +36,7 @@ export const clubDepth=id=>id==='fishing'?4.79:5.7;
 export const clubSites={fishing:31.7,flying:-35,diving:pond+5.2,dance:56.8,tree:tree-2,bloom:9,gems:-14.7};
 export const gripHeight=2.03;
 // Nest family order, starting at the orchard.
-export const cottages=[2.6,-11,25,millX+8,60,83.5];
+export const cottages=[2.6,-11,25,millX+8,60,83.5,11.4,95.8];
 export const doorstep=-12.8;
 export const spur=(x,d)=>x+1.08*Math.sin(2*Math.PI*clamp(d/doorstep,0,1));
 export const water=-.35;
@@ -48,6 +48,16 @@ export const terrain=(x,z)=>{
   const bank=clamp((hill-4)/7,0,1);
   let h=level(x)+.027*depth+hill*(.149+.10*bank)*
     (1+.37*Math.sin(x*.34+z*.31)+.19*Math.sin(x*.66-z*.21));
+  // A gentle approach keeps both sides of the doorway above ground and
+  // leaves room for the family sign above the roof on shorter screens.
+  if(z<-4)for(const centre of cottages){
+    const dx=Math.abs(x-centre);
+    if(dx>=4)continue;
+    const dz=z-trail(centre)-doorstep+1;
+    const garden=clamp((4-dx)/2.4,0,1)*clamp((7-Math.abs(dz))/5,0,1);
+    h+=(level(centre)+1.55-.21*dz-h)*garden*garden*(3-2*garden);
+    break;
+  }
   // Level the terrace under the stage and blend the lip into the bank.
   const terrace=clamp(8.2-Math.abs(x-theatreX),0,1)*clamp(-z-.48,0,1)*clamp(z+8.9,0,1);
   h+=(.06-h)*terrace;
@@ -156,12 +166,12 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     wait=5;
     Object.assign(p,{x,d,y:floor(x,d),yaw:0,roll:0,wet:false,look:1.2,hop:0,squash:0,delighted:0});
   }
-  function walk(x,d=0,kind='walk') {
+  function walk(x,d=0,kind='walk',done,automatic=false) {
     stopRoutine();
     returnTo=null;
-    goal={x:bounds(x),d:laneAt(x,d),kind};
+    goal={x:bounds(x),d:laneAt(x,d),kind,done,automatic};
     if (kind!=='wander' && kind!=='aside') home=goal.x;
-    wandering=kind==='wander' || kind==='aside' || kind==='join' || kind==='errand' || kind==='dance' || kind==='slide';
+    wandering=kind==='bed' || kind==='wander' || kind==='aside' || kind==='join' || kind==='errand' || kind==='dance' || kind==='slide';
     p.action='walking';
     p.look=0;
     p.roll=0;
@@ -211,7 +221,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     goal.place=x;
   }
   function cancelJourney() {
-    if (goal?.kind==='approach') {
+    if (goal?.kind==='approach' || goal?.kind==='bed') {
       home=p.x;
       rest();
     } else if (goal?.kind==='depart') goal.done=null;
@@ -299,6 +309,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     if(quiet || p.offer)stopRoutine();
     if(pairing?.done)pairing=null;
     remaining=Math.max(0,remaining-dt);
+    if(p.action==='sleeping')return;
     p.hop=p.action==='idle'?Math.max(0,p.hop-dt):0;
     p.squash*=Math.exp(-11*dt);
     p.delighted=Math.max(0,p.delighted-dt);
@@ -358,7 +369,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
       if (goal) {
         // Pass in front of mushrooms on the way to a different destination.
         const arriving=goal.kind==='arrive';
-        const visit=goal.kind==='visit' || goal.kind==='rest';
+        const visit=goal.kind==='visit' || goal.kind==='rest' || goal.kind==='bed';
         const approach=visit && Math.abs(p.x-goal.x)>2.5;
         let lane=goal.path?goal.d:laneAt(p.x,approach?0:goal.d);
         for (const cap of caps) {
@@ -377,6 +388,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
         let speed=Math.abs(dx)>10?7:3.35;
         if (goal.kind==='wander') speed=1.05;
         if (arriving || goal.kind==='rest' || goal.kind==='call' || goal.kind==='join') speed=8;
+        if (goal.kind==='bed') speed=Math.max(7.6,Math.abs(dx)*3.6);
         if (goal.kind==='errand') speed=Math.max(5,Math.abs(dx)*1.25);
         if (goal.kind==='dance'||goal.kind==='slide')speed=Math.max(6,Math.abs(dx)*3.8);
         if (goal.path) speed=Math.max(goal.place===toiletX?6.4:3.45,Math.abs(dx)*3.6);
@@ -436,5 +448,6 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
   return {p,step,greet,feed,walk,settle,poseAtRidge,finishPose,journey,cancelJourney,hold,launch,notice,perform,stopRoutine,available,join,
     get paired(){return !!pairing && !pairing.done;},
     get routine(){return remaining?1-remaining/routineDuration:0;},
-    get destination(){return goal?.kind;}};
+    get destination(){return goal?.kind;},
+    get headingHome(){return goal?.kind==='bed' && goal.automatic;}};
 }

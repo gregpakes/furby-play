@@ -1,7 +1,7 @@
+import { theatreMedia } from './theatre-media.js';
 import { freshName } from './packs.js';
 import { packs, movieDigests } from './pack-index.js';
 
-const source = 'https://raw.githubusercontent.com/Furby-ReConnect/Furby-Connect-World-CDN/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/';
 const pause = ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 function adler32(bytes) {
@@ -36,7 +36,7 @@ export async function fetchPack(id,signal,partial) {
   signal.addEventListener('abort',stop,{once:true});
   let bytes;
   try {
-    const response = await fetch(source+id.toLowerCase()+'.dlc',{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
+    const response = await fetch(theatreMedia+id.toLowerCase()+'.dlc',{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
     if (!response.ok) throw Error();
     bytes = new Uint8Array(await response.arrayBuffer());
   } catch {
