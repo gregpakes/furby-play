@@ -1716,6 +1716,8 @@ async function advanceWorld(page,frames) {
 
 test('Splash watches Pip read and plays catch without the hints covering their faces',async({page})=>{
   test.setTimeout(90000);
+  // The extra row of tips appears above the basket guide when out of fruit.
+  await emptyBag(page);
   const view=await openAnimatedWorld(page);
   await advanceWorld(page,20);
   const speech=view.locator('.meadowSpeech');
