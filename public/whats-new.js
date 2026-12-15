@@ -2,6 +2,12 @@ import { petArt, residentArt } from './art.js';
 import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
+  <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section>${petArt(2)}
+    <div><h4>Music all along the trail</h4>
+      Tap <b>World</b> in Preview to hear the background tune change as you explore, even at <b>Lily Pond</b>. Tap the speaker at the bottom left to mute the music and sound effects or turn them back on.
+    </div>
+  </section>
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section><img src="menu/movies.webp" loading="lazy" alt="">
     <div><h4>38 packs for your Furby</h4>

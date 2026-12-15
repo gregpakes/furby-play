@@ -29,7 +29,10 @@ const trailActions={
   'Rainbow Ridge':['Tap the piano, rainbow or star','Lift to toss your Furbling']
 };
 
+const speaker='<path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/>';
 const paths={
+  sound:speaker+'<path d="M16 9q3 3 0 6m3-10q6 7 0 14"/>',
+  muted:speaker+'<path d="m16 9 6 6m0-6-6 6"/>',
   piano:'<rect x="2" y="4" width="20" height="16" rx="2" fill="#fff9dd"/><path d="M7 4v16m5-16v16m5-16v16M7 5v7m10-7v7"/>',
   cottages:'<path d="M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7"/>',
   library:'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" fill="#fffcde"/>',
@@ -95,6 +98,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     </div>
     <button class="meadowPick" data-meadow="next"><span></span>${icon('right')}</button>
     <div class="meadowActions">
+      ${control('sound','World sounds')}
       <button id="worldMenuButton" disabled aria-label="Backpack" title="Backpack" aria-haspopup="dialog" aria-controls="worldMenu">${icon('bag')}</button>
       ${control('find','Find Furbling')}${control('call','Call everyone here')}
     </div>
@@ -234,9 +238,12 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   }
   showBalance();
   const sound=meadowSound(enableSound,connection);
+  const speakerButton=controls.querySelector('[data-meadow=sound]');
   const soundButton=panel.querySelector('[data-meadow=sound]');
   function showSound(){
-    soundButton.setAttribute('aria-pressed',String(sound.enabled));
+    for(const button of [speakerButton,soundButton])button.setAttribute('aria-pressed',String(sound.enabled));
+    speakerButton.innerHTML=icon(sound.enabled?'sound':'muted');
+    speakerButton.title=sound.enabled?'Mute World sounds':'Turn on World sounds';
     soundButton.textContent='World sounds '+(sound.enabled?'on':'off');
   }
   showSound();
@@ -469,8 +476,18 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   }
   showView();
   document.body.classList.add('inMeadow');
-  root.addEventListener('pointerdown',sound.start,{signal,capture:true});
-  root.addEventListener('click',sound.start,{signal,capture:true});
+  // Let the route open the piano or Library and pause the trail first.
+  // Stay within the World tap's activation, before the WebGL download.
+  if(!paused && navigator.userActivation?.isActive)queueMicrotask(()=>{
+    if(!signal.aborted)sound.start();
+  });
+  function startSound(event) {
+    // A long press to mute must not start the tune before the click.
+    if(!speakerButton.contains(event.target))sound.start();
+  }
+  for(const type of ['pointerdown','touchend','click']) {
+    root.addEventListener(type,startSound,{signal,capture:true,passive:true});
+  }
   function say(text,delay=2100) {
     clearTimeout(toast);
     hint.textContent=text;
@@ -577,10 +594,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     if(atPiano || reading || loo.active || hatchery.active || !station.hidden || profile.active)return;
     if(counter.active)return;
     if (watching) return id==='exitMovies' && movies(false);
+    if (id==='sound') {sound.toggle();showSound();return;}
     if(id!=='clubs' && id!=='cycle')clubs.dismiss();
     if (id==='cottages') return openCottages();
     if (id==='machine')return visit(id);
-    if (id==='sound') {sound.toggle();showSound();return;}
     if (id==='restore' || id==='hide') {
       root.classList.toggle('meadowClear',id==='hide');
       if (id==='hide') {hint.textContent='';help(false);}
