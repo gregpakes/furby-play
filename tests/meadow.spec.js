@@ -1331,6 +1331,24 @@ test('earn and hatch a first egg without leaving the same 3D World',async({page}
   expect(await meal(page)).toMatchObject({egglets:0,ready:0,eggs:[1,0,0]});
 });
 
+for(const [aim,x,y] of [['the pointer',457,284],['Pip’s feet',460,210]]) {
+  test(`dropping with ${aim} on the orchard mushroom starts the ride to Lily Pond`,async({page})=>{
+    test.setTimeout(75000);
+    await page.goto('/#world');
+    test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+    const view=page.locator('#meadow');
+    await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+    // Pip starts in front of the spring, outside its collision radius.
+    await page.mouse.move(270,270);
+    await page.mouse.down();
+    await page.mouse.move(x,y);
+    await page.mouse.up();
+    await expect(view.locator('[role=status]')).toHaveText('Wheee!');
+    await expect(view.locator('[data-meadow=machine]')).toHaveText('5 Egglets',{timeout:40000});
+    await expect(view.locator('strong')).toHaveText('Lily Pond');
+  });
+}
+
 test('a mushroom ride pays on landing and repeats after the daily wash',async({page})=>{
   test.setTimeout(100000);
   await page.goto('/#world');
