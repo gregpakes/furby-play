@@ -3,6 +3,11 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section>${petArt(1)}
+    <div><h4>Stay cosy in your cottage</h4>
+      Open <b>Family</b> in a cottage and the music keeps playing. Tap <b>×</b> to go straight back to the same bedroom, even if you’re halfway through tucking someone in.
+    </div>
+  </section>
   <section>${petArt(0)}
     <div><h4>Start the trail with Pip</h4>
       Only Furblings in your collection now join you in <b>World</b>. Earn 3 stars to hatch Mochi in <b>Backpack → Cottages → Star Furblings</b> or spend 10 Egglets at the <b>Egg Machine</b> to hatch a new friend.

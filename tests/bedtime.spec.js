@@ -16,6 +16,47 @@ async function later(page){
   await page.evaluate(ms=>{const now=Date.now()+ms;Date.now=()=>now;},napLength+1);
 }
 
+test('closing Family keeps the music playing and returns to the same bedtime visit',async({page})=>{
+  test.setTimeout(60000);
+  await start(page,{pets:[{},{kind:6}],play:{eggs:[1,0,0]}});
+  await page.evaluate(()=>{
+    window.notes=window.disconnects=0;
+    const create=AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator=function(){
+      window.notes++;
+      return create.call(this);
+    };
+    const disconnect=AudioNode.prototype.disconnect;
+    AudioNode.prototype.disconnect=function(...args){
+      window.disconnects++;
+      return disconnect.apply(this,args);
+    };
+  });
+  const room=page.locator('.bedroom'),dialog=page.locator('.cottageDialog');
+  const family=room.getByRole('button',{name:'Family'});
+  const tuck=room.getByRole('button',{name:/Pebble.*Tuck in/});
+  await page.locator('[data-cottage="0"]').tap();
+  expect(await page.evaluate(()=>window.notes)).toBeGreaterThan(0);
+  await room.getByRole('button',{name:/Pebble.*Walk in/}).tap();
+  await expect(tuck).toBeVisible();
+  await family.tap();
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('#meadow')).toHaveClass(/insideBedroom/);
+  await dialog.getByRole('button',{name:'Close cottages'}).tap();
+  await expect(dialog).toBeHidden();
+  await expect(tuck).toBeVisible();
+  await family.tap();
+  await dialog.getByRole('button',{name:'All cottages'}).tap();
+  await dialog.locator('[data-house="1"]').tap();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  expect(await page.evaluate(()=>window.disconnects)).toBe(0);
+  await tuck.tap();
+  await expect(room.getByRole('button',{name:/Pebble.*Wake up/})).toBeVisible();
+  await room.locator('[data-outside]').tap();
+  await expect(room).toBeHidden();
+});
+
 test('a tired friend walks home, a sibling walks in manually and both wake outside',async({page})=>{
   test.setTimeout(90000);
   const errors=[];
