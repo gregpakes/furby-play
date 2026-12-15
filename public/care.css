@@ -30,14 +30,14 @@
 
 .journal {width:min(94vw,640px);max-height:92dvh;background:#fffcf4;border:4px solid white;
   color:#462064;padding:0;text-align:center;overflow:hidden;border-radius:28px}
-.journal form,.journal nav,.bag section>div {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.journal form,.journal nav {display:flex;align-items:center;justify-content:space-between;gap:8px}
 .journal form {background:#eee6ff;padding:8px 12px 8px 18px}
 .journal h2 {font:600 clamp(20px,5vw,28px)/1.1 Fredoka;margin:0;overflow-wrap:anywhere;text-align:left}
 #island .journal button {font:600 clamp(15px,3vw,18px)/1.1 Fredoka;min-height:44px;padding:6px 8px;min-width:0;border-radius:16px}
 #island .journal form button {width:44px;flex:none;border-radius:50%;font-size:24px}
 .journal nav {padding:12px;background:#eee6ff}
-.journal nav button,.bag section button[data-supply] {flex:1}
-#island .journal [aria-pressed=true] {background:#7539cf;color:white;box-shadow:0 4px #50269b}
+.journal nav button {flex:1}
+#island .journal nav [aria-pressed=true] {background:#7539cf;color:white;box-shadow:0 4px #50269b}
 .journal .pages {overflow:auto;overscroll-behavior:contain;padding:10px 14px 20px;min-height:0}
 .journal p {margin:6px 0 12px;overflow-wrap:anywhere}
 .journal .stamps {grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:14px 10px}
@@ -46,21 +46,64 @@
 .daily {display:grid;gap:12px}
 #island .daily button {background:#eee6ff}
 #island .daily button:disabled {background:#c0f6d7;color:#246745;box-shadow:0 4px #9cd9b6}
-.bag {text-align:left}
-.bag .bagReply {position:sticky;top:-10px;z-index:1;background:#ffe9a3;color:#643813;border-radius:18px;padding:9px;text-align:center}
-.bag section {background:#f1ebff;padding:0 10px 12px;margin-bottom:10px;border-radius:18px;font-size:16px}
-#island .bag [data-source] {box-shadow:none;background:none;color:#6639b8}
-#island .bag [data-supply],#island .bag [data-snack] {flex-direction:column;gap:4px}
-#island .bag [data-supply] span {display:flex;align-items:center;gap:3px}
-.bag small {font:800 13px/1.1 Nunito}
-#island .bag button:disabled {box-shadow:none;opacity:.6;cursor:default}
-#island .bag .requested:enabled {outline:3px solid #f4aa21;background:#fff7d4}
-.snackChoices,.destinations {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.bag details {padding:10px;margin:10px 0 14px;border:none;background:#fff0c6;border-radius:18px}
-.snackChoices {margin:10px 0}
-#island .destinations button {background:#c8f6f0;color:#15585d;box-shadow:0 4px #91d8c8}
 @media(max-width:380px) {
   .journal .pages,.journal nav {padding-inline:7px}
-  .bag section {font-size:14px;padding-inline:6px}
   #island .journal button {font-size:14px;padding-inline:3px}
 }
+
+/* Shared inventory in the Backpack and on the Furbling card. */
+.inventory {container-type:inline-size;flex:none;margin:0;padding:0 11px 13px;text-align:left;
+  color:#543377;background:linear-gradient(#fff7d7,#ffe9af);border:none;border-radius:23px;font:600 16px/1.1 Fredoka}
+.inventory>summary,.inventory[open]>summary {display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 7px;color:inherit}
+.inventory>summary::-webkit-details-marker {display:none}
+.inventory>summary::after {content:'';width:9px;height:9px;border:solid currentColor;border-width:0 3px 3px 0;
+  transform:rotate(-45deg);margin:0 4px 0 auto}
+.inventory[open]>summary::after {transform:translateY(-3px) rotate(45deg)}
+.inventory h3 {margin:0;font:600 21px Fredoka}
+.inventory>summary b {background:#ffcd61;border-radius:18px;padding:3px 8px;font-size:14px}
+.supplies {display:grid;grid-template:repeat(2,auto)/repeat(3,minmax(0,1fr));grid-auto-flow:column;gap:10px 8px}
+:is(#island,#worldMenu) .supplies button {position:relative;flex-direction:column;min-width:0;gap:2px;
+  padding:4px 0 6px;border-radius:17px;border:2px solid white;box-shadow:0 3px var(--edge);
+  background:linear-gradient(160deg,white,var(--wash) 80%);font:600 clamp(13px,5cqw,17px)/1.1 Fredoka}
+[data-supply=fruit] {--wash:#ffd0d6;--edge:#ed9cb2}
+[data-supply=juice] {--wash:#ffe2a0;--edge:#ecb362}
+[data-supply=soap] {--wash:#c7f5ff;--edge:#77c7e2}
+[data-supply=shampoo] {--wash:#e3d3ff;--edge:#b590ec}
+[data-supply=medicine] {--wash:#ffd8f2;--edge:#f1a4cf}
+[data-supply=balm] {--wash:#baf5de;--edge:#76d8b7}
+:is(#island,#worldMenu) .supplies button[aria-pressed=true] {border-color:#8043de;box-shadow:0 0 0 2px #8043de,0 5px #bf91ee}
+:is(#island,#worldMenu) .supplies svg.supply {width:clamp(39px,16cqw,57px);height:auto;stroke:none;stroke-width:2;fill:none;
+  filter:drop-shadow(0 3px 0 #39235f26);transform:rotate(-8deg)}
+.supplies b {position:absolute;top:2px;right:2px;background:#fff;color:#532887;border-radius:16px;
+  min-width:1.43em;padding:2px 4px;font:600 13px/1.05 Fredoka;box-shadow:0 1px 3px #69357933}
+.supplies .favourite::before {content:'♥';position:absolute;top:-4px;left:0;color:#ea2974;font:700 20px Nunito;
+  transform:rotate(-16deg);-webkit-text-stroke:1px white}
+.supplyFriend {display:flex;align-items:center;gap:10px;margin:10px 0 7px}
+.supplyFriend>div {width:clamp(48px,21cqw,76px);flex:none}
+.supplyFriend>div:empty {display:none}
+.supplyFriend svg {display:block;width:100%}
+.inventory .supplyFriend p {position:relative;flex:1;margin:0;padding:7px 9px;background:white;border-radius:17px;
+  overflow-wrap:anywhere;font:500 clamp(13px,4.6cqw,16px)/1.14 Fredoka;color:#674480;box-shadow:0 2px #eebf87}
+.supplyFriend>div:not(:empty)+p::before {content:'';position:absolute;left:-8px;top:40%;border:6px solid transparent;border-right:7px solid white;border-left:none}
+.supplyFriend strong {display:block;color:#6427a6;font-weight:600;margin-bottom:2px}
+.supplyActions {display:grid;grid-template-columns:1fr 1.1fr;gap:8px}
+:is(#island,#worldMenu) .supplyActions button {min-height:48px;gap:2px;padding:4px 2px;border-radius:17px;
+  background:linear-gradient(#99ffcf,#51e4ac);color:#164f4b;box-shadow:0 3px #34ad91;font:600 clamp(14px,5cqw,18px)/1.1 Fredoka}
+:is(#island,#worldMenu) .supplyActions button:disabled {background:#f0edf5;color:#716886;box-shadow:0 3px #d7cce6;cursor:default;transform:none}
+:is(#island,#worldMenu) .supplyActions [data-restock] {background:linear-gradient(#f9f5ff,#dcc6ff);color:#572a92;box-shadow:0 3px #ba90e9}
+.supplyActions [data-restock] svg {width:clamp(28px,13cqw,48px);height:auto;stroke:none;stroke-width:4}
+.supplyActions small {display:block;font-size:.84em;font-weight:500}
+@media(prefers-reduced-motion:no-preference) {
+  .supplies [aria-pressed=true] svg,.supplyFriend svg {animation:supplyHop .32s ease-out}
+}
+@keyframes supplyHop {50% {translate:0 -4px}}
+.inventory .requested {outline:3px solid #7d41dc;outline-offset:2px}
+.inventory .snacks {margin:11px 0 7px;padding:0 8px 3px;border:none;background:#fff7de;border-radius:16px}
+.inventory .snacks summary {padding:12px 4px;font:600 16px Fredoka}
+.snackChoices,.destinations {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px}
+.snackChoices {padding:0 0 10px}
+:is(#island,#worldMenu) .inventory :is([data-snack],[data-destination]) {min-width:0;font-size:clamp(14px,5cqw,17px);padding:6px 4px}
+.inventory [data-snack] {flex-direction:column;gap:4px}
+.inventory [data-snack] small {font:800 13px/1.1 Nunito}
+.inventory [data-snack]:disabled {box-shadow:none;opacity:.6;cursor:default}
+:is(#island,#worldMenu) .destinations button {background:#c8f6f0;color:#15585d;box-shadow:0 4px #91d8c8}

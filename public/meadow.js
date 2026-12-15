@@ -130,7 +130,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       ${control('find','Find Furbling')}${control('call','Call everyone here')}
     </div>
     <!-- The Backpack copies the icons and labels and forwards clicks here. -->
-    <div hidden>${control('bag','Care bag')}${control('stickers','Stickers')}${control('daily','Daily goals')}
+    <div hidden>${control('stickers','Stickers')}${control('daily','Daily goals')}
       ${control('catch','Play catch')}${control('dance','Dance')}${control('group','Group hug')}
       ${control('cottages','Cottages')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
     <p role="status"></p>
@@ -176,7 +176,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <div class="friendCardWorld">
         <div class="friendHeading"><div><h2 id="friendName"></h2><span class="friendType"></span></div><b class="friendLevel"></b></div>
         <div class="friendStats"></div>
-        <div class="friendCare"><button data-pet-action="feed"><span></span><small></small></button><button data-pet-action="nap">Nap</button><button data-bedtime>🌙 Go to bed</button><button data-care-bag>Care bag</button></div>
+        <div class="friendCare"><button data-pet-action="feed"><span></span><small></small></button><button data-pet-action="nap">Nap</button><button data-bedtime>🌙 Go to bed</button><button data-care-bag>Inventory</button></div>
         <div class="friendMoves"></div>
         <p class="friendTip" id="friendTip"></p>
       </div>
@@ -191,10 +191,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
         <button data-view="wide">Wide</button>
         <button data-view="far">Far</button>
       </fieldset>
-      <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with Furblings. Choose Care bag for supplies and shortcuts to care stations. Open Daily goals or Stickers to see your progress. Find cloud saves on Home.</p>
+      <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with Furblings. Choose Inventory for supplies and shortcuts to care stations. Open Daily goals or Stickers to see your progress. Find cloud saves on Home.</p>
       <p>Look for <b>Screen</b> and <b>Furby</b> tips as you play. On the trail, press the tongue to feed, pat the head for a hug, wiggle the antenna to bounce, or lift Furby to toss your Furbling.</p>
-      <p>Swipe to explore. Tap the house above a new Furbling and choose Start upgrade to make room for them for free. They can use a sleeping bag while you build. Tap a cottage to see the bedroom. Choose Walk in, then Tuck in. Use Family to call Furblings out or send them home. Lift a Furbling by either ear and flick to throw.</p>
-      <p>Open the Backpack to check your Inventory. Tap a supply to visit its collection spot. Tap a Furbling or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
+      <p>Swipe to explore. Tap the house above a new Furbling and choose Start upgrade. Cottage upgrades are free. New arrivals can use a sleeping bag while you build. Tap a cottage to see the bedroom. Choose Walk in, then Tuck in. Use Family to call Furblings out or send them home. Lift a Furbling by either ear and flick to throw.</p>
+      <p>In Inventory, tap a picture to see how your Furbling feels about it. Hearts mark favourites. Tap Use to give one or Find more to visit its collection spot. Tap a Furbling or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
       <p>Choose Go to bed for a walk home. Look for 💤 on the sign. At zero energy Furblings nap right on the trail. Everyone wakes up on their own.</p>
       <p>Try tickling your toy’s tummy or tilting it gently. Watch the Furbling with the golden ring!</p>
       <p>Tap the tree in Apple Orchard or drag an apple from a branch to a Furbling. Each apple uses 1 Fruit, even for guests. Open the Backpack for Hug and Bounce.</p>
@@ -203,7 +203,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <p>Tap a club or use Trips &amp; clubs in the Backpack to find one. Tap its sign for supplies, repairs and upgrades. Hold a Furbling over a club until the ring fills to play. For a helper trip, let go early and choose Send.</p>
       <p>Hold a Furbling over the open Fishing hut or the rod at Lily Pond until they cast. Tap the green float to hook a fish. Tap again when the fish is inside the green ring. Space or a tail pull works too. Catch three to win. Swipe away to leave.</p>
       <p>Hold to climb through the flying hoops and release to glide. In Diving, steer to pearls and dodge jellyfish. In Dance, tap the matching side as a star hits its pad.</p>
-      <p>Thought bubbles show what each Furbling needs. Try the Cleaning Station for a wash, tap a sleepy Furbling for Nap or give medicine or balm in Care bag.</p>
+      <p>Thought bubbles show what each Furbling needs. Try the Cleaning Station for a wash, tap a sleepy Furbling for Nap or give medicine or balm in Inventory.</p>
       <p>At the Food Cannon, tap Apple and tap the red handle for a quick meal. With other treats, finish the game first.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furbling go, then flush to earn Egglets.</p>
       <p>Tap the Egglet count to visit the Egg Machine. Star eggs are free when you earn enough stars. For a nest egg, bounce into Lily Pond to earn Egglets and spend ${eggCost} on a turn. Lay either egg and tap the shell three times.</p>
@@ -883,7 +883,6 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     if(id!=='clubs' && id!=='cycle')clubs.dismiss();
     if (id==='cottages') return openCottages();
     if (id==='daily' || id==='stickers')return openJournal(id);
-    if (id==='bag')return openJournal('care');
     if (id==='group' || id==='catch' || id==='dance')return join(id==='group'?'hug':id);
     if (id==='machine')return visit(id);
     if (id==='restore' || id==='hide') {
@@ -1086,6 +1085,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   }).catch(error=>{console.error(error);unavailable();});
   return {
     openLibrary,openPiano,closeBedroom,requireResident,
+    get selectedPet(){return cast[selected].pet;},
     get onTrail(){return onTrail();},
     invite(node) {
       const box=root.querySelector('.trailInvite');
@@ -1225,6 +1225,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       scene?.pause(value || !panel.hidden);
     },
     stop(){
+      document.getElementById('worldMenu').close();
       clearTimeout(meterTimer);
       if(atPiano)hidePiano();
       if(reading)showLibrary(false);

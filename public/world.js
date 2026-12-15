@@ -7,6 +7,7 @@ import { clubs, startGame } from './games.js';
 import { enableSound } from './sound.js';
 import { cottages } from './cottages.js';
 import { meadow } from './meadow.js';
+import { inventoryPanel } from './inventory.js';
 import { journal } from './journal.js';
 import { supplies, places } from './village.js';
 
@@ -262,6 +263,7 @@ export function world(connection, light, meadowMovies, meadowLibrary, meadowPian
   return {show, touch, pause, sync, friend, discovery, vocabulary, setStyle,
     invite:node=>meadowView.invite(node),
     accept:(...args)=>meadowView.accept(...args),
+    openInventory:()=>inventoryPanel(state,connection,meadowView,sync),
     openLibrary:()=>meadowView.openLibrary(),
     openPiano:()=>meadowView.openPiano(),
     pianoNote:i=>meadowView.pianoNote(i),

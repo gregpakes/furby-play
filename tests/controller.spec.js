@@ -713,6 +713,7 @@ test('immersive home uses the toy, saves care and names, and returns to the same
   await page.keyboard.press('i');
   await page.locator('[data-care-bag]').tap();
   await page.locator('[data-supply=soap]').tap();
+  await page.locator('[data-use=soap]').tap();
   await expect(page.locator('#stars')).toContainText('2');
   await page.keyboard.press('Escape');
   await page.locator('.friendPanel [data-return]').tap();
@@ -875,7 +876,7 @@ test('a held tail fires once, release cancels it and short reports do not break 
 test('private storage failure leaves care playable and tells the family', async ({page})=>{
   await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){ throw new Error('Private'); }}));
   await enterWorld(page,'care');
-  await page.locator('.bag summary').tap();
+  await page.locator('.snacks summary').tap();
   await page.locator('[data-snack=apple]').tap();
   await expect(page.locator('.bagReply')).toContainText('My favourite!');
   await page.keyboard.press('Escape');
@@ -951,8 +952,9 @@ test('the selected pet and its name stay current across two tabs',async ({page,c
   await page.locator('#naming button').tap();
   await expect(other.locator('.meadowPick')).toContainText('Jelly');
   await worldReady(other);
-  await backpack(other,'bag');
+  await other.locator('#worldMenuButton').tap();
   await other.locator('[data-supply=soap]').tap();
+  await other.locator('[data-use=soap]').tap();
   await expect(page.locator('#stars')).toContainText('1');
   await expect(page.locator('.meadowPick')).toContainText('Jelly');
 });
@@ -2640,6 +2642,60 @@ test('a conversation opens the right gift in World and never collects it for you
   expect((await spoken(page)).filter(a=>a.join()==='39,0,4,1')).toHaveLength(1);
 });
 
+test('the shared Inventory cares for the selected resident in World and keeps guests separate',async({page})=>{
+  test.setTimeout(90000);
+  await page.setViewportSize({width:740,height:360});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
+  await page.evaluate(()=>{
+    localStorage.setItem('furby.world.v4',JSON.stringify({stars:3,pets:[{food:42},{sick:true,food:10}],
+      village:{bag:{fruit:2,medicine:1,shampoo:1}}}));
+    window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v4'}));
+  });
+  await page.locator('#primary [data-page=world]').tap();
+  const view=page.locator('#meadow'), menu=page.locator('#worldMenu');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  const canvas=await view.locator('canvas').elementHandle();
+  await page.keyboard.press('n');
+  await page.locator('#worldMenuButton').tap();
+  const panel=menu.locator('.inventory');
+  await expect(panel.locator('.supplyFriend')).toContainText('Mochi');
+  await expect(panel.locator('.supplyFriend')).toContainText('Itchy fur');
+  await expect(panel.locator('[data-use=medicine]')).toBeEnabled();
+  await panel.locator('[data-use=medicine]').tap();
+  await expect(panel).toContainText('All better!');
+  await expect(panel.locator('[data-use=medicine]')).toBeDisabled();
+  await panel.locator('[data-supply=fruit]').tap();
+  await expect(panel.locator('[data-supply=fruit] b')).toHaveText('2');
+  await panel.locator('[data-use=fruit]').dblclick();
+  await expect(panel.locator('[data-supply=fruit] b')).toHaveText('1');
+  await expect(panel.locator('[data-use=fruit]')).toBeDisabled();
+  await expect(menu.locator('.packFriend>span')).toHaveText('4');
+  await expect(menu.locator('[data-shortcut=machine]')).toContainText('5 Egglets');
+  await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2))))
+    .toEqual([[72,10,6,0],[14,0,0,1]]);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#world$/);
+  expect(await canvas.evaluate(node=>node===document.querySelector('#meadow canvas'))).toBe(true);
+  const saved=await getWorld(page);
+  expect(saved.pets[0].food).toBe(42);
+  expect(saved.pets[1]).toMatchObject({sick:false,food:100});
+  expect(saved.today).toEqual(['food']);
+  await page.keyboard.press('n');
+  await page.locator('#worldMenuButton').tap();
+  await expect(panel).toContainText('Guest');
+  await panel.locator('[data-supply=shampoo]').tap();
+  await expect(panel.locator('[data-use=shampoo]')).toBeDisabled();
+  await expect(panel.locator('[data-restock=shampoo]')).toBeEnabled();
+  expect(await getWorld(page)).toEqual(saved);
+  await page.keyboard.press('Escape');
+  await enterWorld(page,'care');
+  await expect(page.locator('.inventory')).toHaveCount(1);
+  await expect(page.locator('.journal [data-supply=fruit] b')).toHaveText('1');
+  await expect(page.locator('.journal [data-supply=medicine] b')).toHaveText('0');
+});
+
 test('connected care plays one matching prompt per supply and accepts a different treatment',async({page})=>{
   await mockBluetooth(page);
   await page.evaluate(()=>{
@@ -2648,9 +2704,12 @@ test('connected care plays one matching prompt per supply and accepts a differen
     window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v4'}));
   });
   await enterWorld(page,'care');
-  await expect(page.locator('.bagReply')).toHaveText('Medicine, please!');
-  await expect(page.locator('.requested')).toHaveAttribute('data-supply','balm');
-  for (const item of ['juice','shampoo','balm']) await page.locator('[data-supply='+item+']').tap();
+  await expect(page.locator('.bagReply')).toContainText('Sneezes');
+  await expect(page.locator('.requested')).toHaveAttribute('data-use','balm');
+  for (const item of ['juice','shampoo','balm']) {
+    await page.locator('[data-supply='+item+']').tap();
+    await page.locator('[data-use='+item+']').tap();
+  }
   await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2))))
     .toEqual([[56,3,13,0],[56,1,1,0],[72,10,6,0]]);
   const s=await getWorld(page);

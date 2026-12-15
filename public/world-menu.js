@@ -20,12 +20,16 @@ export function worldMenu(playArea) {
   }
   document.getElementById('world').addEventListener('click',event=>{
     if (!event.target.closest('#worldMenuButton')) return;
+    const inventory=playArea.openInventory();
+    tools.before(inventory);
+    menu.addEventListener('close',()=>inventory.remove(),{once:true});
     packControls(event.target.closest('#meadow'));
     menu.showModal();
     menu.scrollTop=0;
     playArea.sync();
   });
   menu.addEventListener('click',event=>{
+    if (event.target.closest('[data-use],[data-snack]')) packControls(document.getElementById('meadow'));
     const shortcut=event.target.closest('[data-shortcut]')?.dataset.shortcut;
     if (shortcut) {
       menu.close();
