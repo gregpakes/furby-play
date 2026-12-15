@@ -971,11 +971,44 @@ test('wash with the dial, lather, brush and dryer without opening Buttons',async
   await expect(view.locator('strong')).toHaveText('Cleaning Station');
 });
 
+test('Feed apple spends orchard fruit and the empty bag survives a reload',async({page})=>{
+  test.setTimeout(80000);
+  await page.clock.install();
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow'),card=view.locator('.friendPanel');
+  const feed=card.getByRole('button',{name:/Feed apple/});
+  const ready=()=>expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await ready();
+  await page.keyboard.press('i');
+  await expect(feed).toBeDisabled();
+  await expect(card).toContainText('basket in Apple Orchard');
+  await page.keyboard.press('Escape');
+  await view.locator('.trailPointer').tap();
+  await page.clock.fastForward(11000);
+  await view.locator('.trailSign').filter({hasText:'Collect gifts'}).tap();
+  await page.keyboard.press('i');
+  await expect(feed).toContainText('2 fruit left');
+  await feed.tap();
+  await expect(feed).toContainText('1 fruit left');
+  await expect(card.getByRole('meter',{name:'Fullness'})).toHaveJSProperty('value',90);
+  await feed.tap();
+  await expect(feed).toBeDisabled();
+  await expect(feed).toContainText('0 fruit left');
+  await page.keyboard.press('Escape');
+  await expect(view.locator('.trailGuide')).toContainText('Tap the basket');
+  await page.reload();
+  await ready();
+  await page.keyboard.press('i');
+  await expect(feed).toContainText('0 fruit left');
+  await expect(feed).toBeDisabled();
+});
+
 test('tap a trail friend to inspect and care for just that friend, including on a small phone',async({page})=>{
   test.setTimeout(80000);
   await page.goto('/#play');
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
-  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({stars:3,pets:[
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({stars:3,village:{bag:{fruit:1}},pets:[
     {food:17,joy:19,clean:31,energy:36},{name:'Peach',food:23,joy:14,clean:55,energy:29}
   ]})),worldKey);
   await page.reload();
@@ -1011,6 +1044,7 @@ test('tap a trail friend to inspect and care for just that friend, including on 
   await expect(card).toBeHidden();
   const s=await save();
   expect(s.active).toBe(1);
+  expect(s.village.bag.fruit).toBe(0);
   expect(s.pets).toMatchObject([{hugs:0,joy:19,food:17},{hugs:4,food:58,energy:74}]);
   await page.keyboard.press('i');
   await meter('Energy',74);

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { friendTraits, watchTraits } from '../public/traits.js';
 import { send, gather } from '../public/village.js';
-import { favouritePal, playTogether, gardenFriends, toggleVisit, careFor, hatch, restore, refresh, wish,
+import { favouritePal, playTogether, gardenFriends, toggleVisit, careFor, feedFavourite, hatch, restore, refresh, wish,
   families, familyCount, nextFamily, careStep } from '../public/progress.js';
 
 test('nest hints follow all six trios and reunions leave every family complete',()=>{
@@ -30,6 +30,26 @@ test('older egg counts credit resting friends even when a trio is missing its mi
   assert.deepEqual(gardenFriends(s),[0]);
   assert.deepEqual(families.map(f=>familyCount(s,f)),[3,2,0,0,0,0]);
   assert.deepEqual(restore(s).pets,s.pets);
+});
+
+test('favourite snacks draw from the shared bag only for a successful feed',()=>{
+  const s=restore({stars:8,pets:[{food:70},{food:20},{food:20}],village:{bag:{fruit:2,juice:1}}});
+  assert.deepEqual(feedFavourite(s,0),{snack:'apple',earned:1});
+  assert.equal(s.pets[0].food,100);
+  assert.equal(s.village.bag.fruit,1);
+  const full=structuredClone(s);
+  assert.equal(feedFavourite(s,0),false);
+  assert.deepEqual(s,full);
+  assert.deepEqual(feedFavourite(s,2),{snack:'juice',earned:0});
+  assert.equal(s.pets[2].food,55);
+  assert.equal(s.village.bag.juice,0);
+  assert.equal(s.village.bag.fruit,1);
+  assert.equal(feedFavourite(s,2),false);
+  assert.deepEqual(feedFavourite(s,1),{snack:'cake',earned:0});
+  assert.equal(s.village.bag.fruit,0);
+  const empty=structuredClone(s);
+  assert.equal(feedFavourite(s,1),false);
+  assert.deepEqual(s,empty);
 });
 
 test('daily tasks award once, then reset by local day, games remain repeatable',()=>{

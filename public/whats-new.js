@@ -2,6 +2,12 @@ import { petArt, residentArt } from './art.js';
 import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
+  <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section>${supplyIcon('fruit')}
+    <div><h4>Snacks from your Care bag</h4>
+      Tap a Furbling in <b>World</b> to see how much food you have left. <b>Feed apple</b> and other snacks use one Fruit, while <b>Feed juice</b> uses one Juice.
+    </div>
+  </section>
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section><img src="menu/movies.webp" loading="lazy" alt="">
     <div><h4>38 packs for your Furby</h4>

@@ -142,7 +142,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <div class="friendCardWorld">
         <div class="friendHeading"><div><h2 id="friendName"></h2><span class="friendType"></span></div><b class="friendLevel"></b></div>
         <div class="friendStats"></div>
-        <div class="friendCare"><button data-pet-action="feed"></button><button data-pet-action="nap">🌙 Nap</button></div>
+        <div class="friendCare"><button data-pet-action="feed"><span></span><small></small></button><button data-pet-action="nap">🌙 Nap</button></div>
         <div class="friendMoves"></div>
         <p class="friendTip" id="friendTip"></p>
       </div>
@@ -251,10 +251,14 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     if (paused || !scene) return;
     const now=Date.now();
     refresh(state,now);
+    profile.update();
     scene.redraw();
     meterTimer=setTimeout(refreshMeters,nextMeterUpdate(state)-now);
   }
-  const profile=friendPanel(root,state,connection,store,sound,()=>scene,signal);
+  const profile=friendPanel(root,state,connection,kind=>{
+    store();
+    if(kind==='feed')clubs.nextStep();
+  },sound,()=>scene,signal);
   const counter=meadowCannon(root,state,connection,store,sound,light,()=>scene,signal);
   const loo=meadowToilet(root,state,connection,store,sound,(...args)=>scene.toilet(...args),signal);
   const clubs=meadowClubs(root,state,store,sound,()=>scene,say,signal);

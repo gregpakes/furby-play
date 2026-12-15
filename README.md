@@ -108,7 +108,9 @@ Thought bubbles show what each Furbling needs most. Try an apple 🍎, a shower 
 
 With **Connect Furby**, tickle your toy’s tummy to make the selected Furbling giggle, squeeze a side for a snuggle or pull the tail for a toot. Try gently tilting, rocking, shaking or turning the toy upside down. The Furbling with the golden ring reacts, even if they’re a guest. With reduced motion, watch for their antenna to light up and their name to appear.
 
-Tap a Furbling on the trail, or press **I** for the one you’ve selected. Their card shows **Fullness**, **Happiness**, **Cleanliness**, **Energy** and friendship level. Give them their favourite food or a nap. Guests can play too, without changing your saved progress.
+Tap a Furbling on the trail, or press **I** for the one you’ve selected. Their card shows **Fullness**, **Happiness**, **Cleanliness**, **Energy** and friendship level. Guests can play too, without changing your saved progress.
+
+On the card, **Feed apple** and other favourite snacks use one Fruit from your **Care bag**, except **Feed juice**, which uses one Juice. The button shows how much you have left and pauses when your Furbling is full or you run out. Tap the basket for Fruit or the bottle for Juice in **Apple Orchard**, then collect the wrapped gift. You can also feed an apple straight from the tree for free.
 
 Tap the close-up to pat them, slide slowly across them to stroke, swipe quickly to tickle or hold and release to cuddle. Each gesture has a matching button. A connected Furby plays its built-in reactions. Pat the real toy’s head, tickle its tummy or squeeze a side to play along. A tongue press feeds the selected Furbling. **Nap** plays a yawn and restores energy in the game. Tap the scenery, choose **World** or press Escape to return.
 

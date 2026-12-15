@@ -227,6 +227,21 @@ export function canUse(p,item) {
   return need==='medicine'?p.sick:p[need]<100;
 }
 
+// The orchard supplies juice directly and fruit for the other favourite snacks.
+export function favouriteSnack(p) {
+  const snack=friends[p.kind][2];
+  return {snack,item:snack==='juice'?'juice':'fruit'};
+}
+
+export function feedFavourite(state,index) {
+  const p=state.pets[index], bag=state.village.bag;
+  const {snack,item}=favouriteSnack(p);
+  refresh(state);
+  if (!bag[item] || !canUse(p,item)) return false;
+  bag[item]--;
+  return {snack,earned:applyCare(state,'food',preference(p,snack),p)};
+}
+
 export function useSupply(state,item) {
   const p=state.pets[state.active], bag=state.village.bag;
   if (!Object.hasOwn(supplies,item) || !bag[item]) return false;

@@ -335,7 +335,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
   },{signal});
   pointer.addEventListener('click',()=>tap({id:'tree'}),{signal});
   signal.addEventListener('abort',()=>{clearTimeout(alarm);fishing.stop();});
-  return {tap,dismiss,position,find,fishing,games,hover,progress,arrive,offerTrip,
+  return {tap,dismiss,position,find,fishing,games,hover,progress,arrive,offerTrip,nextStep,
     get target(){return selected;},
     get anchor(){return selected || (!pointer.hidden?'tree':null);},
     stop(){clearTimeout(alarm);games.stop();ring.hidden=true;fishing.stop();sign.hidden=true;hint();},

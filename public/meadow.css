@@ -522,6 +522,8 @@
 .friendMoves {grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #meadow .friendCardWorld button {font-size:.94em;min-width:0;border:0;line-height:1.1}
 #meadow .friendCare button {padding:5px;background:#ffedaf;color:#77431b;box-shadow:0 4px #f3be5a}
+#meadow .friendCare [data-pet-action=feed] {flex-direction:column;gap:2px}
+#meadow .friendCare button:disabled {background:#eee8f4;color:#685678;box-shadow:none;cursor:default;transform:none}
 #meadow .friendCare button+button {background:#dedfff;color:#513990;box-shadow:0 4px #b3aafa}
 #meadow .friendMoves button {flex-direction:column;border-radius:18px;background:#f0e4ff;color:#5c2b92;
   box-shadow:0 4px #d2b6f5;padding:8px 0;gap:4px}
