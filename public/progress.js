@@ -217,11 +217,11 @@ const tastes = {
   chilli:  {apple:3,juice:1,cake:2,pizza:3,iceCream:0,chilli:4, fizz:0,melon:1,beans:3,soup:4, soap:0,shampoo:4,medicine:3,balm:2}
 };
 const reactions = [
-  {label:'Strongly disliked',reply:'Yuck! No more!',joy:0},
-  {label:'Disliked',reply:'Not for me…',joy:2},
-  {label:'Neutral',reply:'That’s okay.',joy:5},
-  {label:'Liked',reply:'I like that!',joy:15},
-  {label:'Favourite',reply:'My favourite!',joy:25}
+  {label:'Strongly disliked',feeling:'really dislikes',reply:'Yuck! No more!',joy:0},
+  {label:'Disliked',feeling:'isn’t keen on',reply:'Not for me…',joy:2},
+  {label:'Neutral',feeling:'doesn’t mind',reply:'That’s okay.',joy:5},
+  {label:'Liked',feeling:'likes',reply:'I like that!',joy:15},
+  {label:'Favourite',feeling:'loves',reply:'My favourite!',joy:25}
 ];
 
 export function preference(p,item) {

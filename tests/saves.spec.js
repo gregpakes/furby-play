@@ -6,10 +6,12 @@ test.use({viewport:{width:540,height:390},reducedMotion:'reduce'});
 async function use(page,item) {
   await enterWorld(page,'care');
   await page.locator('[data-supply='+item+']').tap();
+  await page.locator('[data-use='+item+']').tap();
   await page.goto('/#games');
 }
 async function trip(page,item) {
   await page.locator('#worldMenuButton').tap();
+  await page.locator('[data-supply='+item+']').tap();
   await page.locator('[data-restock='+item+']').tap();
   await page.locator('.trailSign').tap();
 }
@@ -51,8 +53,9 @@ test('opt-in encrypted cloud save restores after all local data is cleared',asyn
   await enterWorld(page,'cottages');
   await page.locator('#nickname').fill('Moonflower');
   await page.locator('#naming button').tap();
-  await backpack(page,'bag');
+  await page.locator('#worldMenuButton').tap();
   await page.locator('[data-supply=soap]').tap();
+  await page.locator('[data-use=soap]').tap();
   await page.goto('/#games');
   expect(writes).toEqual([]);
   const code = await enable(page);
@@ -156,6 +159,7 @@ test('hiding flushes local changes and a missing cloud copy does not trigger end
   });
   await page.evaluate(() => {
     document.querySelector('[data-supply=soap]').click();
+    document.querySelector('[data-use=soap]').click();
     Object.defineProperty(document, 'hidden', {value:true, configurable:true});
     document.dispatchEvent(new Event('visibilitychange'));
   });
@@ -185,6 +189,7 @@ test('offline changes retry, and a conflicting tablet cannot replace newer progr
     await enterWorld(page,'care');
     await context.setOffline(true);
     await page.locator('[data-supply=soap]').tap();
+    await page.locator('[data-use=soap]').tap();
     await page.goto('/#games');
     await expect(page.locator('#cloudState')).toHaveText('Sync pending');
     await enterWorld(second,'cottages');
@@ -495,6 +500,7 @@ test('a v1 to v3 backup history upgrades in place and rejects older clients',asy
   expect(await page.evaluate(()=>localStorage.getItem('furby.backup.v3'))).toBeNull();
   await enterWorld(page,'care');
   await page.locator('[data-supply=soap]').tap();
+  await page.locator('[data-use=soap]').tap();
   await page.keyboard.press('Escape');
   await trip(page,'juice');
   await page.goto('/#games');

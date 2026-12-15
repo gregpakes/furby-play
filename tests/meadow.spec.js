@@ -437,7 +437,7 @@ test('World shortcuts cannot open a flat activity when WebGL fails',async({page}
   }
 });
 
-test('losing graphics closes the Care bag and Retry restores the 3D trail',async({page})=>{
+test('losing graphics closes Inventory and Retry restores the 3D trail',async({page})=>{
   await page.goto('/#care');
   test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
   await expect(page.locator('.journal')).toBeVisible({timeout:25000});
@@ -445,8 +445,8 @@ test('losing graphics closes the Care bag and Retry restores the 3D trail',async
   await expect(page.locator('.journal')).toHaveCount(0);
   await page.getByRole('button',{name:'Try again'}).tap();
   await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:25000});
-  await shortcut(page,'bag');
-  await expect(page.locator('.journal')).toBeVisible();
+  await page.locator('#worldMenuButton').tap();
+  await expect(page.locator('#worldMenu .inventory')).toBeVisible();
 });
 
 test('the trail screen opens Movie Theatre without selecting a clip and returns to the same view',async({page})=>{
@@ -1005,7 +1005,7 @@ test('Cleaning Station follows each friend across Backpack shortcuts and reloads
   await expect(room).toHaveAttribute('data-phase','brush');
   await tap('[data-leave]');
   await expect(title).toHaveText('Cleaning Station');
-  await shortcut(page,'bag');
+  await page.locator('#worldMenuButton').tap();
   await page.locator('[data-destination=bath]').tap();
   await expect(room).toHaveAttribute('data-phase','brush');
   await tap('[data-buttons]');
@@ -1121,6 +1121,14 @@ test('Backpack shows six supplies and takes an empty bag to the right bottle',as
   for(const name of ['Fruit','Juice','Soap','Shampoo','Medicine','Balm']){
     await expect(menu.getByRole('button',{name:new RegExp(name+' ×0')})).toBeInViewport({ratio:1});
   }
+  await expect(menu.locator('[data-supply] svg.supply')).toHaveCount(6);
+  for (const picture of await menu.locator('[data-supply] svg.supply').all()) {
+    await expect(picture).toBeInViewport({ratio:1});
+  }
+  await menu.locator('[data-supply=juice]').tap();
+  await expect(menu.locator('.supplyFriend svg')).toBeVisible();
+  await expect(menu.locator('.supplyFriend')).toContainText('Pip likes juice');
+  await expect(menu.locator('[data-use=juice]')).toBeDisabled();
   await menu.locator('[data-restock=juice]').tap();
   const sign=view.locator('.trailSign');
   await expect(sign).toContainText('Get juice');
@@ -1129,8 +1137,8 @@ test('Backpack shows six supplies and takes an empty bag to the right bottle',as
   await expect(sign).toContainText('Collect gifts');
   await sign.tap();
   await page.locator('#worldMenuButton').tap();
-  await expect(menu.locator('[data-restock=juice] b')).toHaveText('1');
-  await expect(menu.locator('[data-restock=fruit] b')).toHaveText('0');
+  await expect(menu.locator('[data-supply=juice] b')).toHaveText('1');
+  await expect(menu.locator('[data-supply=fruit] b')).toHaveText('0');
 });
 
 test('Feed apple spends orchard fruit and the empty bag survives a reload',async({page})=>{
@@ -1420,7 +1428,7 @@ test('a circular turn pays once, a cancelled turn costs nothing and the Backpack
   await panel.locator('[data-nest]').tap();
   await panel.locator('[data-shell]').tap();
   await page.keyboard.press('Escape');
-  await shortcut(page,'bag');
+  await page.locator('#worldMenuButton').tap();
   await page.locator('[data-destination=machine]').tap();
   await expect(panel).toContainText('2/3');
   await panel.locator('[data-nest]').tap();

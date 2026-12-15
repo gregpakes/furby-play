@@ -430,5 +430,5 @@ export function activities(connection, light, tones, restoreLight) {
     // In landscape the persistent navigation can cover the player controls.
     if (mode==='cinema') el('cinema').querySelector('.screen').scrollIntoView({block:'nearest'});
   }
-  return {route, sync, pause, stopMusic, navigate, offerFirstHello};
+  return {route, sync, pause, stopMusic, navigate, offerFirstHello, openInventory:island.openInventory};
 }

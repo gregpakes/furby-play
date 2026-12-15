@@ -12,13 +12,13 @@ Both welcome choices take you to the [main menu](https://furby-play.com/#home). 
 
 In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. The **Backpack** at the bottom left opens over the current scene. Use it to switch Furblings, see your stars, move between places or open the Library, Piano or Movie Theatre. Choose **Cottages** to visit a family or find **Star Furblings**.
 
-Open **Backpack → Care bag** to look after a Furbling or jump to a station. Choose **Daily goals** or **Stickers** to see what you’ve earned. The game goal takes you to Fishing on the trail.
+Open **Backpack → Inventory** to look after a Furbling or jump to a station. Choose **Daily goals** or **Stickers** to see what you’ve earned. The game goal takes you to Fishing on the trail.
 
 | Open in Furby Play | What to try |
 | --- | --- |
 | [Remote](https://furby-play.com/#remote) | Change the [antenna light](#remote), play reactions or [choose a personality](#choose-a-personality). |
 | [World](https://furby-play.com/#world) | [Explore the trail](#explore-world), meet Furblings and visit the Food Cannon and Movie Theatre. |
-| [Care bag](https://furby-play.com/#care) | [Look after Pip](#what-does-my-furbling-need), check supplies and [visit the stations](#care). |
+| [Inventory](https://furby-play.com/#care) | [Look after Pip](#what-does-my-furbling-need), check supplies and [visit the stations](#care). |
 | [Trips & clubs](https://furby-play.com/#trips) | [Gather supplies and repair clubs](#trips-and-clubs). |
 | [Cottages](https://furby-play.com/#cottages) | [Choose who plays](#cottages) and see which families you’ve collected. |
 | [Stickers](https://furby-play.com/#stickers) | [Check your rewards](#stickers-and-daily-stars). |
@@ -81,7 +81,7 @@ Follow the family decorations along the trail. Look for the Wild Whiskers’ cat
 
 Only your chosen resident spends Energy on the trail, one point per minute. Games also use Energy. At 25% they get sleepy. At zero they curl up where they are. Either way, a 45-second sleep restores all their Energy, even if you leave. They keep their spot in the group and come back out on their own. Tap **Wake up** on their bed to play sooner.
 
-Open **Backpack → Inventory** to check all six supplies. Tap any supply to visit its collection spot, then tap the sign to send a helper. New worlds start with 4 Fruit, 2 Juice, 3 Soap and 3 Shampoo. All Furblings share these supplies, including guests you feed or shampoo.
+Open **Backpack → Inventory** to check all six supplies. Tap a picture and choose **Find more**, then tap the sign to send a helper. New worlds start with 4 Fruit, 2 Juice, 3 Soap and 3 Shampoo. All Furblings share these supplies, including guests you feed or shampoo.
 
 Drag an apple from the tree into the basket to send a Furbling for fruit. You can also tap the basket, dew flowers or crystals. Tap a bottle or jar beside them for juice, shampoo or balm. When the timer finishes, tap the wrapped gift.
 
@@ -117,13 +117,13 @@ Go one more stop left to **Movie Theatre** and tap the screen, or choose **TV** 
 
 Tap a Furbling or the name in the backpack on phones, or below **Home** on larger screens, to choose who plays next. Look for the golden ring at their feet. Tap the target (**Find**) to locate them or the horn (**Call**) to gather everyone.
 
-Thought bubbles show what each Furbling needs most. Try an apple 🍎, a shower at the **Cleaning Station** 🫧 or **Backpack → Hug** 💕. Tap your Furbling for **Nap** 💤 or open **Backpack → Care bag** for medicine 💊. The bubble disappears when your Furbling has everything they need.
+Thought bubbles show what each Furbling needs most. Try an apple 🍎, a shower at the **Cleaning Station** 🫧 or **Backpack → Hug** 💕. Tap your Furbling for **Nap** 💤 or open **Backpack → Inventory** for medicine 💊. The bubble disappears when your Furbling has everything they need.
 
 With **Connect Furby**, tickle your toy’s tummy to make the selected Furbling giggle, squeeze a side for a snuggle or pull the tail for a toot. Try gently tilting, rocking, shaking or turning the toy upside down. The Furbling with the golden ring reacts, even if they’re a guest. With reduced motion, watch for their antenna to light up and their name to appear.
 
 Tap a Furbling on the trail, or press **I** for the one you’ve selected. Their card shows **Fullness**, **Happiness**, **Cleanliness**, **Energy** and friendship level. Guests can play too, without earning care rewards.
 
-On the card, **Feed apple** and other favourite snacks use one Fruit from your **Care bag**, except **Feed juice**, which uses one Juice. The button shows how much you have left and pauses when your Furbling is full or you run out. Tap the basket for Fruit or the bottle for Juice in **Apple Orchard**, then collect the wrapped gift. An apple straight from the tree also uses one Fruit. Dragging it into the basket to gather more works even when you have none left.
+On the card, **Feed apple** and other favourite snacks use one Fruit from your **Inventory**, except **Feed juice**, which uses one Juice. The button shows how much you have left and pauses when your Furbling is full or you run out. Tap the basket for Fruit or the bottle for Juice in **Apple Orchard**, then collect the wrapped gift. An apple straight from the tree also uses one Fruit. Dragging it into the basket to gather more works even when you have none left.
 
 Tap the close-up to pat them, slide slowly across them to stroke, swipe quickly to tickle or hold and release to cuddle. Each gesture has a matching button. A connected Furby plays its built-in reactions. Pat the real toy’s head, tickle its tummy or squeeze a side to play along. A tongue press feeds the selected Furbling. **Nap** plays a yawn and restores energy in the game. Tap the scenery, choose **World** or press Escape to return.
 
@@ -185,11 +185,11 @@ Eggs are ready right away. The three nests show the front of the queue. Tap the 
 
 ### What does my Furbling need?
 
-Tap a Furbling to check their meters, give them a favourite snack or open the **Care bag**. You can also choose **Backpack → Care bag**. The highlighted supply meets their request. If the bag is empty, tap the place name in that row to find more.
+Tap a Furbling to check their meters, give them a favourite snack or open **Inventory**. You can also open **Inventory** from the **Backpack**. It highlights a supply that meets their request. Hearts mark favourites. Tap a picture to preview their reaction, then choose **Use** to give one or **Find more** to visit its collection spot.
 
 Each Furbling keeps their own **Cleanliness** across all activities. Small mud spots appear below 90% and grow as the bar drops. Time takes six points a day and stops at 20%. Winning a game costs one point and collecting a club trip costs the helper two. A Furbling asks for a wash at 25% or less, so a full bath lasts nearly 12 days without extra play.
 
-Choose **Pick a snack** for individual treats, or tap a supply to use one. A cleaning splash at Lily Pond uses one Soap. The **Cleaning Station** uses one Shampoo when you lather up.
+Choose **Pick a snack** for individual treats. A cleaning splash at Lily Pond uses one Soap. The **Cleaning Station** uses one Shampoo when you lather up.
 
 | Need | Where to go | What to gather |
 | --- | --- | --- |
@@ -203,14 +203,14 @@ Choose **Play catch**, **Dance** or **Group hug** in the **Backpack**. The selec
 
 ### Trips and clubs
 
-Choose **Backpack → Inventory** and tap the supply you want. Tap the sign on the trail to send a helper. You can also drag a Furbling to a gathering spot. Each helper can take one trip at a time and still play with you.
+Choose **Backpack → Inventory** and select a supply, then tap **Find more**. Tap the sign on the trail to send a helper. You can also drag a Furbling to a gathering spot. Each helper can take one trip at a time and still play with you.
 
 After two visits to the same gathering spot, your helper may offer to return during a quiet moment on the trail. Choose the offer to start the trip or press Escape to dismiss it. With reduced motion enabled you can still send helpers yourself.
 
 - **Fishing**, **Flying**, **Diving** and **Dance** each have three levels. Each upgrade changes the building and earns more per trip. Select a club to see exactly what supplies you still need. Tap a hint to visit the right place. Each win earns supplies.
 - **Scout** shows a Furbling’s skill. The icon marks their speciality. They bring back one extra item on trips for that supply. Gathering takes 10 seconds and a club trip takes 30 seconds. At three and eight completed trips, that Furbling gets two seconds faster.
 - **Collect gifts** when you return. The trip finishes even if you close the app. Nothing goes into the bag until you collect it. Choose **Backpack → Trips & clubs** to jump to a finished trip.
-- Club trips make Furblings hungry and dirty. A Furbling who finishes a club trip with cleanliness at 25 or less feels poorly. They can still gather supplies. Visit **Crystals** and bring back medicine or balm. Give them either treatment from the **Care bag** before their next club trip.
+- Club trips make Furblings hungry and dirty. A Furbling who finishes a club trip with cleanliness at 25 or less feels poorly. They can still gather supplies. Visit **Crystals** and bring back medicine or balm. Give them either treatment from **Inventory** before their next club trip.
 
 ### Cottages
 
@@ -244,7 +244,7 @@ Choose **Backpack → Daily goals** to earn one star each for giving a snack, wa
 
 ### Care
 
-Open **Backpack → Care bag** and scroll down to visit the **Food Cannon**, **Toilet**, **Cleaning Station** or [Egg Machine](#egg-machine). You can also tap them along the trail. Choose **World** to return to the path.
+Open **Backpack → Inventory** and scroll down to visit the **Food Cannon**, **Toilet**, **Cleaning Station** or [Egg Machine](#egg-machine). You can also tap them along the trail. Choose **World** to return to the path.
 
 Silver, Gold and Diamond eggs take turns and earn one, two and three stars respectively. Meet Pebble, Honey and Frost first. Each colour has six Furblings to collect. Later eggs of that colour bring a familiar Furbling back with two supplies.
 

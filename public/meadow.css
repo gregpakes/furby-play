@@ -361,7 +361,7 @@
 #worldMenu h2 {font-size:27px;text-shadow:0 2px #62399e}
 #worldMenu button {min-height:44px;border-radius:19px;gap:4px;font-size:clamp(15px,4vw,19px);padding-inline:5px}
 #worldMenu form button {width:44px;border-radius:50%;background:#fff;color:#6237af;font-size:27px}
-.packControls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;margin-top:12px}
+.packControls {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px;margin-top:12px}
 .packControls>div {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
   background:#fff5d9;color:#543377;border-radius:28px;text-align:center;box-shadow:0 3px #54338e}
 .packRoute b {line-height:1.05}
@@ -373,7 +373,8 @@
 .packFriend button span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .packFriend>span {display:flex;align-items:center;padding-inline:12px;gap:5px}
 .packFriend svg {width:22px;height:22px;flex:none}
-.packControls>button {background:linear-gradient(#f8ffff,#98e7ff);color:#3e367d;
+.packControls>button:is([data-shortcut=daily],[data-shortcut=stickers]) {grid-column:span 3}
+.packControls>button {grid-column:span 2;background:linear-gradient(#f8ffff,#98e7ff);color:#3e367d;
   box-shadow:0 4px #427ecb;flex-direction:row;padding-block:6px}
 .packControls>button svg {width:21px;height:21px;stroke-width:1.9;flex:none}
 .packControls>button:nth-last-child(-n+3) {background:linear-gradient(#fff9e0,#ffd77a);box-shadow:0 4px #e98d4b}
@@ -409,35 +410,44 @@
   #worldMenu form {padding:0;gap:5px}
   #worldMenu [data-shortcut=clubs] {font-size:14px;padding:0 7px}
 }
-#worldMenu .inventory {margin-top:10px;background:#fff5d9;color:#543377;padding:10px;border-radius:22px}
-#worldMenu .inventory h3 {font:600 20px Fredoka;margin:0}
-#worldMenu .inventory p {font:500 14px Fredoka;margin:0 0 8px}
-.packStock {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-#worldMenu .packStock button {background:white;color:#543377;box-shadow:0 2px #e4cba5;text-align:left;
-  justify-content:start;font:600 clamp(13px,3.7vw,16px)/1.1 Fredoka;padding:5px 7px;border-radius:13px}
-.packStock small {display:block;color:#74518e;font-size:.86em;font-weight:500}
-.packStock b {margin-left:auto;border-radius:12px;background:#ebe2ff;padding:4px 6px;font-variant-numeric:tabular-nums}
-#worldMenu .packStock svg {flex:none}
-@media(max-width:365px),(min-width:500px) and (max-height:500px) {
-  #worldMenu .packStock button {font-size:13px;flex-wrap:wrap;gap:2px;padding:4px}
-  #worldMenu .packStock svg {display:none}
+#worldMenu .inventory {margin-top:10px}
+@media(min-width:500px) and (max-height:500px), (min-width:740px) {
+  #worldMenu[open] {display:grid;grid-template-columns: minmax(240px,5fr) minmax(0,7fr);column-gap:10px;width:800px;max-width:98vw;align-items:start;max-height:calc(100dvh - 12px);padding-block:2px 8px}
+  #worldMenu form {grid-column:1/-1}
+  #worldMenu .inventory {margin-top:6px}
 }
 @media(min-width:500px) and (max-height:500px) {
-  #worldMenu[open] {display:grid;grid-template-columns: minmax(205px,2fr) minmax(0,3fr);column-gap:10px;width:min(98vw,800px);align-items:start;max-height:calc(100dvh - 12px);padding-block:2px 8px}
-  #worldMenu form {grid-column:1/-1}
-  #worldMenu .inventory {padding:6px}
-  #worldMenu .packControls {grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+  #worldMenu .inventory {padding:0 6px 8px;margin-top:4px}
+  #worldMenu .inventory>summary {min-height:35px}
+  #worldMenu .inventory .supplies button {padding:2px 0 4px;font-size:13px}
+  #worldMenu .supplies svg.supply {width:34px}
+  #worldMenu .supplyFriend {margin:7px 0 4px}
+  #worldMenu .supplyFriend>div {width:44px}
+  #worldMenu .supplyFriend p {font-size:13px;padding:4px 6px}
+  #worldMenu .supplyActions button {min-height:44px}
+  #worldMenu .packControls {gap:6px;margin-top:6px}
   #worldMenu .packControls>button {font-size:14px;line-height:1.05}
 }
+@media(min-width:650px) and (max-height:500px) {
+  #worldMenu .packControls {grid-template-columns:repeat(5,minmax(0,1fr))}
+  #worldMenu .packControls>button {grid-column:auto}
+  #worldMenu .packControls>[data-shortcut=cottages] {grid-column:span 2}
+}
+@media(min-width:740px) and (min-height:501px) {
+  #worldMenu .packControls>button {flex-direction:column;min-height:65px}
+  .packControls>button svg {width:25px;height:25px}
+}
 @media(min-width:500px) and (max-width:689px) and (max-height:500px) {
-  #worldMenu[open] {padding-inline:8px;grid-template-columns: 205px minmax(0,1fr)}
-  #worldMenu .packControls {gap:4px;margin-top:4px}
+  #worldMenu[open] {padding-inline:8px;grid-template-columns: 228px minmax(0,1fr)}
+  #worldMenu .packControls {gap:5px;margin-top:4px}
+  #worldMenu .packFriend button {padding-inline:7px}
+  #worldMenu .packFriend [data-shortcut=machine] {font-size:14px;padding:0 6px}
+  #worldMenu .packFriend>span {padding-inline:5px}
   #worldMenu .packControls>button {font-size:13px;padding-inline:2px}
-  #worldMenu .packControls>button svg,#worldMenu [data-shortcut=help]::before {display:none}
-  #worldMenu .packStock button {font-size:12px}
+  #worldMenu [data-shortcut=help]::before {display:none}
 }
 #meadow .trailSign small {display:flex;align-items:center;justify-content:center;gap:3px}
-.packStock svg.supply,#meadow .trailSign svg.supply {width:21px;height:21px;stroke:none;stroke-width:2}
+#meadow .trailSign svg.supply {width:21px;height:21px;stroke:none;stroke-width:2}
 #meadow .trailSign {position:absolute;transform:translate(-50%,-100%);flex-direction:column;
   font-size:clamp(15px,2.2vmin,20px);line-height:1.1;background:#fff9de;color:#572c76;
   border-radius:22px;padding:5px 11px;max-width:min(90vw,250px);overflow-wrap:anywhere}
@@ -833,27 +843,14 @@ body:has(#piano:not([hidden])) #audioHelp {position:fixed;top:20%;left:50%;trans
 #meadow:has(.noGraphics) [role=status]:not(:empty) {
   left:50%;right:auto;bottom:55%;transform:translateX(-50%);width:max-content;max-width:90%}
 .inMeadow #saveWarning {position:fixed;bottom:15%;left:5%;right:5%;z-index:8;background:white;padding:10px;border-radius:20px}
-#worldMenu [data-shortcut=bag],#worldMenu [data-shortcut=daily],#worldMenu [data-shortcut=stickers] {background:#bcffdb;box-shadow:0 4px #36b692}
+#worldMenu [data-shortcut=daily],#worldMenu [data-shortcut=stickers] {background:#bcffdb;box-shadow:0 4px #36b692}
 @media(max-width:430px),(max-height:500px) {
   #worldMenu .packControls>button svg {display:none}
   #worldMenu .packControls>button {font-size:14px}
 }
 @media(max-width:490px) and (max-height:765px) {
   #worldMenu {width:96vw;padding:6px 9px 12px}
-  #worldMenu .inventory {margin-top:7px;padding:7px 6px}
-  #worldMenu .inventory h3 {display:inline;font-size:16px}
-  #worldMenu .inventory p {display:inline;font-size:13px}
-  #worldMenu .packStock {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
-  #worldMenu .packStock button {font-size:13px;gap:2px;flex-wrap:nowrap;padding:4px}
-  #worldMenu .packStock svg {display:none}
   #worldMenu .packControls {gap:7px;margin-top:8px}
-}
-@media(max-width:355px) {
-  #worldMenu .packStock button {font-size:12px}
-  #worldMenu .packStock b {padding:3px}
-}
-@media(min-width:500px) and (max-width:689px) and (max-height:500px) {
-  #worldMenu .packControls>button {font-size:13px}
 }
 @media(max-width:489px) and (max-height:640px) {
   #meadow .friendCardWorld {max-height:50dvh}

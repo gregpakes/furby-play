@@ -20,7 +20,7 @@ test('the backpack keeps the same scene and Home leaves World directly',async({p
   if (await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
     await page.locator('#worldMenuButton').tap();
     await expect(menu).toHaveAccessibleName('Backpack');
-    await expect(menu.locator('[data-destination],[data-launch],[data-page],a')).toHaveCount(0);
+    await expect(menu.locator('[data-launch],[data-page],a')).toHaveCount(0);
     await expect(menu.locator('[data-shortcut=movies]')).toBeInViewport({ratio:1});
     await menu.locator('[data-shortcut=heart]').tap();
     await expect(menu).toBeHidden();
@@ -57,10 +57,12 @@ test('old Play and Care links lead into the same World controls',async({page})=>
   await expect(page.locator('.garden,.habitat,.stations')).toHaveCount(0);
   await page.keyboard.press('i');
   await page.locator('[data-care-bag]').tap();
-  await expect(page.locator('.requested')).toHaveAttribute('data-supply','medicine');
+  await expect(page.locator('.requested')).toHaveAttribute('data-use','medicine');
   await page.locator('[data-supply=balm]').tap();
+  await page.locator('[data-use=balm]').tap();
   await expect(page.locator('.bagReply')).toContainText('All better!');
-  await expect(page.locator('[data-supply=medicine]')).toBeDisabled();
+  await page.locator('[data-supply=medicine]').tap();
+  await expect(page.locator('[data-use=medicine]')).toBeDisabled();
   await page.keyboard.press('Escape');
   await expect(page.locator('.friendType')).not.toContainText('Poorly');
   await page.keyboard.press('Escape');
@@ -74,7 +76,7 @@ test('Daily goals reset at midnight and lead to care and Fishing on the trail',a
   await open(page);
   await backpack(page,'daily');
   await page.locator('.daily [data-section=care]').first().tap();
-  await page.locator('.bag summary').tap();
+  await page.locator('.snacks summary').tap();
   await page.locator('[data-snack=apple]').tap();
   await expect(page.locator('.bagReply')).toContainText('My favourite!');
   await page.locator('[data-section=daily]').tap();
@@ -108,29 +110,37 @@ test('an old Care link cannot open the bag for a sleeping resident',async({page}
   await open(page,{pets:[{sleep:{until:Date.now()+40000}}]},'care');
   await expect(page.locator('.journal')).toHaveCount(0);
   await expect(page.locator('.meadowPick')).toContainText('💤');
+  await page.locator('#worldMenuButton').tap();
+  await expect(page.locator('.inventory [data-use]')).toBeDisabled();
+  await expect(page.locator('.inventory [data-snack]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await backpack(page,'daily');
   await page.locator('.daily [data-source=fishing]').tap();
   await expect(page.locator('#meadow [role=status]')).toContainText('Wake Pip first');
   await expect(page.locator('.trailSign')).toBeHidden();
 });
 
-test('an empty Care bag can send a friend for their preferred treatment on a phone',async({page})=>{
+test('an empty Inventory can send a friend for their preferred treatment on a phone',async({page})=>{
   await page.setViewportSize({width:320,height:640});
   await page.clock.install();
   await open(page,{village:{bag:{}},stars:3,pets:[{},{sick:true}],active:1},'care');
-  await expect(page.locator('.bagReply')).toHaveText('Balm, please!');
-  await expect(page.locator('.bag [data-supply]')).toHaveCount(6);
-  await expect(page.locator('.bag [data-supply]:enabled')).toHaveCount(0);
+  await expect(page.locator('.bagReply')).toContainText('Itchy fur');
+  await expect(page.locator('.inventory [data-supply]')).toHaveCount(6);
+  for(const item of ['fruit','juice','soap','shampoo','medicine','balm']){
+    await page.locator('[data-supply='+item+']').tap();
+    await expect(page.locator('[data-use='+item+']')).toBeDisabled();
+    await expect(page.locator('[data-restock='+item+']')).toBeEnabled();
+  }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
-  await page.locator('[data-source=gems]').tap();
+  await page.locator('[data-restock=balm]').tap();
   const sign=page.locator('.trailSign');
   await expect(sign).toContainText('Get balm');
   await sign.tap();
   await page.clock.fastForward(11000);
   await sign.tap();
-  await backpack(page,'bag');
-  await expect(page.locator('.requested')).toHaveAttribute('data-supply','balm');
-  await page.locator('[data-supply=balm]').tap();
+  await page.locator('#worldMenuButton').tap();
+  await expect(page.locator('.requested')).toHaveAttribute('data-use','balm');
+  await page.locator('[data-use=balm]').tap();
   const s=await saved(page);
   expect(s.pets[1].sick).toBe(false);
   expect(s.village.bag.balm).toBe(0);
@@ -159,11 +169,13 @@ test('the Backpack shares bonds, moves, traits and learned dances with Cottages'
 test('another food meets the request without spending the preferred item or paying twice',async({page})=>{
   await open(page,{pets:[{food:12}],village:{bag:{fruit:1,juice:2}}},'care');
   await expect(page.locator('.bagReply')).toHaveText('Fruit, please!');
-  await expect(page.locator('[data-supply=fruit]')).toContainText('Favourite');
+  await expect(page.locator('[data-supply=fruit]')).toHaveAccessibleName(/Favourite/);
   const juice=page.locator('[data-supply=juice]');
   await juice.dblclick();
-  await expect(juice).toBeDisabled();
-  await expect(juice).toContainText('×1');
+  await expect(juice.locator('b')).toHaveText('2');
+  await page.locator('[data-use=juice]').dblclick();
+  await expect(page.locator('[data-use=juice]')).toBeDisabled();
+  await expect(juice.locator('b')).toHaveText('1');
   await expect(page.locator('.bagReply')).toHaveText('I like that! +1 ★');
   const s=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
   expect(s.village.bag).toMatchObject({fruit:1,juice:1});
@@ -174,8 +186,8 @@ test('another food meets the request without spending the preferred item or payi
 test('two quick taps on shampoo cannot spend another supply',async({page})=>{
   await page.setViewportSize({width:375,height:667});
   await open(page,{pets:[{clean:12}],village:{bag:{juice:1,shampoo:1}}},'care');
-  const button=page.locator('[data-supply=shampoo]');
-  await expect(button).toHaveClass('requested');
+  const button=page.locator('[data-use=shampoo]');
+  await expect(page.locator('[data-supply=shampoo]')).toHaveAttribute('aria-pressed','true');
   await button.dblclick();
   const s=await saved(page);
   expect(s.village.bag).toMatchObject({shampoo:0,juice:1});
@@ -184,21 +196,15 @@ test('two quick taps on shampoo cannot spend another supply',async({page})=>{
   expect(s.play.meal).toBe('');
 });
 
-test('scrolling juice under the same finger allows a second tap straight after shampoo',async({page})=>{
+test('selecting juice straight after shampoo allows a second tap on Use',async({page})=>{
   await page.setViewportSize({width:375,height:667});
   await open(page,{pets:[{clean:12}],village:{bag:{juice:1,shampoo:1}}},'care');
-  await page.evaluate(()=>document.fonts.ready);
-  await page.locator('.journal .pages').evaluate(pages=>{
-    const rect=item=>pages.querySelector('[data-supply='+item+']').getBoundingClientRect();
-    pages.scrollTop=0;
-    const {x,y,width,height}=rect('juice');
-    const clientX=x+width/2,clientY=y+height/2;
-    const tap=()=>document.elementFromPoint(clientX,clientY).dispatchEvent(
-      new MouseEvent('click',{bubbles:true,detail:1,clientX,clientY}));
-    pages.scrollTop=rect('shampoo').y-y;
-    tap();
-    pages.scrollTop=0;
-    tap();
+  await page.locator('.inventory').evaluate(panel=>{
+    const tap=selector=>panel.querySelector(selector).dispatchEvent(
+      new MouseEvent('click',{bubbles:true,detail:1,clientX:100,clientY:100}));
+    tap('[data-use=shampoo]');
+    tap('[data-supply=juice]');
+    tap('[data-use=juice]');
   });
   expect((await saved(page)).today).toEqual(['clean','food']);
 });
