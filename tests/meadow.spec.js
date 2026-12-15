@@ -1390,6 +1390,22 @@ test('a mushroom ride pays on landing and repeats after the daily wash',async({p
   expect((await meal(page)).egglets).toBe(7);
 });
 
+test('Bounce +2 remains available with a star egg and an empty nest queue',async({page})=>{
+  test.setTimeout(75000);
+  const panel=await eggMachine(page,{stars:3,play:{egglets:8,starCracks:1}});
+  await page.setViewportSize({width:320,height:568});
+  const bounce=panel.getByRole('button',{name:'Bounce +2'});
+  await expect(bounce).toBeInViewport({ratio:1});
+  await expect(panel.getByRole('button',{name:'Continue star egg'})).toBeInViewport({ratio:1});
+  await bounce.tap();
+  await expect.poll(async()=>(await meal(page)).egglets,{timeout:40000}).toBeGreaterThanOrEqual(10);
+  await shortcut(page,'machine');
+  await expect(panel).toContainText('Free star egg · 1/3');
+  await expect(panel.getByRole('button',{name:'Turn crank'})).toBeEnabled();
+  await expect(bounce).toBeHidden();
+  expect(await meal(page)).toMatchObject({ready:0,starCracks:1,eggs:[0,0,0]});
+});
+
 test('a circular turn pays once, a cancelled turn costs nothing and the Backpack can resume the shell',async({page})=>{
   test.setTimeout(90000);
   const panel=await eggMachine(page,{play:{egglets:23}});

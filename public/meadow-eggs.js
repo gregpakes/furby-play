@@ -57,7 +57,7 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
     const toilet=play.flush || (play.meal && !play.pending);
     earn.dataset.station=toilet?'toilet':'cannon';
     earn.textContent=toilet?'Toilet':'Food Cannon';
-    get('[data-station=bounce]').hidden=!low || waiting;
+    get('[data-station=bounce]').hidden=!low || !!play.ready;
     spin.hidden=!idle || low;
     spin.disabled=play.egglets<eggCost || play.ready>=maxEggs;
     // The first frame projects the crank onto the screen. Until then the

@@ -3082,6 +3082,32 @@ test('shower requests are spaced per dirty friend and alternate between built-in
   expect((await spoken(page)).filter(w=>w[0]===56 && w[1]===0)).toHaveLength(2);
 });
 
+for(const [egg,stars,ready,name] of [['Star',3,0,'Mochi'],['Silver',0,1,'Pebble']]){
+  test(`connected Egg Machine hatches a ${egg} egg while Pip sleeps`,async({page})=>{
+    test.setTimeout(60000);
+    const now=Date.now(),sleep={until:now+40000};
+    await page.clock.setFixedTime(now);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.addInitScript(seed=>localStorage.setItem('furby.world.v4',JSON.stringify(seed)),
+      {stars,play:{ready},pets:[{energy:12,sleep}]});
+    await mockBluetooth(page);
+    await page.locator('#primary [data-page=world]').tap();
+    await worldReady(page);
+    await expect(page.locator('.meadowPick')).toContainText('💤');
+    await page.locator('[data-meadow=machine]').tap();
+    const panel=page.locator('.hatchery');
+    await expect(panel.locator('.toyHint')).toContainText('Lift Furby');
+    await page.evaluate(()=>{report([33,0,0,0,1]);report([33,0,0,64,1]);});
+    await expect(panel).toContainText(egg+' egg · 0/3');
+    for(let tap=1;tap<=3;tap++){
+      await page.evaluate(()=>{report([33,0,0]);report([33,0,1]);report([33,0,1]);});
+      await expect(panel).toContainText(tap===3?'Welcome, '+name+'!':egg+' egg · '+tap+'/3');
+    }
+    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v4')));
+    expect(saved.pets).toMatchObject([{name:'Pip',energy:12,sleep},{name}]);
+  });
+}
+
 test('connected Egg Machine accepts one lift and three fresh pats then opens the naming form',async({page})=>{
   test.setTimeout(75000);
   await page.setViewportSize({width:320,height:568});

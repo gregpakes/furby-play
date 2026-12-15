@@ -1157,7 +1157,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     },
     get inActivity() { return atPiano || reading || !bedroom.hidden || clubs.games.active || clubs.fishing.active || profile.active || watching || counter.active || loo.active || hatchery.active || !station.hidden || !!scene?.travelling; },
     touch(parts,antenna,styled) {
-      if(paused || atPiano || reading || !bedroom.hidden || cast[selected].pet?.sleep)return;
+      if(paused || atPiano || reading || !bedroom.hidden)return;
+      // The machine receives gestures even when the selected Furbling is asleep.
+      if(hatchery.active)return hatchery.touch(parts);
+      if(cast[selected].pet?.sleep)return;
       if(styled){
         if(parts.includes('head'))join('hug',null,styled);
         else {careFor(state,'joy');store();say(styled);}
@@ -1172,7 +1175,6 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
         if(parts.includes('tail'))clubs.fishing.reel();
         return;
       }
-      if(hatchery.active)return hatchery.touch(parts);
       if(scene?.travelling) {
         if(parts.includes('lift'))scene.pickupOnWalk();
         return;
