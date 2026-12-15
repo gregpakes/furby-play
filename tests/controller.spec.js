@@ -138,6 +138,59 @@ test('the welcome screen offers an iPad guide and remembers a playable preview',
   await expect(page.locator('#welcome')).toBeVisible();
 });
 
+test('welcome and Home both open the full Movie Theatre without pairing',async({page})=>{
+  await installBluetooth(page);
+  await page.goto('/');
+  const welcome = page.locator('#welcome');
+  await expect(welcome.getByRole('heading',{name:'Bring your Furby Connect back to life!'})).toBeVisible();
+  await expect(welcome).toContainText('2016 Furby Connect');
+  await expect(welcome).toContainText('66 clips');
+  await welcome.getByRole('link',{name:'Movie Theatre'}).tap();
+  const theatre = page.getByRole('region',{name:'Movie Theatre'});
+  await expect(theatre.locator('option:checked')).toHaveText('All 66 clips');
+  await page.goBack();
+  await expect(welcome).toBeVisible();
+  await page.locator('#explore').tap();
+  await page.getByRole('link',{name:'Movie Theatre'}).tap();
+  await expect(theatre).toBeVisible();
+  expect(await page.evaluate(()=>calls.picks)).toBe(0);
+});
+
+test('a remembered toy can revisit the introduction and reconnect without closing it',async({page})=>{
+  await installBluetooth(page);
+  await page.addInitScript(()=>localStorage.setItem('furby.device','our-toy'));
+  await page.goto('/#welcome');
+  await expect(page.getByRole('button',{name:'Disconnect'})).toBeVisible();
+  await expect(page.locator('#welcome')).toBeVisible();
+  await expect(page.locator('#firstHello')).toBeHidden();
+  await expect(page.locator('#getStarted')).toBeHidden();
+  await page.getByRole('link',{name:'Go to Home'}).tap();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await page.getByRole('link',{name:'About Furby Play'}).tap();
+  await expect(page.locator('#welcomeTitle')).toBeFocused();
+  await page.goBack();
+  await page.locator('#settingsButton').tap();
+  await page.getByRole('button',{name:'Welcome screen'}).tap();
+  await expect(page.locator('#welcome')).toBeVisible();
+  await page.getByRole('link',{name:'Go to Home'}).tap();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  expect(await page.evaluate(()=>[calls.picks,calls.connects])).toEqual([0,['our-toy']]);
+});
+
+test('the welcome link still offers Connect Furby when permission has expired',async({page})=>{
+  await installBluetooth(page);
+  await page.addInitScript(()=>{
+    localStorage.setItem('furby.device','our-toy');
+    localStorage.revoked = 'yes';
+  });
+  await page.goto('/#welcome');
+  await expect(page.locator('#notice')).toContainText('permission again');
+  await expect(page.locator('#welcome')).toBeVisible();
+  await page.getByRole('button',{name:'Connect Furby'}).tap();
+  await expect(page.getByRole('button',{name:'Disconnect'})).toBeVisible();
+  await expect(page.locator('#welcome')).toBeVisible();
+});
+
 test('cancelling the picker keeps the welcome choices and saved worlds skip them',async({page})=>{
   await page.addInitScript(()=>Object.defineProperty(navigator,'bluetooth',{value:{
     async requestDevice(){ throw new DOMException('Cancelled','NotFoundError'); }
