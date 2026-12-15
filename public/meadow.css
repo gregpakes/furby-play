@@ -30,18 +30,32 @@
 .meadowBar {top:var(--bar-top)}
 #meadow .meadowBar>#worldHome {padding:0 14px 0 10px;height:calc(var(--unit)*.82)}
 #meadow .meadowBar>#worldHome svg {width:1.45em}
+#meadow #whatsNewButton {margin-left:10px;padding:0 13px;height:calc(var(--unit)*.82);font-size:clamp(15px,2.4vmin,19px);
+  color:#592e78;background:linear-gradient(#fff298,#ffc341)}
+#meadow #whatsNewButton svg {width:1.35em}
+#meadow #whatsNewButton:not([data-unread]) {display:none}
+@media(max-width:1000px) {
+  #meadow .meadowBar:has(#whatsNewButton[data-unread]) #worldHome {padding:0;width:44px}
+  #meadow .meadowBar:has(#whatsNewButton[data-unread]) #worldHome span {display:none}
+  #meadow #whatsNewButton {padding:0 9px;font-size:15px}
+}
+@media(max-width:359px), (min-width:601px) and (max-width:700px) and (height > 500px) {
+  #meadow #whatsNewButton svg {display:none}
+}
 #meadow #connect {gap:5px;white-space:nowrap;padding:0 13px 0 8px;height:calc(var(--unit)*.82);
   font-size:clamp(15px,2.6vmin,22px);background:linear-gradient(#228cef,#2351c8)}
 #meadow #connect svg {display:block;width:1.24em}
 #meadow #connect.live {background:linear-gradient(#17ae8f,#007458)}
 #meadow output {position:absolute;top:calc(var(--unit) + var(--gap));right:104px;padding:0 17px 0 2px;height:calc(var(--unit)*.82);min-width:84px}
 #meadow output svg {width:2.1em;height:108%;margin-left:-.38em;transform:rotate(-12deg);stroke-width:1.2}
-#meadow [data-meadow=machine] {position:absolute;top:calc(var(--unit) + var(--gap));left:50%;transform:translateX(-50%);
-  padding:0 14px 0 8px;background:linear-gradient(#f04e85,#b21662);gap:4px}
-#meadow [data-meadow=machine] svg {width:1.55em;height:1.55em;flex:none}
-#meadow [data-meadow=machine] span {white-space:nowrap}
+#meadow [data-meadow=machine] {position:fixed;right:max(var(--gap),env(safe-area-inset-right));
+  bottom:max(var(--gap),env(safe-area-inset-bottom));padding:0 11px 0 6px;gap:4px;
+  background:#fff8ed;color:#693663;border-width:2px;font-size:clamp(16px,2.3vmin,20px);box-shadow:0 3px #53377766}
+#meadow [data-meadow=machine] svg {width:1.55em;height:1.55em;flex:none;stroke-width:1.6}
+#meadow [data-meadow=machine] span {min-width:24px}
+#meadow [data-meadow=machine] small {display:none}
 #meadow [data-meadow=machine] span::after {content:"";display:block;height:4px;border-radius:3px;margin-top:2px;
-  background:linear-gradient(to right,#ffef8e var(--filled),#7e1648 var(--filled))}
+  background:linear-gradient(to right,#d43979 var(--filled),#ead2de var(--filled))}
 .meadowRoute {background:#fff8df;color:#52306e;left:50%;transform:translateX(-50%);position:absolute;gap:8px;height:calc(var(--unit)*.82)}
 #meadow .meadowRoute button {background:none;border:none;box-shadow:none;color:#8042c7;height:44px;width:44px}
 #meadow .meadowRoute button:disabled {opacity:.25}
@@ -314,6 +328,7 @@
 .packRoute button:disabled {opacity:.25}
 #worldMenu .packFriend button {padding-left:16px;flex:1;min-width:0;justify-content:space-between;background:#fff;border-radius:28px}
 #worldMenu .packFriend [data-shortcut=machine] {flex:none;padding:0 10px;background:#b21662;color:white}
+#worldMenu [data-shortcut=machine] :is(b,small) {font:inherit}
 .packFriend button span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .packFriend>span {display:flex;align-items:center;padding-inline:12px;gap:5px}
 .packFriend svg {width:22px;height:22px;flex:none}
@@ -342,11 +357,14 @@
   #meadow [data-meadow=movies],#meadow [data-meadow=help],
   #meadow .meadowActions [data-meadow] {display:none}
   #meadow .meadowBar>#worldHome {padding:0;width:44px;height:44px}
+  #meadow #whatsNewButton {height:44px}
   #meadow #connect {font-size:14px;height:44px}
-  #meadow [data-meadow=machine] {position:static;transform:none;font-size:14px;padding:0 9px 0 6px}
   #meadow .meadowActions button {width:48px;height:48px}
-  #meadow [role=status]:not(:empty) {max-width:calc(100% - 136px);font-size:14px;
+  #meadow [role=status]:not(:empty) {max-width:calc(100% - 2 * (var(--gap) + 94px));font-size:14px;
     bottom:var(--gap);padding:6px 10px;text-align:center}
+}
+@media(max-width:359px) {
+  #meadow #whatsNewButton {margin-left:6px;padding-inline:6px;font-size:14px}
 }
 
 #meadow.atBath > :not(canvas,.meadowBath) {display:none}
@@ -497,20 +515,16 @@
 #meadow .meadowCounter p.actionHints {text-align:left;font-size:clamp(14px,1.9vmin,18px)}
 #meadow .meadowToilet .actionHints {margin:3px auto 0}
 @media(max-width:600px),(max-width:1000px) and (max-height:500px) {
-  #meadow .trailActions {max-width:calc(100% - 132px);padding:4px 7px;font-size:13px;gap:2px}
+  #meadow .trailActions {max-width:calc(100% - 2 * (var(--gap) + 94px));padding:4px 7px;font-size:13px;gap:2px}
 }
 @media(max-width:410px) {
-  #meadow .trailActions {max-width:94%;bottom:calc(58px + var(--gap))}
+  #meadow .trailActions,#meadow [role=status]:not(:empty) {max-width:94%;bottom:calc(58px + max(var(--gap),env(safe-area-inset-bottom)))}
 }
 @media(max-height:500px),(max-width:400px) {
   #meadow .bathPanel .actionHints,#meadow .friendCardWorld .actionHints {font-size:13px;gap:2px}
   #meadow .bathPanel .careCall {font-size:15px}
   #meadow .bathPanel .actionHints {margin:0 auto 2px}
   #meadow .bathPanel {border-radius:20px;gap:2px 7px}
-}
-@media(max-width:359px) {
-  #meadow [data-meadow=machine] {padding-inline:9px}
-  #meadow [data-meadow=machine] svg {display:none}
 }
 
 #meadow [data-meadow=cottages] {display:none}
