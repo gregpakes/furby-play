@@ -19,7 +19,7 @@ export function company(size,emit,random=Math.random) {
       const i=members.indexOf(sim);
       emit(kind,i,target);
       if (kind==='hug' || kind==='bounce' || kind==='apple') cheer(i);
-    },random,{x,d,yaw,phase:phase*1.37});
+    },random,{x,d,yaw,phase:phase*1.37,wanderSpeed:phase%2?2.4:1.05});
     return Object.assign(sim,{clock:1.3+phase*.52,cheer:null});
   }
   const members=starts.slice(0,size).map(create);
