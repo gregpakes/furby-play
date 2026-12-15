@@ -3,7 +3,8 @@ import { previewChime } from './sound.js';
 import { startBath } from './bath.js';
 import { showActions } from './action-hints.js';
 import { residentArt } from './art.js';
-import { careStep, recipes, treasures, nextEgg, nextFamily, familyCount, gardenFriends } from './progress.js';
+import { careStep, launchFood, recipes, treasures, nextEgg, nextFamily, familyCount, gardenFriends } from './progress.js';
+import { foodSupply } from './village.js';
 
 const titles = {cannon:'Food Cannon', toilet:'Toilet', eggs:'Egg nest', bath:'Cleaning station'};
 const colours = [['#e1edff','#8295ce'],['#ffe27a','#d58428'],['#92ffff','#399bdb']];
@@ -41,6 +42,7 @@ export function stations(p,friend) {
 export function startCare(root, id, state, connection, light, store, welcome) {
   if (id==='bath') return startBath(root,state,connection,light,store);
   const p = state.play;
+  const bag=state.village.bag;
   const toy = connection.toy;
   const lifetime = new AbortController();
   const {signal} = lifetime;
@@ -119,12 +121,15 @@ export function startCare(root, id, state, connection, light, store, welcome) {
   const buddy = () => `<div class="guest">${residentArt(state.pets[state.active])}</div>`;
   const launcher = () => `<div class="launcher">${icon('launcher')}</div>${buddy()}
     ${food?`<div class="projectile">${recipes[food][0]}</div>`:''}`;
-  const shelf = () => Object.entries(recipes).map(([key,[symbol,label]])=>
-    `<button data-dish="${key}" aria-pressed="${key===food}"><span>${symbol}</span>${label}</button>`).join('');
+  const shelf = () => Object.entries(recipes).map(([key,[symbol,label]])=>{
+    const item=foodSupply(key);
+    return `<button data-dish="${key}" aria-pressed="${key===food}" ${bag[item]?'':'disabled'}><span>${symbol}</span>${label}<small>${item} ×${bag[item]}</small></button>`;
+  }).join('');
   function pick(key='') {
+    if(key && !bag[foodSupply(key)])return;
     food = key;
     scene(key?'loaded':'pick',key ? recipes[key][1]+' loaded!' : 'Pick a treat for your Furbling!',launcher(),
-      `<div class="tray">${shelf()}</div>`);
+      `<div class="tray">${shelf()}</div>`,key?'Launch uses 1 '+foodSupply(key):'<button data-go="tree">Restock at the Orchard ›</button>');
     if (key) {
       props.insertAdjacentHTML('beforeend',action('launch','Launch! ↓'));
       light(3,signal);
@@ -133,8 +138,7 @@ export function startCare(root, id, state, connection, light, store, welcome) {
   }
   function launch() {
     if (phase!=='loaded') return;
-    p.pending = food;
-    p.step = 0;
+    if (!launchFood(state,food)) return pick();
     store();
     scene('flight','Here it comes!',launcher());
     light(2,signal);
@@ -309,7 +313,7 @@ export function startCare(root, id, state, connection, light, store, welcome) {
   let drag;
   room.addEventListener('pointerdown',e=>{
     const target = e.target.closest('[data-dish],[data-do=launch],.splat');
-    if (!target || !e.isPrimary) return;
+    if (!target || target.disabled || !e.isPrimary) return;
     target.setPointerCapture(e.pointerId);
     drag = {target,x:e.clientX,y:e.clientY};
     if (target.classList.contains('splat')) clearSpot(e.target.closest('[data-spot]'));

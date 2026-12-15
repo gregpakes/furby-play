@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { friendTraits, watchTraits } from '../public/traits.js';
 import { send, gather } from '../public/village.js';
-import { favouritePal, playTogether, gardenFriends, toggleVisit, careFor, feedFavourite, hatch, restore, refresh, wish,
+import { favouritePal, playTogether, gardenFriends, toggleVisit, careFor, feedFavourite, launchFood, bathStep, hatch, restore, refresh, wish,
   families, familyCount, nextFamily, careStep } from '../public/progress.js';
 
 test('nest hints follow all six trios and reunions leave every family complete',()=>{
@@ -30,6 +30,38 @@ test('older egg counts credit resting friends even when a trio is missing its mi
   assert.deepEqual(gardenFriends(s),[0]);
   assert.deepEqual(families.map(f=>familyCount(s,f)),[3,2,0,0,0,0]);
   assert.deepEqual(restore(s).pets,s.pets);
+});
+
+test('quick care spends the starter supplies and an empty save stays empty',()=>{
+  const s=restore();
+  assert.deepEqual(s.village.bag,{fruit:4,juice:2,soap:3,shampoo:3,medicine:0,balm:0});
+  for(const [action,dish,count] of [['food','apple',4],['food','juice',2],['clean',undefined,3]]){
+    for(let i=0;i<count;i++)assert.notEqual(careFor(s,action,dish),false);
+    const before=structuredClone(s);
+    assert.equal(careFor(s,action,dish),false);
+    assert.deepEqual(s,before);
+  }
+  assert.deepEqual(restore(s).village.bag,{fruit:0,juice:0,soap:0,shampoo:3,medicine:0,balm:0});
+});
+
+test('launching a recipe and applying shampoo cost once across reloads',()=>{
+  let s=restore({village:{bag:{juice:1,shampoo:1}}});
+  assert.equal(launchFood(s,'beans'),false);
+  assert.equal(launchFood(s,'fizz'),true);
+  assert.equal(s.village.bag.juice,0);
+  bathStep(s,'mild');
+  bathStep(s,'head');
+  assert.equal(s.village.bag.shampoo,0);
+  s=restore(s);
+  careStep(s,'shake');
+  assert.equal(s.play.meal,'fizz');
+  assert.equal(launchFood(s,'juice'),false);
+  bathStep(s,'mouth');
+  assert.ok(bathStep(s,'lift').done);
+  bathStep(s,'mild');
+  assert.equal(bathStep(s,'head'),null);
+  assert.equal(s.pets[0].bath,'shampoo');
+  assert.equal(s.village.bag.soap,0);
 });
 
 test('favourite snacks draw from the shared bag only for a successful feed',()=>{
@@ -84,7 +116,7 @@ test('unlock boundaries, switching, safe bounds and recovery',()=>{
 
 test('all snack challenges, rewards, nest and old saves survive serialisation',async()=>{
   const {recipes,careStep,nextEgg,bathStep,comfyDrop} = await import('../public/progress.js');
-  let s = restore({pets:[{name:'Comet'}],stars:6});
+  let s = restore({pets:[{name:'Comet'}],stars:6,village:{bag:{shampoo:7}}});
   assert.equal(s.pets[0].name,'Comet');
   assert.equal(careStep(s,'flush'),0);
   assert.equal(careStep(s,'lay'),0);

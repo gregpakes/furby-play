@@ -93,6 +93,7 @@ export function bathControls(room,state,connection,light,store,station) {
   const call = room.querySelector('.careCall');
   const options = room.querySelector('.careOptions');
   const hint = room.querySelector('.careFoot span');
+  const bag=state.village.bag;
   let suds=0,splashTimer;
   function hints() {
     const [screen,physical]={
@@ -103,7 +104,8 @@ export function bathControls(room,state,connection,light,store,station) {
       dry:[station?'Tap or lift the hairdryer':'Tap Dry off','Lift, shake gently or tap a side or tummy'],
       clean:[]
     }[phase];
-    showActions(hint,connection,screen,physical);
+    if(phase==='shampoo' && !bag.shampoo)return showActions(hint,connection,'Get shampoo from the bottle at Dew flowers.');
+    showActions(hint,connection,phase==='shampoo'?screen+' · Shampoo ×'+bag.shampoo:screen,physical);
   }
   function splash() {
     if(splashTimer)return;
@@ -178,6 +180,11 @@ export function bathControls(room,state,connection,light,store,station) {
     if (station) {
       if(phase==='shampoo')call.textContent='Just right! Shampoo time!';
       if(phase==='brush')call.textContent='Time to brush teeth!';
+    }
+    if (phase==='shampoo' && !bag.shampoo) {
+      call.textContent='Out of shampoo!';
+      repeat='';
+      buttons=station?'':'<button data-go="bloom">Go to Dew flowers ›</button>';
     }
     if (station && phase==='dry') buttons+='<button data-repeat>Gargle</button>';
     else if (repeat && connection.state==='connected' && phase!=='clean') buttons+='<button data-repeat>Hear again</button>';

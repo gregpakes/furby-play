@@ -3,7 +3,7 @@ import { supplyIcon } from './landmarks.js';
 import { activities } from './club-games.js';
 import { meadowGames } from './meadow-games.js';
 import { meadowFishing, hookSeconds } from './meadow-fishing.js';
-import { places, sources, outing, assignment, price, build, send, gather, clubPlan } from './village.js';
+import { places, sources, supplies, outing, assignment, price, build, send, gather, clubPlan } from './village.js';
 
 const targets={tree:'basket',bloom:'flowers',gems:'crystals'};
 
@@ -20,7 +20,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
   const guide=root.querySelector('.trailGuide');
   const tip=guide.querySelector('p'),resume=guide.querySelector('button');
   const pointer=root.querySelector('.trailPointer');
-  let selected,goal,alarm,lastChange,followSign;
+  let selected,extraSelected,goal,alarm,lastChange,followSign;
   let offeringTrip=false;
   const ready=new Set();
   const ring=root.querySelector('.holdRing');
@@ -62,13 +62,27 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     }
     const plan=clubPlan(state,'fishing');
     if(!plan)return hint();
+    // Leave the trail tips visible until the first gathering trip.
+    if(plan.action==='build' && !pets.some(p=>p.trips))return hint();
     if(plan.action==='build')return hint('Go to Fishing ›','Repair with 1 fruit',()=>show(plan.id,true));
     hint('Tap the basket','Get fruit to fix Fishing');
     pointer.hidden=false;
   }
   function stock(){
-    bag.innerHTML=Object.entries(v.bag).map(([item,n])=>`<span>${supplyIcon(item)} ${n}</span>`).join('');
+    bag.innerHTML=Object.entries(v.bag).map(([item,n])=>{
+      const name=supplies[item].name;
+      const source=places[sources[item]].name;
+      return `<button data-restock="${item}" aria-label="${name} ×${n} · Visit ${source}">
+        ${supplyIcon(item)}<span>${name}<small>${source} ›</small></span><b>${n}</b></button>`;
+    }).join('');
   }
+  bag.addEventListener('click',event=>{
+    const item=event.target.closest('[data-restock]')?.dataset.restock;
+    if(!item)return;
+    bag.closest('dialog').close();
+    goal=null;
+    show(sources[item],true,item);
+  },{signal});
   root.querySelector('#worldMenuButton').addEventListener('click',stock,{signal});
   function dismiss(){
     if(!selected && !fishing.active && !offeringTrip)return false;
@@ -110,13 +124,14 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     sign.style.top=Math.round(Math.max((beside?62:top)+sign.offsetHeight,Math.min(height-80,y)))+'px';
     sign.style.visibility=x<0 || x>width?'hidden':'';
   }
-  function show(id,travel=false){
+  function show(id,travel=false,item=places[id].item){
     fishing.stop();
     if(places[id].cost)goal=null;
     // A repair updates the sign in place. Hiding it for even one frame
     // would let a second tap pass through to the path behind it.
     if(selected!==id)sign.style.visibility='hidden';
     selected=id;
+    extraSelected=item===places[id].extra;
     hint();
     if(travel){
       root.querySelector('canvas').focus({preventScroll:true});
@@ -125,6 +140,10 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     if(v.trips[id])return tick();
     const {name,cost,action}=places[id];
     if(!cost){
+      if(extraSelected){
+        label('Get '+item,supplyIcon(item)+' Send a helper',()=>tap({id,extra:true}));
+        return;
+      }
       label(action,supplyIcon(places[id].item)+' Tap the '+targets[id],()=>tap({id}));
       sign.setAttribute('aria-label',action);
       if(id==='tree')hint('Or drag an apple into the basket');
@@ -336,6 +355,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
   pointer.addEventListener('click',()=>tap({id:'tree'}),{signal});
   signal.addEventListener('abort',()=>{clearTimeout(alarm);fishing.stop();});
   return {tap,dismiss,position,find,fishing,games,hover,progress,arrive,offerTrip,nextStep,
+    sendHelper(){tap({id:selected,helper:true,extra:extraSelected});},
     get target(){return selected;},
     get anchor(){return selected || (!pointer.hidden?'tree':null);},
     stop(){clearTimeout(alarm);games.stop();ring.hidden=true;fishing.stop();sign.hidden=true;hint();},

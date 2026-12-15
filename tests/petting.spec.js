@@ -75,7 +75,7 @@ test('skipping a star welcome and leaving a nest welcome both keep the selected 
 });
 
 test('a reunion keeps the name, milestones and existing gift without a second welcome',async({page})=>{
-  await open(page,{pets:[{},{kind:6,name:'Cookie',hugs:8,trips:4,away:true,moves:{catch:3}}],
+  await open(page,{village:{bag:{}},pets:[{},{kind:6,name:'Cookie',hugs:8,trips:4,away:true,moves:{catch:3}}],
     play:{eggs:[6,6,6],ready:1,cracks:2}});
   await page.goto('/#care');
   await page.locator('[data-room=eggs]').tap();

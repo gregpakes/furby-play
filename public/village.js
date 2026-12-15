@@ -27,8 +27,11 @@ for (const [id,{item,extra}] of Object.entries(places)) {
 }
 const count = n => Number.isSafeInteger(n) && n>0 ? Math.min(n,9999) : 0;
 
+// A saved village, including an empty bag, always keeps its actual balance.
+const starter = {fruit:4,juice:2,soap:3,shampoo:3};
 export function restoreVillage(data, pets, now) {
-  const bag = Object.fromEntries(items.map(k=>[k,count(data?.bag?.[k])]));
+  const stock=data ? data.bag : starter;
+  const bag = Object.fromEntries(items.map(k=>[k,count(stock?.[k])]));
   const levels = {}, trips = {};
   for (const [id,place] of Object.entries(places)) {
     if (place.cost) levels[id] = Math.min(3,count(data?.levels?.[id]));
@@ -40,6 +43,14 @@ export function restoreVillage(data, pets, now) {
     if (place.extra && trip.item===place.extra) trips[id].item=trip.item;
   }
   return {bag,levels,trips};
+}
+
+export const foodSupply = dish => dish==='juice' || dish==='fizz' ? 'juice' : 'fruit';
+
+export function spend(bag,item) {
+  if (!Object.hasOwn(supplies,item) || !bag[item]) return false;
+  bag[item]--;
+  return true;
 }
 
 export function price(v,id) {

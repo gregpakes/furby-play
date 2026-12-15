@@ -1,7 +1,7 @@
 import { eggCost } from './egglets.js';
 import { supplyIcon } from './landmarks.js';
 import { tripHelp, tripView } from './trips.js';
-import { supplies, places, sources, rank } from './village.js';
+import { supplies, places, sources, rank, foodSupply } from './village.js';
 import { styleLabel } from './styles.js';
 import { mastered, wordStickers } from './furbish.js';
 import { backups } from './backup.js';
@@ -241,8 +241,11 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
     const favourite = friends[p.kind][2];
     const bag=state.village.bag;
     const buttons = snacks ?
-      Object.entries(cafe).map(([k,a]) => `<button data-snack="${k}"><span>${a.icon}</span>${a.label}</button>`).join('') :
-      Object.entries(acts).map(([k,a]) => `<button data-care="${k}"><span>${a[0]}</span>${a[1]}</button>`).join('');
+      Object.entries(cafe).map(([k,a]) => {
+        const item=foodSupply(k);
+        return `<button data-snack="${k}" ${bag[item]?'':'disabled'}><span>${a.icon}</span>${a.label}<small>${item} ×${bag[item]}</small></button>`;
+      }).join('') :
+      Object.entries(acts).map(([k,a]) => `<button data-care="${k}"><span>${a[0]}</span>${a[1]}${k==='clean'?'<small>Soap ×'+bag.soap+'</small>':''}</button>`).join('');
     panel.innerHTML = `
         <div class="personality"><div class="portrait">${residentArt(p)}</div>
         <div class="friendTitle"><h2></h2><small>${friends[p.kind][1]}</small></div>
@@ -251,7 +254,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
           `<div class="meters">${Object.entries(meters).map(([k,label]) =>
             `<label>${label}<progress max="100" value="${p[k]}">${p[k]}%</progress></label>`).join('')}</div>`}
         <div class="careButtons ${snacks ? 'snacks' : ''}">${buttons}</div>
-        ${snacks?'':careBag(p,bag)}
+        ${snacks?'<button data-go="tree">Restock at the Orchard ›</button>':careBag(p,bag)}
         ${snacks?'':'<button data-petting>💗 Pet &amp; cuddle</button>'}
         <button data-room="${next[0]}" class="nextCare">${next[1]} <span>›</span></button>
         <div class="palInfo" hidden></div>
@@ -428,13 +431,24 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
     game.id = id;
   }
 
-  function tend(action, snack, {touched=false,reply,styled}={}) {
+  function tend(action, snack, {touched=false,reply,styled,answer}={}) {
     if (action === 'food' && !snack && !touched) {
       snacks = true;
       message = 'Pick a treat!';
       return playPanel();
     }
-    const earned = careFor(state,action,snack);
+    const earned=careFor(state,action,snack);
+    if(earned===false) {
+      const item=action==='food'?foodSupply(snack):'soap';
+      snacks=false;
+      message='Out of '+item+'! Visit '+places[sources[item]].name+'.';
+      playPanel();
+      const bag=island.querySelector('.bag');
+      bag.open=true;
+      bag.querySelector('[data-go='+sources[item]+']').scrollIntoView({block:'nearest'});
+      return;
+    }
+    if(answer)toy.respond(answer);
     store();
     message = styled || reply || preference(friend(),snack)?.reply || acts[action][2];
     if (earned) message += ' +' + earned + ' ★';
@@ -617,9 +631,9 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
     }
     else if (words[parts[0]]) {
       const part = parts[0];
-      toy.respond(part);
+      if(part!=='mouth' || !garden)toy.respond(part);
       if (garden) {
-        if (part === 'mouth') tend('food',null,{touched:true});
+        if (part === 'mouth') tend('food',null,{touched:true,answer:part});
         else if (part === 'rock') tend('energy',null,{touched:true});
         else if (['head','side','tummy'].includes(part)) tend('joy',null,{touched:true});
         else say(words[part]);
@@ -696,8 +710,7 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
     if (!garden || snacks) return;
     if (kind==='bath') return visit('bath');
     if (kind==='food') {
-      toy.respond(answer);
-      tend('food',null,{touched:true,reply});
+      tend('food',null,{touched:true,reply,answer});
     } else join(kind,answer);
   }
   const vocabulary = {

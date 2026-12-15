@@ -3092,7 +3092,7 @@ test('a second discovery opens its own destination while the first gift waits',a
   await tap('[data-task=collect]');
   await expect(page.locator('.news')).toContainText('Mochi brought');
   const {bag,trips}=(await getWorld(page)).village;
-  expect(bag).toMatchObject({soap:2,fruit:0});
+  expect(bag).toMatchObject({soap:5,fruit:4});
   expect(Object.keys(trips)).toEqual(['tree']);
   await tap('.worldTabs [data-tab=play]');
   await tap('.tripLink');

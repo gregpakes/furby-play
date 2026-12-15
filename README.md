@@ -70,11 +70,13 @@ Furblings from the same nest family share ear shapes and coat patterns. Look for
 
 Each cottage has a family sign showing how many Furblings are at home. Look for the lit window when someone is resting inside. Tap the cottage or its sign to meet the family. Choose **Walk up the hill** to visit the door while still playing, then wait for your Furbling to walk back or tap the grass to bring them back sooner.
 
+Open **Backpack → Inventory** to check all six supplies. Tap any supply to visit its collection spot, then tap the sign to send a helper. New worlds start with 4 Fruit, 2 Juice, 3 Soap and 3 Shampoo. All Furblings share these supplies, including guests you feed or shampoo.
+
 Drag an apple from the tree into the basket to send a Furbling for fruit. You can also tap the basket, dew flowers or crystals. Tap a bottle or jar beside them for juice, shampoo or balm. When the timer finishes, tap the wrapped gift.
 
 Tap a boarded-up club or choose **Backpack → Trips & clubs**. The sign above the roof shows what you have and what you need. Tap it to find missing supplies or pay for a repair or upgrade. Hold a Furbling over a club or supply spot for 1.5 seconds until the ring fills. Move away to cancel. A quick drop on an open club lets you choose whether to send a helper on a trip. Swipe away to keep exploring. **K** cycles through the four clubs. With the trail focused, **Enter** sends an available Furbling to the selected open club.
 
-To try **Fishing**, follow the arrow to the basket in Apple Orchard. Tap the wrapped gift when it appears, then **Go to Fishing** and **Repair Fishing**. Hold a Furbling over the open hut or rod until the cast starts. You can also choose **Go fishing** or tap the rod at Lily Pond.
+To try **Fishing**, choose **Backpack → Trips & clubs** and **Repair Fishing** for one Fruit. If you run out, follow the arrow to the basket in Apple Orchard. Tap the wrapped gift when it appears, then **Go to Fishing**. Hold a Furbling over the open hut or rod until the cast starts. You can also choose **Go fishing** or tap the rod at Lily Pond.
 
 Tap the green float to hook a fish. Tap again when the fish is inside the green ring. **Space** or a tail pull works for both actions. You get three passes, but tapping outside the ring loses the fish. Each fish swims faster than the last. Catch three to win. The first rod gives you three seconds to hook a fish and one fruit per win. Each upgrade adds a second to hook, a little more time inside the ring and one more fruit. Guests play for fun. Swipe away or press **Escape** to leave the pond.
 
@@ -108,9 +110,9 @@ Thought bubbles show what each Furbling needs most. Try an apple 🍎, a shower 
 
 With **Connect Furby**, tickle your toy’s tummy to make the selected Furbling giggle, squeeze a side for a snuggle or pull the tail for a toot. Try gently tilting, rocking, shaking or turning the toy upside down. The Furbling with the golden ring reacts, even if they’re a guest. With reduced motion, watch for their antenna to light up and their name to appear.
 
-Tap a Furbling on the trail, or press **I** for the one you’ve selected. Their card shows **Fullness**, **Happiness**, **Cleanliness**, **Energy** and friendship level. Guests can play too, without changing your saved progress.
+Tap a Furbling on the trail, or press **I** for the one you’ve selected. Their card shows **Fullness**, **Happiness**, **Cleanliness**, **Energy** and friendship level. Guests can play too, without earning care rewards.
 
-On the card, **Feed apple** and other favourite snacks use one Fruit from your **Care bag**, except **Feed juice**, which uses one Juice. The button shows how much you have left and pauses when your Furbling is full or you run out. Tap the basket for Fruit or the bottle for Juice in **Apple Orchard**, then collect the wrapped gift. You can also feed an apple straight from the tree for free.
+On the card, **Feed apple** and other favourite snacks use one Fruit from your **Care bag**, except **Feed juice**, which uses one Juice. The button shows how much you have left and pauses when your Furbling is full or you run out. Tap the basket for Fruit or the bottle for Juice in **Apple Orchard**, then collect the wrapped gift. An apple straight from the tree also uses one Fruit. Dragging it into the basket to gather more works even when you have none left.
 
 Tap the close-up to pat them, slide slowly across them to stroke, swipe quickly to tickle or hold and release to cuddle. Each gesture has a matching button. A connected Furby plays its built-in reactions. Pat the real toy’s head, tickle its tummy or squeeze a side to play along. A tongue press feeds the selected Furbling. **Nap** plays a yawn and restores energy in the game. Tap the scenery, choose **World** or press Escape to return.
 
@@ -122,7 +124,7 @@ Past the jetty at **Lily Pond**, follow the pink path to the **Toilet** or move 
 
 ![Melon loaded in the World Food Cannon with a red pull handle](docs/meadow-lever.webp)
 
-Apple is a quick snack. The other seven treats lead to games. Use the on-screen Furbling, the matching button or a connected toy. Wipe on the screen in every mode.
+Apple is a quick snack. The other seven treats lead to games. Launching a game uses one Juice for Juice or Fizzy pop, or one Fruit for any other recipe. Changing your pick before launch costs nothing. Resuming a game never charges twice. Use the on-screen Furbling, the matching button or a connected toy. Wipe on the screen in every mode.
 
 | Treat | How to help |
 | --- | --- |
@@ -172,11 +174,11 @@ Eggs are ready right away. The three nests show the front of the queue. Tap the 
 
 Open **Home → Play & care → Trips**. Tap **How to play** for a picture guide, even after you’ve opened every club. To start with Pip, follow these steps or explore in any order.
 
-1. Tap **Pick fruit** to send Pip to the Orchard. A yellow star marks the next step.
+1. Choose **Orchard** and tap **Pick fruit** to send Pip for more Fruit. If you already have Fruit, the guide points straight to **Repair**.
 2. When Pip comes back, tap **Collect gifts** to put the fruit in your bag.
 3. Tap **Repair** to spend one fruit and open Fishing club. Now try **Play Fishing**. Your first win of the day earns enough stars to hatch Mochi.
 
-Already have fruit? The guide skips to the repair. Tap another closed club to see what it needs.
+Tap another closed club to see what it needs.
 
 ![Pip can gather fruit in Trips to repair Fishing club](docs/trips.webp)
 
@@ -186,7 +188,7 @@ In **Home → Play & care**, tap a Furbling or their request to see which care b
 
 Each Furbling keeps their own **Cleanliness** across World, Play, Care, Trips and games. Small mud spots appear below 90% and grow as the bar drops. Time takes six points a day and stops at 20%. Winning a game costs one point and collecting a club trip costs the helper two. A Furbling asks for a wash at 25% or less, so a full bath lasts nearly 12 days without extra play.
 
-**Feed** and **Wash** are always free. Open the **Care bag** to see how many supplies you have and how your Furbling feels about each one. Tap a place name to gather more. Tap an item to use one. If a Furbling asks for something you don’t have, the other item in the same row works too.
+**Feed** uses one Fruit or Juice. **Wash** and a cleaning splash at Lily Pond use one Soap. The **Cleaning Station** uses one Shampoo when you lather up. Open the **Care bag** to see how many supplies you have and how your Furbling feels about each one. Tap a place name to gather more. Tap an item to use one. If a Furbling asks for something you don’t have, the other item in the same row works too.
 
 | Need | Where to go | What to gather |
 | --- | --- | --- |

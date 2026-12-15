@@ -1,6 +1,6 @@
 import { earn, eggCost } from './egglets.js';
 import { occupancy } from './cottages.js';
-import { careFor, gardenFriends, families, nextMeterUpdate, refresh } from './progress.js';
+import { careFor, gardenFriends, giveApple, families, nextMeterUpdate, refresh } from './progress.js';
 import { meadowAppearance, residentArt } from './art.js';
 import { enableSound } from './sound.js';
 import { meadowSound } from './meadow-sound.js';
@@ -19,7 +19,7 @@ const trailActions={
   'Windmill Hill':['Tap the sails','Pat the head to hug'],
   'Movie Theatre':['Tap the TV','Pat the head to hug'],
   'Library':['Tap the Library to read','Pat the head to hug'],
-  'Apple Orchard':['Drag an apple to a Furbling','Press the tongue to feed'],
+  'Apple Orchard':['Drag an apple to a Furbling · 1 Fruit','Press the tongue to feed'],
   'Mushroom Grove':['Tap a mushroom','Wiggle the antenna to bounce'],
   'Lily Pond':['Tap the water to swim','Lift to toss your Furbling'],
   'Toilet':['Tap the toilet','Press the tongue to feed'],
@@ -168,9 +168,9 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with Furblings. Tap Home for Play &amp; care and Cloud saves.</p>
       <p>Look for <b>Screen</b> and <b>Furby</b> tips as you play. On the trail, press the tongue to feed, pat the head for a hug, wiggle the antenna to bounce, or lift Furby to toss your Furbling.</p>
       <p>Swipe to explore. Tap a cottage to call a Furbling out or send one home. Choose Walk up the hill for a visit. Find all six families and star Furblings in Backpack → Cottages. Lift a Furbling by either ear and flick to throw.</p>
-      <p>Tap a Furbling or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
+      <p>Open the Backpack to check your Inventory. Tap a supply to visit its collection spot. Tap a Furbling or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
       <p>Try tickling your toy’s tummy or tilting it gently. Watch the Furbling with the golden ring!</p>
-      <p>Tap the tree in Apple Orchard or drag an apple from a branch to a Furbling. Open the Backpack for Hug and Bounce.</p>
+      <p>Tap the tree in Apple Orchard or drag an apple from a branch to a Furbling. Each apple uses 1 Fruit, even for guests. Open the Backpack for Hug and Bounce.</p>
       <p>Drag an apple into the basket, or tap the basket, dew flowers or crystals. Tap a bottle or jar for the other supply. Tap a wrapped gift to collect it.</p>
       <p>Tap a club or use Trips &amp; clubs in the Backpack to find one. Tap its sign for supplies, repairs and upgrades. Hold a Furbling over a club until the ring fills to play. For a helper trip, let go early and choose Send.</p>
       <p>Hold a Furbling over the open Fishing hut or the rod at Lily Pond until they cast. Tap the green float to hook a fish. Tap again when the fish is inside the green ring. Space or a tail pull works too. Catch three to win. Swipe away to leave.</p>
@@ -271,7 +271,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     store();
     if(kind==='feed')clubs.nextStep();
   },sound,()=>scene,signal);
-  const counter=meadowCannon(root,state,connection,store,sound,light,()=>scene,signal);
+  const counter=meadowCannon(root,state,connection,()=>{store();clubs.nextStep();},sound,light,()=>scene,signal);
   const loo=meadowToilet(root,state,connection,store,sound,(...args)=>scene.toilet(...args),signal);
   const clubs=meadowClubs(root,state,store,sound,()=>scene,say,signal);
   const station=root.querySelector('.meadowBath');
@@ -313,7 +313,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     }
     showCleanliness();
     bath=bathControls(station,state,connection,light,()=>{
-      if (pet) {store();showCleanliness();}
+      if (pet || friend.guest?.bath==='brush')store();
+      showCleanliness();
       root.querySelector('output b').textContent=state.stars;
     },{
       pet:pet ?? (friend.guest ??= {kind:friend.style,name:friend.name,bath:''}),
@@ -529,17 +530,28 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     }
   }
   selectionChanged(0);
+  function canFeedApple(){
+    if(state.village.bag.fruit)return true;
+    say('Out of fruit! Tap the basket in Apple Orchard.');
+    return false;
+  }
   function report(kind,index,springSplash) {
     const {slot}=cast[index];
+    if(kind==='apple' && !canFeedApple())return;
     sound.cue(kind,index);
     if (kind==='ripple'||kind==='land') return;
-    const action={apple:'food',hug:'joy',tummy:'joy',splash:'clean'}[kind];
+    const action={hug:'joy',tummy:'joy',splash:'clean'}[kind];
     const before=state.play.egglets;
     let earned=0;
-    if (kind==='apple' && slot===undefined) cast[index].guestPlay.meal ||= 'snack';
-    if (action && slot!==undefined) {
+    if(kind==='apple'){
+      earned=giveApple(state,cast[index]);
+      if(earned===false)return;
+      store();
+      clubs.nextStep();
+    } else if (action && slot!==undefined) {
+      earned=careFor(state,action,undefined,slot);
+      if(earned===false)return say('Out of soap! Visit Dew flowers to wash.');
       if(springSplash)earn(state.play,'splash');
-      earned=careFor(state,action,kind==='apple'?'apple':undefined,slot);
       store();
     }
     root.querySelector('output b').textContent=state.stars;
@@ -704,7 +716,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     }
     if(clubs.target && e.key==='Enter' && e.target===canvas && !e.repeat){
       e.preventDefault();
-      return clubs.tap({id:clubs.target,helper:true});
+      return clubs.sendHelper();
     }
     if(hatchery.active) {
       if(e.key==='Escape')hatchery.close();
@@ -769,8 +781,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   // when the module is cached. Start the download in parallel.
   const painted=new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   // Change the version when the interface between World and the cached
-  // renderer changes. Version 13 includes the club games and the Rainbow Ridge piano.
-  Promise.all([import('./meadow.min.js?v=13'),painted]).then(([{start}])=>{
+  // renderer changes. Version 14 checks fruit before feeding on the trail.
+  Promise.all([import('./meadow.min.js?v=14'),painted]).then(([{start}])=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
       startAtPiano:startAt==='piano',atPiano,openPiano,fitKeys,
@@ -778,7 +790,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       startAtLibrary:startAt==='library',reading,openLibrary,report,locationChanged,travelChanged:trailHints,selectionChanged,placeThoughts,view,ridgeCue,stopRidge,
       openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
-      village:state.village,visits:clubs,
+      village:state.village,visits:clubs,canFeedApple,
       openFriend(){hint.textContent='';profile.open(cast[selected],selected);},
       openBath(){openBath();station.querySelector('[data-leave]').focus({preventScroll:true});},
       bathReady,bathAction:(phase,setting)=>bath?.gesture(phase,setting),
