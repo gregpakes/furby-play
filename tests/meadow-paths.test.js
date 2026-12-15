@@ -4,7 +4,7 @@ import {PerspectiveCamera, Raycaster, Scene, Vector3} from 'three';
 import {ground, pathEdge} from '../meadow/ground.js';
 import {cameraDepth, frameTrail} from '../meadow/framing.js';
 import {paths, trail, terrain, playground, millX, theatreX, libraryX, cannonX, eggX,
-  toiletX, pianoX, ridgeX, cottages, doorstep, stops, pond, clubSites} from '../meadow/trail.js';
+  toiletX, pianoX, ridgeX, cottages, doorstep, stops, pond, clubSites, groveX} from '../meadow/trail.js';
 
 test('the painted ground connects every turn-off to its landing, including the cottage steps',()=>{
   const scene=new Scene();
@@ -71,4 +71,27 @@ test('near and distant doorways stay in view throughout the climb on a phone',()
       }
     }
   }
+});
+
+test('the orchard looks across three distinct slopes and the trail drops into the grove',()=>{
+  const camera=new PerspectiveCamera(33,900/480,.1,220);
+  const frame=x=>frameTrail(camera,x,cameraDepth(camera.aspect,'wide'),0);
+  function project(x,d=0) {
+    const z=trail(x)+d;
+    return new Vector3(x,terrain(x,z),z).project(camera);
+  }
+  frame(0);
+  const doors=[cottages[0],cottages[6],cottages[1]].map(x=>project(x,doorstep(x)));
+  // The three landings must read separately in the same shot. Moving a
+  // house back without raising it can still leave the thresholds lined up.
+  for(let i=1;i<doors.length;i++)assert.ok(doors[i].y-doors[i-1].y>.09);
+  frame(cannonX);
+  const landing=x=>{
+    const {centre,end}=paths.find(path=>path.x===x);
+    return project(centre(end),end);
+  };
+  assert.ok(landing(eggX).y-landing(cannonX).y>.4);
+  frame(groveX);
+  const valley=project(19.9);
+  for(const x of [12,26])assert.ok(project(x).y-valley.y>.28);
 });

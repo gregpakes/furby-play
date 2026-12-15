@@ -173,7 +173,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
   function positionCamera() {
     const distance=frameTrail(camera,cam,depth,lift);
     scene.fog.near=distance+2;
-    scene.fog.far=distance+47;
+    scene.fog.far=distance+58;
   }
   function project(x,y,z) {
     projected.set(x,y,z).project(camera);

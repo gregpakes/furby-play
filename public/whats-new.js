@@ -35,7 +35,7 @@ export const updates = `
   </section>
   <section>${petArt(4)}
     <div><h4>Follow the paths through World</h4>
-      In <b>World</b>, follow the winding paths up to <b>Windmill Hill</b> and the <b>Egg Machine</b>. Look for stepping stones, flower beds and little groves on the hills as you swipe along the trail.
+      In <b>World</b>, follow the trail down into <b>Mushroom Grove</b> or up to the <b>Egg Machine</b>. Look past the cottages for little villages among the peaks.
     </div>
   </section>
   <section>${supplyIcon('fruit')}

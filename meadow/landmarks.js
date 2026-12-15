@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { clearOfPaths } from './ground.js';
 import { arch, bands, radius } from './rainbow.js';
 import { glint, radialTexture } from './shapes.js';
 import { trail, terrain, clamp, caps, ridgeX, pianoX, millX, millZ, groveX } from './trail.js';
@@ -51,6 +52,7 @@ function windmill(scene,kit,art) {
     // Stagger the flowers in depth so they open up as the camera passes.
     for(let j=0;j<10;j++){
       const u=x+s*(1.38+j*.46),v=trail(u)-2.72-(j%3)*.76;
+      if(!clearOfPaths(u,v-trail(u),.38))continue;
       const base=terrain(u,v),size=.73+.26*Math.cos(j*2.5+s)+j*.047;
       const top=base+1.56*size;
       plant(stem,0x53a737,u,base+.76*size,v,.064,1.62*size,.064);

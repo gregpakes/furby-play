@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {groundTexture} from './landscape.js';
 import {millX, ridgeX, toiletX, clubSites, clubDepth, cottages, doorstep, caps, tree, treeDepth,
-  clamp, paths, plots, pathWidth, trail, terrain, shore} from './trail.js';
+  clamp, paths, plots, pathWidth, trail, level, terrain, shore} from './trail.js';
 
 const {smoothstep}=T.MathUtils;
 // Leave extra room at junctions and a little apron at the top of each climb.
@@ -14,19 +14,19 @@ export function pathEdge(path,x,d) {
 }
 
 export function clearOfPaths(x,d,margin) {
-  return paths.every(path=>Math.abs(path.x-x)>5 || pathEdge(path,x,d)>margin);
+  return paths.every(path=>Math.abs(path.x-x)>6 || pathEdge(path,x,d)>margin);
 }
 
 // Keep the fine rows where footsteps and road edges need them. Following
 // the bends in trail coordinates gives every approach the same resolution.
-const columns=32;
+const columns=28;
 const rows=[
-  [-34,-27,-23,-21,-19,-18,-17,-16,...Array.from({length:20},(_,i)=>-15.5+.5*i)],
+  [-46,-37,-33,-31,-29,-27,-25,-23,-21,-20,-19,-18.5,-18,-17.5,-17,-16.5,-16,...Array.from({length:20},(_,i)=>-15.5+.5*i)],
   [...Array.from({length:37},(_,i)=>-6+11*i/36),5.5,6,6.5,7,7.5,8,9,10,12,15,21,32,64]
 ];
 
 export function ground(scene,trunks,map=groundTexture()) {
-  const grass=new T.Color(0x23b968),sunny=new T.Color(0xc3ee39),cool=new T.Color(0x129688);
+  const grass=new T.Color(0x21bf60),sunny=new T.Color(0xcaf235),cool=new T.Color(0x008e9d);
   const wheat=new T.Color(0xf7bc35),mint=new T.Color(0x22cfb8);
   const sand=new T.Color(0xffc27e),bank=new T.Color(0xffe29d),peach=new T.Color(0xffaf91);
   const paint=new T.MeshLambertMaterial({vertexColors:true,map});
@@ -45,25 +45,25 @@ export function ground(scene,trunks,map=groundTexture()) {
     })
   ];
   for(let cx=Math.floor((millX-25)/8)*8;cx<=ridgeX+32;cx+=8){
-    const nearby=paths.filter(path=>Math.abs(path.x-cx)<9);
+    const nearby=paths.filter(path=>Math.abs(path.x-cx)<10);
     const shadows=shade.filter(([x,,w])=>Math.abs(x-cx)<4+w*2);
     for(const depths of rows) {
       const mesh=new T.PlaneGeometry(8,1,columns,depths.length-1);
       const {position,uv}=mesh.attributes,colors=new Float32Array(position.count*3);
       // Cache the width, trail and regional colour once per column.
       for(let col=0;col<=columns;col++){
-        const x=cx+position.getX(col),centre=trail(x),width=pathWidth(x);
+        const x=cx+position.getX(col),centre=trail(x),elevation=level(x),width=pathWidth(x);
         const gold=smoothstep(-x,-millX-13,-millX)*.64;
         const blue=smoothstep(x,77,90)*.72;
-        const approaches=nearby.filter(path=>Math.abs(path.x-x)<5);
+        const approaches=nearby.filter(path=>Math.abs(path.x-x)<6);
         for(let row=0;row<depths.length;row++){
           const i=col+(columns+1)*row,d=depths[row],z=centre+d;
-          position.setXYZ(i,x,terrain(x,z),z);
+          position.setXYZ(i,x,terrain(x,z,d,elevation),z);
           uv.setY(i,(17.5-z)/36);
           const speckle=.5+.5*Math.sin(x*91+z*22);
-          const light=.29+.14*Math.cos(x*1.37-z)+.125*Math.sin(z*1.72)+.09*Math.cos(x*.63+z*.73);
+          const light=.31+.23*Math.cos(x*.71-z*.53)+.115*Math.sin(z*1.72)+.11*Math.cos(x*.63+z*.73);
           color.copy(grass).lerp(sunny,Math.max(0,light)).lerp(wheat,gold).lerp(mint,blue);
-          color.lerp(cool,.62*smoothstep(-d,12,24)+.52*smoothstep(d,4.4,10));
+          color.lerp(cool,.72*smoothstep(-d,11,24)+.46*smoothstep(d,4.4,10));
 
           const main=Math.abs(d)-width+.095*Math.cos(x*1.8);
           let branch=Infinity,blush=false;
@@ -72,7 +72,7 @@ export function ground(scene,trunks,map=groundTexture()) {
             if(edge<branch){branch=edge;blush=path.x===toiletX;}
           }
           const edge=Math.min(main,branch)+speckle*.075;
-          const road=clamp(.62-edge*4.5,0,1);
+          const road=clamp(.62-edge*4,0,1);
           // Blend the two surfaces at the fork before outlining the union.
           const fork=clamp((main-branch)*.6,0,1);
           color.lerp(sunny,.48*clamp(1-Math.abs(edge-.31)*2.6,0,1));

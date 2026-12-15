@@ -16,11 +16,20 @@ function paint(mesh,brush) {
 const profile=(points,segments=24)=>new T.LatheGeometry(points.map(([r,h])=>new T.Vector2(r,h)),segments);
 
 export function landscape() {
-  const peak=paint(profile([[1,0],[.94,.3],[.75,.6],[.49,.79],[.33,.91],[.24,.97],[.13,.995],[0,1]],18),
+  // Break the skyline into broad ridges with cool feet and warm, snow-lit
+  // summits. Vary the bands around the peak so the snowline follows a crag.
+  const peak=paint(profile([[1,0],[.96,.29],[.71,.53],[.52,.61],[.45,.78],[.31,.84],[.17,.96],[0,1]],12),
     (x,y,z,a,p,i)=>{
-      p.setXYZ(i,x+.21*y*y,y,z);
-      const t=.28+.7*y;
-      return [t*.91,t,1];
+      const spur=.12*Math.sin(5*a+y*3)+.079*Math.sin(a*3);
+      const band=y+.32*spur;
+      p.setXYZ(i,x*(1+spur)+.27*y*y,y+spur*y*(1-y),z*(1+spur));
+      const lit=.81+.19*Math.cos(6*a);
+      return band>.88?[1.6,7.6,1.7]:[lit*(.02+1.3*y*y*y),.34+band*.29,1.84-y*.95];
+    });
+  const cap=paint(profile([[0,0],[1,0],[.92,.29],[.44,.84],[0,1]],9),
+    (x,y,z,a,p,i)=>{
+      p.setX(i,x+y*.21);
+      return [.68+.38*y,.58+.45*y,.68+.38*y];
     });
   // Soft lobes around the skirt of each tree, with two undulating layers
   // of colour following the contour all the way around.
@@ -67,7 +76,7 @@ export function landscape() {
       const t=.69+.12*seam+.07*Math.cos(y*13);
       return [t,t,.26+.8*t];
     });
-  return {peak,crown,wood,roof,mushroom,stalk,bluff};
+  return {peak,cap,crown,wood,roof,mushroom,stalk,bluff};
 }
 
 // Tileable short brush marks. Wrapping the tips keeps neighbouring strips

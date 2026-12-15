@@ -1,4 +1,4 @@
-import { clamp, level, trail, libraryX, eggX, theatreX, toiletX, ridgeX } from './trail.js';
+import { clamp, level, trail, libraryX, eggX, theatreX, millX, groveX, toiletX, ridgeX, bathX, clubSites } from './trail.js';
 
 // Keep the lens and the position of the ground underfoot consistent. Dolly
 // back on narrow screens so the three friends fit across the opening shot.
@@ -7,25 +7,38 @@ export function cameraDepth(aspect,view) {
   return distances[view]*clamp(.69/aspect,1,1.36);
 }
 
+function near(distance,reach){
+  const t=clamp(1-distance/reach,0,1);
+  return t*t*(3-2*t);
+}
+
 export function frameTrail(camera,x,depth,lift) {
   const y=level(x)+lift,z=trail(x);
   // Travel on a shallower curve than the path, so the near bends actually
   // come towards us. Ease round the hills instead of matching each bump.
-  const hill=clamp(1-Math.abs(x-toiletX)/10,0,1);
-  const rise=hill*hill*(3-2*hill);
+  const rise=near(Math.abs(x-toiletX),10);
   // Face the arch head-on and leave space above it for a rider's ears.
-  const ridge=clamp(1-Math.abs(x-ridgeX)/10,0,1);
-  const arch=ridge*ridge*(3-2*ridge);
+  const arch=near(Math.abs(x-ridgeX),10);
   // Frame the piano on the left and both ends of the slide on the right.
   // Fit them in Close, then preserve the extra distance chosen
   // for Wide and Far. Clamping each view separately collapses them on phones.
   const extraWidth=32.5/camera.aspect-4-cameraDepth(camera.aspect,'close');
   depth+=arch*Math.max(0,20-depth,extraWidth);
   const centre=x-3.5*arch;
-  const headOn=clamp(1-Math.min(Math.abs(x-libraryX),Math.abs(x-eggX))/6,0,1);
-  camera.position.set(centre+(1-rise-arch-headOn*headOn*(3-2*headOn))*3.94*Math.sin(x*.183),level(x)*.42+lift+.283*depth+1.38*rise,z*.39+depth);
-  const marquee=clamp(1-Math.abs(x-theatreX)/7,0,1);
-  camera.lookAt(centre,y+.154*depth+.93*marquee*marquee*(3-2*marquee)+.96*rise+arch*(.79-.14*Math.max(0,depth-20.5)),z);
+  const grove=near(Math.abs(x-groveX),8);
+  const flying=near(Math.abs(x-clubSites.flying),8);
+  const headOn=near(Math.min(Math.abs(x-libraryX),Math.abs(x-eggX)),6);
+  const sweep=(1-rise-arch-headOn)*3.94*Math.sin(x*.183);
+  // Look down into the hollows. Stay low enough to reach the supplies
+  // in the orchard and swipe across the arch from the bath.
+  const low=near(Math.min(Math.abs(x),Math.abs(x-bathX),Math.abs(x-clubSites.flying)),11);
+  const angle=(1-arch)*(1-low)*(.047+.03*Math.sin(x*.24));
+  const eye=level(x)*.42+lift+(.283+angle)*depth+1.38*rise;
+  camera.position.set(centre+sweep-1.8*grove,eye,z*.39+depth);
+  const marquee=near(Math.abs(x-theatreX),7);
+  const overlook=near(Math.min(Math.abs(x-millX),Math.abs(x-eggX)),10);
+  const target=y+.154*depth+.72*overlook+.93*marquee+.96*rise+.47*flying;
+  camera.lookAt(centre,target+arch*(.79-.14*Math.max(0,depth-20.5)),z);
   camera.updateMatrixWorld();
   return depth;
 }

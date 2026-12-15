@@ -1,21 +1,30 @@
 // Metres along the meadow, vertical height and depth relative to the path.
 // Rendering, picking and the fixed-step simulation share these surfaces.
 export const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
-// Stretch the orchard bend to give the Library its own clearing. The path
-// still passes the theatre and mill at their original depths.
+// The trail turns into the valley and comes back over a series of brows.
+// Compact, smooth hills let the pond, jetty and play areas keep their grade.
+function fold(x,centre,radius) {
+  const t=(x-centre)/radius;
+  return Math.abs(t)>=1?0:(1-t*t)**2;
+}
 const extraTrail=30;
 export const trail=x=>{
   const bend=x+extraTrail*clamp((-x-6)/(12+extraTrail),0,1);
-  return 3.08*Math.sin(Math.PI*bend/20)+.82*Math.sin(.39*bend);
+  const turns=-2.1*fold(x,-83,7)+2.8*fold(x,-68,9)-3.1*fold(x,-43,9)+3.7*fold(x,-24,10)
+    -2.6*fold(x,14,5.2)+2.14*fold(x,20,7)+3.4*fold(x,65,10)-2.28*fold(x,80,8);
+  return 3.08*Math.sin(Math.PI*bend/20)+.82*Math.sin(.39*bend)+turns;
 };
-export const level=x=>.36*Math.sin(x*.25)+.16*Math.cos(x*.53);
+export const level=x=>.36*Math.sin(x*.25)+.16*Math.cos(x*.53)
+  +1.64*fold(x,-86,9)-.61*fold(x,-73,6)+1.4*fold(x,-62,10)-.63*fold(x,-47,7)+1.25*fold(x,-38,9)-.75*fold(x,-22,7)
+  +1.04*fold(x,-10,4.1)+1.14*fold(x,14,5.2)-.55*fold(x,20,6)+.9*fold(x,28,6)
+  +1.08*fold(x,57,8)-.67*fold(x,65,6)+1.34*fold(x,79,8);
 export const millX=-47-extraTrail, theatreX=-24-extraTrail, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, eggX=76.5, bathX=90, ridgeX=110;
-export const millZ=trail(millX)-11.7, theatreZ=-8.9, theatreBase=.68;
-export const cannonZ=trail(cannonX)-7.8, eggZ=trail(eggX)-12.6;
+export const millZ=trail(millX)-14.6, theatreZ=-6.46, theatreBase=.13;
+export const cannonZ=trail(cannonX)-6.7, eggZ=trail(eggX)-15.4;
 export const pianoX=ridgeX-9.05, pianoZ=trail(pianoX)-7.35, pianoYaw=.62;
 export const ridgeZ=trail(ridgeX)-8.1;
 export const bathZ=trail(bathX)-10.6, bathBase=1.24;
-export const libraryX=theatreX/2-.95, libraryZ=-10.35, libraryBase=1.06;
+export const libraryX=theatreX/2-.95, libraryZ=-9.2, libraryBase=.31;
 export const toiletZ=-16, toiletBase=1.65;
 export const toiletPath=d=>toiletX+1.8*Math.sin(2*Math.PI*d/(toiletZ-trail(toiletX)));
 export const tree=-3.45, treeDepth=-4.3;
@@ -23,7 +32,7 @@ export const tree=-3.45, treeDepth=-4.3;
 // sit higher up, clear of the jetty and the neighbouring cottage gardens.
 const sites={
   fishing:{x:31.7,depth:4.79,front:2.78},
-  flying:{x:-38,depth:12.5,front:1.6,bend:-1.6},
+  flying:{x:-38,depth:14.5,front:1.6,bend:-2.28},
   diving:{x:pond+6,depth:7.1,front:2.1},
   dance:{x:55.3,depth:8.4,front:2.1,bend:.89},
   tree:{x:tree-2,depth:5.7,front:.3},
@@ -36,10 +45,10 @@ export const gripHeight=2.03;
 // Nest family order. Stagger the houses on the hillside and bend each
 // garden path around the trees, supply baskets and other buildings below.
 const gardens=[
-  {x:2.6,end:-12.6,bend:1.08}, {x:-11,end:-16,bend:1.32},
-  {x:25,end:-10.7,bend:-.84}, {x:millX+8,end:-14.3,bend:1.2},
-  {x:61,end:-16.5,bend:.88}, {x:83.5,end:-11,bend:1.03},
-  {x:11.4,end:-15.4,bend:1.26}, {x:95.8,end:-12.8,bend:.97}
+  {x:2.6,end:-8.5,bend:.79,height:.72}, {x:-11,end:-17.5,bend:1.51,height:4.56},
+  {x:25,end:-8.4,bend:-.62,height:.86}, {x:millX+8,end:-8.7,bend:.78,height:.78},
+  {x:61,end:-13.6,bend:1.28,height:2.47}, {x:83.5,end:-8.4,bend:.76,height:.83},
+  {x:11.4,end:-14.7,bend:1.15,height:3.13}, {x:95.8,end:-14.8,bend:1.42,height:3.66}
 ];
 export const cottages=gardens.map(g=>g.x);
 const gardenAt=new Map(gardens.map(g=>[g.x,g]));
@@ -56,17 +65,19 @@ function approach(x,z,width,bend=0,front=x) {
   const end=z-trail(front);
   return {x,end,width,centre(d){
     const t=clamp(d/end,0,1);
-    return x+(front-x)*t+Math.sin(Math.PI*t)*bend;
+    // Let the longer paths swing back on themselves as they climb.
+    const turn=end< -9?.47*Math.sin(2*Math.PI*t):0;
+    return x+(front-x)*t+(Math.sin(Math.PI*t)+turn)*bend;
   }};
 }
 export const paths=[
-  approach(millX,millZ+3.44,1.02,-1.16),
+  approach(millX,millZ+3.44,1.06,-1.97),
   approach(theatreX,theatreZ+3.18,1.61,1.24),
-  approach(libraryX,libraryZ+1.7,1.27,-1.05),
+  approach(libraryX,libraryZ+1.7,1.18,2.33),
   approach(groveX,trail(groveX)-5.8,1,.46),
   {x:toiletX,end:-14,width:1.57,centre:toiletPath},
   approach(cannonX,cannonZ+3.05,1.18,-.45,cannonX-1.52),
-  approach(eggX,eggZ+4.09,1.27,1.28),
+  approach(eggX,eggZ+4.09,1.11,2.32),
   approach(bathX,bathZ+3.85,1.52),
   approach(pianoX,pianoZ+2.25*Math.cos(pianoYaw),1.25,.13,pianoX+2.25*Math.sin(pianoYaw)),
   approach(ridgeX,ridgeZ+1.92,1.23,.83),
@@ -89,45 +100,65 @@ export const shore=(x,z)=>Math.hypot((x-pond)/4.35,(z+1)/2.85);
 // The footprint also determines the patch of shade and planting around it.
 export const plots=[
   // centre x, z, elevation, half-width, half-depth
-  [millX,millZ,1.81,2,2.2],
+  [millX,millZ,3.48,2.66,3.08],
   [theatreX,theatreZ,theatreBase,7.22,3.22],
   [libraryX,libraryZ-1.85,libraryBase,4.48,3.39],
   [toiletX,toiletZ,toiletBase,5.5,5.5],
-  [cannonX,cannonZ,.46,3.94,2.59],
-  [eggX,eggZ+.82,1.85,3.32,2.99],
+  [cannonX,cannonZ,-.26,3.94,2.59],
+  [eggX,eggZ+.82,3.15,3.32,2.99],
   [bathX,bathZ,bathBase,3.85,3.85],
   // Keep the playable arch at its original height from the neighbouring bath.
   [ridgeX,ridgeZ,1.34,5.5,1.53],
-  [clubSites.flying,trail(clubSites.flying)-sites.flying.depth,2.29,2.55,1.82],
-  [clubSites.dance,trail(clubSites.dance)-sites.dance.depth,1.21,2.42,2.13],
+  [clubSites.flying,trail(clubSites.flying)-sites.flying.depth,3.41,2.55,1.82],
+  [clubSites.dance,trail(clubSites.dance)-sites.dance.depth,1.78,2.42,2.13],
   [clubSites.diving,trail(clubSites.diving)-sites.diving.depth,.36,2.42,1.88]
 ];
 const smooth=t=>t*t*(3-2*t);
-export const terrain=(x,z)=>{
-  const depth=z-trail(x);
-  const hill=clamp(-depth-2,0,24);
-  const bank=smooth(clamp((hill-3)/12,0,1));
-  let h=level(x)+.027*depth+hill*(.154+.081*bank)*
-    (1+.32*Math.sin(x*.29+z*.24)+.24*Math.cos(x*.43-z*.19));
-  // Roll the near verge towards the lens, clear of the playable lanes.
-  h+=smooth(clamp((depth-4.6)/5,0,1))*(.62+.39*Math.sin(x*.79+z*.56));
-  if(depth>=-2)return shoreline(x,z,h);
-  for(const {x:centre,end} of gardens){
+// The mesh samples many depths at each x. The renderer can supply the
+// same column values once, while picking and walks use the defaults.
+export const terrain=(x,z,depth=z-trail(x),elevation=level(x))=>{
+  let h=elevation+.027*depth;
+  // Roll the verge towards the lens in drifts, leaving gaps down to the road.
+  if(depth>=-2) {
+    const rim=smooth(clamp((depth-4.6)/4.6,0,1));
+    return shoreline(x,z,h+rim*(.44+.48*Math.sin(x*.46+z*.57)+.27*Math.cos(x*.82)));
+  }
+  // An open valley behind the playable slopes leaves room for a more
+  // distant ridge. Offset the crests so the two silhouettes cross.
+  const bank=smooth(clamp((-depth-2)/12,0,1));
+  const dip=smooth(clamp((-depth-13)/11,0,1));
+  const crest=2.13+1.54*Math.sin(x*.32+z*.22)+.78*Math.sin(x*.62-z*.24);
+  h+=bank*(crest+.73)-dip*(crest+2.8);
+  // A second range runs transversely across the valley. Its shoulders
+  // rise out of the dip and fall away again below the mountains.
+  if(depth< -15) {
+    const line=z+28-2*Math.sin(x*.18);
+    h+=smooth(clamp((-depth-15)/8,0,1))*fold(line,0,12)*(5.8+1.36*Math.sin(x*.32)+.9*Math.cos(x*.51));
+  }
+  for(const {x:centre,end,height} of gardens){
     const dx=Math.abs(x-centre);
-    if(dx>=4)continue;
+    if(dx>=5.6)continue;
     const dz=z-trail(centre)-end+1;
-    const garden=clamp((4-dx)/2.4,0,1)*clamp((7-Math.abs(dz))/5,0,1);
-    h+=(level(centre)-.147*end+.28*Math.sin(centre*.47)-.21*dz-h)*smooth(garden);
-    break;
+    const reach=height>3?11:6;
+    const garden=smooth(clamp((5.6-dx)/4,0,1))*smooth(clamp((reach-Math.abs(dz))/(reach-2),0,1));
+    h+=(height-.18*dz-h)*garden;
   }
   for(const [cx,cz,base,w,r] of plots){
     const dx=Math.abs(x-cx)-w;
-    if(dx>=3.6)continue;
+    const slope=base>3?8:3.6;
+    if(dx>=slope)continue;
     const dz=Math.abs(z-cz)-r;
-    if(dz>=3.6)continue;
+    if(dz>=slope)continue;
     const edge=Math.hypot(Math.max(0,dx),Math.max(0,dz));
-    const weight=clamp(1-edge/3.6,0,1)*clamp((-depth-2)/2,0,1);
+    const weight=clamp(1-edge/slope,0,1)*clamp((-depth-2)/2,0,1);
     h+=(base-h)*smooth(weight);
+  }
+  // The Toilet path runs across two banks. Give it a continuous, gentle
+  // grade so its flagstones sit level across the width of the climb.
+  if(Math.abs(x-toiletX)<5 && depth> -16){
+    const verge=clamp((3.2-Math.abs(x-toiletPath(depth)))/1.75,0,1);
+    const grade=smooth(clamp((-z-.2)/10.3,0,1));
+    h+=(toiletBase*grade-h)*smooth(verge)*smooth(clamp((-depth-2)/2,0,1));
   }
   // Level the hillside under the angled keyboard, clear of the trail.
   const piano=clamp(5.2-Math.hypot(x-pianoX,z-pianoZ),0,1)*clamp(-depth-2,0,1);
@@ -146,7 +177,7 @@ export const pathFloor=(x,d)=>x>=jetty[0] && x<=jetty[1] && Math.abs(d)<=2.16?
   deck(x):terrain(x,trail(x)+d);
 // The trail opens into clearings between the groves. Keep feet, picking
 // and the painted edge on the same cross-section.
-export const pathWidth=x=>2.42+1.18*Math.cos(x*.31)**4;
+export const pathWidth=x=>2.19+1.01*Math.cos(x*.29)**4+.43*Math.cos(x*.18+.2);
 // Friends can leave the painted track on both sides. Bend the far edge
 // around solid scenery so they can still be picked up in the clearings.
 const obstacles=[...Object.values(clubSites).map(x=>[x,1.9]),[millX,4], [theatreX,7.6], [libraryX,4.3], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [eggX,3], [bathX,4.5], [pianoX,3.4], [ridgeX,6.7]];
