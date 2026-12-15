@@ -270,7 +270,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
     if(pairing)pairing.done=true;
   }
   function available() {
-    return !remaining && !pairing && p.action==='idle' && returnTo===null && !p.offer &&
+    return !remaining && !pairing && !p.task && p.action==='idle' && returnTo===null && !p.offer &&
       !p.wet && !p.look && !p.hop && !p.delighted && p.squash<=.02;
   }
   function join(pair,other) {
@@ -289,6 +289,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
   }
   function rest() {
     stopRoutine();
+    p.task=null;
     returnTo=null;
     p.action='idle';
     p.vx=p.vy=0;
@@ -306,6 +307,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
   }
   function walk(x,d=0,kind='walk',done,automatic=false) {
     stopRoutine();
+    p.task=null;
     returnTo=null;
     if(kind==='swim' && onDock(x,d))d=swimDepth;
     goal={x:bounds(x),d:laneAt(x,d),kind,done,automatic};
@@ -318,6 +320,29 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
     p.action='walking';
     p.look=0;
     p.roll=0;
+  }
+  // Only a helper trip reserves the idle pose. A manual walk, pickup or
+  // meal can take it over without cancelling the saved trip.
+  function help(id,item,immediate) {
+    const x=clubSites[id]+(id==='tree'?1.4:-1.55),d=-.85;
+    if(immediate){
+      settle(x,d);
+      p.task={id,item,start:p.time};
+    } else {
+      // Show the last few steps even when starting at the far end of World.
+      if(Math.abs(p.x-x)>6)settle(x+Math.sign(p.x-x)*4,0);
+      walk(x,d,'errand');
+      goal.task={id,item};
+    }
+  }
+  function finishTrip(id) {
+    // A restored trip can finish while its helper is still approaching.
+    if(goal?.task?.id===id)goal.task=null;
+    if(p.task?.id!==id)return;
+    rest();
+    p.delighted=1;
+    p.hop=.46;
+    p.look=1;
   }
   function poseAtRidge(x,d,action) {
     rest();
@@ -400,6 +425,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
   let swing=0,angularSpeed=0,dragAngle=0,still=0;
   function hold(x,y,ear=1,speed=0) {
     stopRoutine();
+    p.task=null;
     if(p.action!=='held'){
       p.ear=ear;
       p.yaw=clamp(p.yaw,-.6,.6);
@@ -423,6 +449,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
   }
   function launch(vx,vy,cap) {
     stopRoutine();
+    p.task=null;
     wandering=false;
     returnTo=null;
     p.action='flying';
@@ -567,7 +594,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
         } else if (goal.path?.length) {
           [goal.x,goal.d]=goal.path.shift();
         } else {
-          const {kind,place,done,x}=goal;
+          const {kind,place,done,x,task}=goal;
           rest();
           if (kind==='dance')poseAtRidge(p.x,p.d,'dancing');
           if (kind==='slide')poseAtRidge(p.x,p.d,'ready');
@@ -582,7 +609,8 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
           if (kind==='depart' || kind==='return') {facing=0;p.look=1.2;}
           if (kind==='apple') { p.action='eating'; wait=1.15; facing=.1; p.delighted=1.25; event('apple',tree); }
           if (kind==='spring') bounce(x);
-          if (kind==='errand') {p.look=2; facing=.15; p.hop=.46; wait=31;}
+          if (task) {p.task={...task,start:p.time}; facing=0;}
+          else if (kind==='errand') {p.look=2; facing=.15; p.hop=.46; wait=31;}
           if (kind==='visit' || kind==='arrive') {p.look=2; facing=.1; p.hop=.46; wait=4;}
           // The final stride may stop just shy of the exact garden key.
           if (kind==='visit') returnTo=x;
@@ -590,7 +618,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
           done?.();
           if (kind==='call' || kind==='join') {p.look=1.2; facing=0;}
         }
-      } else if ((wait-=dt)<=0 && !quiet && !pairing) {
+      } else if (!p.task && (wait-=dt)<=0 && !quiet && !pairing) {
         if (returnTo===millX || returnTo===ridgeX) journey(returnTo,true,false);
         else if (returnTo!==null) walk(returnTo,p.wet?1.22:1.52,'return');
         else walk(bounds(home+(random()-.5)*3.6),-3.9+random()*6.52,'wander');
@@ -611,7 +639,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
     const turn=facing-p.yaw;
     p.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7.5));
   }
-  return {p,step,greet,feed,walk,settle,poseAtRidge,finishPose,journey,cancelJourney,hold,launch,bounce,notice,perform,stopRoutine,available,join,
+  return {p,step,greet,feed,walk,settle,help,finishTrip,poseAtRidge,finishPose,journey,cancelJourney,hold,launch,bounce,notice,perform,stopRoutine,available,join,
     get paired(){return !!pairing && !pairing.done;},
     get routine(){return remaining?1-remaining/routineDuration:0;},
     get destination(){return goal?.kind;},

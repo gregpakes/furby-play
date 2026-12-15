@@ -474,6 +474,11 @@
 #meadow .trailSign.beside::after {top:50%;left:100%;transform:translateY(-50%);border-color:transparent transparent transparent white}
 #meadow .trailSign small {font-size:.92em;margin-top:3px;color:#195e81}
 #meadow .trailSign:disabled {pointer-events:none}
+#meadow .trailSign:has(progress) {width:max-content;min-width:min(90vw,175px)}
+#meadow .trailSign progress {height:14px;border:2px solid #572c76;background:#ede1ff}
+#meadow .trailSign progress::-webkit-progress-bar {background:#ede1ff}
+#meadow .trailSign progress::-webkit-progress-value {background:linear-gradient(#49f1c6,#06b9a1)}
+#meadow .trailSign progress::-moz-progress-bar {background:#06b9a1;border-radius:20px}
 #meadow.meadowClear .trailSign {display:none}
 
 #meadow .trailGuide {position:absolute;bottom:max(var(--gap),env(safe-area-inset-bottom));left:var(--actions-end);
