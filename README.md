@@ -335,9 +335,9 @@ Use the video controls to pause or rewind. If Safari waits for a second tap, pre
 | --- | --- |
 | ![Movie Theatre with Fin, Mochi and Pip watching the screen](docs/movie-theatre.png) | <img src="docs/movie-theatre-phone.png" alt="Movie Theatre under Media on a phone" width="260"> |
 
-**All 66 clips** shows each video once. Choose **31 new clips** to browse the recovered videos. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. Tapping a picture downloads that video (about 4–15 MB) directly from the [Furby-ReConnect archive](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN). An internet connection is required.
+The first list shows each video once. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. Tapping a picture downloads only that video (about 4–15 MB). An internet connection is required.
 
-You can watch every clip without a toy. With Furby connected, **♪** marks installed packs and the clips Furby can join. Of the 31 new clips, eight have reliable reaction timings. The **Video only · 23 clips** list collects the rest. These play without waiting for a pack check or sending reactions.
+Choose **All 66 clips** for the full library or **31 new clips** for the recovered videos. You can watch every clip without a toy. With Furby connected, **♪** marks installed packs and the clips Furby can join. Of the 31 new clips, eight have reliable reaction timings. The **Video only · 23 clips** list collects the rest. These play without waiting for a pack check or sending reactions.
 
 Browsing only filters the videos. When you play a marked clip, the theatre keeps the current pack if it matches. If the clip needs a different stored pack, choose **Switch & play** to activate it or **Cancel** to keep the current one. The selected pack stays active afterwards. For shared clips, the theatre prefers the pack you’re browsing if the active one doesn’t match. An unmarked clip plays without reactions. Playing a clip never downloads a pack to the toy.
 
