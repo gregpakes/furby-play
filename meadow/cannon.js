@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { cannonX as x, clamp, terrain, trail } from './trail.js';
+import { cannonX as x, cannonZ as z, clamp, terrain, trail } from './trail.js';
 import { glint } from './shapes.js';
 import { snackModels, snackEffects } from './snack-art.js';
 
@@ -7,7 +7,7 @@ import { snackModels, snackEffects } from './snack-art.js';
 // and in close-up. The pet's serving spot is a pose, like a cinema seat.
 export function foodCannon(scene,kit,served,leverPosition) {
   const {group,assemble,round,stem,bud,star,ring,leaf}=kit;
-  const z=trail(x)-4.45, y=terrain(x,z);
+  const y=terrain(x,z);
   const root=group(scene,x,y,z);
   const teal=0x12bfcc,berry=0xd7356b,gold=0xffb622,cream=0xfff4ba,ink=0x3b286e;
   const pivot=group(root,0,2.52,0),scoop=group(pivot);
@@ -91,7 +91,7 @@ export function foodCannon(scene,kit,served,leverPosition) {
   function update(camera,dt,quiet,inside) {
     const open=!!phase;
     amount=quiet?Number(open):clamp(amount+(open?1:-1)*dt*1.53,0,1);
-    root.visible=!inside && (amount>0 || Math.abs(camera.position.x-x)<camera.position.z*camera.aspect*.42+9);
+    root.visible=!inside && (amount>0 || Math.abs(camera.position.x-x)<(camera.position.z-z)*camera.aspect*.42+9);
     if(!root.visible)return 0;
     const k=ease(amount);
     age=quiet?10:age+dt;

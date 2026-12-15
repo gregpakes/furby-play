@@ -13,7 +13,7 @@ export function buildCottages(scene,shapes,dome) {
     const {roof,trim,wall,motif}=theme;
     // Set the threshold on the front slope. The ground can rise or fall
     // between the back of a cottage and the first stone on its path.
-    const z=trail(x)+doorstep-2.17,y=terrain(x,z+1.35*size);
+    const z=trail(x)+doorstep(x)-2.17,y=terrain(x,z+1.35*size);
     const place=(shape,c,dx,dy,dz,w,h=w,d=w,rz=0,ry=0,rx=0)=>
       plant(shape,c,x+dx*size,y+dy*size,z+dz*size,w*size,h*size,d*size,rz,ry,rx);
     const plaster=new T.Color(cream).lerp(new T.Color(roof),.44);

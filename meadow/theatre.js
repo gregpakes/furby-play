@@ -2,11 +2,11 @@ import * as T from 'three';
 import { seatPose } from './friend.js';
 import { marquee } from './marquee.js';
 import { music } from './showtime.js';
-import { theatreX, trail } from './trail.js';
+import { theatreX, theatreZ as z, theatreBase, trail } from './trail.js';
 
 // The programme and video are HTML controls. A straight-on camera projects the
 // physical 8 × 4.5 screen onto the exact rectangle used by the player.
-const z=-4.8, y=4.12;
+const y=theatreBase+4.06;
 export function theatreFrame(w,h) {
   // Keep space for the two exit controls above the picture when they
   // won't fit beside it. Use this rectangle for both WebGL and HTML.
@@ -217,7 +217,7 @@ export function theatre(scene,kit,actors) {
       const k=amount*amount*(3-2*amount);
       const beat=playing && !quiet?Math.pow(Math.max(0,Math.sin(time*8.7)),4):0;
       hall.visible=k>=.95;
-      stage.visible=k>0 || Math.abs(camera.position.x-theatreX)<camera.position.z*camera.aspect*.44+12;
+      stage.visible=k>0 || Math.abs(camera.position.x-theatreX)<(camera.position.z-z)*camera.aspect*.44+12;
       light.value=time;
       pulse.value=beat;
       if(stage.visible)front.update(time,beat,hall.visible,frame.crown);
@@ -236,7 +236,7 @@ export function theatre(scene,kit,actors) {
         p.size=seat.size;
         p.x=theatreX+seat.dx;
         p.d=z+seat.depth-trail(p.x);
-        p.y=.62+(playing?.153*p.size*Math.max(0,Math.sin(t*8.7)):0);
+        p.y=y-3.5+(playing?.153*p.size*Math.max(0,Math.sin(t*8.7)):0);
         p.time=t;
         p.yaw=Math.PI+Math.atan2(p.x-theatreX,5);
         p.roll=playing?.18*Math.sin(t*8.7):0;

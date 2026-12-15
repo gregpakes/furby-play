@@ -1,7 +1,8 @@
 import * as T from 'three';
+import { clearOfPaths } from './ground.js';
 import { arch, bands, radius } from './rainbow.js';
 import { glint, radialTexture } from './shapes.js';
-import { trail, terrain, clamp, caps, ridgeX, pianoX, millX, groveX } from './trail.js';
+import { trail, terrain, clamp, caps, ridgeX, pianoX, millX, millZ, groveX } from './trail.js';
 
 const turn=2*Math.PI;
 
@@ -9,7 +10,7 @@ const turn=2*Math.PI;
 // turn, so the tower can share the static scenery batches and shadows.
 function windmill(scene,kit,art) {
   const {plant,round,leaf,bud,stem,box,group}=kit;
-  const x=millX-.5,z=trail(x)-6.3,y=terrain(x,z);
+  const x=millX,z=millZ,y=terrain(x,z);
   const place=(shape,color,dx,dy,dz,...size)=>plant(shape,color,x+dx,y+dy,z+dz,...size);
   place(stem,0xffedb5,0,1.81,0,1.72,4.15,1.72);
   for(const [h,r,c] of [[.17,1.84,0xd67b49],[.35,1.79,0xffb04d],[3.34,1.51,0xd46d3a],[3.53,1.7,0xffc554]]) {
@@ -51,6 +52,7 @@ function windmill(scene,kit,art) {
     // Stagger the flowers in depth so they open up as the camera passes.
     for(let j=0;j<10;j++){
       const u=x+s*(1.38+j*.46),v=trail(u)-2.72-(j%3)*.76;
+      if(!clearOfPaths(u,v-trail(u),.38))continue;
       const base=terrain(u,v),size=.73+.26*Math.cos(j*2.5+s)+j*.047;
       const top=base+1.56*size;
       plant(stem,0x53a737,u,base+.76*size,v,.064,1.62*size,.064);
@@ -108,7 +110,7 @@ function grove(kit,art,lights) {
   const targets=[];
   for(const [x,d,h,r,angle,tint] of [
     [groveX-.32,7.5,4.33,2.44,.126,0xff4663],
-    [groveX+3.68,5.63,2.31,1.63,-.19,0xff9221],
+    [groveX+3.22,5.75,2.72,1.63,-.19,0xff9221],
     [groveX-3.18,5.11,1.83,1.29,.24,0x9d53ec]
   ]) {
     const z=trail(x)-d,base=terrain(x,z),y=base+h;

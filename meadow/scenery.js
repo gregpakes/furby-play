@@ -1,8 +1,11 @@
 import * as T from 'three';
-import { trail, terrain, clubDepth, clubSites, level, shore, pond, water, tree, caps, clamp, libraryX, libraryZ, theatreX, pathWidth,
-  jetty, deck, millX, cannonX, bathX, ridgeX, treeDepth, cottages, doorstep, spur, toiletPath, toiletX, toiletZ } from './trail.js';
+import { trail, terrain, shore, tree, clubSites, caps, libraryX, theatreX, pathWidth, paths, plots,
+  millX, cannonX, bathX, ridgeX, treeDepth, cottages, doorstep, toiletX } from './trail.js';
+import { valley } from './valley.js';
+import { ground, clearOfPaths } from './ground.js';
+import { lakeside, swimDuck } from './waterfront.js';
 import { pool } from './water.js';
-import { landscape, groundTexture } from './landscape.js';
+import { landscape } from './landscape.js';
 import { landmarks } from './landmarks.js';
 import { buildCottages } from './cottages.js';
 
@@ -33,7 +36,7 @@ export function scenery(world,shapes) {
   key.position.set(-42,75,56);
   key.castShadow=true;
   key.shadow.mapSize.set(2048,1024);
-  Object.assign(key.shadow.camera,{left:millX-7,right:106,top:58,bottom:-43,near:1,far:166});
+  Object.assign(key.shadow.camera,{left:millX-7,right:ridgeX-4,top:76,bottom:-43,near:1,far:196});
   key.shadow.normalBias=.042;
   key.shadow.bias=-.00031;
   key.shadow.radius=2.7;
@@ -42,105 +45,16 @@ export function scenery(world,shapes) {
   rim.position.set(2,4,-6);
   world.add(new T.HemisphereLight(0xeefaff,0xffdaed,1.57),key,rim);
 
-  // The path, grassy banks and soft patches of shade are vertex colours on
-  // the same curved surface. A finer grid along the walk keeps edges soft.
-  const grass=new T.Color(0x34bf69), sunny=new T.Color(0xc0f635);
-  const wheat=new T.Color(0xf7bc35),mint=new T.Color(0x22cfb8);
-  const sand=new T.Color(0xffc27e), bank=new T.Color(0xffea9b), peach=new T.Color(0xffaf91);
   const lilacTree=millX-10,peachTree=millX+12;
-  // Keep soft contact shadows under the foundations even when the
-  // animated extensions move outside the baked directional shadow map.
-  const foundations=['fishing','flying','diving','dance'].map(id=>{
-    const x=clubSites[id];
-    return [x,trail(x)-clubDepth(id)];
-  });
   // Keep the foreground canopies clear of the cottage windows and paths.
-  const pinkTree=52.4;
-  const trunks=[tree,lilacTree,peachTree,7.2,29,pinkTree,72,103.7];
+  const pinkTree=toiletX+5.1;
+  const trunks=[tree,lilacTree,peachTree,5.9,28.5,60,69,pinkTree,cannonX+4,ridgeX-6.3];
   const left=millX-11, width=ridgeX-millX+22;
   const randomX=()=>left+width*rand();
-  function sideRoad(x,d) {
-    if(d>0 || d<doorstep-1.45)return 0;
-    if(Math.abs(x-libraryX)<2 && trail(x)+d>libraryZ) return clamp((1.38-Math.abs(x-libraryX))*4,0,1);
-    for(const centre of cottages) {
-      if(Math.abs(x-centre)>2.8)continue;
-      const edge=Math.abs(x-spur(centre,d))-(1.14+.038*d);
-      return clamp(.55-edge*3,0,1);
-    }
-    return 0;
-  }
-  const meadowPaint=new T.MeshLambertMaterial({vertexColors:true,map:groundTexture()});
-  function patch(cx){
-    // Keep the central grid fine for feet and shadows. Stretch the last
-    // rows beyond the cottage gardens and the foreground revealed by Far.
-    const ground=new T.PlaneGeometry(8,22,36,88);
-    const pos=ground.attributes.position, colors=[];
-    for(let i=0;i<pos.count;i++){
-      const x=pos.getX(i)+cx, row=-1-pos.getY(i);
-      const z=row-.5+2*Math.max(0,row-6)+1.5*Math.min(0,row+5)
-        +10*Math.min(0,row+11)+36*Math.max(0,row-9);
-      const d=z-trail(x);
-      ground.attributes.uv.setY(i,(17.5-z)/36);
-      const color=grass.clone().lerp(sunny,.27+.15*Math.cos(x*1.9-z)+.15*Math.sin(z*2));
-      color.lerp(wheat,T.MathUtils.smoothstep(-x,-millX-11,-millX)*.62);
-      color.lerp(mint,T.MathUtils.smoothstep(x,77,90)*.78);
-      const speckle=.5+.5*Math.sin(x*91+z*22);
-      const edge=Math.abs(d)-pathWidth(x)+.095*Math.cos(x*1.8)+speckle*.075;
-      // Sunlit centre, a warm worn strip and the lip of turf at each edge.
-      const road=clamp(.7-edge*7,0,1);
-      color.lerp(sunny,.54*clamp(1-Math.abs(edge-.29)*3,0,1));
-      color.lerp(sand,road);
-      color.lerp(bank,road*.28*clamp(-edge*1.6,0,1));
-      color.g*=1-.17*road*clamp(1+edge*2.74,0,1);
-      color.b*=1-.28*road*clamp(1+edge*1.51,0,1);
-      color.lerp(bank,.82*(1-road)*sideRoad(x,d));
-      color.lerp(bank,clamp(1.6-Math.abs(shore(x,z)-1.2)*8,0,1));
-      if(x>toiletX-6 && x<toiletX+6 && d<0 && z>toiletZ) {
-        const bend=toiletPath(d);
-        color.lerp(peach,clamp((1.83-Math.abs(x-bend))*3,0,1)*(1-road));
-      }
-      const stripe=Math.floor(x*1.73+speckle*.12);
-      let shade=1-road*(.034+.035*Math.sin(stripe*32.1))-.163*clamp(1-Math.abs(edge)*4,0,1);
-      for (const tx of trunks) {
-        const radius=((x-tx-.28)*.82)**2+(z-trail(tx)+(tx===tree?3.7:9.8))**2;
-        shade*=1-.58*Math.exp(-radius*.37);
-      }
-      for(const [cx,cz] of foundations){
-        if(Math.abs(x-cx)<5)shade*=1-.8*Math.exp(-.147*(x-cx)**2-.26*(z-cz-.93)**2);
-      }
-      for (const tx of caps) shade*=1-.61*Math.exp(-1.85*((x-tx)**2+(d+.35)**2));
-      color.multiplyScalar((1+speckle*.042)*shade);
-      colors.push(color.r,color.g,color.b);
-      pos.setXYZ(i,x,terrain(x,z),z);
-    }
-    ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-    ground.computeVertexNormals();
-    const section=new T.Mesh(ground,meadowPaint);
-    section.receiveShadow=true;
-    scene.add(section);
-  }
-  for(let x=Math.floor((millX-25)/8)*8;x<=ridgeX+32;x+=8)patch(x);
+  const sections=ground(scene,trunks);
 
-  // Two rows of tapered peaks overlap at different depths. Keep the valleys
-  // between them open so the horizon changes as the trail bends.
-  for(let i=0;i<36;i++) {
-    const x=-96+i*7, y=rand()*5.35;
-    plant(art.peak,pick([0xaa79db,0x448dee,0x77bef2]),x,-3,-37-rand()*6,9+Math.sin(i),10+y*1.7,8,.18*Math.sin(i*1.9));
-    plant(art.peak,pick([0x2fd6bc,0x7bd878,0x28c9be]),x,-2,-27-rand()*5,8,7.8+rand()*4.9,6.5,.13*Math.cos(i));
-    if (i%3===0) for(let j=0;j<4;j++)
-      plant(round,0xffffff,x+j*2.26,9.48+y*.79+.65*Math.sin(j),-38,3.36,1.41+j%2,3);
-  }
-  const pink=[0xff92ad,0xff669d,0xffb584], green=[0x61bb2e,0x27ae69,0x9cdb19,0xb4e834];
-  for(let i=0;i<37;i++){
-    const x=randomX(),z=-12-rand()*13,h=terrain(x,z);
-    const size=.41+rand()*.88;
-    if (Math.abs(x-toiletX)<7 || Math.abs(x-pond)<3 || (Math.abs(x-2.4)<2.8 && z> -11) || Math.abs(x-cannonX)<3.5 || Math.abs(x-bathX)<4) continue;
-    const tint=pick(i%3===0?pink:green);
-    if ((Math.abs(x-millX+3)<1.84 || Math.abs(x-theatreX)<6.9) && z> -11)continue;
-    if(cottages.some(door=>Math.abs(door-x)<2.5 && z>trail(door)+doorstep-4))continue;
-    plant(stem,0x936040,x,h+.52,z,.17,2.56,.17);
-    plant(i%2?leaf:round,tint,x,h+1.05+size*.89,z,size*.8,size*1.1,size*.8);
-  }
+  valley(scene,art,shapes,rand);
+  const green=[0x61bb2e,0x27ae69,0x9cdb19,0xb4e834];
   function branch(x,y,z,length,radius,rz) {
     plant(stem,0xa3532c,x,y,z,radius,length,radius,rz);
   }
@@ -216,8 +130,8 @@ export function scenery(world,shapes) {
       continue;
     }
     const colors=tx===peachTree || tx===pinkTree ? [0xff639b,0xff94ab,0xffc869] :
-      tx===29 || tx===lilacTree ? [0xb36ce1,0xff8ecb,0xffadcd] : [0x10be9a,0x82dd3b,0xd3ef49];
-    const height=3.1+.46*Math.cos(tx*2.7);
+      tx===28.5 || tx===lilacTree ? [0xb36ce1,0xff8ecb,0xffadcd] : [0x10be9a,0x82dd3b,0xd3ef49];
+    const height=tx===cannonX+4?1.57:tx===5.9?1.88:3.1+.46*Math.cos(tx*2.7);
     plant(art.wood,0xd28352,tx,base-.08,z,.46,height,.46,-.047);
     for(const side of [-1,1]) {
       branch(tx+side*.53,base+height*.71,z,1.73,.176,-side*.97);
@@ -276,14 +190,71 @@ export function scenery(world,shapes) {
     plant(bud,0xffb41d,x,h+s,z+.11*s,.175*s,.174*s,.113*s);
   }
   const petals=[0xffecfa,0xff64a2,0xffcf15,0xb580ff,0xff7457];
+  // Set low, overlapping clumps into the banks, leaving the doorway clear.
+  // Sample each foot separately so foliage hugs the sides of a raised plot.
+  function border(x,z,s,hue) {
+    const h=terrain(x,z);
+    plant(round,hue,x,h+.11*s,z,.81*s,.65*s,.67*s);
+    plant(round,0x8cd736,x-.39*s,h+.27*s,z+.16*s,.54*s,.55*s,.52*s);
+    for(const side of [-1,1])
+      plant(leaf,side<0?0x21b579:0x67c734,x+side*.31*s,h+.4*s,z+.43*s,.25*s,.47*s,.22*s,-side*.8);
+    for(let j=-1;j<=1;j++)
+      plant(bud,j?0xffdd4a:0xff8898,x+j*.21*s,h+(.73-.15*j*j)*s,z+.44*s,.117*s);
+  }
+  for(const [cx,cz,,w,r] of plots){
+    if(cx===ridgeX)continue; // The arch has its own banks of clouds and crystals.
+    for(const side of [-1,1])for(let j=0;j<4;j++){
+      const x=cx+side*w*(1.03-.12*j),z=cz+r*(.38+.27*j);
+      const s=.89+.23*Math.sin(x*1.63)-.053*j;
+      if(clearOfPaths(x,z-trail(x),s*.79) && shore(x,z)>1.5)
+        border(x,z,s,j%2?0x31933e:0x16a77d);
+    }
+  }
+  for(const x of cottages)for(const side of [-1,1]){
+    const z=trail(x)+doorstep(x)-.53;
+    border(x+side*1.47,z,.71+.18*Math.sin(x+side),0x31a761);
+  }
+  // Clumps follow the outside of each long bend. Their changing size
+  // gives a sense of distance on the way up to the smaller rooftops.
+  for(const path of paths){
+    if(path.end> -8 || path.x===toiletX)continue;
+    const side=path.centre(path.end*.3)<path.x?-1:1;
+    const hue=path.x< -50?0xffad14:path.x>65?0xff8bcc:0xfff4c1;
+    for(let j=0;j<7;j++){
+      const d=path.end*(.36+.054*j);
+      const x=path.centre(d)+side*(path.width+1.18+.61*Math.sin(j*.83));
+      if(!clearOfPaths(x,d,.44))continue;
+      const z=trail(x)+d,s=(.55+.12*Math.cos(j*4))*(1-j*.055);
+      plant(round,j%2?0x98d72b:0x24b57e,x,terrain(x,z)+.09,z,s,s*.65,s*.72);
+      if(j%3===0)flower(x,z,s,hue);
+      else plant(bud,hue,x-.14,terrain(x,z)+s*.63,z+.18,s*.27);
+    }
+  }
+  // A few worn flagstones lead into each stop. Sample the gradient in
+  // world space so the stones sit flush even around a twisting approach.
+  for(const path of paths){
+    if(cottages.includes(path.x) || path.end> -4 || path.x===clubSites.tree || path.x===clubSites.fishing)continue;
+    const count=path.x===toiletX?5:path.end< -6?4:2;
+    for(let j=0;j<count;j++){
+      const d=path.end+(path.x===toiletX?2.1:.32)+j*.68;
+      const x=path.centre(d)+.105*Math.sin(j*4+path.x),z=trail(x)+d;
+      if(shore(x,z)<1.4)continue;
+      const tilt=Math.atan(terrain(x+.5,z)-terrain(x-.5,z));
+      const rise=Math.atan(terrain(x,z-.5)-terrain(x,z+.5));
+      plant(round,j%2?0xf5ba77:0xffdd95,x,terrain(x,z)+.024,z,
+        (.55+.065*Math.sin(j*3.74))*path.width,.092,.295,tilt,0,rise);
+    }
+  }
   // Taller flowers on the near bank pass the camera first during a swipe.
   // Leave sightlines down the middle of each stop to the path.
-  for(const x of [millX-1,millX+8,theatreX-5,theatreX+7,libraryX-6,libraryX+6,-7,8,21,28,36,48,55,65,74,85]){
-    const z=trail(x)+8.45+Math.sin(x);
+  for(const x of [millX-1,millX+8,theatreX-5,theatreX+7,libraryX-6,libraryX+6,-7,8,21,28,34,54,60,70,79,88,97,106,117,130,136,147]){
+    const z=trail(x)+8.14+Math.sin(x);
+    const side=Math.sin(x)>0?1:-1;
+    border(x+side*.78,z+.51,.88+.26*Math.cos(x),0x078577);
     for(let j=-2;j<=2;j++) {
       const u=x+j*.33,v=z+.27*Math.sin(j*3.7+x);
       plant(leaf,j%2?0x24bb85:0x8ad624,u,terrain(u,v)+.19,v,.223,.555,.167,-.46*j);
-      if(j%2)flower(u,v,.84+.19*Math.cos(x+j),x<-17?0xffbc0e:x>25?0xe387ff:0xff5993);
+      if(j%2)flower(u,v,1.06+.32*Math.cos(x+j),x<-17?0xffbc0e:x>25?0xe387ff:0xff5993);
     }
   }
   for(const start of [left,ridgeX+9]){
@@ -297,7 +268,7 @@ export function scenery(world,shapes) {
     const x=randomX();
     const d=(i%2?-1:1)*(pathWidth(x)+.47+rand()*2.8);
     const z=trail(x)+d;
-    if ((d<0 && Math.abs(x-toiletX)<3.8) || sideRoad(x,d) || shore(x,z)<1.32 || (Math.abs(x-theatreX)<6.8 && z< -2.6)) continue;
+    if (!clearOfPaths(x,d,.35) || shore(x,z)<1.32) continue;
     const s=.105+rand()*.21;
     const h=terrain(x,z);
     if(i%4===0) flower(x,z,s*1.82,pick(petals));
@@ -311,12 +282,12 @@ export function scenery(world,shapes) {
     plant(bud,pick([0xffda98,0xf7a767,0xffedb2]),x,terrain(x,z)+.004,z,s,.027,s*.71);
   }
   function inWater(x,z){return shore(x,z)<1.24;}
-  for(const start of [millX+5,5.5]){
-    for(let i=0;i<7;i++) {
+  for(const [start,count] of [[millX+1.8,5],[5.5,7]]){
+    for(let i=0;i<count;i++) {
       const x=start+i*.67,z=trail(x)-8.96,h=terrain(x,z);
       plant(box,0xffeecb,x,h+.42,z,.217,.94,.17,.045*Math.sin(i));
       plant(cone,0xffeecb,x,h+.97,z,.15,.18,.14);
-      if(i<6)for(const y of [.22,.62])
+      if(i<count-1)for(const y of [.22,.62])
         plant(box,0xffd594,x+.33,h+y,z-.06,.76,.105,.104,Math.atan2(terrain(x+.67,trail(x+.67)-8.96)-h,.67),-Math.atan2(trail(x+.67)-trail(x),.67));
     }
   }
@@ -326,7 +297,7 @@ export function scenery(world,shapes) {
   const verts=[],hues=[];
   for(let i=0;i<1080;i++) {
     const x=randomX(),z=trail(x)+(i%2?-1:1)*(pathWidth(x)+.34+rand()*2.75);
-    if ((z<trail(x) && Math.abs(x-toiletX)<3.8) || sideRoad(x,z-trail(x)) || shore(x,z)<1.29 || (Math.abs(x-theatreX)<6.8 && z< -2.6)) continue;
+    if (!clearOfPaths(x,z-trail(x),.17) || shore(x,z)<1.29) continue;
     for(let j=-1;j<=1;j++) {
       const base=x+j*.046, y=terrain(base,z)-.022;
       const h=.07+rand()*.131,bend=.078*j+rand()*.03;
@@ -338,67 +309,8 @@ export function scenery(world,shapes) {
   grassTips.setAttribute('color',new T.Float32BufferAttribute(hues,3));
   scene.add(new T.Mesh(grassTips,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
 
-  // Lilies, reeds and a swimming duck mark the shallow swimming hole.
-  // Water runs from the shelf above the pond, over a rounded lip. Short
-  // white streaks accelerate down the face before disappearing into foam.
-  const fallsX=pond-.16;
-  for(const side of [-1,1]) {
-    for(let j=0;j<3;j++) {
-      // Leave space on the west bank for the pier and the harbour stalls.
-      const x=fallsX+side*(1.88+j*(side<0?.28:.81));
-      const y=3.55-j*1.29,z=-7.58+(side<0?-.36:.6)*j;
-      plant(art.bluff,0xcc88bb,x,-1.3,z,1.62,y+1.76,1.87);
-      plant(art.crown,0x82dc36,x,y+.43,z,1.62,.61,1.9);
-      for (const dir of [-1,0,1]) {
-        plant(leaf,dir?0x37c594:0xaedb24,x+.37*dir,y+1.18,z,.313,.66,.326,-.63*dir);
-      }
-      for(let k=0;k<6;k++) {
-        const a=(k-2.5)*.44;
-        const u=x+1.56*Math.sin(a),v=z+1.88*Math.cos(a);
-        plant(leaf,0x91df34,u,y+.13,v,.31,.46+.17*Math.sin(2*k),.226,0,a,2.89);
-        if (k%2===0) plant(bud,0xff91ae,u,y+.48,v+.08,.13,.17,.15);
-      }
-    }
-  }
-  plant(round,0x42d6ea,fallsX,3.99,-8.34,1.39,.32,1.54);
-  const flow=pool(scene,fallsX);
-  for(let i=0;i<13;i++){
-    plant(round,0xb3f9fd,fallsX-1.32+i*.22,water+.08,-3.25+.16*Math.cos(i*3),.32,.21+.09*Math.sin(i),.38);
-  }
-  for(let i=0;i<25;i++) {
-    const a=2*Math.PI*i/25,x=pond+Math.cos(a)*5,z=-1+Math.sin(a)*3.33;
-    if (i%3===0) {
-      plant(round,0x47aa5b,x-.24*Math.cos(a),water+.032,z-.25*Math.sin(a),.48,.064,.38);
-      for(let j=0;j<5;j++)plant(bud,0xffabd6,x-.24*Math.cos(a)+.115*Math.sin(j*1.26),water+.169,z-.25*Math.sin(a)+.115*Math.cos(j*1.26),.11,.13,.13);
-    } else if (i%2) {
-      plant(stem,0x529239,x,water+.37,z,.025,1.08,.025);
-      plant(round,0x9e5436,x,water+.91,z,.064,.19,.064);
-    }
-    plant(round,0xddb198,x+Math.cos(a)*.09,water+.02,z+.09*Math.sin(a),.28+rand()*.25,.22,.31);
-  }
-  // A walkable jetty climbs out of the water onto the bank by the cannon.
-  // Align each plank to the same profile used by the feet and tap ray.
-  const cream=0xfff2c2,lifebelt=new T.TorusGeometry(1,.29,7,24);
-  const span=(jetty[1]-jetty[0])/14;
-  for(let i=0;i<14;i++) {
-    const x=jetty[0]+(i+.5)*span, z=trail(x), y=deck(x);
-    const turn=Math.atan2(deck(x+span/2)-deck(x-span/2),span);
-    plant(box,i%3?0xe77b39:0xffa956,x,y-.097,z,span-.006,.19,4.44,turn);
-    for(const side of [-1,1]) {
-      plant(bud,0x854439,x,y+.006,z+side*1.96,.043,.018,.043);
-      if(i%4!==1)continue;
-      const depth=z+side*2.13;
-      plant(stem,0x95432d,x,y-.43,depth,.138,1.35,.138);
-      plant(stem,0xffc672,x,y+.23,depth,.144,.135,.144);
-      if(side===1)continue;
-      plant(stem,cream,x,y+.52,depth,.064,1,.064);
-      plant(lifebelt,0xff664b,x,y+1,depth,.371,.371,.371);
-      for(let j=0;j<4;j++) {
-        const angle=Math.PI*(.25+j*.5);
-        plant(round,cream,x+.371*Math.cos(angle),y+1+.371*Math.sin(angle),depth,.131,.095,.127,angle);
-      }
-    }
-  }
+  lakeside(art,shapes);
+  const flow=pool(scene);
   const duck=group(scene);
   part(duck,egg,0xffce22,0,0,0,.37,.214,.23);
   part(duck,egg,0xffe132,.19,.22,0,.205);
@@ -426,12 +338,37 @@ export function scenery(world,shapes) {
     return {x,y:terrain(x,z)+.32+rand()*2.13,z,phase:rand()*6.28};
   });
   shapes.batch(scene);
+  // Ground strips are long, narrow and already in world coordinates. A
+  // bounding sphere includes a lot of empty space either side of each one.
+  // Use the final camera after any room zoom, and reuse those planes to
+  // skip the fireflies outside the frame before updating their matrices.
+  const frustum=new T.Frustum(),clip=new T.Matrix4(),orbit=new T.Sphere(undefined,.54);
+  let time=0;
+  world.onBeforeRender=(_renderer,_scene,camera)=>{
+    if(!scene.visible)return;
+    frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    for(const section of sections)section.visible=frustum.intersectsBox(section.geometry.boundingBox);
+    motes.count=0;
+    for(const {x,y,z,phase} of glints){
+      orbit.center.set(x,y,z);
+      if(!frustum.intersectsSphere(orbit))continue;
+      const wave=time*(.7+phase*.17)+phase;
+      const light=Math.sin(wave*2);
+      if(light<=0)continue;
+      temp.position.set(x+.26*Math.sin(wave),y+.194*Math.cos(wave*1.5),z+.34*Math.sin(wave*.77));
+      temp.scale.setScalar(.043*light*light);
+      temp.updateMatrix();
+      motes.setMatrixAt(motes.count++,temp.matrix);
+    }
+    motes.visible=motes.count>0;
+    if(motes.visible)motes.instanceMatrix.needsUpdate=true;
+  };
   function impact(target) {
     const spring=springs.get(target);
     if (spring) spring.age=0;
   }
-  const daylight=new T.Color(0xfff5f4),twilight=new T.Color(0x281964);
-  const morning=new T.Color(0xffc482),evening=new T.Color(0xd38aff);
+  const daylight=new T.Color(0x9ed8ff),twilight=new T.Color(0x281964);
+  const morning=new T.Color(0xffcf96),evening=new T.Color(0xd38aff);
   function animate(t,x,dt,night,still) {
     scene.visible=night<.95;
     dusk.value=night;
@@ -448,19 +385,11 @@ export function scenery(world,shapes) {
       spring.deform(a>=1?0:spring.strength*Math.exp(-5*a)*Math.cos(19*a));
     }
     sky.position.x=x;
-    glints.forEach(({x,y,z,phase},i)=>{
-      const wave=t*(.7+phase*.17)+phase;
-      temp.position.set(x+.26*Math.sin(wave),y+.194*Math.cos(wave*1.5),z+.34*Math.sin(wave*.77));
-      temp.scale.setScalar(.043*Math.max(0,Math.sin(wave*2))**2);
-      temp.updateMatrix();
-      motes.setMatrixAt(i,temp.matrix);
-    });
-    motes.instanceMatrix.needsUpdate=true;
+    time=t;
     butterfly.position.set(1.6+Math.cos(t*.67)*1.35,2.04+.49*Math.sin(t*1.59),-.57+.7*Math.sin(t*.8));
     wings.forEach((wing,i)=>wing.rotation.y=(i?1:-1)*(.5+.64*Math.sin(16*t)));
     places.animate(t,dt,still);
-    duck.position.set(pond+1.73*Math.cos(t*.41),water+.126+.04*Math.sin(t*3),-2.28+.5*Math.sin(t*.42));
-    duck.rotation.y=Math.atan2(-.21*Math.cos(t*.42),-.7093*Math.sin(t*.41));
+    swimDuck(duck,t);
     flow(t,duck.position);
   }
   return {animate,impact,places,apples,homes,outdoors:scene};

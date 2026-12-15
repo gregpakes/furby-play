@@ -121,7 +121,7 @@ test('a party leaves sleeping friends and bedtime walks alone',()=>{
     const [sleeper,walker]=members;
     sleeper.sleep={x:sleeper.p.x,d:sleeper.p.d};
     sleeper.p.action='sleeping';
-    walker.walk(cottages[2],doorstep,'bed');
+    walker.walk(cottages[2],doorstep(cottages[2]),'bed');
     ridge.dance(quiet);
     run(.2,true,quiet);
     assert.equal(sleeper.p.action,'sleeping');

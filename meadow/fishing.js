@@ -1,14 +1,15 @@
 import {starShower} from './star-shower.js';
 import * as T from 'three';
-import { pond, water, trail, deck } from './trail.js';
+import { pond, water, dock } from './lake.js';
 
 // The rod stays on the jetty between casts. The line follows the float,
 // then lifts the fish through the same patch of water during a catch.
 export function fishingSpot(scene,kit,levels){
   const {group,part,round,stem,ring,cone,bud}=kit;
   const spot=group(scene),pole=group(spot);
-  const x=pond+1.94,z=trail(x)-.42;
-  const grip=new T.Vector3(x,deck(x)+.44,z);
+  const x=pond+1.94,z=dock.z-dock.half+.24;
+  const castZ=dock.z-dock.half-2.25;
+  const grip=new T.Vector3(x,dock.y+.44,z);
   const tip=grip.clone().add(new T.Vector3(-1.77,2.94,-.36));
   const axis=tip.clone().sub(grip);
   const shaft=part(pole,stem,0xad5727,0,0,0,.085,axis.length(),.085);
@@ -30,7 +31,7 @@ export function fishingSpot(scene,kit,levels){
   part(bob,bud,0xff4555,0,.8,0,.12);
   const ripple=part(spot,ring,0xfffdbb,0,water+.04,0,1);
   ripple.rotation.x=-Math.PI/2;
-  const target=group(spot,pond-.94,water+1.63,.48);
+  const target=group(spot,pond-.94,water+1.63,castZ);
   const rim=part(target,new T.TorusGeometry(1.09,.104,10,48),0xffbf14,0,0,0,1);
   for(let i=0;i<8;i++){
     const a=i*Math.PI/4;
@@ -79,7 +80,7 @@ export function fishingSpot(scene,kit,levels){
     if(!spot.visible)return;
     age+=dt;
     const t=quiet?0:age, bite=phase==='bite';
-    const cx=pond-1.35,cz=.48;
+    const cx=pond-.94,cz=castZ;
     const win=phase==='won';
     const lift=quiet?1:Math.min(1,t/(win?.95:.6));
     stars(win && !quiet?t:0,cx+.9,water+1.26,cz+.2);

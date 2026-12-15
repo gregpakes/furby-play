@@ -172,10 +172,16 @@ test('all cottage paths reach their doors and return to the near grass without e
   for(const x of cottages) {
     const events=[];
     const sim=playground(kind=>events.push(kind),()=>.5,{x:x-2});
-    sim.walk(x,doorstep,'visit');
+    sim.walk(x,doorstep(x),'visit');
     for(let i=0;i<750;i++)sim.step(1/120,true);
     assert.equal(sim.p.action,'idle');
-    assert.ok(Math.abs(sim.p.d-doorstep)<.03 && Math.abs(sim.p.x-x)<.03);
+    assert.ok(Math.abs(sim.p.d-doorstep(x))<.03 && Math.abs(sim.p.x-x)<.03);
+    // Let the visitor return on its own before walking on to the near grass.
+    for(let i=0;i<1400 && sim.p.d<0;i++){
+      sim.step(1/120);
+      assert.ok(Math.abs(sim.p.x-spur(x,sim.p.d))<.1);
+    }
+    assert.ok(sim.p.d>=0);
     sim.walk(x,4.6);
     for(let i=0;i<760;i++)sim.step(1/120,true);
     assert.ok(sim.p.d>4.5);
@@ -241,8 +247,8 @@ test('faster lateral drags produce more lean, reverse through centre and settle 
 
 test('friends follow the winding paths in both directions without earning care',()=>{
   for (const x of cottages) for (const arriving of [true,false]) {
-    const sim=playground(assert.fail,()=>.5,{x,d:arriving?doorstep:0});
-    const goal=arriving?0:doorstep;
+    const sim=playground(assert.fail,()=>.5,{x,d:arriving?doorstep(x):0});
+    const goal=arriving?0:doorstep(x);
     sim.walk(x,goal,arriving?'arrive':'rest');
     for (let i=0;i<360 && sim.destination;i++) {
       sim.step(1/120);
@@ -259,7 +265,7 @@ test('changing the group keeps ongoing actions with their friends and resizes th
   const {members,step,gather,regroup}=company(3,(...args)=>events.push(args));
   const lead=members[2];
   regroup([2,0,1,-1],cottages[0],false);
-  assert.equal(members[3].p.d,doorstep);
+  assert.equal(members[3].p.d,doorstep(cottages[0]));
   assert.equal(members[0],lead);
   lead.greet();
   assert.deepEqual(events,[['hug',0,undefined]]);

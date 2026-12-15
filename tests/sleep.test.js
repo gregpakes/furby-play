@@ -18,11 +18,11 @@ test('every resident has exactly one bed and can reach it without earning a rewa
     assert.equal(homeOf({kind:homes[i].kinds[2]}),i);
     const m=playground(kind=>assert.equal(kind,'ripple'),()=>.5,{x:x-9,d:1});
     let arrived=0;
-    m.walk(x,doorstep,'bed',()=>arrived++);
+    m.walk(x,doorstep(x),'bed',()=>arrived++);
     for(let n=0;n<600;n++)m.step(1/120,true);
     assert.equal(arrived,1);
-    assert.ok(Math.abs(m.p.d-doorstep)<.03);
-    m.walk(x,doorstep,'bed',assert.fail);
+    assert.ok(Math.abs(m.p.d-doorstep(x))<.03);
+    m.walk(x,doorstep(x),'bed',assert.fail);
     m.cancelJourney();
     m.step(.01);
   }
