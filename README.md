@@ -526,7 +526,9 @@ npm run dev
 
 Run `npm run icons` after changing the mascot to regenerate the Home Screen PNGs.
 
-`npm ci` and `npm run check` build the Three.js module for World. Run `npm run build:meadow` after editing files in `meadow/` and reload `/#world`. Only that view requests the generated `public/meadow.min.js` bundle. Run `npm run art:menu` after editing the menu illustrations in `scripts/menu-art.js`. It uses Playwright Chromium to render the WebP files in `public/menu/` ahead of time.
+`npm ci` and `npm run check` build the Three.js module for World. Run `npm run build:meadow` after editing files in `meadow/` and reload `/#world`. The build hashes `public/meadow.min.js` and writes its versioned URL to `public/meadow-url.js` automatically. Git ignores both files. Only World requests the renderer bundle.
+
+Run `npm run art:menu` after editing the menu illustrations in `scripts/menu-art.js`. It uses Playwright Chromium to render the WebP files in `public/menu/` ahead of time.
 
 The test suite runs Node tests and exercises the local Worker in Chromium and WebKit with simulated Bluetooth. Localhost works for development. An ordinary HTTP address on a home network does not give an iPad the secure context required for Web Bluetooth.
 
