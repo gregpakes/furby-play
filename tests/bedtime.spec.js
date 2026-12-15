@@ -106,3 +106,69 @@ test('the third sibling can sleep through the upgrade from sleeping bag to bed',
   await expect(sign).toContainText('1 asleep');
   expect((await saved(page)).pets[2].sleep).toEqual(sleep);
 });
+
+test('on a narrow phone each quilt selects its owner even when labels spread apart',async({page})=>{
+  await start(page,{active:1,pets:[{},{kind:6},{kind:7},{kind:8}],play:{eggs:[1,1,1]}});
+  await page.locator('[data-cottage="0"]').tap();
+  await expect(page.locator('#meadow')).toHaveClass(/insideBedroom/);
+  // Inner edges of the outer quilts, directly above Honey's wider label.
+  for(const [x,name] of [[118,'Pebble'],[202,'Frost'],[160,'Honey']]){
+    await page.touchscreen.tap(x,296);
+    await expect(page.getByRole('button',{name:new RegExp(name+'.*Tuck in')})).toBeVisible();
+    await page.touchscreen.tap(x,296);
+    await expect(page.getByRole('button',{name:new RegExp(name+'.*Wake up')})).toBeVisible();
+  }
+});
+
+test('empty scenery cannot wake a resident or refill their energy',async({page})=>{
+  await page.setViewportSize({width:844,height:390});
+  await start(page,{pets:[{energy:12}]});
+  await page.keyboard.press('i');
+  await page.locator('[data-bedtime]').tap();
+  const home=page.locator('[data-cottage="6"]');
+  await expect(home).toContainText('1 asleep');
+  const {sleep}=(await saved(page)).pets[0];
+  await page.touchscreen.tap(227,74);
+  expect((await saved(page)).pets[0]).toMatchObject({energy:12,sleep});
+  await page.touchscreen.tap(390,300);
+  await expect(home).toContainText('1 asleep');
+  expect((await saved(page)).pets[0]).toMatchObject({energy:12,sleep});
+});
+
+test('Pip finishes walking to bed when the player switches to Mochi',async({page})=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:844,height:390});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await start(page,{stars:3,pets:[{energy:18},{kind:1}]});
+  await page.keyboard.press('i');
+  await page.locator('[data-bedtime]').tap();
+  // The picker is available again when the close-up has zoomed out.
+  await expect(page.locator('[data-cottage]:visible').first()).toBeVisible();
+  await page.keyboard.press('n');
+  await expect(page.locator('.meadowPick')).toHaveText('Mochi');
+  expect((await saved(page)).pets[0].sleep).toBeUndefined();
+  await page.keyboard.press('c');
+  await expect.poll(async()=>!!(await saved(page)).pets[0].sleep,{timeout:30000}).toBe(true);
+  expect((await saved(page)).active).toBe(1);
+  await expect(page.locator('.meadowPick')).toHaveText('Mochi');
+});
+
+test('Call out waits for the first free place and keeps the other five naps',async({page})=>{
+  test.setTimeout(60000);
+  const now=Date.now();
+  await page.clock.setFixedTime(now);
+  const pets=Array.from({length:6},(_,i)=>({sleep:{until:now+(i?napLength:1000)},energy:12}));
+  await start(page,{stars:35,pets,play:{eggs:[1,0,0]}});
+  await page.locator('[data-cottage="0"]').tap();
+  await page.locator('[data-family]').tap();
+  const call=page.getByRole('button',{name:'Call out · Pebble'});
+  await call.tap();
+  await expect(page.locator('.cottageDialog .visitNews')).toContainText('All six are sleeping');
+  await page.clock.setFixedTime(now+1001);
+  await call.tap();
+  await expect(page.locator('.meadowPick')).toHaveText('Pebble');
+  const s=await saved(page);
+  expect(s.active).toBe(6);
+  expect(s.pets[0]).toMatchObject({away:true,energy:100});
+  expect(s.pets.slice(1,6)).toMatchObject(pets.slice(1));
+});

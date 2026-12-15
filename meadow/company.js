@@ -64,7 +64,7 @@ export function company(size,emit,random=Math.random) {
     line.splice(centre,0,members[leader]);
     line.forEach((m,i)=>{
       const distance=Math.abs(i-centre);
-      if(m.p.action==='sleeping')return;
+      if(m.p.action==='sleeping' || m.headingHome)return;
       m.walk(left+i*gap,distance?.38-distance*.21:.78,distance?'join':'call');
     });
   }

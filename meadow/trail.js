@@ -135,9 +135,9 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     wait=5;
     Object.assign(p,{x,d,y:floor(x,d),yaw:0,roll:0,wet:false,look:1.2,hop:0,squash:0,delighted:0});
   }
-  function walk(x,d=0,kind='walk',done) {
+  function walk(x,d=0,kind='walk',done,automatic=false) {
     returnTo=null;
-    goal={x:bounds(x),d:laneAt(x,d),kind,done};
+    goal={x:bounds(x),d:laneAt(x,d),kind,done,automatic};
     if (kind!=='wander' && kind!=='aside') home=goal.x;
     wandering=kind==='bed' || kind==='wander' || kind==='aside' || kind==='join' || kind==='errand' || kind==='dance' || kind==='slide';
     p.action='walking';
@@ -407,5 +407,6 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     const turn=facing-p.yaw;
     p.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7.5));
   }
-  return {p,step,greet,feed,walk,settle,poseAtRidge,finishPose,journey,cancelJourney,hold,launch,notice,get destination(){return goal?.kind;}};
+  return {p,step,greet,feed,walk,settle,poseAtRidge,finishPose,journey,cancelJourney,hold,launch,notice,get destination(){return goal?.kind;},
+    get headingHome(){return goal?.kind==='bed' && goal.automatic;}};
 }

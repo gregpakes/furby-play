@@ -6,7 +6,7 @@ import { landscape } from '../meadow/landscape.js';
 import { shapes } from '../meadow/shapes.js';
 import { meadowAppearance } from '../public/art.js';
 import assert from 'node:assert/strict';
-import { restore, refresh, friends, homes, homeOf, gardenFriends, toggleVisit } from '../public/progress.js';
+import { restore, refresh, hatch, careStep, friends, homes, homeOf, gardenFriends, toggleVisit } from '../public/progress.js';
 import { energyClock, fallAsleep, napLength, tired } from '../public/sleep.js';
 import { cottages, doorstep, playground } from '../meadow/trail.js';
 
@@ -104,7 +104,7 @@ test('each family has matching decor outside and inside, a visible light and thr
   const fabric=(meshes,x,z)=>colourAt(meshes,new T.Vector3(x,100,z),new T.Vector3(0,-1,0));
   for(const [i,count] of [[0,1],[0,2],...houses.map((_,i)=>[i,3]),[0,1]]){
     const home=houses[i];
-    const beds=homes[i].kinds.slice(0,count).map(kind=>({kind,...meadowAppearance(kind),button:{style:{}}}));
+    const beds=homes[i].kinds.slice(0,count).map(kind=>({kind,...meadowAppearance(kind),button:{style:{setProperty(){}}}}));
     room.enter(home,beds,true);
     room.update(camera,[],[],0,true);
     scene.updateMatrixWorld();
@@ -130,7 +130,7 @@ test('furniture follows construction in the open bedroom, including queued upgra
   const houses=buildCottages(new T.Scene(),kit,landscape().roof);
   const camera=new T.PerspectiveCamera();
   const room=bedroom(scene,kit,(x,y)=>({x,y}));
-  const beds=homes[0].kinds.map(kind=>({kind,...meadowAppearance(kind),button:{style:{}}}));
+  const beds=homes[0].kinds.map(kind=>({kind,...meadowAppearance(kind),button:{style:{setProperty(){}}}}));
   function show(level,progress=0,quiet=true){
     room.furnish(houses[0],{level,progress},quiet);
     room.update(camera,[],[],0,quiet);
@@ -161,4 +161,36 @@ test('furniture follows construction in the open bedroom, including queued upgra
   room.enter(houses[0],beds,true);
   assert.deepEqual(show(3),complete);
   assert.equal(scene.getObjectByName('Reading stool'),stool);
+});
+
+test('calling out a resident swaps the last awake player without disturbing five sleepers',()=>{
+  const s=restore({stars:35,pets:[{},{},{},{},{},{}],play:{eggs:[1,0,0]}});
+  for(const p of s.pets.slice(1,6))fallAsleep(p);
+  const sleeping=structuredClone(s.pets.slice(1,6));
+  assert.ok(toggleVisit(s,6));
+  assert.equal(s.active,6);
+  assert.deepEqual(gardenFriends(s),[1,2,3,4,5,6]);
+  assert.deepEqual(s.pets.slice(1,6),sleeping);
+  assert.deepEqual(gardenFriends(restore(s)),[1,2,3,4,5,6]);
+});
+
+test('six naps reserve the whole group until a place opens for a call or hatch',()=>{
+  const s=restore({stars:35,pets:[{},{},{},{},{},{kind:6}],play:{eggs:[1,1,0],ready:1,cracks:2}});
+  for(const p of s.pets.slice(0,6))fallAsleep(p);
+  const sleeping=structuredClone(s);
+  assert.equal(toggleVisit(s,6),false);
+  assert.equal(hatch(s),false);
+  assert.equal(careStep(s,'crack'),0);
+  assert.deepEqual(s,sleeping);
+  // An expired nap can free a place even while the cottage panel is open.
+  s.pets[0].sleep.until=Date.now()-1;
+  for(const action of [state=>toggleVisit(state,6),hatch,state=>careStep(state,'crack')]){
+    const state=structuredClone(s);
+    assert.ok(action(state));
+    assert.equal(state.pets[0].away,true);
+    assert.equal(state.pets[0].energy,100);
+    assert.ok(state.active>=6 && !state.pets[state.active].away);
+    assert.equal(gardenFriends(state).length,6);
+    assert.deepEqual(state.pets.slice(1,6),sleeping.pets.slice(1,6));
+  }
 });

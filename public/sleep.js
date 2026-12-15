@@ -1,6 +1,7 @@
 // A nap reserves a place in the playing group. "Send home" is a separate,
 // permanent choice, so waking never evicts another player.
 export const napLength=45000;
+export const hatchWait='All six are sleeping. Your egg is ready to hatch when one wakes up.';
 export const inBed=p=>!!p.sleep && p.sleep.x===undefined;
 export const tired=p=>p.energy<=25 && !p.sleep;
 

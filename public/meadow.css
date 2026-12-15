@@ -698,7 +698,8 @@
 #meadow:not(.insideBedroom) .beds {display:none}
 #meadow .beds button {position:absolute;translate:-50% 0;flex-direction:column;background:#fff4d5;color:#51295f;
   padding:4px;font-size:clamp(14px,2.35vmin,22px);border-radius:22px;transition:none;line-height:1.12}
-#meadow .beds button::before {content:'';position:absolute;bottom:100%;width:98%;aspect-ratio:1}
+#meadow .beds button::before {content:'';position:absolute;bottom:100%;left:calc(50% + var(--quilt-offset));
+  translate:-50% 0;width:var(--quilt-width);aspect-ratio:.9}
 #meadow .beds button span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%}
 #meadow .beds button small {font:500 .93em Fredoka;color:#7437b6}
 #meadow .beds button:disabled {background:#d8cfe6;opacity:.93}

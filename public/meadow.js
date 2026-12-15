@@ -635,12 +635,12 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     selectionChanged(selected);
     store();
     if(bedroom.hidden)say(message,4000);
-    else {updateBeds();roomText.textContent=message;}
+    else {updateBeds();if(!visitor)roomText.textContent=message;}
   }
   function tuck(pet,spot) {
     fallAsleep(pet,spot);
-    visitor=null;
-    sound.cue('nap',selected);
+    if(visitor===pet)visitor=null;
+    sound.cue('nap',cast.findIndex(m=>m.pet===pet));
     sleepChanged(pet.name+(spot?' curled up for a nap.':' is sleeping at home.'));
   }
   function wakeFriend(i) {
@@ -652,7 +652,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     const {pet,home}=cast[index];
     scene.select(index);
     say(pet.name+' is walking home…',5000);
-    scene.walkToCottage(home,()=>automatic?tuck(pet):openBedroom(home,pet));
+    scene.walkToCottage(home,()=>automatic?tuck(pet):openBedroom(home,pet),automatic);
   }
   root.querySelector('[data-bedtime]').onclick=()=>{
     profile.close();
@@ -946,8 +946,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   // when the module is cached. Start the download in parallel.
   const painted=new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   // Change the version when the interface between World and the cached
-  // renderer changes. Version 14 includes club games and growing bedrooms.
-  Promise.all([import('./meadow.min.js?v=14'),painted]).then(([{start}])=>{
+  // renderer changes. Version 15 lets bedtime walks finish in the background.
+  Promise.all([import('./meadow.min.js?v=15'),painted]).then(([{start}])=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
       startAtPiano:startAt==='piano',atPiano,openPiano,fitKeys,

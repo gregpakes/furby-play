@@ -167,7 +167,11 @@ export function cottages(root,state,{family,store,select,play,visit,walk}) {
         const slot=Number(d.visit),p=state.pets[slot];
         const active=state.active;
         const before=gardenFriends(state);
-        toggleVisit(state,slot);
+        if (!toggleVisit(state,slot)) {
+          news.textContent='All six are sleeping. Call out again when one wakes up.';
+          news.scrollIntoView({block:'nearest'});
+          return;
+        }
         store();
         const resting=before.find(i=>state.pets[i].away);
         const message=[!p.away && p.name+' came out to play!',resting!==undefined && state.pets[resting].name+' went home to rest.'].filter(Boolean).join(' ');

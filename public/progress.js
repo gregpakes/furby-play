@@ -186,6 +186,8 @@ export function refresh(state, now = Date.now()) {
 
 function welcome(state,kind) {
   let slot=state.pets.findIndex(p=>p.kind===kind);
+  // Leave a ready egg intact when every place is reserved for a nap.
+  if ((slot<0 || state.pets[slot].away) && !makeRoom(state)) return false;
   if (slot<0) {
     slot=state.pets.length;
     state.pets.push({...pet(kind,Date.now()),away:true,buildUntil:0});
@@ -197,15 +199,15 @@ function welcome(state,kind) {
     bag[item]=Math.min(9999,bag[item]+2);
   }
   wake(state.pets[slot]);
-  if (state.pets[slot].away) toggleVisit(state,slot);
+  state.pets[slot].away=false;
   state.active=slot;
+  return true;
 }
 
 export function hatch(state) {
   const kind=nextStar(state);
   if (kind>=starCount || state.stars<friends[kind][3]) return false;
-  welcome(state,kind);
-  return true;
+  return welcome(state,kind);
 }
 
 // Nest friends inherit their family's favourite snack and other tastes.
@@ -413,12 +415,15 @@ export function careStep(state, action) {
     state.stars++;
   } else if (action === 'lay' && p.ready && p.cracks < 0) {
     p.cracks = 0;
-  } else if (action === 'crack' && p.ready && p.cracks >= 0 && ++p.cracks === 3) {
+  } else if (action === 'crack' && p.ready && p.cracks >= 0) {
+    if (p.cracks<2) {
+      p.cracks++;
+      return 0;
+    }
     const tier = nextEgg(p);
+    if (!welcome(state,nextFamily(p).kinds[tier])) return 0;
     state.stars += tier + 1;
-    const kind=nextFamily(p).kinds[tier];
     p.eggs[tier]++;
-    welcome(state,kind);
     p.cracks = -1;
     p.ready--;
   }
@@ -446,22 +451,32 @@ export function gardenFriends(state) {
   return state.pets.flatMap((p,i)=>p.away ? [] : [i]);
 }
 
+function makeRoom(state) {
+  const present=gardenFriends(state);
+  if (present.length<6) return true;
+  // A nap may have finished while the cottage or egg screen was open.
+  refresh(state);
+  const awake=present.filter(i=>!state.pets[i].sleep);
+  const resting=awake.find(i=>i!==state.active) ?? awake[0];
+  if (resting===undefined) return false;
+  state.pets[resting].away=true;
+  return true;
+}
+
 export function toggleVisit(state,i) {
   const pet = state.pets[i];
-  if (!pet) return;
-  const present=gardenFriends(state);
-  if (pet.away && present.length>=6) {
-    const resting=state.pets[present.find(j=>j!==state.active && !state.pets[j].sleep) ?? present.find(j=>j!==state.active)];
-    wake(resting);
-    resting.away=true;
-  }
-  if (i===state.active) {
+  if (!pet) return false;
+  if (pet.away) {
+    if (!makeRoom(state)) return false;
+    if (state.pets[state.active].away) state.active=i;
+  } else if (i===state.active) {
     const next = gardenFriends(state).find(j=>j!==i);
-    if (next===undefined) return;
+    if (next===undefined) return false;
     state.active = next;
   }
   wake(pet);
   pet.away = !pet.away;
+  return true;
 }
 
 export function favouritePal(state,i,candidates=state.pets.keys()) {

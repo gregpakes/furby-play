@@ -221,7 +221,11 @@ export function bedroom(scene,kit,project) {
       // On a narrow phone the scene fits more than just the beds. Let
       // their labels spread across the rug so the actions stay readable.
       const spacing=Math.max(width,Math.min(98,screenWidth/beds.length));
-      button.style.left=(point.x+(i-(beds.length-1)/2)*(spacing-width))+'px';
+      const offset=(i-(beds.length-1)/2)*(spacing-width);
+      button.style.left=(point.x+offset)+'px';
+      // Keep the tappable quilt over the model even when its label moves.
+      button.style.setProperty('--quilt-offset',-offset+'px');
+      button.style.setProperty('--quilt-width',width*.96+'px');
       button.style.top=point.y+'px';
       button.style.width=spacing*.95+'px';
       const index=cast.findIndex(m=>m.pet?.kind===kind);

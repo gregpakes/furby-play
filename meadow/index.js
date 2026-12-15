@@ -83,10 +83,15 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     reaction=null;
     tailPending=false;
   }
+  // A manual walk opens a room on arrival. Only automatic bedtime can
+  // finish in the background while the player looks after someone else.
+  function cancelNavigation() {
+    if(!members[current].headingHome)members[current].cancelJourney();
+  }
   function choose(index) {
     if (index===current && members[index].p===p) return;
     cancelReaction();
-    members[current].cancelJourney();
+    cancelNavigation();
     current=index;
     ({p,walk,greet,hold,launch}=members[index]);
     selectionChanged(index);
@@ -206,7 +211,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     ridge.stop();
     stopRidge();
     // A snack already in flight must never feed a replacement in the same slot.
-    members[current].cancelJourney();
+    cancelNavigation();
     food.reset();
     if (departure) departure.actor.visible=false;
     departure=null;
@@ -295,7 +300,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     if (Math.abs(feet().x-w/2)>w*.4) cam=aim=p.x;
   }
   function browse(x) {
-    members[current].cancelJourney();
+    cancelNavigation();
     focus(x);
   }
   function visit(door,open,earlyPickup=false) {
@@ -374,10 +379,11 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     const box=canvas.getBoundingClientRect();
     return {x:e.clientX-box.left,y:e.clientY-box.top,t:e.timeStamp};
   }
-  function hit(q) {
+  function hit(q,sleepers=false) {
     let distance=Infinity,index=-1;
     for (const [i,{p}] of members.entries()) {
-      if(members[i].sleep || p.action==='sliding')continue;
+      const {sleep}=members[i];
+      if(sleepers ? sleep?.x===undefined : sleep || p.action==='sliding')continue;
       const z=trail(p.x)+p.d;
       const a=project(p.x,p.y,z), b=project(p.x,p.y+1.78,z);
       const r=Math.max(26,(a.y-b.y)*.54);
@@ -403,6 +409,11 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     return ray.ray;
   }
   function tap(q) {
+    const sleeper=hit(q,true);
+    if(sleeper>=0) {
+      choose(sleeper);
+      return wakeFriend(sleeper);
+    }
     pointRay(q);
     if (piano.hit(ray)) {entrance='piano';return;}
     if (stage.hit(ray)) {entrance='movies';return;}
@@ -419,13 +430,13 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       if(level>=2 && Math.abs(q.x-centre.x)<1.12*radius &&
         q.y<centre.y+.85*radius && q.y>centre.y-(level===3?radius:.07*radius))return openBedroom(i);
     }
-    rouse();
     const unit=scale();
     const apple=project(tree,pathFloor(tree,treeDepth)+3.05,trail(tree)+treeDepth+1.15);
     if (Math.hypot((q.x-apple.x)*.84,q.y-apple.y)<unit*2.64) return action('apple');
     for(const x of caps) {
       const top=project(x,pathFloor(x,-.35)+.7,trail(x)-.35);
       if (Math.hypot(q.x-top.x,q.y-top.y)<Math.max(26,.83*unit)){
+        rouse();
         walk(x,-.35,'spring');follow=true;return;
       }
     }
@@ -435,10 +446,10 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       cue(landmark===millX?'spin':'shine');
     });
     const target=places.groveTarget(ray.ray);
-    if(target!==undefined){walk(target,-.35,'spring');follow=true;return;}
+    if(target!==undefined){rouse();walk(target,-.35,'spring');follow=true;return;}
 
     // Refine the tap on the hillside. A flat plane would overshoot it at a shallow angle.
-    if (ray.ray.direction.y>-.06) return;
+    if (members[current].sleep || ray.ray.direction.y>-.06) return;
     let near=0,far=camera.position.z+25;
     for(let i=0;i<14;i++) {
       const distance=(near+far)/2;
@@ -699,6 +710,13 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     // render. A negative step would start a camera zoom with no target.
     const dt=clamp(elapsed,0,.1);
     frame=requestAnimationFrame(render);
+    // Indoor activities pause the trail, but a sibling can still get to bed.
+    if(inRoom() || course.active) {
+      for(const m of members) {
+        if(!m.headingHome)continue;
+        for(let left=dt;left>0 && m.headingHome;left-=1/120)m.step(Math.min(left,1/120),reduced.matches);
+      }
+    }
     if(course.active){
       if(!prepareFrame(elapsed))return;
       const state=visits.games.update(Math.min(elapsed,.15));
@@ -877,6 +895,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     asleep(i){return !!members[i].sleep;},
     get free(){return !gesture && !food.busy && !inRoom() && !travelling();},
     spot(i){
+      if(members[i].headingHome)return;
       const {x,d,action,wet}=members[i].p;
       if(!wet && ['idle','walking'].includes(action))return {x,d};
     },
@@ -891,7 +910,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       browse(cottages[index]);
       room.enter(homes[index],beds,reduced.matches);
     },
-    walkToCottage(i,done){
+    walkToCottage(i,done,automatic=false){
       const x=cottages[i];
       cancelReaction();
       rouse();
@@ -905,7 +924,11 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
         focus(p.x);
         cam=aim;
         follow=true;
-        walk(x,doorstep,'bed',()=>{focus(x);done();});
+        const walker=members[current];
+        walk(x,doorstep,'bed',()=>{
+          if(walker===members[current] && follow && !inRoom())focus(x);
+          done();
+        },automatic);
       }
       cue('call');
     },

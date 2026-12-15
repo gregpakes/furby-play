@@ -3,6 +3,11 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section>${petArt(0)}
+    <div><h4>Sleep soundly</h4>
+      In <b>World</b>, choose <b>Go to bed</b> and switch to another Furbling while your sleepy friend walks home. Quilts are easier to tap on small screens, and sleeping friends keep their places and snooze through taps on the scenery.
+    </div>
+  </section>
   <section>${petArt(7)}
     <div><h4>Watch your cottage grow</h4>
       Tap a cottage in <b>World</b> to see new seats, storybooks, a dressing table and a canopy of glowing stars appear as the bedroom grows from one bed to three. The upgrades take 1, 3 and 5 minutes, and new arrivals can snuggle into sleeping bags while their beds are built.
