@@ -7,6 +7,39 @@ import { friend } from '../meadow/friend.js';
 import { shapes } from '../meadow/shapes.js';
 import { playground } from '../meadow/trail.js';
 
+test('a walking friend shifts over alternating planted feet and settles in reduced motion',()=>{
+  const scene=new T.Scene();
+  const actor=friend(scene,shapes(),meadowAppearance(0));
+  const feet=scene.getObjectsByProperty('name','foot');
+  const bulb=scene.getObjectByName('antennaBulb');
+  const {p,walk,step}=playground(assert.fail,()=>.5,{yaw:0,d:0});
+  const position=part=>part.getWorldPosition(new T.Vector3());
+  actor.pose(p,false,0,true);
+  const floor=position(feet[0]).y-p.y;
+  walk(0,4);
+  const supports=new Set();
+  let last;
+  for(let i=0;i<90;i++){
+    step(1/120);
+    actor.pose(p,false,0,true);
+    const [low,high]=feet.map(position).sort((a,b)=>a.y-b.y);
+    assert.ok(Math.abs(low.y-p.y-floor)<1e-6);
+    if(p.walkWeight===1 && high.y-low.y>.12){
+      assert.ok(position(bulb).x*low.x>0);
+      supports.add(Math.sign(low.x));
+      if(last && last.x===low.x)assert.ok(Math.abs(last.z-low.z)<1e-6);
+      last=low;
+    } else last=null;
+  }
+  assert.equal(supports.size,2);
+  actor.pose(p,true,0,true);
+  assert.equal(position(bulb).x,0);
+  for(const foot of feet){
+    assert.equal(foot.position.z,0);
+    assert.ok(Math.abs(position(foot).y-p.y-floor)<1e-6);
+  }
+});
+
 test('sensor poses move the selected model, then restore its trail pose',()=>{
   const scene=new T.Scene();
   const actor=friend(scene,shapes(),meadowAppearance(0));
