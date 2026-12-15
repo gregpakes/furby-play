@@ -217,7 +217,7 @@ export function friend(scene,shapes,look) {
       hangOffset.set(p.x,p.y+gripHeight,trail(p.x)+p.d).sub(anchor);
       root.position.add(hangOffset);
       heldAt=p.time;
-    } else if(flying && !quiet && p.time-heldAt<.14) {
+    } else if(flying && !p.seated && !quiet && p.time-heldAt<.14) {
       // Carry the last swing into flight, then settle onto the throw arc.
       root.position.addScaledVector(hangOffset,1-(p.time-heldAt)/.14);
     } else heldAt=-Infinity;
@@ -281,7 +281,7 @@ export function friend(scene,shapes,look) {
   }
   const normal=new T.Vector3(),slope=new T.Vector3();
   return {
-    pose,earPoint,
+    model:character,pose,earPoint,
     // Use the last rendered position, including the sideways sway and lift
     // of a routine. Hidden actors may still carry a pose from another room.
     get centre(){return character.visible?root.position:null;},

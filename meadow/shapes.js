@@ -115,7 +115,7 @@ export function shapes() {
     batch(parent,pieces);
   }
   const dress=tailoring({egg,round,leaf,cone,group,assemble});
-  return {egg,round,leaf,bud,stem,box,cone,star,ring,part,group,dress,plant:add.bind(null,squads),batch,spring,assemble};
+  return {egg,round,leaf,bud,stem,box,cone,star,ring,part,group,material,dress,plant:add.bind(null,squads),batch,spring,assemble};
 }
 
 export function glint() {

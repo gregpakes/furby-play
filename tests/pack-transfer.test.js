@@ -117,10 +117,10 @@ test('refused, interrupted, stale, premature and corrupt transfers never activat
   await assert.rejects(run(),/confirmed the active pack/);
 });
 
-test('library plans every movie pack from verified slots and the two free-space classes',async()=>{
-  const {programmeIds,entries} = await movieEntries();
+test('library plans every mapped pack from verified slots and all three slot sizes',async()=>{
+  const {ids,entries} = await movieEntries();
   const empty = await inventory([]);
-  assert.deepEqual(empty.library.map(item=>item.id),programmeIds);
+  assert.deepEqual(empty.library.map(item=>item.id),ids);
   assert.ok(empty.library.every(item=>item.kind==='upload'));
   for (const pack of entries) {
     const copy = {...pack,id:'TU980123'};
@@ -133,22 +133,29 @@ test('library plans every movie pack from verified slots and the two free-space 
     assert.equal((await inventory([{...copy,checksum:0}],1)).library,undefined);
   }
   const occupied=Array.from({length:14},(_,i)=>({...partial,id:'TEST'+String(i).padStart(4,'0')}));
+  const medium = await inventory(occupied.slice(0,2));
+  assert.deepEqual(medium.library.filter(item=>!item.kind).map(item=>item.id),['TU002560']);
   const small = await inventory(occupied.slice(0,8));
-  assert.deepEqual(small.library.filter(item=>item.kind).map(item=>item.id),['TU022140']);
+  assert.equal(small.library.filter(item=>item.kind).length,10);
+  assert.deepEqual(small.library.filter(item=>item.kind).map(item=>item.id),
+    entries.filter(item=>item.bytes<=524288).map(item=>item.id));
   assert.ok((await inventory(occupied)).library.every(item=>!item.kind));
   assert.equal((await inventory([complete,complete],3)).library,undefined);
   assert.equal((await inventory([partial],2)).library,undefined);
-  await assert.rejects(verifyFile('TU022120',new Uint8Array()),/Unsupported/);
+  for (const id of ['TU011840','TU012770','TU011940'])
+    await assert.rejects(verifyFile(id,new Uint8Array()),/Unsupported/);
+  await assert.rejects(verifyFile('TU022120',new Uint8Array(453934)),/checksum/);
 });
 
 async function movieEntries() {
   const {packs,movieDigests} = await import('../public/pack-index.js');
   const {programmes} = await import('../public/movie-library.js');
-  const programmeIds = [...programmes.keys()];
-  assert.deepEqual([...movieDigests.keys()],programmeIds);
-  assert.equal(new Set(movieDigests.values()).size,11);
+  const ids = [...movieDigests.keys()];
+  assert.deepEqual(new Set(ids),new Set([...packs.keys()].filter(id=>packs.get(id).clips.length)));
+  assert.ok([...programmes.keys()].every(id=>movieDigests.has(id)));
+  assert.equal(new Set(movieDigests.values()).size,38);
   for (const digest of movieDigests.values()) assert.match(digest,/^[a-f0-9]{64}$/);
-  return {programmeIds,entries:programmeIds.map(id=>({id,...packs.get(id)}))};
+  return {ids,entries:ids.map(id=>({id,...packs.get(id)}))};
 }
 
 test('each movie pack installs alongside an active pack without replacing or deleting it',async()=>{
@@ -184,6 +191,9 @@ test('each movie pack installs alongside an active pack without replacing or del
     assert.equal(result.id,pack.id);
     assert.equal(result.slots[0].pack.id,current.id);
     assert.equal(result.slots[0].active,false);
+    assert.equal(result.library.find(item=>item.id===pack.id).kind,null);
+    assert.equal(result.library.find(item=>item.id===current.id).kind,'activate');
+    await assert.rejects(transferPack(link,result,pack.id,new Uint8Array(pack.bytes),()=>{}),/stored packs changed/);
     assert.deepEqual(commands.map(c=>c[0]),[80,96,97]);
     assert.equal(commands[1][1],1);
   }

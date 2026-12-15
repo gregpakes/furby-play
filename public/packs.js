@@ -15,25 +15,26 @@ export function freshName(slots) {
 }
 
 // Slots 0–1 hold 2 MB, 2–7 hold 1 MB and 8–13 hold 0.5 MB.
-// Only TU022140 fits the small slots. Furby chooses the actual destination.
+// Furby chooses the actual destination. TU002560 needs one of slots 0–1.
 export function capacity(slots) {
-  const large = 8-slots.filter(s=>s.index<8).length;
-  return {large,small:14-slots.length-large};
+  const large = 2-slots.filter(s=>s.index<2).length;
+  const medium = 6-slots.filter(s=>s.index>=2 && s.index<8).length;
+  return {large,medium,small:14-slots.length-large-medium};
 }
 
 // Only built after a complete inventory. Prefer a verified copy over any
 // partial copies and never offer a duplicate download of a stored pack.
 function libraryFor(slots) {
-  const {large,small} = capacity(slots);
+  const {large,medium,small} = capacity(slots);
+  const largest = large ? 2097152 : medium ? 1048576 : small ? 524288 : 0;
   return Array.from(movieDigests.keys(),id=>{
     const {bytes} = packs.get(id);
     const copies = slots.filter(s=>s.pack.catalogueId===id);
     const ready = copies.find(s=>s.active && !s.pack.issue) || copies.find(s=>!s.pack.issue);
     if (ready) return {id,bytes,index:ready.index,status:ready.active?'Active':'Stored',
       kind:ready.active ? null : 'activate'};
-    const fits = large>0 || (bytes<=524288 && small>0);
     const status = !copies.length ? 'Available' : copies.some(s=>s.pack.shorter) ? 'Incomplete' : 'Unverified';
-    return {id,bytes,status,kind:fits ? 'upload' : null};
+    return {id,bytes,status,kind:bytes<=largest ? 'upload' : null};
   });
 }
 

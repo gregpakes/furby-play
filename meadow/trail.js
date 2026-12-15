@@ -31,6 +31,9 @@ function entrance(x) {
   return [[x,-2.65]];
 }
 export const tree=-3.45, treeDepth=-4.3;
+export const clubDepth=id=>id==='fishing'?4.79:5.7;
+// The expanded submarine needs a full clearing behind the jetty, away from the piano.
+export const clubSites={fishing:31.7,flying:-35,diving:pond+5.2,dance:56.8,tree:tree-2,bloom:9,gems:-14.7};
 export const gripHeight=2.03;
 // Nest family order, starting at the orchard.
 export const cottages=[2.6,-11,25,millX+8,60,83.5];
@@ -72,7 +75,7 @@ export const pathFloor=(x,d)=>x>=jetty[0] && x<=jetty[1] && Math.abs(d)<=2.16?
 export const pathWidth=x=>2.42+1.18*Math.cos(x*.31)**4;
 // Friends can leave the painted track on both sides. Bend the far edge
 // around solid scenery so they can still be picked up in the clearings.
-const obstacles=[[millX,4], [theatreX,7.6], [libraryX,4.3], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [eggX,3], [bathX,4.5], [pianoX,3.4], [ridgeX,6.7]];
+const obstacles=[...Object.values(clubSites).map(x=>[x,1.9]),[millX,4], [theatreX,7.6], [libraryX,4.3], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [eggX,3], [bathX,4.5], [pianoX,3.4], [ridgeX,6.7]];
 export function laneAt(x,d) {
   if(x>=jetty[0] && x<=jetty[1])return clamp(d,-1.75,1.77);
   let back=7.8;
@@ -141,7 +144,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     returnTo=null;
     goal={x:bounds(x),d:laneAt(x,d),kind};
     if (kind!=='wander' && kind!=='aside') home=goal.x;
-    wandering=kind==='wander' || kind==='aside' || kind==='join' || kind==='dance' || kind==='slide';
+    wandering=kind==='wander' || kind==='aside' || kind==='join' || kind==='errand' || kind==='dance' || kind==='slide';
     p.action='walking';
     p.look=0;
     p.roll=0;
@@ -355,6 +358,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
         let speed=Math.abs(dx)>10?7:3.35;
         if (goal.kind==='wander') speed=1.05;
         if (arriving || goal.kind==='rest' || goal.kind==='call' || goal.kind==='join') speed=8;
+        if (goal.kind==='errand') speed=Math.max(5,Math.abs(dx)*1.25);
         if (goal.kind==='dance'||goal.kind==='slide')speed=Math.max(6,Math.abs(dx)*3.8);
         if (goal.path) speed=Math.max(goal.place===toiletX?6.4:3.45,Math.abs(dx)*3.6);
         const move=Math.min(length,dt*speed);
@@ -384,6 +388,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
             p.y=floor(p.x,p.d)+1;
             launch(4.8,12.1,springAt(p.x,p.d));
           }
+          if (kind==='errand') {p.look=2; facing=.15; p.hop=.46; wait=31;}
           if (kind==='visit' || kind==='arrive') {p.look=2; facing=.1; p.hop=.46; wait=4;}
           if (kind==='apple' || kind==='visit' || kind==='swim') returnTo=p.x;
           done?.();

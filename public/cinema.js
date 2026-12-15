@@ -112,10 +112,12 @@ export function cinema(connection,gardenFriends) {
   const screen = find('.screen');
   const bill = find('.bill');
   const loading = find('.loadingFilm');
+  const switchPanel = find('.movieSwitch');
   const back = find('[data-close]');
   const error = find('.movieError');
   const mode = find('.movieMode');
   const shelf = find('.filmShelf select');
+  const inWorld = ()=>document.body.classList.contains('meadowMovies');
   let scan, checking, activePack, download, video, currentMovie, stopFollowing;
   const installed = new Set();
   let page=0, lastButton;
@@ -183,9 +185,9 @@ export function cinema(connection,gardenFriends) {
       posters.append(button);
     }
     if (!installed.size) return;
-    if (posters.querySelector('.switchPack')) mode.textContent = '♪ switches packs as needed';
+    if (posters.querySelector('.switchPack')) mode.textContent = '♪ Choose a clip to switch packs';
     else if (posters.querySelector('.withToy')) mode.textContent = 'Furby is ready for clips marked ♪';
-    else mode.textContent = 'Video only · Choose '+(activePack || installed.values().next().value)+' for ♪';
+    else mode.textContent = 'Video only · Choose '+preferredVideo()+' for ♪';
   }
   function browse(number) {
     error.hidden = true;
@@ -210,6 +212,32 @@ export function cinema(connection,gardenFriends) {
     stopFollowing = followMovie(video,track.cues,(part,pending)=>{
       if (!signal.aborted && !room.hidden && !document.hidden)
         return connection.toy.playReaction(track.index,part,signal,pending);
+    });
+  }
+
+  // The toy may have a reactions-only pack active. Keep it until the
+  // player confirms a switch, even if the video finished loading first.
+  function confirmSwitch(target,signal,cancel) {
+    loading.hidden = true;
+    switchPanel.hidden = false;
+    switchPanel.querySelector('p').textContent = activePack
+      ? 'Switch Furby to '+target+'? '+activePack+' will stay stored but become inactive.'
+      : 'Activate the stored pack '+target+' so Furby can join in?';
+    const [no,yes] = switchPanel.querySelectorAll('button');
+    no.focus({preventScroll:true});
+    return new Promise(resolve=>{
+      function finish(approved) {
+        switchPanel.hidden = true;
+        no.onclick = yes.onclick = null;
+        signal.removeEventListener('abort',decline);
+        cancel.removeEventListener('abort',decline);
+        resolve(approved);
+      }
+      const decline = ()=>finish(false);
+      no.onclick = decline;
+      yes.onclick = ()=>finish(true);
+      signal.addEventListener('abort',decline);
+      cancel.addEventListener('abort',decline);
     });
   }
 
@@ -254,6 +282,12 @@ export function cinema(connection,gardenFriends) {
     const target = packFor(movie);
     if (target && target!==activePack) {
       const {signal} = scan;
+      if (!await confirmSwitch(target,signal,task.signal)) {
+        if (!task.signal.aborted) stop();
+        return;
+      }
+      if (signal.aborted || task.signal.aborted) return;
+      loading.hidden = false;
       loading.textContent = 'Switching Furby to '+target+'…';
       try {
         const result = await connection.toy.changePack(target,'activate',signal,()=>{},task.signal);
@@ -266,7 +300,7 @@ export function cinema(connection,gardenFriends) {
         }
         if (!task.signal.aborted) {
           stop();
-          error.textContent = 'Couldn’t switch packs. Check Inside Furby and retry.';
+          error.textContent = 'Couldn’t switch packs. Check '+(inWorld()?'Furby packs':'Inside Furby')+' and retry.';
           error.hidden = false;
         }
         return;
@@ -318,7 +352,7 @@ export function cinema(connection,gardenFriends) {
     if (document.hidden || document.querySelector('dialog[open]')) return pause();
     if (connection.state!=='connected') {
       clearPacks();
-      mode.textContent = 'Video only · Connect Furby to join in.';
+      mode.textContent = inWorld() ? 'Video only · Tap Furby packs to connect' : 'Video only · Connect Furby to join in.';
       return;
     }
     if (scan) return;
@@ -339,16 +373,19 @@ export function cinema(connection,gardenFriends) {
       option.textContent = installed.has(option.value) ? '♪ '+label : label;
     }
   }
+  function preferredVideo() {
+    return installed.has(activePack) ? activePack : installed.values().next().value;
+  }
   function updatePacks(result) {
-    activePack = programmes.has(result?.id) ? result.id : null;
+    activePack = result?.id;
     installed.clear();
     for (const item of result?.library || []) {
-      if (item.id===activePack || item.kind==='activate') installed.add(item.id);
+      if (programmes.has(item.id) && (item.id===activePack || item.kind==='activate')) installed.add(item.id);
     }
     markPacks();
-    if (!installed.size) mode.textContent = result?.id ? 'Video only · No movies for '+result.id+'.'
-      : 'Video only · See Inside Furby for packs.';
-    if (!browsing) shelf.value = activePack || installed.values().next().value || '';
+    if (!installed.size) mode.textContent = result?.id ? 'Video only · '+result.id+' has reactions only'
+      : inWorld() ? 'Video only · Open Furby packs for reactions' : 'Video only · See Inside Furby for packs.';
+    if (!browsing) shelf.value = preferredVideo() || '';
     showPage(page);
   }
   function pause() {
