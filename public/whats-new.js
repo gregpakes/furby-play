@@ -3,6 +3,11 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section>${petArt(1)}
+    <div><h4>Stay cosy in your cottage</h4>
+      Open <b>Family</b> in a cottage and the music keeps playing. Tap <b>×</b> to go straight back to the same bedroom, even if you’re halfway through tucking someone in.
+    </div>
+  </section>
   <section>${petArt(0)}
     <div><h4>A little waddle</h4>
       Some Furblings stroll while others hurry along. Tap the path in <b>World</b> to see their little toe kicks and floppy ears.
