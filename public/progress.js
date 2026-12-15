@@ -1,7 +1,7 @@
 import { maxBuildTime } from './cottage-levels.js';
 import { restoreSleep, wake } from './sleep.js';
 import { earn, maxEggs } from './egglets.js';
-import { restoreVillage, places, specialty, supplies } from './village.js';
+import { restoreVillage, places, specialty, supplies, foodSupply, spend } from './village.js';
 import { restoreStyle } from './styles.js';
 import { restoreWords } from './furbish.js';
 
@@ -244,15 +244,37 @@ export function canUse(p,item) {
   return need==='medicine'?p.sick:p[need]<100;
 }
 
+// The orchard supplies juice directly and fruit for the other favourite snacks.
+export function favouriteSnack(p) {
+  const snack=friends[p.kind][2];
+  return {snack,item:foodSupply(snack)};
+}
+
+export function feedFavourite(state,index) {
+  const p=state.pets[index];
+  const {snack,item}=favouriteSnack(p);
+  refresh(state);
+  if (!canUse(p,item)) return false;
+  const earned=careFor(state,'food',snack,index);
+  return earned===false ? false : {snack,earned};
+}
+
+// Both the tree and the quick Food Cannon snack can feed a visiting guest.
+export function giveApple(state,friend) {
+  if (friend.slot!==undefined) return careFor(state,'food','apple',friend.slot);
+  if (!spend(state.village.bag,'fruit')) return false;
+  friend.guestPlay.meal ||= 'snack';
+  return 0;
+}
+
 export function useSupply(state,item) {
   const p=state.pets[state.active], bag=state.village.bag;
   if (!Object.hasOwn(supplies,item) || !bag[item]) return false;
   refresh(state);
-  if (!canUse(p,item)) return false;
+  if (!canUse(p,item) || !spend(bag,item)) return false;
   const {need:meter}=supplies[item];
   const taste=preference(p,item);
   if (need(p)===meter) earn(state.play,'wish');
-  bag[item]--;
   if (meter==='medicine') {
     p.sick=false;
     p.clean=Math.max(60,p.clean);
@@ -265,6 +287,13 @@ export function useSupply(state,item) {
 }
 
 export function careFor(state, action, snack, index=state.active) {
+  const item=action==='food'?foodSupply(snack):action==='clean'?'soap':null;
+  if (item && !spend(state.village.bag,item)) return false;
+  return finishCare(state,action,snack,index);
+}
+
+// Baths and Food Cannon games were paid for at the pump or at launch.
+function finishCare(state,action,snack,index=state.active) {
   refresh(state);
   const pet=state.pets[index];
   wake(pet);
@@ -339,15 +368,17 @@ export const comfyDrop = index => favouriteTemperatures[index%6];
 export function bathStep(state,action,p=state.pets[state.active]) {
   if ((!p.bath || drops.includes(p.bath)) && drops.includes(action)) {
     p.bath = action===comfyDrop(p.kind) ? 'shampoo' : action;
-  } else if (p.bath==='shampoo' && action==='head') p.bath='brush';
-  else if (p.bath==='brush' && action==='mouth') p.bath='dry';
+  } else if (p.bath==='shampoo' && action==='head') {
+    if (!spend(state.village.bag,'shampoo')) return null;
+    p.bath='brush';
+  } else if (p.bath==='brush' && action==='mouth') p.bath='dry';
   else if (p.bath==='dry' && action==='lift') {
     p.bath='';
     // Day visitors can play the same steps without washing a resident.
     const slot=state.pets.indexOf(p);
     if (slot<0) return {done:true,stars:0};
     earn(state.play,'bath');
-    const stars=careFor(state,'clean',undefined,slot);
+    const stars=finishCare(state,'clean',undefined,slot);
     // One full shower takes off even the last patch of mud.
     p.clean=Math.max(95,p.clean);
     return {done:true,stars};
@@ -366,6 +397,15 @@ export const recipes = {
   juice: ['🧃','Juice',['tummy'],'Splooosh!','🌊','Tidal wave']
 };
 export const treasures = ['Silver','Gold','Diamond'];
+
+// Only recipes have a challenge to resume. A quick apple is paid for on delivery.
+export function launchFood(state,dish,play=state.play) {
+  if (play.pending || play.flush || !Object.hasOwn(recipes,dish)) return false;
+  if (!spend(state.village.bag,foodSupply(dish))) return false;
+  play.pending=dish;
+  play.step=0;
+  return true;
+}
 
 function restorePlay(data) {
   const dish = key => typeof key === 'string' && Object.hasOwn(recipes,key);
@@ -395,7 +435,7 @@ export function careStep(state, action) {
   const before = state.stars;
   if (p.pending && recipes[p.pending][2][p.step] === action) {
     if (++p.step === recipes[p.pending][2].length) {
-      careFor(state,'food',p.pending);
+      finishCare(state,'food',p.pending);
       earn(p,'cannon');
       if (!p.flush) p.meal = p.pending;
       p.pending = '';

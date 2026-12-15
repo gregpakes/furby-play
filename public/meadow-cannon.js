@@ -1,4 +1,5 @@
-import { careFor,careStep,preference,recipes } from './progress.js';
+import { careStep,giveApple,launchFood,preference,recipes } from './progress.js';
+import { foodSupply } from './village.js';
 import { wipeGame } from './meadow-wipe.js';
 import { showActions } from './action-hints.js';
 
@@ -33,20 +34,22 @@ export function counterArt(icon) {
 }
 
 // Care and Meadow share one pending dish and recipe step. Guests can play
-// the same gestures without consuming or overwriting a resident's turn.
+// the same gestures with their own meal and the shared bag.
 export function meadowCannon(root,state,connection,store,sound,light,scene,signal) {
   const panel=root.querySelector('.meadowCounter');
   const get=s=>panel.querySelector(s);
   const tip=get('p'),tray=get('.meadowTray'),ghost=get('.meadowDrag'),belly=get('.belly');
   const fire=get('[data-meadow=fire]'),again=get('[data-again]'),help=get('[data-help]'),toilet=get('[data-toilet]');
   const canvas=root.querySelector('canvas'),toy=connection.toy;
+  const bag=state.village.bag;
   const wipe=wipeGame(get('.smear'),()=>advance('wipe'),sound,signal);
   let phase='',dish,friend,pet,taste,expected,drag,paused=false,play,timer,ignoreUntil,travel,startBalance;
   const speak=move=>toy.respond(move,signal);
   function hints(){
     if(phase==='ask')showActions(tip,connection,gestures[expected],prompts[expected][0]);
-    else if(phase==='pick')showActions(tip,connection,pet?'Tap Apple for a quick meal or try chilli for Egglets!':'Tap Apple for a quick meal. Guests play for fun!');
-    else if(phase==='loaded')showActions(tip,connection,treats[dish]+' · Tap or pull down the red handle');
+    else if(phase==='pick')showActions(tip,connection,'Fruit ×'+bag.fruit+' · Juice ×'+bag.juice+
+      (!bag.fruit || !bag.juice?' · Restock in Apple Orchard':pet?' · Pick a treat':' · Guests use supplies too'));
+    else if(phase==='loaded')showActions(tip,connection,treats[dish]+' costs 1 '+foodSupply(dish)+' · Tap or pull down the red handle');
     else if(phase==='wipe')showActions(tip,connection,'Wipe away the '+mess[dish]+'!');
     else tip.classList.remove('actionHints');
   }
@@ -103,11 +106,16 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
       if(pet)store();
     }
     dish=expected=taste=null;
+    for(const button of tray.querySelectorAll('[data-treat]')){
+      const item=foodSupply(button.dataset.treat);
+      button.disabled=!bag[item];
+      button.setAttribute('aria-description','Uses 1 '+item+' · '+bag[item]+' left');
+    }
     startBalance=state.play.egglets;
     change('pick');
   }
   function load(food) {
-    if(phase!=='pick' || paused)return;
+    if(phase!=='pick' || paused || !bag[foodSupply(food)])return;
     dish=food;
     taste=pet?preference(pet,dish):null;
     change('loaded');
@@ -117,10 +125,9 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
   }
   function launch() {
     if(phase!=='loaded' || paused || fire.hidden)return;
-    if(recipes[dish]) {
-      play.pending=dish;
-      play.step=0;
-      if(pet)store();
+    if(dish!=='apple'){
+      if(!launchFood(state,dish,play))return pick();
+      store();
     }
     change('flight');
     light(2,signal);
@@ -128,12 +135,16 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
   }
   function served() {
     if(phase!=='flight')return;
-    speak(bites[dish]||'munch');
+    if(play.pending){
+      speak(bites[dish]||'munch');
+      sound.cue(dish);
+      return challenge(1450);
+    }
+    const earned=giveApple(state,friend);
+    if(earned===false)return pick();
+    store();
+    speak('munch');
     sound.cue(dish);
-    if(play.pending)return challenge(1450);
-    const earned=pet?careFor(state,'food',dish,friend.slot):0;
-    if(pet)store();
-    else play.meal ||= 'snack';
     finish(earned);
   }
   function ask(delay) {
@@ -202,7 +213,7 @@ export function meadowCannon(root,state,connection,store,sound,light,scene,signa
     const food=e.target.closest('[data-treat]');
     const handle=fire.contains(e.target);
     const game=e.target===canvas && phase==='ask';
-    if(!food && !handle && !game)return;
+    if(food?.disabled || (!food && !handle && !game))return;
     const {width,height}=canvas.getBoundingClientRect();
     const unit=Math.min(width,height);
     const x=(e.clientX-width/2)/unit,y=(e.clientY-height/2)/unit;

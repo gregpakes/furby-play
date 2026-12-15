@@ -9,7 +9,7 @@ function crack(state) {
 }
 
 test('nest arrivals interleave with star unlocks and preserve names, bonds and visits',()=>{
-  const s=restore({stars:35});
+  const s=restore({stars:35,village:{bag:{}}});
   crack(s);
   assert.equal(s.pets[1].name,'Pebble');
   s.pets[1].name='Pebbles';
@@ -63,7 +63,7 @@ test('trips continue across reloads, with one helper per job and one payout',()=
 });
 
 test('club repairs spend exact supplies, improve rewards and leave games playable',()=>{
-  const s=restore();
+  const s=restore({village:{bag:{}}});
   const v=s.village;
   careFor(s,'fishing');
   assert.equal(v.bag.fruit,1);
@@ -120,7 +120,7 @@ test('restore bounds untrusted helpers, inventory, levels and timestamps',()=>{
 });
 
 test('club guidance follows the bag, an active trip and the chosen goal',()=>{
-  const s=restore();
+  const s=restore({village:{bag:{}}});
   const v=s.village;
   assert.deepEqual(clubPlan(s),{goal:'fishing',id:'tree',action:'send'});
   send(s,'tree',100);
@@ -183,7 +183,7 @@ test('all friends have five distinct reactions and keep their favourite through 
 });
 
 test('alternative gifts survive reloads, pay once and cannot be substituted at a different place',()=>{
-  let s=restore({pets:[{sick:true}]});
+  let s=restore({pets:[{sick:true}],village:{bag:{}}});
   for (const [id,item] of [['tree','juice'],['bloom','shampoo'],['gems','balm']]) {
     assert.equal(send(s,id,100,'unknown'),false);
     assert.ok(send(s,id,100,item));
@@ -220,11 +220,11 @@ test('substitutes fill the need once, share daily awards and preserve the curren
   assert.equal(useSupply(s,'shampoo'),false);
   assert.equal(s.play.meal,'melon');
   assert.equal(s.play.pending,'beans');
-  assert.equal(careFor(s,'clean'),0);
+  assert.equal(careFor(s,'clean'),false);
   assert.equal(careFor(s,'food','apple'),0);
   assert.equal(careFor(s,'dance'),5);
   assert.equal(useSupply(s,'fruit').earned,0);
   assert.equal(s.days,1);
   assert.equal(s.stars,7);
-  assert.deepEqual(s.village.bag,{fruit:2,soap:0,medicine:0,juice:1,shampoo:1,balm:2});
+  assert.deepEqual(s.village.bag,{fruit:1,soap:0,medicine:0,juice:1,shampoo:1,balm:2});
 });
