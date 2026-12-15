@@ -1,4 +1,4 @@
-import { buildTime } from './cottage-levels.js';
+import { maxBuildTime } from './cottage-levels.js';
 import { restoreSleep, wake } from './sleep.js';
 import { earn, maxEggs } from './egglets.js';
 import { restoreVillage, places, specialty, supplies } from './village.js';
@@ -100,7 +100,7 @@ export function restore(data, now = Date.now()) {
       p.updated = Math.min(now, integer(saved.updated) || now);
       restoreSleep(p,saved.sleep,now);
       const until=saved.buildUntil;
-      if(kind!==0 && (until===0 || (Number.isSafeInteger(until) && until>now && until<=now+buildTime)))
+      if(kind!==0 && (until===0 || (Number.isSafeInteger(until) && until>now && until<=now+maxBuildTime)))
         p.buildUntil=until;
       pets[i] = p;
     }

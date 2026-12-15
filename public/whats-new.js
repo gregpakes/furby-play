@@ -5,7 +5,7 @@ export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
   <section>${petArt(7)}
     <div><h4>Watch your cottage grow</h4>
-      Hatch a new family member and look for the scaffolding in <b>World</b>. The first Furbling adds a porch and garden, the second adds side rooms and the third earns star-topped towers.
+      In <b>World</b>, watch your cottage grow from a one-bed home to a three-bed home with star-topped towers. The upgrades take 1, 3 and 5 minutes, and new arrivals can snuggle into sleeping bags while their beds are built.
     </div>
   </section>
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>

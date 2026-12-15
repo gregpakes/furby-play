@@ -64,7 +64,7 @@ export function extensions(parent,kit,theme,plaster,garden) {
   let previous,site;
   // Raise the walls first, then add the roof. With reduced motion the
   // same milestones appear in still steps.
-  return function upgrade({level,builder,progress},quiet) {
+  return function upgrade({level,builder,progress,elapsed,remaining},quiet) {
     if(!builder && previous===level)return;
     previous=builder?undefined:level;
     const phase=(n,a,b)=>{
@@ -89,7 +89,7 @@ export function extensions(parent,kit,theme,plaster,garden) {
     raise(spires,phase(3,.56,.88));
     spires.position.y=2.15;
     if(builder?.buildUntil)site??=worksite(parent,kit);
-    if(site)site(builder?.buildUntil?progress:1,level+1,quiet);
+    if(site)site(builder?.buildUntil,level+1,quiet,elapsed,remaining);
   };
 }
 
@@ -115,23 +115,25 @@ function worksite(parent,{group,assemble,part,box,round,star}) {
     add(round,gold,0,.81,.17,.084);
   });
   const sparks=Array.from({length:7},(_,j)=>part(site,star,j%2?gold:cream,0,0,0,.1));
-  return (t,level,quiet)=>{
-    site.visible=t<1;
+  return (active,level,quiet,elapsed,remaining)=>{
+    site.visible=!!active;
     if(!site.visible)return;
     const h=level===3?1.35:1;
-    const up=quiet?1:clamp(Math.min(t,1-t)*10,0,1);
+    // Keep tool strokes and the final star burst at real speed, even
+    // when a later project takes several minutes to complete.
+    const up=quiet?1:clamp(Math.min(elapsed,remaining)/800,0,1);
     frame.scale.y=h;
     frame.position.y=2.25*h*(up-1);
-    const swing=t*10,side=Math.floor(swing/2)%2?1:-1;
+    const swing=elapsed/800,side=Math.floor(swing/2)%2?1:-1;
     const beat=swing%1;
-    hammer.visible=!quiet && t>.08 && t<.9;
+    hammer.visible=!quiet && elapsed>640 && remaining>800;
     hammer.position.set(side*1.51,h*1.94+.15,2.19);
     hammer.scale.x=side;
     hammer.rotation.z=side*(.36-1.55*(1-beat)**3);
     sparks.forEach((spark,j)=>{
-      spark.visible=!quiet && t>.08;
+      spark.visible=!quiet && elapsed>640;
       if(!spark.visible)return;
-      const finish=t>.9,k=finish?(t-.9)*10:beat;
+      const finish=remaining<800,k=finish?1-remaining/800:beat;
       const a=j*2.4;
       spark.position.set((finish?0:side*2.36)+(finish?2.24:.54)*Math.cos(a)*k,
         (finish?2:1.94*h)+k*(Math.sin(a)+2.4-2.6*k),2.3);

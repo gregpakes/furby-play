@@ -102,9 +102,9 @@ test('each family has matching decor outside and inside, a visible light and thr
     return colour.getHexString();
   }
   const fabric=(meshes,x,z)=>colourAt(meshes,new T.Vector3(x,100,z),new T.Vector3(0,-1,0));
-  for(const i of [...houses.keys(),0]){
+  for(const [i,count] of [[0,1],[0,2],...houses.map((_,i)=>[i,3]),[0,1]]){
     const home=houses[i];
-    const beds=homes[i].kinds.map(kind=>({kind,...meadowAppearance(kind),button:{style:{}}}));
+    const beds=homes[i].kinds.slice(0,count).map(kind=>({kind,...meadowAppearance(kind),button:{style:{}}}));
     room.enter(home,beds,true);
     room.update(camera,[],[],0,true);
     scene.updateMatrixWorld();
@@ -112,6 +112,9 @@ test('each family has matching decor outside and inside, a visible light and thr
     scene.traverseVisible(m=>{if(m.isInstancedMesh)meshes.push(m);});
     const wall=colourAt(meshes,new T.Vector3(.61,65,0),new T.Vector3(0,0,-1));
     assert.equal(wall,new T.Color(home.theme.wall).getHexString());
+    const positions=beds.map(b=>parseFloat(b.button.style.left));
+    assert.equal(positions[0]+positions.at(-1),0);
+    assert.equal(new Set(positions).size,count);
     for(const {button,coat,accent} of beds){
       const x=parseFloat(button.style.left);
       assert.equal('#'+fabric(meshes,x,.63),coat);

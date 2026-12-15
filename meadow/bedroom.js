@@ -22,18 +22,18 @@ function furnish(scene,kit) {
   const plane=new T.PlaneGeometry();
   const shade=new T.MeshBasicMaterial({map:glow.map,color:0x48164d,transparent:true,
     opacity:.72,depthWrite:false});
-  function shadow(x,z,width,depth){
+  function shadow(parent,x,z,width,depth){
     const spot=new T.Mesh(plane,shade);
     spot.rotation.x=-Math.PI/2;
     spot.position.set(x,.07,z);
     spot.scale.set(width,depth,1);
-    room.add(spot);
+    parent.add(spot);
   }
-  function light(x,y,z,size){
+  function light(parent,x,y,z,size){
     const halo=new T.Mesh(plane,glow);
     halo.position.set(x,y,z);
     halo.scale.set(size,size,1);
-    room.add(halo);
+    parent.add(halo);
   }
   // The same rolled ears as the friends on the trail, sewn into the bedheads.
   function ears(parent,x,y,z,size,coat,lining,style) {
@@ -47,20 +47,16 @@ function furnish(scene,kit) {
     }
   }
 
-  // The shared floor, shadows and halos stay put when a family changes.
+  // The shared floor and wall lights stay put when a family changes.
   kit.assemble(room,add=>{
     for(let i=-12;i<=12;i++)
       add(box,i%2?0xcd8662:0xdf9769,i*1.2,-.1,8,1.19,.2,22);
-    for(const i of [-1,0,1])shadow(i*gap,.37,3.88,5.36);
-    light(0,3.32,-2.59,3.95);
-    for(const s of [-1,1]){
-      shadow(s*4.87,-.58,2.1,2.2);
-      light(s*4.87,1.53,.08,1.87);
-      light(s*2.77,3.35,-2.59,2.4);
-    }
+    light(room,0,3.32,-2.59,3.95);
+    for(const s of [-1,1])light(room,s*2.77,3.35,-2.59,2.4);
   });
 
-  function backdrop(add,set,theme){
+  function backdrop(add,set,theme,count){
+    const tableX=4.87-(3-count)*gap/2;
     const {wall,drape,roof,trim}=theme;
     const stripe=new T.Color(wall).multiplyScalar(1.34);
     const pleat=new T.Color(drape).multiplyScalar(.64);
@@ -83,7 +79,7 @@ function furnish(scene,kit) {
     add(round,0xe96124,0,2.955,-1.86,.145,.085,.13);
     add(round,0xff9e17,0,3.055,-1.84,.19,.093,.17);
     for(const s of [-1,1]){
-      decorate(add,theme,s);
+      decorate(add,theme,s,tableX);
       for(let i=0;i<24;i++){
         const x=s*(.21+(i*1.41)%5.1),y=2.8+(i*2.31)%6.7;
         if(x*s<1.58 && y<4.4)continue;
@@ -93,65 +89,98 @@ function furnish(scene,kit) {
         add(egg,roof,s*(.3+.76*i),1.36,-2.35,.77,.58+.32*Math.sin(i*2),.18);
       for(let j=0;j<6;j++)
         add(round,j%2?pleat:drape,s*(4.78+.32*j),4.6,-2,.29,5.8,.38);
-      const x=s*4.87;
+      const x=s*tableX;
+      shadow(set,x,-.58,2.1,2.2);
+      light(set,x,1.53,.08,1.87);
       add(stem,pleat,x,.47,-.58,.56,.94,.56);
       add(stem,trim,x,.95,-.58,.65,.21,.65);
       add(round,gold,x,.59,-.09,.095);
       add(stem,cream,x,1.27,-.68,.13,.55,.13);
     }
     for(const [r,y,c] of [[1,.01,pleat],[.97,.025,trim],[.93,.04,theme.rug]])
-      add(egg,c,0,y,1.6,5.45*r,.022,3.57*r);
+      add(egg,c,0,y,1.6,(tableX+.58)*r,.022,3.57*r);
   }
 
-  // Dress each family's room once. Bed colours belong to the resident even
-  // before hatching or while the owner is out on the trail.
-  const sets=new Map();
-  function dress(home,slots) {
-    if(!sets.has(home)) {
-      const set=kit.group(room);
-      kit.assemble(set,add=>{
-        backdrop(add,set,home.theme);
-        for(const [i,{coat,accent,style}] of slots.entries()){
-          const x=(i-1)*gap;
-          ears(set,x,1.88,-1.49,1.04,coat,accent,style);
-          add(cushion,plum,x,.36,0,2.49,.48,3.41);
-          add(cushion,accent,x,.56,0,2.52,.22,3.42);
-          add(egg,accent,x,1.32,-1.55,1.265,1.06,.27);
-          add(egg,coat,x,1.33,-1.43,1.17,.97,.26);
-          add(cushion,coat,x,.76,0,2.3,.36,3.18);
-          add(cushion,new T.Color(coat).lerp(new T.Color(cream),.73),x,1.22,-1.02,1.99,1.12,.5,0,0,-.32);
-          add(cushion,coat,x,.97,.79,2.38,.63,1.69);
-          add(cushion,accent,x,1.24,.23,2.39,.28,.51);
-          add(cushion,cream,x,1.27,.47,2.29,.066,.09);
-          for(const s of [-1,1]){
-            add(star,cream,x+.68*s,1.29,.96,.128,.128,.13,s*.25,0,-Math.PI/2);
-            add(round,accent,x+.44*s,1.29,1.26,.06,.028,.06);
-          }
-          add(star,accent,x,1.29,1.07,.32,.32,.14,.15,0,-Math.PI/2);
-          add(star,gold,x,1.33,1.07,.25,.25,.17,.15,0,-Math.PI/2);
-          // Pairs of little three-toed feet peep out below the quilt.
-          add(cushion,coat,x,.65,1.61,2.43,.53,.27);
-          for(const s of [-1,1]){
-            const foot=x+.65*s;
-            add(round,accent,foot,.68,1.76,.43,.27,.23);
-            for(const toe of [-1,0,1])
-              add(round,accent,foot+.204*toe,.876-.049*toe*toe,1.82,.131,.14,.145);
-          }
-        }
-      });
-      sets.set(home,set);
+  function makeBed({coat,accent,style}) {
+    const root=kit.group(room),frame=kit.group(root),quilt=kit.group(root);
+    const head=kit.group(root),finishing=kit.group(root);
+    shadow(root,0,.37,3.88,5.36);
+    kit.assemble(frame,add=>{
+      add(cushion,plum,0,.36,0,2.49,.48,3.41);
+      add(cushion,accent,0,.56,0,2.52,.22,3.42);
+    });
+    kit.assemble(head,add=>{
+      add(egg,accent,0,1.32,-1.55,1.265,1.06,.27);
+      add(egg,coat,0,1.33,-1.43,1.17,.97,.26);
+    });
+    kit.assemble(quilt,add=>{
+      add(cushion,coat,0,.76,0,2.3,.36,3.18);
+      add(cushion,new T.Color(coat).lerp(new T.Color(cream),.73),0,1.22,-1.02,1.99,1.12,.5,0,0,-.32);
+      add(cushion,coat,0,.97,.79,2.38,.63,1.69);
+      add(cushion,accent,0,1.24,.23,2.39,.28,.51);
+      add(cushion,cream,0,1.27,.47,2.29,.066,.09);
+      for(const s of [-1,1]){
+        add(star,cream,.68*s,1.29,.96,.128,.128,.13,s*.25,0,-Math.PI/2);
+        add(round,accent,.44*s,1.29,1.26,.06,.028,.06);
+      }
+      add(star,accent,0,1.29,1.07,.32,.32,.14,.15,0,-Math.PI/2);
+      add(star,gold,0,1.33,1.07,.25,.25,.17,.15,0,-Math.PI/2);
+    });
+    ears(finishing,0,1.88,-1.49,1.04,coat,accent,style);
+    kit.assemble(finishing,add=>{
+      // Pairs of little three-toed feet peep out below the quilt.
+      add(cushion,coat,0,.65,1.61,2.43,.53,.27);
+      for(const s of [-1,1]){
+        const foot=.65*s;
+        add(round,accent,foot,.68,1.76,.43,.27,.23);
+        for(const toe of [-1,0,1])
+          add(round,accent,foot+.204*toe,.876-.049*toe*toe,1.82,.131,.14,.145);
+      }
+    });
+    // Start with a sleeping bag on the rug. Lift both the bedding and
+    // its occupant as the base rises, then fit the headboard and ears.
+    function build(progress=1){
+      const lift=T.MathUtils.smoothstep(progress,.15,.72);
+      frame.visible=lift>0;
+      frame.scale.y=lift;
+      quilt.position.y=-.51*(1-lift);
+      quilt.scale.x=.85+.15*lift;
+      head.visible=progress>.56;
+      head.scale.y=T.MathUtils.smoothstep(progress,.56,.98);
+      finishing.visible=progress===1;
+      return quilt.position.y;
     }
-    for(const [key,set] of sets)set.visible=key===home;
+    return {root,build};
+  }
+
+  // Reuse each owner's quilt across room sizes and visits.
+  const sets=new Map(),models=new Map();
+  function dress(home,slots) {
+    const key=home.theme.motif+slots.length;
+    if(!sets.has(key)){
+      const set=kit.group(room);
+      kit.assemble(set,add=>backdrop(add,set,home.theme,slots.length));
+      sets.set(key,set);
+    }
+    for(const [id,set] of sets)set.visible=id===key;
+    for(const model of models.values())model.root.visible=false;
+    return slots.map((slot,i)=>{
+      if(!models.has(slot.kind))models.set(slot.kind,makeBed(slot));
+      const model=models.get(slot.kind);
+      model.root.visible=true;
+      model.root.position.x=(i-(slots.length-1)/2)*gap;
+      return model;
+    });
   }
   return {room,dress};
 }
 
 export function bedroom(scene,kit,project) {
-  let room,dress,house,beds,elapsed,clock;
+  let room,dress,house,beds,models,elapsed,clock;
   const eye=new T.Vector3(),straight=new T.Quaternion();
   function enter(home,slots,quiet) {
     if(!room)({room,dress}=furnish(scene,kit));
-    dress(home,slots);
+    models=dress(home,slots);
     room.visible=false;
     house=home;
     beds=slots;
@@ -172,7 +201,7 @@ export function bedroom(scene,kit,project) {
     }
     room.visible=true;
     if(!quiet)clock+=dt;
-    const span=Math.max(7.6,9.85/camera.aspect);
+    const span=Math.max(7.6,(9.85-(3-beds.length)*gap/2)/camera.aspect);
     const distance=span/(2*Math.tan(camera.fov*Math.PI/360));
     scene.fog.near=distance+5;
     scene.fog.far=distance+55;
@@ -180,8 +209,9 @@ export function bedroom(scene,kit,project) {
     camera.lookAt(0,floor+1.84,0);
     camera.updateMatrixWorld();
     actors.forEach(a=>a.visible=false);
-    beds.forEach(({button,kind,inside,sleeping},i)=>{
-      const x=(i-1)*gap;
+    beds.forEach(({button,kind,inside,sleeping,progress},i)=>{
+      const x=models[i].root.position.x;
+      const base=floor+models[i].build(progress);
       const point=project(x,floor+.4,1.9);
       const width=project(x+gap,floor+.4,1.9).x-point.x;
       button.style.left=point.x+'px';
@@ -192,8 +222,8 @@ export function bedroom(scene,kit,project) {
       if(!sleeping && !inside)return;
       const z=sleeping?-.18:.93;
       actors[index].visible=true;
-      actors[index].pose({x,y:floor+(sleeping?.83:1.28),d:z-trail(x),seated:true,
-        seatHeight:floor+(sleeping?.94:1.28),size:.91,action:sleeping?'sleeping':'idle',
+      actors[index].pose({x,y:base+(sleeping?.83:1.28),d:z-trail(x),seated:true,
+        seatHeight:base+(sleeping?.94:1.28),size:.91,action:sleeping?'sleeping':'idle',
         pitch:sleeping?-.32:0,yaw:0,roll:sleeping?-.13:0,hop:0,squash:0,look:1,
         blink:0,time:clock+i},quiet,0,false);
     });

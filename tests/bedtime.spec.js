@@ -81,3 +81,27 @@ test('Pip can take the animated path to a star cottage and wake early',async({pa
   expect((await saved(page)).pets[0].sleep).toBeUndefined();
   expect(errors).toEqual([]);
 });
+
+test('the third sibling can sleep through the upgrade from sleeping bag to bed',async({page})=>{
+  test.setTimeout(90000);
+  const now=Date.now();
+  await page.clock.setFixedTime(now);
+  await start(page,{active:2,stars:8,pets:[{},{kind:1},{kind:2,name:'Finn',buildUntil:now+20000}]});
+  const sign=page.locator('[data-cottage="6"]'),room=page.locator('.bedroom');
+  await sign.tap();
+  await expect(room.locator('[data-bed]')).toHaveCount(2);
+  const bag=room.locator('[data-bedroll]');
+  await expect(bag).toContainText('Finn');
+  await bag.tap();
+  await expect(bag).toContainText('Tuck in');
+  await bag.tap();
+  await expect(bag).toContainText('Wake up');
+  const sleep=(await saved(page)).pets[2].sleep;
+  await page.clock.setFixedTime(now+20000);
+  await expect(room.locator('[data-bed]')).toHaveCount(3);
+  await expect(room.locator('[data-bed]').last()).toContainText('Wake up');
+  await page.reload();
+  await expect(sign).toContainText('Level 3',{timeout:25000});
+  await expect(sign).toContainText('1 asleep');
+  expect((await saved(page)).pets[2].sleep).toEqual(sleep);
+});

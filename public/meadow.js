@@ -1,6 +1,6 @@
 import { earn, eggCost } from './egglets.js';
 import { energyClock, fallAsleep, inBed, tired, wake } from './sleep.js';
-import { buildTime, cottageLevel } from './cottage-levels.js';
+import { startBuilds, cottageLevel } from './cottage-levels.js';
 import { occupancy } from './cottages.js';
 import { careFor, gardenFriends, homes, homeOf, nextMeterUpdate, refresh } from './progress.js';
 import { meadowAppearance } from './art.js';
@@ -89,8 +89,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     <canvas aria-label="Tap a Furbling to see their needs and play, or press I for your selected Furbling. Swipe to explore." tabindex="0"></canvas>
     <div class="houseSigns">${homes.map((f,i)=>`<button hidden data-cottage="${i}"><span>${f.icon} ${f.name}</span><small><b></b><span></span></small></button>`).join('')}</div>
     <section class="bedroom" aria-labelledby="roomTitle" hidden>
-      <div class="roomBar"><button data-outside>‹ World</button><h2 id="roomTitle"></h2><button data-family>Family</button></div>
-      <div class="beds">${[0,1,2].map(i=>`<button data-bed="${i}"><span></span><small></small></button>`).join('')}</div>
+      <div class="roomBar"><button data-outside>‹ World</button>
+        <div><h2 id="roomTitle"></h2><div class="roomBuild" role="timer" hidden></div></div>
+        <button data-family>Family</button></div>
+      <div class="beds"></div>
       <p aria-live="polite"></p>
     </section>
     <div class="meadowBar">
@@ -149,7 +151,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       </fieldset>
       <p>Tap Connect Furby to play with your toy. Open the backpack to move between places and play with Furblings. Tap Home for Play &amp; care and Cloud saves.</p>
       <p>Look for <b>Screen</b> and <b>Furby</b> tips as you play. On the trail, press the tongue to feed, pat the head for a hug, wiggle the antenna to bounce, or lift Furby to toss your Furbling.</p>
-      <p>Swipe to explore. Each new family member builds another level on their cottage. Tap a cottage to see the bedroom. Choose Walk in, then Tuck in. Use Family to call Furblings out or send them home. Lift a Furbling by either ear and flick to throw.</p>
+      <p>Swipe to explore. Each new family member adds a level to their cottage. New arrivals can use a sleeping bag until their bed is ready. Tap a cottage to see the bedroom. Choose Walk in, then Tuck in. Use Family to call Furblings out or send them home. Lift a Furbling by either ear and flick to throw.</p>
       <p>Tap a Furbling or press I to see how they feel. Swipe quickly to tickle, slide slowly to stroke or hold for a cuddle.</p>
       <p>Choose Go to bed for a walk home. Look for 💤 on the sign. At zero energy Furblings nap right on the trail. Everyone wakes up on their own.</p>
       <p>Try tickling your toy’s tummy or tilting it gently. Watch the Furbling with the golden ring!</p>
@@ -188,13 +190,14 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   const residents=[],levels=[];
   function updateCottage(i,visible) {
     if(levels[i] && !levels[i].builder)return levels[i];
-    const now=Date.now(),status=cottageLevel(residents[i],now);
-    levels[i]=status;
-    const {level,builder,progress}=status;
-    if(visible && builder?.buildUntil===0){
-      builder.buildUntil=now+buildTime;
+    const now=Date.now();
+    if(visible && residents[i].some(p=>p.buildUntil===0)){
+      startBuilds(residents[i],now);
       store();
     }
+    const status=cottageLevel(residents[i],now);
+    levels[i]=status;
+    const {level,builder,progress}=status;
     const sign=signs[i],label=sign.querySelector('b');
     const text=builder?'Building '+(level+1)+' · ':level?'Level '+level+' · ':'';
     if(label.textContent!==text){
@@ -501,32 +504,60 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   const bedroom=root.querySelector('.bedroom');
   const outside=bedroom.querySelector('[data-outside]');
   const roomText=bedroom.querySelector('p');
-  const bedButtons=[...bedroom.querySelectorAll('[data-bed]')];
-  let house,beds,visitor;
+  const bedRow=bedroom.querySelector('.beds');
+  const roomBuild=bedroom.querySelector('.roomBuild');
+  let house,beds,visitor,roomLevel;
   function updateBeds() {
-    for(const bed of beds){
-      const {button,kind}=bed;
-      const pet=state.pets.find(p=>p.kind===kind);
+    const {level,builder,progress,remaining}=updateCottage(house,true);
+    if(roomLevel<level && !visitor)
+      roomText.textContent=level>1?beds[level-1].pet.name+'’s bed is ready!':'The porch and garden are ready!';
+    roomLevel=level;
+    roomBuild.hidden=!builder;
+    if(builder){
+      const seconds=Math.ceil(remaining/1000);
+      roomBuild.textContent='Level '+(level+1)+' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+      roomBuild.style.setProperty('--built',Math.floor(progress*100)+'%');
+    }
+    for(const [i,bed] of beds.entries()){
+      const {button,pet}=bed;
+      // The starter bed is always available. Each later arrival can
+      // sleep in their own quilt while the frame is being put together.
+      bed.progress=i<Math.max(1,level)?1:pet===builder?progress:0;
+      const ready=bed.progress===1;
+      button.toggleAttribute('data-bed',ready);
+      button.toggleAttribute('data-bedroll',!ready);
       bed.inside=!!pet && pet===visitor;
       bed.sleeping=!!pet && inBed(pet);
       button.disabled=!pet || pet.away;
       button.classList.toggle('occupied',bed.sleeping);
-      button.querySelector('span').textContent=pet?.name ?? 'Unhatched';
-      button.querySelector('small').textContent=!pet?'Empty bed':pet.away?'At home':
+      button.querySelector('span').textContent=pet?.name ?? 'First bed';
+      button.querySelector('small').textContent=!pet?'Unhatched':pet.away?'At home':
         pet.sleep?(bed.sleeping?'💤 Wake up':'Wake outside'):bed.inside?'Tuck in':'Walk in';
     }
   }
   function openBedroom(index,guest) {
     house=index;
     visitor=guest;
+    roomLevel=undefined;
     hint.textContent='';
     root.classList.add('atBedroom');
     bedroom.hidden=false;
     const family=homes[index];
     bedroom.querySelector('h2').textContent=family.icon+' '+family.name;
-    beds=family.kinds.map((kind,i)=>({kind,...meadowAppearance(kind),button:bedButtons[i]}));
+    const owners=residents[index];
+    beds=(owners.length?owners:[null]).map((pet,i)=>{
+      const kind=pet?.kind ?? family.kinds[0];
+      const button=document.createElement('button');
+      button.innerHTML='<span></span><small></small>';
+      button.onclick=()=>useBed(i);
+      return {kind,pet,button,...meadowAppearance(kind)};
+    });
+    bedRow.replaceChildren(...beds.map(bed=>bed.button));
     updateBeds();
-    roomText.textContent=guest?'Tap '+guest.name+'’s bed to tuck them in.':'Choose a bed or open Family to meet everyone.';
+    roomText.textContent=guest?'Tap '+guest.name+' to tuck them in.':
+      !owners.length?'Hatch a family member to fill the first bed.':
+      beds.some(b=>b.progress<1)?'Sleeping bags are ready to use while we build.':
+      'Choose a bed or open Family to meet everyone.';
     scene.bedroom(index,beds);
     outside.focus({preventScroll:true});
   }
@@ -572,7 +603,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     closeBedroom();
     openCottages(house);
   };
-  bedButtons.forEach((button,i)=>button.onclick=()=>{
+  function useBed(i) {
     const index=cast.findIndex(m=>m.pet?.kind===beds[i].kind);
     if(index<0)return;
     const pet=cast[index].pet;
@@ -582,7 +613,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       wakeFriend(index);
       scene.select(index);
     } else goHome(index,false);
-  });
+  }
 
   const spend=energyClock();
   function tick(){
@@ -593,6 +624,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     if(waking.length){
       waking.forEach(m=>wake(m.pet));
       sleepChanged(waking.map(m=>m.name).join(', ')+' woke up!');
+    }
+    if(!bedroom.hidden && !roomBuild.hidden){
+      updateBeds();
+      scene.repaint();
     }
     if(!scene.free || profile.active || watching || !bedroom.hidden)return;
     if(spend(cast[selected].pet)){
@@ -833,8 +868,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     if(exit && e.detail && exit===sceneryExit(e.target))exit();
   },{signal});
   // Change the version when the interface between World and the cached
-  // renderer changes. Version 13 adds cottage upgrades.
-  import('./meadow.min.js?v=13').then(({start})=>{
+  // renderer changes. Version 14 adds growing bedrooms.
+  import('./meadow.min.js?v=14').then(({start})=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
       startAtPiano:startAt==='piano',atPiano,openPiano,fitKeys,

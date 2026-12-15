@@ -55,7 +55,7 @@ export function cottageShapes(round) {
 
 export function ornaments({round,leaf,star,box,ring}) {
   const {rainbow,jewel,flameCharm,crescent,cloud}=cottageShapes(round);
-  return function decorate(add,{motif,roof,trim},side) {
+  return function decorate(add,{motif,roof,trim},side,tableX) {
     const x=side*2.77,y=3.35,z=-2.22;
     // The central ornament hangs between two smaller charms.
     for(const j of [-1,0,1]) {
@@ -81,7 +81,7 @@ export function ornaments({round,leaf,star,box,ring}) {
       else add(star,j===1?trim:cream,u,v,z,.19,.19,.19,side*.28);
     }
     // A smaller companion sits on each bedside table.
-    const lamp=side*4.87;
+    const lamp=side*tableX;
     switch(motif){
       case 'sprout':
         for(let i=0;i<8;i++){
