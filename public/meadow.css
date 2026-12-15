@@ -11,7 +11,10 @@
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
 /* Keep the canvas sized for its first frame and leave Home and pairing available. */
 #meadow .meadowLoading ~ :not(.meadowBar,[role=status]) {visibility:hidden}
-#meadow .meadowLoading ~ [role=status]:not(:empty) {bottom:var(--gap);max-width:94%}
+/* The trail controls are hidden during loading, so ignore their side offsets. */
+#meadow .meadowLoading ~ [role=status]:not(:empty) {
+  bottom:var(--gap);inset-inline:0;margin-inline:auto;transform:none;max-width:94%
+}
 #meadow .meadowLoading ~ .meadowBar > :not(#worldHome,#connect) {display:none}
 .meadowLoading {position:absolute;inset:0;display:grid;place-content:center;justify-items:center;
   background:url(menu/hills.svg) center bottom/100% min(42%,58vw) no-repeat,
