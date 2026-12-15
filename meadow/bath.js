@@ -24,7 +24,7 @@ export function cleaningStation(scene,kit,act) {
   const stars=Array.from({length:8},()=>part(root,sparkle,0xffe52d,0,0,0,1));
   const dot=new T.Object3D(),pos=new T.Vector3(),rotation=new T.Quaternion();
   const target=new T.Box3(new T.Vector3(x-3.67,y,z-3.4),new T.Vector3(x+3.67,y+5.6,z+2));
-  const seat={x,d:z-trail(x),seated:true,seatHeight:y+.414*size,size:1.33*size,hop:0,time:0,look:1};
+  const seat={x,d:z-trail(x),bathing:true,seated:true,seatHeight:y+.414*size,size:1.33*size,hop:0,time:0,look:1};
   // Intersect the pointer with the prop's own plane. Distances below use
   // pad units, so dragging works at any zoom, aspect ratio and pixel ratio.
   const point=new T.Vector3();
