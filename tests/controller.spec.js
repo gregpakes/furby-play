@@ -2455,8 +2455,8 @@ test('Movie Theatre previews clips on demand, retries and closes on navigation',
   await page.getByRole('button',{name:'Movie Theatre'}).tap();
   const panel=page.getByRole('region',{name:'Movie Theatre'});
   await expect(panel).toContainText('Video only');
-  await expect(panel.locator('.filmShelf option')).toHaveCount(12);
-  await expect(panel.locator('.filmShelf span')).toHaveText('1 / 12');
+  await expect(panel.locator('.filmShelf option')).toHaveCount(18);
+  await expect(panel.locator('.filmShelf span')).toHaveText('1 / 22');
   await expect(panel.locator('.posters button')).toHaveCount(3);
   expect(await page.evaluate(()=>moviesRequested)).toEqual([]);
   await page.evaluate(()=>{window.movieOffline=true;});
@@ -2477,6 +2477,44 @@ test('Movie Theatre previews clips on demand, retries and closes on navigation',
   await page.evaluate(()=>{location.hash='';});
   await expect(panel).toBeHidden();
   await expect(page.locator('video')).toHaveCount(0);
+});
+
+test('new clips keep video-only playback silent on the toy and use the original index on a partial shelf',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await mockMovies(page);
+  await page.locator('#primary [data-page=entertainment]').tap();
+  await page.getByRole('button',{name:'Movie Theatre'}).tap();
+  await page.clock.runFor(100);
+  await sendPackReply(page,[114,0,0,0,3,0,0,0,1]);
+  await sendPackReply(page,[115,0,...new TextEncoder().encode('TU011090'),12,134,206,42,59,36,1]);
+  await sendPackReply(page,[115,1,...new TextEncoder().encode('TU022120'),6,237,46,253,175,180,232]);
+  const shelf=page.locator('.filmShelf select');
+  await expect(shelf).toHaveValue('TU011090');
+  await shelf.selectOption('new');
+  await expect(page.locator('.filmShelf span')).toHaveText('1 / 11');
+  await expect(page.locator('[data-film=boyweightlifter]')).toHaveClass(/withToy/);
+  await shelf.selectOption('video-only');
+  await expect(page.locator('.filmShelf span')).toHaveText('1 / 8');
+  await expect(page.locator('.posters .withToy')).toHaveCount(0);
+  expect(await page.evaluate(()=>moviesRequested)).toEqual([]);
+  await page.getByRole('button',{name:'Play Believer · video only'}).tap();
+  const player=page.locator('#cinema video');
+  const finish=async()=>{
+    await player.evaluate(v=>v.dispatchEvent(new Event('ended')));
+    await page.clock.runFor(100);
+  };
+  await player.evaluate(v=>{v.currentTime=0.61;});
+  await page.clock.runFor(100);
+  await finish();
+  const actions=()=>page.evaluate(()=>calls.writes.filter(b=>[19,80,96,97].includes(b[0])));
+  expect(await actions()).toEqual([]);
+  await shelf.selectOption('TU011090');
+  await page.getByRole('button',{name:'Play Boy Weightlifter with Furby'}).tap();
+  await player.evaluate(v=>{v.currentTime=1.45;});
+  await page.clock.runFor(100);
+  await finish();
+  expect(await actions()).toEqual([[19,0,75,0,3,2],[19,0,75,0,3,6]]);
 });
 
 test('switching Entertainment tabs cancels songs, pending movies and playback',async({page})=>{
@@ -2615,7 +2653,7 @@ test('Furby packs keeps the reading position through automatic Bluetooth retries
   await page.clock.runFor(3200);
   expect(await page.evaluate(()=>calls.connects.length)).toBeGreaterThanOrEqual(3);
   await expect(panel.locator('#packConnect')).toHaveText('Cancel');
-  await expect(panel.locator('article:visible')).toHaveCount(27);
+  await expect(panel.locator('article:visible')).toHaveCount(23);
   expect(await body.evaluate(el=>el.scrollTop)).toBe(1200);
   await panel.locator('#packConnect').tap();
   await expect(panel.locator('#packConnect')).toHaveText('Reconnect');
@@ -2673,6 +2711,8 @@ test('World Movie Theatre previews packs, pairs, confirms sending and returns to
   await page.locator('#worldMenuButton').tap();
   await page.locator('[data-shortcut=movies]').tap();
   const shelf=page.locator('.filmShelf select');
+  await shelf.selectOption({label:'31 new clips'});
+  await expect(page.locator('[data-film=believer]')).toBeVisible();
   await shelf.selectOption('TU022140');
   await page.getByRole('button',{name:'Furby packs'}).tap();
   const panel=page.locator('#theatre');
@@ -2683,15 +2723,17 @@ test('World Movie Theatre previews packs, pairs, confirms sending and returns to
   const filter=panel.getByRole('combobox');
   const visible=panel.locator('article:visible');
   await filter.selectOption('toy');
-  await expect(visible).toHaveCount(27);
+  await expect(visible).toHaveCount(23);
+  await filter.selectOption('video');
+  await expect(visible).toHaveCount(15);
   await search.fill('nunchucks');
   await expect(visible).toHaveCount(1);
   await expect(visible).toContainText('TU002560');
   await expect(visible).toContainText('1236 kB');
-  await expect(visible).toContainText('Reactions only');
+  await expect(visible).toContainText('With video');
   await search.fill('');
-  await filter.selectOption('video');
-  await expect(visible).toHaveCount(11);
+  await expect(panel.locator('[data-pack=TU011100]')).toContainText('With video · Boy Weightlifter · Pommel Mushroom');
+  await expect(panel.locator('[data-pack=TU011100]')).toContainText('Reactions only · Make Some Noise · Starving');
   await filter.selectOption('');
   await expect(cards.locator('button')).toHaveCount(0);
   expect(await page.evaluate(()=>calls.picks)).toBe(0);

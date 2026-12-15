@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section><img src="menu/movies.webp" loading="lazy" alt="">
+    <div><h4>31 more clips at the Movie Theatre</h4>
+      In <b>World → Movie Theatre</b>, choose <b>31 new clips</b> to watch all the new arrivals.
+      A <b>♪</b> marks clips your connected Furby can join in with, and <b>Video only</b> plays without toy reactions.
+    </div>
+  </section>
   <section>${petArt(2)}
     <div><h4>Music all along the trail</h4>
       Tap <b>World</b> in Preview to hear the background tune change as you explore, even at <b>Lily Pond</b>. Tap the speaker at the bottom left to mute the music and sound effects or turn them back on.

@@ -40,9 +40,42 @@ const media = {
   ucanttouchthis:[30,'k9LQAzAInGlvwv84nist/j7cGQU3lw67wUgnahTr6cI='],
 };
 
-// One row per pack in sub-index order. Use only unambiguous English
-// sequences with matching timings across catalogues. followMovie handles
-// the final 99.9 event on ended, so only in-video times are listed here.
+const recovered = {
+  attention:[31,'FAlTDO5dkNMv5/26jC1rjdp1rm7cp0NmUjloD2MMg1M='],
+  believer:[30,'2QmAyF2hIl1aU2LWS464Qfryy/lZwvvqYcdIzqJp7hc='],
+  boyweightlifter:[26,'c0IaWkLH1NLNZ7phBcHOPoJhoMU8TBfd7RuSbLw3bik='],
+  breakdancecorgi:[34,'5kodbUaEhgDeBZs5YWlcxJvpnxxUSca9gZ+r59Og+lU='],
+  catlaser:[39,'owFPMwvzWpETalV2WDkZiVriiLnZOTJLtaCHezfUOv8='],
+  cattakesbath:[31,'X4q4IVHFwKdgWkj28u1eDATkDvI67GnSaGpgiVwyqZs='],
+  chickenvideo:[35,'DpaI6Yyh8wtZ9J0N1E+fKLuXIkof7XjqOOaZib0DOCU='],
+  dontmind:[29,'8euZc9h3RFwcfn53sPL/zrMiT+CjDuI3RvcBXtQyDkY='],
+  fishing:[42,'t+Hmfexe6rJCzcGx2qc5m034LrUZxfqCdfyDpgt93T0='],
+  ghost:[40,'ORCZnMbfQJf7jBZ9WWTrNRaa8VfQIBJjdcC5Dn7t2BM='],
+  holiday:[30,'f7D/rkLnWMVC30FDqr448ATTYt7TRf2ijgy8QriiXDA='],
+  jump:[30,'QLf4StRmEZZvf8tOWyLNAEL6J2R2fqwvW1VmaytWxbM='],
+  kidzbop:[32,'l2VulWb34s2qRw8nd0aXAcof73rOEQxLbW4k0XdUHzQ='],
+  lifeoftheparty:[30,'/s2ZcH0jTxU8h7lgONDNQ8PI0byNzxpRJYOb6pyc2Ow='],
+  merfurb:[38,'o7GIvIigcfujOZrROlkLmgvkr4ywAYYtpTFS64elHGI='],
+  metafurb:[48,'sn2j2wnqw8xYUnB8Bxg4Ges9vHh2Bly10eiV/6/NuFk='],
+  mlpvalentine:[41,'+I/DKBGMnDadOjKmTGH/++FAGFGK7JqAm7E+UlLifkA='],
+  myhouse:[30,'LpeGx3QPDUCdaAF14lqLmhjqmreRSzSB4nKX8kmGPs8='],
+  mylittlepony:[41,'ExAUU1KawEj2kFZdpbdSF/DQaa6lDO1whUBOaqsh6Dg='],
+  naturedoc:[38,'a9rRUS+CJgl39+FjQ0QgRQECvEq26Vv0CE76Tlsobfo='],
+  nunchucks:[41,'KZHk2QhqA3SZfursfJPCfd4Q0g4YjeB/k2ZWRYgq1ro='],
+  pommelmushroom:[28,'F/b4vzQRdf+stYzZDw4kE4FFKFLvOL3mOMlOW0TVGDM='],
+  riptide:[30,'Yr827eRJKbm6puA1Bzs9oBNzGplP50spFoF9RkOu/50='],
+  saysomething:[31,'StvuR7HBJOVpqR9MeRwbC9OhaalwCLWLZqgnTGgg0B8='],
+  slowmotion:[33,'+GuOZKEJadmEq4JE59p2EdCIWLYVcTfczrWoeQJPrfs='],
+  starving:[32,'OOUFERQFDI+GVNJGFdbRkl4fqOh864ICzCRYZgaZd18='],
+  trex:[45,'jppPzYt/s/X9637irJ8q7l5tYKYqF8yxIzxXHt+cQWQ='],
+  unsteady:[33,'VDO6Wl0NWdMkJhcvXV09pD4Ku6b+cfPNgQLh/4p07OA='],
+  wakemeup:[32,'W6CDs9jyzbiL5V/D+rK+kwZHGQitPBEFNBClWm0h/ok='],
+  wedonttalkanymore:[30,'uQ6jwHPe6KdAiGYxGH+yYVh0YXetRb+q9jdPW34iHWc='],
+  yourbirthday:[30,'psU721CQ6ukiHMBDlc0QVlZFCy2oeaZ14LDX8Opi//c='],
+};
+
+// Only include pack/clip pairs whose English events agree. The final
+// waitForEnd event is handled by followMovie, including the older 0 marker.
 const schedules = {
   TU011010:[
     ['grandmadrummer',[1.02,10.97,15.94,21.18]],
@@ -121,20 +154,58 @@ const schedules = {
     ['superfurb',[1.11,16.36,27.67,37.89]],
     ['doghand',[0.93,13.71,18.32,28.28]],
   ],
+  // These three packs have other clips with conflicting schedules.
+  TU011090:[
+    ['catplayssoccergoalie',[1.77,7.86,14.16,19.67]],
+    ['wedonttalkanymore',[0.6,9.9]],
+    ['boyweightlifter',[1.43,5.33,11.63,19.93]],
+    ['makesomenoise',[0.6,14.1]],
+  ],
+  TU011100:[
+    ['boyweightlifter',[1.43,5.33,11.63,19.93]],
+    ['pommelmushroom',[4.5,10.3,17.7,25.5]],
+  ],
+  TU013390:[
+    ['jump',[1.39,19.9]],
+    ['gangnamstyle',[0.5,16.4]],
+    ['mlpvalentine',[3.99,21.53,30.44,34.77]],
+  ],
+  // toydlcweek005 uses toy sub-indices 2–4. reactionFor maps these.
+  TU002560:[
+    ['nunchucks',[0.4,14.4,26.2,33.5]],
+    ['cattakesbath',[0.9,12.4,19.7,25.4]],
+    ['myhouse',[0,11.35]],
+  ],
 };
 
-export const programmes = new Map();
+const fileFor = title=>title.toLowerCase().replace(/[^a-z]/g,'');
 const titles = new Map();
+for (const {clips} of packs.values()) {
+  for (const [title] of clips) titles.set(fileFor(title),title);
+}
+
+const library = new Map();
+function movieFor(file) {
+  if (!library.has(file)) {
+    const [seconds,hash] = media[file] || recovered[file];
+    library.set(file,{file,seconds,hash,title:titles.get(file),tracks:new Map()});
+  }
+  return library.get(file);
+}
+
+export const programmes = new Map();
 for (const [id,schedule] of Object.entries(schedules)) {
-  programmes.set(id,schedule.map(([file,cues],index)=>{
-    if (!titles.has(file)) {
-      const [seconds,hash] = media[file];
-      const [title] = packs.get(id).clips[index];
-      titles.set(file,{file,seconds,hash,title,tracks:new Map()});
-    }
-    const movie = titles.get(file);
+  const {clips} = packs.get(id);
+  programmes.set(id,schedule.map(([file,cues])=>{
+    const movie = movieFor(file);
+    // The position on a partial shelf is independent of the toy's clip index.
+    const index = clips.findIndex(([title])=>title===movie.title);
     movie.tracks.set(id,{index,cues});
     return movie;
   }));
 }
-export const movies = [...titles.values()];
+
+// Register every recovered file, even if no pack can safely follow it.
+export const newMovies = Object.keys(recovered).map(movieFor);
+export const movies = [...library.values()];
+export const videoOnly = movies.filter(movie=>!movie.tracks.size);

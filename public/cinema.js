@@ -1,6 +1,6 @@
 import { friends } from './progress.js';
 import { crests } from './art.js';
-import { programmes, movies } from './movie-library.js';
+import { programmes, movies, newMovies, videoOnly } from './movie-library.js';
 
 const archive = 'https://raw.githubusercontent.com/Furby-ReConnect/Furby-Connect-World-CDN/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/';
 // Use media time so loading and buffering don't advance the performance.
@@ -119,7 +119,10 @@ export function cinema(connection,gardenFriends) {
   const installed = new Set();
   let page=0, lastButton;
   let browsing = false;
+  const shelves = new Map([['',movies],['new',newMovies],['video-only',videoOnly],...programmes]);
   shelf.add(new Option('All '+movies.length+' clips',''));
+  shelf.add(new Option(newMovies.length+' new clips','new'));
+  shelf.add(new Option('Video only · '+videoOnly.length+' clips','video-only'));
   for (const [id,films] of programmes)
     shelf.add(new Option(id+' · '+films[0].title,id));
   find('.danceFloor').innerHTML = floorTiles();
@@ -158,7 +161,7 @@ export function cinema(connection,gardenFriends) {
   }
 
   function showPage(number) {
-    const list = programmes.get(shelf.value) || movies;
+    const list = shelves.get(shelf.value) || movies;
     const pages = Math.ceil(list.length/3);
     page = number;
     find('.prevFilm').disabled = page===0;
@@ -175,7 +178,7 @@ export function cinema(connection,gardenFriends) {
         button.title = 'Switch to '+target;
       }
       button.classList.toggle('withToy',joins);
-      button.setAttribute('aria-label','Play '+movie.title+(joins?' with Furby':'')+
+      button.setAttribute('aria-label','Play '+movie.title+(joins?' with Furby':!movie.tracks.size?' · video only':'')+
         (joins && target!==activePack?' · switch to '+target:''));
       button.innerHTML = `<span><svg aria-hidden="true"><use href="posters.svg#${movie.file}"/></svg><small>0:${movie.seconds}</small></span>${movie.title}`;
       button.onclick = ()=>play(movie,button);
@@ -269,7 +272,7 @@ export function cinema(connection,gardenFriends) {
     if (task.signal.aborted || room.hidden) return;
     // The download can finish before the slot scan. Wait for its verdict
     // before choosing the track, including clips with a cue at time zero.
-    if (checking) {
+    if (checking && movie.tracks.size) {
       loading.textContent = 'Checking Furby’s reactions…';
       await checking;
       if (task.signal.aborted || room.hidden) return;
