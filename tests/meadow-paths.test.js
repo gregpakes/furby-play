@@ -73,7 +73,7 @@ test('near and distant doorways stay in view throughout the climb on a phone',()
   }
 });
 
-test('the orchard looks across three distinct slopes and the trail drops into the grove',()=>{
+test('the orchard spans three slopes and the trail dips gently through the grove',()=>{
   const camera=new PerspectiveCamera(33,900/480,.1,220);
   const frame=x=>frameTrail(camera,x,cameraDepth(camera.aspect,'wide'),0);
   function project(x,d=0) {
@@ -93,5 +93,14 @@ test('the orchard looks across three distinct slopes and the trail drops into th
   assert.ok(landing(eggX).y-landing(cannonX).y>.4);
   frame(groveX);
   const valley=project(19.9);
-  for(const x of [12,26])assert.ok(project(x).y-valley.y>.28);
+  // Measure the clearing in screen space. A steep approach combined with
+  // a sharp bend used to turn the walk between mushrooms into a V.
+  for(const x of [12,26]){
+    const drop=(project(x).y-valley.y)/2;
+    assert.ok(drop>.07 && drop<.18);
+  }
+  for(let x=12;x<26;x+=.25){
+    const a=project(x),b=project(x+.25);
+    assert.ok(Math.abs(b.y-a.y)<.5*(b.x-a.x)*camera.aspect);
+  }
 });

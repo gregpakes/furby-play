@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {groundTexture} from './landscape.js';
-import {millX, ridgeX, toiletX, clubSites, clubDepth, cottages, doorstep, caps, tree, treeDepth,
+import {millX, bathX, ridgeX, toiletX, clubSites, clubDepth, cottages, doorstep, caps, tree, treeDepth,
   clamp, paths, plots, pathWidth, trail, level, terrain, shore} from './trail.js';
 
 const {smoothstep}=T.MathUtils;
@@ -39,7 +39,7 @@ export function ground(scene,trunks,map=groundTexture()) {
     ...cottages.map(x=>[x,trail(x)+doorstep(x)-1.35,2.04,1.68,.62]),
     ...trunks.map(x=>[x,trail(x)+(x===tree?treeDepth:-10.64)+.3,2,1.7,.55]),
     ...caps.map(x=>[x,trail(x)-.35,.8,.73,.61]),
-    ...['fishing','tree','gems','bloom'].map(id=>{
+    ...['tree','gems','bloom'].map(id=>{
       const x=clubSites[id];
       return [x,trail(x)-clubDepth(id)+.48,2,1.56,.69];
     })
@@ -54,7 +54,7 @@ export function ground(scene,trunks,map=groundTexture()) {
       for(let col=0;col<=columns;col++){
         const x=cx+position.getX(col),centre=trail(x),elevation=level(x),width=pathWidth(x);
         const gold=smoothstep(-x,-millX-13,-millX)*.64;
-        const blue=smoothstep(x,77,90)*.72;
+        const blue=smoothstep(x,bathX-13,bathX)*.72;
         const approaches=nearby.filter(path=>Math.abs(path.x-x)<6);
         for(let row=0;row<depths.length;row++){
           const i=col+(columns+1)*row,d=depths[row],z=centre+d;
@@ -80,7 +80,8 @@ export function ground(scene,trunks,map=groundTexture()) {
           color.lerp(blush?peach:bank,road*(.27*clamp(-edge*1.6,0,1)+.49*fork));
           color.g*=1-.17*road*clamp(1+edge*2.74,0,1);
           color.b*=1-.28*road*clamp(1+edge*1.51,0,1);
-          color.lerp(bank,clamp(1.6-Math.abs(shore(x,z)-1.2)*8,0,1));
+          const coast=shore(x,z);
+          if(coast<1.6)color.lerp(bank,1-smoothstep(coast,1.1,1.42));
           const stripe=Math.floor(x*1.73+speckle*.12);
           let brightness=1-road*(.034+.035*Math.sin(stripe*32.1))-.16*clamp(1-Math.abs(edge)*4,0,1);
           for(const patch of shadows){

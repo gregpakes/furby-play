@@ -62,10 +62,10 @@ function harbour({base,open,wings,crown,kit,move}){
     p.bezierCurveTo(-.67,1.36,-1.2,.41,-2.1,.21);
   });
   function pier(add,x,w){
-    add(box,walnut,x,-.405,0,w,1.26,2.96);
+    add(box,walnut,x,.04,0,w,.23,3.22);
     for(let i=0;i<6;i++)add(box,i%2?cedar:0xe68638,x,.22,-1.05+i*.52,w,.18,.5);
     add(box,walnut,x,.04,1.74,w,.21,.18);
-    for(const s of sides)add(drum,cedar,x+s*(w/2-.21),-.36,1.61,.138,.96,.138);
+    for(const s of sides)for(const z of [-1.32,1.61])add(drum,cedar,x+s*(w/2-.21),-.42,z,.148,1.13,.148);
   }
   function post(add,x){
     add(drum,walnut,x,.02,1.64,.135,1.38,.135);
@@ -93,10 +93,6 @@ function harbour({base,open,wings,crown,kit,move}){
     }
     for(let j=0;j<3;j++){
       add(box,0x984129,-.277+j*.277,.907,1.684,.024,1.115,.019);
-    }
-    for(let i=0;i<4;i++){
-      add(box,walnut,0,-.01-i*.16,1.98+i*.27,1.56,.55,.37);
-      add(box,0xf39845,0,.26-i*.16,2+i*.27,1.61,.09,.36);
     }
     // Double eaves, a cream bargeboard and a raised ridge over the gable.
     add(gable,walnut,0,2.11,.01,1.02,1,3.08);

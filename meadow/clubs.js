@@ -1,3 +1,4 @@
+import {dock} from './lake.js';
 import {clubModels} from './club-models.js';
 import {starShower} from './star-shower.js';
 import * as T from 'three';
@@ -62,7 +63,10 @@ function present(kit,add){
 export function clubs(scene,kit,levels) {
   const sites={},buildClub=clubModels(kit),models=[];
   for(const [id,x] of Object.entries(clubSites)) {
-    const z=trail(x)-clubDepth(id),root=kit.group(scene,x,terrain(x,z),z);
+    const z=trail(x)-clubDepth(id);
+    // The hut's timber floor meets the pier over the water.
+    const y=id==='fishing'?dock.y-.31:terrain(x,z);
+    const root=kit.group(scene,x,y,z);
     root.name=id;
     const gift=kit.group(root,0,1.3,Object.hasOwn(levels,id)?2.8:2.4);
     gift.visible=false;

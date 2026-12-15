@@ -1,3 +1,6 @@
+import {pond, water, dock, hut, dockTurns, onDock, shore, swimDepth} from './lake.js';
+export {pond, water, shore};
+
 // Metres along the meadow, vertical height and depth relative to the path.
 // Rendering, picking and the fixed-step simulation share these surfaces.
 export const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -7,18 +10,37 @@ function fold(x,centre,radius) {
   const t=(x-centre)/radius;
   return Math.abs(t)>=1?0:(1-t*t)**2;
 }
-const extraTrail=30;
+const extraTrail=30, extraLake=32;
+const smooth=t=>t*t*(3-2*t);
+// Absorb the extra length over the flat boardwalk. Keep each stop on the
+// far shore on its own part of the hills and camera curve.
+export const millX=-47-extraTrail, theatreX=-24-extraTrail, groveX=17.5, toiletX=49+extraLake;
+export const routeX=x=>x-extraLake*smooth(clamp((x-dock.left)/(toiletX-dock.left),0,1));
+function crossing(x){
+  return smooth(clamp(Math.min((x-dock.left)/10.5+1,(dock.right-x)/8.4+1),0,1));
+}
 export const trail=x=>{
-  const bend=x+extraTrail*clamp((-x-6)/(12+extraTrail),0,1);
+  if(x>=dock.left && x<=dock.right)return dock.z;
+  const u=routeX(x);
+  const bend=u+extraTrail*clamp((-x-6)/(12+extraTrail),0,1);
   const turns=-2.1*fold(x,-83,7)+2.8*fold(x,-68,9)-3.1*fold(x,-43,9)+3.7*fold(x,-24,10)
-    -2.6*fold(x,14,5.2)+2.14*fold(x,20,7)+3.4*fold(x,65,10)-2.28*fold(x,80,8);
-  return 3.08*Math.sin(Math.PI*bend/20)+.82*Math.sin(.39*bend)+turns;
+    -1.36*fold(x,12.5,7)+1.08*fold(x,22.5,9)-3.1*fold(x,65,10)
+    +3.4*fold(u,65,10)-2.28*fold(u,80,8);
+  const z=3.08*Math.sin(Math.PI*bend/20)+.82*Math.sin(.39*bend)+turns;
+  return z+(dock.z-z)*crossing(x);
 };
-export const level=x=>.36*Math.sin(x*.25)+.16*Math.cos(x*.53)
+// Leave a gentle grade through the spring mushrooms. The bend towards
+// the camera already lowers the middle of the clearing on screen.
+const grade=x=>.36*Math.sin(x*.25)+.16*Math.cos(x*.53)
   +1.64*fold(x,-86,9)-.61*fold(x,-73,6)+1.4*fold(x,-62,10)-.63*fold(x,-47,7)+1.25*fold(x,-38,9)-.75*fold(x,-22,7)
-  +1.04*fold(x,-10,4.1)+1.14*fold(x,14,5.2)-.55*fold(x,20,6)+.9*fold(x,28,6)
-  +1.08*fold(x,57,8)-.67*fold(x,65,6)+1.34*fold(x,79,8);
-export const millX=-47-extraTrail, theatreX=-24-extraTrail, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, eggX=76.5, bathX=90, ridgeX=110;
+  +.56*fold(x,-10.8,6)+.5*fold(x,14,7)-.1*fold(x,20,7)+.3*fold(x,28,7)
+  +.42*fold(x,56,9)-.29*fold(x,66,8)+.81*fold(x,79,8.5);
+export const level=x=>{
+  if(x>=dock.left && x<=dock.right)return dock.y;
+  const h=grade(routeX(x))+.83*fold(x,64,10)-.23*fold(x,74,7);
+  return h+(dock.y-h)*crossing(x);
+};
+export const cannonX=toiletX+19, eggX=cannonX+8.5, bathX=cannonX+22, ridgeX=bathX+20;
 export const millZ=trail(millX)-14.6, theatreZ=-6.46, theatreBase=.13;
 export const cannonZ=trail(cannonX)-6.7, eggZ=trail(eggX)-15.4;
 export const pianoX=ridgeX-9.05, pianoZ=trail(pianoX)-7.35, pianoYaw=.62;
@@ -31,10 +53,10 @@ export const tree=-3.45, treeDepth=-4.3;
 // Keep the supplies in reach of a drag from the trail. The club platforms
 // sit higher up, clear of the jetty and the neighbouring cottage gardens.
 const sites={
-  fishing:{x:31.7,depth:4.79,front:2.78},
+  fishing:{x:hut.x,depth:dock.z-hut.z,front:hut.front},
   flying:{x:-38,depth:14.5,front:1.6,bend:-2.28},
-  diving:{x:pond+6,depth:7.1,front:2.1},
-  dance:{x:55.3,depth:8.4,front:2.1,bend:.89},
+  diving:{x:54.4,depth:7.55,front:2.1},
+  dance:{x:toiletX+9.3,depth:8.4,front:2.1,bend:.89},
   tree:{x:tree-2,depth:5.7,front:.3},
   bloom:{x:8.95,depth:5.6,front:.3},
   gems:{x:-14.15,depth:4.4,front:.3}
@@ -46,9 +68,9 @@ export const gripHeight=2.03;
 // garden path around the trees, supply baskets and other buildings below.
 const gardens=[
   {x:2.6,end:-8.5,bend:.79,height:.72}, {x:-11,end:-17.5,bend:1.51,height:4.56},
-  {x:25,end:-8.4,bend:-.62,height:.86}, {x:millX+8,end:-8.7,bend:.78,height:.78},
-  {x:61,end:-13.6,bend:1.28,height:2.47}, {x:83.5,end:-8.4,bend:.76,height:.83},
-  {x:11.4,end:-14.7,bend:1.15,height:3.13}, {x:95.8,end:-14.8,bend:1.42,height:3.66}
+  {x:25.7,end:-8.8,bend:-.69,height:1.3}, {x:millX+8,end:-8.7,bend:.78,height:.78},
+  {x:cannonX-5.9,end:-13.6,bend:1.28,height:2.47}, {x:bathX-6.5,end:-8.4,bend:.76,height:.83},
+  {x:11.4,end:-14.7,bend:1.15,height:3.13}, {x:bathX+5.8,end:-14.8,bend:1.42,height:3.66}
 ];
 export const cottages=gardens.map(g=>g.x);
 const gardenAt=new Map(gardens.map(g=>[g.x,g]));
@@ -94,8 +116,7 @@ function entrance(x) {
     return [centre(d),d];
   });
 }
-export const water=-.35;
-export const shore=(x,z)=>Math.hypot((x-pond)/4.35,(z+1)/2.85);
+
 // Each shelf is level under the footprint, then eases into the hillside.
 // The footprint also determines the patch of shade and planting around it.
 export const plots=[
@@ -113,21 +134,25 @@ export const plots=[
   [clubSites.dance,trail(clubSites.dance)-sites.dance.depth,1.78,2.42,2.13],
   [clubSites.diving,trail(clubSites.diving)-sites.diving.depth,.36,2.42,1.88]
 ];
-const smooth=t=>t*t*(3-2*t);
 // The mesh samples many depths at each x. The renderer can supply the
 // same column values once, while picking and walks use the defaults.
 export const terrain=(x,z,depth=z-trail(x),elevation=level(x))=>{
   let h=elevation+.027*depth;
-  // Roll the verge towards the lens in drifts, leaving gaps down to the road.
+  // Fade out the trail height on the near bank so it does not repeat
+  // every dip in the path all the way to the camera.
   if(depth>=-2) {
-    const rim=smooth(clamp((depth-4.6)/4.6,0,1));
-    return shoreline(x,z,h+rim*(.44+.48*Math.sin(x*.46+z*.57)+.27*Math.cos(x*.82)));
+    if(depth>3.5){
+      const rim=smooth(clamp((depth-3.5)/5.5,0,1));
+      h+=rim*(.57+.42*Math.sin(x*.36+z*.37)+.23*Math.cos(x*.62)-.74*elevation);
+    }
+    return shoreline(x,z,h);
   }
   // An open valley behind the playable slopes leaves room for a more
   // distant ridge. Offset the crests so the two silhouettes cross.
   const bank=smooth(clamp((-depth-2)/12,0,1));
   const dip=smooth(clamp((-depth-13)/11,0,1));
-  const crest=2.13+1.54*Math.sin(x*.32+z*.22)+.78*Math.sin(x*.62-z*.24);
+  const u=routeX(x);
+  const crest=2.13+1.54*Math.sin(u*.32+z*.22)+.78*Math.sin(u*.62-z*.24);
   h+=bank*(crest+.73)-dip*(crest+2.8);
   // A second range runs transversely across the valley. Its shoulders
   // rise out of the dip and fall away again below the mountains.
@@ -155,8 +180,8 @@ export const terrain=(x,z,depth=z-trail(x),elevation=level(x))=>{
   }
   // The Toilet path runs across two banks. Give it a continuous, gentle
   // grade so its flagstones sit level across the width of the climb.
-  if(Math.abs(x-toiletX)<5 && depth> -16){
-    const verge=clamp((3.2-Math.abs(x-toiletPath(depth)))/1.75,0,1);
+  if(Math.abs(x-toiletX)<6.2 && depth> -16){
+    const verge=clamp((4.4-Math.abs(x-toiletPath(depth)))/2.95,0,1);
     const grade=smooth(clamp((-z-.2)/10.3,0,1));
     h+=(toiletBase*grade-h)*smooth(verge)*smooth(clamp((-depth-2)/2,0,1));
   }
@@ -166,23 +191,30 @@ export const terrain=(x,z,depth=z-trail(x),elevation=level(x))=>{
   return shoreline(x,z,h);
 };
 function shoreline(x,z,h){
-  return Math.abs(x-pond)>6?h:h+(-.94-h)*clamp((1.32-shore(x,z))/.53,0,1);
+  const dist=shore(x,z);
+  if(dist===Infinity)return h;
+  if(dist<.86)return water-.82;
+  // Keep the boardwalk flush with the path at both landings.
+  const landing=smooth(clamp((4-Math.abs(z-dock.z))/2,0,1));
+  const reach=clamp(1+Math.min(x-dock.left,dock.right-x)/1.9,0,1);
+  h+=(dock.y-.055-h)*landing*smooth(reach);
+  const beach=water-.82+1.4*smooth(clamp((dist-.86)/.28,0,1));
+  const fade=.48+.43*smooth(clamp((-z-7)/4,0,1));
+  return beach+(h-beach)*smooth(clamp((dist-1.14)/fade,0,1));
 }
-export const jetty=[pond+1.7,pond+6.8];
-export function deck(x) {
-  const t=(x-jetty[0])/(jetty[1]-jetty[0]);
-  return -.14-.09*t+.57*Math.sin(Math.PI*t);
-}
-export const pathFloor=(x,d)=>x>=jetty[0] && x<=jetty[1] && Math.abs(d)<=2.16?
-  deck(x):terrain(x,trail(x)+d);
+export const pathFloor=(x,d)=>onDock(x,d)?dock.y:terrain(x,trail(x)+d);
 // The trail opens into clearings between the groves. Keep feet, picking
 // and the painted edge on the same cross-section.
-export const pathWidth=x=>2.19+1.01*Math.cos(x*.29)**4+.43*Math.cos(x*.18+.2);
+export const pathWidth=x=>2.19+1.01*Math.cos(x*.29)**4+.43*Math.cos(x*.18+.2)-.47*fold(x,21.5,4.5);
 // Friends can leave the painted track on both sides. Bend the far edge
 // around solid scenery so they can still be picked up in the clearings.
 const obstacles=[...Object.values(clubSites).map(x=>[x,1.9]),[millX,4], [theatreX,7.6], [libraryX,4.3], [tree,2.3], [groveX,4.5], [pond,5.4], [cannonX,4], [eggX,3], [bathX,4.5], [pianoX,3.4], [ridgeX,6.7]];
 export function laneAt(x,d) {
-  if(x>=jetty[0] && x<=jetty[1])return clamp(d,-1.75,1.77);
+  if(x>=dock.left && x<=dock.right){
+    if(Math.abs(x-hut.x)<=hut.half)return clamp(d,hut.z+hut.front-dock.z,dock.half-.28);
+    if(x>hut.x+hut.half && x<dock.right-3.8)return clamp(d,-7,4.6);
+    return clamp(d,-1.34,1.34);
+  }
   let back=7.8;
   for(const [centre,radius] of obstacles) {
     back=Math.min(back,1.8+Math.max(0,Math.abs(x-centre)-radius)*1.7);
@@ -198,7 +230,7 @@ export const stops=[
   [eggX,'Egg Machine'],[bathX,'Cleaning Station'],[ridgeX,'Rainbow Ridge']
 ];
 export const orchardCap=5.2;
-export const caps=[millX+12,theatreX+13,libraryX+13,orchardCap,15.6,19.9,27.6,54,81,99,108];
+export const caps=[millX+12,theatreX+13,libraryX+13,orchardCap,15.6,19.9,27.6,65,toiletX+6,bathX-9,ridgeX-11,ridgeX-2];
 // Three springs carry a friend across the longer valley. Calculate takeoff
 // speed from the actual landing height, including the drop to the pond.
 const chain=new Map([[orchardCap,15.6],[15.6,27.6],[27.6,pond]]);
@@ -226,7 +258,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
   const p={x,d,y:floor(x,d),vx:0,vy:0,yaw,roll:0,
     action:'idle',stride:0,time:phase,look:0,squash:0,blink:0,wet:inPond(x,d),delighted:0,hop:0};
   let goal, wait=3+Math.sin(phase)*1.3, home=x, facing=p.yaw, spin=0, nextBlink=1.3+Math.sin(phase), hops=0;
-  let returnTo=null, wandering=false, lastCap, leftCap=false, waterTime=0;
+  let returnTo=null, wandering=false, lastCap, leftCap=false, waterTime=0, dive=0;
   // A routine can borrow a little more idle time, never a pending return
   // trip or an action requested by the player. Animation time stays local.
   let remaining=0;
@@ -275,7 +307,9 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
   function walk(x,d=0,kind='walk',done,automatic=false) {
     stopRoutine();
     returnTo=null;
+    if(kind==='swim' && onDock(x,d))d=swimDepth;
     goal={x:bounds(x),d:laneAt(x,d),kind,done,automatic};
+    if(d< -dock.half || p.d< -dock.half)goal.via=dockTurns(p,goal);
     if (kind!=='wander' && kind!=='aside') home=goal.x;
     wandering=kind==='bed' || kind==='wander' || kind==='aside' || kind==='join' || kind==='errand' || kind==='dance' || kind==='slide';
     if(p.action!=='walking')p.walkWeight=0;
@@ -397,14 +431,17 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
     spin=p.vx*.64;
     hops=0;
     lastCap=cap;
+    dive=0;
     leftCap=false;
     goal=null;
     if (cap!==undefined) {
       if (vx>0 && chain.has(cap)) {
         const to=chain.get(cap);
-        const rise=floor(to,p.d)+(to===pond?0:1.02)-p.y;
+        const rise=floor(to,to===pond?swimDepth:p.d)+(to===pond?0:1.02)-p.y;
         const duration=(p.vy+Math.sqrt(p.vy**2-50*rise))/25;
         p.vx=(to-p.x)/duration;
+        // The last spring carries the rider over the planks into open water.
+        if(to===pond)dive=(swimDepth-p.d)/duration;
       }
       p.delighted=1;
       p.squash=.28;
@@ -450,6 +487,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
       p.vy-=25*dt;
       p.y+=p.vy*dt;
       p.x+=p.vx*dt;
+      p.d+=dive*dt;
       if (bounds(p.x)!==p.x) { p.x=bounds(p.x); p.vx*=-.58; spin*=-.65; }
       p.roll-=spin*dt;
       const cap=springAt(p.x,p.d);
@@ -477,8 +515,12 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
         // Pass in front of mushrooms on the way to a different destination.
         const arriving=goal.kind==='arrive';
         const visit=goal.kind==='visit' || goal.kind==='rest' || goal.kind==='bed';
+        const waypoint=goal.via?.[0];
+        const target=waypoint||goal;
         const approach=visit && Math.abs(p.x-goal.x)>2.5;
-        let lane=goal.path?goal.d:laneAt(p.x,approach?0:goal.d);
+        let lane=goal.path || waypoint?target.d:laneAt(p.x,approach?0:target.d);
+        if(p.x>=dock.left && p.x<=dock.right && Math.abs(p.x-target.x)>2 &&
+            !onDock(target.x,target.d))lane=clamp(lane,-1.34,1.34);
         for (const cap of caps) {
           if (lane< -1.85 || (goal.kind==='spring' && goal.x===cap)) continue;
           const proximity=clamp(2.2-Math.abs(p.x-cap),0,1);
@@ -486,9 +528,9 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
         }
         // Aim a short stride ahead so the walker follows each bend of the
         // painted path instead of cutting straight across the hillside.
-        const hillside=arriving || (visit && !approach) || (goal.kind==='return' && gardenAt.has(goal.x));
+        const hillside=!waypoint && (arriving || (visit && !approach) || (goal.kind==='return' && gardenAt.has(goal.x)));
         const dz=hillside?clamp(lane-p.d,-.45,.45):lane-p.d;
-        const dx=(hillside?spur(goal.x,p.d+dz):goal.x)-p.x;
+        const dx=(hillside?spur(goal.x,p.d+dz):target.x)-p.x;
         const length=Math.hypot(dx,dz);
         // Cover distant stretches briskly, then take readable steps at
         // the landmark. Keep the gait legible even on a long crossing.
@@ -504,7 +546,9 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
           facing=Math.atan2(dx,dz+dx*(trail(p.x+.1)-trail(p.x-.1))*5);
           p.x+=dx*move/length;
           p.d+=dz*move/length;
-          advanceStride(p,move,dt,goal.path?.length?Infinity:length-move);
+          advanceStride(p,move,dt,waypoint || goal.path?.length?Infinity:length-move);
+        } else if (waypoint) {
+          goal.via.shift();
         } else if (goal.path?.length) {
           [goal.x,goal.d]=goal.path.shift();
         } else {
@@ -536,7 +580,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
         }
       } else if ((wait-=dt)<=0 && !quiet && !pairing) {
         if (returnTo===millX || returnTo===ridgeX) journey(returnTo,true,false);
-        else if (returnTo!==null) walk(returnTo,p.wet?3.35:1.52,'return');
+        else if (returnTo!==null) walk(returnTo,p.wet?1.22:1.52,'return');
         else walk(bounds(home+(random()-.5)*3.6),-3.9+random()*6.52,'wander');
       } else if (p.action==='eating' && wait<.1 && (quiet || returnTo===null)) rest();
       if (p.action!=='flying') {

@@ -28,7 +28,7 @@ export function valley(scene,art,{leaf,bud},random) {
   }
   const pick=values=>values[Math.floor(random()*values.length)];
   const stone=[0xff448e,0xae42ec,0x6440e6,0xff4973];
-  for(let i=0;i<13;i++){
+  for(let i=0;i<15;i++){
     const x=-125+21*i+random()*9;
     const height=12+random()*10;
     const rock=pick(stone);
@@ -45,7 +45,7 @@ export function valley(scene,art,{leaf,bud},random) {
   }
   const canopy=[0x12c59a,0x00ac8d,0x47bd77,0x76ce29];
   const roofs=[0xff6976,0xffab41,0xe83e89,0xff8641];
-  for(let i=0;i<32;i++){
+  for(let i=0;i<37;i++){
     const cx=-98+i*7.6+random()*4;
     if(i%3===1){
       // Distance cottages use only the silhouette, eaves and a round door.

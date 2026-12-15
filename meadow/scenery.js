@@ -1,8 +1,9 @@
 import * as T from 'three';
 import { trail, terrain, shore, pond, water, tree, clubSites, caps, libraryX, theatreX, pathWidth, paths, plots,
-  jetty, deck, millX, bathX, ridgeX, treeDepth, cottages, doorstep, toiletX } from './trail.js';
+  millX, cannonX, bathX, ridgeX, treeDepth, cottages, doorstep, toiletX } from './trail.js';
 import { valley } from './valley.js';
 import { ground, clearOfPaths } from './ground.js';
+import { lakeside } from './waterfront.js';
 import { pool } from './water.js';
 import { landscape } from './landscape.js';
 import { landmarks } from './landmarks.js';
@@ -35,7 +36,7 @@ export function scenery(world,shapes) {
   key.position.set(-42,75,56);
   key.castShadow=true;
   key.shadow.mapSize.set(2048,1024);
-  Object.assign(key.shadow.camera,{left:millX-7,right:106,top:58,bottom:-43,near:1,far:166});
+  Object.assign(key.shadow.camera,{left:millX-7,right:ridgeX-4,top:76,bottom:-43,near:1,far:196});
   key.shadow.normalBias=.042;
   key.shadow.bias=-.00031;
   key.shadow.radius=2.7;
@@ -46,8 +47,8 @@ export function scenery(world,shapes) {
 
   const lilacTree=millX-10,peachTree=millX+12;
   // Keep the foreground canopies clear of the cottage windows and paths.
-  const pinkTree=52.4;
-  const trunks=[tree,lilacTree,peachTree,5.9,29,pinkTree,72,103.7];
+  const pinkTree=toiletX+5.1;
+  const trunks=[tree,lilacTree,peachTree,5.9,28.5,60,69,pinkTree,cannonX+4,ridgeX-6.3];
   const left=millX-11, width=ridgeX-millX+22;
   const randomX=()=>left+width*rand();
   const sections=ground(scene,trunks);
@@ -129,8 +130,8 @@ export function scenery(world,shapes) {
       continue;
     }
     const colors=tx===peachTree || tx===pinkTree ? [0xff639b,0xff94ab,0xffc869] :
-      tx===29 || tx===lilacTree ? [0xb36ce1,0xff8ecb,0xffadcd] : [0x10be9a,0x82dd3b,0xd3ef49];
-    const height=tx===72?1.57:tx===5.9?1.88:3.1+.46*Math.cos(tx*2.7);
+      tx===28.5 || tx===lilacTree ? [0xb36ce1,0xff8ecb,0xffadcd] : [0x10be9a,0x82dd3b,0xd3ef49];
+    const height=tx===cannonX+4?1.57:tx===5.9?1.88:3.1+.46*Math.cos(tx*2.7);
     plant(art.wood,0xd28352,tx,base-.08,z,.46,height,.46,-.047);
     for(const side of [-1,1]) {
       branch(tx+side*.53,base+height*.71,z,1.73,.176,-side*.97);
@@ -232,7 +233,7 @@ export function scenery(world,shapes) {
   // A few worn flagstones lead into each stop. Sample the gradient in
   // world space so the stones sit flush even around a twisting approach.
   for(const path of paths){
-    if(cottages.includes(path.x) || path.end> -4 || path.x===clubSites.tree)continue;
+    if(cottages.includes(path.x) || path.end> -4 || path.x===clubSites.tree || path.x===clubSites.fishing)continue;
     const count=path.x===toiletX?5:path.end< -6?4:2;
     for(let j=0;j<count;j++){
       const d=path.end+(path.x===toiletX?2.1:.32)+j*.68;
@@ -246,7 +247,7 @@ export function scenery(world,shapes) {
   }
   // Taller flowers on the near bank pass the camera first during a swipe.
   // Leave sightlines down the middle of each stop to the path.
-  for(const x of [millX-1,millX+8,theatreX-5,theatreX+7,libraryX-6,libraryX+6,-7,8,21,28,36,48,55,65,74,85,98,104,115]){
+  for(const x of [millX-1,millX+8,theatreX-5,theatreX+7,libraryX-6,libraryX+6,-7,8,21,28,34,54,60,70,79,88,97,106,117,130,136,147]){
     const z=trail(x)+8.14+Math.sin(x);
     const side=Math.sin(x)>0?1:-1;
     border(x+side*.78,z+.51,.88+.26*Math.cos(x),0x078577);
@@ -308,67 +309,8 @@ export function scenery(world,shapes) {
   grassTips.setAttribute('color',new T.Float32BufferAttribute(hues,3));
   scene.add(new T.Mesh(grassTips,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
 
-  // Lilies, reeds and a swimming duck mark the shallow swimming hole.
-  // Water runs from the shelf above the pond, over a rounded lip. Short
-  // white streaks accelerate down the face before disappearing into foam.
-  const fallsX=pond-.16;
-  for(const side of [-1,1]) {
-    for(let j=0;j<3;j++) {
-      // Leave space on the west bank for the pier and the harbour stalls.
-      const x=fallsX+side*(1.88+j*(side<0?.28:.81));
-      const y=3.55-j*1.29,z=-7.58+(side<0?-.36:.6)*j;
-      plant(art.bluff,0xcc88bb,x,-1.3,z,1.62,y+1.76,1.87);
-      plant(art.crown,0x82dc36,x,y+.43,z,1.62,.61,1.9);
-      for (const dir of [-1,0,1]) {
-        plant(leaf,dir?0x37c594:0xaedb24,x+.37*dir,y+1.18,z,.313,.66,.326,-.63*dir);
-      }
-      for(let k=0;k<6;k++) {
-        const a=(k-2.5)*.44;
-        const u=x+1.56*Math.sin(a),v=z+1.88*Math.cos(a);
-        plant(leaf,0x91df34,u,y+.13,v,.31,.46+.17*Math.sin(2*k),.226,0,a,2.89);
-        if (k%2===0) plant(bud,0xff91ae,u,y+.48,v+.08,.13,.17,.15);
-      }
-    }
-  }
-  plant(round,0x42d6ea,fallsX,3.99,-8.34,1.39,.32,1.54);
-  const flow=pool(scene,fallsX);
-  for(let i=0;i<13;i++){
-    plant(round,0xb3f9fd,fallsX-1.32+i*.22,water+.08,-3.25+.16*Math.cos(i*3),.32,.21+.09*Math.sin(i),.38);
-  }
-  for(let i=0;i<25;i++) {
-    const a=2*Math.PI*i/25,x=pond+Math.cos(a)*5,z=-1+Math.sin(a)*3.33;
-    if (i%3===0) {
-      plant(round,0x47aa5b,x-.24*Math.cos(a),water+.032,z-.25*Math.sin(a),.48,.064,.38);
-      for(let j=0;j<5;j++)plant(bud,0xffabd6,x-.24*Math.cos(a)+.115*Math.sin(j*1.26),water+.169,z-.25*Math.sin(a)+.115*Math.cos(j*1.26),.11,.13,.13);
-    } else if (i%2) {
-      plant(stem,0x529239,x,water+.37,z,.025,1.08,.025);
-      plant(round,0x9e5436,x,water+.91,z,.064,.19,.064);
-    }
-    plant(round,0xddb198,x+Math.cos(a)*.09,water+.02,z+.09*Math.sin(a),.28+rand()*.25,.22,.31);
-  }
-  // A walkable jetty climbs out of the water onto the bank by the cannon.
-  // Align each plank to the same profile used by the feet and tap ray.
-  const cream=0xfff2c2,lifebelt=new T.TorusGeometry(1,.29,7,24);
-  const span=(jetty[1]-jetty[0])/14;
-  for(let i=0;i<14;i++) {
-    const x=jetty[0]+(i+.5)*span, z=trail(x), y=deck(x);
-    const turn=Math.atan2(deck(x+span/2)-deck(x-span/2),span);
-    plant(box,i%3?0xe77b39:0xffa956,x,y-.097,z,span-.006,.19,4.44,turn);
-    for(const side of [-1,1]) {
-      plant(bud,0x854439,x,y+.006,z+side*1.96,.043,.018,.043);
-      if(i%4!==1)continue;
-      const depth=z+side*2.13;
-      plant(stem,0x95432d,x,y-.43,depth,.138,1.35,.138);
-      plant(stem,0xffc672,x,y+.23,depth,.144,.135,.144);
-      if(side===1)continue;
-      plant(stem,cream,x,y+.52,depth,.064,1,.064);
-      plant(lifebelt,0xff664b,x,y+1,depth,.371,.371,.371);
-      for(let j=0;j<4;j++) {
-        const angle=Math.PI*(.25+j*.5);
-        plant(round,cream,x+.371*Math.cos(angle),y+1+.371*Math.sin(angle),depth,.131,.095,.127,angle);
-      }
-    }
-  }
+  lakeside(art,shapes);
+  const flow=pool(scene);
   const duck=group(scene);
   part(duck,egg,0xffce22,0,0,0,.37,.214,.23);
   part(duck,egg,0xffe132,.19,.22,0,.205);
@@ -447,8 +389,8 @@ export function scenery(world,shapes) {
     butterfly.position.set(1.6+Math.cos(t*.67)*1.35,2.04+.49*Math.sin(t*1.59),-.57+.7*Math.sin(t*.8));
     wings.forEach((wing,i)=>wing.rotation.y=(i?1:-1)*(.5+.64*Math.sin(16*t)));
     places.animate(t,dt,still);
-    duck.position.set(pond+1.73*Math.cos(t*.41),water+.126+.04*Math.sin(t*3),-2.28+.5*Math.sin(t*.42));
-    duck.rotation.y=Math.atan2(-.21*Math.cos(t*.42),-.7093*Math.sin(t*.41));
+    duck.position.set(pond+2.95*Math.cos(t*.41),water+.126+.04*Math.sin(t*3),-6.45+1.32*Math.sin(t*.42));
+    duck.rotation.y=Math.atan2(-.5544*Math.cos(t*.42),-1.2095*Math.sin(t*.41));
     flow(t,duck.position);
   }
   return {animate,impact,places,apples,homes,outdoors:scene};

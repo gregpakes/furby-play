@@ -110,7 +110,7 @@ function grove(kit,art,lights) {
   const targets=[];
   for(const [x,d,h,r,angle,tint] of [
     [groveX-.32,7.5,4.33,2.44,.126,0xff4663],
-    [groveX+3.68,5.63,2.31,1.63,-.19,0xff9221],
+    [groveX+3.22,5.75,2.72,1.63,-.19,0xff9221],
     [groveX-3.18,5.11,1.83,1.29,.24,0x9d53ec]
   ]) {
     const z=trail(x)-d,base=terrain(x,z),y=base+h;

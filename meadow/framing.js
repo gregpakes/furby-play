@@ -1,4 +1,4 @@
-import { clamp, level, trail, libraryX, eggX, theatreX, millX, groveX, toiletX, ridgeX, bathX, clubSites } from './trail.js';
+import { clamp, level, routeX, trail, libraryX, eggX, theatreX, millX, groveX, pond, toiletX, ridgeX, bathX, clubSites } from './trail.js';
 
 // Keep the lens and the position of the ground underfoot consistent. Dolly
 // back on narrow screens so the three friends fit across the opening shot.
@@ -26,14 +26,16 @@ export function frameTrail(camera,x,depth,lift) {
   depth+=arch*Math.max(0,20-depth,extraWidth);
   const centre=x-3.5*arch;
   const grove=near(Math.abs(x-groveX),8);
+  const lake=near(Math.max(0,Math.abs(x-pond-3)-4),9);
+  const u=routeX(x);
   const flying=near(Math.abs(x-clubSites.flying),8);
   const headOn=near(Math.min(Math.abs(x-libraryX),Math.abs(x-eggX)),6);
-  const sweep=(1-rise-arch-headOn)*3.94*Math.sin(x*.183);
+  const sweep=(1-rise-arch-headOn-lake)*3.94*Math.sin(u*.183);
   // Look down into the hollows. Stay low enough to reach the supplies
   // in the orchard and swipe across the arch from the bath.
   const low=near(Math.min(Math.abs(x),Math.abs(x-bathX),Math.abs(x-clubSites.flying)),11);
-  const angle=(1-arch)*(1-low)*(.047+.03*Math.sin(x*.24));
-  const eye=level(x)*.42+lift+(.283+angle)*depth+1.38*rise;
+  const angle=(1-arch)*(1-low)*(.047+.03*Math.sin(u*.24));
+  const eye=level(x)*.42+lift+(.283+angle-.078*lake)*depth+1.38*rise;
   camera.position.set(centre+sweep-1.8*grove,eye,z*.39+depth);
   const marquee=near(Math.abs(x-theatreX),7);
   const overlook=near(Math.min(Math.abs(x-millX),Math.abs(x-eggX)),10);
