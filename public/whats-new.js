@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section><img src="menu/movies.webp" loading="lazy" alt="">
+    <div><h4>38 packs for your Furby</h4>
+      In <b>World → Movie Theatre → Furby packs</b>, you can browse all 38 packs even while Furby reconnects or if a storage check fails.
+      Once Furby is ready, tap <b>Send to Furby</b> to review a pack, then <b>Try reactions</b> or <b>Show clips</b> after activation.
+    </div>
+  </section>
   <section>${petArt(2)}
     <div><h4>News on the trail</h4>
       In <b>World</b>, <b>What’s new</b> appears beside <b>Home</b> until you read the latest news.
