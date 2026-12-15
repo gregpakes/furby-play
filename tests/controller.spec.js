@@ -2053,7 +2053,9 @@ for (const exit of ['world','background','disconnect']) {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     if (exit==='disconnect') await page.evaluate(()=>toy.gatt.disconnect());
-    await page.clock.runFor(6000);
+    // Check the pending notes without rendering six seconds of World frames in software.
+    if (exit==='world') await page.clock.fastForward(6000);
+    else await page.clock.runFor(6000);
     expect(await spoken(page)).toHaveLength(7);
     await expect(page.locator('#perform')).toHaveText('Play song');
     await expect(page.locator('.key.pressed')).toHaveCount(0);
@@ -3195,6 +3197,35 @@ test('a distant friend is back in view on the first frame of a sensor reaction',
     await new Promise(requestAnimationFrame);
     return [message,root.querySelector('.meadowRoute strong').textContent];
   })).toEqual(['Pip giggles!','Apple Orchard']);
+});
+
+test('a tail pull reels in World Fishing and goes back to the trail after leaving',async({page})=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:540,height:390});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.evaluate(()=>{
+    localStorage['furby.world.v4']=JSON.stringify({pets:[{}],village:{levels:{fishing:2}}});
+  });
+  await page.reload();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const guide=page.locator('.trailGuide');
+  await expect(guide).toContainText('Go fishing',{timeout:20000});
+  await page.clock.pauseAt(new Date(Date.now()+120000));
+  await guide.locator('button').tap();
+  const pull=()=>page.evaluate(()=>{report([33,0,16]);report([33,0,0]);});
+  await page.clock.fastForward(2700);
+  await pull();
+  await expect(guide).toContainText('Wait for the fish');
+  await page.clock.fastForward(1800);
+  await pull();
+  await expect(guide).toContainText('1/3 fish');
+  await page.keyboard.press('Escape');
+  await pull();
+  await expect(page.locator('#meadow [role=status]')).toHaveText('Pip toots!');
 });
 
 test('a held tail only extends a pull accepted for the same friend on the trail',async({page})=>{

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import { shapes } from '../meadow/shapes.js';
 import { landscape } from '../meadow/landscape.js';
+import { clubs } from '../meadow/clubs.js';
+import { restore } from '../public/progress.js';
 import { landmarks } from '../meadow/landmarks.js';
 import { cameraDepth, frameTrail } from '../meadow/framing.js';
 import { eggMachine } from '../meadow/egg-machine.js';
@@ -72,6 +74,116 @@ test('reduced motion gives a single change on tap without continuous animation',
   const rotations=[wheel.rotation.toArray(),star.rotation.toArray()];
   places.animate(0,1,true);
   assert.deepEqual([wheel.rotation.toArray(),star.rotation.toArray()],rotations);
+});
+
+test('club taps ignore foreground scenery and reduced motion shows each tier immediately',()=>{
+  const scene=new T.Scene(),kit=shapes();
+  const {levels}=restore().village;
+  const destinations=clubs(scene,kit,levels);
+  for(const id of Object.keys(levels)){
+    const root=scene.getObjectByName(id);
+    const point=root.position.clone().add(new T.Vector3(0,id==='flying'?3:1.66,0));
+    const obstruction=kit.part(scene,kit.round,0x00ff00,point.x,point.y,point.z+3,3);
+    for(let tier=0;tier<=3;tier++){
+      levels[id]=tier;
+      destinations.update(id,true);
+      destinations.frame(.05,true);
+      scene.updateMatrixWorld();
+      assert.equal(root.getObjectByName('Boards').visible,!tier);
+      for(let n=1;n<=3;n++)assert.equal(root.getObjectByName('Level '+n).visible,n<=tier);
+      assert.deepEqual(root.scale.toArray(),[1,1,1]);
+      for(const aspect of [390/844,844/390]){
+        const ray=aim(point.x,point,aspect);
+        assert.ok(ray.intersectsSphere(new T.Sphere(obstruction.position,3)));
+        const pointer=new T.Raycaster(ray.origin,ray.direction);
+        assert.deepEqual(destinations.hit(pointer),{id});
+      }
+    }
+  }
+});
+
+test('the supply, the extra item and the wrapped gift have separate trail hits',()=>{
+  const scene=new T.Scene(),kit=shapes();
+  const destinations=clubs(scene,kit,restore().village.levels);
+  for(const id of ['tree','bloom','gems']){
+    const root=scene.getObjectByName(id);
+    const x=root.position.x;
+    const pick=(dx,dy,dz)=>{
+      const ray=aim(x,root.position.clone().add(new T.Vector3(dx,dy,dz)),540/390);
+      return destinations.hit(new T.Raycaster(ray.origin,ray.direction));
+    };
+    scene.updateMatrixWorld();
+    assert.deepEqual(pick(0,id==='tree'?.61:1.48,0),{id});
+    assert.deepEqual(pick(id==='tree'?-1.41:1.91,.42,1.02),{id,extra:true});
+    destinations.ready(id,true);
+    scene.updateMatrixWorld();
+    assert.deepEqual(pick(0,1.3,2.4),{id,gift:true});
+    destinations.ready(id,false);
+    assert.ok(!pick(0,1.3,2.4)?.gift);
+  }
+});
+
+test('each club grows wider, then taller, without disturbing earlier construction',()=>{
+  const scene=new T.Scene(),kit=shapes();
+  const {levels}=restore().village;
+  const destinations=clubs(scene,kit,levels);
+  for(const id of Object.keys(levels)){
+    const root=scene.getObjectByName(id);
+    function size(){
+      scene.updateMatrixWorld();
+      const bounds=new T.Box3();
+      root.traverseVisible(mesh=>{
+        if(mesh.isMesh)bounds.expandByObject(mesh);
+      });
+      return bounds.getSize(new T.Vector3());
+    }
+    levels[id]=1;
+    destinations.update(id);
+    const base=size();
+    levels[id]=2;
+    destinations.update(id,true);
+    const wings=root.getObjectByName('Level 2');
+    assert.ok(wings.scale.y<.1);
+    destinations.frame(.2,false);
+    assert.ok(wings.scale.y>.5);
+    destinations.frame(1.6,false);
+    const extended=size();
+    assert.ok(extended.x>base.x+1.25,id+' gains wings');
+    levels[id]=3;
+    destinations.update(id,true);
+    assert.equal(wings.scale.y,1);
+    destinations.frame(2,false);
+    assert.ok(size().y>extended.y+1.25,id+' gains a skyline');
+    assert.deepEqual(root.getObjectByName('Level 3').scale.toArray(),[1,1,1]);
+  }
+});
+
+test('club details move with their own upgrade and settle for reduced motion',()=>{
+  const scene=new T.Scene(),levels={fishing:1,flying:1,diving:1,dance:1};
+  const destinations=clubs(scene,shapes(),levels);
+  const parts=[
+    ['fishing',3,'Rotating beacon'],['flying',2,'Propeller'],
+    ['diving',1,'Clownfish'],['diving',3,'Bubbles'],
+    ['dance',1,'Equaliser'],['dance',3,'Mirror ball']
+  ];
+  for(const [id,tier,name] of parts){
+    const detail=scene.getObjectByName(id).getObjectByName(name);
+    assert.equal(detail.parent.name,'Level '+tier);
+    assert.equal(detail.parent.visible,tier===1);
+  }
+  for(const id of Object.keys(levels)){
+    levels[id]=3;
+    destinations.update(id);
+  }
+  function poses(quiet){
+    destinations.frame(.18,quiet);
+    scene.updateMatrixWorld();
+    return parts.map(([,,name])=>scene.getObjectByName(name).matrixWorld.toArray());
+  }
+  const still=poses(true),moving=poses(false);
+  for(const [i,[,,name]] of parts.entries())assert.notDeepEqual(moving[i],still[i],name);
+  assert.deepEqual(poses(true),still);
+  assert.deepEqual(poses(true),still);
 });
 
 test('the Egg Machine accepts taps on its globe but leaves the hillside beside it clear',()=>{
@@ -161,6 +273,9 @@ test('the whole piano sits to the left of the rainbow on the trail',()=>{
   const scene=new T.Scene();
   const piano=rainbowPiano(scene,shapes());
   scene.updateMatrixWorld();
+  const trailScene=new T.Scene();
+  const destinations=clubs(trailScene,shapes(),{fishing:3,flying:3,diving:3,dance:3});
+  trailScene.updateMatrixWorld();
   const {star}=build();
   for(const aspect of [390/844,320/568,4/3,844/390])for(const view of ['close','wide','far']){
     const camera=new T.PerspectiveCamera(33,aspect,.1,150);
@@ -178,8 +293,13 @@ test('the whole piano sits to the left of the rainbow on the trail',()=>{
     const left=new T.Vector3(arch.x-radius(0),arch.y+1,arch.z).project(camera);
     assert.ok(screen.min.x>-1 && screen.max.x<left.x,[aspect,view,screen.min.x,screen.max.x,left.x].join(', '));
     const pointer=new T.Raycaster();
-    pointer.ray=aim(ridgeX,new T.Vector3(pianoX,1.6,pianoZ),aspect,view);
-    assert.ok(piano.hit(pointer));
+    // Club taps take priority on the trail. Keep even the outer keys clear.
+    for(const offset of [-2.45,0,2.45]){
+      const key=new T.Vector3(pianoX+offset*Math.cos(pianoYaw),1.6,pianoZ-offset*Math.sin(pianoYaw));
+      pointer.ray=aim(ridgeX,key,aspect,view);
+      assert.ok(piano.hit(pointer));
+      assert.equal(destinations.hit(pointer),undefined);
+    }
     pointer.ray=aim(ridgeX,star.position,aspect,view);
     assert.ok(!piano.hit(pointer));
   }
