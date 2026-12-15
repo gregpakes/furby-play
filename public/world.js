@@ -1,8 +1,8 @@
 import { hatchWait } from './sleep.js';
 import { backups } from './backup.js';
-import { friends, starCount, nextStar, games, worldKey, load, save, refresh, hatch,
+import { games, worldKey, load, save, refresh, hatch,
   careFor, gardenFriends } from './progress.js';
-import { petArt, residentArt } from './art.js';
+import { residentArt } from './art.js';
 import { watchTraits } from './traits.js';
 import { clubs, startGame } from './games.js';
 import { enableSound } from './sound.js';
@@ -22,7 +22,6 @@ export function world(connection, light, meadowMovies, meadowLibrary, meadowPian
   const toy = connection.toy;
   const announced = new WeakSet();
   const friend = () => state.pets[state.active];
-  const canHatch = () => nextStar(state)<starCount && state.stars >= friends[nextStar(state)][3];
 
   root.innerHTML = `<div class="worldTabs"><h2 id="gamesTitle"></h2><button data-page="games">‹ All games</button><b id="stars"></b></div>
     <div id="island"></div>
@@ -74,12 +73,6 @@ export function world(connection, light, meadowMovies, meadowLibrary, meadowPian
       clearTimeout(rewardTimer);
       rewardTimer=setTimeout(()=>notice.textContent='',2600);
     }
-  }
-  function eggButton() {
-    const count = nextStar(state);
-    if (count === starCount) return '<button data-page="cottages">All six star Furblings!</button>';
-    return `<button class="egg" data-page="cottages">${petArt(count,true)}
-      ${canHatch() ? 'Hatch an egg!' : (friends[count][3]-state.stars) + ' ★ to hatch'}</button>`;
   }
   function discovery() {
     const ready=Object.entries(state.village.trips).find(([,t])=>t.end<=Date.now() && !announced.has(t));
@@ -176,7 +169,6 @@ export function world(connection, light, meadowMovies, meadowLibrary, meadowPian
   function play(id) {
     enableSound();
     show('games');
-    const startCount = nextStar(state);
     game = startGame(island,id,friend(),light,connection,() => {
       game = null;
       const points = careFor(state,id);
@@ -185,7 +177,7 @@ export function world(connection, light, meadowMovies, meadowLibrary, meadowPian
       toy.respond({dance:'encore',fishing:'cheer',flying:'dance',diving:'treasure'}[id]);
       island.innerHTML = `<div class="victory" role="status">${residentArt(friend())}<h2>You did it! +${points} ★</h2>
         <p>${state.wins[id]===1 ? 'New sticker! '+clubs[id][1] : 'Games won here · '+state.wins[id]} · +1 ${supplies[places[id].item].name}</p>
-        <div><button data-club="${id}">Play again</button>${startCount < starCount ? eggButton() : '<button data-page="world">World</button>'}</div></div>`;
+        <div><button data-club="${id}">Play again</button><button data-page="games">All games</button></div></div>`;
     });
     game.id = id;
   }

@@ -12,10 +12,8 @@
 }
 #stars,#points { margin-left:auto; background:#ffeaa9; padding:9px 17px; border-radius:25px; white-space:nowrap }
 .board,.victory { border-radius:32px; overflow:hidden; position:relative; box-shadow:0 5px #d9c8f4 }
-.pilot svg,.dancer svg,.victory svg,.friends button>svg,#island .egg svg { stroke:none; fill:initial; height:100%; width:100%; overflow:visible }
+.pilot svg,.dancer svg,.victory svg,.friends button>svg { stroke:none; fill:initial; height:100%; width:100%; overflow:visible }
 @keyframes bounce{35%{transform:translateY(-16%) rotate(8deg)}75%{transform:scale(1.12,.86)}}
-#island .egg { background:#fff1ae; box-shadow:0 4px #edb650; gap:6px; padding:4px 13px 4px 7px; white-space:nowrap }
-#island .egg svg { width:39px; height:39px }
 progress { display:block; appearance:none; -webkit-appearance:none; width:100%; height:15px; margin-top:5px; border:0; border-radius:20px; overflow:hidden; background:#f3eef8; accent-color:#55d6a5 }
 progress::-webkit-progress-bar { background:#f3eef8 }
 progress::-webkit-progress-value { background:#55d6a5; border-radius:20px }
@@ -129,7 +127,7 @@ progress::-webkit-progress-value { background:#55d6a5; border-radius:20px }
 #island #controls button { font-size:clamp(17px,2.5vw,25px); min-height:55px; flex:1; max-width:240px; background:#ffdf86; box-shadow:0 4px #edb154 }
 .victory { padding:36px 14px; background:linear-gradient(#cff4ff,#ffe4f7); margin:22px auto }
 .victory svg { height:190px; animation:bounce .7s ease }
-#island .victory button:first-child:not(.egg){background:var(--violet);color:white}
+#island .victory button:first-child{background:var(--violet);color:white}
 .float,.fish,.waves,.pilot,.fall,.dancer { position:absolute }
 .float { left:50%; top:30%; transform:translate(-50%,-50%); font-size:40px }
 .float::before { content:''; position:absolute; height:260px; width:3px; background:white; bottom:85%; left:50% }
@@ -157,7 +155,6 @@ progress::-webkit-progress-value { background:#55d6a5; border-radius:20px }
   #island .clubs button{min-height:155px;gap:6px}
   #controls{gap:6px}
   #island #controls button{padding:8px}
-  #island .egg svg{width:29px;height:31px}
   .victory>div{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){.victory svg,.fish,.bite .float{animation:none}.dancer,.flying .pilot{transition:none}}
@@ -224,16 +221,11 @@ progress::-webkit-progress-value { background:#55d6a5; border-radius:20px }
   #points {right:10px; padding:7px 10px}
 }
 #island .friends button small {max-width:100%; overflow-wrap:anywhere}
-#words:has(.invitation){pointer-events:auto;padding:0;background:#fff7d4;box-shadow:0 4px #f6bb56}
-#words:has(.invitation)::after{border-top-color:#fff7d4}
-#words .invitation {display:flex;gap:8px;min-height:46px;padding:7px 14px;
-  background:transparent;font:inherit;box-shadow:none;color:#422963}
 .invitation::after {content:'›';display:grid;place-items:center;background:#7138e0;color:white;border-radius:50%;width:25px;height:25px;flex:none;font:600 23px/1 Fredoka}
-#words:has(.invitation){right:auto;left:2%;max-width:94%;white-space:normal;transform:rotate(-4deg)}
-@media(max-width:450px){#words .invitation{font-size:16px;padding:6px 10px;gap:5px}}
 #island .says {width:100%;margin:22px 0;gap:12px;font-size:22px;padding:16px}
 .says small {margin-left:auto;font:800 16px Nunito;color:#68577f}
-.worldTabs:has(+ #island .clubs) [data-page],.worldTabs:not(:has(+ #island .clubs)) #gamesTitle {display:none}
+.worldTabs:has(+ #island :is(.clubs,.victory)) [data-page],
+.worldTabs:not(:has(+ #island .clubs)) #gamesTitle {display:none}
 #gamesTitle {overflow-wrap:anywhere;text-align:left}
 .clubs small {padding:5px 9px;font-size:14px}
 #island>h2 {overflow-wrap:anywhere}

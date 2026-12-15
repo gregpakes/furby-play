@@ -288,7 +288,7 @@ test('an unfinished bath survives cloud recovery and can be finished without a t
 test('Furbish practice earns a sticker and survives reload, file import and cloud recovery',async({page})=>{
   await open(page);
   const code = await enable(page);
-  await page.locator('[data-page=library]').tap();
+  await page.goto('/#library');
   await expect(page.locator('[data-example]')).toHaveCount(0);
   await page.locator('[data-filter=Practice]').tap();
   await expect(page.locator('#repeatWord')).toBeHidden();

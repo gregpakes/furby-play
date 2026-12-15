@@ -61,6 +61,8 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   page.on('request',req=>{if (new URL(req.url()).pathname.endsWith('/meadow.min.js')) loaded=true;});
   await page.goto('/#remote');
   const enter=page.getByRole('button',{name:'World',exact:true});
+  await expect(enter).toBeHidden();
+  await page.locator('#primary [data-page=home]').tap();
   await expect(enter).toBeVisible();
   expect(loaded).toBe(false);
   const supported=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
@@ -114,9 +116,10 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   }
   expect(loaded).toBe(true);
   await view.getByRole('button',{name:'Home',exact:true}).tap();
-  await page.locator('[data-launch=games]').tap();
+  await page.locator('[data-launch=remote]').tap();
+  await page.locator('#primary [data-page=games]').tap();
   await expect(view).toHaveCount(0);
-  await expect(enter).toBeVisible();
+  await expect(enter).toBeHidden();
   if (supported) await expect(page.locator('#stars')).toContainText('1');
   expect(errors).toEqual([]);
 });
@@ -1561,8 +1564,7 @@ test('a guest can eat, return to the Toilet and flush without using a saved meal
 
 test('Music, the Rainbow Ridge keyboard and the Backpack share one piano',async({page})=>{
   test.setTimeout(90000);
-  await page.goto('/#home');
-  await page.locator('#home [data-launch=music]').tap();
+  await page.goto('/#music');
   await expect(page).toHaveURL(/#music$/);
   const view=page.locator('#meadow');
   const piano=page.locator('#piano');

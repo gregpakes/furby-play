@@ -472,11 +472,15 @@ test('a refused Bluetooth prompt leads to the permission instructions', async ({
   await expect(page.locator('#trouble')).toContainText('Privacy & Security');
 });
 
+async function fromRemoteToWorld(page) {
+  await page.locator('#primary [data-page=home]').tap();
+  await page.locator('#home [data-launch=world]').tap();
+}
+
 async function openPiano(page) {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.setViewportSize({width:540,height:390});
-  await page.locator('[data-page=entertainment]').tap();
-  await page.locator('#entertainment [data-launch=music]').tap();
+  await page.goto('/#music');
   await worldReady(page);
   await expect(page.locator('#piano')).toHaveClass(/projected/,{timeout:25000});
 }
@@ -700,8 +704,10 @@ test('fishing by tail, stars, hatch and sticker persist together', async ({page}
   const verbs = await page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
   expect(verbs).toEqual([[39,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],
     [24,1,0,0],[24,1,1,0],[14,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],[18,0,1,4]]);
-  await page.locator('.victory .egg').tap();
+  await expect(page.locator('.victory button')).toHaveText(['Play again','All games']);
+  await fromRemoteToWorld(page);
   await worldReady(page);
+  await backpack(page,'cottages');
   await page.locator('[data-hatch]').tap();
   await expect(page.locator('.meadowPick')).toHaveText('Mochi');
   await page.reload();
@@ -1136,7 +1142,7 @@ test('dictionary works without Bluetooth and speaks only the requested name on t
   await mockBluetooth(page);
   const book=page.getByRole('region',{name:'Furbish dictionary'});
   const field=book.getByRole('searchbox');
-  await page.locator('[data-page=library]').tap();
+  await page.goto('/#library');
   await field.fill('noo lah');
   await expect(book.getByText('Friend',{exact:true})).toBeVisible();
   await field.fill('ahbay');
@@ -1149,7 +1155,7 @@ test('dictionary works without Bluetooth and speaks only the requested name on t
   await page.goto('/#remote');
   await expect(book).toBeHidden();
 
-  await page.locator('[data-page=library]').tap();
+  await page.goto('/#library');
   await page.evaluate(()=>report([33,0,32]));
   await expect(page.locator('#stars')).toContainText('0');
   await field.fill('extra sprinkles');
@@ -1158,7 +1164,7 @@ test('dictionary works without Bluetooth and speaks only the requested name on t
 
   await page.goto('/#remote');
   await page.locator('#connect').tap();
-  await page.locator('[data-page=library]').tap();
+  await page.goto('/#library');
   await expect(book.getByText('Way-Toh')).toBeVisible();
   await expect(book.locator('[data-recording]')).toHaveCount(0);
   await field.fill('');
@@ -1267,7 +1273,13 @@ test('conversation switch is local, greets once, cancels on disconnect and stays
   await talkingToy(page);
   expect(await spoken(page)).toEqual([[40,0,0,1]]);
   await page.clock.runFor(51000);
-  await expect(page.locator('#words .invitation')).toContainText('Catch?');
+  await page.setViewportSize({width:320,height:568});
+  const invite=page.locator('#words .invitation');
+  await expect(invite).toContainText('Catch?');
+  await expect(invite).toBeInViewport({ratio:1});
+  const bubble=await invite.boundingBox();
+  const furby=await page.locator('#remote .pet').boundingBox();
+  expect(bubble.x).toBeGreaterThanOrEqual(furby.x+furby.width);
   await page.evaluate(()=>toy.gatt.disconnect());
   await expect(page.locator('.invitation')).toHaveCount(0);
   await page.clock.runFor(5000);
@@ -1354,7 +1366,7 @@ test('conversations stay out of music, activities, care, dialogs and hidden tabs
   await tap('[data-mode=game]');
   await quiet();
 
-  await tap('[data-page=library]');
+  await page.goto('/#library');
   await quiet();
 
   await enterWorld(page,'care');
@@ -1460,7 +1472,7 @@ test('sing-along preview cuts tablet playback on mute and preserves the piano tu
   await page.locator('#singAlong').uncheck();
   await page.locator('.key').nth(2).tap();
   await page.locator('.key').last().tap();
-  await page.locator('#piano [data-launch=entertainment]').tap();
+  await page.goto('/#entertainment');
   expect(await page.evaluate(()=>players.every(player=>player.paused))).toBe(true);
   await expect(page.locator('#songNote')).toContainText('Preview');
   const active=()=>page.evaluate(()=>players.slice(2).filter(a=>!a.paused).length);
@@ -1475,7 +1487,7 @@ test('sing-along preview cuts tablet playback on mute and preserves the piano tu
   await page.locator('#accompany').check();
   await page.clock.runFor(1800);
   expect(await active()).toBe(1);
-  await page.locator('#entertainment [data-launch=music]').tap();
+  await openPiano(page);
   await page.clock.runFor(5000);
   expect(await active()).toBe(0);
   await expect(page.locator('#melody')).toHaveText('Mi · Do↑');
@@ -1520,7 +1532,7 @@ for (const exit of ['world','background','disconnect']) {
     await page.locator('#perform').tap();
     await page.clock.runFor(11400);
     expect(await spoken(page)).toHaveLength(7);
-    if (exit==='world') await page.locator('#primary [data-page=world]').tap();
+    if (exit==='world') await fromRemoteToWorld(page);
     if (exit==='background') await page.evaluate(()=>{
       Object.defineProperty(document,'hidden',{value:true});
       document.dispatchEvent(new Event('visibilitychange'));
@@ -1542,7 +1554,7 @@ async function openSpeakingLibrary(page) {
   // A slow first WebGL frame must not consume the clue before the test
   // can answer it. Advance the toy clock only with runFor below.
   await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+500)));
-  await page.locator('[data-page=library]').tap();
+  await page.goto('/#library');
 }
 
 test('Furbish examples play the requested line, not the name, and wait for the speaker',async({page})=>{
@@ -2254,7 +2266,7 @@ test('World can activate a renamed reactions-only pack and play it without a vid
   test.setTimeout(90000);
   await page.emulateMedia({reducedMotion:'reduce'});
   await mockBluetooth(page);
-  await page.locator('#primary [data-page=world]').tap();
+  await fromRemoteToWorld(page);
   test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
   await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:30000});
   await page.evaluate(()=>{
@@ -2575,7 +2587,7 @@ test('connected care plays one matching prompt per supply and accepts a differen
 test('a connected head pat gives the active friend a hug in World',async({page})=>{
   await page.setViewportSize({width:540,height:390});
   await mockBluetooth(page);
-  await page.locator('#primary [data-page=world]').tap();
+  await fromRemoteToWorld(page);
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
     await expect(page.locator('#meadow [role=status]')).toContainText('WebGL 2');
     return;
@@ -2590,7 +2602,7 @@ test('World sensor reactions follow selection, including guests, without echoing
   await page.setViewportSize({width:540,height:390});
   await page.emulateMedia({reducedMotion:'reduce'});
   await mockBluetooth(page);
-  await page.locator('#primary [data-page=world]').tap();
+  await fromRemoteToWorld(page);
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   const view=page.locator('#meadow');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
@@ -2635,7 +2647,7 @@ test('a distant friend is back in view on the first frame of a sensor reaction',
   await page.setViewportSize({width:540,height:390});
   await page.emulateMedia({reducedMotion:'reduce'});
   await mockBluetooth(page);
-  await page.locator('#primary [data-page=world]').tap();
+  await fromRemoteToWorld(page);
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   const view=page.locator('#meadow');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
@@ -2688,7 +2700,7 @@ test('a held tail only extends a pull accepted for the same friend on the trail'
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install();
   await mockBluetooth(page);
-  await page.locator('#primary [data-page=world]').tap();
+  await fromRemoteToWorld(page);
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   const view=page.locator('#meadow');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
@@ -2718,7 +2730,7 @@ test('connected pickup, squeeze and antenna touches are separate steps in the Me
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.addInitScript(()=>localStorage.setItem('furby.world.v4',JSON.stringify({play:{meal:'snack'}})));
   await mockBluetooth(page);
-  await page.locator('#primary [data-page=world]').tap();
+  await fromRemoteToWorld(page);
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   const view=page.locator('#meadow');
   const panel=view.locator('.meadowToilet');
@@ -2743,7 +2755,7 @@ test('the Meadow Cannon asks for a tail pull and accepts only the matching toy i
   await page.setViewportSize({width:540,height:390});
   await page.emulateMedia({reducedMotion:'reduce'});
   await mockBluetooth(page);
-  await page.locator('#primary [data-page=world]').tap();
+  await fromRemoteToWorld(page);
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   const view=page.locator('#meadow');
   const counter=view.locator('.meadowCounter');
@@ -2800,7 +2812,7 @@ test('Meadow shower accepts fresh toy reports and buttons when a report is misse
   await page.setViewportSize({width:568,height:320});
   await page.emulateMedia({reducedMotion:'reduce'});
   await mockBluetooth(page);
-  await page.locator('#primary [data-page=world]').tap();
+  await fromRemoteToWorld(page);
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   const view=page.locator('#meadow'),bath=view.locator('.meadowBath');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
@@ -2834,7 +2846,7 @@ test('Meadow shower restores the green lift cue after hiding during the gargle',
   await page.setViewportSize({width:568,height:320});
   await page.emulateMedia({reducedMotion:'reduce'});
   await mockBluetooth(page);
-  await page.locator('#primary [data-page=world]').tap();
+  await fromRemoteToWorld(page);
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   const view=page.locator('#meadow'),bath=view.locator('.meadowBath');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
@@ -2867,7 +2879,7 @@ test('World friend panel sends one reaction for each gesture and fresh toy touch
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.addInitScript(()=>localStorage.setItem('furby.world.v4',JSON.stringify({village:{bag:{fruit:1}}})));
   await mockBluetooth(page);
-  await page.locator('#primary [data-page=world]').tap();
+  await fromRemoteToWorld(page);
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   const view=page.locator('#meadow'),card=view.locator('.friendPanel');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
@@ -3001,7 +3013,7 @@ test('connected Egg Machine accepts one lift and three fresh pats then opens the
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.addInitScript(()=>localStorage.setItem('furby.world.v4',JSON.stringify({play:{egglets:10}})));
   await mockBluetooth(page);
-  await page.locator('#primary [data-page=world]').tap();
+  await fromRemoteToWorld(page);
   test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
   const view=page.locator('#meadow'),panel=view.locator('.hatchery');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
@@ -3030,7 +3042,7 @@ test('the World Toilet recognises an existing pickup or a fresh grip and still w
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.addInitScript(()=>localStorage.setItem('furby.world.v4',JSON.stringify({play:{meal:'snack'}})));
   await mockBluetooth(page);
-  await page.locator('#primary [data-page=world]').tap();
+  await fromRemoteToWorld(page);
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   const view=page.locator('#meadow');
   const panel=view.locator('.meadowToilet');
@@ -3057,7 +3069,7 @@ async function readyForToiletTrip(page) {
   await page.setViewportSize({width:390,height:320});
   await page.emulateMedia({reducedMotion:'reduce'});
   await mockBluetooth(page);
-  await page.locator('#primary [data-page=world]').tap();
+  await fromRemoteToWorld(page);
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return null;
   const view=page.locator('#meadow');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
@@ -3118,7 +3130,7 @@ async function connectedRainbow(page,width,stop='Rainbow Ridge') {
   await page.setViewportSize({width,height:390});
   await page.emulateMedia({reducedMotion:'reduce'});
   await mockBluetooth(page);
-  await page.locator('#primary [data-page=world]').tap();
+  await fromRemoteToWorld(page);
   test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'World requires WebGL 2');
   const view=page.locator('#meadow');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:45000});

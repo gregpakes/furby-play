@@ -395,6 +395,7 @@ export function activities(connection, light, tones, restoreLight) {
     personality.stop();
     el('home').hidden = page!=='home' || welcoming;
     document.body.classList.toggle('atHome', !el('home').hidden);
+    document.body.classList.toggle('atRemote', page==='remote' || page==='games' || page==='entertainment');
     el('world').hidden = page!=='world' && page!=='games';
     el('world').setAttribute('aria-label',page==='games' ? 'Games' : 'Furby World');
     el('remote').hidden = page!=='remote';

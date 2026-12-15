@@ -6,11 +6,11 @@ On your first visit, tap **Connect my Furby** for setup help or **Explore withou
 
 Both welcome choices take you to the [main menu](https://furby-play.com/#home). Tap **World** to explore the 3D trail or **Remote** to use the toy controls straight away. Tap **Home** to come back. In **Settings → Start screen**, you can choose **Main menu**, **World** or **Remote** for future visits in this browser. Direct links always open the destination you picked.
 
-![Furby Play main menu with World, Remote, Music, Entertainment, Games and Library](docs/home.webp)
+![Furby Play main menu with World and Remote](docs/home.webp)
 
 In **World**, tap **Connect Furby** at the top right to pair without leaving the trail. The **Backpack** at the bottom left opens over the current scene. Use it to switch Furblings, see your stars, move between places or open the Library, Piano or Movie Theatre. Choose **Cottages** to visit a family or find **Star Furblings**.
 
-Open **Backpack → Care bag** to look after a Furbling or jump to a station. Choose **Daily goals** or **Stickers** to see what you’ve earned. **Games** on the main menu shares your stars and rewards with World.
+Open **Backpack → Care bag** to look after a Furbling or jump to a station. Choose **Daily goals** or **Stickers** to see what you’ve earned. The game goal takes you to Fishing on the trail. You can also earn stars and rewards in **Remote → Games**.
 
 | Open in Furby Play | What to try |
 | --- | --- |
@@ -21,13 +21,13 @@ Open **Backpack → Care bag** to look after a Furbling or jump to a station. Ch
 | [Cottages](https://furby-play.com/#cottages) | [Choose who plays](#cottages) and see which families you’ve collected. |
 | [Stickers](https://furby-play.com/#stickers) | [Check your rewards](#stickers-and-daily-stars). |
 | [Games](https://furby-play.com/#games) | [Earn stars in four games](#games) or play five rounds of Furby says. |
-| [Music](https://furby-play.com/#music) | Play the [Piano](#rainbow-piano) or join in with [Songs](#sing-along-with-furby). |
-| [Entertainment](https://furby-play.com/#movies) | Visit [Movie Theatre](#movie-theatre). |
+| [Piano](https://furby-play.com/#music) | Play the [rainbow piano](#rainbow-piano) in World. |
+| [Entertainment](https://furby-play.com/#entertainment) | Join in with [Songs](#sing-along-with-furby) or visit [Movie Theatre](#movie-theatre). |
 | [Library](https://furby-play.com/#library) | Search the [Dictionary](#furbish-dictionary) or guess the meaning of a word in [Practice](#practice). |
 
 In **World**, a yellow **What’s new** button appears beside **Home** until you open the latest news in this browser. You can always read it again from the main menu or Settings. The gear opens [Settings](#settings) for connection help, **Save & restore** and **Inside Furby**. The last option appears when a toy is connected.
 
-**Hatch your first Furbling in Preview.** Open **Games → Fishing** and tap **Reel!** when the float dips. Catch three fish to earn two stars plus one for your first win of the day. Tap **Hatch an egg!** and choose the ready egg in **Cottages** to welcome Mochi, then open **Home → Entertainment** to see Pip and Mochi in the audience.
+**Hatch your first Furbling in Preview.** Open **Remote → Games → Fishing** and tap **Reel!** when the float dips. Catch three fish to earn two stars plus one for your first win of the day. Tap **Home → World → Backpack → Cottages** and choose the ready egg to welcome Mochi. Visit the **Movie Theatre** on the trail to see Pip and Mochi in the audience.
 
 ## Remote
 
@@ -47,7 +47,7 @@ Try a gentle tail pull or press the tongue with a finger. Look for **Toot!** or 
 
 ### Choose a personality
 
-Open **Remote → Reactions → Personality** under the antenna colours. Pick **DJ**, **Princess**, **Ninja**, **Pirate**, **Cat** or **Popstar**. Tap **Preview** to hear a built-in dream and see the antenna colour on a connected toy. To save your choice, tap the button with its name, such as **Choose Pirate**. Closing the picker leaves your choice unchanged.
+Open **Remote → Reactions → Personality** next to Furby. Pick **DJ**, **Princess**, **Ninja**, **Pirate**, **Cat** or **Popstar**. Tap **Preview** to hear a built-in dream and see the antenna colour on a connected toy. To save your choice, tap the button with its name, such as **Choose Pirate**. Closing the picker leaves your choice unchanged.
 
 Try **Say hi** in Reactions, then pat Furby’s head. Release it and tap the tummy within six seconds to find a surprise. The personality button gives a hint for the next one. Each personality has two surprises. You can repeat them, and **Default** restores the usual reactions while keeping your discoveries. Your choice and discoveries are part of Furby World saves.
 
@@ -105,7 +105,7 @@ A connected Furby lights its antenna to match the colours, sings along when its 
 
 The camera starts on **Wide**. On phones choose **Help** in the backpack, or tap **?** on larger screens, to choose **Close**, **Wide** or **Far**. Your browser remembers the distance. Choose **Hide buttons** for an open view of the trail and use the menu in the bottom right or Escape to bring the buttons back.
 
-From Apple Orchard, go one stop left to **Library**. Tap the building with the open book on its roof to [look up words and practise Furbish](#furbish-dictionary). You can also choose **Library** in the backpack or on **Home**. Tap **World** to step outside again.
+From Apple Orchard, go one stop left to **Library**. Tap the building with the open book on its roof to [look up words and practise Furbish](#furbish-dictionary). You can also choose **Backpack → Library**. Tap **World** to step outside again.
 
 ![Library between Movie Theatre and Apple Orchard](docs/library.webp)
 
@@ -205,7 +205,7 @@ Choose **Backpack → Inventory** and tap the supply you want. Tap the sign on t
 
 After two visits to the same gathering spot, your helper may offer to return during a quiet moment on the trail. Choose the offer to start the trip or press Escape to dismiss it. With reduced motion enabled you can still send helpers yourself.
 
-- **Fishing**, **Flying**, **Diving** and **Dance** each have three levels. Each upgrade changes the building and earns more per trip. Select a club to see exactly what supplies you still need. Tap a hint to visit the right place. You can also play the four original games from **Home → Games**. Each win earns supplies.
+- **Fishing**, **Flying**, **Diving** and **Dance** each have three levels. Each upgrade changes the building and earns more per trip. Select a club to see exactly what supplies you still need. Tap a hint to visit the right place. You can also play the four original games from **Home → Remote → Games**. Each win earns supplies.
 - **Scout** shows a Furbling’s skill. The icon marks their speciality. They bring back one extra item on trips for that supply. Gathering takes 10 seconds and a club trip takes 30 seconds. At three and eight completed trips, that Furbling gets two seconds faster.
 - **Collect gifts** when you return. The trip finishes even if you close the app. Nothing goes into the bag until you collect it. Choose **Backpack → Trips & clubs** to jump to a finished trip.
 - Club trips make Furblings hungry and dirty. A Furbling who finishes a club trip with cleanliness at 25 or less feels poorly. They can still gather supplies. Visit **Crystals** and bring back medicine or balm. Give them either treatment from the **Care bag** before their next club trip.
@@ -276,7 +276,7 @@ The browser generates a random 128-bit recovery code and derives separate keys f
 
 ## Games
 
-Open **Home → Games** or tap **Games** on the navigation bar. Each win in the four games below earns two stars for your World. Your first win in each game also unlocks a sticker.
+Open **Home → Remote → Games** or tap **Games** on the navigation bar. Each win in the four games below earns two stars for your World. Your first win in each game also unlocks a sticker.
 
 | Game | In Preview | With Furby connected |
 | --- | --- | --- |
@@ -293,7 +293,7 @@ Tap **Show buttons** for on-screen help during connected play. **Hear again** re
 
 ## Entertainment
 
-On the main menu, **Music** takes you to the piano in World and **Entertainment** takes you to Movie Theatre. From the navigation bar, tap **Entertainment** (**Media** on phones) for **Songs**, **Piano** or **Movie Theatre**.
+Choose **Remote → Entertainment** (**Media** on phones) for **Songs** or **Movie Theatre**. To play the rainbow piano, choose **World → Backpack → Piano** from Home.
 
 ### Rainbow piano
 
@@ -309,17 +309,17 @@ Tap the highlighted key or gently wiggle the antenna once per cue. Let go before
 
 **Stop** cancels the remaining notes and movements. Furby can finish the sound or movement already in progress. Switching songs, leaving the activity, hiding the page or disconnecting also stops the performance. The **iPad music** setting stays in this browser.
 
-![Rainbow Hop with the Sol key highlighted](docs/songs.png)
+![Rainbow Hop selected in Songs](docs/songs.png)
 
 ### Movie Theatre
 
-From World, tap the TV on the trail or choose **TV** in the phone backpack. From the main menu, choose **Entertainment**. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The Furblings currently in your group dance along. Choose who comes to the show in **Home → Play & care → Cottages**.
+From World, tap the TV on the trail or choose **TV** in the phone backpack. From Remote, choose **Entertainment → Movie Theatre**. Tap a picture on the big blue TV to start a clip. Use the glowing arrows to browse or choose a pack from the menu above the pictures. The Furblings currently in your group dance along. Choose who comes to the show in **World → Backpack → Cottages**.
 
 Use the video controls to pause or rewind. If Safari waits for a second tap, press Play on the video. Tap the orange back arrow to stop a clip and return to the posters. The posters reappear automatically when a clip ends.
 
 | Entertainment on a tablet | Media on a phone |
 | --- | --- |
-| ![Movie Theatre with Fin, Mochi and Pip watching the screen](docs/movie-theatre.png) | <img src="docs/movie-theatre-phone.png" alt="Movie Theatre under Media on a phone" width="260"> |
+| ![Movie Theatre with Pip choosing a clip](docs/movie-theatre.png) | <img src="docs/movie-theatre-phone.png" alt="Movie Theatre under Media on a phone" width="260"> |
 
 The first list shows each video once. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. Tapping a picture downloads only that video (about 4–15 MB). An internet connection is required.
 
@@ -333,7 +333,7 @@ If Furby reconnects during a movie, the theatre checks the pack again and resume
 
 ## Furbish dictionary
 
-Open **Library → Dictionary**. Search in either language, with or without spaces or hyphens. Try “friend”, “noo lah” or “I love you”. The Words and Phrases sections span several generations of Furby. The Names section lists 130 names and meanings from the 2016 Connect app. A name can mean something different from a spoken word.
+Open **World → Backpack → Library → Dictionary**. Search in either language, with or without spaces or hyphens. Try “friend”, “noo lah” or “I love you”. The Words and Phrases sections span several generations of Furby. The Names section lists 130 names and meanings from the 2016 Connect app. A name can mean something different from a spoken word.
 
 With Furby connected, tap **Hear example** beside one of 12 words. Look below the meaning for a hint about where the word occurs in the recording. **Noo-lah** comes at the end of a greeting. The [documented examples](docs/bluetooth.md#spoken-furbish) still need a listening check on a real toy.
 

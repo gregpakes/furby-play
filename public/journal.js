@@ -33,7 +33,7 @@ function daily(state) {
   return `<p>Earn a star for each goal and two more for finishing all three.</p>
     <div class="daily">${Object.entries(chores).map(([id,label])=>{
       const done=state.today.includes(id);
-      return `<button ${done?'disabled':id==='game'?'data-page="games"':'data-section="care"'}>${done?'✓':'○'} ${label}</button>`;
+      return `<button ${done?'disabled':id==='game'?'data-source="fishing"':'data-section="care"'}>${done?'✓':'○'} ${label}</button>`;
     }).join('')}</div><p>${state.today.length===3?'🌈 All done!':'Resets at midnight'} · ${state.days} lists finished</p>`;
 }
 

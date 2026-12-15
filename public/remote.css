@@ -1,0 +1,181 @@
+/* Remote, Games and Entertainment share the same navigation and connection. */
+html:has(> .atRemote) {
+  background:linear-gradient(145deg,#f2f4ff,#f8f6ff 54%,#fff9f5) no-repeat;min-height:100%;
+}
+.atRemote {width:min(94%,1030px)}
+.atRemote .brand small {display:none}
+.atRemote #whatsNewButton {background:transparent;color:#655282;box-shadow:none}
+.atRemote #connect {background:#6741ce;box-shadow:0 3px #4e2ea6;min-height:46px}
+#previewBanner {display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 0;
+  font-size:15px;color:#665d7e;line-height:1.3}
+#previewHelp {background:transparent;color:#5c3fbd;font-size:16px;min-height:44px;white-space:nowrap}
+#previewBanner:not([hidden])+footer {margin-top:8px}
+
+#remote {
+  display:grid;grid-template-columns:42% 1fr;max-width:960px;margin:clamp(18px,3.8vh,40px) auto 0;
+  background:white;border-radius:36px;border:6px solid white;
+  box-shadow:0 3px 0 #e5def2,0 15px 40px #50388510;
+}
+.friend {
+  position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:clamp(16px,3.4vh,32px);padding:24px 12px;min-width:0;
+  border-radius:30px;background:radial-gradient(ellipse at 54% 49%,#fffaf3 4%,transparent 64%),
+    linear-gradient(160deg,#d9eaff,#e8e2ff 48%,#f7e3f6);
+}
+.friend::before,.friend::after {
+  content:'';position:absolute;z-index:-1;inset:10% 6%;
+  background:radial-gradient(circle at 7% 21%,#fff9 0 4px,transparent 5px),
+    radial-gradient(circle at 94% 65%,#fff9 0 6px,transparent 7px),
+    radial-gradient(circle at 17% 83%,#fff9 0 3px,transparent 4px);
+}
+.friend::after {inset:13% 11% auto auto;width:30px;aspect-ratio:1;
+  background:white;clip-path:polygon(50% 0,60% 34%,72% 43%,100% 50%,66% 60%,57% 72%,50% 100%,38% 65%,0 50%,36% 39%)}
+.pet {width:90%;height:clamp(200px,35dvh,310px);overflow:visible;filter:drop-shadow(0 7px 6px #543d8015)}
+#words {position:relative;max-width:100%;padding:10px 20px;background:white;border-radius:22px;
+  color:#503477;box-shadow:0 3px 8px #68589114;font-size:clamp(19px,2.2vw,25px);text-align:center;overflow-wrap:anywhere}
+#words::after {content:'';position:absolute;top:99%;left:50%;transform:translateX(-50%);
+  width:22px;height:12px;background:white;clip-path:polygon(0 0,100% 0,50% 100%)}
+#words:has(.invitation) {padding:0}
+#words .invitation {min-height:46px;gap:8px;padding:7px 14px;background:transparent;font-size:18px}
+#remote [data-style-picker],#backGames,#shuffle {
+  gap:8px;min-height:44px;padding:6px 18px;border-radius:24px;color:#5e3fb1;
+  font-size:clamp(16px,1.8vw,19px);background:#ffffffdc;
+}
+#remote [data-style-picker]::after {content:'›';font-size:22px}
+.handset {min-width:0;padding:clamp(18px,3vw,36px);display:flex;flex-direction:column;justify-content:center}
+.handset h2 {font-size:clamp(19px,2vw,23px);letter-spacing:0}
+#palette {display:grid;grid-template-columns:repeat(8,1fr);margin:10px -4px 22px}
+.swatch {position:relative;min-height:44px;padding:0;background:transparent;border-radius:16px}
+.swatch::before {content:'';width:min(78%,46px);aspect-ratio:1;border-radius:50%;background:var(--tone);
+  box-shadow:inset 0 3px 2px #ffffff38,inset 0 -4px 3px #2510531c}
+.swatch[aria-pressed=true]::before {box-shadow:0 0 0 2px white,0 0 0 4px var(--ink)}
+.swatch[aria-pressed=true]::after {content:'';position:absolute;width:24%;height:13%;
+  transform:translateY(-15%) rotate(-45deg);border:solid white;border-width:0 0 4px 4px;filter:drop-shadow(0 1px 1px #35265388)}
+#switcher {width:100%;background:#f1eef9}
+#switcher button {flex:1;padding:0 4px;font-size:clamp(16px,1.7vw,19px)}
+#actions,#targets {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-block:18px}
+#targets {grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}
+.action {flex-direction:column;gap:5px;min-height:clamp(90px,13vh,116px);padding:6px 3px;
+  background:#f7f5fd;border-radius:20px;box-shadow:0 3px #e9e4f6;font-size:clamp(17px,1.85vw,21px)}
+.action span {font:normal clamp(34px,4vw,45px)/1.18 "Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.action.picked,.action:active {transform:translateY(2px);background:#ece5ff;box-shadow:0 1px #ccc0ef;outline:2px solid #8767de}
+#shuffle,#backGames {align-self:center;background:#f0ebff}
+#shuffle {margin-top:4px;padding-inline:25px}
+#backGames {margin-bottom:14px}
+#game .challenge {background:#f4efff;flex-wrap:wrap;gap:8px;padding:14px}
+#game #prompt {font-size:21px}
+@media(hover:hover) {
+  #remote button:hover:not(:active),#primary button:hover {transform:none}
+  #remote .action:hover:not(.picked),#shuffle:hover,#remote [data-style-picker]:hover {background:#eae4ff}
+  .swatch:hover::before {outline:2px solid #7765ad;outline-offset:2px}
+}
+
+@media(max-width:740px) {
+  .atRemote header {flex-wrap:nowrap;gap:8px;margin-bottom:14px}
+  .atRemote .headerInfo {flex-basis:auto;order:0}
+  .atRemote #whatsNewButton {font-size:0;padding:0;width:44px;gap:0;background:#fff}
+  header #whatsNewButton svg {width:22px;height:22px}
+  #remote {margin-top:0;border-radius:28px;border-width:4px}
+  .friend {border-radius:24px}
+  #actions,#targets {gap:10px}
+  #previewBanner {font-size:13px;gap:5px;margin-top:8px}
+  #previewHelp {font-size:15px;padding:0}
+}
+@media(max-width:580px) {
+  .atRemote .brand {display:none}
+  .atRemote .headerInfo {gap:5px}
+  .atRemote #whatsNewButton {font-size:14px;width:auto;gap:4px;padding-inline:8px}
+  .atRemote #whatsNewButton svg {width:17px;height:17px}
+  .atRemote #status {font-size:14px;gap:5px}
+  .atRemote #connect {white-space:nowrap;padding-inline:11px}
+  .atRemote #connect svg {display:block}
+}
+@media(max-width:415px) {
+  .atRemote #whatsNewButton {font-size:0;width:44px;gap:0}
+  .atRemote #whatsNewButton svg {width:22px;height:22px}
+}
+@media(max-width:700px) and (orientation:portrait), (max-width:510px) {
+  #remote {grid-template-columns:1fr;max-width:480px}
+  .friend {display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;
+    justify-items:center;gap:10px 4px;padding:12px 10px;height:clamp(144px,24dvh,234px)}
+  .pet {grid-area:1/1/3/2;width:100%;height:100%;min-height:0}
+  .friend:has([data-style-picker][hidden]) #words {grid-row:1/3;align-self:center}
+  #words {align-self:end;font-size:18px;padding:9px 14px}
+  #words::after {top:50%;left:1px;transform:translate(-100%,-50%);width:11px;height:16px;clip-path:polygon(100% 0,100% 100%,0 50%)}
+  #words .invitation {font-size:15px;gap:4px;padding:6px 8px}
+  #remote [data-style-picker] {align-self:start;padding-inline:10px;font-size:15px;gap:4px}
+  .handset {padding:clamp(12px,2dvh,21px) clamp(10px,3.8vw,20px)}
+  #palette {margin:4px -4px 12px}
+  #actions {margin-block:14px}
+  .action {min-height:clamp(74px,10.6dvh,102px);font-size:16px;border-radius:16px;gap:3px}
+}
+@media(max-width:360px), (max-height:660px) and (orientation:portrait) {
+  .friend {height:125px;gap:5px;padding:6px}
+  #remote [data-style-picker] {font-size:14px;padding-inline:6px}
+  #switcher button {font-size:15px}
+  #actions {margin-block:9px}
+  .action {min-height:64px;font-size:14px}
+  .action span {font-size:27px}
+  #palette {margin-block:2px 6px}
+  .atRemote header {gap:4px}
+  .atRemote .headerInfo {gap:0}
+  .atRemote #connect svg {display:none}
+  .atRemote #connect {padding-inline:8px}
+}
+/* Keep Surprise me alongside the light controls on short screens. */
+@media(max-height:740px) and (max-width:700px), (max-height:540px) {
+  .handset:has(#actions:not([hidden])) {position:relative;padding-top:10px}
+  .handset:has(#actions:not([hidden])) h2 {display:flex;align-items:center;min-height:44px;font-size:17px}
+  #shuffle {position:absolute;right:10px;top:10px;padding:0 10px;margin:0;gap:4px;font-size:15px}
+  #actions {margin-bottom:4px}
+}
+@media(max-height:615px) and (orientation:portrait) {
+  .atRemote {padding-top:5px}
+  .atRemote header {margin-bottom:7px}
+  .friend {height:110px;padding:3px 5px}
+  #words {font-size:16px;padding:6px 9px}
+  .friend:has(.invitation) {height:auto;min-height:110px}
+  .friend:has(.invitation) .pet {max-height:108px}
+  #words .invitation {font-size:13px;padding:3px 4px}
+  #actions {gap:7px}
+  .handset:has(#actions:not([hidden])) {padding-block:2px 8px}
+  #shuffle {top:2px;background:transparent}
+}
+@media(orientation:landscape) and (max-height:540px) {
+  .handset {padding:10px 14px}
+  .atRemote:has(#remote:not([hidden])) {
+    display:grid;grid-template-columns:1fr auto;align-items:center;padding-top:6px;gap:6px 10px;
+  }
+  .atRemote:has(#remote:not([hidden])) > :is(main,#previewBanner,footer) {grid-column:1/-1}
+  .atRemote:has(#remote:not([hidden])) header {grid-column:2;grid-row:1;margin:0;gap:6px}
+  .atRemote:has(#remote:not([hidden])) :is(.brand,#whatsNewButton) {display:none}
+  .atRemote:has(#remote:not([hidden])) #connect {font-size:15px;padding-inline:9px}
+  .atRemote:has(#remote:not([hidden])) #primary {
+    position:static;margin:0;border-radius:24px;grid-template-columns:repeat(4,1fr);padding:3px;
+  }
+  #remote {margin-top:0;border-width:4px;border-radius:26px}
+  .atRemote:has(#remote:not([hidden])) #primary button {min-height:44px;gap:4px;font-size:15px;flex-direction:row}
+  .atRemote:has(#remote:not([hidden])) #primary span:first-of-type {display:none}
+  .atRemote:has(#remote:not([hidden])) #primary span:last-child {display:inline}
+  #palette {margin-block:0 6px}
+  #actions {margin-block:10px;gap:8px}
+  .action {flex-direction:row;font-size:15px;min-height:48px;gap:4px}
+  .action span {font-size:24px}
+  .friend {gap:12px;padding-block:6px}
+  .pet {height:clamp(120px,44dvh,192px)}
+  #words {font-size:17px;padding:7px 14px}
+}
+@media(orientation:landscape) and (max-width:740px) and (max-height:540px) {
+  .atRemote:has(#remote:not([hidden])) #primary svg {display:none}
+  .atRemote:has(#remote:not([hidden])) #primary button {font-size:14px}
+  .atRemote:has(#remote:not([hidden])) #connect svg {display:none}
+  .atRemote:has(#remote:not([hidden])) #status {font-size:13px}
+  .handset:has(#actions:not([hidden])) {padding:2px 10px 6px}
+  #shuffle {top:2px;background:transparent}
+  .action {font-size:13px;min-height:44px}
+  #palette {margin-bottom:0}
+  .action span {font-size:20px}
+  .friend {gap:7px}
+  .pet {height:clamp(100px,41dvh,164px)}
+  #actions {gap:5px;margin-block:5px 0}
+}

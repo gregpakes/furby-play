@@ -70,7 +70,7 @@ test('old Play and Care links lead into the same World controls',async({page})=>
   expect((await saved(page)).village.bag).toMatchObject({medicine:1,balm:1});
 });
 
-test('Daily goals reset at midnight and link to care and Games',async({page})=>{
+test('Daily goals reset at midnight and lead to care and Fishing on the trail',async({page})=>{
   await page.clock.install({time:new Date(2026,8,2,23,59,30)});
   await open(page);
   await backpack(page,'daily');
@@ -82,9 +82,11 @@ test('Daily goals reset at midnight and link to care and Games',async({page})=>{
   await expect(page.locator('.daily :disabled')).toHaveCount(1);
   await page.clock.fastForward(31000);
   await expect(page.locator('.daily :disabled')).toHaveCount(0);
-  await page.locator('.daily [data-page=games]').tap();
-  await expect(page.locator('.clubs')).toBeVisible();
-  await expect(page.locator('#meadow,.journal')).toHaveCount(0);
+  await page.locator('.daily [data-source=fishing]').tap();
+  await expect(page.locator('.trailSign')).toContainText('Fishing');
+  await expect(page.locator('.journal')).toHaveCount(0);
+  await expect(page.locator('#meadow')).toBeVisible();
+  await expect(page).toHaveURL(/#world$/);
 });
 
 test('an empty Care bag can send a friend for their preferred treatment on a phone',async({page})=>{
