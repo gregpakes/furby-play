@@ -76,7 +76,12 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
     await expect(next).toBeDisabled();
     await expect(next).toHaveAccessibleName('Pip');
     await expect(next.locator('svg')).toBeHidden();
-    await page.getByRole('button',{name:'Close menu'}).tap();
+    await page.locator('#worldMenu [data-shortcut=right]').tap();
+    await page.keyboard.press('n');
+    await expect(picker).toHaveText('Pip');
+    await expect(view.locator('strong')).toHaveText('Mushroom Grove');
+    await shortcut(page,'find');
+    await expect(view.locator('strong')).toHaveText('Apple Orchard');
     // Read the transient greeting in the same event turn, even if a
     // software-rendered frame takes longer than the message lasts.
     const greeting=await view.locator('[role=status]').evaluate(status=>{
@@ -84,12 +89,6 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
       return status.textContent;
     });
     expect(greeting).toBe('Big hugs!');
-    await shortcut(page,'right');
-    await page.keyboard.press('n');
-    await expect(picker).toHaveText('Pip');
-    await expect(view.locator('strong')).toHaveText('Mushroom Grove');
-    await shortcut(page,'find');
-    await expect(view.locator('strong')).toHaveText('Apple Orchard');
     await shortcut(page,'help');
     await expect(view.locator('[data-view=wide]')).toHaveAttribute('aria-pressed','true');
     await page.keyboard.press('a');

@@ -3283,6 +3283,8 @@ test('a held tail only extends a pull accepted for the same friend on the trail'
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   const view=page.locator('#meadow');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  // Keep the short-lived reaction visible even on slow WebGL frames.
+  await page.clock.pauseAt(new Date(Date.now()+120000));
   async function hold(before,after) {
     await view.evaluate((root,[before,after])=>{
       const click=id=>root.querySelector('[data-meadow='+id+']').click();
@@ -3299,6 +3301,7 @@ test('a held tail only extends a pull accepted for the same friend on the trail'
   expect(await hold(null,'next')).toBe('');
   expect(await hold('help','close')).toBe('');
   expect(await hold()).toBe('Mochi lets out a long toot!');
+  await page.clock.resume();
   await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b[2])))
     .toEqual([7,7,19]);
 });
