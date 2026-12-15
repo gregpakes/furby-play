@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { arch, bands, radius } from './rainbow.js';
 import { glint, radialTexture } from './shapes.js';
-import { trail, terrain, clamp, caps, ridgeX, millX, groveX } from './trail.js';
+import { trail, terrain, clamp, caps, ridgeX, pianoX, millX, groveX } from './trail.js';
 
 const turn=2*Math.PI;
 
@@ -179,7 +179,8 @@ function ridge(scene,kit) {
       plant(round,0xffdeff,u-.18,y+.63+.14*Math.cos(j+s),v+r*.96,.681*r,.571*r,.63*r);
     }
     for(let j=0;j<4;j++){
-      const u=foot+s*(j-1.52)*1.23,v=trail(u)-2.58-.384*(j%2);
+      const u=foot+s*(j-1)*1.23,v=trail(u)-2.58-.384*(j%2);
+      if(Math.abs(u-pianoX)<4)continue;
       for(let k=-1;k<=1;k++){
         const h=(j===2?2.68:1.35)*(.91-.27*Math.abs(k))+.19*Math.cos(j+s);
         const w=.093+h*.124;

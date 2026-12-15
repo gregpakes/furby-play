@@ -1231,3 +1231,134 @@ test('a guest can eat, return to the Toilet and flush without using a saved meal
   await expect(panel).toBeHidden();
   expect(await meal(page)).toMatchObject({meal:'chilli',flush:true,egglets:7});
 });
+
+test('Music, the Rainbow Ridge keyboard and the Backpack share one piano',async({page})=>{
+  test.setTimeout(90000);
+  await page.goto('/#home');
+  await page.locator('#home [data-launch=music]').tap();
+  await expect(page).toHaveURL(/#music$/);
+  const view=page.locator('#meadow');
+  const piano=page.locator('#piano');
+  const keys=piano.locator('.key');
+  await expect(piano).toBeVisible();
+  await expect(page.locator('#entertainment')).toBeHidden();
+  const supported=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
+  if (supported) await expect(piano).toHaveClass(/projected/,{timeout:25000});
+  for (const [width,height] of [[320,568],[568,320],[540,390]]) {
+    await page.setViewportSize({width,height});
+    await expect(keys.first()).toBeInViewport({ratio:1});
+    await expect(keys.last()).toBeInViewport({ratio:1});
+    await keys.first().tap();
+    await keys.last().tap();
+    await expect(piano.locator('#replay')).toBeInViewport({ratio:1});
+  }
+  await expect(piano.locator('#melody')).toHaveText('Do · Do↑ · Do · Do↑ · Do · Do↑');
+  await piano.locator('#replay').tap();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#world$/);
+  await expect(piano).toBeHidden();
+  await expect(piano.locator('#replay')).toHaveText('Play back');
+  if (!supported) return;
+  await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
+  const canvas=view.locator('canvas');
+  await canvas.tap({position:{x:137,y:253}});
+  await expect(piano).toHaveClass(/projected/);
+  await page.keyboard.press('3');
+  await expect(piano.locator('#melody')).toHaveText(/Do↑ · Mi$/);
+  await canvas.tap({position:{x:25,y:135}});
+  await expect(piano).toBeHidden();
+  await page.keyboard.press('ArrowLeft');
+  await expect(view.locator('strong')).toHaveText('Cleaning Station');
+  await shortcut(page,'piano');
+  await expect(piano).toHaveClass(/projected/);
+  await expect(piano.locator('#melody')).toHaveText(/Do↑ · Mi$/);
+  await page.locator('#leavePiano').tap();
+  await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
+  await expect(view.locator('#connect')).toBeVisible();
+});
+
+test('a full-motion Music link handles an early first animation timestamp',async({page})=>{
+  test.setTimeout(60000);
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(()=>{
+    const raf=requestAnimationFrame;
+    window.requestAnimationFrame=callback=>{
+      window.requestAnimationFrame=raf;
+      return raf(()=>callback(1));
+    };
+  });
+  await page.goto('/#music');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  await expect(page.locator('#piano')).toHaveClass(/projected/,{timeout:25000});
+  await page.keyboard.press('8');
+  await expect(page.locator('#melody')).toHaveText('Do↑');
+  await page.locator('#leavePiano').tap();
+  await expect(page.locator('.meadowRoute strong')).toHaveText('Rainbow Ridge');
+  expect(errors).toEqual([]);
+});
+
+test('Bluetooth errors appear above the piano without covering its controls',async({page})=>{
+  test.setTimeout(60000);
+  await page.addInitScript(()=>{
+    let denied=true;
+    Object.defineProperty(navigator,'bluetooth',{value:{
+      async requestDevice(){
+        if (!denied) throw new Error('Connection failed');
+        denied=false;
+        throw new DOMException('Denied','NotAllowedError');
+      }
+    }});
+  });
+  await page.goto('/#music');
+  if(await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
+    await expect(page.locator('#piano')).toHaveClass(/projected/,{timeout:25000});
+  }
+  const notice=page.locator('#notice');
+  for(const [width,height,message] of [[320,568,'Bluetooth access was blocked'],[568,320,'We couldn’t connect']]){
+    await page.setViewportSize({width,height});
+    await page.locator('#connect').tap();
+    await expect(notice).toContainText(message);
+    await expect(notice).toBeInViewport({ratio:1});
+    // A visible status element can still be underneath the full-screen canvas.
+    expect(await notice.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el &&
+        r.top>=document.querySelector('#connect').getBoundingClientRect().bottom &&
+        r.bottom<=document.querySelector('#keys').getBoundingClientRect().top;
+    })).toBe(true);
+    await page.locator('.key').first().tap();
+  }
+  await expect(page.locator('#melody')).toHaveText('Do · Do');
+});
+
+test('another tab can save during piano replay and the updated trail opens at Rainbow Ridge',async({page,context})=>{
+  test.setTimeout(60000);
+  await page.goto('/#music');
+  const supported=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
+  const piano=page.locator('#piano');
+  if (supported) await expect(piano).toHaveClass(/projected/,{timeout:25000});
+  const other=await context.newPage();
+  await other.goto('/#play');
+  await page.bringToFront();
+  const canvas=await page.locator('#meadow canvas').elementHandle();
+  await piano.evaluate(el=>{
+    for(const key of el.querySelectorAll('.key')) key.click();
+    el.querySelector('#replay').click();
+  });
+  await other.evaluate(()=>document.querySelector('.careButtons [data-care=clean]').click());
+  await expect(page.locator('#stars')).toContainText('1');
+  await expect(page).toHaveURL(/#music$/);
+  await expect(piano).toBeVisible();
+  await expect(page.locator('#replay')).toHaveText('Stop');
+  expect(await canvas.evaluate(el=>el.isConnected)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#world$/);
+  await expect(piano).toBeHidden();
+  await expect(page.locator('#meadow output')).toHaveText('1');
+  if(supported){
+    await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:25000});
+    await expect(page.locator('.meadowRoute strong')).toHaveText('Rainbow Ridge');
+  }
+});
