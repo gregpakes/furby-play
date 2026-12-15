@@ -328,7 +328,14 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
   function leave(door,next) {
     // A brief lift on the walk out counts for the linked trip to the Toilet.
     pickedUp=false;
-    focus(door===pianoX?ridgeX:door);
+    // A hatch already framed the newcomer. On a still trail the returning
+    // visitor can't sidestep friends left at the machine by earlier hatches.
+    if(door!==eggX || visitor===current)focus(door===pianoX?ridgeX:door);
+    if(door===eggX && reduced.matches){
+      group.arrive(visitor,door);
+      next?.(pickedUp);
+      return;
+    }
     members[visitor].journey(door,true,reduced.matches,next && (()=>next(pickedUp)));
   }
   function visitMachine(star=false) {
@@ -344,7 +351,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     if (food.busy && !['left','right','next','find'].includes(id)) return;
     cancelReaction();
     dirty=true;
-    if(!['left','right','find','next','call'].includes(id))rouse();
+    if(!['left','right','find','next','call','eggs'].includes(id))rouse();
     if (id==='left'||id==='right') {
       const i=clamp(nearest(aim)+(id==='left'?-1:1),0,stops.length-1);
       browse(stops[i][0]);

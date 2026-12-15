@@ -745,13 +745,22 @@
 #meadow .hatchery [data-wheel]:active {cursor:grabbing}
 #meadow .hatchery [data-shell] {top:50%;left:50%;width:43vmin;height:54vmin;cursor:pointer}
 @media(max-height:470px) {
-  .eggChoices {flex-wrap:nowrap;gap:6px}
+  .eggChoices {gap:6px}
   .eggChoices p {font-size:14px;padding:4px 8px}
-  .eggChoices button {white-space:nowrap}
   #meadow .eggChoices button {padding:4px 9px}
+}
+/* Short, narrow windows need the full width for the three star egg actions.
+   Keep the instructions above the crank and the first nest. */
+@media(max-height:540px) and (aspect-ratio < 4/3) {
+  .hatchery:is([data-phase=idle],[data-phase=ready]) .eggChoices {
+    top:calc(var(--bar-top) + 60px);flex-flow:column nowrap;justify-content:space-between
+  }
+  .hatchery .eggBalance:has([data-swap-egg]:not([hidden])) ~ .eggChoices {top:calc(var(--bar-top) + 112px)}
 }
 /* Keep the first nest and crank tappable between the controls on phones. */
 @media(max-height:470px) and (min-aspect-ratio:4/3) {
+  .eggChoices {flex-wrap:nowrap}
+  .eggChoices button {white-space:nowrap}
   .hatchery:is([data-phase=idle],[data-phase=ready]) .eggChoices {justify-content:space-between;align-items:end}
   .hatchery:is([data-phase=idle],[data-phase=ready]) .eggChoices p {max-width:calc(50% - 28vh)}
   .hatchery:is([data-phase=idle],[data-phase=ready]) .eggTips>span {display:block}

@@ -1154,6 +1154,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       say('Walking up the hill · Still playing');
     },
     upgrade(index) {
+      clubs.dismiss();
       const bring=cast[selected].home===index && needsRoom(cast[selected].pet);
       startBuilds(residents[index],Date.now());
       store();

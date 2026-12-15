@@ -1398,6 +1398,71 @@ test('a mushroom ride pays on landing and repeats after the daily wash',async({p
   expect((await meal(page)).egglets).toBe(7);
 });
 
+test('the E shortcut preserves six naps and leaves the last star egg crack waiting',async({page})=>{
+  const now=Date.now();
+  await page.clock.setFixedTime(now);
+  const pets=[0,1,2,3,4,6].map(kind=>({kind,energy:12,sleep:{until:now+40000}}));
+  await page.addInitScript(([key,pets])=>localStorage.setItem(key,JSON.stringify({
+    stars:35,pets,play:{eggs:[1,0,0],starCracks:2}
+  })),[worldKey,pets]);
+  await enterWorld(page);
+  await page.keyboard.press('e');
+  await expect(page.locator('.meadowRoute strong')).toHaveText('Egg Machine');
+  await page.keyboard.press('e');
+  const panel=page.locator('.hatchery');
+  await panel.getByRole('button',{name:'Continue star egg'}).press('Enter');
+  await panel.getByRole('button',{name:'Crack shell'}).press('Enter');
+  const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey);
+  expect(saved.pets).toMatchObject(pets);
+  expect(saved.play.starCracks).toBe(2);
+  await expect(panel).toContainText('All six are sleeping');
+});
+
+test('consecutive hatches leave each returning visitor in a separate spot with reduced motion',async({page})=>{
+  test.setTimeout(60000);
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({play:{ready:3}})),worldKey);
+  await enterWorld(page);
+  const panel=page.locator('.hatchery');
+  for(let egg=0;egg<3;egg++){
+    await page.locator('[data-meadow=machine]').tap();
+    await panel.locator('[data-nest]').tap();
+    for(let i=0;i<3;i++)await panel.locator('[data-shell]').tap();
+    await panel.getByRole('button',{name:'Play together'}).tap();
+  }
+  const houses=page.locator('[data-need=home]:visible');
+  await expect(houses).toHaveCount(3);
+  // Bubbles spread apart even when two Furblings overlap. Their tails
+  // still point at the actual positions above the antennas.
+  const anchors=await houses.evaluateAll(buttons=>buttons.map(button=>{
+    const box=button.getBoundingClientRect();
+    return box.x+box.width/2+parseFloat(button.style.getPropertyValue('--tail'));
+  }).sort((a,b)=>a-b));
+  for(let i=1;i<anchors.length;i++)expect(anchors[i]-anchors[i-1]).toBeGreaterThan(30);
+});
+
+test('short screens keep World and all three star egg actions clear of the instructions',async({page})=>{
+  const panel=await eggMachine(page,{stars:3});
+  await page.evaluate(()=>document.fonts.ready);
+  const exit=panel.locator('[data-exit-eggs]');
+  const actions=panel.locator('.eggChoices button:visible');
+  await expect(actions).toHaveText(['Bounce +2','Food Cannon','Lay star egg']);
+  for(const [width,height] of [[430,458],[375,445],[460,350],[568,320],[320,480],[320,568]]){
+    await page.setViewportSize({width,height});
+    const tips=panel.locator('.eggChoices p');
+    await expect(tips).toBeInViewport({ratio:1});
+    const box=await tips.boundingBox();
+    for(const button of [exit,...await actions.all()]){
+      await expect(button).toBeInViewport({ratio:1});
+      const b=await button.boundingBox();
+      expect(box.y>=b.y+b.height || b.y>=box.y+box.height ||
+        box.x>=b.x+b.width || b.x>=box.x+box.width).toBe(true);
+    }
+  }
+  await page.setViewportSize({width:430,height:458});
+  await exit.tap();
+  await expect(panel).toBeHidden();
+});
+
 test('Bounce +2 remains available with a star egg and an empty nest queue',async({page})=>{
   test.setTimeout(75000);
   const panel=await eggMachine(page,{stars:3,play:{egglets:8,starCracks:1}});
@@ -1478,6 +1543,26 @@ test('the floating Egg Machine sign follows the crank, waiting shell and free st
   for(let i=0;i<3;i++)await panel.locator('[data-shell]').tap();
   await panel.getByRole('button',{name:'Play together'}).tap();
   await expect(button).not.toHaveAttribute('data-ready-sign');
+});
+
+test('starting a cottage upgrade clears the supply sign and shows building progress',async({page})=>{
+  await page.setViewportSize({width:680,height:460});
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({
+    stars:3,pets:[{},{kind:1,buildUntil:0}],village:{bag:{}}
+  })),worldKey);
+  await enterWorld(page);
+  await page.keyboard.press('k');
+  const sign=page.locator('.trailSign');
+  await expect(sign).toContainText('Repair Fishing');
+  await sign.tap();
+  await expect(sign).toHaveAccessibleName('Pick fruit');
+  await page.getByRole('button',{name:'Upgrade cottage for Mochi'}).tap();
+  await page.getByRole('button',{name:'Start upgrade'}).tap();
+  const cottage=page.locator('[data-cottage="6"]');
+  await expect(cottage).toBeInViewport();
+  await expect(cottage).toContainText('Building 2');
+  await cottage.tap();
+  await expect(page.locator('.roomBuild')).toBeVisible();
 });
 
 test('visiting a bedroom leaves waiting siblings out of beds until Family confirms both upgrades',async({page})=>{
