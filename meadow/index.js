@@ -23,7 +23,7 @@ import { bathWalk } from './bath-walk.js';
 import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,openBedroom,wakeFriend,report,locationChanged,travelChanged,selectionChanged,view,ridgeCue,stopRidge,startAtPiano,atPiano,openPiano,fitKeys,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery,village,visits}) {
+export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,openBedroom,wakeFriend,report,locationChanged,travelChanged,selectionChanged,view,ridgeCue,stopRidge,startAtPiano,atPiano,openPiano,fitKeys,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery,village,visits,canFeedApple}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -370,7 +370,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       else browse(cannonX);
     }
     else if (id==='hug') {frameReaction();greet();}
-    else if (id==='apple') {walk(tree+.82,.12,'apple');follow=true;}
+    else if (id==='apple' && canFeedApple()) {walk(tree+.82,.12,'apple');follow=true;}
     else if (id==='pond') {walk(pond,.14,'swim');follow=true;}
     else if (id==='bounce') {
       const near=Math.abs(p.x)<4?orchardCap:caps.reduce((a,b)=>Math.abs(a-p.x)<Math.abs(b-p.x)?a:b);
@@ -659,6 +659,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     }
     if(g.snack) {
       const index=hit(q);
+      if(index>=0 && !canFeedApple())return food.reset();
       food.aim(q,index,pointRay(q),g.unit);
       if(food.release())choose(index);
       return;

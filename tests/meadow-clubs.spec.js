@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js';
+import { test, expect, emptyBag } from './fixtures.js';
 import { worldKey } from '../public/progress.js';
 
 test.use({viewport:{width:540,height:390},reducedMotion:'reduce'});
@@ -14,6 +14,7 @@ async function findClub(page) {
 }
 
 test('drag fruit into the basket, unwrap gifts and repair Fishing on the full trail',async({page})=>{
+  await emptyBag(page);
   test.setTimeout(90000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -114,6 +115,7 @@ test('double taps and reload preserve the repair, upgraded clubs and in-flight g
 });
 
 test('the orchard points out the basket on a narrow phone and remembers the next step',async({page})=>{
+  await emptyBag(page);
   test.setTimeout(60000);
   await page.setViewportSize({width:390,height:844});
   await page.clock.install();

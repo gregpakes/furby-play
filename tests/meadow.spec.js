@@ -1,4 +1,4 @@
-import {test,expect} from './fixtures.js';
+import {test,expect,emptyBag} from './fixtures.js';
 import {worldKey} from '../public/progress.js';
 import {buildTime} from '../public/cottage-levels.js';
 
@@ -482,6 +482,7 @@ test('drag an apple from the tree and use the separate Food Cannon',async({page}
   const view=page.locator('#meadow');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
   const care=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key))?.pets[0].hugs??0,worldKey);
+  const fruit=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)).village.bag.fruit,worldKey);
   const drag=async(start,x,y,drop=true)=>{
     await page.mouse.move(start.x,start.y);
     await page.mouse.down();
@@ -500,12 +501,14 @@ test('drag an apple from the tree and use the separate Food Cannon',async({page}
   expect(await care()).toBe(0);
   await drag(apple,270,273);
   await expect.poll(care,{timeout:10000}).toBe(2);
+  expect(await fruit()).toBe(3);
   await expect(view.locator('output')).toHaveText('1');
   // Poppy is a guest. Feeding her should not update Pip's save.
   await drag(apple,206,272);
   await expect(view.locator('.meadowPick')).toContainText('Poppy');
   await expect(view.locator('[role=status]')).toHaveText('Yum!');
   expect(await care()).toBe(2);
+  expect(await fruit()).toBe(2);
   await page.keyboard.press('n');
   await page.keyboard.press('n');
   await expect(view.locator('.meadowPick')).toHaveText('Pip');
@@ -531,9 +534,11 @@ test('drag an apple from the tree and use the separate Food Cannon',async({page}
   await page.mouse.up();
   await expect(counter).toHaveAttribute('data-phase','loaded');
   expect(await care()).toBe(2);
+  expect(await fruit()).toBe(2);
   await drag(lever,lever.x,lever.y+200);
   await expect(counter).toContainText('Pull the tail!');
   expect(await care()).toBe(2);
+  expect(await fruit()).toBe(1);
   // A head pat doesn't complete the tail challenge.
   await view.locator('canvas').tap({position:{x:271,y:122}});
   await expect(counter).toHaveAttribute('data-phase','ask');
@@ -544,6 +549,10 @@ test('drag an apple from the tree and use the separate Food Cannon',async({page}
   await view.locator('[data-treat=apple]').tap();
   await view.locator('[data-meadow=fire]').tap();
   await expect.poll(care,{timeout:10000}).toBe(5);
+  expect(await fruit()).toBe(0);
+  await counter.locator('[data-again]').tap();
+  await expect(view.locator('[data-treat=apple]')).toBeDisabled();
+  await expect(view.locator('[data-treat=juice]')).toBeEnabled();
   await page.keyboard.press('Escape');
   await expect(counter).toBeHidden();
   await expect(view.locator('strong')).toHaveText('Food Cannon');
@@ -1048,11 +1057,73 @@ test('wash with the dial, lather, brush and dryer without opening Buttons',async
   await expect(view.locator('strong')).toHaveText('Cleaning Station');
 });
 
+test('Backpack shows six supplies and takes an empty bag to the right bottle',async({page})=>{
+  test.setTimeout(70000);
+  await emptyBag(page);
+  await page.setViewportSize({width:320,height:568});
+  await page.clock.install();
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow'),menu=page.locator('#worldMenu');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.keyboard.press('a');
+  await expect(view.locator('[role=status]')).toContainText('Out of fruit');
+  await page.locator('#worldMenuButton').tap();
+  await expect(menu.getByRole('heading',{name:'Inventory'})).toBeVisible();
+  for(const name of ['Fruit','Juice','Soap','Shampoo','Medicine','Balm']){
+    await expect(menu.getByRole('button',{name:new RegExp(name+' ×0')})).toBeInViewport({ratio:1});
+  }
+  await menu.locator('[data-restock=juice]').tap();
+  const sign=view.locator('.trailSign');
+  await expect(sign).toContainText('Get juice');
+  await sign.tap();
+  await page.clock.fastForward(11000);
+  await expect(sign).toContainText('Collect gifts');
+  await sign.tap();
+  await page.locator('#worldMenuButton').tap();
+  await expect(menu.locator('[data-restock=juice] b')).toHaveText('1');
+  await expect(menu.locator('[data-restock=fruit] b')).toHaveText('0');
+});
+
+test('Feed apple spends orchard fruit and the empty bag survives a reload',async({page})=>{
+  await emptyBag(page);
+  test.setTimeout(80000);
+  await page.clock.install();
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow'),card=view.locator('.friendPanel');
+  const feed=card.getByRole('button',{name:/Feed apple/});
+  const ready=()=>expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await ready();
+  await page.keyboard.press('i');
+  await expect(feed).toBeDisabled();
+  await expect(card).toContainText('basket in Apple Orchard');
+  await page.keyboard.press('Escape');
+  await view.locator('.trailPointer').tap();
+  await page.clock.fastForward(11000);
+  await view.locator('.trailSign').filter({hasText:'Collect gifts'}).tap();
+  await page.keyboard.press('i');
+  await expect(feed).toContainText('2 fruit left');
+  await feed.tap();
+  await expect(feed).toContainText('1 fruit left');
+  await expect(card.getByRole('meter',{name:'Fullness'})).toHaveJSProperty('value',90);
+  await feed.tap();
+  await expect(feed).toBeDisabled();
+  await expect(feed).toContainText('0 fruit left');
+  await page.keyboard.press('Escape');
+  await expect(view.locator('.trailGuide')).toContainText('Tap the basket');
+  await page.reload();
+  await ready();
+  await page.keyboard.press('i');
+  await expect(feed).toContainText('0 fruit left');
+  await expect(feed).toBeDisabled();
+});
+
 test('tap a trail friend to inspect and care for just that friend, including on a small phone',async({page})=>{
   test.setTimeout(80000);
   await page.goto('/#play');
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
-  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({stars:3,pets:[
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({stars:3,village:{bag:{fruit:1}},pets:[
     {food:17,joy:19,clean:31,energy:36},{name:'Peach',food:23,joy:14,clean:55,energy:29}
   ]})),worldKey);
   await page.reload();
@@ -1090,6 +1161,7 @@ test('tap a trail friend to inspect and care for just that friend, including on 
   await expect(card).toBeHidden();
   const s=await save();
   expect(s.active).toBe(1);
+  expect(s.village.bag.fruit).toBe(0);
   expect(s.pets).toMatchObject([{hugs:0,joy:19,food:17},{hugs:4,food:58,energy:74}]);
   await page.keyboard.press('i');
   // Renaming Mochi to Peach doesn't change the outfit or greeting.
@@ -1349,7 +1421,7 @@ test('an existing shell hatches on the trail without funds and survives leaving 
 
 test('a reunion keeps a nickname, awards one gift and brings the friend onto the trail',async({page})=>{
   test.setTimeout(90000);
-  const panel=await eggMachine(page,{play:{eggs:[6,6,6],ready:1,cracks:2},pets:[{},{kind:6,name:'Rocky',away:true,clean:20}]});
+  const panel=await eggMachine(page,{village:{bag:{}},play:{eggs:[6,6,6],ready:1,cracks:2},pets:[{},{kind:6,name:'Rocky',away:true,clean:20}]});
   await panel.locator('[data-nest]').tap();
   await panel.locator('[data-shell]').tap();
   await expect(panel).toContainText('Welcome back, Rocky!');

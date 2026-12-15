@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeEgg, maxEggs } from '../public/egglets.js';
-import { useSupply, bathStep, careFor, careStep, comfyDrop, games, hatch, nextStar, playTogether, restore } from '../public/progress.js';
+import { launchFood, useSupply, bathStep, careFor, careStep, comfyDrop, games, hatch, nextStar, playTogether, restore } from '../public/progress.js';
 import { build, gather, send } from '../public/village.js';
 
 const reload = state => restore(JSON.parse(JSON.stringify(state)));
@@ -75,7 +75,7 @@ test('only completed care, new surprises and fulfilled requests pay',()=>{
 });
 
 test('collecting, repairing and upgrading pay only on a successful transition',()=>{
-  let s=restore();
+  let s=restore({village:{bag:{}}});
   send(s,'tree');
   const end=s.village.trips.tree.end;
   s=reload(s);
@@ -138,14 +138,14 @@ test('18 rounds from a fresh world, on the same day',t=>{
   t.mock.timers.enable({apis:['Date'],now:new Date(2026,11,13,12).getTime()});
   const win=s=>careFor(s,'fishing');
   const feed=s=>{ careFor(s,'food','apple'); flush(s); };
-  const beans=s=>{ s.play.pending='beans'; careStep(s,'tail'); flush(s); };
+  const beans=s=>{ if(launchFood(s,'beans')) { careStep(s,'tail'); flush(s); } };
   const trip=id=>s=>{
     assert.ok(send(s,id));
     assert.ok(gather(s,id,s.village.trips[id].end));
   };
   const improve=s=>assert.ok(build(s,'fishing'));
-  assert.deepEqual(simulate([feed]),[25,5,3,8,9]);
+  assert.deepEqual(simulate([feed]),[6,2,1,3,1]);
   assert.deepEqual(simulate([win]),[55,6,9,15,3]);
-  assert.deepEqual(simulate([beans]),[55,6,9,15,5]);
+  assert.deepEqual(simulate([beans]),[12,3,2,5,5]);
   assert.deepEqual(simulate([win,trip('tree'),improve,trip('fishing'),feed,bath]),[30,5,7,12,3]);
 });
