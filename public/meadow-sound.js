@@ -29,7 +29,7 @@ export function meadowSound(enableSound,connection) {
   function silence() {
     clearTimeout(timer);
     timer=undefined;
-    bus?.disconnect();
+    bus?.disconnect?.();
     bus=null;
     nextNote=0;
   }

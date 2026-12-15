@@ -451,9 +451,11 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   }
   showView();
   document.body.classList.add('inMeadow');
-  // Use the World button's tap before loading WebGL. Direct links can
-  // unlock on touch-up even if a swipe never generates a click.
-  if(!paused && navigator.userActivation?.isActive)sound.start();
+  // Let the route open the piano or Library and pause the trail first.
+  // Stay within the World tap's activation, before the WebGL download.
+  if(!paused && navigator.userActivation?.isActive)queueMicrotask(()=>{
+    if(!signal.aborted)sound.start();
+  });
   function startSound(event) {
     // A long press to mute must not start the tune before the click.
     if(!speakerButton.contains(event.target))sound.start();
