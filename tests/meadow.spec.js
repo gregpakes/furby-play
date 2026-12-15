@@ -1,6 +1,6 @@
 import { hash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import {test,expect,emptyBag} from './fixtures.js';
+import {test,expect,emptyBag,enterWorld} from './fixtures.js';
 import {worldKey} from '../public/progress.js';
 import {buildTime} from '../public/cottage-levels.js';
 
@@ -586,6 +586,28 @@ test('drag an apple from the tree and use the separate Food Cannon',async({page}
   await view.locator('.meadowHelp [data-meadow=sound]').tap();
   await expect(view.locator('.meadowHelp [data-meadow=sound]')).toHaveAttribute('aria-pressed','false');
   expect(await page.evaluate(()=>localStorage.getItem('furby.meadow.sound'))).toBe('off');
+});
+
+test('the first horizontal scroll across World reuses the shaders prepared at startup',async({page})=>{
+  test.setTimeout(60000);
+  await enterWorld(page);
+  const {stops,links}=await page.locator('#meadow canvas').evaluate(async canvas=>{
+    // Count new programs instead of timing frames on the CI software renderer.
+    const gl=canvas.getContext('webgl2'),link=gl.linkProgram.bind(gl);
+    let links=0;
+    gl.linkProgram=program=>{links++;link(program);};
+    const stops=new Set();
+    const title=document.querySelector('.meadowRoute strong');
+    // Reduced motion puts each wheel step on screen in the next frame.
+    for(const deltaX of [10000,...Array(16).fill(-canvas.clientWidth)]){
+      canvas.dispatchEvent(new WheelEvent('wheel',{deltaX,cancelable:true}));
+      await new Promise(requestAnimationFrame);
+      stops.add(title.textContent);
+    }
+    return {stops:[...stops],links};
+  });
+  expect(stops).toEqual(expect.arrayContaining(['Rainbow Ridge','Lily Pond','Mushroom Grove','Windmill Hill']));
+  expect(links).toBe(0);
 });
 
 test('resizing never ends a slow frame with a cleared WebGL buffer',async({page})=>{
