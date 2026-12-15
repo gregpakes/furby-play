@@ -14,8 +14,21 @@ export function onDock(x,d) {
     (x>=landing.left && x<=landing.left+landing.width && z<=landing.back+landing.depth);
 }
 
+// Line up with the crossing before leaving land. The western cove
+// reaches behind the first planks, towards the last mushroom.
+function bankTurns(p){
+  if(Math.abs(p.d)<=dock.half)return [];
+  if(p.x<=dock.left)return [{x:p.d<0?dock.left-2:dock.left,d:0}];
+  if(p.x>=dock.right)return [{x:dock.right,d:0}];
+  // At the two little beaches alongside the boards, follow the bank
+  // out of the cove before turning onto the crossing.
+  const x=p.x<pond?dock.left+2:dock.right-1.5;
+  return [{x,d:p.d},{x,d:0}];
+}
+
 // Walk around the inside corners instead of cutting across the water.
-export function dockTurns(from,to){
+export function dockTurns(from,to,swimming){
+  if(Math.max(from.x,to.x)<=dock.left || Math.min(from.x,to.x)>=dock.right)return;
   const pier=p=>p.d< -dock.half && onDock(p.x,p.d);
   const turns=[];
   const junction={x:hut.x,d:0};
@@ -23,14 +36,17 @@ export function dockTurns(from,to){
   if(pier(from) && pier(to)){
     if((from.x>landing.left || to.x>landing.left) &&
         Math.max(from.d,to.d)>landing.back+landing.depth-dock.z)turns.push(corner);
-  }else if(pier(from)){
+    return turns;
+  }
+  if(pier(from)){
     if(from.x>landing.left)turns.push(corner);
     turns.push(junction);
-  }else if(pier(to)){
+  }else if(!swimming)turns.push(...bankTurns(from));
+  if(pier(to)){
     turns.push(junction);
     if(to.x>landing.left)turns.push(corner);
-  }
-  return turns;
+  }else if(!swimming)turns.push(...bankTurns(to).reverse());
+  return turns.length?turns:undefined;
 }
 
 // The channel narrows and bends below the falls, then opens out into a

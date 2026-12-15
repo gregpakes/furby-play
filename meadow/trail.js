@@ -309,7 +309,9 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
     returnTo=null;
     if(kind==='swim' && onDock(x,d))d=swimDepth;
     goal={x:bounds(x),d:laneAt(x,d),kind,done,automatic};
-    if(d< -dock.half || p.d< -dock.half)goal.via=dockTurns(p,goal);
+    if(Math.abs(goal.d)>dock.half || Math.abs(p.d)>dock.half){
+      goal.via=dockTurns(p,goal,p.wet || inPond(goal.x,goal.d));
+    }
     if (kind!=='wander' && kind!=='aside') home=goal.x;
     wandering=kind==='bed' || kind==='wander' || kind==='aside' || kind==='join' || kind==='errand' || kind==='dance' || kind==='slide';
     if(p.action!=='walking')p.walkWeight=0;
@@ -518,8 +520,11 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
         const waypoint=goal.via?.[0];
         const target=waypoint||goal;
         const approach=visit && Math.abs(p.x-goal.x)>2.5;
-        let lane=goal.path || waypoint?target.d:laneAt(p.x,approach?0:target.d);
-        if(p.x>=dock.left && p.x<=dock.right && Math.abs(p.x-target.x)>2 &&
+        // Stay on the planned line through the last stretch of beach.
+        // The free-walking limits at the current x can pull us off it.
+        const crossing=waypoint || (goal.via && goal.x>=dock.left && goal.x<=dock.right);
+        let lane=goal.path || crossing?target.d:laneAt(p.x,approach?0:target.d);
+        if(!crossing && p.x>=dock.left && p.x<=dock.right && Math.abs(p.x-target.x)>2 &&
             !onDock(target.x,target.d))lane=clamp(lane,-1.34,1.34);
         for (const cap of caps) {
           if (lane< -1.85 || (goal.kind==='spring' && goal.x===cap)) continue;
@@ -534,13 +539,15 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
         const length=Math.hypot(dx,dz);
         // Cover distant stretches briskly, then take readable steps at
         // the landmark. Keep the gait legible even on a long crossing.
-        let speed=Math.abs(dx)>10?7:3.35;
+        // Intermediate turns should not slow a long trip at every bank.
+        const distance=waypoint?Math.abs(goal.x-p.x):Math.abs(dx);
+        let speed=distance>10?7:3.35;
         if (goal.kind==='wander') speed=wanderSpeed;
         if (arriving || goal.kind==='rest' || goal.kind==='call' || goal.kind==='join') speed=8;
-        if (goal.kind==='bed') speed=Math.max(7.6,Math.abs(dx)*3.6);
-        if (goal.kind==='errand') speed=Math.max(5,Math.abs(dx)*1.25);
-        if (goal.kind==='dance'||goal.kind==='slide')speed=Math.max(6,Math.abs(dx)*3.8);
-        if (goal.path) speed=Math.max(goal.place===toiletX?6.4:4.85,Math.abs(dx)*3.6);
+        if (goal.kind==='bed') speed=Math.max(7.6,distance*3.6);
+        if (goal.kind==='errand') speed=Math.max(5,distance*1.25);
+        if (goal.kind==='dance'||goal.kind==='slide')speed=Math.max(6,distance*3.8);
+        if (goal.path) speed=Math.max(goal.place===toiletX?6.4:4.85,distance*3.6);
         const move=Math.min(length,dt*speed);
         if (length>.02) {
           facing=Math.atan2(dx,dz+dx*(trail(p.x+.1)-trail(p.x-.1))*5);

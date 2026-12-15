@@ -1,9 +1,9 @@
 import * as T from 'three';
-import { trail, terrain, shore, pond, water, tree, clubSites, caps, libraryX, theatreX, pathWidth, paths, plots,
+import { trail, terrain, shore, tree, clubSites, caps, libraryX, theatreX, pathWidth, paths, plots,
   millX, cannonX, bathX, ridgeX, treeDepth, cottages, doorstep, toiletX } from './trail.js';
 import { valley } from './valley.js';
 import { ground, clearOfPaths } from './ground.js';
-import { lakeside } from './waterfront.js';
+import { lakeside, swimDuck } from './waterfront.js';
 import { pool } from './water.js';
 import { landscape } from './landscape.js';
 import { landmarks } from './landmarks.js';
@@ -389,8 +389,7 @@ export function scenery(world,shapes) {
     butterfly.position.set(1.6+Math.cos(t*.67)*1.35,2.04+.49*Math.sin(t*1.59),-.57+.7*Math.sin(t*.8));
     wings.forEach((wing,i)=>wing.rotation.y=(i?1:-1)*(.5+.64*Math.sin(16*t)));
     places.animate(t,dt,still);
-    duck.position.set(pond+2.95*Math.cos(t*.41),water+.126+.04*Math.sin(t*3),-6.45+1.32*Math.sin(t*.42));
-    duck.rotation.y=Math.atan2(-.5544*Math.cos(t*.42),-1.2095*Math.sin(t*.41));
+    swimDuck(duck,t);
     flow(t,duck.position);
   }
   return {animate,impact,places,apples,homes,outdoors:scene};

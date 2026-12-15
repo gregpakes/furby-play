@@ -1,6 +1,13 @@
 import * as T from 'three';
 import {pond, dock, hut, landing, bank, falls, water} from './lake.js';
 
+// Keep the whole loop in the channel, clear of the landing and the cast.
+export function swimDuck(duck,t){
+  const cos=Math.cos(t*.41),sin=Math.sin(t*.41);
+  duck.position.set(falls.x+2.95*cos,water+.126+.04*Math.sin(t*3),-6.45+1.32*sin);
+  duck.rotation.y=Math.atan2(-1.32*cos,-2.95*sin);
+}
+
 // A level crossing with a second run of boards going back to the harbour.
 // Leave the junction open for walkers and the middle of the lake for casts.
 export function boardwalk({plant,box,stem,bud,round}){

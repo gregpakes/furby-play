@@ -5,9 +5,9 @@ import { scenery } from './scenery.js';
 import { clubs } from './clubs.js';
 import { clubStage } from './club-stage.js';
 import { fishingSpot } from './fishing.js';
-import { clubSites, level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt, inPond,
+import { clubSites, level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
   ridgeX, pianoX, millX, libraryX, eggX, cannonX, toiletX, bathX, theatreX, gripHeight, treeDepth, cottages, doorstep, playground, orchardCap, pondSpring } from './trail.js';
-import { cameraDepth, frameTrail, followAim, panScale } from './framing.js';
+import { cameraDepth, frameTrail, followAim, panScale, pickTrail } from './framing.js';
 import { rainbowPiano } from './piano.js';
 import { theatre } from './theatre.js';
 import { rainbow } from './rainbow.js';
@@ -451,18 +451,9 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     const target=places.groveTarget(ray.ray);
     if(target!==undefined){rouse();walk(target,-.35,'spring');follow=true;return;}
 
-    // Refine the tap on the hillside. A flat plane would overshoot it at a shallow angle.
     if (members[current].sleep || ray.ray.direction.y>-.06) return;
-    let near=0,far=camera.position.z+25;
-    for(let i=0;i<14;i++) {
-      const distance=(near+far)/2;
-      const hit=ray.ray.at(distance,projected);
-      if(hit.y>pathFloor(hit.x,hit.z-trail(hit.x)))near=distance;
-      else far=distance;
-    }
-    const x=bounds(projected.x);
-    const d=laneAt(x,projected.z-trail(x));
-    walk(x,d,inPond(x,d)?'swim':'walk');
+    const {x,d,kind}=pickTrail(ray.ray,projected);
+    walk(x,d,kind);
   }
   function pickup(q,unit) {
     let index=hit(q),side=1,closest=Infinity;

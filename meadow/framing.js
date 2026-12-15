@@ -1,4 +1,6 @@
-import { clamp, level, routeX, trail, libraryX, eggX, theatreX, millX, groveX, pond, toiletX, ridgeX, bathX, clubSites } from './trail.js';
+import { clamp, level, routeX, trail, libraryX, eggX, theatreX, millX, groveX, pond, toiletX, ridgeX, bathX, clubSites,
+  terrain, bounds, laneAt, inPond } from './trail.js';
+import { dock, onDock, water } from './lake.js';
 
 // Keep the lens and the position of the ground underfoot consistent. Dolly
 // back on narrow screens so the three friends fit across the opening shot.
@@ -43,6 +45,27 @@ export function frameTrail(camera,x,depth,lift) {
   camera.lookAt(centre,target+arch*(.79-.14*Math.max(0,depth-20.5)),z);
   camera.updateMatrixWorld();
   return depth;
+}
+
+// A ray can cross the boards, the water and the lake bed in that order.
+// Check the two flat surfaces first. Only the hillside needs refinement.
+export function pickTrail(ray,point) {
+  const {origin,direction}=ray;
+  ray.at((dock.y-origin.y)/direction.y,point);
+  if(!onDock(point.x,point.z-dock.z)){
+    ray.at((water-origin.y)/direction.y,point);
+    if(!inPond(point.x,point.z-trail(point.x))){
+      let near=0,far=origin.z+25;
+      for(let i=0;i<14;i++){
+        const distance=(near+far)/2;
+        ray.at(distance,point);
+        if(point.y>terrain(point.x,point.z))near=distance;
+        else far=distance;
+      }
+    }
+  }
+  const x=bounds(point.x),d=laneAt(x,point.z-trail(x));
+  return {x,d,kind:inPond(x,d)?'swim':'walk'};
 }
 
 // Limit how much of the trail one swipe can skip on wide displays.
