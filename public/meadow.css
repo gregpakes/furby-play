@@ -311,9 +311,9 @@
 .packControls>button {background:linear-gradient(#f8ffff,#98e7ff);color:#3e367d;
   box-shadow:0 4px #427ecb;flex-direction:column;padding-block:6px}
 .packControls>button svg {width:28px;height:28px;stroke-width:1.9}
-.packControls>button:nth-last-child(-n+4) {background:linear-gradient(#fff9e0,#ffd77a);box-shadow:0 4px #e98d4b}
-#worldMenu [data-shortcut=library] {grid-column:1/-1;flex-direction:row;background:#adffe4;box-shadow:0 4px #28b2a0}
-#meadow[inert] > :not(canvas),#meadow [data-meadow=library] {display:none}
+.packControls>button:nth-last-child(-n+5) {background:linear-gradient(#fff9e0,#ffd77a);box-shadow:0 4px #e98d4b}
+#worldMenu [data-shortcut=library] {background:#adffe4;box-shadow:0 4px #28b2a0}
+#meadow[inert] > :not(canvas),#meadow [data-meadow=library],#meadow [data-meadow=piano] {display:none}
 #meadow[inert] + .libraryBackdrop {position:fixed;inset:0;z-index:5;touch-action:none}
 .packControls [data-shortcut=help]::before {content:'?';font-size:27px;line-height:28px}
 @media (max-height:440px) {
@@ -323,8 +323,9 @@
   .packControls>button svg {width:24px;height:24px}
 }
 @media (max-height:380px) and (min-width:500px) {
-  .packControls {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .packControls {grid-template-columns:repeat(5,minmax(0,1fr))}
   #worldMenu .packControls>button {font-size:15px}
+  #worldMenu [data-shortcut=library] {grid-column:span 2}
 }
 @media (max-width:600px), (max-width:1000px) and (max-height:500px) {
   #meadow {--sign-clearance:calc(var(--bar-top) + 52px)}
@@ -504,9 +505,8 @@
 }
 
 #meadow [data-meadow=cottages] {display:none}
-#worldMenu [data-shortcut=cottages] {grid-column:1/-1;flex-direction:row;gap:8px}
 @media (max-height:380px) and (min-width:500px) {
-  #worldMenu :is([data-shortcut=cottages],[data-shortcut=library]) {grid-column:auto;gap:3px}
+  #worldMenu [data-shortcut=cottages] svg {display:none}
 }
 #meadow.meadowClear .houseSigns {display:none}
 #meadow [data-cottage] {
@@ -586,4 +586,58 @@
 
 @media (max-height:385px) and (orientation:landscape) {
   #meadow .bedroom p {display:none}
+}
+
+/* Rainbow Ridge. The keyboard stays usable while WebGL loads or is unavailable. */
+#meadow.atPiano > :not(canvas) {display:none}
+#piano {position:fixed;inset:0;z-index:6;pointer-events:none;user-select:none;
+  --pad:clamp(8px,2.5vmin,24px);font:600 clamp(16px,2.6vmin,24px) Fredoka,sans-serif}
+.pianoBar {position:absolute;top:max(var(--pad),env(safe-area-inset-top));left:max(var(--pad),env(safe-area-inset-left));
+  right:max(var(--pad),env(safe-area-inset-right));display:flex;gap:8px}
+#piano :is(button,label) {pointer-events:auto}
+#piano button:not(.key) {font:inherit;min-height:44px;border:3px solid white;border-radius:28px;
+  padding:6px 15px;background:linear-gradient(#aa6af9,#6a2dcc);box-shadow:0 4px #4922758c;color:white}
+#piano #leavePiano {padding-left:6px}
+#piano #connect {margin-left:auto;background:linear-gradient(#2297ed,#2351c8);padding-inline:10px}
+#piano #connect.live {background:linear-gradient(#17ae8f,#007458)}
+#piano #keys {position:absolute;inset:41% 0 auto;margin:auto;transform-origin:50% 0;
+  width:min(94%,940px);display:flex;gap:0;pointer-events:auto}
+#piano .key {flex:1;min-width:0;height:clamp(64px,17vh,150px);padding:0;align-items:center;
+  border-radius:10px;font:600 clamp(14px,3.8vmin,34px) Fredoka,sans-serif}
+#piano .key::before {content:none}
+/* Wait for the orbit to settle before putting labels over the 3D keys. */
+body:has(#meadow[data-ready].atPiano) #piano:not(.projected) #keys {visibility:hidden}
+#piano.projected .key {background:transparent;height:100%;box-shadow:none;outline:none;transform:none;
+  color:white;text-shadow:0 2px 2px #291353ac,0 0 5px #29135380}
+#piano.projected .key:focus-visible {box-shadow:inset 0 0 0 4px white}
+#piano.projected .key.pressed {color:#412269;text-shadow:none}
+#piano .tune {position:absolute;bottom:max(var(--pad),env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;justify-content:center;gap:6px 12px;flex-wrap:wrap;width:max-content;max-width:96%;
+  padding:8px 16px 12px;border:3px solid white;border-radius:32px;background:#fff8e6f5;
+  color:#512779;box-shadow:0 5px #562a8580;pointer-events:auto}
+#melody {flex-basis:100%;text-align:center}
+#piano .sing {font-size:inherit;flex-basis:auto}
+#piano #clear {background:linear-gradient(#ff72ac,#c21d69)}
+#piano .tune button:disabled {background:#e4d9ef;color:#6a5682;box-shadow:none;cursor:default}
+#piano #stopSinging {position:absolute;top:calc(var(--pad) + 60px);right:var(--pad);background:#a6195a}
+body:has(#piano:not([hidden])) #notice {
+  position:fixed;z-index:7;top:calc(max(2.5vmin,env(safe-area-inset-top)) + 60px);
+  left:0;right:0;margin:auto;width:max-content;max-width:94%;padding:7px 14px;
+  background:#fff8e6;color:#512779;border:2px solid white;border-radius:20px;
+  font-size:clamp(14px,2.4vmin,18px);line-height:1.25
+}
+body:has(#piano:not([hidden])) #audioHelp {position:fixed;top:20%;left:50%;transform:translateX(-50%);
+  z-index:7;background:white;border-radius:22px;padding:8px}
+@media(max-width:480px) {
+  #piano .tune {gap:4px 8px;padding:6px 6px 10px;font-size:15px}
+  #piano .sing {flex-basis:100%;min-height:36px}
+  #piano .pianoBar button:not(.key) {font-size:14px;padding-inline:8px}
+  #piano #connect svg {display:none}
+  #piano #stopSinging {top:65px;font-size:14px}
+}
+@media(max-height:500px) and (min-width:481px) {
+  #piano .tune {width:min(96%,660px);font-size:15px;gap:4px 8px;padding:3px 10px 6px;flex-wrap:nowrap}
+  #piano .tune button:not(.key) {padding-inline:9px}
+  #melody {flex:1;min-width:0;font-size:14px;line-height:1.1}
+  #piano #stopSinging {font-size:14px;top:60px;padding-inline:8px}
 }

@@ -378,6 +378,8 @@ for (const width of [320,768]) test('nest families show resting friends and lock
   await expect(page.locator('#gardenCount')).toHaveText('4 playing');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   expect(await page.locator('.trio>span').evaluateAll(cards=>cards.every(c=>c.scrollWidth<=c.clientWidth))).toBe(true);
+  // Check the shortcut without waiting for the walk on software WebGL.
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.locator('.nestHint button').tap();
   await expect(page).toHaveURL(/#world$/);
   if (await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {

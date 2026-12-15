@@ -71,7 +71,7 @@ export function scenery(world,shapes) {
     for(let i=0;i<pos.count;i++){
       const x=pos.getX(i)+cx, row=-1-pos.getY(i);
       const z=row-.5+2*Math.max(0,row-6)+1.5*Math.min(0,row+5)
-        +10*Math.min(0,row+11)+16*Math.max(0,row-9);
+        +10*Math.min(0,row+11)+36*Math.max(0,row-9);
       const d=z-trail(x);
       ground.attributes.uv.setY(i,(17.5-z)/36);
       const color=grass.clone().lerp(sunny,.27+.15*Math.cos(x*1.9-z)+.15*Math.sin(z*2));

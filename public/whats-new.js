@@ -9,6 +9,17 @@ export const updates = `
     </div>
   </section>
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section><img src="menu/music.webp" loading="lazy" alt="">
+    <div><h4>Play the piano at Rainbow Ridge</h4>
+      In <b>World</b>, tap the piano to the left of the rainbow at <b>Rainbow Ridge</b> or choose <b>Backpack → Piano</b>.
+      Your Furbling dances as you play, and <b>Play back</b> repeats your last eight notes.
+    </div>
+  </section>
+  <section>${petArt(1)}
+    <div><h4>Make a splash with a rubber duck</h4>
+      In <b>World</b>, visit the <b>Cleaning Station</b> for a daisy shower. Rub your Furbling’s head to build up the bubbles and watch the duck bob in the ripples.
+    </div>
+  </section>
   <section>${petArt(1)}
     <div><h4>Play the rainbow</h4>
       In <b>World</b>, tap or swipe the rainbow from any angle to play music, drop a Furbling onto it for a slide or hold the golden star at <b>Rainbow Ridge</b> for a dance party.
