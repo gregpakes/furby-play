@@ -932,11 +932,12 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       }
       cue('call');
     },
-    leaveCottage(index){
-      if(!members[current].sleep) {
+    leaveCottage(index,i){
+      const member=members[i];
+      if(!member.sleep) {
         const x=cottages[index];
-        if(reduced.matches)members[current].settle(x,0);
-        else walk(x,0,'arrive');
+        if(reduced.matches)member.settle(x,0);
+        else member.walk(x,0,'arrive');
       }
     },
     visitClub(id){browse(clubSites[id]);},

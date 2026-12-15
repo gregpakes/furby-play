@@ -3,6 +3,11 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section>${petArt(1)}
+    <div><h4>Stay cosy in your cottage</h4>
+      Open <b>Family</b> in a cottage and the music keeps playing. Tap <b>×</b> to go straight back to the same bedroom, even if you’re halfway through tucking someone in.
+    </div>
+  </section>
   <section><img src="menu/movies.webp" loading="lazy" alt="">
     <div><h4>31 more clips at the Movie Theatre</h4>
       In <b>World → Movie Theatre</b>, choose <b>31 new clips</b> to watch all the new arrivals.
