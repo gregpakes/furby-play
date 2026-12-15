@@ -38,7 +38,7 @@ export function tripHelp() {
         <div><h3>Look after a Furbling</h3>
           In <b>Play</b>, tap a Furbling who needs help. Look for the button with a purple ring.
           Open <b>Care bag</b> to see what they like. Either item in a pair helps.
-          <b>Feed</b> and <b>Wash</b> are free.
+          <b>Feed</b> uses one Fruit or Juice. <b>Wash</b> uses one Soap. Tap a place to get more.
           Choose <b>Pet &amp; cuddle</b> to stroke, tickle or hold them.
         </div>
       </section>

@@ -19,7 +19,7 @@ test('time takes six points a day, including across frequent reloads, without pe
 });
 
 test('games and club trips only muddy the participant, and one complete shower removes even heavy mud',()=>{
-  const state=restore({stars:3,pets:[{clean:95},{clean:10}],village:{levels:{flying:1}}});
+  const state=restore({stars:3,pets:[{clean:95},{clean:10}],village:{levels:{flying:1},bag:{shampoo:1}}});
   const [pip,mochi]=state.pets;
   careFor(state,'dance');
   assert.ok(send(state,'flying'));

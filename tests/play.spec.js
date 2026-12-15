@@ -1,10 +1,10 @@
-import { test, expect } from './fixtures.js';
+import { test, expect, emptyBag } from './fixtures.js';
 
 test('a gathering trip unlocks a club, a win can still be played and a scout can recover',async({page})=>{
   await page.clock.install();
   await page.goto('/#trips');
   // Two club trips take this scout to the poorly threshold of 25.
-  await page.evaluate(()=>localStorage.setItem('furby.world.v4',JSON.stringify({pets:[{clean:29}]})));
+  await page.evaluate(()=>localStorage.setItem('furby.world.v4',JSON.stringify({village:{bag:{}},pets:[{clean:29}]})));
   await page.reload();
   const tap=selector=>page.locator(selector).tap();
   await tap('[data-place=tree]');
@@ -49,7 +49,7 @@ test('the daily list resets at midnight while a landmark stays open',async({page
   await page.clock.install({time:new Date(2026,11,13,23,59,40)});
   await page.goto('/#trips');
   await page.evaluate(()=>localStorage.setItem('furby.world.v4',JSON.stringify({
-    day:new Date().toDateString(),today:['food','clean','game']
+    village:{bag:{}},day:new Date().toDateString(),today:['food','clean','game']
   })));
   await page.reload();
   await page.locator('[data-place=tree]').tap();
@@ -73,7 +73,7 @@ test('phone Trips view supports parallel helpers and never renders a nickname as
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install();
   await page.goto('/#trips');
-  await page.evaluate(()=>localStorage.setItem('furby.world.v4',JSON.stringify({stars:3,pets:[{name:'<img src=foo>'},{}]})));
+  await page.evaluate(()=>localStorage.setItem('furby.world.v4',JSON.stringify({village:{bag:{}},stars:3,pets:[{name:'<img src=foo>'},{}]})));
   await page.reload();
   await page.locator('[data-place=tree]').tap();
   await expect(page.locator('.helper option:checked')).toHaveText('<img src=foo>');
@@ -146,6 +146,7 @@ test('upgrade hints use the chosen club, remaining amounts and the right supply 
 });
 
 test('the countdown leaves other helpers alone and collection celebrates once',async({page})=>{
+  await emptyBag(page);
   await page.clock.install();
   await page.goto('/#trips');
   await page.locator('[data-place=tree]').tap();
@@ -285,6 +286,7 @@ test('the backpack keeps the same scene and Home leaves World directly',async({p
 });
 
 test('a first visit leads from the Orchard to playing Fishing using one button',async({page})=>{
+  await emptyBag(page);
   await page.setViewportSize({width:320,height:640});
   await page.clock.install();
   await page.goto('/#trips');
@@ -454,7 +456,7 @@ test('How to play stays available for all clubs without changing progress or sel
 test('an idle offer can be dismissed or accepted and never collects on its own',async({page})=>{
   await page.setViewportSize({width:320,height:640});
   const name='M'.repeat(18);
-  await openPlay(page,{stars:3,active:1,pets:[{name,visits:{tree:2},trips:2},{}]});
+  await openPlay(page,{village:{bag:{}},stars:3,active:1,pets:[{name,visits:{tree:2},trips:2},{}]});
   const offer=page.locator('[data-offer=tree]');
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
   const before=await saved();
@@ -620,9 +622,9 @@ test('a friend’s next hint, discovery and badge follow them through a visit an
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
-test('a poorly friend can find balm with an empty bag and still use free care on a phone',async({page})=>{
+test('a poorly friend can find balm with an empty bag and cannot use empty supplies on a phone',async({page})=>{
   await page.setViewportSize({width:320,height:640});
-  await openPlay(page,{stars:3,pets:[{},{sick:true}],active:1});
+  await openPlay(page,{village:{bag:{}},stars:3,pets:[{},{sick:true}],active:1});
   await expect(page.locator('.bubble')).toHaveText('Balm, please!');
   const bag=page.locator('.bag');
   await expect(bag.locator('[data-use]')).toHaveCount(6);
@@ -644,9 +646,11 @@ test('a poorly friend can find balm with an empty bag and still use free care on
   await expect(page.locator('.bubble')).toHaveText('All better!');
   await expect(page.locator('.daily .done')).toHaveCount(0);
   await page.locator('.careButtons [data-care=food]').tap();
-  await page.locator('[data-snack=cake]').tap();
+  await expect(page.locator('[data-snack=cake]')).toBeDisabled();
+  await page.locator('[data-back]').tap();
   await page.locator('.careButtons [data-care=clean]').tap();
-  await expect(page.locator('.daily .done')).toHaveCount(2);
+  await expect(page.locator('.bubble')).toContainText('Out of soap');
+  await expect(page.locator('.daily .done')).toHaveCount(0);
   const s=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
   expect(s.pets[1].sick).toBe(false);
   expect(s.village.bag.balm).toBe(0);
@@ -696,7 +700,7 @@ test('two taps on shampoo do not feed the friend after their need clears',async(
 });
 
 test('the guide shows fruit for Fishing while the Orchard trip brings juice',async({page})=>{
-  await openPlay(page,{});
+  await openPlay(page,{village:{bag:{}}});
   await page.locator('.worldTabs [data-tab=trips]').tap();
   await page.locator('[data-place=tree]').tap();
   await page.locator('[data-task=extra]').tap();

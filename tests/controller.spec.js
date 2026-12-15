@@ -3135,7 +3135,7 @@ test('a second discovery opens its own destination while the first gift waits',a
   await tap('[data-task=collect]');
   await expect(page.locator('.news')).toContainText('Mochi brought');
   const {bag,trips}=(await getWorld(page)).village;
-  expect(bag).toMatchObject({soap:2,fruit:0});
+  expect(bag).toMatchObject({soap:5,fruit:4});
   expect(Object.keys(trips)).toEqual(['tree']);
   await tap('.worldTabs [data-tab=play]');
   await tap('.tripLink');
@@ -3454,6 +3454,7 @@ test('World friend panel sends one reaction for each gesture and fresh toy touch
   test.setTimeout(80000);
   await page.setViewportSize({width:540,height:390});
   await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(()=>localStorage.setItem('furby.world.v4',JSON.stringify({village:{bag:{fruit:1}}})));
   await mockBluetooth(page);
   await page.locator('#primary [data-page=world]').tap();
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
@@ -3481,6 +3482,15 @@ test('World friend panel sends one reaction for each gesture and fresh toy touch
     [2,0,0,2],[56,1,4,0],[12,1,0,6],[1,0,0,0],[2,0,0,2],[12,1,0,6]
   ]);
   expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']).pets[0].hugs)).toBe(6);
+  const tongue=()=>page.evaluate(()=>{report([33,0,0]);report([33,0,32]);});
+  await tongue();
+  await expect(card.getByRole('button',{name:/Feed apple/})).toBeDisabled();
+  const fed=await getWorld(page);
+  expect(fed.village.bag.fruit).toBe(0);
+  expect(fed.pets[0].food).toBe(90);
+  await tongue();
+  expect(await getWorld(page)).toEqual(fed);
+  await expect.poll(async()=>(await reactions()).slice(before+6)).toEqual([[14,0,0,1]]);
 });
 
 test('the shower reads antenna direction, extra pats, a tickle and a fresh shake after green',async({page})=>{
