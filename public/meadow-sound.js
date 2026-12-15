@@ -5,6 +5,7 @@ const tunes={
   'Library':[523,392,494,587,523],
   'Apple Orchard':[523,659,784,659,587],
   'Mushroom Grove':[587,784,988,880],
+  'Lily Pond':[440,523,659,784,659],
   'Toilet':[494,587,740,587],
   'Food Cannon':[523,659,784,1046],
   'Egg Machine':[587,740,880,1175],
@@ -12,26 +13,39 @@ const tunes={
   'Rainbow Ridge':[659,784,988,1175,784]
 };
 
+// Four beats per bar. Each stop supplies the pitches for the melody.
+const bars=[
+  [0,1,2,3],[-1,null,2,1],[0,2,1,3],[2,null,1,null],
+  [0,1,2,3],[-1,3,2,1],[2,1,0,1],[0,null,null,null]
+];
+
 // Short synthesised voices and foley, all on the app's existing audio clock.
 // Disconnecting the meadow bus also silences notes scheduled ahead of time.
 export function meadowSound(enableSound,connection) {
   let ctx,bus,noise,timer,place='Apple Orchard',phrase=0,enabled=true,paused=false;
-  let nextNote=0;
+  let nextNote=0,nextBar=0;
   const key='furby.meadow.sound';
   try {enabled=localStorage.getItem(key)!=='off';} catch { /* Session only. */ }
   function silence() {
     clearTimeout(timer);
-    bus?.disconnect();
+    timer=undefined;
+    bus?.disconnect?.();
     bus=null;
     nextNote=0;
   }
+  function preview() {
+    // A declined Bluetooth prompt still leaves the player in Preview.
+    return !connection.busy && connection.state!=='connected';
+  }
   function start() {
-    if(connection.state==='preview' || ctx)startMusic();
+    if(preview() || ctx)startMusic();
   }
   function startMusic() {
     if(!enabled || paused || document.hidden)return;
     const audio=enableSound();
-    if(!audio || (bus && ctx===audio))return;
+    // Rebuild on pairing as well as on a new clock so queued music stops.
+    const playing=timer!==undefined;
+    if(!audio || (bus && ctx===audio && playing===preview()))return;
     silence();
     ctx=audio;
     try {
@@ -41,7 +55,10 @@ export function meadowSound(enableSound,connection) {
       noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.62),ctx.sampleRate);
       const data=noise.getChannelData(0);
       for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
-      timer=setTimeout(background,1850);
+      if(preview()){
+        nextBar=ctx.currentTime+.12;
+        background();
+      }
     } catch {silence();}
   }
   function note(at,duration,from,to,volume,wave='sine') {
@@ -77,20 +94,38 @@ export function meadowSound(enableSound,connection) {
     });
   }
   function background() {
-    if(!bus)return;
-    if(!document.hidden && connection.state==='preview' && ctx.state==='running') {
-      // Leave space between phrases. The pond has bubbling water, the hills
-      // have birdsong, and the theatre has its own audio.
-      if(place==='Lily Pond') {
-        note(0,.62,660,1300,.065,'noise');
-        for(let i=0;i<5;i++)note(.12*i,.14,310+Math.random()*300,1290,.043);
-      } else if(phrase++%2===0) {
-        bells(tunes[place]??tunes['Apple Orchard'],.26,.039);
-      } else {
-        for(const i of [0,1,3])note(.16*i,.19,1330+Math.random()*220,2410,.025);
+    if(!bus || document.hidden || !preview())return;
+    // Schedule on the audio clock, ahead of the next render. A suspended
+    // clock holds the first bar until Safari resumes, without queuing more.
+    const now=ctx.currentTime;
+    if(nextBar<=now+.6) {
+      const beat=.48,at=Math.max(0,nextBar-now);
+      const melody=tunes[place]??tunes['Apple Orchard'];
+      const bar=bars[phrase%bars.length];
+      for(const [i,index] of bar.entries()) {
+        const time=at+i*beat;
+        if(i%2===0) {
+          const bass=melody[i]/2;
+          note(time,1.65,bass,bass,.059);
+        }
+        if(index===null)continue;
+        const f=melody.at(index);
+        note(time,1.1,f,f,.096);
+        note(time,.32,2.01*f,2*f,.032);
       }
+      // Keep the water and birdsong between phrases, over the music.
+      if(phrase%4===3) {
+        if(place==='Lily Pond') {
+          note(at+.6,.62,660,1300,.065,'noise');
+          for(let i=0;i<5;i++)note(at+.6+.12*i,.14,310+Math.random()*300,1290,.043);
+        } else {
+          for(const i of [0,1,3])note(at+.6+.16*i,.19,1330+Math.random()*220,2410,.025);
+        }
+      }
+      phrase++;
+      nextBar=now+at+4*beat;
     }
-    timer=setTimeout(background,5200+Math.random()*3600);
+    timer=setTimeout(background,(nextBar-now-.55)*1000);
   }
   function cue(kind,index=0) {
     // Unlock the instrument on the actual press, even when the arch is
@@ -112,7 +147,7 @@ export function meadowSound(enableSound,connection) {
       }
       return;
     }
-    if(connection.state!=='preview')return;
+    if(!preview())return;
     const pitch=[1,1.24,.84,1.12,.94,1.36][index]??1;
     function voice(t,f,g,length=.23) {
       note(t,length,f*pitch,g*pitch,.17,'triangle');
@@ -227,6 +262,9 @@ export function meadowSound(enableSound,connection) {
       enabled=!enabled;
       try {localStorage.setItem(key,enabled?'on':'off');} catch { /* Session only. */ }
       if(!enabled)silence();
+      // Help pauses the scene. Unlock on the toggle itself so closing Help
+      // can start the tune even if this visit began muted.
+      else if(paused && preview())ctx=enableSound();
       else start();
     },
     location(title){if(title!==place)cue('place');place=title;},
