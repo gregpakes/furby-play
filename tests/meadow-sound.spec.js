@@ -52,20 +52,29 @@ test('the World tap starts Preview music, and a muted visit waits for Help to cl
     };
   });
   const enter=page.locator('#home [data-launch=world]');
+  const speaker=page.getByRole('button',{name:'World sounds',exact:true});
   const notes=()=>page.evaluate(()=>window.notes);
   await enter.tap();
   expect(await notes()).toBeGreaterThan(0);
+  await expect(speaker).toHaveAttribute('aria-pressed','true');
+  await speaker.tap();
+  await expect(speaker).toHaveAttribute('aria-pressed','false');
   await page.locator('#worldHome').tap();
-  await page.evaluate(()=>{
-    localStorage.setItem('furby.meadow.sound','off');
-    window.notes=0;
-  });
+  await page.evaluate(()=>window.notes=0);
   await enter.tap();
+  await expect(speaker).toHaveAttribute('aria-pressed','false');
   await page.locator('#worldMenuButton').tap();
   await page.locator('[data-shortcut=help]').tap();
-  await page.locator('[data-meadow=sound]').tap();
+  const helpSound=page.locator('.meadowHelp [data-meadow=sound]');
+  await expect(helpSound).toHaveText('World sounds off');
+  await helpSound.tap();
   expect(await notes()).toBe(0);
   await page.locator('[data-meadow=close]').tap();
+  await expect(speaker).toHaveAttribute('aria-pressed','true');
+  expect(await notes()).toBeGreaterThan(0);
+  await speaker.tap();
+  await page.evaluate(()=>window.notes=0);
+  await speaker.tap();
   expect(await notes()).toBeGreaterThan(0);
 });
 

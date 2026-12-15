@@ -2,12 +2,13 @@ import { petArt, residentArt } from './art.js';
 import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
-  <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <h3><time datetime="2026-12-15">15 December 2026</time></h3>
   <section>${petArt(2)}
     <div><h4>Music all along the trail</h4>
-      Tap <b>World</b> in Preview to hear the background tune change as you explore, even at <b>Lily Pond</b>. Use <b>World sounds</b> in Help to turn it off or on.
+      Tap <b>World</b> in Preview to hear the background tune change as you explore, even at <b>Lily Pond</b>. Tap the speaker at the bottom left to mute the music and sound effects or turn them back on.
     </div>
   </section>
+  <h3><time datetime="2026-12-14">14 December 2026</time></h3>
   <section><img src="menu/music.webp" loading="lazy" alt="">
     <div><h4>Play the piano at Rainbow Ridge</h4>
       In <b>World</b>, tap the piano to the left of the rainbow at <b>Rainbow Ridge</b> or choose <b>Backpack → Piano</b>.
