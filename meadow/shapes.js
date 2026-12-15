@@ -4,7 +4,10 @@ import * as T from 'three';
 export function shapes() {
   const egg=new T.SphereGeometry(1,18,12);
   const round=new T.SphereGeometry(1,14,10);
-  const leaf=new T.SphereGeometry(1,9,6);
+  // Smaller, shared meshes for repeated scenery at trail scale.
+  const pebble=new T.SphereGeometry(1,6,4);
+  const shrub=new T.SphereGeometry(1,10,7);
+  const leaf=new T.SphereGeometry(1,8,5);
   const pos=leaf.attributes.position;
   for (let i=0;i<pos.count;i++) {
     const y=pos.getY(i);
@@ -25,7 +28,7 @@ export function shapes() {
   const star=new T.ExtrudeGeometry(badge,{depth:.17,bevelSegments:2,bevelThickness:.09,bevelSize:.076});
   const ring=new T.TorusGeometry(1,.06,6,48);
   // Tint the underside of the larger forms and warm their sunlit edges.
-  for (const geometry of [round,leaf,egg]) {
+  for (const geometry of [round,leaf,egg,shrub]) {
     const heights=geometry.attributes.position, tints=[];
     for(let i=0;i<heights.count;i++) {
       const y=heights.getY(i);
@@ -81,7 +84,16 @@ export function shapes() {
     };
   }
   function add(batches,shape,color,x,y,z,w,h=w,d=w,rz=0,ry=0,rx=0) {
-    const key=batches===squads?shape.id+':'+Math.floor((x+4)/8)+':'+(z<-6?'far':'near'):shape.id;
+    // Tiny fittings on the buildings use the existing bud batch.
+    if(shape===round && !moving && Math.max(w,h,d)<.16)shape=bud;
+    let key=shape.id;
+    if(batches===squads){
+      if(shape===bud || (shape===round && !moving && Math.max(w,h,d)<.28))shape=pebble;
+      else if(shape===round && !moving)shape=shrub;
+      // Wide batches on the skyline, short ones along the playable path.
+      const sky=z< -25,span=sky?36:12;
+      key=shape.id+':'+Math.round(x/span)+':'+(sky?'sky':z< -6?'far':'near');
+    }
     if (!batches.has(key)) batches.set(key,{shape,items:[]});
     temp.position.set(x,y,z);
     temp.rotation.set(rx,ry,rz,'YXZ');
@@ -95,6 +107,9 @@ export function shapes() {
   function batch(scene,batches=squads) {
     for (const {shape,items} of batches.values()) {
       const mesh=new T.InstancedMesh(shape,shape.attributes.color?tinted:paint,items.length);
+      // Local transforms live in the instance buffer. Only the parent
+      // group moves, including during an upgrade or a visit.
+      mesh.matrixAutoUpdate=false;
       mesh.castShadow=batches===squads;
       mesh.receiveShadow=true;
       items.forEach((item,index)=>{

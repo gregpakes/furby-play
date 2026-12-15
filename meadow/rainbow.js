@@ -1,8 +1,7 @@
-import { ridgeX, trail, terrain, clamp } from './trail.js';
+import { ridgeX, ridgeZ as z, trail, terrain, clamp } from './trail.js';
 
 export const bands=[0xff4785,0xff8f28,0xffe12b,0x46e178,0x26c5ff,0x9561fe];
 export const radius=i=>5.63-.316*i;
-const z=trail(ridgeX)-8.1;
 export const arch={x:ridgeX,y:terrain(ridgeX,z),z};
 
 // The runner stays on the trail in the simulation. Animate the short trip

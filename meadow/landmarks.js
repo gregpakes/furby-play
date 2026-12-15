@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { arch, bands, radius } from './rainbow.js';
 import { glint, radialTexture } from './shapes.js';
-import { trail, terrain, clamp, caps, ridgeX, pianoX, millX, groveX } from './trail.js';
+import { trail, terrain, clamp, caps, ridgeX, pianoX, millX, millZ, groveX } from './trail.js';
 
 const turn=2*Math.PI;
 
@@ -9,7 +9,7 @@ const turn=2*Math.PI;
 // turn, so the tower can share the static scenery batches and shadows.
 function windmill(scene,kit,art) {
   const {plant,round,leaf,bud,stem,box,group}=kit;
-  const x=millX-.5,z=trail(x)-6.3,y=terrain(x,z);
+  const x=millX,z=millZ,y=terrain(x,z);
   const place=(shape,color,dx,dy,dz,...size)=>plant(shape,color,x+dx,y+dy,z+dz,...size);
   place(stem,0xffedb5,0,1.81,0,1.72,4.15,1.72);
   for(const [h,r,c] of [[.17,1.84,0xd67b49],[.35,1.79,0xffb04d],[3.34,1.51,0xd46d3a],[3.53,1.7,0xffc554]]) {

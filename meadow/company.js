@@ -33,7 +33,7 @@ export function company(size,emit,random=Math.random) {
       if (next[i]) continue;
       const hatch=i===0 && arrival!==undefined;
       if (!hatch && door!==undefined && !quiet) {
-        next[i]=create([door,doorstep,0],i);
+        next[i]=create([door,doorstep(door),0],i);
         next[i].walk(door,0,'arrive');
         continue;
       }

@@ -3,6 +3,11 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section>${petArt(4)}
+    <div><h4>Follow the paths through World</h4>
+      In <b>World</b>, follow the winding paths up to <b>Windmill Hill</b> and the <b>Egg Machine</b>. Look for stepping stones, flower beds and little groves on the hills as you swipe along the trail.
+    </div>
+  </section>
   <section>${supplyIcon('fruit')}
     <div><h4>What’s in your Backpack?</h4>
       Open <b>World → Backpack → Inventory</b> to see all six supplies and tap one to find more. Snacks, including tree apples and <b>Food Cannon</b> treats, use Fruit or Juice, while washes use Soap or Shampoo.

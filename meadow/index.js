@@ -171,7 +171,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
   function positionCamera() {
     const distance=frameTrail(camera,cam,depth,lift);
     scene.fog.near=distance+2;
-    scene.fog.far=distance+55;
+    scene.fog.far=distance+47;
   }
   function project(x,y,z) {
     projected.set(x,y,z).project(camera);
@@ -226,7 +226,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
         // is purely visual: the friend already rests in the saved world.
         const start=Math.abs(from.x-door)<5 ? from : {x:door,d:0};
         const sim=playground(()=>{},Math.random,start);
-        sim.walk(door,doorstep,'rest');
+        sim.walk(door,doorstep(door),'rest');
         departure={actor:actors[i],sim};
       }
     }
@@ -260,7 +260,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       if(sleep) {
         if(i===current){follow=false;cancelReaction();}
         const x=sleep.x===undefined?cottages[cast[i].home]:bounds(sleep.x);
-        const d=sleep.x===undefined?doorstep:laneAt(x,sleep.d);
+        const d=sleep.x===undefined?doorstep(x):laneAt(x,sleep.d);
         m.settle(x,d);
         m.p.action='sleeping';
         m.since=m.p.time;
@@ -917,8 +917,8 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       rouse();
       food.reset();
       focus(x);
-      if(!done)walk(x,doorstep,'visit');
-      else if(reduced.matches){members[current].settle(x,doorstep);done();}
+      if(!done)walk(x,doorstep(x),'visit');
+      else if(reduced.matches){members[current].settle(x,doorstep(x));done();}
       else {
         // Keep the climb visible even from the opposite end of World.
         if(Math.abs(p.x-x)>12)members[current].settle(x+Math.sign(p.x-x)*10,.4);
@@ -926,7 +926,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
         cam=aim;
         follow=true;
         const walker=members[current];
-        walk(x,doorstep,'bed',()=>{
+        walk(x,doorstep(x),'bed',()=>{
           if(walker===members[current] && follow && !inRoom())focus(x);
           done();
         },automatic);

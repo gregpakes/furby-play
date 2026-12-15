@@ -63,7 +63,7 @@ test('interrupted walks never open a room and reduced motion skips the wait in b
 });
 
 test('friends walk back after an apple, a swim or a cottage visit',()=>{
-  for(const [x,d,kind] of [[tree+.82,.12,'apple'],[pond,.14,'swim'],[cottages[0],doorstep,'visit']]){
+  for(const [x,d,kind] of [[tree+.82,.12,'apple'],[pond,.14,'swim'],[cottages[0],doorstep(cottages[0]),'visit']]){
     const sim=playground(()=>{},()=>.5,{x:x-1});
     sim.walk(x,d,kind);
     for(let i=0;i<1500 && sim.destination!=='return';i++)tick(sim);

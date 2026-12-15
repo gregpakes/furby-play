@@ -1,9 +1,9 @@
 import * as T from 'three';
-import { clamp, eggX as x, terrain, trail } from './trail.js';
+import { clamp, eggX as x, eggZ as z, terrain, trail } from './trail.js';
 
 const colours=[0xd7e5ff,0xffcc37,0x56efff];
 const ink=0x44226c, gold=0xffb528, berry=0xf13975, cream=0xfff3ba;
-const z=trail(x)-5.1, y=terrain(x,z), tau=Math.PI*2;
+const y=terrain(x,z), tau=Math.PI*2;
 const nestX=i=>(i-1)*1.79;
 const ease=t=>t*t*(3-2*t);
 

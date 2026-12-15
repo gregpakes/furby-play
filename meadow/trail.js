@@ -10,69 +10,133 @@ export const trail=x=>{
 };
 export const level=x=>.36*Math.sin(x*.25)+.16*Math.cos(x*.53);
 export const millX=-47-extraTrail, theatreX=-24-extraTrail, groveX=17.5, pond=38.5, toiletX=49, cannonX=68, eggX=76.5, bathX=90, ridgeX=110;
-export const pianoX=ridgeX-9.05, pianoZ=trail(pianoX)-5.65, pianoYaw=.62;
-export const bathZ=trail(bathX)-6.8, bathBase=.94;
-export const libraryX=theatreX/2, libraryZ=-8.2, libraryBase=.54;
+export const millZ=trail(millX)-11.7, theatreZ=-8.9, theatreBase=.68;
+export const cannonZ=trail(cannonX)-7.8, eggZ=trail(eggX)-12.6;
+export const pianoX=ridgeX-9.05, pianoZ=trail(pianoX)-7.35, pianoYaw=.62;
+export const ridgeZ=trail(ridgeX)-8.1;
+export const bathZ=trail(bathX)-10.6, bathBase=1.24;
+export const libraryX=theatreX/2-.95, libraryZ=-10.35, libraryBase=1.06;
 export const toiletZ=-16, toiletBase=1.65;
 export const toiletPath=d=>toiletX+1.8*Math.sin(2*Math.PI*d/(toiletZ-trail(toiletX)));
-
-// From the main trail to the foot of each interactive landmark. The final
-// steps can go beyond the lanes used for free play, along the painted path.
-function entrance(x) {
-  if (x===toiletX) return [-2,-4,-6,-8,-10,-12,-14].map(d=>[toiletPath(d),d]);
-  if (chain.has(x)) return [[x-1.5,.5]];
-  if (x===cannonX) return [[x-2.08,-1.54]];
-  if (x===pianoX) {
-    const front=x+2.25*Math.sin(pianoYaw);
-    return [[front,pianoZ+2.25*Math.cos(pianoYaw)-trail(front)]];
-  }
-  if (x===libraryX) return [[x,libraryZ+1.7-trail(x)]];
-  if (x===theatreX) return [[x,-2.9]];
-  return [[x,-2.65]];
-}
 export const tree=-3.45, treeDepth=-4.3;
-export const clubDepth=id=>id==='fishing'?4.79:5.7;
-// The expanded submarine needs a full clearing behind the jetty, away from the piano.
-export const clubSites={fishing:31.7,flying:-35,diving:pond+5.2,dance:56.8,tree:tree-2,bloom:9,gems:-14.7};
+// Keep the supplies in reach of a drag from the trail. The club platforms
+// sit higher up, clear of the jetty and the neighbouring cottage gardens.
+const sites={
+  fishing:{x:31.7,depth:4.79,front:2.78},
+  flying:{x:-38,depth:12.5,front:1.6,bend:-1.6},
+  diving:{x:pond+6,depth:7.1,front:2.1},
+  dance:{x:55.3,depth:8.4,front:2.1,bend:.89},
+  tree:{x:tree-2,depth:5.7,front:.3},
+  bloom:{x:8.95,depth:5.6,front:.3},
+  gems:{x:-14.15,depth:4.4,front:.3}
+};
+export const clubDepth=id=>sites[id].depth;
+export const clubSites=Object.fromEntries(Object.entries(sites).map(([id,{x}])=>[id,x]));
 export const gripHeight=2.03;
-// Nest family order, starting at the orchard.
-export const cottages=[2.6,-11,25,millX+8,60,83.5,11.4,95.8];
-export const doorstep=-12.8;
-export const spur=(x,d)=>x+1.08*Math.sin(2*Math.PI*clamp(d/doorstep,0,1));
+// Nest family order. Stagger the houses on the hillside and bend each
+// garden path around the trees, supply baskets and other buildings below.
+const gardens=[
+  {x:2.6,end:-12.6,bend:1.08}, {x:-11,end:-16,bend:1.32},
+  {x:25,end:-10.7,bend:-.84}, {x:millX+8,end:-14.3,bend:1.2},
+  {x:61,end:-16.5,bend:.88}, {x:83.5,end:-11,bend:1.03},
+  {x:11.4,end:-15.4,bend:1.26}, {x:95.8,end:-12.8,bend:.97}
+];
+export const cottages=gardens.map(g=>g.x);
+const gardenAt=new Map(gardens.map(g=>[g.x,g]));
+export const doorstep=x=>gardenAt.get(x).end;
+export function spur(x,d) {
+  const {bend,end}=gardenAt.get(x);
+  return x+bend*Math.sin(2*Math.PI*clamp(d/end,0,1));
+}
+
+// Depth is measured from the trail under each step, even on a bend.
+// Painting, planting and walks all use the same centre line. Stop at
+// the front edge of the steps or pad, leaving room for a turn.
+function approach(x,z,width,bend=0,front=x) {
+  const end=z-trail(front);
+  return {x,end,width,centre(d){
+    const t=clamp(d/end,0,1);
+    return x+(front-x)*t+Math.sin(Math.PI*t)*bend;
+  }};
+}
+export const paths=[
+  approach(millX,millZ+3.44,1.02,-1.16),
+  approach(theatreX,theatreZ+3.18,1.61,1.24),
+  approach(libraryX,libraryZ+1.7,1.27,-1.05),
+  approach(groveX,trail(groveX)-5.8,1,.46),
+  {x:toiletX,end:-14,width:1.57,centre:toiletPath},
+  approach(cannonX,cannonZ+3.05,1.18,-.45,cannonX-1.52),
+  approach(eggX,eggZ+4.09,1.27,1.28),
+  approach(bathX,bathZ+3.85,1.52),
+  approach(pianoX,pianoZ+2.25*Math.cos(pianoYaw),1.25,.13,pianoX+2.25*Math.sin(pianoYaw)),
+  approach(ridgeX,ridgeZ+1.92,1.23,.83),
+  ...gardens.map(({x,end})=>({x,end,width:.78,centre:d=>spur(x,d)})),
+  ...Object.values(sites).map(({x,depth,front,bend})=>approach(x,trail(x)-depth+front,.94,bend))
+];
+
+function entrance(x) {
+  if (chain.has(x)) return [[x-1.5,.5]];
+  const {centre,end}=paths.find(path=>path.x===x);
+  const count=Math.ceil(-end/1.25);
+  return Array.from({length:count},(_,i)=>{
+    const d=end*(i+1)/count;
+    return [centre(d),d];
+  });
+}
 export const water=-.35;
 export const shore=(x,z)=>Math.hypot((x-pond)/4.35,(z+1)/2.85);
+// Each shelf is level under the footprint, then eases into the hillside.
+// The footprint also determines the patch of shade and planting around it.
+export const plots=[
+  // centre x, z, elevation, half-width, half-depth
+  [millX,millZ,1.81,2,2.2],
+  [theatreX,theatreZ,theatreBase,7.22,3.22],
+  [libraryX,libraryZ-1.85,libraryBase,4.48,3.39],
+  [toiletX,toiletZ,toiletBase,5.5,5.5],
+  [cannonX,cannonZ,.46,3.94,2.59],
+  [eggX,eggZ+.82,1.85,3.32,2.99],
+  [bathX,bathZ,bathBase,3.85,3.85],
+  // Keep the playable arch at its original height from the neighbouring bath.
+  [ridgeX,ridgeZ,1.34,5.5,1.53],
+  [clubSites.flying,trail(clubSites.flying)-sites.flying.depth,2.29,2.55,1.82],
+  [clubSites.dance,trail(clubSites.dance)-sites.dance.depth,1.21,2.42,2.13],
+  [clubSites.diving,trail(clubSites.diving)-sites.diving.depth,.36,2.42,1.88]
+];
+const smooth=t=>t*t*(3-2*t);
 export const terrain=(x,z)=>{
   const depth=z-trail(x);
-  // A shallow playable bank, then broad folds rising into the foothills.
-  const hill=clamp(-depth-2,0,21);
-  const bank=clamp((hill-4)/7,0,1);
-  let h=level(x)+.027*depth+hill*(.149+.10*bank)*
-    (1+.37*Math.sin(x*.34+z*.31)+.19*Math.sin(x*.66-z*.21));
-  // A gentle approach keeps both sides of the doorway above ground and
-  // leaves room for the family sign above the roof on shorter screens.
-  if(z<-4)for(const centre of cottages){
+  const hill=clamp(-depth-2,0,24);
+  const bank=smooth(clamp((hill-3)/12,0,1));
+  let h=level(x)+.027*depth+hill*(.154+.081*bank)*
+    (1+.32*Math.sin(x*.29+z*.24)+.24*Math.cos(x*.43-z*.19));
+  // Roll the near verge towards the lens, clear of the playable lanes.
+  h+=smooth(clamp((depth-4.6)/5,0,1))*(.62+.39*Math.sin(x*.79+z*.56));
+  if(depth>=-2)return shoreline(x,z,h);
+  for(const {x:centre,end} of gardens){
     const dx=Math.abs(x-centre);
     if(dx>=4)continue;
-    const dz=z-trail(centre)-doorstep+1;
+    const dz=z-trail(centre)-end+1;
     const garden=clamp((4-dx)/2.4,0,1)*clamp((7-Math.abs(dz))/5,0,1);
-    h+=(level(centre)+1.55-.21*dz-h)*garden*garden*(3-2*garden);
+    h+=(level(centre)-.147*end+.28*Math.sin(centre*.47)-.21*dz-h)*smooth(garden);
     break;
   }
-  // Level the terrace under the stage and blend the lip into the bank.
-  const terrace=clamp(8.2-Math.abs(x-theatreX),0,1)*clamp(-z-.48,0,1)*clamp(z+8.9,0,1);
-  h+=(.06-h)*terrace;
-  const library=clamp(6.2-Math.abs(x-libraryX),0,1)*clamp(libraryZ+2.5-z,0,1)*clamp(z-libraryZ+7,0,1);
-  h+=(libraryBase-h)*library;
-  // Keep the porcelain level on a grassy shelf above the jetty.
-  const shelf=clamp((10-Math.hypot(x-toiletX,z-toiletZ))/5,0,1);
-  h+=(toiletBase-h)*shelf*shelf*(3-2*shelf);
+  for(const [cx,cz,base,w,r] of plots){
+    const dx=Math.abs(x-cx)-w;
+    if(dx>=3.6)continue;
+    const dz=Math.abs(z-cz)-r;
+    if(dz>=3.6)continue;
+    const edge=Math.hypot(Math.max(0,dx),Math.max(0,dz));
+    const weight=clamp(1-edge/3.6,0,1)*clamp((-depth-2)/2,0,1);
+    h+=(base-h)*smooth(weight);
+  }
   // Level the hillside under the angled keyboard, clear of the trail.
   const piano=clamp(5.2-Math.hypot(x-pianoX,z-pianoZ),0,1)*clamp(-depth-2,0,1);
   h+=(.26-h)*piano;
-  const tiles=clamp((6.6-Math.hypot(x-bathX,z-bathZ))/2.6,0,1);
-  h+=(bathBase-h)*tiles*tiles*(3-2*tiles);
-  return h+(-.94-h)*clamp((1.32-shore(x,z))/.53,0,1);
+  return shoreline(x,z,h);
 };
+function shoreline(x,z,h){
+  return Math.abs(x-pond)>6?h:h+(-.94-h)*clamp((1.32-shore(x,z))/.53,0,1);
+}
 export const jetty=[pond+1.7,pond+6.8];
 export function deck(x) {
   const t=(x-jetty[0])/(jetty[1]-jetty[0]);
@@ -92,8 +156,8 @@ export function laneAt(x,d) {
   for(const [centre,radius] of obstacles) {
     back=Math.min(back,1.8+Math.max(0,Math.abs(x-centre)-radius)*1.7);
   }
-  for(const centre of cottages) {
-    back=Math.max(back,-doorstep-3*Math.max(0,Math.abs(x-centre)-1.5));
+  for(const {x:centre,end} of gardens) {
+    back=Math.max(back,-end-3*Math.max(0,Math.abs(x-centre)-1.5));
   }
   return clamp(d,-back,4.6);
 }
@@ -353,7 +417,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
         if (goal.kind==='bed') speed=Math.max(7.6,Math.abs(dx)*3.6);
         if (goal.kind==='errand') speed=Math.max(5,Math.abs(dx)*1.25);
         if (goal.kind==='dance'||goal.kind==='slide')speed=Math.max(6,Math.abs(dx)*3.8);
-        if (goal.path) speed=Math.max(goal.place===toiletX?6.4:3.45,Math.abs(dx)*3.6);
+        if (goal.path) speed=Math.max(goal.place===toiletX?6.4:4.85,Math.abs(dx)*3.6);
         const move=Math.min(length,dt*speed);
         if (length>.02) {
           facing=Math.atan2(dx,dz+dx*(trail(p.x+.1)-trail(p.x-.1))*5);
@@ -388,7 +452,8 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
           if (kind==='call' || kind==='join') {p.look=1.2; facing=0;}
         }
       } else if ((wait-=dt)<=0 && !quiet) {
-        if (returnTo!==null) walk(returnTo,p.wet?3.35:1.52,'return');
+        if (returnTo===millX || returnTo===ridgeX) journey(returnTo,true,false);
+        else if (returnTo!==null) walk(returnTo,p.wet?3.35:1.52,'return');
         else walk(bounds(home+(random()-.5)*3.6),-3.9+random()*6.52,'wander');
       } else if (p.action==='eating' && wait<.1 && (quiet || returnTo===null)) rest();
       if (p.action!=='flying') {

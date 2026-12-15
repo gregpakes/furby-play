@@ -1,5 +1,4 @@
 import * as T from 'three';
-import { clamp } from './trail.js';
 
 // The scenery batches multiply these local colours by the tint of each
 // instance. Paint light and shade onto the contours once at construction.
@@ -17,7 +16,7 @@ function paint(mesh,brush) {
 const profile=(points,segments=24)=>new T.LatheGeometry(points.map(([r,h])=>new T.Vector2(r,h)),segments);
 
 export function landscape() {
-  const peak=paint(profile([[1,0],[.94,.3],[.75,.6],[.49,.79],[.33,.91],[.24,.97],[.13,.995],[0,1]],24),
+  const peak=paint(profile([[1,0],[.94,.3],[.75,.6],[.49,.79],[.33,.91],[.24,.97],[.13,.995],[0,1]],18),
     (x,y,z,a,p,i)=>{
       p.setXYZ(i,x+.21*y*y,y,z);
       const t=.28+.7*y;
@@ -25,7 +24,7 @@ export function landscape() {
     });
   // Soft lobes around the skirt of each tree, with two undulating layers
   // of colour following the contour all the way around.
-  const crown=paint(new T.SphereGeometry(1,32,24),(x,y,z,a,p,i)=>{
+  const crown=paint(new T.SphereGeometry(1,28,15),(x,y,z,a,p,i)=>{
     const lobe=.5+.5*Math.cos(7*a);
     const r=1+.103*lobe*(1-y*y)-.21*y;
     p.setXYZ(i,x*r,y+(.108*Math.sin(a*4+y)-.18*lobe)*(1-y*y),z*r);
@@ -33,7 +32,7 @@ export function landscape() {
     const t=.54+.29*y+.08*lobe+(band>-.41?.21:0)+(band>.31?.14:0);
     return [t,t*.96+.046,.46+.56*t];
   });
-  const wood=paint(profile([[1.55,0],[1.27,.1],[1,.23],[.89,.46],[.92,.66],[1.17,.93],[1,1]],32),
+  const wood=paint(profile([[1.55,0],[1.27,.1],[1,.23],[.89,.46],[.92,.66],[1.17,.93],[1,1]],24),
     (x,y,z,a,p,i)=>{
       const line=Math.cos(8*a+Math.sin(y*6));
       const r=1+.11*line;
