@@ -3,6 +3,16 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section>${petArt(0)}
+    <div><h4>A little waddle</h4>
+      Some Furblings stroll while others hurry along. Tap the path in <b>World</b> to see their little toe kicks and floppy ears.
+    </div>
+  </section>
+  <section>${petArt(1)}
+    <div><h4>Pairing on a small screen</h4>
+      If you tap <b>Connect Furby</b> while <b>World</b> loads, the full pairing message now fits on your phone.
+    </div>
+  </section>
   <section>${supplyIcon('fruit')}
     <div><h4>What’s in your Backpack?</h4>
       Open <b>World → Backpack → Inventory</b> to see all six supplies and tap one to find more. Snacks, including tree apples and <b>Food Cannon</b> treats, use Fruit or Juice, while washes use Soap or Shampoo.
