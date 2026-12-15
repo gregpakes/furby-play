@@ -3,90 +3,20 @@ import { bathX as x, bathZ as z, bathBase as y, trail, clamp } from './trail.js'
 import { hairdryer } from './hairdryer.js';
 import { glint } from './shapes.js';
 import { dirtLevel } from '../public/cleanliness.js';
+import { bathProps } from './bath-props.js';
+import { bathWater } from './bath-water.js';
 
-const aqua=0x31deed, blue=0x1460ca, gold=0xffac17, cream=0xfff6dc, pink=0xff4683;
 const size=1.48;
+const ease=f=>f*f*(3-2*f);
 
-// A tiled splash pad and a flower shower. All prop positions are local to
-// the pad. Only the friend's temporary pose is in trail coordinates.
+// Only the friend's temporary pose is in trail coordinates.
 export function cleaningStation(scene,kit,act) {
-  const {group,part,round,egg,box,stem,ring,assemble}=kit;
+  const {group,part,round}=kit;
   const root=group(scene,x,y,z);
-  const pump=group(root,1.83,2.14,-.6);
   root.scale.setScalar(size);
-  const disc=new T.CylinderGeometry(1,1,1,48);
-  const hose=new T.TubeGeometry(new T.CatmullRomCurve3([
-    [-1.83,.84,-.7],[-1.83,2.85,-.7],[-1.48,3.42,-.64],[-.51,3.66,-.35],[0,3.45,0]
-  ].map(p=>new T.Vector3(...p))),32,.09,10);
-  const tile=new T.CylinderGeometry(2.31,2.31,.32,4,1,false,-Math.PI/24,Math.PI/12);
-  assemble(root,add=>{
-    add(disc,blue,0,-.24,0,2.42,.75,2.42);
-    add(disc,cream,0,.14,0,2.45,.11,2.45);
-    add(disc,aqua,0,.21,0,2.36,.08,2.36);
-    for (let i=0;i<24;i++) {
-      const a=i*Math.PI/12;
-      add(tile,i%2?0x248af1:0x55efff,0,.14,0,1,1,1,0,a);
-      if (Math.cos(a)<-.22) {
-        for (let j=0;j<3;j++)
-          add(box,(i+j)%2?blue:aqua,2.28*Math.sin(a),.42+j*.33,2.28*Math.cos(a),.59,.32,.18,0,a);
-        add(box,cream,2.28*Math.sin(a),1.26,2.28*Math.cos(a),.61,.08,.22,0,a);
-      }
-    }
-    add(disc,cream,0,.3,0,1.52,.16,1.52);
-    add(disc,0x45c7dc,0,.38,0,1.39,.05,1.39);
-    add(ring,0x9affff,0,.4,0,1.27,1.27,.47,0,0,Math.PI/2);
-    // A water reservoir with a little temperature gauge.
-    add(hose,gold,0,0,0,1);
-    add(stem,gold,-1.83,.86,-.7,.51,1.25,.51);
-    for (const h of [.36,1.49,2.84]) add(disc,cream,-1.83,h,-.7,.52,.16,.52);
-    add(stem,0x219df6,-1.83,2.16,-.7,.45,1.26,.45,Math.PI);
-    add(round,0xa6ffff,-1.83,2.52,-.7,.454,.065,.454);
-    add(round,0xffffff,-1.98,2.1,-.312,.048,.29,.034);
-    for (const h of [1.62,2.74]) add(disc,gold,-1.83,h,-.7,.56,.135,.56);
-    add(round,blue,-1.83,.94,-.29,.435,.435,.089);
-    add(round,cream,-1.83,.94,-.23,.39,.39,.062);
-    for(let i=-2;i<=2;i++){
-      const a=i*.59;
-      add(round,[blue,aqua,0x4acf75,gold,pink][i+2],-1.83+.28*Math.sin(a),.94+.28*Math.cos(a),-.168,.067);
-    }
-    // Petals around the spray plate and a matching pink shampoo pump.
-    add(egg,gold,0,3.33,0,.51,.24,.51);
-    add(disc,blue,0,3.18,0,.56,.12,.56);
-    for(let i=0;i<11;i++){
-      const a=i*2*Math.PI/11;
-      add(egg,cream,.54*Math.sin(a),3.28,.54*Math.cos(a),.17,.13,.24,0,a);
-    }
-    add(disc,blue,1.83,.58,-.6,.54,.65,.54);
-    add(disc,cream,1.83,.93,-.6,.62,.12,.62);
-    add(egg,pink,1.83,1.45,-.6,.41,.55,.36);
-    add(round,cream,1.83,1.46,-.27,.26,.26,.054);
-    add(kit.star,gold,1.83,1.47,-.202,.181);
-    add(disc,gold,1.83,1.97,-.6,.217,.19,.217);
-  });
-  assemble(pump,add=>{
-    add(stem,blue,0,0,0,.076,.23,.076);
-    add(round,pink,-.16,.11,0,.37,.088,.12,.12);
-  });
-  const dial=group(root,-1.83,.94,-.114);
-  part(dial,round,0x60276d,0,.094,0,.031,.196,.024);
-  part(dial,round,pink,0,0,.03,.063);
-  const cap=group(root,0,2.17,.27),brush=group(root,0,1.41,1.13);
+  const {pump,dial,brush,duck}=bathProps(root,kit);
+  const waterEffects=bathWater(root,kit,duck);
   const dryer=hairdryer(root,kit);
-  assemble(cap,add=>{
-    for(let i=0;i<17;i++){
-      const a=i*2.4,r=Math.sqrt(i/17);
-      add(round,i%3?0xffffff:0xb8faff,.65*r*Math.sin(a),.27*(1-r),.38*r*Math.cos(a),.19+.04*Math.cos(i));
-    }
-  });
-  assemble(brush,add=>{
-    add(round,pink,.86,-.12,0,1.04,.096,.104);
-    add(round,cream,1.3,-.096,.064,.46,.043,.062);
-    for(let i=-2;i<=2;i++)add(box,i%2?0x96faff:0xffffff,i*.072,0,0,.067,.185,.133);
-    for(let i=0;i<6;i++)add(round,cream,.25*Math.cos(i),.066*Math.sin(i),.07,.051);
-  });
-  const spray=new T.InstancedMesh(round,new T.MeshPhongMaterial({shininess:50}),42);
-  spray.frustumCulled=false;
-  root.add(spray);
   const runoff=new T.InstancedMesh(round,new T.MeshPhongMaterial({color:0xb06d3f,shininess:35}),20);
   runoff.frustumCulled=false;
   root.add(runoff);
@@ -98,6 +28,7 @@ export function cleaningStation(scene,kit,act) {
   // Intersect the pointer with the prop's own plane. Distances below use
   // pad units, so dragging works at any zoom, aspect ratio and pixel ratio.
   const point=new T.Vector3();
+  let clock=0,lather=0,offset=0,pumping=false;
   let phase='',water,age=0,setting,drag,soil=0,rinseStart=0,suds=1,splashTime=1;
   function extra(kind,level) {
     if(kind==='foam')suds=level;
@@ -158,6 +89,8 @@ export function cleaningStation(scene,kit,act) {
     return true;
   }
   function set(next,temperature,drop,clean=100) {
+    pumping=phase==='shampoo' && next==='brush' && lather<.1;
+    if(next!=='brush' && next!=='gargle')lather=offset=0;
     suds=1;
     splashTime=1;
     soil=dirtLevel(clean);
@@ -173,7 +106,10 @@ export function cleaningStation(scene,kit,act) {
     if(!root.visible)return false;
     const cold=water==='cold',hot=water==='hot',washing=phase==='shampoo';
     const brushing=phase==='brush',gargle=phase==='gargle',done=phase==='clean';
-    if(!quiet)age+=dt;
+    if(!quiet){
+      age+=dt;
+      clock+=dt;
+    }
     splashTime=quiet?1:Math.min(1,splashTime+dt/.82);
     const splash=splashTime<1;
     const t=quiet?0:age;
@@ -183,7 +119,8 @@ export function cleaningStation(scene,kit,act) {
     if(washing)seat.rinse=.44*wet;
     else if(brushing)seat.rinse=rinseStart+(1-rinseStart)*wet;
     else seat.rinse=gargle || phase==='dry' || done?1:0;
-    const running=phase==='shower' && (cold || hot) || washing || brushing && wet<1;
+    const running=phase==='shower' && (cold || hot) || washing;
+    const flow=running?1:brushing?ease(clamp((1-wet)*3,0,1)):0;
     runoff.visible=soil>0 && !quiet && (washing || brushing) && t<1.68;
     if(runoff.visible) {
       let count=0;
@@ -193,8 +130,8 @@ export function cleaningStation(scene,kit,act) {
         const a=i*2.4;
         const side=i%2?1:-1;
         const h=(washing?2.14:1.4)-i*.025;
-        const x=side*(washing?.68+.09*Math.cos(a):.37+.28*Math.cos(a));
-        dot.position.set(x*(1+.58*f),h-(h-.43)*f*f,.82+.28*f+.12*Math.cos(a));
+        const x=side*(washing?.59+.08*Math.cos(a):.37+.28*Math.cos(a));
+        dot.position.set(x*(1+.44*f),h-(h-.43)*f*f,.82+.28*f+.12*Math.cos(a));
         dot.scale.set(.048,.06+.043*f,.043).multiplyScalar(1-f*f);
         dot.updateMatrix();
         runoff.setMatrixAt(count++,dot.matrix);
@@ -204,63 +141,58 @@ export function cleaningStation(scene,kit,act) {
     }
     const selected=drag?.dial ?? setting;
     dial.rotation.z=phase && selected>=0?(2-selected)*.59:0;
-    pump.position.y=drag?.bottle?2.02:2.14;
-    cap.visible=brushing || washing && !!drag;
-    cap.scale.setScalar(brushing?.76+suds*.21:clamp(.2+(drag?.travel||0)*1.7,.2,1));
+    // Compress the pump, then let the foam catch up with the hand.
+    const stroke=brushing && drag?clamp(drag.dx,-.55,.55):0;
+    const scrub=brushing && drag?clamp(Math.abs(stroke)*2+drag.travel,0,1):0;
+    const rub=washing && drag && !drag.bottle?clamp(.18+drag.travel*1.47,0,1):0;
+    const follow=quiet?1:1-Math.exp(-dt*14);
+    const soap=pumping && !quiet ? Math.min(1,t/.46) : 1;
+    const head=brushing ? (.82+suds*.18)*ease(clamp((soap-.45)/.55,0,1)) : rub;
+    lather+=(head-lather)*follow;
+    if(lather<.005)lather=0;
+    offset+=((rub?clamp(drag.dx*.37,-.275,.275):0)-offset)*follow;
+    const press=drag?.bottle ? 1 : pumping && !quiet ? Math.max(0,1-t*4) : 0;
+    pump.position.y=2.14-.128*press;
     brush.visible=brushing;
-    brush.position.x=brushing && drag?clamp(drag.dx,-.55,.55):0;
+    brush.position.x=stroke*.58;
+    brush.position.y=1.41+(brushing && !quiet && !drag ? .03*Math.sin(t*5):0);
     brush.rotation.z=brushing && drag?clamp(drag.dy*.46,-.21,.21):.045*Math.cos(t*4);
+    const arrival=pumping ? .23 : 0;
+    brush.scale.setScalar(quiet || drag ? 1 : ease(clamp((t-arrival)/.24,0,1)));
+    const shine=done && (quiet || t>1.31);
     stars.forEach((star,i)=>{
-      star.visible=done && (quiet || t>1.31);
+      star.visible=shine;
+      if(!shine)return;
       const a=i*2.4;
-      star.position.set(1.36*Math.cos(a),1.82+1.02*Math.sin(a),.88);
-      star.scale.setScalar(.135+.067*Math.sin(6*t+i));
+      const burst=quiet?1:ease(clamp((t-1.31-.027*i)/.42,0,1));
+      star.position.set((.83+.54*burst)*Math.cos(a),1.82+(.58+.55*burst)*Math.sin(a),.88);
+      star.scale.setScalar(burst*(.115+.086*Math.sin(6*t+i)));
+      star.rotation.z=.42*Math.sin(t*3+i);
     });
-    const scrubbing=brushing && drag && drag.travel>0;
-    spray.visible=running || gargle || !!scrubbing || splash;
-    if(spray.visible){
-      spray.material.color.set(gargle || scrubbing?0xd6fcff:cold?0x2594ff:hot?0xff654d:0x19eddd);
-      for(let i=0;i<spray.count;i++){
-        const a=i*2.4,f=(i*.173+t*(gargle?1.1:1.58))%1;
-        const r=gargle?.12+f*.77:(.22+.31*(i%3)/2)*(1+1.68*f);
-        if(splash){
-          const u=splashTime;
-          const speed=1.5+.35*(i%5);
-          dot.position.set((i%2?1:-1)*(.45+u*speed*.68),.6+u*(3.8+speed)-6.8*u*u,.55+u*Math.cos(a));
-          dot.scale.setScalar((.046+.024*Math.sin(a))*(1-u*u));
-        } else if(scrubbing){
-          const width=.12+.27*Math.min(1,drag.travel);
-          dot.position.set(width*Math.sin(a),1.41+width*.39*Math.cos(a),1.18);
-          dot.scale.setScalar(.022+.027*f);
-        } else if(gargle){
-          dot.position.set(r*Math.sin(a),1.43+.42*f+.21*r*Math.cos(a),1.09+.58*f);
-          dot.scale.setScalar(.034+.043*(1-f));
-        } else {
-          dot.position.set(r*Math.sin(a),3.11-2.59*f*f,r*Math.cos(a));
-          dot.scale.set(.034,.075+.047*f,.034);
-        }
-        dot.updateMatrix();
-        spray.setMatrixAt(i,dot.matrix);
-      }
-      spray.instanceMatrix.needsUpdate=true;
-    }
+    waterEffects(quiet?0:clock,{flow,water,splash:splashTime,soap,lather,offset,scrub,gargle,shine});
+    dryer.visible=phase==='dry' || done;
     if(!k)return;
     // Reserve the lower part of the frame for controls on short screens.
-    const span=Math.max(6.1,5.74/camera.aspect);
+    // On tall phones look a little further into the water and centre
+    // the basin between the meter and the prompts.
+    const portrait=clamp((.91-camera.aspect)*2.5,0,1);
+    const span=Math.max(6.1,(5.74-.23*portrait)/camera.aspect);
     const reach=span/(2*Math.tan(camera.fov*Math.PI/360));
-    const pitch=.14;
-    pos.set(x,y+size*(1.61-.107*span+reach*Math.sin(pitch)),z+size*reach*Math.cos(pitch));
+    const pitch=.14+.13*portrait;
+    pos.set(x,y+size*(1.61-(.107-.046*portrait)*span+reach*Math.sin(pitch)),z+size*reach*Math.cos(pitch));
     camera.position.lerp(pos,k);
     rotation.setFromAxisAngle(axis,-pitch);
     camera.quaternion.slerp(rotation,k);
     camera.updateMatrixWorld();
-    seat.time=t;
+    seat.time=quiet?0:clock;
     seat.action=gargle || brushing?'eating':'idle';
     seat.y=seat.seatHeight+(hot?.34*Math.abs(Math.sin(t*6)):0);
     seat.roll=cold?.073*Math.sin(37*t):hot?-.2:gargle?.098*Math.sin(t*18):0;
-    seat.squash=cold?.12:(washing && drag?.travel) ? .085 : brushing?.04*Math.sin(t*7):0;
+    seat.roll-=offset*.38+brush.position.x*.11;
+    seat.squash=cold?.12:brushing?.03*Math.sin(t*7):.088*rub;
+    seat.pitch=gargle?-.16-.052*Math.sin(t*18):rub*.092;
     seat.yaw=hot?-.26:0;
-    seat.blink=cold?.51:0;
+    seat.blink=cold?.51:gargle?.54:quiet?0:Math.max(0,Math.cos(clock*1.62))**94;
     seat.delighted=washing || done || splash?1:0;
     if(splash){
       seat.roll+=.17*Math.sin(splashTime*26)*(1-splashTime);

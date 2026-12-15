@@ -10,6 +10,11 @@ export const updates = `
     </div>
   </section>
   <section>${petArt(1)}
+    <div><h4>Make a splash with a rubber duck</h4>
+      In <b>World</b>, visit the <b>Cleaning Station</b> for a daisy shower. Rub your Furbling’s head to build up the bubbles and watch the duck bob in the ripples.
+    </div>
+  </section>
+  <section>${petArt(1)}
     <div><h4>Play the rainbow</h4>
       In <b>World</b>, tap or swipe the rainbow from any angle to play music, drop a Furbling onto it for a slide or hold the golden star at <b>Rainbow Ridge</b> for a dance party.
       Furblings slide on their own too, and a connected Furby lights up, sings, giggles and dances along!
