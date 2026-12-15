@@ -5,7 +5,7 @@ export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
   <section>${petArt(7)}
     <div><h4>Watch your cottage grow</h4>
-      In <b>World</b>, watch your cottage grow from a one-bed home to a three-bed home with star-topped towers. The upgrades take 1, 3 and 5 minutes, and new arrivals can snuggle into sleeping bags while their beds are built.
+      Tap a cottage in <b>World</b> to see new seats, storybooks, a dressing table and a canopy of glowing stars appear as the bedroom grows from one bed to three. The upgrades take 1, 3 and 5 minutes, and new arrivals can snuggle into sleeping bags while their beds are built.
     </div>
   </section>
   <section>${petArt(2)}

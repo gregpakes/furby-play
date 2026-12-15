@@ -280,6 +280,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       if (sign.hidden!==hidden) sign.hidden=hidden;
       const build=updateCottage(i,!hidden && roof.x>.1*w && roof.x<.9*w);
       upgrade(build,reduced.matches);
+      if(room.busy)room.furnish(homes[i],build,reduced.matches);
       if(hidden)return;
       if(build.builder?.buildUntil)nextBuildFrame=last+100;
       const left=clamp(roof.x,80,w-80);

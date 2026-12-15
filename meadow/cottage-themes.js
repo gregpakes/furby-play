@@ -55,12 +55,12 @@ export function cottageShapes(round) {
 
 export function ornaments({round,leaf,star,box,ring}) {
   const {rainbow,jewel,flameCharm,crescent,cloud}=cottageShapes(round);
-  return function decorate(add,{motif,roof,trim},side,tableX) {
+  function decorate(add,{motif,roof,trim},side,tableX) {
     const x=side*2.77,y=3.35,z=-2.22;
     // The central ornament hangs between two smaller charms.
     for(const j of [-1,0,1]) {
       const u=x+side*j*1.06,v=y+(j<0?.25:j>0?.43:0);
-      add(box,trim,u,v+3.5,-2.53,.021,7,.02);
+      add(box,trim,u,v+10,-2.53,.021,20,.02);
       add(round,trim,u,v+.49,-2.44,.065);
       if(motif==='sprout'){
         for(let k=0;k<9;k++) {
@@ -152,5 +152,6 @@ export function ornaments({round,leaf,star,box,ring}) {
           add(round,cream,u,v,w+.18*r,.41*r,.41*r,.12*r);
         }
     }
-  };
+  }
+  return {decorate,crescent};
 }

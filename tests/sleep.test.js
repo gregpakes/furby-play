@@ -123,3 +123,42 @@ test('each family has matching decor outside and inside, a visible light and thr
     room.leave();
   }
 });
+
+test('furniture follows construction in the open bedroom, including queued upgrades and revisits',()=>{
+  const scene=new T.Scene(),kit=shapes();
+  scene.fog=new T.Fog();
+  const houses=buildCottages(new T.Scene(),kit,landscape().roof);
+  const camera=new T.PerspectiveCamera();
+  const room=bedroom(scene,kit,(x,y)=>({x,y}));
+  const beds=homes[0].kinds.map(kind=>({kind,...meadowAppearance(kind),button:{style:{}}}));
+  function show(level,progress=0,quiet=true){
+    room.furnish(houses[0],{level,progress},quiet);
+    room.update(camera,[],[],0,quiet);
+    const items=[];
+    scene.traverseVisible(obj=>{if(obj.isGroup && obj.name)items.push(obj.name);});
+    return items.sort();
+  }
+  // All siblings have arrived, but the first building project has just begun.
+  room.enter(houses[0],beds,true);
+  assert.deepEqual(show(0),[]);
+  assert.deepEqual(show(0,.25,false),['Reading stool']);
+  const stool=scene.getObjectByName('Reading stool');
+  assert.ok(stool.scale.x>0 && stool.scale.x<1);
+  const first=['Dressing stool','Moon window','Reading stool'];
+  assert.deepEqual(show(1),first);
+  assert.equal(stool.scale.x,1);
+  assert.deepEqual(show(1,.24),[...first,'Storybook shelf']);
+  assert.equal(scene.getObjectByName('Storybook shelf').scale.x,1);
+  const second=[...first,'Star rug','Storybook shelf'];
+  second.unshift('Dresser and mirror');
+  assert.deepEqual(show(2),second);
+  const complete=[...second,'Plush toy','Plush toy','Star canopy'].sort();
+  assert.deepEqual(show(3),complete);
+  room.leave();
+  room.enter(houses[0],beds.slice(0,1),true);
+  assert.deepEqual(show(1),first);
+  room.leave();
+  room.enter(houses[0],beds,true);
+  assert.deepEqual(show(3),complete);
+  assert.equal(scene.getObjectByName('Reading stool'),stool);
+});

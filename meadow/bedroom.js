@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { trail } from './trail.js';
 import { pinna } from './plumage.js';
 import { radialTexture } from './shapes.js';
+import { furniture } from './bedroom-furniture.js';
 import { ornaments } from './cottage-themes.js';
 
 // A single reusable room above the trail. Keep the resident's actual plush
@@ -15,7 +16,7 @@ function furnish(scene,kit) {
   const room=kit.group(scene,0,floor);
   const {round,egg,box,star,stem,leaf}=kit;
   const cushion=new RoundedBoxGeometry(1,1,1,3,.3);
-  const decorate=ornaments(kit);
+  const {decorate,crescent}=ornaments(kit);
   const lid=new T.TorusGeometry(.18,.033,6,16,2.32);
   const glow=new T.MeshBasicMaterial({map:radialTexture(),color:0xffac5a,transparent:true,
     opacity:.52,depthWrite:false,blending:T.AdditiveBlending});
@@ -50,18 +51,17 @@ function furnish(scene,kit) {
   // The shared floor and wall lights stay put when a family changes.
   kit.assemble(room,add=>{
     for(let i=-12;i<=12;i++)
-      add(box,i%2?0xcd8662:0xdf9769,i*1.2,-.1,8,1.19,.2,22);
+      add(box,i%2?0xcd8662:0xdf9769,i*1.2,-.1,23,1.19,.2,52);
     light(room,0,3.32,-2.59,3.95);
     for(const s of [-1,1])light(room,s*2.77,3.35,-2.59,2.4);
   });
 
-  function backdrop(add,set,theme,count){
-    const tableX=4.87-(3-count)*gap/2;
+  function backdrop(add,set,theme,tableX){
     const {wall,drape,roof,trim}=theme;
     const stripe=new T.Color(wall).multiplyScalar(1.34);
     const pleat=new T.Color(drape).multiplyScalar(.64);
-    add(box,wall,0,9,-2.85,60,20,.2);
-    for(let i=-12;i<=12;i++)add(box,stripe,i*1.2,7,-2.73,.58,16,.05);
+    add(box,wall,0,14,-2.85,60,30,.2);
+    for(let i=-12;i<=12;i++)add(box,stripe,i*1.2,14,-2.73,.58,30,.05);
     add(box,plum,0,.62,-2.64,60,1.24,.16);
     add(cushion,trim,0,1.22,-2.51,60,.15,.17);
 
@@ -88,7 +88,7 @@ function furnish(scene,kit) {
       for(let i=0;i<7;i++)
         add(egg,roof,s*(.3+.76*i),1.36,-2.35,.77,.58+.32*Math.sin(i*2),.18);
       for(let j=0;j<6;j++)
-        add(round,j%2?pleat:drape,s*(4.78+.32*j),4.6,-2,.29,5.8,.38);
+        add(round,j%2?pleat:drape,s*(4.78+.32*j),14,-2,.29,15.2,.38);
       const x=s*tableX;
       shadow(set,x,-.58,2.1,2.2);
       light(set,x,1.53,.08,1.87);
@@ -154,33 +154,36 @@ function furnish(scene,kit) {
   }
 
   // Reuse each owner's quilt across room sizes and visits.
-  const sets=new Map(),models=new Map();
+  const sets=new Map(),bedModels=new Map();
   function dress(home,slots) {
     const key=home.theme.motif+slots.length;
     if(!sets.has(key)){
       const set=kit.group(room);
-      kit.assemble(set,add=>backdrop(add,set,home.theme,slots.length));
-      sets.set(key,set);
+      const tableX=4.87-(3-slots.length)*gap/2;
+      kit.assemble(set,add=>backdrop(add,set,home.theme,tableX));
+      const upgrade=furniture(set,kit,{cushion,shadow,light,crescent},home.theme,tableX);
+      sets.set(key,{set,upgrade});
     }
-    for(const [id,set] of sets)set.visible=id===key;
-    for(const model of models.values())model.root.visible=false;
-    return slots.map((slot,i)=>{
-      if(!models.has(slot.kind))models.set(slot.kind,makeBed(slot));
-      const model=models.get(slot.kind);
+    for(const [id,{set}] of sets)set.visible=id===key;
+    for(const model of bedModels.values())model.root.visible=false;
+    const models=slots.map((slot,i)=>{
+      if(!bedModels.has(slot.kind))bedModels.set(slot.kind,makeBed(slot));
+      const model=bedModels.get(slot.kind);
       model.root.visible=true;
       model.root.position.x=(i-(slots.length-1)/2)*gap;
       return model;
     });
+    return {models,upgrade:sets.get(key).upgrade};
   }
   return {room,dress};
 }
 
 export function bedroom(scene,kit,project) {
-  let room,dress,house,beds,models,elapsed,clock;
+  let room,dress,house,beds,models,upgrade,elapsed,clock;
   const eye=new T.Vector3(),straight=new T.Quaternion();
   function enter(home,slots,quiet) {
     if(!room)({room,dress}=furnish(scene,kit));
-    models=dress(home,slots);
+    ({models,upgrade}=dress(home,slots));
     room.visible=false;
     house=home;
     beds=slots;
@@ -201,7 +204,7 @@ export function bedroom(scene,kit,project) {
     }
     room.visible=true;
     if(!quiet)clock+=dt;
-    const span=Math.max(7.6,(9.85-(3-beds.length)*gap/2)/camera.aspect);
+    const span=Math.max(7.6,(15.5-(3-beds.length)*gap)/camera.aspect);
     const distance=span/(2*Math.tan(camera.fov*Math.PI/360));
     scene.fog.near=distance+5;
     scene.fog.far=distance+55;
@@ -209,14 +212,18 @@ export function bedroom(scene,kit,project) {
     camera.lookAt(0,floor+1.84,0);
     camera.updateMatrixWorld();
     actors.forEach(a=>a.visible=false);
+    const screenWidth=2*project(0,floor,0).x;
     beds.forEach(({button,kind,inside,sleeping,progress},i)=>{
       const x=models[i].root.position.x;
       const base=floor+models[i].build(progress);
       const point=project(x,floor+.4,1.9);
       const width=project(x+gap,floor+.4,1.9).x-point.x;
-      button.style.left=point.x+'px';
+      // On a narrow phone the scene fits more than just the beds. Let
+      // their labels spread across the rug so the actions stay readable.
+      const spacing=Math.max(width,Math.min(98,screenWidth/beds.length));
+      button.style.left=(point.x+(i-(beds.length-1)/2)*(spacing-width))+'px';
       button.style.top=point.y+'px';
-      button.style.width=width*.95+'px';
+      button.style.width=spacing*.95+'px';
       const index=cast.findIndex(m=>m.pet?.kind===kind);
       if(index<0)return;
       if(!sleeping && !inside)return;
@@ -228,6 +235,8 @@ export function bedroom(scene,kit,project) {
         blink:0,time:clock+i},quiet,0,false);
     });
   }
-  return {enter,update,get busy(){return !!house;},get inside(){return !!room?.visible;},
+  return {enter,update,
+    furnish(home,build,quiet){if(home===house)upgrade(build,quiet);},
+    get busy(){return !!house;},get inside(){return !!room?.visible;},
     leave(){house=null;if(room)room.visible=false;}};
 }
