@@ -3,7 +3,7 @@ import { outfits } from './outfits.js';
 import { looks } from './looks.js';
 import { occupancy } from './cottages.js';
 import { careFor, gardenFriends, families, nextMeterUpdate, refresh } from './progress.js';
-import { meadowAppearance } from './art.js';
+import { meadowAppearance, residentArt } from './art.js';
 import { enableSound } from './sound.js';
 import { meadowSound } from './meadow-sound.js';
 import { meadowCannon, counterArt } from './meadow-cannon.js';
@@ -95,6 +95,10 @@ function players(state,previous=[]) {
 export function meadow(island,state,connection,persist,showMovies,light,{openCottages,showLibrary,showPiano,startAt,onReturnToTrail}) {
   let cast=players(state);
   island.innerHTML=`<section id="meadow" aria-label="World">
+    <div class="meadowLoading" role="progressbar" aria-labelledby="loadingWorld">
+      ${residentArt(cast[0].pet)}
+      <div id="loadingWorld">Loading World<span aria-hidden="true"><i></i><i></i><i></i></span></div>
+    </div>
     <canvas aria-label="Tap a Furbling to see their needs and play, or press I for your selected Furbling. Swipe to explore." tabindex="0"></canvas>
     <div class="houseSigns">${families.map((f,i)=>`<button hidden data-cottage="${i}"><span>${f.icon} ${f.name}</span><small></small></button>`).join('')}</div>
     <div class="meadowBar">
@@ -111,7 +115,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     </div>
     <!-- The Backpack copies the icons and labels and forwards clicks here. -->
     <div hidden>${control('cottages','Cottages')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
-    <p role="status">Opening World…</p>
+    <p role="status"></p>
     <div class="trailGuide" hidden>
       <p aria-live="polite"></p>
       <button hidden></button>
@@ -202,6 +206,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     <button data-meadow="help" aria-label="How to play in World">?</button>
   </section><div class="libraryBackdrop"></div>`;
   const root=island.firstElementChild;
+  const loading=root.querySelector('.meadowLoading');
   // Reuse the header buttons and their handlers while World fills the screen.
   const news=document.getElementById('whatsNewButton');
   root.querySelector('#worldHome').after(news);
@@ -375,9 +380,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     root.querySelector('.meadowBar').append(connect);
     if (location.hash==='#music' || location.hash==='#piano') history.replaceState(null,'','#world');
     scene?.piano(false);
-    sound.pause(paused);
-    canvas.focus({preventScroll:true});
-    onReturnToTrail('piano');
+    returnToTrail('piano');
   }
   leavePiano.addEventListener('click',closePiano,{signal});
   // Map the button grid onto the trapezoid formed by the sloping key tops.
@@ -413,9 +416,21 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     showLibrary(false);
     if (location.hash==='#library' || location.hash==='#furbish') history.replaceState(null,'','#world');
     scene?.library(false);
+    returnToTrail('library');
+  }
+  function returnToTrail(place) {
     sound.pause(paused);
-    canvas.focus({preventScroll:true});
-    onReturnToTrail('library');
+    onReturnToTrail(place);
+    if (!signal.aborted && !loading.isConnected) canvas.focus({preventScroll:true});
+  }
+  function finishLoading() {
+    if (!loading.isConnected) return;
+    loading.remove();
+    // An early exit or a save in another tab can leave the trail loading.
+    // Respect any control the player focused in the meantime.
+    if (startAt && !reading && !atPiano && document.activeElement===document.body) {
+      canvas.focus({preventScroll:true});
+    }
   }
   leaveLibrary.addEventListener('click',closeLibrary,{signal});
   const cinema=document.getElementById('cinema');
@@ -619,6 +634,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   }
   function unavailable() {
     if (signal.aborted) return;
+    finishLoading();
     clearTimeout(toast);
     if (atPiano) {keys.removeAttribute('style');piano.classList.remove('projected');}
     if (profile.active) profile.close();
@@ -752,9 +768,12 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     scenery=null;
     if(exit && e.detail && exit===sceneryExit(e.target))exit();
   },{signal});
+  // Give the loading screen a paint before synchronous WebGL setup, even
+  // when the module is cached. Start the download in parallel.
+  const painted=new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   // Change the version when the interface between World and the cached
   // renderer changes. Version 14 adds outfits and personality routines to the cast.
-  import('./meadow.min.js?v=14').then(({start})=>{
+  Promise.all([import('./meadow.min.js?v=14'),painted]).then(([{start}])=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
       startAtPiano:startAt==='piano',atPiano,openPiano,fitKeys,
@@ -774,6 +793,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       cue:sound.cue
     });
     if (!scene) return unavailable();
+    finishLoading();
     clubs.restore();
     root.dataset.ready='true';
     refreshMeters();
