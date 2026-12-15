@@ -3,7 +3,8 @@ import {pond, dock, hut, landing, bank, falls, water} from './lake.js';
 
 // Keep the whole loop in the channel, clear of the landing and the cast.
 export function swimDuck(duck,t){
-  const cos=Math.cos(t*.41),sin=Math.sin(t*.41);
+  // Reduced motion holds the first pose in view beyond the fishing rod.
+  const angle=t*.41-1.75,cos=Math.cos(angle),sin=Math.sin(angle);
   duck.position.set(falls.x+2.95*cos,water+.126+.04*Math.sin(t*3),-6.45+1.32*sin);
   duck.rotation.y=Math.atan2(-1.32*cos,-2.95*sin);
 }

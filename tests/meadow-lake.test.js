@@ -88,6 +88,13 @@ test('dry walks line up with both banks without triggering a wash',()=>{
 
 test('the duck has room for its bill and wings all the way around the loop',()=>{
   const duck=new Group();
+  swimDuck(duck,0);
+  for(const aspect of [320/900,390/844]){
+    const camera=new PerspectiveCamera(33,aspect,.1,220);
+    frameTrail(camera,pond,cameraDepth(aspect,'close'),0);
+    const bill=duck.localToWorld(new Vector3(.55,.2,0)).project(camera);
+    assert.ok(Math.abs(bill.x)<.95 && Math.abs(bill.y)<.95,'Duck visible with reduced motion');
+  }
   for(let frame=0;frame<20*30;frame++){
     swimDuck(duck,frame/30);
     const {x,z}=duck.position;
