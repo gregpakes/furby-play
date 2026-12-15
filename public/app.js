@@ -5,7 +5,7 @@ import { Connection, bluetoothAPI } from './connection.js';
 import { diagnostics } from './diagnostics.js';
 import { welcome } from './welcome.js';
 import { worldMenu } from './world-menu.js';
-import { updates } from './whats-new.js';
+import { updates, revision } from './whats-new.js';
 
 const el = id => document.getElementById(id);
 const dialog = el('connectGuide');
@@ -181,9 +181,9 @@ settings.addEventListener('close', playArea.sync);
 const whatsNew = el('whatsNew');
 const notes = whatsNew.querySelector('.guide-body');
 notes.innerHTML = updates;
-// Several updates can share a date. Use the newest entry, not just the day.
+// Keep the previous read marker until the first new entry lands.
 const latest = notes.querySelector('h4')?.textContent;
-const edition = latest && notes.querySelector('time').dateTime + '/' + latest;
+const edition = revision || (latest && notes.querySelector('time').dateTime + '/' + latest);
 const newsKey = 'furby.whatsNew.seen';
 const newsButton = el('whatsNewButton');
 let seen;

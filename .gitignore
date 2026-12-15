@@ -6,7 +6,10 @@ test-results/
 playwright-report/
 .DS_Store
 public/meadow.min.js
+public/meadow-url.js
 
 # Theatre media lives in R2 and one external backup.
 *.mp4
 *.dlc
+
+public/whats-new.js
