@@ -135,7 +135,6 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       ${control('cottages','Cottages')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
     <p role="status"></p>
     <div class="trailInvite"></div>
-    <div class="noGraphics" hidden><button data-page="world">Try again</button><button data-page="remote">Remote</button></div>
     <div class="trailGuide" hidden>
       <p aria-live="polite"></p>
       <button hidden></button>
@@ -894,7 +893,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     scene.action(id==='heart'?'hug':id);
   }
   function unavailable() {
-    if (signal.aborted) return;
+    if (signal.aborted || root.querySelector('.noGraphics'))return;
     finishLoading();
     clearTimeout(toast);
     closeBedroom();
@@ -931,7 +930,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     root.querySelector('[data-meadow=movies]').hidden=true;
     for(const dialog of island.querySelectorAll('dialog[open]'))dialog.close();
     root.querySelector('.trailInvite').replaceChildren();
-    root.querySelector('.noGraphics').hidden=false;
+    root.insertAdjacentHTML('beforeend','<div class="noGraphics"><button data-page="world">Try again</button><button data-page="remote">Remote</button></div>');
     hint.textContent='World couldn’t start. Check that WebGL 2 is available and try again.';
   }
   root.onclick=e=>{

@@ -828,7 +828,9 @@ body:has(#piano:not([hidden])) #audioHelp {position:fixed;top:20%;left:50%;trans
 .trailInvite:not(:empty) {top:calc(var(--bar-top) + var(--unit) + 14px);background:#fff6cd;
   max-width:90%;width:max-content;border-radius:24px;color:#58279a;box-shadow:var(--shade)}
 #meadow .trailInvite button {background:#ffe18c;color:#552082;gap:8px;padding:8px 14px;font-size:17px}
-#meadow:has(.noGraphics:not([hidden])) [role=status]:not(:empty) {
+#meadow:has(.noGraphics) canvas {opacity:0}
+#meadow .noGraphics button {white-space:nowrap;padding-inline:18px}
+#meadow:has(.noGraphics) [role=status]:not(:empty) {
   left:50%;right:auto;bottom:55%;transform:translateX(-50%);width:max-content;max-width:90%}
 .inMeadow #saveWarning {position:fixed;bottom:15%;left:5%;right:5%;z-index:8;background:white;padding:10px;border-radius:20px}
 #worldMenu [data-shortcut=bag],#worldMenu [data-shortcut=daily],#worldMenu [data-shortcut=stickers] {background:#bcffdb;box-shadow:0 4px #36b692}
