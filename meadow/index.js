@@ -235,11 +235,10 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     actors.forEach(actor=>actor.visible=false);
     actors.splice(0,actors.length,...next.map(model));
     const building=hatch && next[0].pet?.buildUntil===0;
-    const arrival=building?cottages[next[0].home]:
-      hatch==='nest'?eggX:hatch==='star'?cam:undefined;
+    const arrival=building?cottages[next[0].home]:hatch?eggX:undefined;
     // Walk the original visitor back from the machine, unless that friend
     // went home or is the hatchling already standing on the trail.
-    if (hatch==='nest') {
+    if (hatch && visitor>=0) {
       visitor=order.indexOf(visitor);
       if (visitor===0) visitor=-1;
     }
@@ -307,7 +306,8 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
   }
   function visit(door,open,earlyPickup=false) {
     const x=door===pianoX?ridgeX:door;
-    rouse();
+    // The Egg Machine can be used without waking a sleeping visitor.
+    if(door!==eggX)rouse();
     // The player can touch the rainbow and enter the Cleaning Station without
     // moving the camera far enough to change the current place.
     if(door!==ridgeX)stopRidge();
@@ -317,6 +317,10 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     // Shortcuts can start anywhere in World. Cut to the destination
     // for long trips so the friend walks into view on the correct trail.
     if ((x===ridgeX || x===theatreX || x===libraryX || x===eggX || caps.includes(x)) && Math.abs(cam-x)>10) cam=x;
+    if(door===eggX && members[current].sleep){
+      visitor=-1;
+      return open();
+    }
     visitor=current;
     members[current].journey(door,false,reduced.matches,()=>{
       focus(x);
@@ -328,6 +332,9 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     pickedUp=false;
     focus(door===pianoX?ridgeX:door);
     members[visitor].journey(door,true,reduced.matches,next && (()=>next(pickedUp)));
+  }
+  function visitMachine(star=false) {
+    visit(eggX,()=>hatchery.open(star));
   }
   function action(id) {
     if (gesture || stopped || paused || profile.busy) return;
@@ -362,7 +369,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       else browse(toiletX);
     }
     else if (id==='eggs') {
-      if(Math.abs(cam-eggX)<2)visit(eggX,hatchery.open);
+      if(Math.abs(cam-eggX)<2)visitMachine();
       else browse(eggX);
     }
     else if (id==='cannon') {
@@ -433,7 +440,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     if (shelves.hit(ray.ray)) {entrance='library';return;}
     if (bath.hit(ray.ray)) {rouse();return openBath();}
     if (loo.hit(ray.ray)) return visit(toiletX,openToilet);
-    if (machine.hit(ray)) return visit(eggX,hatchery.open);
+    if (machine.hit(ray)) return visitMachine();
     if (cannon.hit(ray.ray)) return visit(cannonX,openCannon);
     for (const [i,{x,y,z,size}] of homes.entries()) {
       const centre=project(x,y+1.8*size,z);
@@ -1031,7 +1038,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
           follow=true;
         });
       } else if(place==='bath'){focus(bathX);rouse();openBath();}
-      else if(place==='machine')visit(eggX,hatchery.open);
+      else if(place==='machine' || place==='starEgg')visitMachine(place==='starEgg');
       else if(place==='cannon')visit(cannonX,openCannon);
       else if(place==='toilet')visit(toiletX,openToilet,earlyPickup);
     },
@@ -1067,6 +1074,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       const newHome=!phase && !next && cast[current].pet?.buildUntil===0;
       if(newHome)focus(cottages[cast[current].home]);
       machine.set(phase,data,newHome);
+      if(!phase && visitor<0)next?.();
     },
     turn(angle){machine.drag(angle);dirty=true;},
     toilet(phase,item,next){

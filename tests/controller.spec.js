@@ -758,8 +758,16 @@ test('fishing by tail, stars, hatch and sticker persist together', async ({page}
   await expect(page.locator('.victory button')).toHaveText(['Play again','All games']);
   await page.locator('#primary [data-page=world]').tap();
   await worldReady(page);
-  await backpack(page,'cottages');
-  await page.locator('[data-hatch]').tap();
+  await backpack(page,'machine');
+  const panel=page.locator('.hatchery');
+  await expect(panel.locator('.screenHint')).toContainText('Lay star egg');
+  await page.evaluate(()=>{report([33,0,0,0,1]);report([33,0,0,64,1]);});
+  await expect(panel).toContainText('Star egg · 0/3');
+  for(let tap=1;tap<=3;tap++){
+    await page.evaluate(()=>{report([33,0,0]);report([33,0,1]);report([33,0,1]);});
+    await expect(panel).toContainText(tap===3?'Welcome, Mochi!':'Star egg · '+tap+'/3');
+  }
+  await panel.getByRole('button',{name:'Play together'}).tap();
   await expect(page.locator('.meadowPick')).toHaveText('Mochi');
   await page.reload();
   await worldReady(page);

@@ -1,12 +1,14 @@
 import { eggCost, makeEgg, maxEggs, rates } from './egglets.js';
 import { hatchWait } from './sleep.js';
-import { careStep, nextEgg, nextFamily, familyCount, treasures } from './progress.js';
+import { careStep, nextEgg, starReady, homes, homeOf, familyCount, treasures } from './progress.js';
 import { showActions } from './action-hints.js';
 
 export function hatcheryArt(icon) {
   return `<section class="hatchery" aria-label="Egg Machine" hidden>
     <button data-exit-eggs>${icon('left')} World</button>
-    <div class="eggBalance"><span></span><progress aria-label="Next egg" max="${eggCost}"></progress></div>
+    <div class="eggBalance"><span></span><progress aria-label="Next turn" max="${eggCost}"></progress>
+      <button data-swap-egg hidden></button>
+    </div>
     <button data-wheel aria-label="Drag the crank in a circle"></button>
     <button data-basket aria-label="Bring first egg closer"></button>
     <button data-shell aria-label="Tap egg"></button>
@@ -26,64 +28,75 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
   const wheel=get('[data-wheel]'),spin=get('[data-spin]'),nest=get('[data-nest]'),shell=get('[data-shell]');
   const basket=get('[data-basket]'),back=get('[data-exit-eggs]'),hint=get('.eggCall'),play=state.play;
   const tau=2*Math.PI;
-  let phase='',drag,paused=false;
-  const contents=()=>({tier:nextEgg(play),count:play.ready,marks:play.cracks});
+  const swap=get('[data-swap-egg]');
+  let phase='',drag,paused=false,star=false;
+  const contents=()=>star ? {star:true,count:1,marks:play.starCracks} :
+    {tier:nextEgg(play),count:play.ready,marks:play.cracks};
+  const layLabel=()=>star?(play.starCracks<0?'Lay star egg':'Continue star egg'):(play.cracks<0?'Lay egg':'Continue');
   function hints() {
     const tips=get('.eggTips');
     if(phase==='shell')showActions(tips,connection,'Tap the shell','Pat Furby’s head');
-    else if((phase==='idle'||phase==='ready') && play.ready){
-      showActions(tips,connection,play.cracks<0?'Tap Lay egg':'Tap Continue','Lift Furby, squeeze a side or tap the tummy');
+    else if((phase==='idle'||phase==='ready') && contents().count){
+      showActions(tips,connection,'Tap '+layLabel(),'Lift Furby, squeeze a side or tap the tummy');
     } else showActions(tips,connection);
   }
   function show(next,message,data=contents()) {
     phase=panel.dataset.phase=next;
     drag=null;
     const idle=phase==='idle',ready=phase==='ready',close=phase==='shell',done=phase==='welcome';
-    const label=play.ready+' ready';
+    const waiting=(idle || ready) && data.count>0;
     hint.textContent=message;
     hints();
-    get('.eggBalance span').textContent=play.egglets+' Egglets · '+eggCost+' per egg';
+    get('.eggBalance span').textContent=play.egglets+' Egglets · '+eggCost+' per turn';
     get('progress').value=play.egglets;
+    swap.hidden=!waiting || !play.ready || !starReady(state);
+    swap.textContent=star?'Switch to nest egg':'⭐ Free star egg';
     const low=idle && play.egglets<eggCost && play.ready<maxEggs;
     const earn=get('[data-earn]');
     earn.hidden=!low;
     const toilet=play.flush || (play.meal && !play.pending);
     earn.dataset.station=toilet?'toilet':'cannon';
     earn.textContent=toilet?'Toilet':'Food Cannon';
-    get('[data-station=bounce]').hidden=!low || !!play.ready;
+    get('[data-station=bounce]').hidden=!low || waiting;
     spin.hidden=!idle || low;
     spin.disabled=play.egglets<eggCost || play.ready>=maxEggs;
     // The first frame projects the crank onto the screen. Until then the
     // button would capture drags at the origin or its previous position.
     wheel.hidden=true;
     shell.hidden=!close;
-    basket.hidden=!(play.ready && (idle || ready));
+    basket.hidden=!waiting;
     get('[data-rename]').hidden=!done;
-    nest.hidden=!(close || done || ((idle || ready) && play.ready));
-    nest.textContent=done?'Play together':close?'Crack shell':(play.cracks<0?'Lay egg':'Continue')+' · '+label;
+    nest.hidden=!(close || done || waiting);
+    nest.textContent=done?'Play together':close?'Crack shell':layLabel()+(star?'':' · '+play.ready+' ready');
     scene().eggs(phase,data);
   }
   function invite() {
-    if(!play.ready)return;
-    if(play.cracks<0) {
+    const {count,marks}=contents();
+    if(count && marks<0) {
       toy.respond('lay',signal);
       light(0,signal);
     }
   }
-  function open() {
-    panel.hidden=false;
-    root.classList.add('atEggs');
-    show('idle',play.ready>=maxEggs?'Nest full! Hatch an egg first.':
+  function chooseEgg(preferStar) {
+    star=starReady(state) && (preferStar || !play.ready);
+    show('idle',star?'Free star egg'+(play.starCracks<0?'!':' · '+play.starCracks+'/3'):
+      play.ready>=maxEggs?'Nest full! Hatch an egg first.':
       play.egglets<eggCost?(play.ready?'Hatch your egg or earn more Egglets.':
         'Bounce into Lily Pond or finish a Food Cannon challenge and flush.'):
       'Drag the red handle in a circle or tap Turn crank.');
-    if(play.ready && play.cracks>=0)hint.textContent+=' '+treasures[nextEgg(play)]+' egg · '+play.cracks+'/3.';
+    if(!star && play.ready && play.cracks>=0)hint.textContent+=' '+treasures[nextEgg(play)]+' egg · '+play.cracks+'/3.';
     invite();
+  }
+  function open(preferStar=false) {
+    panel.hidden=false;
+    root.classList.add('atEggs');
+    chooseEgg(preferStar);
     sound.cue('open');
     back.focus({preventScroll:true});
   }
   function close(next) {
     phase='';
+    star=false;
     drag=null;
     panel.hidden=true;
     root.classList.remove('atEggs');
@@ -92,6 +105,7 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
   }
   function dispense(turn=0) {
     if(paused || phase!=='idle' || !makeEgg(play))return;
+    star=false;
     store();
     show('roll','Here comes your egg!',{...contents(),turn});
     sound.cue('spin');
@@ -107,21 +121,22 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
   function useNest() {
     if(paused)return;
     if(phase==='welcome')return close();
-    if(!play.ready || !['idle','ready','shell'].includes(phase))return;
-    const data=contents(),family=nextFamily(play),before=state.pets.length;
+    const data=contents(),before=state.pets.length;
+    if(!data.count || !['idle','ready','shell'].includes(phase))return;
     const cracking=phase==='shell';
-    if(cracking || play.cracks<0) {
-      const earned=careStep(state,cracking?'crack':'lay');
+    if(cracking || data.marks<0) {
+      const earned=careStep(state,cracking?'crack':'lay',star);
       store();
-      if(earned) {
-        const name=state.pets[state.active].name;
+      if(earned || state.pets.length>before) {
+        const pet=state.pets[state.active],family=homes[homeOf(pet)];
         const reunion=before===state.pets.length;
         const award=reunion?'Reunion gift · +2 supplies':familyCount(state,family)===family.kinds.length?family.name+' complete!':family.name;
         const resting=welcome(reunion);
-        show('welcome',(reunion?'Welcome back, ':'Welcome, ')+name+'! +'+earned+' ★ · '+award+resting,data);
+        show('welcome',(reunion?'Welcome back, ':'Welcome, ')+pet.name+'!'+(earned?' +'+earned+' ★':'')+' · '+award+resting,data);
         sound.cue('shine');
-        toy.respond(['silverEgg','goldEgg','diamondEgg'][data.tier],signal);
-        light(4,signal);
+        if(star)toy.play('hello',signal);
+        else toy.respond(['silverEgg','goldEgg','diamondEgg'][data.tier],signal);
+        light(star?3:4,signal);
         back.focus({preventScroll:true});
         return;
       }
@@ -132,13 +147,17 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
       toy.respond(cracking?'crack':'laid',signal);
     }
     sound.cue(cracking?'ratchet':'lift');
-    light([7,3,5][data.tier],signal);
-    show('shell',treasures[data.tier]+' egg · '+play.cracks+'/3');
+    light(star?3:[7,3,5][data.tier],signal);
+    show('shell',(star?'Star':treasures[data.tier])+' egg · '+contents().marks+'/3');
     nest.focus({preventScroll:true});
   }
   get('[data-rename]').addEventListener('click',()=>{close();rename();},{signal});
   back.addEventListener('click',()=>close(),{signal});
   spin.addEventListener('click',()=>dispense(),{signal});
+  swap.addEventListener('click',()=>{
+    chooseEgg(!star);
+    nest.focus({preventScroll:true});
+  },{signal});
   nest.addEventListener('click',useNest,{signal});
   basket.addEventListener('click',useNest,{signal});
   shell.addEventListener('click',()=>{if(phase==='shell')useNest();},{signal});

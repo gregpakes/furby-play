@@ -1,7 +1,7 @@
 import { outfits } from './outfits.js';
 import { inBed } from './sleep.js';
 import { eggCost } from './egglets.js';
-import { homes, families, familyCount, friends, starCount, nextStar, treasures, nextEgg, nextFamily, favouritePal, gardenFriends, toggleVisit } from './progress.js';
+import { homes, families, familyCount, friends, starCount, nextStar, starReady, treasures, nextEgg, nextFamily, favouritePal, gardenFriends, toggleVisit } from './progress.js';
 import { petArt, residentArt, silhouette } from './art.js';
 import { rank, specialty } from './village.js';
 import { supplyIcon } from './landmarks.js';
@@ -18,7 +18,7 @@ function nestHint(play) {
   const hint=play.ready ? (play.cracks>=0?`Crack the shell · ${play.cracks}/3`:'Lay your waiting egg.') :
     play.egglets>=eggCost ? 'Turn the crank for an egg!' : 'Earn Egglets at the Food Cannon or Toilet.';
   return `<div class="nestHint"><div><strong>Next egg · ${treasures[nextEgg(play)]} · ${nextFamily(play).name}</strong>
-    ${play.egglets} Egglets · ${eggCost} per egg. ${hint}</div><button data-machine>Egg Machine ›</button></div>`;
+    ${play.egglets} Egglets · ${eggCost} per turn. ${hint}</div><button data-machine>Egg Machine ›</button></div>`;
 }
 
 function traitCard(p) {
@@ -66,9 +66,9 @@ function card(state,kind,tier) {
   const p=state.pets[slot], f=friends[kind];
   if (!p && kind>=starCount) return `<div class="missing">${silhouette(kind)}<b>${treasures[tier]} egg</b>Unhatched</div>`;
   if (!p) {
-    const ready=kind===nextStar(state) && state.stars>=f[3];
-    return `<div class="friendCard"><button ${ready?'data-hatch':'disabled'}>${petArt(kind,true)}
-      <b>${ready?'Hatch!':'Mystery egg'}</b><small>${ready?'Ready!':f[3]+' ★'}</small></button></div>`;
+    const ready=kind===nextStar(state) && starReady(state);
+    return `<div class="friendCard"><button ${ready?'data-machine="star"':'disabled'}>${petArt(kind,true)}
+      <b>${ready?'Egg Machine ›':'Star egg'}</b><small>${ready?'Star egg ready!':f[3]+' ★'}</small></button></div>`;
   }
   return `<div class="friendCard">
     <button data-friend="${slot}">${residentArt(p)}<b></b><span></span>

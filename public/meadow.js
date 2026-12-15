@@ -4,7 +4,7 @@ import { looks } from './looks.js';
 import { energyClock, fallAsleep, inBed, tired, wake } from './sleep.js';
 import { startBuilds, cottageLevel } from './cottage-levels.js';
 import { occupancy } from './cottages.js';
-import { careFor, playTogether, favouritePal, gardenFriends, giveApple, homes, homeOf, nextMeterUpdate, refresh } from './progress.js';
+import { careFor, playTogether, favouritePal, gardenFriends, giveApple, homes, homeOf, nextMeterUpdate, refresh, starReady } from './progress.js';
 import { friendTraits } from './traits.js';
 import { meadowAppearance, residentArt } from './art.js';
 import { enableSound } from './sound.js';
@@ -206,7 +206,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <p>Thought bubbles show what each Furbling needs. Try the Cleaning Station for a wash, tap a sleepy Furbling for Nap or give medicine or balm in Care bag.</p>
       <p>At the Food Cannon, tap Apple and tap the red handle for a quick meal. With other treats, finish the game first.</p>
       <p>After a meal, tap the Toilet above the jetty. Help Furbling go, then flush to earn Egglets.</p>
-      <p>Bounce from a mushroom into Lily Pond to earn Egglets. Tap the Egglet count to visit the Egg Machine. Spend ${eggCost} Egglets, lay the egg and tap the shell three times.</p>
+      <p>Tap the Egglet count to visit the Egg Machine. Star eggs are free when you earn enough stars. For a nest egg, bounce into Lily Pond to earn Egglets and spend ${eggCost} on a turn. Lay either egg and tap the shell three times.</p>
       <p>One stop left of Apple Orchard, tap the Library to look up Furbish words and try Practice.</p>
       <p>Past the Egg Machine, tap the shower at the Cleaning Station. Turn the dial, rub in shampoo, scrub with the toothbrush and aim the hairdryer. Keep the real Furby dry.</p>
       <p>Tap the TV for Movie Theatre or try the windmill sails. Tap a mushroom or drop a Furbling on it to bounce!</p>
@@ -287,7 +287,9 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     balance.querySelector('b').textContent=count;
     balance.querySelector('small').textContent=count===1?' Egglet':' Egglets';
     balance.style.setProperty('--filled',Math.min(1,count/eggCost)*100+'%');
-    balance.title='Egg Machine · '+balance.textContent+' · '+eggCost+' per egg';
+    const ready=starReady(state);
+    balance.toggleAttribute('data-star-ready',ready);
+    balance.title='Egg Machine · '+balance.textContent+' · '+eggCost+' per turn'+(ready?' · Free star egg ready!':'');
     balance.setAttribute('aria-label',balance.title);
   }
   function store() {
@@ -392,18 +394,18 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   }
   station.querySelector('[data-leave]').addEventListener('click',closeBath,{signal});
   switcher.addEventListener('click',()=>{scene.nextBather();openBath();},{signal});
-  let pendingEggs=false;
-  function welcome(hatch,reunion=false) {
+  let pendingEggs;
+  function welcome(reunion) {
     const host=cast.find(m=>m.pet && !m.pet.away && m.slot!==state.active);
     if(!reunion)profile.welcome(state.pets[state.active],host?.name);
     const resting=cast.find(m=>m.slot!==undefined && state.pets[m.slot].away);
     cast=players(state,cast);
-    scene.regroup(cast,lights(),{hatch});
+    scene.regroup(cast,lights(),{hatch:true});
     selectionChanged(0);
     root.querySelector('output b').textContent=state.stars;
     return resting ? ' '+resting.name+' went home to rest.' : '';
   }
-  const hatchery=meadowEggs(root,state,connection,store,sound,light,()=>scene,reunion=>welcome('nest',reunion),()=>{
+  const hatchery=meadowEggs(root,state,connection,store,sound,light,()=>scene,welcome,()=>{
     const family=homeOf(state.pets[state.active]);
     openCottages(family,true);
   },signal);
@@ -645,7 +647,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     bedRow.replaceChildren(...beds.map(bed=>bed.button));
     updateBeds();
     roomText.textContent=guest?'Tap '+guest.name+' to tuck them in.':
-      !owners.length?'Hatch a family member to fill the first bed.':
+      !owners.length?'Visit the Egg Machine to hatch a family member.':
       beds.some(b=>b.progress<1)?'Sleeping bags are ready to use while we build.':
       'Choose a bed or open Family to meet everyone.';
     scene.bedroom(index,beds);
@@ -1072,7 +1074,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     scene.pause(paused || !panel.hidden);
     trailHints();
     if(reading)hint.textContent='';
-    else if (pendingEggs) visit('machine');
+    else if (pendingEggs) visit(pendingEggs);
     else say(notice.textContent,3600);
     free=onTrail();
     ready();
@@ -1118,13 +1120,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       },450);
     },
     get deferTrailRefresh(){return reading || atPiano;},
-    eggs() {
-      if (scene) visit('machine');
-      else pendingEggs=true;
-    },
-    hatchStar() {
-      const name=state.pets[state.active].name;
-      say('Welcome, '+name+'!'+welcome('star')+' Tap '+name+' to say hi!',5000);
+    eggs(star) {
+      const place=star?'starEgg':'machine';
+      if (scene) visit(place);
+      else pendingEggs=place;
     },
     select() {
       const i=cast.findIndex(m=>m.slot===state.active);

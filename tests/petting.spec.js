@@ -21,8 +21,20 @@ async function gesture(page,selector,dx,dy,ms) {
 }
 
 test('a star hatchling earns three hearts in their 3D close-up and only gets one welcome',async({page})=>{
-  await open(page,{stars:3},'cottages');
-  await page.locator('[data-hatch]').tap();
+  test.setTimeout(60000);
+  await open(page,{stars:3,pets:[{kind:0}]});
+  await page.locator('[data-cottage="6"]').tap();
+  await page.locator('[data-family]').tap();
+  await expect(page.locator('.cottageDialog')).toHaveAccessibleName(/Star Buds.*1\/3/);
+  await page.getByRole('button',{name:/Egg Machine.*Star egg ready/}).tap();
+  const machine=page.locator('.hatchery');
+  await expect(machine).toBeVisible();
+  await expect(page.locator('.bedroom')).toBeHidden();
+  expect((await saved(page)).pets).toHaveLength(1);
+  await machine.getByRole('button',{name:'Lay star egg'}).tap();
+  for(let i=0;i<3;i++)await machine.locator('[data-shell]').tap();
+  await expect(machine).toContainText('Welcome, Mochi!');
+  await machine.getByRole('button',{name:'Play together'}).tap();
   await page.keyboard.press('i');
   const hearts=page.locator('.welcomeHearts');
   await expect(hearts).toHaveText('♡♡♡');
@@ -102,7 +114,8 @@ test('repeated pokes give a short break with no extra credit',async({page})=>{
   expect((await saved(page)).pets[0].hugs).toBe(4);
 });
 
-test('a star egg stays ready in Cottages while all six places are reserved',async({page})=>{
+test('a star egg waits in the Egg Machine while all six places are reserved',async({page})=>{
+  test.setTimeout(60000);
   await page.setViewportSize({width:320,height:568});
   const now=Date.now();
   await page.clock.setFixedTime(now);
@@ -113,12 +126,17 @@ test('a star egg stays ready in Cottages while all six places are reserved',asyn
   })),pets);
   await page.reload();
   await worldReady(page);
-  const hatch=page.locator('[data-hatch]');
-  await hatch.tap();
-  await expect(page.locator('.visitNews')).toContainText('All six are sleeping');
+  await page.locator('[data-machine=star]').tap();
+  const machine=page.locator('.hatchery');
+  await machine.getByRole('button',{name:'Lay star egg'}).tap();
+  const shell=machine.locator('[data-shell]');
+  for(let i=0;i<3;i++)await shell.tap();
+  await expect(machine).toContainText('All six are sleeping');
+  expect((await saved(page)).play.starCracks).toBe(2);
   expect((await saved(page)).pets).toMatchObject(pets);
   await page.clock.setFixedTime(now+1001);
-  await hatch.tap();
+  await shell.tap();
+  await machine.getByRole('button',{name:'Play together'}).tap();
   await expect(page.locator('.meadowPick')).toContainText('Pepper');
   const s=await saved(page);
   expect(s.active).toBe(6);

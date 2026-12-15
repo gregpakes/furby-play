@@ -1,6 +1,7 @@
+import { hatchStar } from './star-egg.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { restore, families, homes, careStep, hatch, toggleVisit } from '../public/progress.js';
+import { restore, families, homes, careStep, toggleVisit } from '../public/progress.js';
 import { buildTime, cottageLevel, maxBuildTime, startBuilds } from '../public/cottage-levels.js';
 import { fallAsleep } from '../public/sleep.js';
 
@@ -50,7 +51,7 @@ test('only a new member upgrades a home, including star unlocks and legacy saves
   careStep(s,'crack');
   assert.equal(status(s,families[0],now).level,3);
   assert.equal(status(s,families[0],now).builder,undefined);
-  assert.ok(hatch(s));
+  assert.ok(hatchStar(s));
   const star=homes[6];
   assert.equal(status(s,star,now).level,1);
   assert.equal(status(s,star,now).builder.kind,1);

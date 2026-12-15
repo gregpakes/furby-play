@@ -1482,9 +1482,35 @@ test('an existing shell hatches on the trail without funds and survives leaving 
   // navigation before checking the empty nest from the orchard.
   await page.emulateMedia({reducedMotion:'reduce'});
   await eggMachine(page);
-  await expect(panel.locator('[data-nest]')).toBeHidden();
+  await expect(panel.locator('[data-nest]')).toHaveText('Lay star egg');
   expect(await meal(page)).toMatchObject({egglets:9,ready:0,eggs:[1,1,1]});
   expect(errors).toEqual([]);
+});
+
+test('the machine keeps both shells when switching eggs and reloading',async({page})=>{
+  test.setTimeout(90000);
+  const panel=await eggMachine(page,{stars:8,play:{egglets:12,ready:1,cracks:2}});
+  const star=panel.getByRole('button',{name:/Free star egg/});
+  await star.tap();
+  await panel.getByRole('button',{name:'Bring first egg closer'}).tap();
+  await panel.locator('[data-shell]').tap();
+  await page.reload();
+  await eggMachine(page);
+  await expect(panel).toContainText('Silver egg · 2/3');
+  await star.tap();
+  await expect(panel).toContainText('Free star egg · 1/3');
+  await panel.getByRole('button',{name:'Switch to nest egg'}).tap();
+  await expect(panel).toContainText('Silver egg · 2/3');
+  await star.tap();
+  await panel.getByRole('button',{name:'Continue star egg'}).tap();
+  await panel.locator('[data-shell]').tap();
+  await expect(panel).toContainText('Star egg · 2/3');
+  await panel.locator('[data-shell]').tap();
+  await expect(panel).toContainText('Welcome, Mochi! · Star Buds');
+  expect(await meal(page)).toMatchObject({egglets:12,ready:1,cracks:2,eggs:[0,0,0],starCracks:-1});
+  await panel.getByRole('button',{name:'Furbling name'}).tap();
+  await expect(page.locator('.cottageDialog')).toHaveAccessibleName(/Star Buds.*2\/3/);
+  await expect(page.locator('#nickname')).toHaveValue('Mochi');
 });
 
 test('a reunion keeps a nickname, awards one gift and brings the friend onto the trail',async({page})=>{
@@ -1519,7 +1545,14 @@ test('star eggs, the Egg Machine and Furbling name stay in the same World',async
   const canvas=await meadow.locator('canvas').elementHandle();
   await shortcut(page,'cottages',true);
   await dialog.locator('[data-stars]').press('Enter');
-  await dialog.locator('[data-hatch]').press('Enter');
+  await dialog.locator('[data-machine=star]').press('Enter');
+  const panel=meadow.locator('.hatchery');
+  await expect(panel).toContainText('Free star egg!');
+  await expect(panel.locator('[data-swap-egg]')).toHaveText('Switch to nest egg');
+  await panel.getByRole('button',{name:'Lay star egg'}).press('Enter');
+  for(let tap=0;tap<3;tap++)await panel.getByRole('button',{name:'Crack shell'}).press('Enter');
+  await expect(panel).toContainText('Welcome, Pepper! · Sunbeams complete!');
+  await panel.getByRole('button',{name:'Play together'}).press('Enter');
   await expect(meadow.locator('.meadowPick')).toHaveText('Pepper');
   // A new hatch brings the camera to the family's construction site.
   await expect(meadow.locator('[data-cottage="7"]')).toBeInViewport();
@@ -1529,7 +1562,6 @@ test('star eggs, the Egg Machine and Furbling name stay in the same World',async
   await expect(dialog.locator('.nestHint')).toContainText('2/3');
   await expect(dialog.locator('[data-tab=care],[data-room]')).toHaveCount(0);
   await dialog.locator('[data-machine]').tap();
-  const panel=meadow.locator('.hatchery');
   await panel.locator('[data-nest]').tap();
   await panel.locator('[data-shell]').tap();
   await expect(panel).toContainText('Welcome, Pebble!');

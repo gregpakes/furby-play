@@ -105,6 +105,7 @@ export function restore(data, now = Date.now()) {
   const today = Object.keys(chores).filter(k => Array.isArray(data?.today) && data.today.includes(k));
   const state = {stars, pets, wins, today, style:restoreStyle(data?.style), furbish:restoreWords(data?.furbish), play, village:restoreVillage(data?.village,pets,now), garden:restoreGarden(data?.garden,pets.length), day:data?.day, days:integer(data?.days),
     active:Math.min(pets.length-1,integer(data?.active))};
+  if (!starReady(state)) play.starCracks=-1;
   // Older saves counted nest eggs as stickers. Keep them as residents too,
   // without displacing the player's group of active friends.
   for (let kind=starCount;kind<friends.length;kind++) {
@@ -200,10 +201,9 @@ function welcome(state,kind) {
   return true;
 }
 
-export function hatch(state) {
+export function starReady(state) {
   const kind=nextStar(state);
-  if (kind>=starCount || state.stars<friends[kind][3]) return false;
-  return welcome(state,kind);
+  return kind<starCount && state.stars>=friends[kind][3];
 }
 
 // Nest friends inherit their family's favourite snack and other tastes.
@@ -403,6 +403,8 @@ export function launchFood(state,dish,play=state.play) {
   return true;
 }
 
+const shellMarks = n => Number.isInteger(n) ? Math.min(2,Math.max(-1,n)) : -1;
+
 function restorePlay(data) {
   const dish = key => typeof key === 'string' && Object.hasOwn(recipes,key);
   const meal = dish(data?.meal) || data?.meal === 'snack' ? data.meal : '';
@@ -412,7 +414,8 @@ function restorePlay(data) {
     egglets:integer(data?.egglets),
     pending, step:pending ? Math.min(integer(data.step),recipes[pending][2].length-1) : 0,
     meal, flush:!!meal && data?.flush === true,
-    ready, cracks:ready && Number.isInteger(data?.cracks) ? Math.min(2,Math.max(-1,data.cracks)) : -1,
+    ready, cracks:ready ? shellMarks(data.cracks) : -1,
+    starCracks:shellMarks(data?.starCracks),
     eggs:treasures.map((_,i)=>Math.min(999999,integer(data?.eggs?.[i]))),
     found:Object.keys(recipes).filter(k=>Array.isArray(data?.found) && data.found.includes(k))
   };
@@ -426,7 +429,34 @@ export function nextFamily(play) {
   return families[play.eggs[nextEgg(play)]%families.length];
 }
 
-export function careStep(state, action) {
+// Keep both shells when switching eggs. A failed final tap (all six places
+// reserved for naps) leaves the selected egg at two cracks.
+function eggStep(state,action,star) {
+  const p=state.play;
+  if (star ? !starReady(state) : !p.ready) return;
+  const marks=star?'starCracks':'cracks';
+  if (action==='lay') {
+    if (p[marks]<0) p[marks]=0;
+    return;
+  }
+  if (p[marks]<0) return;
+  if (p[marks]<2) {
+    p[marks]++;
+    return;
+  }
+  if (star) {
+    if (!welcome(state,nextStar(state))) return;
+  } else {
+    const tier=nextEgg(p);
+    if (!welcome(state,nextFamily(p).kinds[tier])) return;
+    state.stars+=tier+1;
+    p.eggs[tier]++;
+    p.ready--;
+  }
+  p[marks]=-1;
+}
+
+export function careStep(state, action, star=false) {
   const p = state.play;
   const before = state.stars;
   if (p.pending && recipes[p.pending][2][p.step] === action) {
@@ -449,19 +479,8 @@ export function careStep(state, action) {
     p.meal = '';
     earn(p,'flush');
     state.stars++;
-  } else if (action === 'lay' && p.ready && p.cracks < 0) {
-    p.cracks = 0;
-  } else if (action === 'crack' && p.ready && p.cracks >= 0) {
-    if (p.cracks<2) {
-      p.cracks++;
-      return 0;
-    }
-    const tier = nextEgg(p);
-    if (!welcome(state,nextFamily(p).kinds[tier])) return 0;
-    state.stars += tier + 1;
-    p.eggs[tier]++;
-    p.cracks = -1;
-    p.ready--;
+  } else if (action === 'lay' || action === 'crack') {
+    eggStep(state,action,star);
   }
   return state.stars - before;
 }

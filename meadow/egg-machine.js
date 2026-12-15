@@ -90,7 +90,7 @@ export function eggMachine(scene,kit,ui,project) {
   part(root,round,0xffffff,-1.09,5.12,1.39,.13,.37,.09,true).rotation.z=-.45;
   part(root,bud,0xffffff,-1.26,4.57,1.41,.105);
   const halves=[shellGeometry(1),shellGeometry(-1)];
-  const paints=colours.map(color=>new T.MeshPhongMaterial({color,side:T.DoubleSide,shininess:38}));
+  const paints=[...colours,0xb477ff].map(color=>new T.MeshPhongMaterial({color,side:T.DoubleSide,shininess:38}));
   const nests=Array.from({length:3},(_,i)=>{
     const egg=group(root,nestX(i),1.65,2.54);
     const pieces=halves.map((shape,j)=>{
@@ -126,14 +126,14 @@ export function eggMachine(scene,kit,ui,project) {
   halo.position.set(0,2.56,3.06);
   const stars=Array.from({length:13},()=>part(root,star,gold,0,0,0,.1));
   const destination=new T.Vector3(),rotation=new T.Quaternion();
-  let phase='',tier=0,count=0,marks=0,age=0,angle=0,turn=0,zoom=0,close=0;
+  let phase='',tier=0,starEgg=false,count=0,marks=0,age=0,angle=0,turn=0,zoom=0,close=0;
   const seat={seated:true,x,d:z+4.31-trail(x),seatHeight:y+1,action:'idle',squash:0,hop:0,
     yaw:0,roll:0,blink:0,look:0,delighted:1};
   function set(next,data,cut=false){
     if(cut)zoom=close=0;
     phase=next;
     age=0;
-    if(data)({tier,count,marks,turn=0}=data);
+    if(data)({tier,star:starEgg=false,count,marks,turn=0}=data);
     angle=turn;
   }
   function update(camera,dt,quiet) {
@@ -173,7 +173,7 @@ export function eggMachine(scene,kit,ui,project) {
       egg.scale.set(size,size*1.23,size);
       egg.rotation.z=moving?tau*(1-t):up*.14*Math.sin(24*age)*Math.max(0,1-3*age);
       pieces.forEach(({piece,mesh},j)=>{
-        mesh.material=paints[(tier+i)%3];
+        mesh.material=paints[starEgg?3:(tier+i)%3];
         const split=(j?1:-1)*up*pop;
         piece.position.set(2.2*split,-2*split-2*pop*pop*up,0);
         piece.rotation.z=-split*2;
