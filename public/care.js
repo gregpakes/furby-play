@@ -3,6 +3,7 @@ import { previewChime } from './sound.js';
 import { startBath } from './bath.js';
 import { showActions } from './action-hints.js';
 import { residentArt } from './art.js';
+import { hatchWait } from './sleep.js';
 import { careStep, launchFood, recipes, treasures, nextEgg, nextFamily, familyCount, gardenFriends } from './progress.js';
 import { foodSupply } from './village.js';
 
@@ -237,7 +238,12 @@ export function startCare(root, id, state, connection, light, store, welcome) {
     if (phase!=='nest') return;
     const count=state.pets.length;
     const before=gardenFriends(state);
+    const finalTap=p.cracks===2;
     commit('crack');
+    if (finalTap && !earn) {
+      foot.textContent=hatchWait;
+      return;
+    }
     if (p.cracks >= 0) {
       speak('crack');
       nest();

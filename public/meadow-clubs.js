@@ -213,11 +213,12 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     if(Number.isFinite(next))alarm=setTimeout(tick,Math.max(1,next-now));
   }
   function available(id){
-    const can=i=>!assignment(v,i) && !(places[id].cost && pets[i].sick);
+    const can=i=>!pets[i].sleep && !assignment(v,i) && !(places[id].cost && pets[i].sick);
     return can(state.active)?state.active:gardenFriends(state).find(can);
   }
   function explain(id,slot=state.active){
     hint();
+    if(pets[slot].sleep)return say(pets[slot].name+' is sleeping');
     const busy=assignment(v,slot);
     if(busy){
       label('Find '+pets[slot].name,places[busy].name+' ›',()=>show(busy,true));
@@ -261,7 +262,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     tick();
   }
   function start(id,extra,slot){
-    if(slot===undefined)return explain(id);
+    if(slot===undefined || pets[slot].sleep)return explain(id,slot);
     refresh(state);
     if(!send({...state,active:slot},id,Date.now(),extra?places[id].extra:places[id].item))return explain(id,slot);
     commit(id,'send');
@@ -270,17 +271,19 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     show(id);
   }
   function startFishing(friend=scene().player()){
+    if(friend.pet?.sleep)return say(friend.name+' is sleeping');
     sign.hidden=true;
     selected=followSign=goal=null;
     fishing.play(friend);
   }
-  function startGame(id,friend){
+  function startGame(id,friend=scene().player()){
     if(id==='fishing')return startFishing(friend);
+    if(friend.pet?.sleep)return say(friend.name+' is sleeping');
     if(!v.levels[id])return;
     sign.hidden=true;
     selected=followSign=goal=null;
     hint();
-    games.play(id,friend || scene().player());
+    games.play(id,friend);
   }
   function hover(friend,place){
     ring.hidden=true;

@@ -8,6 +8,16 @@ export const updates = `
       Open <b>World → Backpack → Inventory</b> to see all six supplies and tap one to find more. Snacks, including tree apples and <b>Food Cannon</b> treats, use Fruit or Juice, while washes use Soap or Shampoo.
     </div>
   </section>
+  <section>${petArt(0)}
+    <div><h4>Sleep soundly</h4>
+      In <b>World</b>, choose <b>Go to bed</b> and switch to another Furbling while your sleepy friend walks home. Quilts are easier to tap on small screens, and sleeping friends keep their places and snooze through taps on the scenery.
+    </div>
+  </section>
+  <section>${petArt(7)}
+    <div><h4>Watch your cottage grow</h4>
+      Tap a cottage in <b>World</b> to see new seats, storybooks, a dressing table and a canopy of glowing stars appear as the bedroom grows from one bed to three. The upgrades take 1, 3 and 5 minutes, and new arrivals can snuggle into sleeping bags while their beds are built.
+    </div>
+  </section>
   <section>${petArt(2)}
     <div><h4>Music all along the trail</h4>
       Tap <b>World</b> in Preview to hear the background tune change as you explore, even at <b>Lily Pond</b>. Tap the speaker at the bottom left to mute the music and sound effects or turn them back on.
@@ -55,8 +65,14 @@ export const updates = `
     </div>
   </section>
   <section>${petArt(6)}
+    <div><h4>Eight family cottages</h4>
+      Spot the Cloud Hoppers’ rainbow roof or the Wild Whiskers’ cat ears in <b>World</b>, then tap a cottage to see its matching bedroom and each Furbling’s own quilt.
+      Tap a Furbling and choose <b>Go to bed</b>, or try <b>Walk in</b> and <b>Tuck in</b> inside their cottage.
+    </div>
+  </section>
+  <section>${petArt(7)}
     <div><h4>Who’s home?</h4>
-      Tap a cottage sign in <b>World</b> to call a Furbling out or send one home.
+      Tap a cottage sign in <b>World</b> and choose <b>Family</b> to call a Furbling out or send one home.
       Signs stay clear of the controls when you leave the <b>Egg Machine</b>, and Furblings have room to stand when you call them from <b>Backpack → Cottages</b>.
     </div>
   </section>

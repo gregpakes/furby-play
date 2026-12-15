@@ -39,7 +39,7 @@ export function thoughtBubbles(root) {
     visible.length=0;
     for (let i=0;i<Math.max(anchors.length,bubbles.length);i++) {
       const point=anchors[i],pet=cast[i]?.pet;
-      const request=point && pet && need(pet);
+      const request=point && pet && (pet.sleep?'asleep':need(pet));
       let bubble=bubbles[i];
       if (!request) {
         if (bubble && !bubble.hidden) bubble.hidden=true;
@@ -52,11 +52,11 @@ export function thoughtBubbles(root) {
         bubble.setAttribute('role','img');
         root.insertBefore(bubble,bar);
       }
-      const label=pet.name+' · '+wish(pet);
-      if (bubble.hidden || bubble.dataset.need!==request || bubble.getAttribute('aria-label')!==label) {
+      if (bubble.hidden || bubble.dataset.need!==request || bubble.dataset.friend!==pet.name) {
+        bubble.dataset.friend=pet.name;
         bubble.dataset.need=request;
-        bubble.textContent=thoughts[request];
-        bubble.setAttribute('aria-label',label);
+        bubble.textContent=pet.sleep?'Zzz':thoughts[request];
+        bubble.setAttribute('aria-label',pet.name+' · '+(pet.sleep?'Asleep':wish(pet)));
         bubble.hidden=false;
       }
       visible.push({bubble,x:Math.round(point.x),y:Math.round(point.y)});

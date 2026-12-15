@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {PerspectiveCamera,Vector3,Raycaster,Scene} from 'three';
 import {company} from '../meadow/company.js';
 import {arch,bands,radius,rainbow} from '../meadow/rainbow.js';
-import {ridgeX,trail,pathFloor} from '../meadow/trail.js';
+import {ridgeX,trail,pathFloor,cottages,doorstep} from '../meadow/trail.js';
 import {shapes} from '../meadow/shapes.js';
 import {landscape} from '../meadow/landscape.js';
 import {landmarks} from '../meadow/landmarks.js';
@@ -113,6 +113,21 @@ test('a party gathers six dancers, plays sixteen beats and returns everyone to f
   assert.equal(dancer.action,'idle');
   assert.deepEqual(cues,[['party',undefined],...Array.from({length:16},(_,i)=>['beat',i])]);
   assert.ok(events.every(e=>e==='ripple'));
+});
+
+test('a party leaves sleeping friends and bedtime walks alone',()=>{
+  for(const quiet of [false,true]){
+    const {members,ridge,run}=visit();
+    const [sleeper,walker]=members;
+    sleeper.sleep={x:sleeper.p.x,d:sleeper.p.d};
+    sleeper.p.action='sleeping';
+    walker.walk(cottages[2],doorstep,'bed');
+    ridge.dance(quiet);
+    run(.2,true,quiet);
+    assert.equal(sleeper.p.action,'sleeping');
+    assert.equal(sleeper.p.x,sleeper.sleep.x);
+    assert.equal(walker.destination,'bed');
+  }
 });
 
 test('reduced motion gives the landing and party poses without a moving ride',()=>{

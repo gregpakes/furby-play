@@ -1,3 +1,4 @@
+import { hatchWait } from './sleep.js';
 import { eggCost } from './egglets.js';
 import { supplyIcon } from './landmarks.js';
 import { tripHelp, tripView } from './trips.js';
@@ -590,7 +591,12 @@ export function world(connection, light, navigate, meadowMovies, meadowLibrary, 
     else if ('back' in d) { snacks=false; message=''; playPanel(); }
     else if ('hatch' in d) {
       const before=gardenFriends(state);
-      if (!hatch(state)) return;
+      if (!hatch(state)) {
+        const news=button.closest('.cottages')?.querySelector('.visitNews') ?? island.querySelector('.bubble');
+        news.textContent=hatchWait;
+        news.scrollIntoView({block:'nearest'});
+        return;
+      }
       const resting=before.find(i=>state.pets[i].away);
       store();
       light(3);
