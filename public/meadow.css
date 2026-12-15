@@ -11,7 +11,10 @@
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
 /* Keep the canvas sized for its first frame and leave Home and pairing available. */
 #meadow .meadowLoading ~ :not(.meadowBar,[role=status]) {visibility:hidden}
-#meadow .meadowLoading ~ [role=status]:not(:empty) {bottom:var(--gap);max-width:94%}
+/* The trail controls are hidden during loading, so ignore their side offsets. */
+#meadow .meadowLoading ~ [role=status]:not(:empty) {
+  bottom:var(--gap);inset-inline:0;margin-inline:auto;transform:none;max-width:94%
+}
 #meadow .meadowLoading ~ .meadowBar > :not(#worldHome,#connect) {display:none}
 .meadowLoading {position:absolute;inset:0;display:grid;place-content:center;justify-items:center;
   background:url(menu/hills.svg) center bottom/100% min(42%,58vw) no-repeat,
@@ -38,6 +41,7 @@
   background:linear-gradient(white 55%,#f1edff);border:2px solid white;
   box-shadow:0 .1em #74539a66,0 .15em .4em #41245638
 }
+.meadowThought[data-need=asleep] {font-family:Fredoka;font-weight:600;background:#45347f;color:#fff0a4}
 .meadowThought[data-need=clean] {background:linear-gradient(#91e8ff,#50a6ec)}
 .meadowThought::before,.meadowThought::after {
   content:'';position:absolute;top:103%;left:36%;width:.34em;height:.34em;
@@ -634,6 +638,8 @@
 }
 #meadow [data-cottage]::after {content:'';position:absolute;top:100%;border:7px solid transparent;border-top-color:white}
 #meadow [data-cottage] small {font:900 .9em Nunito;color:#604f80}
+#meadow [data-cottage].building::before {content:"";position:absolute;bottom:0;width:72%;height:4px;
+  border-radius:6px;box-shadow:0 0 0 1px white;background:linear-gradient(to right,#00b78c var(--built),#52387b var(--built))}
 #meadow [data-cottage].lit {background:#ffe693}
 #meadow [data-cottage].lit small {color:#7a3c0e}
 
@@ -667,6 +673,48 @@
   .eggChoices p {font-size:14px;padding:4px 8px}
   .eggChoices button {white-space:nowrap}
   #meadow .eggChoices button {padding:4px 9px}
+}
+
+#meadow .friendCare {grid-template-columns:1.15fr .65fr 1.15fr;gap:7px}
+#meadow .friendCare [data-bedtime] {background:linear-gradient(#7353cd,#473093);color:white;box-shadow:0 4px #342568}
+#meadow [data-cottage].asleep {background:#45347f;color:white}
+#meadow [data-cottage].asleep small {color:#fff0a4}
+#meadow.atBedroom > :not(canvas,.bedroom) {display:none}
+#meadow .bedroom {position:absolute;inset:0;pointer-events:none}
+#meadow .roomBar {display:flex;align-items:center;justify-content:space-between;gap:5px;
+  margin:max(var(--gap),env(safe-area-inset-top)) max(var(--gap),env(safe-area-inset-right)) 0 max(var(--gap),env(safe-area-inset-left))}
+#meadow .roomBar button {padding:4px 12px;font-size:clamp(14px,2vmin,20px)}
+#meadow .roomBar h2,#meadow .bedroom p {margin:0;color:#ffefbc;font-size:1.05em;text-align:center;
+  line-height:1.1;background:#312250eb;padding:9px 14px;border-radius:25px;box-shadow:0 3px 0 #23143745}
+#meadow .bedroom p {position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  font-size:.94em;width:max-content;max-width:94%;overflow-wrap:anywhere}
+#meadow .roomBar>div {display:grid;justify-items:center;position:relative}
+#meadow .roomBuild {
+  position:absolute;top:calc(100% + 3px);white-space:nowrap;border-radius:18px;padding:4px 11px 7px;
+  font:600 clamp(13px,2vmin,19px) Fredoka;font-variant-numeric:tabular-nums;color:#fff4b3;background:#312250f5
+}
+#meadow .roomBuild::after {content:"";position:absolute;bottom:3px;left:11%;width:78%;height:3px;
+  border-radius:4px;background:linear-gradient(to right,#75ffe2 var(--built),#735f91 var(--built))}
+#meadow:not(.insideBedroom) .beds {display:none}
+#meadow .beds button {position:absolute;translate:-50% 0;flex-direction:column;background:#fff4d5;color:#51295f;
+  padding:4px;font-size:clamp(14px,2.35vmin,22px);border-radius:22px;transition:none;line-height:1.12}
+#meadow .beds button::before {content:'';position:absolute;bottom:100%;left:calc(50% + var(--quilt-offset));
+  translate:-50% 0;width:var(--quilt-width);aspect-ratio:.9}
+#meadow .beds button span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%}
+#meadow .beds button small {font:500 .93em Fredoka;color:#7437b6}
+#meadow .beds button:disabled {background:#d8cfe6;opacity:.93}
+#meadow .beds button.occupied {background:#3a2972;color:white}
+#meadow .beds button.occupied small {color:#ffdf81}
+@media(max-width:450px) {
+  #meadow .roomBar h2 {padding:7px;font-size:15px}
+  #meadow .roomBar button {padding:3px 8px}
+}
+@media(max-height:480px) {
+  #meadow .bedroom p {font-size:14px;padding:5px 9px;bottom:5px}
+}
+
+@media (max-height:385px) and (orientation:landscape) {
+  #meadow .bedroom p {display:none}
 }
 
 /* Rainbow Ridge. The keyboard stays usable while WebGL loads or is unavailable. */

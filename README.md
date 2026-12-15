@@ -68,7 +68,13 @@ Open **World** and swipe sideways to explore eleven places from Windmill Hill to
 
 Furblings from the same nest family share ear shapes and coat patterns. Look for a small star above their eyes.
 
-Each cottage has a family sign showing how many Furblings are at home. Look for the lit window when someone is resting inside. Tap the cottage or its sign to meet the family. Choose **Walk up the hill** to visit the door while still playing, then wait for your Furbling to walk back or tap the grass to bring them back sooner.
+Every new family member adds a level to their cottage. The first builds a porch and garden, the second adds side rooms and the third raises towers with flags. Watch the scaffolding go up in **World**. The three upgrades take 1, 3 and 5 minutes. Work starts when you see the cottage on the trail or enter its bedroom. If several siblings hatch together, their upgrades run one after another, even while you’re away. Reunions and visits leave the level unchanged.
+
+Follow the family decorations along the trail. Look for the Wild Whiskers’ cat ears, the Royal Stars’ jewelled crown or the Moon Moths’ wings. Tap a cottage or its sign to zoom through the door into a matching bedroom. Every bedroom starts with one bed. The first upgrade adds cushioned stools and a moon window. The second brings a bookcase, a star rug and a dressing table with a mirror. The third adds plush toys and a canopy of star lights. The second and third upgrades each add a bed with a quilt in its owner’s colours. Look under the family name for the time left. New arrivals can sleep in matching sleeping bags while their beds are built. The six star Furblings live in **Star Buds** and **Sunbeams**. Choose **Family** for **Call out**, **Send home** and names. A lit window means someone is home. A purple sign with 💤 shows how many are asleep.
+
+**Bedtime** · Tap a Furbling or press **I**, then choose **Go to bed**. Your Furbling walks home and gets tucked in automatically. To do it yourself, tap their cottage, choose **Walk in** on their bed and then **Tuck in**. You can also choose your Furbling’s cottage in **Backpack → Cottages** and use **Walk up the hill**.
+
+Only your chosen resident spends Energy on the trail, one point per minute. Games also use Energy. At 25% they get sleepy. At zero they curl up where they are. Either way, a 45-second sleep restores all their Energy, even if you leave. They keep their spot in the group and come back out on their own. Tap **Wake up** on their bed to play sooner.
 
 Drag an apple from the tree into the basket to send a Furbling for fruit. You can also tap the basket, dew flowers or crystals. Tap a bottle or jar beside them for juice, shampoo or balm. When the timer finishes, tap the wrapped gift.
 
@@ -223,7 +229,7 @@ When an egg hatches, one of your Furblings welcomes the newcomer. Follow the pur
 ![Pip welcomes Mochi. Three empty hearts and a purple ring around Tap show where to start.](docs/welcome.png)
 
 - **Send home** gives a Furbling a break. If you send the selected Furbling home, another takes their place. At least one Furbling stays in **World**.
-- **Call out** returns a Furbling with their progress intact. When six Furblings are already playing, your chosen Furbling stays out. Of the other five, the one who joined your collection first goes home. Look for their name when the new Furbling arrives. Only active Furblings join group play and the [Movie Theatre](#movie-theatre) audience.
+- **Call out** returns a Furbling with their progress intact. When six Furblings are already playing, your chosen Furbling stays out. The earliest arrival among the other awake Furblings goes home first. Look for their name when the new Furbling arrives. Only active Furblings join group play and the [Movie Theatre](#movie-theatre) audience.
 - To rename a Furbling, call them out, tap their portrait, edit **Furbling name** and choose **Save & play**. You can also tap the name beside the egg in **Play** to open this screen.
 
 Open **Traits** for scout progress, favourite playmates and dances learned. Your save remembers which Furblings are away. A pair becomes **Close pals** after five shared turns and **Best friends** after twelve.

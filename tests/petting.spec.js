@@ -197,3 +197,28 @@ test('the landscape welcome keeps every choice above the phone navigation',async
   await expect(page.locator('.meadowPick')).toContainText('Pebble');
   expect((await saved(page)).pets[1].hugs).toBe(0);
 });
+
+test('a star egg stays ready in Play and Cottages while all six places are reserved',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  const now=Date.now();
+  await page.clock.setFixedTime(now);
+  await page.goto('/#play');
+  const pets=[0,1,2,3,4,6].map(kind=>({kind,energy:12,sleep:{until:now+(kind?40000:1000)}}));
+  await page.evaluate(pets=>localStorage.setItem('furby.world.v4',JSON.stringify({
+    stars:35,pets,play:{eggs:[1,0,0]}
+  })),pets);
+  await page.reload();
+  const hatch=page.locator('[data-hatch]');
+  await hatch.tap();
+  await expect(page.locator('.garden .bubble')).toContainText('All six are sleeping');
+  await page.locator('.openCottages').tap();
+  await hatch.tap();
+  await expect(page.locator('.visitNews')).toContainText('All six are sleeping');
+  expect((await saved(page)).pets).toMatchObject(pets);
+  await page.clock.setFixedTime(now+1001);
+  await hatch.tap();
+  await expect(page.locator('#petTitle')).toContainText('Pepper');
+  const s=await saved(page);
+  expect(s.active).toBe(6);
+  expect(s.pets.slice(1,6)).toMatchObject(pets.slice(1));
+});

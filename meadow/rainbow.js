@@ -40,6 +40,7 @@ export function rainbow(members,cue,random=Math.random) {
     party=6.4;
     beat=-1;
     members.forEach((m,i)=>{
+      if(m.sleep || m.destination==='bed')return;
       const x=ridgeX+[0,-1.85,1.85,-.95,.95,-2.95][i];
       const d=i<3?1.18:3.08;
       if(quiet)m.poseAtRidge(x,d,'dancing');
