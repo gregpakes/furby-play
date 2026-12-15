@@ -91,7 +91,7 @@ export function theatre(connection,sync) {
     const change = inventory.id ? ' '+inventory.id+' stays stored but becomes inactive.' : '';
     const playback = programmes.has(id) ? '' : ' Play numbered reactions on Furby. This pack has no synced video.';
     plan.querySelector('p').textContent = (upload
-      ? 'We’ll download the pack from GitHub ('+Math.ceil(bytes/1000)+' kB), send it to a free slot on Furby and check it before activation. This takes several minutes.'
+      ? 'We’ll download the pack from media.furby-play.com ('+Math.ceil(bytes/1000)+' kB), send it to a free slot on Furby and check it before activation. This takes several minutes.'
       : 'Check the saved pack and activate it without downloading again. If the audio stays the same, restart Furby.')+change+playback;
     plan.querySelector('p + p').hidden = !upload;
     dialog.querySelector('.guide-body').scrollTop = 0;

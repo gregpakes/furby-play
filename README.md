@@ -341,7 +341,7 @@ Use the video controls to pause or rewind. If Safari waits for a second tap, pre
 | --- | --- |
 | ![Movie Theatre with Fin, Mochi and Pip watching the screen](docs/movie-theatre.png) | <img src="docs/movie-theatre-phone.png" alt="Movie Theatre under Media on a phone" width="260"> |
 
-**All 35 clips** shows each video once across 11 English packs. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. Tapping a picture downloads that video (about 4–14 MB) directly from the [Furby-ReConnect archive](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN). An internet connection is required.
+The first list shows each video once. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. Tapping a picture downloads only that video (about 4–15 MB). An internet connection is required.
 
 You can watch all 35 clips in **Video only** mode. With Furby connected, **♪** marks installed packs and the clips Furby can join. You can pick a clip during the check. Playback waits for the result.
 
@@ -415,7 +415,7 @@ Open **World → Movie Theatre → Furby packs** or connect Furby and open **Set
 Furby chooses a free slot. There are two large slots (2 MB), six medium (1 MB) and six small (0.5 MB). TU002560 needs a large slot. Ten packs fit even the small slots. The rest need a medium or large slot. Incomplete copies and other files take up space too.
 
 1. Pick **Send to Furby** beside a pack (**Download** in Settings). Review the titles and the change to the active pack. Use fresh batteries and keep Furby close.
-2. Choose **Send & activate** (**Download & activate** in Settings). Leave Safari open and the iPad awake for several minutes. The app checks the file from GitHub, sends a new copy to Furby and verifies it before activation. Existing files stay on the toy.
+2. Choose **Send & activate** (**Download & activate** in Settings). Leave Safari open and the iPad awake for several minutes. The app checks the file from `media.furby-play.com`, sends a new copy to Furby and verifies it before activation. Existing files stay on the toy.
 3. Once the pack is active, tap **Try reactions** in World and pick a number. For a pack with video, you can also tap **Show clips** and pick a **♪** poster. In Settings, the numbered buttons appear after activation. Use **Activate** to switch to a stored pack without downloading it again.
 
 A cancelled transfer can leave a partial file. Check again before retrying. The app cannot erase packs or reclaim occupied slots. If Furby reports uncertain storage, reconnect and check again.
@@ -425,7 +425,7 @@ A cancelled transfer can leave a partial file. Check again before retrying. The 
 If Furby has a partial TU011010, no active pack and a free slot large enough, **Inside Furby** offers **Restore complete pack**. This experimental feature writes to Furby’s storage. Bluetooth tests use a simulated toy.
 
 1. Fit fresh batteries, connect in Safari and keep the iPad online. Allow several minutes.
-2. Tap **Restore complete pack** and read the warning. **Start restore** downloads the [archived pack](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/blob/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/tu011010.dlc) directly from GitHub, checks it against the partial file and sends a separate copy over Bluetooth.
+2. Tap **Restore complete pack** and read the warning. **Start restore** downloads the [archived pack](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/blob/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/tu011010.dlc) from `media.furby-play.com`, checks it against the partial file and sends a separate copy over Bluetooth.
 3. Keep Furby close and the tab visible with the screen awake. Wait for **verified and active** before trying a reaction. The original partial row can still appear under **Stored packs**.
 
 Stopping, switching apps or losing the connection may leave another partial file occupying a slot. Reconnect and tap **Check again**. If **Activate saved pack** appears, tap it and then **Activate pack** to use the complete copy without another transfer. The app cannot erase files or resume an interrupted transfer.
@@ -499,6 +499,14 @@ The Cloudflare build token needs permission to deploy the Worker and apply D1 mi
 
 The [Worker with static assets](https://developers.cloudflare.com/workers/static-assets/) redirects HTTP visits to HTTPS for Web Bluetooth. Keep the same hostname for everyday play. A different hostname has its own permissions and storage.
 
+### Movie Theatre storage
+
+The app and local worktrees fetch individual clips and packs from `media.furby-play.com`, a custom domain on the `furby-play-media` R2 bucket. The [media URL](public/theatre-media.js) includes the source catalogue revision. Keep MP4 and DLC files outside the repository, including `public/`. One backup directory outside all worktrees is enough. Builds and tests require no media downloads or R2 credentials.
+
+- Each revision contains lowercase filenames such as `grandmadrummer.mp4` and `tu011010.dlc`. Serve MP4s as `video/mp4` and packs as `application/octet-stream`. The [CORS policy](scripts/theatre-cors.json) allows credential-free reads from production and any local port. Leave the development `r2.dev` URL disabled.
+- For a new revision, verify the backup against [movie SHA-256 hashes](public/movie-library.js) and [pack hashes and sizes](public/pack-index.js). Upload the complete set under a new revision prefix. Retain previous revisions for existing sessions and rollback. Published objects use `Cache-Control: public, max-age=31536000, immutable`.
+- Verify the public responses, including CORS and hashes, before switching the URL and [content security policy](public/_headers) together in a PR. Test playback and the pack download from a local worktree. The Worker needs no R2 binding.
+
 ## Local development and tests
 
 Use Node.js 22.21 or later and npm.
@@ -522,7 +530,7 @@ The test suite runs Node tests and exercises the local Worker in Chromium and We
 
 Read [how the original Android activities worked](docs/original-activities.md) and [ideas for Furby Play](docs/feature-ideas.md).
 
-Thank you to **[Furby-ReConnect](https://github.com/Furby-ReConnect)** for preserving the **[Furby Connect World CDN](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN)**. Their archive supplies the Movie Theatre videos, the catalogues that tell us when Furby reacts and the 38 English packs available in **Furby packs** and **Inside Furby**.
+Thank you to **[Furby-ReConnect](https://github.com/Furby-ReConnect)** for preserving the **[Furby Connect World CDN](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN)**. Their archive is the source of the Movie Theatre videos, the catalogues that tell us when Furby reacts and the 38 English packs available in **Furby packs** and **Inside Furby**.
 
 The controller uses community documentation from [bluefluff](https://github.com/Jeija/bluefluff/tree/master/doc), including the [action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md), and the [FurBLE](https://github.com/pdjstone/furby-web-bluetooth) example. It sends built-in actions, antenna colours, a keepalive, sensor controls, pack queries and selected reactions. Pack transfers are limited to the 38 verified English packs. It cannot install firmware or arbitrary files.
 
