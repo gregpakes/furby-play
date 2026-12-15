@@ -1,7 +1,7 @@
 import { hash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import {test,expect,emptyBag,enterWorld} from './fixtures.js';
-import {worldKey} from '../public/progress.js';
+import {restore,worldKey} from '../public/progress.js';
 import {buildTime} from '../public/cottage-levels.js';
 
 test.use({viewport:{width:540,height:390},reducedMotion:'reduce'});
@@ -1445,7 +1445,64 @@ test('a circular turn pays once, a cancelled turn costs nothing and the Backpack
   expect(await meal(page)).toMatchObject({egglets:3,ready:1,cracks:-1,eggs:[1,0,0]});
 });
 
-test('a new egg starts a timed cottage upgrade on the trail and beds work during the build',async({page})=>{
+test('the floating Egg Machine sign follows the crank, waiting shell and free star egg',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({stars:2,play:{egglets:10}})),worldKey);
+  await enterWorld(page);
+  const view=page.locator('#meadow'),button=view.locator('[data-meadow=machine]');
+  await expect(button).toHaveAttribute('data-ready-sign','Turn crank');
+  // The floating label itself is a shortcut, including on a narrow phone.
+  const box=await button.boundingBox();
+  await page.touchscreen.tap(box.x-35,box.y+box.height/2);
+  const panel=view.locator('.hatchery');
+  await panel.locator('[data-spin]').tap();
+  await expect(panel).toContainText('Egg ready!');
+  await panel.locator('[data-exit-eggs]').tap();
+  await expect(button).toHaveText('0 Egglets');
+  await expect(button).toHaveAttribute('data-ready-sign','Egg ready!');
+  await button.tap();
+  await panel.locator('[data-nest]').tap();
+  for(let i=0;i<3;i++)await panel.locator('[data-shell]').tap();
+  await panel.getByRole('button',{name:'Play together'}).tap();
+  await expect(button).toHaveAttribute('data-ready-sign','Star egg!');
+  await button.tap();
+  await panel.getByRole('button',{name:'Lay star egg'}).tap();
+  for(let i=0;i<3;i++)await panel.locator('[data-shell]').tap();
+  await panel.getByRole('button',{name:'Play together'}).tap();
+  await expect(button).not.toHaveAttribute('data-ready-sign');
+});
+
+test('visiting a bedroom leaves waiting siblings out of beds until Family confirms both upgrades',async({page})=>{
+  const seed=restore({
+    play:{eggs:[1,1,0],egglets:4},village:{bag:{fruit:3}},
+    pets:[{},{kind:6,buildUntil:0},{kind:7,buildUntil:0,away:true}]
+  });
+  await page.addInitScript(([key,data])=>localStorage.setItem(key,JSON.stringify(data)),[worldKey,seed]);
+  await enterWorld(page);
+  const sign=page.locator('[data-cottage="0"]');
+  await expect(sign).toContainText('0 at home');
+  await sign.tap();
+  const room=page.locator('.bedroom');
+  await expect(room.locator('[data-bed]')).toBeDisabled();
+  await expect(room.locator('[data-bedroll]')).toHaveCount(0);
+  await expect(room.locator('.roomBuild')).toBeHidden();
+  await room.locator('[data-family]').tap();
+  const prompt=page.locator('.upgradeHint');
+  await expect(prompt).toContainText('Make room for Pebble and Honey');
+  await expect(prompt).toContainText('Free · 4 min');
+  const save=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),worldKey);
+  const before=await save();
+  expect(before.pets.slice(1).map(p=>p.buildUntil)).toEqual([0,0]);
+  await prompt.getByRole('button',{name:'Start upgrade'}).tap();
+  await expect(sign).toContainText('Building 1');
+  const after=await save();
+  expect(after.pets[2].buildUntil-after.pets[1].buildUntil).toBe(buildTime(2));
+  expect(after.play.egglets).toBe(before.play.egglets);
+  expect(after.village.bag).toEqual(before.village.bag);
+  expect(after.stars).toBe(before.stars);
+});
+
+test('a new egg waits for a free cottage upgrade and beds work during the build',async({page})=>{
   test.setTimeout(75000);
   const panel=await eggMachine(page,{play:{ready:1,cracks:2,eggs:[1,0,0]}});
   const now=await page.evaluate(()=>Date.now());
@@ -1459,6 +1516,21 @@ test('a new egg starts a timed cottage upgrade on the trail and beds work during
   const duration=buildTime(2);
   await time(duration);
   await panel.getByRole('button',{name:'Play together'}).tap();
+  await expect(page.locator('.meadowRoute strong')).toHaveText('Egg Machine');
+  await expect(page.locator('.trailActions')).toContainText('Tap the house to make room for Honey');
+  const house=page.getByRole('button',{name:'Upgrade cottage for Honey'});
+  await house.tap();
+  const dialog=page.locator('.cottageDialog');
+  await expect(dialog).toHaveAccessibleName(/Little Sprouts/);
+  await expect(dialog.locator('.upgradeHint')).toContainText('Make room for Honey');
+  await expect(dialog.locator('.upgradeHint')).toContainText('Free · 3 min');
+  await expect(dialog.getByRole('button',{name:'Send home · Honey'})).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(house).toBeVisible();
+  expect(await deadline()).toBe(0);
+  await house.tap();
+  await dialog.getByRole('button',{name:'Start upgrade'}).tap();
+  await expect(house).toHaveCount(0);
   const sign=page.locator('[data-cottage="0"]');
   await expect(sign).toBeInViewport();
   await expect(sign).toContainText('Building 2');
@@ -1494,10 +1566,10 @@ test('an existing shell hatches on the trail without funds and survives leaving 
   await expect(panel).toContainText('Welcome, Frost! +3 ★ · Little Sprouts complete!');
   await page.reload();
   await expect(page.locator('.meadowPick')).toHaveText('Frost');
-  // The interrupted reveal uses full motion. Return to the usual instant
-  // navigation before checking the empty nest from the orchard.
+  // A reload during the reveal still offers the house, without starting work.
   await page.emulateMedia({reducedMotion:'reduce'});
-  await eggMachine(page);
+  await expect(page.getByRole('button',{name:'Upgrade cottage for Frost'})).toBeVisible();
+  await page.locator('[data-meadow=machine]').tap();
   await expect(panel.locator('[data-nest]')).toHaveText('Lay star egg');
   expect(await meal(page)).toMatchObject({egglets:9,ready:0,eggs:[1,1,1]});
   expect(errors).toEqual([]);
@@ -1570,7 +1642,10 @@ test('star eggs, the Egg Machine and Furbling name stay in the same World',async
   await expect(panel).toContainText('Welcome, Pepper! · Sunbeams complete!');
   await panel.getByRole('button',{name:'Play together'}).press('Enter');
   await expect(meadow.locator('.meadowPick')).toHaveText('Pepper');
-  // A new hatch brings the camera to the family's construction site.
+  await meadow.getByRole('button',{name:'Upgrade cottage for Pepper'}).press('Enter');
+  await expect(dialog).toHaveAccessibleName(/Sunbeams/);
+  await expect(dialog.locator('.upgradeHint')).toContainText('Free · 5 min');
+  await dialog.getByRole('button',{name:'Start upgrade'}).press('Enter');
   await expect(meadow.locator('[data-cottage="7"]')).toBeInViewport();
   await expect(meadow.locator('[data-cottage="7"]')).toContainText('Building 3');
   await shortcut(page,'cottages',true);
@@ -1592,6 +1667,8 @@ test('star eggs, the Egg Machine and Furbling name stay in the same World',async
   expect(await canvas.evaluate(el=>el.isConnected)).toBe(true);
   await page.reload();
   await expect(meadow.locator('.meadowPick')).toHaveText('Rocky');
+  await meadow.getByRole('button',{name:'Upgrade cottage for Rocky'}).tap();
+  await expect(dialog.locator('.upgradeHint')).toContainText('Free · 1 min');
 });
 
 test('a guest can eat, return to the Toilet and flush without using a saved meal',async({page})=>{

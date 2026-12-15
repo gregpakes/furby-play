@@ -152,7 +152,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
         positionCamera();
         // On a narrow phone the basket can start beyond the left edge.
         // Frame it alongside the friends, keeping the chosen lens.
-        if(opening && !startAtPiano && !startAtLibrary && !openingAtHome && !village.levels.fishing && !village.bag.fruit){
+        if(opening && !startAtPiano && !startAtLibrary && !resumeHatch && !village.levels.fishing && !village.bag.fruit){
           const basket=destinations.anchor('tree',project);
           cam=aim=clamp((basket.x-w*.16)*1.55/scale(),-3.5,0);
           for(const friend of members.slice(0,3))if(!friend.sleep)friend.p.x+=cam;
@@ -234,8 +234,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     }
     actors.forEach(actor=>actor.visible=false);
     actors.splice(0,actors.length,...next.map(model));
-    const building=hatch && next[0].pet?.buildUntil===0;
-    const arrival=building?cottages[next[0].home]:hatch?eggX:undefined;
+    const arrival=hatch?eggX:undefined;
     // Walk the original visitor back from the machine, unless that friend
     // went home or is the hatchling already standing on the trail.
     if (hatch && visitor>=0) {
@@ -248,7 +247,6 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     current=0;
     ({p,walk,greet,hold,launch}=members[0]);
     if (door===undefined) focus(p.x);
-    if(building)cam=aim=arrival;
   }
   function syncSleep(counts) {
     dirty=true;
@@ -284,7 +282,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       const sign=signs[i];
       const hidden=inRoom() || roof.x<0 || roof.x>w;
       if (sign.hidden!==hidden) sign.hidden=hidden;
-      const build=updateCottage(i,!hidden && roof.x>.1*w && roof.x<.9*w);
+      const build=updateCottage(i);
       upgrade(build,reduced.matches);
       if(room.busy)room.furnish(homes[i],build,reduced.matches);
       if(hidden)return;
@@ -446,7 +444,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       const centre=project(x,y+1.8*size,z);
       const radius=Math.max(22,centre.y-project(x,y+4.05*size,z).y);
       if (Math.hypot(q.x-centre.x,(q.y-centre.y)*.89)<radius) return openBedroom(i);
-      const {level}=updateCottage(i,false);
+      const {level}=updateCottage(i);
       if(level>=2 && Math.abs(q.x-centre.x)<1.12*radius &&
         q.y<centre.y+.85*radius && q.y>centre.y-(level===3?radius:.07*radius))return openBedroom(i);
     }
@@ -894,12 +892,11 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
   }
   const observer=new ResizeObserver(()=>{dirty=sizeDirty=true;});
   observer.observe(canvas);
-  // A hatch in Play, or a reload during the reveal, starts by the new
-  // resident's home. A direct trip to the Library still takes precedence.
+  // Resume a hatch at the machine until the player starts construction.
   const until=cast[0].pet?.buildUntil;
-  const openingAtHome=!startAtLibrary && !startAtPiano && (until===0 || until>Date.now()) && !cast[0].pet.sleep;
-  if(openingAtHome){
-    cam=aim=cottages[cast[0].home];
+  const resumeHatch=(until===0 || until>Date.now()) && !cast[0].pet.sleep;
+  if(!startAtLibrary && !startAtPiano && resumeHatch){
+    cam=aim=until===0?eggX:cottages[cast[0].home];
     members[0].settle(cam,.55);
   }
   syncSleep(counts);
@@ -938,6 +935,15 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       cancelReaction();
       browse(cottages[index]);
       room.enter(homes[index],beds,reduced.matches);
+    },
+    showCottage(i,bring){
+      cancelReaction();
+      browse(cottages[i]);
+      cam=aim;
+      if(bring && !members[current].sleep && !food.busy){
+        group.separate();
+        group.arrive(current,cam);
+      }
     },
     walkToCottage(i,done,automatic=false){
       const x=cottages[i];
@@ -1069,11 +1075,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     eggs(phase,data,next){
       dirty=true;
       if(!phase && visitor>=0)leave(eggX,next);
-      // Cut directly from the hatch reveal to a distant family home.
-      // Zooming back along the whole trail would sweep past every landmark.
-      const newHome=!phase && !next && cast[current].pet?.buildUntil===0;
-      if(newHome)focus(cottages[cast[current].home]);
-      machine.set(phase,data,newHome);
+      machine.set(phase,data);
       if(!phase && visitor<0)next?.();
     },
     turn(angle){machine.drag(angle);dirty=true;},

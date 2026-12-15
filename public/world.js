@@ -125,6 +125,10 @@ export function world(connection, light, meadowMovies, meadowLibrary, meadowPian
         leaveCottages(dialog);
         meadowView.visit(slot,message);
       },
+      upgrade(index) {
+        leaveCottages(dialog);
+        meadowView.upgrade(index);
+      },
       walk(index) {
         leaveCottages(dialog);
         meadowView.walk(index);

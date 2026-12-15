@@ -65,6 +65,10 @@
   background:var(--purple);color:white;border:3px solid white;font:inherit;border-radius:50px;box-shadow:var(--shade);
   padding:0;min-width:44px;min-height:44px;pointer-events:auto}
 #meadow button svg,#meadow output svg {height:61%;width:61%;stroke-width:2.5;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round}
+#meadow button.meadowThought {
+  font: max(22px,var(--thought-size))/1 sans-serif;background:linear-gradient(#fff9ba,#ffbf48);
+  box-shadow:0 3px #a25535,0 5px 10px #48205c5c;transition:none
+}
 #meadow .meadowBar,.meadowActions {display:flex;align-items:center;justify-content:space-between;
   position:absolute;left:max(var(--gap),env(safe-area-inset-left));right:max(var(--gap),env(safe-area-inset-right));pointer-events:none}
 .meadowBar {top:var(--bar-top)}
@@ -93,6 +97,19 @@
   background:#fff8ed;color:#693663;border-width:2px;font-size:clamp(16px,2.3vmin,20px);box-shadow:0 3px #53377766}
 #meadow [data-meadow=machine] svg {width:1.55em;height:1.55em;flex:none;stroke-width:1.6}
 #meadow [data-meadow=machine] span {min-width:24px}
+#meadow [data-ready-sign] {background:linear-gradient(#fff8b9,#ffc641);box-shadow:0 3px #ae592f,0 5px 12px #41245642}
+#meadow [data-ready-sign]::before {
+  content:attr(data-ready-sign);position:absolute;bottom:calc(100% + 7px);right:-2px;
+  background:#8f2870;color:white;font:600 15px/1.1 Fredoka,sans-serif;white-space:nowrap;
+  padding:6px 9px;border:2px solid white;border-radius:24px 24px 6px 24px;box-shadow:0 3px #53377766
+}
+@media (prefers-reduced-motion:no-preference) {
+  #meadow [data-ready-sign]::before {animation:floatEggSign 1.6s ease-in-out infinite}
+  @keyframes floatEggSign {50% {translate:0 -4px}}
+}
+@media (max-width:410px) {
+  #meadow [data-ready-sign]::before {right:calc(100% + 5px);bottom:3px;border-radius:24px 6px 6px 24px;font-size:14px}
+}
 #meadow [data-star-ready]::after {content:"★";position:absolute;right:-5px;top:-10px;
   color:#ffda45;background:#6834ae;border:2px solid white;border-radius:50%;width:22px;line-height:22px;font-size:18px}
 #meadow [data-meadow=machine] small {display:none}

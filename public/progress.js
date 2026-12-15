@@ -1,4 +1,4 @@
-import { maxBuildTime } from './cottage-levels.js';
+import { needsRoom, maxBuildTime } from './cottage-levels.js';
 import { restoreSleep, wake } from './sleep.js';
 import { earn, maxEggs } from './egglets.js';
 import { restoreVillage, places, specialty, supplies, foodSupply, spend } from './village.js';
@@ -512,7 +512,8 @@ function makeRoom(state) {
   // A nap may have finished while the cottage or egg screen was open.
   refresh(state);
   const awake=present.filter(i=>!state.pets[i].sleep);
-  const resting=awake.find(i=>i!==state.active) ?? awake[0];
+  const resting=awake.find(i=>i!==state.active && !needsRoom(state.pets[i])) ??
+    awake.find(i=>i!==state.active) ?? awake[0];
   if (resting===undefined) return false;
   state.pets[resting].away=true;
   return true;
@@ -520,7 +521,7 @@ function makeRoom(state) {
 
 export function toggleVisit(state,i) {
   const pet = state.pets[i];
-  if (!pet) return false;
+  if (!pet || (!pet.away && needsRoom(pet))) return false;
   if (pet.away) {
     if (!makeRoom(state)) return false;
     if (state.pets[state.active].away) state.active=i;

@@ -73,7 +73,9 @@ Use **Call** to bring friends together, then give them a moment. Nearby Furbling
 
 Watch them between walks, too. Honey flips a pancake, Saffron spins and bows, and Pip sneaks in a page of reading. [Spot all 24 routines](docs/furbling-looks.md#what-to-watch-for-in-world) with motion enabled. You can pick up or feed a Furbling at any time during a routine.
 
-Every new family member adds a level to their cottage. The first builds a porch and garden, the second adds side rooms and the third raises towers with flags. Watch the scaffolding go up in **World**. The three upgrades take 1, 3 and 5 minutes. Work starts when you see the cottage on the trail or enter its bedroom. If several siblings hatch together, their upgrades run one after another, even while you’re away. Reunions and visits leave the level unchanged.
+After hatching, choose **Play together** to meet your new Furbling by the **Egg Machine**. Tap the house above them and choose **Start upgrade** to make room in their cottage. You can also open **Family** in the bedroom. Your Furbling can play and nap outdoors while you decide. If several siblings are waiting, you’ll see all their names and the total build time before you start.
+
+Cottage upgrades are free. The first builds a porch and garden in 1 minute, the second adds side rooms in 3 minutes and the third raises towers with flags in 5 minutes. Watch the scaffolding go up in **World**. Once you start, upgrades run one after another, even while you’re away. Reunions and visits leave the level unchanged.
 
 Follow the family decorations along the trail. Look for the Wild Whiskers’ cat ears, the Royal Stars’ jewelled crown or the Moon Moths’ wings. Tap a cottage or its sign to zoom through the door into a matching bedroom. Every bedroom starts with one bed. The first upgrade adds cushioned stools and a moon window. The second brings a bookcase, a star rug and a dressing table with a mirror. The third adds plush toys and a canopy of star lights. The second and third upgrades each add a bed with a quilt in its owner’s colours. Look under the family name for the time left. New arrivals can sleep in matching sleeping bags while their beds are built. The six star Furblings live in **Star Buds** and **Sunbeams**. Choose **Family** for **Call out**, **Send home** and names. A lit window means someone is home. A purple sign with 💤 shows how many are asleep.
 
@@ -164,7 +166,7 @@ World, including the Library and piano, needs WebGL 2. If the scene can’t load
 
 ### Egg Machine
 
-Tap the egg icon with your **Egglets** count at the bottom right of **World** or go one stop right of **Food Cannon** and tap the **Egg Machine**.
+Watch for a floating sign by your **Egglets** count at the bottom right of **World**. It appears when you have 10 Egglets for a turn or an egg waiting to hatch. Tap the sign or the egg icon to go straight to the **Egg Machine**. You can also find it one stop right of **Food Cannon**.
 
 **Star eggs** unlock in order at 3, 8, 15, 24 and 35 total stars. Look for a star on the egg icon in **World**. Choose **Lay star egg** and tap the purple shell three times. You keep all your stars and Egglets. If a nest egg is waiting too, choose **Free star egg** or **Switch to nest egg** at the machine. Each shell saves its own progress.
 

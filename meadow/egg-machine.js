@@ -129,8 +129,7 @@ export function eggMachine(scene,kit,ui,project) {
   let phase='',tier=0,starEgg=false,count=0,marks=0,age=0,angle=0,turn=0,zoom=0,close=0;
   const seat={seated:true,x,d:z+4.31-trail(x),seatHeight:y+1,action:'idle',squash:0,hop:0,
     yaw:0,roll:0,blink:0,look:0,delighted:1};
-  function set(next,data,cut=false){
-    if(cut)zoom=close=0;
+  function set(next,data){
     phase=next;
     age=0;
     if(data)({tier,star:starEgg=false,count,marks,turn=0}=data);
