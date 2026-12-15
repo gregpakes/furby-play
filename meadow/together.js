@@ -1,4 +1,5 @@
 import {clamp,trail} from './trail.js';
+import { friendshipLevel, signatureMove } from '../public/progress.js';
 
 // A spectator responds to what the performer is doing. When asked what
 // to play next, the same spectator answers with their own favourite thing.
@@ -62,6 +63,13 @@ export function together(scene,kit) {
       add(kit.star,0xfff6be,0,0,side*.94,.53,.53,.46,0,side<0?Math.PI:0);
     }
   });
+  const sparkle=kit.group(ball);
+  kit.assemble(sparkle,add=>{
+    for(let i=0;i<5;i++){
+      const angle=i*Math.PI*2/5;
+      add(kit.star,0xfff483,1.55*Math.cos(angle),1.55*Math.sin(angle),.25,.27,.27,.27);
+    }
+  });
   function toss(first,second,t,weight) {
     // Three short parabolic passes. Keep the endpoints just in front of
     // each beak, including when the path slopes away from the camera.
@@ -94,18 +102,36 @@ export function together(scene,kit) {
       speech={speaker:i,listener:i===a?b:a,line};
       poses[i].mouth=.23+.51*Math.abs(wave(u,3));
     }
-    if(kind==='watch'){
+    if(pair.participants && kind!=='catch'){
+      for(const [n,i] of pair.participants.entries()){
+        const beat=wave(t-n*.035,3);
+        const side=Math.sign(members[a].p.x-members[i].p.x);
+        poses[i]=kind==='hug'?
+          {lean:-side*.32*pulse(t),squish:.12*pulse(t),blink:pulse(t),glow:pulse(t)*2,ears:.4*pulse(t)}:
+          {lean:.32*beat,kick:beat,bounce:.24*beat**2,ears:.3*beat,glow:beat**2,turn:.32*beat};
+      }
+      if(pair.invitation)say(a,kind==='hug'?'Group hug!':'Dance party!',.05,.65);
+    } else if(kind==='watch'){
       const [line,style]=lines[cast[a].identity];
       poses[b]=watch(style,t);
       say(b,line,style==='sleep'?.23:.39,.99);
     } else if(kind==='catch'){
-      [poses[a],poses[b]]=toss(members[a].p,members[b].p,t,weight);
+      const first=members[a].p;
+      const other=members[b]?.p ?? {...first,x:first.x+1.2};
+      const leader=cast?.[a].pet;
+      sparkle.visible=!!leader && signatureMove(leader.kind)==='catch' && leader.moves.catch>=3;
+      sparkle.rotation.z=t*6;
+      sparkle.scale.setScalar(1+.16*wave(t,6));
+      const [thrower,receiver]=toss(first,other,t,weight);
+      poses[a]=thrower;
+      if(b>=0)poses[b]=receiver;
     } else if(kind==='chat'){
       const nod=.16*wave(t,3);
       poses[a]={pitch:t<.5?nod:.12+nod,lean:.15,ears:-.21*wave(t,2)};
       poses[b]={pitch:t<.5?.12-nod:-nod,lean:-.14,ears:.21*wave(t,2),bounce:.16*pulse((t-.5)*4)};
-      say(a,prompts[pair.round%prompts.length],.04,.47);
-      say(b,lines[cast[b].identity][2],.52,.98);
+      const caring=(i,j)=>cast[j].pet?.sick && cast[i].pet && friendshipLevel(cast[i].pet)>=2;
+      say(a,caring(a,b)?'Here for you!':prompts[pair.round%prompts.length],.04,.47);
+      say(b,caring(b,a)?'Feel better soon!':lines[cast[b].identity][2],.52,.98);
     } else {
       // The second dancer copies the first half a beat later.
       for(const i of [a,b]){
@@ -115,7 +141,7 @@ export function together(scene,kit) {
       say(a,'Copy me!',.035,.38);
       say(b,'Ta-da!',.63,.98);
     }
-    for(const i of [a,b]){
+    for(const i of pair.participants ?? [a,b]){
       const pose=poses[i];
       if(!pose)continue;
       for(const key in pose)pose[key]*=weight;

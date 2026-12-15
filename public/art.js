@@ -78,7 +78,6 @@ export function silhouette(index) {
 // Keep eggs, instructions and sample drawings independent of the save.
 export const petArt = (index,egg=false) => draw(index,egg,100);
 export const residentArt = ({kind,clean}) => draw(kind,false,clean);
-export const bathArt = ({kind,clean}) => draw(kind,false,clean,true);
 
 function mud(clean) {
   const level=dirtLevel(clean);
@@ -101,9 +100,8 @@ function mud(clean) {
   </g>`;
 }
 
-function draw(index,egg,clean,bathing=false) {
+function draw(index,egg,clean) {
   const look=meadowAppearance(index);
-  if(bathing)look.outfit=null;
   const {coat,accent,iris,trim,nest,outfit}=look;
   const body = egg ? `<path d="M90 15C39 15 5 153 90 153S141 15 90 15" fill="${coat}" stroke="${accent}" stroke-width="5"/>
     <path d="M39 94L60 78L90 94L117 78L141 94" stroke="${trim}" stroke-width="10" fill="none"/>

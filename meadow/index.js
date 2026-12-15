@@ -747,7 +747,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     ridge.step(dt,atRidge,reduced.matches,gesture || reaction || food.busy || travelling());
     // Substeps keep collisions stable when a frame runs late.
     const busy=!!(reaction || gesture?.drag || food.busy || travelling() || visits.target || visits.fishing.active);
-    for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches,busy);
+    for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches,busy,cast,village);
     if(inRoom() || reduced.matches || busy)group.separate();
     const shared=playPair(group.pair,members,cast);
     if (follow) {
@@ -900,6 +900,14 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
   // Its timestamp can precede performance.now() during a slow startup.
   render(0);
   return {action,regroup,
+    canJoin(i){return !members[i].sleep && !members[i].headingHome;},
+    playTogether(kind,buddy){
+      if(gesture || inRoom() || travelling() || food.busy || members[current].headingHome)return false;
+      cancelReaction();
+      focus(cam);
+      group.play(kind,current,buddy,cam,reduced.matches);
+      return true;
+    },
     select(i){choose(i);focus(p.x);},
     syncSleep,
     repaint(){dirty=true;},
@@ -1019,7 +1027,8 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
           walk(cap,-.35,'spring');
           follow=true;
         });
-      } else if(place==='machine')visit(eggX,hatchery.open);
+      } else if(place==='bath'){focus(bathX);rouse();openBath();}
+      else if(place==='machine')visit(eggX,hatchery.open);
       else if(place==='cannon')visit(cannonX,openCannon);
       else if(place==='toilet')visit(toiletX,openToilet,earlyPickup);
     },

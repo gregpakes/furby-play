@@ -7,7 +7,7 @@ export function worldMenu(playArea) {
     tools.querySelector('.packRoute b').textContent=view.querySelector('.meadowRoute strong').textContent;
     const score=view.querySelector('output');
     tools.querySelector('.packFriend>span').replaceChildren(score.querySelector('svg').cloneNode(true),score.textContent);
-    for (const button of tools.querySelectorAll('[data-shortcut]')) {
+    for (const button of menu.querySelectorAll('[data-shortcut]')) {
       const key=button.dataset.shortcut;
       const control=view.querySelector('[data-meadow='+key+']');
       button.disabled=control.disabled;

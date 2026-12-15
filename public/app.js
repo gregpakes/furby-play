@@ -206,7 +206,6 @@ whatsNew.addEventListener('close', () => {
   newsButton.closest('#meadow')?.querySelector('canvas').focus({preventScroll:true});
 });
 worldMenu(playArea);
-el('tripHelp').addEventListener('close', playArea.sync);
 dialog.addEventListener('close', playArea.sync);
 document.addEventListener('visibilitychange', playArea.sync);
 window.addEventListener('pagehide', playArea.pause);

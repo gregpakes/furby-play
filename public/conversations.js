@@ -14,7 +14,7 @@ const requests = {
 };
 const contact = ['head','mouth','tail','side','tummy','antenna','heldTail'];
 
-// A request follows the resident across Play and World for this session.
+// A request follows the resident across World activities for this session.
 // Hearing it never spends a supply, awards care or changes the save.
 const lastShower=new WeakMap();
 export function askForShower(pet) {
@@ -46,7 +46,7 @@ export function conversations(connection,island,mode,personality) {
   function available() {
     if (!toggle.checked || document.hidden || connection.state!=='connected' ||
         document.querySelector('dialog[open]')) return false;
-    return island.visible ? !!island.garden : mode()==='play';
+    return island.visible ? island.onTrail : mode()==='play';
   }
 
   function stop() {
@@ -65,7 +65,7 @@ export function conversations(connection,island,mode,personality) {
   }
 
   function display(node) {
-    if (island.visible) return island.garden.invite(node);
+    if (island.visible) return island.invite(node);
     const old = words.textContent;
     words.replaceChildren(node);
     return ()=>{ if (words.contains(node)) words.textContent = old; };
@@ -153,6 +153,8 @@ export function conversations(connection,island,mode,personality) {
   }
 
   function sync() {
+    // Keyboard selection changes the resident without a click.
+    if (pending && pending.pet!==island.friend()) return activity();
     // A dialog's delayed close event can follow a click that already
     // restarted the clock. Don't tear down a greeting in progress.
     if (!available()) stop();
@@ -174,7 +176,6 @@ export function conversations(connection,island,mode,personality) {
   // interrupts a game or restarts on a Bluetooth keepalive.
   window.addEventListener('click',activity);
   window.addEventListener('hashchange',activity);
-  // The backup dialog restores the garden in its own close handler.
   document.getElementById('backups').addEventListener('close',sync);
   return {sync,stop,touch};
 }

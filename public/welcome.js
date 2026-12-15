@@ -1,6 +1,16 @@
-import { egg } from './care.js';
 import { worldKey } from './progress.js';
 import { landmark } from './landmarks.js';
+
+const colours = [['#e1edff','#8295ce'],['#ffe27a','#d58428'],['#92ffff','#399bdb']];
+const egg = (tier,cracks=0) => {
+  const [fill,stroke] = colours[tier];
+  return `<svg viewBox="0 0 120 144" aria-hidden="true">
+    <path fill="${fill}" stroke="${stroke}" stroke-width="5" d="M60 4C18 4-32 138 60 138S102 4 60 4Z"/>
+    <path fill="none" stroke="white" opacity=".8" stroke-width="9" d="M13 94L34 78 60 94 85 78 106 94"/>
+    <path fill="white" d="M60 24 67 42 83 49 67 55 60 74 53 55 37 49 53 42Z"/>
+    <g fill="white"><circle cx="38" cy="65" r="6"/><circle cx="77" cy="110" r="8"/></g>
+    <path d="${['','M55 4 70 22 54 36 65 50','M55 4 70 22 54 36 65 50 40 70 63 80 48 103 78 121 70 137'][cracks]}" stroke="#553878" stroke-width="5" fill="none"/></svg>`;
+};
 
 const el = id => document.getElementById(id);
 const key = 'furby.welcome';

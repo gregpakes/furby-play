@@ -33,7 +33,7 @@ export function counterArt(icon) {
   </div>`;
 }
 
-// Care and Meadow share one pending dish and recipe step. Guests can play
+// Residents share one pending dish and recipe step. Guests can play
 // the same gestures with their own meal and the shared bag.
 export function meadowCannon(root,state,connection,store,sound,light,scene,signal) {
   const panel=root.querySelector('.meadowCounter');

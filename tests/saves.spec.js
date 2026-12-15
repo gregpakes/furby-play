@@ -1,9 +1,27 @@
 import { readFile } from 'node:fs/promises';
-import { test, expect, muteSpeakers } from './fixtures.js';
+import { test, expect, muteSpeakers, enterWorld, worldReady, backpack } from './fixtures.js';
+
+test.use({viewport:{width:540,height:390},reducedMotion:'reduce'});
+
+async function use(page,item) {
+  await enterWorld(page,'care');
+  await page.locator('[data-supply='+item+']').tap();
+  await page.goto('/#games');
+}
+async function trip(page,item) {
+  await page.locator('#worldMenuButton').tap();
+  await page.locator('[data-restock='+item+']').tap();
+  await page.locator('.trailSign').tap();
+}
+async function bath(page) {
+  await enterWorld(page,'care');
+  await page.locator('[data-destination=bath]').tap();
+  await page.locator('.meadowBath [data-buttons]').tap();
+}
 
 async function open(page) {
   page.on('dialog',dialog=>dialog.accept());
-  await page.goto('/#play');
+  await page.goto('/#games');
 }
 async function enable(page) {
   await page.locator('#settingsButton').tap();
@@ -30,26 +48,26 @@ test('opt-in encrypted cloud save restores after all local data is cleared',asyn
     if (req.url().endsWith('/api/save')) writes.push(req.postData());
   });
   await open(page);
-  await page.locator('.name').tap();
+  await enterWorld(page,'cottages');
   await page.locator('#nickname').fill('Moonflower');
   await page.locator('#naming button').tap();
-  await page.goto('/#play');
-  await page.locator('.careButtons [data-care=clean]').tap();
+  await backpack(page,'bag');
+  await page.locator('[data-supply=soap]').tap();
+  await page.goto('/#games');
   expect(writes).toEqual([]);
   const code = await enable(page);
   expect(writes).toHaveLength(1);
   expect(writes[0]).not.toContain('Moonflower');
   expect(writes[0]).not.toContain(code);
-  await page.locator('[data-care=food]').first().tap();
-  await page.locator('[data-snack=apple]').tap();
+  await use(page,'fruit');
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   await page.evaluate(()=>localStorage.clear());
   await page.reload();
   await expect(page.locator('#stars')).toContainText('0');
   await recover(page,code);
-  await expect(page.locator('.name')).toContainText('Moonflower');
+  await expect(page.locator('#gamesTitle')).toContainText('Moonflower');
   await expect(page.locator('#stars')).toContainText('2');
-  await expect(page.locator('[data-room=toilet]')).toContainText('Next up · Toilet');
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']).play.meal)).toBe('snack');
   await page.locator('#versions').tap();
   await expect(page.locator('#choices button')).toHaveCount(2);
   await expect(page.locator('#choices button').last()).toContainText('1 Furbling ·');
@@ -67,13 +85,15 @@ test('opt-in encrypted cloud save restores after all local data is cleared',asyn
 test('continuous play batches cloud updates and a pause saves the last change',async({page})=>{
   await open(page);
   await enable(page);
+  await enterWorld(page);
+  await page.keyboard.press('i');
   await page.clock.install();
   await page.clock.pauseAt(new Date(Date.now()+1000));
   const requests = [];
   page.on('request', req => {
     if (req.url().endsWith('/api/save')) requests.push(req.method());
   });
-  const hug = () => page.evaluate(() => document.querySelector('.careButtons [data-care=joy]').click());
+  const hug = () => page.evaluate(() => document.querySelector('[data-pet-action=cuddle]').click());
   const saved = () => expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   for (let i=0; i<8; i++) {
     if (i) await page.clock.fastForward(2000);
@@ -99,7 +119,7 @@ test('manual sync clears queued work and recent saves skip repeated resume check
   page.on('request', req => {
     if (req.url().endsWith('/api/save')) requests.push(req.method());
   });
-  await page.locator('.careButtons [data-care=clean]').tap();
+  await use(page,'soap');
   await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
   await page.locator('#syncSave').tap();
@@ -125,6 +145,7 @@ test('manual sync clears queued work and recent saves skip repeated resume check
 test('hiding flushes local changes and a missing cloud copy does not trigger endless reads',async({page})=>{
   await open(page);
   await enable(page);
+  await enterWorld(page,'care');
   await page.clock.install();
   await page.clock.pauseAt(new Date(Date.now()+1000));
   const requests = [];
@@ -134,7 +155,7 @@ test('hiding flushes local changes and a missing cloud copy does not trigger end
     return method === 'GET' ? route.fulfill({status:404}) : route.continue();
   });
   await page.evaluate(() => {
-    document.querySelector('.careButtons [data-care=clean]').click();
+    document.querySelector('[data-supply=soap]').click();
     Object.defineProperty(document, 'hidden', {value:true, configurable:true});
     document.dispatchEvent(new Event('visibilitychange'));
   });
@@ -161,10 +182,12 @@ test('offline changes retry, and a conflicting tablet cannot replace newer progr
     await open(second);
     await recover(second,code);
     await second.locator('#closeSaves').tap();
+    await enterWorld(page,'care');
     await context.setOffline(true);
-    await page.locator('.careButtons [data-care=clean]').tap();
+    await page.locator('[data-supply=soap]').tap();
+    await page.goto('/#games');
     await expect(page.locator('#cloudState')).toHaveText('Sync pending');
-    await second.locator('.name').tap();
+    await enterWorld(second,'cottages');
     await second.locator('#nickname').fill('Sprout');
     await second.locator('#naming button').tap();
     await expect(second.locator('.meadowPick')).toHaveText('Sprout');
@@ -175,7 +198,7 @@ test('offline changes retry, and a conflicting tablet cannot replace newer progr
     await page.locator('#settingsButton').tap();
     await page.locator('#saveButton').tap();
     await page.locator('#choices button').first().tap();
-    await expect(page.locator('.name')).toContainText('Sprout');
+    await expect(page.locator('#gamesTitle')).toContainText('Sprout');
     await page.locator('#erase').tap();
     await expect(page.locator('#cloudState')).toHaveText('Local only');
   } finally {
@@ -186,7 +209,7 @@ test('offline changes retry, and a conflicting tablet cannot replace newer progr
 
 test('a local file restores without a cloud account, bad files leave progress alone', async({page})=>{
   await open(page);
-  await page.locator('.careButtons [data-care=clean]').tap();
+  await use(page,'soap');
   await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
   const wait = page.waitForEvent('download');
@@ -196,8 +219,7 @@ test('a local file restores without a cloud account, bad files leave progress al
   await page.locator('#importSave').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
   await expect(page.locator('#saveFeedback')).toContainText('supported');
   await page.locator('#closeSaves').tap();
-  await page.locator('.careButtons [data-care=food]').tap();
-  await page.locator('[data-snack=apple]').tap();
+  await use(page,'fruit');
   await expect(page.locator('#stars')).toContainText('2');
   await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
@@ -219,45 +241,44 @@ test('D1 keeps only the newest five versions and honours conditional writes',asy
   expect((await request.delete('/api/save',{headers:{...headers,'If-Match':'7'}})).status()).toBe(200);
 });
 
-test('touch-only garden play survives encrypted recovery with friends and dances intact',async({page})=>{
+test('touch-only World play survives encrypted recovery with friends and dances intact',async({page})=>{
   await open(page);
   await page.evaluate(()=>{
     localStorage.setItem('furby.world.v4',JSON.stringify({stars:8,pets:[{},{},{}]}));
     window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v4'}));
   });
-  await page.locator('.gardenFoot .openCottages').tap();
+  await enterWorld(page,'cottages');
   await page.getByRole('button',{name:'Send home · Fin'}).tap();
-  await page.locator('.worldTabs [data-tab=play]').tap();
-  await page.locator('[data-pal="1"]').tap();
-  await page.locator('[data-move=dance]').tap();
-  await expect(page.locator('.palInfo')).toContainText('Pip ♡ 1');
+  await backpack(page,'next');
+  await backpack(page,'dance');
+  await expect(page.locator('.meadowPick')).toContainText('Mochi');
+  await page.goto('/#games');
   const code = await enable(page);
   await page.evaluate(()=>localStorage.clear());
   await page.reload();
   await recover(page,code);
   await page.locator('#closeSaves').tap();
-  await expect(page.locator('.buddy')).toHaveCount(2);
-  await expect(page.locator('.name')).toContainText('Mochi');
-  await expect(page.locator('.palInfo')).toContainText('Pip ♡ 1');
-  await page.locator('.gardenFoot .openCottages').tap();
+  await expect(page.locator('#gamesTitle')).toContainText('Mochi');
+  await enterWorld(page,'cottages');
+  await expect(page.locator('#gardenCount')).toContainText('2 playing');
+  await expect(page.locator('.friends')).toContainText('Pip ♡ 1');
   await expect(page.locator('.friends')).toContainText('1 dance learned');
   await expect(page.getByRole('button',{name:'Call out · Fin'})).toBeVisible();
 });
 
 test('an unfinished bath survives cloud recovery and can be finished without a toy',async({page})=>{
   await open(page);
-  await page.locator('[data-tab=care]').tap();
-  await page.locator('[data-room=bath]').tap();
+  await bath(page);
   await page.locator('[data-drop=mild]').tap();
   await page.locator('[data-bath=shampoo]').tap();
+  await page.goto('/#games');
   const code=await enable(page);
   await page.evaluate(()=>localStorage.clear());
   await page.reload();
   await recover(page,code);
   await page.locator('#closeSaves').tap();
-  await page.locator('[data-tab=care]').tap();
-  await page.locator('[data-room=bath]').tap();
-  await expect(page.locator('.bath')).toHaveAttribute('data-phase','brush');
+  await bath(page);
+  await expect(page.locator('.meadowBath')).toHaveAttribute('data-phase','brush');
   await page.locator('[data-bath=brush]').tap();
   await page.locator('[data-bath=dry]').tap();
   await expect(page.locator('#stars')).toContainText('1');
@@ -267,8 +288,7 @@ test('an unfinished bath survives cloud recovery and can be finished without a t
 test('Furbish practice earns a sticker and survives reload, file import and cloud recovery',async({page})=>{
   await open(page);
   const code = await enable(page);
-  await page.locator('.worldTabs [data-tab=stickers]').tap();
-  await page.locator('[data-page=library]').tap();
+  await page.goto('/#library');
   await expect(page.locator('[data-example]')).toHaveCount(0);
   await page.locator('[data-filter=Practice]').tap();
   await expect(page.locator('#repeatWord')).toBeHidden();
@@ -279,11 +299,11 @@ test('Furbish practice earns a sticker and survives reload, file import and clou
   }
   await expect(page.locator('#wordResult')).toContainText('New sticker');
   await expect(page.locator('#mastered')).toHaveText('1 of 12 mastered');
-  await page.goto('/#play');
-  await page.locator('.worldTabs [data-tab=stickers]').tap();
+  await enterWorld(page,'stickers');
   await expect(page.locator('.earned')).toContainText('First word');
   const scores = ()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v4'])?.furbish);
   const expected = {'Noo-lah':2,'May-may':1,'Noo-loo':1};
+  await page.goto('/#games');
   await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
@@ -304,15 +324,16 @@ test('Furbish practice earns a sticker and survives reload, file import and clou
   await recover(page,code);
   expect(await scores()).toEqual(expected);
   await page.locator('#closeSaves').tap();
-  await page.locator('.worldTabs [data-tab=stickers]').tap();
+  await enterWorld(page,'stickers');
   await expect(page.locator('.earned')).toContainText('First word');
-  await page.locator('[data-page=library]').tap();
+  await page.goto('/#library');
   await expect(page.locator('#dictionary li').filter({hasText:'Noo-lah'}).first()).toContainText('✓ Mastered');
   await expect(page.locator('#dictionary li').filter({hasText:'May-may'}).first()).toContainText('1 of 2 correct');
 });
 
 test('personality choice and earlier surprises survive a file import and cloud restore',async({page})=>{
   await open(page);
+  await page.goto('/#remote');
   await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
   const state={stars:0,pets:[{}],style:{id:'cat',found:['dj-0','cat-1']}};
@@ -320,7 +341,7 @@ test('personality choice and earlier surprises survive a file import and cloud r
     buffer:Buffer.from(JSON.stringify({version:1,time:Date.now(),state}))});
   await page.locator('#choices button').first().tap();
   await page.locator('#closeSaves').tap();
-  const picker=page.locator('#world [data-style-picker]');
+  const picker=page.locator('#remote [data-style-picker]');
   await expect(picker).toContainText('Cat');
   const code=await enable(page);
   await picker.tap();
@@ -336,7 +357,6 @@ test('personality choice and earlier surprises survive a file import and cloud r
   await recover(page,code);
   await page.locator('#closeSaves').tap();
   await expect(picker).toContainText('DJ');
-  await page.locator('[data-page=remote]').tap();
   await expect(page.locator('#remote [data-style-picker]')).toContainText('Tap the tummy twice');
   expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']).style))
     .toEqual({id:'dj',found:['dj-0','cat-1']});
@@ -353,19 +373,18 @@ test('a full village and a pending trip survive encrypted backup and recovery',a
     }));
   });
   await page.reload();
-  await page.goto('/#trips');
-  await page.locator('[data-place=dance]').tap();
-  await page.locator('[data-task=send]').tap();
+  await enterWorld(page,'trips');
+  for(let i=0;i<3;i++)await page.keyboard.press('k');
+  await page.locator('#meadow canvas').press('Enter');
+  await page.goto('/#games');
   const code=await enable(page);
   await page.evaluate(()=>localStorage.clear());
   await page.reload();
   await recover(page,code);
   await page.locator('#closeSaves').tap();
-  await page.goto('/#play');
-  await expect(page.locator('.name')).toContainText('Friend 23');
-  await expect(page.locator('.buddy')).toHaveCount(6);
-  await page.locator('[data-move=dance]').tap();
-  await expect(page.locator('.bubble')).toContainText('Friend 23');
+  await enterWorld(page);
+  await expect(page.locator('.meadowPick')).toHaveText('Friend 23');
+  await backpack(page,'dance');
   const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v4')));
   expect(state.pets).toHaveLength(24);
   expect(state.village.trips.dance.helper).toBe(23);
@@ -373,7 +392,8 @@ test('a full village and a pending trip survive encrypted backup and recovery',a
   expect(state.garden.bonds['0-23']).toBe(9999);
   expect(state.garden.learned[20]).toBe(1<<23);
   await expect(page.locator('#traitNews')).toBeEmpty();
-  await page.locator('.gardenFoot .openCottages').tap();
+  await backpack(page,'cottages');
+  await expect(page.locator('#gardenCount')).toContainText('6 playing');
   const explorers=page.locator('.traits summary').filter({hasText:'Explorer'});
   await expect(explorers).toHaveCount(6);
   for (let i=0;i<6;i++) {
@@ -384,7 +404,8 @@ test('a full village and a pending trip survive encrypted backup and recovery',a
   await expect(page.locator('.family.complete')).toHaveCount(6);
   await expect(page.locator('.familyAlbum')).toContainText('Friend 23');
   await expect(page.locator('.nestHint')).toHaveCount(0);
-  await page.locator('.worldTabs [data-tab=stickers]').tap();
+  await page.locator('[data-dismiss]').tap();
+  await backpack(page,'stickers');
   await expect(page.locator('.earned').filter({hasText:'family'})).toHaveCount(6);
 });
 
@@ -397,16 +418,16 @@ test('an older tab cannot replace a migrated village or re-link an unpaired back
     }));
   });
   await open(page);
-  await expect(page.locator('.buddy span')).toHaveText(['Pip','Dot']);
-  await page.locator('.gardenFoot .openCottages').tap();
+  await enterWorld(page,'cottages');
+  await expect(page.locator('.friends [data-friend] b')).toHaveText(['Pip','Dot']);
   await page.locator('[data-house="0"]').tap();
   await page.getByRole('button',{name:'Call out · Pebble'}).tap();
+  await backpack(page,'cottages');
+  await page.locator('[data-house="0"]').tap();
   await page.locator('[data-friend="2"]').tap();
   await page.locator('#nickname').fill('Rocky');
   await page.locator('#naming button').tap();
-  await page.goto('/#trips');
-  await page.locator('[data-place=tree]').tap();
-  await page.locator('[data-task=send]').tap();
+  await trip(page,'fruit');
   const village=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('furby.world.v4')));
   const before=await village();
   expect(before.village.trips.tree.helper).toBe(2);
@@ -415,10 +436,9 @@ test('an older tab cannot replace a migrated village or re-link an unpaired back
     localStorage.setItem('furby.world.v1',JSON.stringify({stars:8,pets:[{hugs:1},{}]}));
     localStorage.setItem('furby.backup.v1',JSON.stringify({revision:1,code:'0'.repeat(32),base:''}));
   });
-  await expect(page.locator('.talent')).toContainText('Rocky');
+  await expect(page.locator('.meadowPick')).toContainText('Rocky');
   await page.reload();
-  await page.goto('/#play');
-  await expect(page.locator('.name')).toContainText('Rocky');
+  await expect(page.locator('.meadowPick')).toContainText('Rocky');
   await expect(page.locator('#cloudState')).toHaveText('Local only');
   expect(await village()).toEqual(before);
   await older.close();
@@ -436,7 +456,7 @@ test('a pending first backup survives the upgrade and syncs with the same recove
   await page.evaluate(()=>localStorage.clear());
   await page.reload();
   await recover(page,code);
-  await expect(page.locator('.name')).toContainText('Fern');
+  await expect(page.locator('#gamesTitle')).toContainText('Fern');
   await expect(page.locator('#stars')).toContainText('4');
   await page.locator('#erase').tap();
   await expect(page.locator('#cloudState')).toHaveText('Local only');
@@ -471,12 +491,13 @@ test('a v1 to v3 backup history upgrades in place and rejects older clients',asy
   },{state,code});
   await page.reload();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
-  await expect(page.locator('.name')).toContainText('Sprout');
+  await expect(page.locator('#gamesTitle')).toContainText('Sprout');
   expect(await page.evaluate(()=>localStorage.getItem('furby.backup.v3'))).toBeNull();
-  await page.locator('.careButtons [data-care=clean]').tap();
-  await page.goto('/#trips');
-  await page.locator('[data-place=tree]').tap();
-  await page.locator('[data-task=extra]').tap();
+  await enterWorld(page,'care');
+  await page.locator('[data-supply=soap]').tap();
+  await page.keyboard.press('Escape');
+  await trip(page,'juice');
+  await page.goto('/#games');
   await page.locator('#settingsButton').tap();
   await page.locator('#saveButton').tap();
   await page.locator('#syncSave').tap();
@@ -505,7 +526,7 @@ test('a v1 to v3 backup history upgrades in place and rejects older clients',asy
   await expect(page.locator('#choices button')).toHaveCount(4);
   await page.locator('#choices button').last().tap();
   await expect(page.locator('#cloudState')).toHaveText('Cloud saved');
-  await expect(page.locator('.helper option:checked')).toHaveText('Sprout');
+  await expect(page.locator('#gamesTitle')).toContainText('Sprout');
   expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']).village.trips)).toEqual({});
   expect(await page.evaluate(()=>JSON.parse(localStorage['furby.backup.v4']).revision)).toBe(5);
   expect((await request.put('/api/save',{headers:oldHeaders(3,5),data:snapshots[3]})).status()).toBe(409);
@@ -522,9 +543,8 @@ test('an older save file keeps the original supplies and an unfinished trip',asy
     buffer:Buffer.from(JSON.stringify({version:2,time:Date.now(),state}))});
   await page.locator('#choices button').first().tap();
   await page.locator('#closeSaves').tap();
-  await page.goto('/#trips');
-  await page.locator('[data-place=tree]').tap();
-  await page.locator('[data-task=collect]').tap();
+  await enterWorld(page,'trips');
+  await page.locator('.trailSign').tap();
   const saved=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
   expect(saved.village.bag).toEqual({fruit:10,soap:4,medicine:2,juice:0,shampoo:0,balm:0});
 });
@@ -539,8 +559,8 @@ test('a v3 tab cannot overwrite newly earned Egglets or an unfinished shell',asy
     }));
   });
   await open(page);
-  await expect(page.locator('.name')).toContainText('Fern');
-  await page.locator('.careButtons [data-care=clean]').tap();
+  await expect(page.locator('#gamesTitle')).toContainText('Fern');
+  await use(page,'soap');
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
   expect((await saved()).play).toMatchObject({egglets:3,ready:1,cracks:2});
   // The pre-Egglet client saves only the fields it understands.
@@ -551,7 +571,8 @@ test('a v3 tab cannot overwrite newly earned Egglets or an unfinished shell',asy
     localStorage.setItem('furby.world.v3',JSON.stringify(old));
   });
   await page.reload();
-  await page.locator('.careButtons [data-care=clean]').tap();
+  await enterWorld(page);
+  await page.keyboard.press('h');
   expect((await saved()).play).toMatchObject({egglets:3,ready:1,cracks:2});
   await older.close();
 });
@@ -568,6 +589,7 @@ test('a v3 file restores Egglets when present and preserves the waiting egg',asy
 });
 
 test('a v2 tab cannot strip new supplies or change an unfinished balm trip',async({page,context})=>{
+  test.setTimeout(60000);
   const older=await context.newPage();
   await older.goto('/');
   await older.evaluate(()=>{
@@ -577,15 +599,14 @@ test('a v2 tab cannot strip new supplies or change an unfinished balm trip',asyn
     }));
   });
   await open(page);
-  await expect(page.locator('.name')).toContainText('Fern');
+  await expect(page.locator('#gamesTitle')).toContainText('Fern');
   await page.clock.install();
-  await page.goto('/#trips');
-  for (const id of ['tree','bloom','gems']) {
-    await page.locator('[data-place='+id+']').tap();
-    await page.locator('[data-task=extra]').tap();
-    if (id==='gems') break;
+  await enterWorld(page);
+  for (const item of ['juice','shampoo','balm']) {
+    await trip(page,item);
+    if (item==='balm') break;
     await page.clock.fastForward(11000);
-    await page.locator('[data-task=collect]').tap();
+    await page.locator('.trailSign').tap();
   }
   await older.evaluate(()=>{
     const world=JSON.parse(localStorage['furby.world.v2']);
@@ -593,11 +614,12 @@ test('a v2 tab cannot strip new supplies or change an unfinished balm trip',asyn
     localStorage.setItem('furby.world.v2',JSON.stringify(world));
   });
   await page.reload();
+  await worldReady(page);
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
   expect((await saved()).village.trips.gems.item).toBe('balm');
   await page.clock.fastForward(11000);
-  await page.locator('[data-place=gems]').tap();
-  await page.locator('[data-task=collect]').tap();
+  await backpack(page,'clubs');
+  await page.locator('.trailSign').tap();
   expect((await saved()).village.bag).toEqual({fruit:4,soap:3,medicine:2,juice:1,shampoo:1,balm:1});
   await older.close();
 });

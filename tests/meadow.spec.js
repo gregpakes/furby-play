@@ -114,7 +114,7 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   }
   expect(loaded).toBe(true);
   await view.getByRole('button',{name:'Home',exact:true}).tap();
-  await page.locator('.careShortcut').tap();
+  await page.locator('[data-launch=remote]').tap();
   await expect(view).toHaveCount(0);
   await expect(enter).toBeVisible();
   if (supported) await expect(page.locator('#stars')).toContainText('1');
@@ -298,7 +298,7 @@ async function disableWebGL(page) {
   });
 }
 
-test('a browser without WebGL can reach Play from a legacy link',async({page})=>{
+test('a legacy World link without WebGL offers retry and Remote, with no 2D World',async({page})=>{
   await disableWebGL(page);
   await page.goto('/#meadow');
   await page.locator('#meadow canvas').tap({position:{x:20,y:175}});
@@ -306,9 +306,11 @@ test('a browser without WebGL can reach Play from a legacy link',async({page})=>
   await expect(page.locator('.meadowLoading')).toHaveCount(0);
   await expect(page.locator('.meadowActions [data-meadow]:visible')).toHaveCount(0);
   await expect(page.locator('#worldMenuButton')).toBeHidden();
-  await page.locator('#worldHome').tap();
-  await page.locator('.careShortcut').tap();
-  await expect(page.locator('.habitat')).toBeVisible();
+  await expect(page.locator('.habitat,.garden,.stations,.journal')).toHaveCount(0);
+  await page.getByRole('button',{name:'Try again'}).tap();
+  await expect(page.locator('#meadow [role=status]')).toContainText('WebGL 2');
+  await page.getByRole('button',{name:'Remote'}).tap();
+  await expect(page.locator('#hello')).toBeVisible();
 });
 
 test('the Library door and Backpack open the same book and return to the trail',async({page})=>{
@@ -390,6 +392,15 @@ test('finishing a slow Library exit keeps focus on the control the player chose'
   await expect(connect).toBeFocused();
 });
 
+async function saveWash(other) {
+  await other.evaluate(async()=>{
+    const {load,save,careFor}=await import('/progress.js');
+    const state=load();
+    careFor(state,'clean');
+    save(state);
+  });
+}
+
 test('a save in another tab preserves the Library round and both tabs’ progress',async({page,context})=>{
   test.setTimeout(60000);
   await page.goto('/#furbish');
@@ -397,8 +408,8 @@ test('a save in another tab preserves the Library round and both tabs’ progres
   await page.locator('[data-filter=Practice]').tap();
   await expect(page.locator('#clue')).toHaveText('Noo-lah');
   const other=await context.newPage();
-  await other.goto('/#play');
-  await other.locator('.careButtons [data-care=clean]').tap();
+  await other.goto('/#home');
+  await saveWash(other);
   await expect(page.locator('#stars')).toContainText('1',{timeout:15000});
   await expect(page.locator('#practice')).toBeVisible();
   await expect(page.locator('#clue')).toHaveText('Noo-lah');
@@ -415,16 +426,27 @@ test('a save in another tab preserves the Library round and both tabs’ progres
   }
 });
 
-test('Library links still work without WebGL and return to World',async({page})=>{
+test('World shortcuts cannot open a flat activity when WebGL fails',async({page})=>{
   await disableWebGL(page);
-  await page.goto('/#furbish');
-  await expect(page.locator('#meadow [role=status]')).toContainText('WebGL 2');
-  await page.getByRole('searchbox').fill('I love you');
-  await expect(page.locator('#dictionary li')).toContainText('Kah may-may oo-nye');
-  await page.locator('#leaveLibrary').tap();
-  await expect(page).toHaveURL(/#world$/);
-  await page.locator('#worldHome').tap();
-  await expect(page.locator('#home')).toBeVisible();
+  for(const hash of ['care','trips','friends','stickers','music','furbish']){
+    await page.goto('/#'+hash);
+    await expect(page.locator('.noGraphics')).toBeVisible();
+    await expect(page.locator('.cottageDialog,.journal,.trailSign:visible,#piano:visible,#dictionary:visible')).toHaveCount(0);
+    await page.locator('#worldHome').tap();
+    await expect(page.locator('#home')).toBeVisible();
+  }
+});
+
+test('losing graphics closes the Care bag and Retry restores the 3D trail',async({page})=>{
+  await page.goto('/#care');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  await expect(page.locator('.journal')).toBeVisible({timeout:25000});
+  await page.locator('#meadow canvas').dispatchEvent('webglcontextlost');
+  await expect(page.locator('.journal')).toHaveCount(0);
+  await page.getByRole('button',{name:'Try again'}).tap();
+  await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:25000});
+  await shortcut(page,'bag');
+  await expect(page.locator('.journal')).toBeVisible();
 });
 
 test('the trail screen opens Movie Theatre without selecting a clip and returns to the same view',async({page})=>{
@@ -801,7 +823,7 @@ test('phone cottage signs, visits and a seventh player stay in sync with an exis
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.setViewportSize({width:320,height:568});
-  await page.goto('/#play');
+  await page.goto('/#home');
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
     stars:24,play:{eggs:[2,0,0]},pets:[{},{kind:9,name:'Nimbus'},{kind:1},{kind:2},{kind:3},{kind:4},{kind:6,away:true,clean:20}]
@@ -914,9 +936,9 @@ test('Cleaning Station applies overnight cleanliness loss on entry without openi
   expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).pets[0].clean,worldKey)).toBe(47);
 });
 
-test('Cleaning Station follows each friend from the trail to Care and back',async({page})=>{
+test('Cleaning Station follows each friend across Backpack shortcuts and reloads',async({page})=>{
   test.setTimeout(120000);
-  await page.goto('/#play');
+  await page.goto('/#home');
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({stars:3,pets:[{clean:12},{}]})),worldKey);
   await page.reload();
@@ -961,11 +983,11 @@ test('Cleaning Station follows each friend from the trail to Care and back',asyn
   await expect(room).toHaveAttribute('data-phase','brush');
   await tap('[data-leave]');
   await expect(title).toHaveText('Cleaning Station');
-  await page.goto('/#play');
-  await page.locator('[data-tab=care]').tap();
-  await page.locator('[data-room=bath]').tap();
-  await page.locator('.bath [data-bath=brush]').tap();
-  await expect(page.locator('.bath .mud')).toHaveCSS('opacity','0');
+  await shortcut(page,'bag');
+  await page.locator('[data-destination=bath]').tap();
+  await expect(room).toHaveAttribute('data-phase','brush');
+  await tap('[data-buttons]');
+  await tap('[data-bath=brush]');
   await page.setViewportSize({width:320,height:568});
   await page.goto('/#world');
   await page.reload();
@@ -986,11 +1008,11 @@ test('Cleaning Station follows each friend from the trail to Care and back',asyn
   await expect(title).toHaveText('Cleaning Station');
   await page.keyboard.press('ArrowRight');
   await expect(title).toHaveText('Rainbow Ridge');
-  await page.goto('/#play');
   await page.reload();
-  await expect(page.locator('[data-pal="0"] svg')).toBeVisible();
-  await expect(page.locator('[data-pal="0"] .mud')).toHaveCount(0);
-  await expect(page.locator('[data-pal="1"] .mud')).toBeVisible();
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  await shortcut(page,'cottages');
+  await expect(page.locator('[data-friend="0"] .mud')).toHaveCount(0);
+  await expect(page.locator('[data-friend="1"] .mud')).toBeVisible();
 });
 
 test('Movie Theatre opens when chosen as the friend leaves the shower',async({page})=>{
@@ -1125,7 +1147,7 @@ test('Feed apple spends orchard fruit and the empty bag survives a reload',async
 
 test('tap a trail friend to inspect and care for just that friend, including on a small phone',async({page})=>{
   test.setTimeout(80000);
-  await page.goto('/#play');
+  await page.goto('/#home');
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({stars:3,village:{bag:{fruit:1}},pets:[
     {food:17,joy:19,clean:31,energy:36},{name:'Peach',food:23,joy:14,clean:55,energy:29}
@@ -1309,7 +1331,8 @@ test('earn and hatch a first egg without leaving the same 3D World',async({page}
   expect(await meal(page)).toMatchObject({egglets:0,ready:0,eggs:[1,0,0]});
 });
 
-for(const [aim,x,y] of [['the pointer',457,284],['Pip’s feet',460,210]]) {
+// Aim at the cap or one grip height above it, below the soap flowers.
+for(const [aim,x,y] of [['the pointer',457,293],['Pip’s feet',459,221]]) {
   test(`dropping with ${aim} on the orchard mushroom starts the ride to Lily Pond`,async({page})=>{
     test.setTimeout(75000);
     await page.goto('/#world');
@@ -1345,7 +1368,7 @@ test('a mushroom ride pays on landing and repeats after the daily wash',async({p
   expect((await meal(page)).egglets).toBe(7);
 });
 
-test('a circular turn pays once, a cancelled turn costs nothing and Care can finish the shell',async({page})=>{
+test('a circular turn pays once, a cancelled turn costs nothing and the Backpack can resume the shell',async({page})=>{
   test.setTimeout(90000);
   const panel=await eggMachine(page,{play:{egglets:23}});
   const wheel=panel.locator('[data-wheel]');
@@ -1375,11 +1398,12 @@ test('a circular turn pays once, a cancelled turn costs nothing and Care can fin
   await panel.locator('[data-nest]').tap();
   await panel.locator('[data-shell]').tap();
   await page.keyboard.press('Escape');
-  await page.goto('/#care');
-  await page.locator('[data-room=eggs]').tap();
-  await expect(page.locator('.careCall')).toContainText('2/3');
-  await page.locator('[data-do=crack]').tap();
-  await expect(page.locator('#petTitle')).toContainText('Pebble hatched');
+  await shortcut(page,'bag');
+  await page.locator('[data-destination=machine]').tap();
+  await expect(panel).toContainText('2/3');
+  await panel.locator('[data-nest]').tap();
+  await panel.locator('[data-shell]').tap();
+  await expect(panel).toContainText('Welcome, Pebble!');
   expect(await meal(page)).toMatchObject({egglets:3,ready:1,cracks:-1,eggs:[1,0,0]});
 });
 
@@ -1537,8 +1561,7 @@ test('a guest can eat, return to the Toilet and flush without using a saved meal
 
 test('Music, the Rainbow Ridge keyboard and the Backpack share one piano',async({page})=>{
   test.setTimeout(90000);
-  await page.goto('/#home');
-  await page.locator('#home [data-launch=music]').tap();
+  await page.goto('/#music');
   await expect(page).toHaveURL(/#music$/);
   const view=page.locator('#meadow');
   const piano=page.locator('#piano');
@@ -1546,7 +1569,8 @@ test('Music, the Rainbow Ridge keyboard and the Backpack share one piano',async(
   await expect(piano).toBeVisible();
   await expect(page.locator('#entertainment')).toBeHidden();
   const supported=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
-  if (supported) await expect(piano).toHaveClass(/projected/,{timeout:25000});
+  test.skip(!supported,'Requires WebGL 2');
+  await expect(piano).toHaveClass(/projected/,{timeout:25000});
   for (const [width,height] of [[320,568],[568,320],[540,390]]) {
     await page.setViewportSize({width,height});
     await expect(keys.first()).toBeInViewport({ratio:1});
@@ -1561,7 +1585,6 @@ test('Music, the Rainbow Ridge keyboard and the Backpack share one piano',async(
   await expect(page).toHaveURL(/#world$/);
   await expect(piano).toBeHidden();
   await expect(piano.locator('#replay')).toHaveText('Play back');
-  if (!supported) return;
   await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
   const canvas=view.locator('canvas');
   await canvas.tap({position:{x:137,y:253}});
@@ -1641,16 +1664,17 @@ test('another tab can save during piano replay and the updated trail opens at Ra
   await page.goto('/#music');
   const supported=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
   const piano=page.locator('#piano');
-  if (supported) await expect(piano).toHaveClass(/projected/,{timeout:25000});
+  test.skip(!supported,'Requires WebGL 2');
+  await expect(piano).toHaveClass(/projected/,{timeout:25000});
   const other=await context.newPage();
-  await other.goto('/#play');
+  await other.goto('/#home');
   await page.bringToFront();
   const canvas=await page.locator('#meadow canvas').elementHandle();
   await piano.evaluate(el=>{
     for(const key of el.querySelectorAll('.key')) key.click();
     el.querySelector('#replay').click();
   });
-  await other.evaluate(()=>document.querySelector('.careButtons [data-care=clean]').click());
+  await saveWash(other);
   await expect(page.locator('#stars')).toContainText('1');
   await expect(page).toHaveURL(/#music$/);
   await expect(piano).toBeVisible();
@@ -1754,6 +1778,21 @@ test('Splash watches Pip read and plays catch without the hints covering their f
   await expect(tips).toHaveCSS('opacity','0');
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(tips).toHaveCSS('opacity','1');
+});
+
+test('a Music lover invites friends to dance on the trail without earning another turn',async({page})=>{
+  test.setTimeout(90000);
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({
+    stars:15,active:3,pets:[{},{},{},{moves:{dance:3}}]
+  })),worldKey);
+  const view=await openAnimatedWorld(page);
+  const progress=()=>page.evaluate(key=>localStorage.getItem(key),worldKey);
+  const before=await progress();
+  await advanceWorld(page,41);
+  const speech=view.locator('.meadowSpeech');
+  await expect(speech).toBeVisible();
+  await expect(speech).toHaveAccessibleName('Sunny says “Dance party!”');
+  expect(await progress()).toBe(before);
 });
 
 test('Skye carries the thought bubble and tap target through a leap',async({page})=>{
