@@ -73,18 +73,18 @@ test('continuous play batches cloud updates and a pause saves the last change',a
   page.on('request', req => {
     if (req.url().endsWith('/api/save')) requests.push(req.method());
   });
-  const wash = () => page.evaluate(() => document.querySelector('.careButtons [data-care=clean]').click());
+  const hug = () => page.evaluate(() => document.querySelector('.careButtons [data-care=joy]').click());
   const saved = () => expect(page.locator('#cloudState')).toHaveText('Cloud saved');
   for (let i=0; i<8; i++) {
     if (i) await page.clock.fastForward(2000);
-    await wash();
+    await hug();
   }
   expect(await page.evaluate(() => JSON.parse(localStorage['furby.world.v4']).pets[0].hugs)).toBe(8);
   expect(requests).toEqual([]);
   await page.clock.fastForward(1000);
   await saved();
   expect(requests).toEqual(['PUT']);
-  await wash();
+  await hug();
   await page.clock.fastForward(3000);
   await saved();
   expect(requests).toEqual(['PUT','PUT']);

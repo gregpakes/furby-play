@@ -1,4 +1,4 @@
-import { careFor, friends, friendshipLevel, meters, refresh, wish } from './progress.js';
+import { canUse, careFor, favouriteSnack, feedFavourite, friends, friendshipLevel, meters, refresh, wish } from './progress.js';
 import { cafe } from './furby.js';
 import { askForShower } from './conversations.js';
 import { showActions } from './action-hints.js';
@@ -14,6 +14,7 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
   const back=get('[data-return]');
   const target=get('.friendTarget');
   const bubble=get('.friendWords');
+  const feed=get('[data-pet-action=feed]');
   const toy=connection.toy;
   const fields=Object.entries(meters);
   get('.friendStats').innerHTML=fields.map(([key,label])=>
@@ -21,10 +22,17 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
        <meter aria-label="${label}" max="100"></meter></div>`).join('');
   get('.friendMoves').innerHTML=moves.map((kind,i)=>
     `<button data-pet-action="${kind}"><span aria-hidden="true">${petReaction(kind).icon}</span>${labels[i]}</button>`).join('');
-  let visitor,index,snack,lifetime,paused=false;
+  let visitor,index,lifetime,paused=false;
   function update() {
+    if(!visitor)return;
     const p=visitor.pet;
-    if(!p)return;
+    if(!p)return hints();
+    const {snack,item}=favouriteSnack(p);
+    const count=state.village.bag[item];
+    const full=!canUse(p,item);
+    feed.disabled=full || !count;
+    feed.querySelector('span').textContent=cafe[snack].icon+' Feed '+cafe[snack].label.toLowerCase();
+    feed.querySelector('small').textContent=(full?'Full · ':count?'Uses 1 · ':'')+count+' '+item+' left';
     get('.friendLevel').textContent='♥ Level '+friendshipLevel(p);
     get('.friendStats').querySelectorAll('meter').forEach((bar,i)=>{
       const value=Math.round(p[fields[i][0]]);
@@ -32,10 +40,14 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
       bar.previousElementSibling.textContent=value+'%';
     });
     root.querySelector('output b').textContent=state.stars;
+    hints(item);
   }
-  function hints() {
-    showActions(get('.friendTip'),connection,'Swipe fast to tickle, slowly to stroke or hold to cuddle.',
-      'Pat the head, tickle the tummy or squeeze a side.'+(visitor.pet?' Press the tongue to feed.':''));
+  function hints(item) {
+    const screen=item && !state.village.bag[item] ?
+      'Tap the '+(item==='juice'?'bottle':'basket')+' in Apple Orchard, then collect the gift.' :
+      'Swipe fast to tickle, slowly to stroke or hold to cuddle.';
+    showActions(get('.friendTip'),connection,screen,
+      'Pat the head, tickle the tummy or squeeze a side.'+(item && !feed.disabled?' Press the tongue to feed.':''));
   }
   function open(friend,i) {
     refresh(state);
@@ -48,14 +60,9 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
     get('h2').textContent=friend.name;
     get('.friendLevel').hidden=get('.friendStats').hidden=get('.friendCare').hidden=!p;
     get('.friendType').textContent=p?friends[p.kind][1]+(p.sick?' · Poorly':''):'Guest · Here to play';
-    if(p) {
-      snack=friends[p.kind][2];
-      get('[data-pet-action=feed]').textContent=cafe[snack].icon+' Feed '+cafe[snack].label.toLowerCase();
-    }
     target.setAttribute('aria-label','Pet '+friend.name);
     bubble.textContent=p?wish(p):'Let’s play!';
     update();
-    hints();
     scene().inspect(target);
     back.focus({preventScroll:true});
   }
@@ -69,13 +76,20 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
       return;
     }
     let message,cue,earned=0;
-    if(kind==='feed' || kind==='nap') {
+    if(kind==='feed') {
       if(!p)return;
-      const feed=kind==='feed';
-      earned=careFor(state,feed?'food':'energy',feed?snack:undefined,visitor.slot);
-      message=feed?'My favourite!':'Zzz…';
-      cue=feed?'apple':'nap';
-      toy.play(feed?snack:'sleepy',signal);
+      const result=feedFavourite(state,visitor.slot);
+      if(!result)return;
+      earned=result.earned;
+      message='My favourite!';
+      cue='apple';
+      toy.play(result.snack,signal);
+    } else if(kind==='nap') {
+      if(!p)return;
+      earned=careFor(state,'energy',undefined,visitor.slot);
+      message='Zzz…';
+      cue='nap';
+      toy.play('sleepy',signal);
     } else {
       const reaction=petReaction(kind);
       message=reaction.text;
@@ -87,7 +101,7 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
       else toy.respond(reaction.voice,signal);
       if(p)careFor(state,'joy',undefined,visitor.slot);
     }
-    if(p){store();update();}
+    if(p){store(kind);update();}
     scene().pet(kind);
     sound.cue(cue,index);
     bubble.textContent=message+(earned?' +'+earned+' ★':'');
@@ -118,8 +132,8 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
     if(kind)react(kind);
   },{signal});
   signal.addEventListener('abort',()=>lifetime?.abort(),{once:true});
-  return {open,close,get active(){return !!visitor;},
-    pause(value){paused=value;if(value)cancel();else if(visitor)hints();},
+  return {open,close,update,get active(){return !!visitor;},
+    pause(value){paused=value;if(value)cancel();else update();},
     touch(parts){
       const kind=petTouch(parts);
       if(kind)react(kind);

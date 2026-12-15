@@ -2,6 +2,13 @@ import { test as base } from '@playwright/test';
 
 export { expect } from '@playwright/test';
 
+export async function emptyBag(page) {
+  await page.addInitScript(()=>{
+    const key='furby.world.v4';
+    if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({village:{bag:{}}}));
+  });
+}
+
 export async function muteSpeakers(context) {
   await context.addInitScript(() => {
     // Keep native playback, events and currentTime, including detached new Audio() players.

@@ -44,6 +44,8 @@ label:nth-child(3) progress::-webkit-progress-value{background:#65c7f7}
 label:nth-child(4) progress::-webkit-progress-value{background:#ffbd51}
 .careButtons { display:grid; grid-template-columns:repeat(4,1fr); gap:10px }
 .careButtons.snacks { grid-template-columns:repeat(3,1fr) }
+#island .careButtons button:disabled,#island .tray button:disabled {opacity:.55;cursor:default;filter:grayscale(1)}
+.careButtons small,.tray small {font-size:13px}
 #island .careButtons button { flex-direction:column; background:#fff1b9; box-shadow:0 4px #f4d072; border-radius:19px; padding:12px 2px; font-size:18px; gap:6px }
 #island .careButtons button:nth-child(2n){background:#cff5ff;box-shadow:0 4px #9cd4f5}
 #island .careButtons button:nth-child(3n){background:#ffdeee;box-shadow:0 4px #fcb3cd}

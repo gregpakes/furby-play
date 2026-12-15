@@ -3,6 +3,11 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section>${supplyIcon('fruit')}
+    <div><h4>What’s in your Backpack?</h4>
+      Open <b>World → Backpack → Inventory</b> to see all six supplies and tap one to find more. Snacks, including tree apples and <b>Food Cannon</b> treats, use Fruit or Juice, while washes use Soap or Shampoo.
+    </div>
+  </section>
   <section><img src="menu/movies.webp" loading="lazy" alt="">
     <div><h4>31 more clips at the Movie Theatre</h4>
       In <b>World → Movie Theatre</b>, choose <b>31 new clips</b> to watch all the new arrivals.
