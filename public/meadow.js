@@ -16,6 +16,7 @@ import { friendPanel } from './meadow-friend.js';
 import { meadowEggs, hatcheryArt } from './meadow-eggs.js';
 import { meadowToilet } from './meadow-toilet.js';
 import { showActions } from './action-hints.js';
+import { rendererUrl } from './meadow-url.js';
 
 // Only advertise gestures the trail handles. Selecting a landmark opens
 // its own step-by-step instructions instead of reusing trail shortcuts.
@@ -967,9 +968,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   // Give the loading screen a paint before synchronous WebGL setup, even
   // when the module is cached. Start the download in parallel.
   const painted=new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  // Change the version when the interface between World and the cached
-  // renderer changes. Version 18 supports shared activities and tracks the bedroom visitor.
-  Promise.all([import('./meadow.min.js?v=18'),painted]).then(([{start}])=>{
+  Promise.all([import(rendererUrl),painted]).then(([{start}])=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
       startAtPiano:startAt==='piano',atPiano,openPiano,fitKeys,
