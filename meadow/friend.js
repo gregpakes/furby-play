@@ -134,14 +134,15 @@ export function friend(scene,shapes,look) {
     return ears[side===1?1:0].localToWorld(out.copy(grip));
   }
   const perform=routine(root,shapes,look.identity);
-  function pose(p,quiet,attention,active,reaction,member) {
+  function pose(p,quiet,attention,active,reaction,member,shared) {
     const t=quiet?0:p.time, walk=!p.offer && p.action==='walking', held=p.action==='held';
     const flying=p.action==='flying' || p.action==='sliding';
     const step=walk?Math.sin(p.stride):0;
     // Only the outdoor pass supplies a trail member. Activities and direct
     // interactions always own the whole pose, even during a camera blend.
     const free=member && !quiet && !p.offer && !reaction && !p.wet && !p.seated && !p.bathing;
-    const act=perform(free && p.action==='idle'?member.routine:0);
+    const available=free && p.action==='idle';
+    const act=perform(available?member.routine:0) || (available && shared);
     const motion=act || (free && walk && member.destination==='wander'?gait(look.identity,step):null);
     const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46)+(motion?.bounce??0);
     const bob=(walk?Math.abs(step)*.095:0)+jump;

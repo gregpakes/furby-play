@@ -1539,34 +1539,57 @@ test('a resident Splash keeps the lifeguard spot after a rename',async({page})=>
   await expect(view.locator('.friendPanel h2')).toHaveText('Sandy');
 });
 
-test('Skye carries the thought bubble and tap target through a leap',async({page})=>{
-  test.setTimeout(90000);
+// Keep animation time deterministic even when software WebGL takes
+// longer than a frame. Hold the clock steady between assertions.
+async function openAnimatedWorld(page) {
   await page.setViewportSize({width:960,height:600});
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.addInitScript(key=>{
-    localStorage.setItem(key,JSON.stringify({
-      play:{eggs:[4,4,4]},active:1,pets:[{kind:0},{kind:17,food:20}]
-    }));
-    // Advance the trail in fixed steps and hold at the top of the first
-    // leap, even when software WebGL takes longer than a frame.
+  await page.addInitScript(()=>{
     const raf=requestAnimationFrame;
     window.trailTime=1000;
     window.requestAnimationFrame=cb=>raf(()=>cb(window.trailTime));
-  },worldKey);
+  });
   await page.goto('/#world');
   test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
   const view=page.locator('#meadow');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
-  const thought=view.getByRole('img',{name:/Skye/});
-  await expect(thought).toBeVisible();
-  const before=await thought.boundingBox();
-  await page.evaluate(async()=>{
+  return view;
+}
+
+async function advanceWorld(page,frames) {
+  await page.evaluate(async frames=>{
     await new Promise(requestAnimationFrame);
-    for(let i=0;i<19;i++){
+    for(let i=0;i<frames;i++){
       window.trailTime+=100;
       await new Promise(requestAnimationFrame);
     }
-  });
+  },frames);
+}
+
+test('Splash watches Pip read and stops chatting when motion is reduced',async({page})=>{
+  test.setTimeout(90000);
+  const view=await openAnimatedWorld(page);
+  await advanceWorld(page,20);
+  const speech=view.locator('.meadowSpeech');
+  await expect(speech).toBeVisible();
+  await expect(speech).toHaveText('Read it aloud!');
+  await expect(speech).toHaveAccessibleName('Splash says “Read it aloud!”');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(speech).toBeHidden();
+});
+
+test('Skye carries the thought bubble and tap target through a leap',async({page})=>{
+  test.setTimeout(90000);
+  await page.addInitScript(key=>{
+    localStorage.setItem(key,JSON.stringify({
+      play:{eggs:[4,4,4]},active:1,pets:[{kind:0},{kind:17,food:20}]
+    }));
+  },worldKey);
+  const view=await openAnimatedWorld(page);
+  const thought=view.getByRole('img',{name:/Skye/});
+  await expect(thought).toBeVisible();
+  const before=await thought.boundingBox();
+  await advanceWorld(page,19);
   const peak=await thought.boundingBox();
   expect(before.y-peak.y).toBeGreaterThan(15);
   // The raised antenna is above the standing tap circle.

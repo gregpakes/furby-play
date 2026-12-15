@@ -12,6 +12,7 @@ import { rainbowPiano } from './piano.js';
 import { theatre } from './theatre.js';
 import { rainbow } from './rainbow.js';
 import { company } from './company.js';
+import { together } from './together.js';
 import { snacks } from './snacks.js';
 import { foodCannon } from './cannon.js';
 import { library } from './library.js';
@@ -36,6 +37,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
   const sparkles=flightTrail(scene,camera);
   const kit=shapes();
   const group=company(cast.length,event);
+  const playPair=together(scene,kit);
   const {members,step,gather}=group;
   const ridge=rainbow(members,(kind,index)=>{
     if(kind==='landing') {
@@ -680,7 +682,10 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
       (Math.abs(cam-ridgeX)<4 || ridge.party || ridge.riding);
     ridge.step(dt,atRidge,reduced.matches,gesture || reaction || food.busy || travelling());
     // Substeps keep collisions stable when a frame runs late.
-    for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches);
+    const busy=!!(reaction || gesture?.drag || food.busy || travelling() || visits.target || visits.fishing.active);
+    for(let left=dt;left>0 && !inRoom();left-=1/120)step(Math.min(left,1/120),reduced.matches,busy);
+    if(inRoom() || reduced.matches || busy)group.separate();
+    const shared=playPair(group.pair,members,cast);
     if (follow) {
       velocity=0;
       aim=followAim(aim,p.x,w/scale(),members[current].destination);
@@ -711,6 +716,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     const night=stage.update(camera,dt,reading || reduced.matches);
     if (reading) {
       for (const actor of actors) actor.visible=false;
+      placeThoughts([],w,h,cast);
       shelves.read(camera);
       renderer.render(scene,camera);
       return;
@@ -767,7 +773,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
         if(pose.action==='sliding' && !reduced.matches)
           places.sparkle(projected.set(pose.x,pose.y+.23,trail(pose.x)+pose.d));
         actors[i].pose(pose,reduced.matches,p.look || reduced.matches?0:interest,i===current,
-          i===current?reaction:null,inRoom()?null:members[i]);
+          i===current?reaction:null,inRoom()?null:members[i],shared?.poses[i]);
       }
     }
     if (departure) {
@@ -788,13 +794,13 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
     if (indoors) fx.visible=false;
     // Anchor above the antenna in screen pixels, clear of ears and dragged fruit.
     for (const [i,{p}] of members.entries()) {
-      const show=!indoors && cast[i].pet && !p.offer && (p.action==='idle' || p.action==='walking');
+      const show=!indoors && !p.offer && (p.action==='idle' || p.action==='walking');
       const centre=show && actors[i].centre;
       const point=centre && project(centre.x,centre.y+1.23,centre.z);
       anchors[i]=point && point.x>=0 && point.x<=w && point.y>=0 && point.y<=h ? point : null;
     }
     anchors.length=members.length;
-    placeThoughts(anchors,w,h,cast);
+    placeThoughts(anchors,w,h,cast,shared?.speech);
     renderer.render(scene,camera);
   }
   const observer=new ResizeObserver(()=>{dirty=sizeDirty=true;});
@@ -821,6 +827,8 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
         members[i].walk(cam-2.65,.55,'errand');
       }
       for(const actor of actors)actor.visible=false;
+      group.separate();
+      playPair(null);
       course.start(id,actors[i]);
     },
     gamePoint(q){return course.point(q,w,h);},

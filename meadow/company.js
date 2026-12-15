@@ -1,4 +1,4 @@
-import { bounds, clamp, playground, trail, theatreX, pond, groveX, doorstep } from './trail.js';
+import { bounds, clamp, playground, routineDuration, trail, theatreX, pond, groveX, doorstep } from './trail.js';
 
 // Positions are anchored to the path. The camera never enters the simulation.
 const starts=[[0,.55,-.42],[-2.04,.93,.82],[1.92,.08,-.87],[theatreX,.72,.48],[groveX,.94,-.71],[pond+.85,.28,-.64]];
@@ -26,6 +26,7 @@ export function company(size,emit,random=Math.random) {
   // Keep positions and unfinished actions attached to their original friends.
   // Snacks also hold this array, so replace its contents in place.
   function regroup(order,door,quiet,arrival) {
+    separate();
     // A returning friend or a new guest may inherit an occupied starting slot.
     // Reserve all retained positions first, regardless of the new cast order.
     const next=order.map((old,i)=>i===0 && arrival!==undefined ? undefined : members[old]);
@@ -55,6 +56,8 @@ export function company(size,emit,random=Math.random) {
     }
   }
   function gather(x,leader) {
+    separate();
+    nextGame=1.35;
     // Put the caller in the middle unless the group is at the end of the
     // trail. Sort the rest by position so they cross as little as possible.
     const size=members.length, gap=spacing;
@@ -67,12 +70,60 @@ export function company(size,emit,random=Math.random) {
       m.walk(left+i*gap,distance?.38-distance*.21:.78,distance?'join':'call');
     });
   }
+  // One pair at a time. Rotate who invites, then choose an idle neighbour
+  // close enough to face across the path without standing on top of them.
+  const games=['catch','chat','dance'];
+  let pair,turn=0,game=0,nextGame=3.2,nextAudience=0;
+  function separate() {
+    if(pair)pair.done=true;
+    pair=null;
+  }
+  function partner(i) {
+    const p=members[i].p;
+    let nearest=-1,best=4.3;
+    for(let j=0;j<members.length;j++){
+      const other=members[j],q=other.p;
+      if(i===j || other.cheer || !other.available() || Math.abs(p.x-q.x)<1.56)continue;
+      const distance=Math.hypot(p.x-q.x,depth(p)-depth(q));
+      if(distance<best){nearest=j;best=distance;}
+    }
+    return nearest;
+  }
+  function startPair(kind,a,b) {
+    const first=members[a],second=members[b];
+    const duration=kind==='watch'?routineDuration:kind==='chat'?3.8:3.6;
+    pair={kind,a,b,round:Math.floor(game/games.length),age:0,duration};
+    first.join(pair,kind==='watch'?null:second.p);
+    second.join(pair,first.p);
+    first.clock=second.clock=pair.duration+.8;
+    nextAudience=pair.duration+3;
+  }
+  function playTogether(dt) {
+    nextGame-=dt;
+    nextAudience-=dt;
+    if(pair && (pair.done || (pair.age+=dt)>=pair.duration))separate();
+    if(pair || nextGame>0)return;
+    for(let offset=0;offset<members.length;offset++){
+      const a=(turn+offset)%members.length;
+      if(members[a].cheer || !members[a].available())continue;
+      const b=partner(a);
+      if(b===-1)continue;
+      startPair(games[game%games.length],a,b);
+      game++;
+      turn=(a+1)%members.length;
+      nextGame=9.5+1.5*Math.sin(members[a].p.time);
+      break;
+    }
+  }
+
   // Stagger the cast so that everyone gets a turn, even after a group
   // call. Don't use the movement RNG to choose animation timing.
   let gapUntilNext=0;
-  function step(dt,quiet) {
+  function step(dt,quiet,busy=false) {
     gapUntilNext-=dt;
+    if(quiet || busy)separate();
     for (const m of members) m.step(dt,quiet);
+    if(!quiet && !busy)playTogether(dt);
     for (const m of members) {
       const p=m.p;
       if(!quiet)m.due-=dt;
@@ -100,10 +151,16 @@ export function company(size,emit,random=Math.random) {
         const sign=p.x>=q.x?1:-1;
         const target=q.x+sign*2.98;
         m.walk(bounds(target)===target?target:q.x-sign*1.82,.85,'aside');
+      } else if (m.paired) {
+        continue;
       } else if (!quiet && !m.cheer && m.due<=0 && gapUntilNext<=0 && m.perform()) {
         gapUntilNext=1.4;
         m.due=10.5+2.4*Math.sin(p.time);
         m.clock=3.3;
+        if(!busy && !pair && nextAudience<=0 && nextGame>0){
+          const a=members.indexOf(m),b=partner(a);
+          if(b!==-1)startPair('watch',a,b);
+        }
       } else if (near && !quiet && !m.routine && m.clock<=0 && p.look===0) {
         const q=near.p;
         m.clock=1.15+random()*1.9;
@@ -115,5 +172,5 @@ export function company(size,emit,random=Math.random) {
       }
     }
   }
-  return {members,step,gather,regroup};
+  return {members,step,gather,regroup,separate,get pair(){return pair?.done?null:pair;}};
 }

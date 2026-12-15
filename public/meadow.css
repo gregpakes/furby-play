@@ -44,7 +44,19 @@
   transform:translateX(calc(var(--tail)*.4));background:white;border-radius:50%;box-shadow:0 .08em .1em #41245666
 }
 .meadowThought::after {top:132%;left:52%;width:.2em;height:.2em;transform:translateX(calc(var(--tail)*.85))}
-#meadow:not([data-ready]) .meadowThought,#meadow.meadowClear .meadowThought {display:none}
+.meadowSpeech {
+  position:absolute;left:0;top:0;pointer-events:none;background:#fffdf4;color:#352050;
+  font:600 clamp(14px,2.65vmin,19px)/1.15 Fredoka,sans-serif;text-align:center;
+  max-width:clamp(150px,36vw,232px);width:max-content;padding:.33em .78em;
+  border:3px solid var(--speaker);border-radius:1.3em;box-shadow:0 3px #341a6038
+}
+.meadowSpeech::after {
+  content:'';position:absolute;left:clamp(16px,50% + var(--tail),100% - 16px);bottom:-8px;
+  width:12px;height:12px;background:#fffdf4;transform:translateX(-50%) rotate(45deg);
+  border:solid var(--speaker);border-width:0 3px 3px 0
+}
+#meadow:not([data-ready]) :is(.meadowThought,.meadowSpeech),
+#meadow.meadowClear :is(.meadowThought,.meadowSpeech) {display:none}
 #meadow button,#meadow output,.meadowRoute {display:flex;align-items:center;justify-content:center;
   background:var(--purple);color:white;border:3px solid white;font:inherit;border-radius:50px;box-shadow:var(--shade);
   padding:0;min-width:44px;min-height:44px;pointer-events:auto}

@@ -34,8 +34,13 @@ export function spreadThoughts(row,width,size) {
 export function thoughtBubbles(root) {
   const bar=root.querySelector('.meadowBar');
   const bubbles=[],visible=[];
+  const chat=document.createElement('span');
+  chat.className='meadowSpeech';
+  chat.setAttribute('role','img');
+  chat.hidden=true;
+  root.insertBefore(chat,bar);
   let size;
-  return (anchors,width,height,cast)=>{
+  return (anchors,width,height,cast,speech)=>{
     visible.length=0;
     for (let i=0;i<Math.max(anchors.length,bubbles.length);i++) {
       const point=anchors[i],pet=cast[i]?.pet;
@@ -61,13 +66,38 @@ export function thoughtBubbles(root) {
       }
       visible.push({bubble,x:Math.round(point.x),y:Math.round(point.y)});
     }
-    if (!visible.length) return;
+    // Never put chatter in place of a care request or show half of an
+    // exchange after the other friend has left the frame.
+    const point=speech && anchors[speech.speaker];
+    const speaker=point && cast[speech.speaker];
+    const show=point && anchors[speech.listener] && !(speaker.pet && need(speaker.pet));
+    if(!show && !chat.hidden)chat.hidden=true;
+    if (!visible.length && !show) return;
     const font=Math.round(Math.max(18,Math.min(30,.037*Math.min(width,height))));
     if (font!==size) {
       size=font;
       root.style.setProperty('--thought-size',size+'px');
     }
     spreadThoughts(visible,width,size);
+    if(show){
+      const label=speaker.name+' says “'+speech.line+'”';
+      if(chat.hidden || chat.getAttribute('aria-label')!==label){
+        chat.textContent=speech.line;
+        chat.setAttribute('aria-label',label);
+        chat.style.setProperty('--speaker',speaker.accent);
+      }
+      // Reserve room for the longest line without measuring layout each frame.
+      const margin=Math.min(width/2,Math.min(122,Math.max(80,.18*width)));
+      const x=Math.round(Math.max(margin,Math.min(width-margin,point.x)));
+      let y=Math.round(point.y)-12;
+      for(const other of visible){
+        if(Math.abs(x-other.centre)<margin+size && Math.abs(y-other.y)<3*size)
+          y=Math.min(y,other.y-3*size);
+      }
+      if(chat.hidden!==(y<96))chat.hidden=y<96;
+      chat.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-100%)';
+      chat.style.setProperty('--tail',Math.round(point.x-x)+'px');
+    }
     for (const {bubble,x,y,centre} of visible) {
       bubble.style.transform=`translate(${centre}px,${y}px) translate(-50%,-100%)`;
       bubble.style.setProperty('--tail',(x-centre)+'px');

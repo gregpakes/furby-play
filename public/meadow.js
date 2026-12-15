@@ -772,8 +772,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   // when the module is cached. Start the download in parallel.
   const painted=new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   // Change the version when the interface between World and the cached
-  // renderer changes. Version 14 adds outfits and personality routines to the cast.
-  Promise.all([import('./meadow.min.js?v=14'),painted]).then(([{start}])=>{
+  // renderer changes. Version 15 adds speech for pairs of Furblings.
+  Promise.all([import('./meadow.min.js?v=15'),painted]).then(([{start}])=>{
     if (signal.aborted) return;
     scene=start(canvas,cast,{
       startAtPiano:startAt==='piano',atPiano,openPiano,fitKeys,

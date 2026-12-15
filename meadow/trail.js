@@ -103,6 +103,8 @@ export const inPond=(x,d)=>shore(x,trail(x)+d)<1.24 && pathFloor(x,d)<water;
 const floor=(x,d)=>inPond(x,d)?water-.22:pathFloor(x,d);
 const springAt=(x,d)=>caps.find(cx=>Math.hypot(cx-x,d+.35)<.76);
 
+export const routineDuration=2.65;
+
 // Decisions and physics never depend on rendering speed or camera position.
 export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}={}) {
   const p={x,d,y:floor(x,d),vx:0,vy:0,yaw,roll:0,
@@ -111,15 +113,30 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
   let returnTo=null, wandering=false, lastCap, leftCap=false, waterTime=0;
   // A routine can borrow a little more idle time, never a pending return
   // trip or an action requested by the player. Animation time stays local.
-  const duration=2.65;
   let remaining=0;
-  function stopRoutine() { remaining=0; }
+  let pairing;
+  // A walk, pickup, snack or sensor response cancels both halves of a
+  // shared action. Leave the other friend's independent trick intact.
+  function stopRoutine() {
+    remaining=0;
+    if(pairing)pairing.done=true;
+  }
+  function available() {
+    return !remaining && !pairing && p.action==='idle' && returnTo===null && !p.offer &&
+      !p.wet && !p.look && !p.hop && !p.delighted && p.squash<=.02;
+  }
+  function join(pair,other) {
+    pairing=pair;
+    if(other) {
+      const dz=trail(other.x)+other.d-trail(p.x)-p.d;
+      facing=Math.atan2(other.x-p.x,Math.max(1.05,dz));
+    }
+  }
   function perform() {
-    if (remaining || p.action!=='idle' || returnTo!==null || p.offer || p.wet ||
-        p.look || p.hop || p.delighted || p.squash>.02) return false;
+    if(!available())return false;
     facing=0;
-    remaining=duration;
-    wait=Math.max(wait,duration+.25);
+    remaining=routineDuration;
+    wait=Math.max(wait,routineDuration+.25);
     return true;
   }
   function rest() {
@@ -279,7 +296,9 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
   }
   function step(dt,quiet=false) {
     p.time+=dt;
-    remaining=quiet || p.offer?0:Math.max(0,remaining-dt);
+    if(quiet || p.offer)stopRoutine();
+    if(pairing?.done)pairing=null;
+    remaining=Math.max(0,remaining-dt);
     p.hop=p.action==='idle'?Math.max(0,p.hop-dt):0;
     p.squash*=Math.exp(-11*dt);
     p.delighted=Math.max(0,p.delighted-dt);
@@ -394,7 +413,7 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
           done?.();
           if (kind==='call' || kind==='join') {p.look=1.2; facing=0;}
         }
-      } else if ((wait-=dt)<=0 && !quiet) {
+      } else if ((wait-=dt)<=0 && !quiet && !pairing) {
         if (returnTo!==null) walk(returnTo,p.wet?3.35:1.52,'return');
         else walk(bounds(home+(random()-.5)*3.6),-3.9+random()*6.52,'wander');
       } else if (p.action==='eating' && wait<.1 && (quiet || returnTo===null)) rest();
@@ -414,7 +433,8 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0}
     const turn=facing-p.yaw;
     p.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7.5));
   }
-  return {p,step,greet,feed,walk,settle,poseAtRidge,finishPose,journey,cancelJourney,hold,launch,notice,perform,stopRoutine,
-    get routine(){return remaining?1-remaining/duration:0;},
+  return {p,step,greet,feed,walk,settle,poseAtRidge,finishPose,journey,cancelJourney,hold,launch,notice,perform,stopRoutine,available,join,
+    get paired(){return !!pairing && !pairing.done;},
+    get routine(){return remaining?1-remaining/routineDuration:0;},
     get destination(){return goal?.kind;}};
 }

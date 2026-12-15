@@ -68,6 +68,8 @@ Open **World** and swipe sideways to explore eleven places from Windmill Hill to
 
 All 24 Furblings have [distinct coats, crests and outfits](docs/furbling-looks.md). Nest siblings share an ear shape and a small gold star above their eyes. Tap a Furbling in **World** to find out who’s a baker, a magician or a lifeguard.
 
+Use **Call** to bring friends together, then give them a moment. Nearby Furblings play catch, copy each other’s dance moves and chat in speech bubbles. Watch who asks Pip to read aloud!
+
 Watch them between walks, too. Honey flips a pancake, Saffron spins and bows, and Pip sneaks in a page of reading. [Spot all 24 routines](docs/furbling-looks.md#what-to-watch-for-in-world) with motion enabled. You can pick up or feed a Furbling at any time during a routine.
 
 Each cottage has a family sign showing how many Furblings are at home. Look for the lit window when someone is resting inside. Tap the cottage or its sign to meet the family. Choose **Walk up the hill** to visit the door while still playing, then wait for your Furbling to walk back or tap the grass to bring them back sooner.

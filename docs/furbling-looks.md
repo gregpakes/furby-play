@@ -82,4 +82,6 @@ During a pause on the trail, each Furbling can perform a short [3D animation](..
 | Snow | Conducts with a baton | Ash | Startles when a spinning gear starts smoking |
 | Peach | Paints a colourful arch | Splash | Scans the water and signals with a whistle |
 
+With a neighbour nearby, a solo trick can get a [reaction](../meadow/together.js). A friend might shush everyone when Mochi falls asleep or ask Honey to save them a pancake. Pairs also play catch, dance in imitation of each other and chat about what to play. Pip suggests story time and Peach wants to paint a rainbow.
+
 The routines give way to play and care. They earn no rewards, make no sound and stay off with reduced motion enabled.

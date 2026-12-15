@@ -3,6 +3,11 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section>${petArt(0)}
+    <div><h4>Furblings play together</h4>
+      Use <b>Call</b> in <b>World</b> to gather your Furblings, then watch them toss a ball, chat and copy each other’s dance moves. See who asks Pip to read aloud!
+    </div>
+  </section>
   <section>${petArt(17)}
     <div><h4>Catch Skye mid-leap</h4>
       In <b>World</b>, taps and thought bubbles now follow your Furbling’s jumps. When your own Splash is playing, look for Ripple in pink spots as a guest!
