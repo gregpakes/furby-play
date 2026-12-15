@@ -3,6 +3,12 @@ import { landmark, supplyIcon } from './landmarks.js';
 
 export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
+  <section><img src="menu/movies.webp" loading="lazy" alt="">
+    <div><h4>31 more clips at the Movie Theatre</h4>
+      In <b>World → Movie Theatre</b>, choose <b>31 new clips</b> to watch all the new arrivals.
+      A <b>♪</b> marks clips your connected Furby can join in with, and <b>Video only</b> plays without toy reactions.
+    </div>
+  </section>
   <section>${petArt(0)}
     <div><h4>Sleep soundly</h4>
       In <b>World</b>, choose <b>Go to bed</b> and switch to another Furbling while your sleepy friend walks home. Quilts are easier to tap on small screens, and sleeping friends keep their places and snooze through taps on the scenery.

@@ -343,7 +343,7 @@ Use the video controls to pause or rewind. If Safari waits for a second tap, pre
 
 The first list shows each video once. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. Tapping a picture downloads only that video (about 4–15 MB). An internet connection is required.
 
-You can watch all 35 clips in **Video only** mode. With Furby connected, **♪** marks installed packs and the clips Furby can join. You can pick a clip during the check. Playback waits for the result.
+Choose **All 66 clips** for the full library or **31 new clips** for the recovered videos. You can watch every clip without a toy. With Furby connected, **♪** marks installed packs and the clips Furby can join. Of the 31 new clips, eight have reliable reaction timings. The **Video only · 23 clips** list collects the rest. These play without waiting for a pack check or sending reactions.
 
 Browsing only filters the videos. When you play a marked clip, the theatre keeps the current pack if it matches. If the clip needs a different stored pack, choose **Switch & play** to activate it or **Cancel** to keep the current one. The selected pack stays active afterwards. For shared clips, the theatre prefers the pack you’re browsing if the active one doesn’t match. An unmarked clip plays without reactions. Playing a clip never downloads a pack to the toy.
 
@@ -410,7 +410,7 @@ Checking is read-only. No pack information goes to cloud saves. See [how the che
 
 #### Movie pack library
 
-Open **World → Movie Theatre → Furby packs** or connect Furby and open **Settings → Inside Furby → Movie pack library**. Search the 38 English packs by title or ID. **With video** shows the 11 packs with synchronised movies. **Reactions only** shows the other 27, including TU002560 with three mapped titles. After connecting, **On Furby** shows verified copies and **Can send** shows packs that fit.
+Open **World → Movie Theatre → Furby packs** or connect Furby and open **Settings → Inside Furby → Movie pack library**. Search the 38 English packs by title or ID. **With video** shows 15 packs covering 43 distinct clips. Three of those packs list some titles under **Reactions only** because their timings disagree across catalogues. The **Reactions only** filter shows the other 23 packs, where all reactions are manual. After connecting, **On Furby** shows verified copies and **Can send** shows packs that fit.
 
 Furby chooses a free slot. There are two large slots (2 MB), six medium (1 MB) and six small (0.5 MB). TU002560 needs a large slot. Ten packs fit even the small slots. The rest need a medium or large slot. Incomplete copies and other files take up space too.
 

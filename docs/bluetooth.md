@@ -26,13 +26,15 @@ Playback requires a complete scan and exactly one active, filled slot with a mat
 
 ### Movie Theatre
 
-Opening the theatre requests the same slot scan on a connected toy. All 38 packs with known reaction mappings support numbered buttons. Only the 11 packs in the table below have verified video timing. A generated copy must match exactly one of the 38 downloadable packs by size and Adler-32. Switching to another Bluetooth session clears this permission and requires a fresh scan. The activity suppresses garden actions and conversation prompts.
+Opening the theatre requests the same slot scan on a connected toy. All 38 packs with known reaction mappings support numbered buttons. The 15 packs below have usable timings for 43 distinct clips. The other 23 videos play without toy commands. A generated copy must match exactly one of the 38 downloadable packs by size and Adler-32. Switching to another Bluetooth session clears this permission and requires a fresh scan. The activity suppresses garden actions and conversation prompts.
 
 Browsing does not change the toy. After the selected video downloads, playback keeps a matching active pack. Otherwise it prefers a verified stored copy from the selected shelf, then the first stored match in catalogue order. It asks for **Switch & play** before activating a stored pack, waits for verification and leaves that pack active. A missing track plays video only. A failed switch stops the selection. Reconnection during playback can rejoin a matching active track without initiating another switch.
 
-The [movie library](../public/movie-library.js) includes English packs with consistent cue timings and the same end marker across the [archived catalogues](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/tree/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc). The active pack determines the sub-index and timing for each file. For example, Cake by the Ocean starts with sub-index 1 at 0.23 seconds on TU011010 and sub-index 4 at 0.48 seconds on TU010950. The menu selection has no effect on this mapping.
+The [movie library](../public/movie-library.js) matches each English pack and clip separately using the [archived catalogues](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/tree/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc). The active pack determines the sub-index and timing for each file. For example, Cake by the Ocean starts with sub-index 1 at 0.23 seconds on TU011010 and sub-index 4 at 0.48 seconds on TU010950. The menu selection has no effect on this mapping.
 
-| Active pack | Clips in sub-index order |
+The recovered timings come from `dlc17`, `dlc18`, `dlc18_`, `dlc19`, `dlc28`, `dlc29` and `toydlcweek005`. For TU013390 the three listed tracks agree in both timing catalogues and the MP4 sizes match `dlc28`. Later catalogues (`dlc31`–`dlc52`) reuse event sequences across different titles. Where timings conflict, the title remains available for manual reactions. Skipping a title on the video shelf preserves the original pack index of every following title.
+
+| Active pack | Synchronised clips in sub-index order |
 | --- | --- |
 | TU011010 | Grandma Drummer · Cake by the Ocean · Just Like Fire · Cat Plays Soccer Goalie · Party Rock |
 | TU010950 | Dog Steals · The Sign · I Know What You Did · Grandma Drummer · Cake by the Ocean |
@@ -45,8 +47,12 @@ The [movie library](../public/movie-library.js) includes English packs with cons
 | TU012750 | Bulldog Cowboy · U Can’t Touch This · Jingle Bell Rock · Lumberjack · Down |
 | TU012760 | Lumberjack · Jingle Bell Rock · Best Time Ever · Corgi Hop · Still Into You |
 | TU022140 | Best Song · Gorilla · Cat Sing · Superfurb · Dog Hand |
+| TU011090 | Cat Plays Soccer Goalie · We Don’t Talk Anymore · Boy Weightlifter · Make Some Noise |
+| TU011100 | Boy Weightlifter · Pommel Mushroom |
+| TU013390 | Jump · Gangnam Style · MLP Valentine |
+| TU002560 | Nunchucks · Cat Takes Bath · My House |
 
-The [player](../public/cinema.js) requests only the selected MP4 from the pinned archive with SHA-256 integrity metadata and plays a local blob. The download and pack check can run together. Playback waits for any pending check so the opening cue can fire. Animation frames and media `timeupdate` events share one position in the active pack’s cue list. After a reconnect, a new scan must verify a matching track before the toy can join at the next cue. Pausing, seeking or leaving cancels pending reactions. Jumping ahead skips missed cues. The final catalogue entry for each video has time 99.9 and waits for completion. We interpret this as an end reaction and send it once on the media ended event. This interpretation and the audible timing still need a physical toy check.
+The [player](../public/cinema.js) requests only the selected MP4 from the pinned archive with SHA-256 integrity metadata and plays a local blob. The download and pack check can run together. Clips with a reaction track wait for any pending check so the opening cue can fire. Video-only clips start as soon as the download finishes. Animation frames and media `timeupdate` events share one position in the active pack’s cue list. After a reconnect, a new scan must verify a matching track before the toy can join at the next cue. Pausing, seeking or leaving cancels pending reactions. Jumping ahead skips missed cues. The final event has `waitForEnd` set and a time of 99.9, or 0 on TU002560. We send it once on the media `ended` event. My House also has a separate opening cue at zero. This interpretation and the audible timing still need a physical toy check.
 
 Example timings for TU011010 from [dlc16](https://github.com/Furby-ReConnect/Furby-Connect-World-CDN/blob/524043ed2bd3be3f65a40a2b8373491ea4afc4df/output/live/dlc/dlc16#L845)
 

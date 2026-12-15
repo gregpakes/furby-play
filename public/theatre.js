@@ -89,7 +89,9 @@ export function theatre(connection,sync) {
       start.textContent = 'Activate pack';
     }
     const change = inventory.id ? ' '+inventory.id+' stays stored but becomes inactive.' : '';
-    const playback = programmes.has(id) ? '' : ' Play numbered reactions on Furby. This pack has no synced video.';
+    const films = programmes.get(id);
+    const playback = !films ? ' Play numbered reactions on Furby. This pack has no synced video.' :
+      films.length < titlesFor(id).length ? ' Furby joins in for '+films.map(f=>f.title).join(', ')+'.' : '';
     plan.querySelector('p').textContent = (upload
       ? 'We’ll download the pack from media.furby-play.com ('+Math.ceil(bytes/1000)+' kB), send it to a free slot on Furby and check it before activation. This takes several minutes.'
       : 'Check the saved pack and activate it without downloading again. If the audio stays the same, restart Furby.')+change+playback;
@@ -135,8 +137,11 @@ export function theatre(connection,sync) {
   }
 
   function showCard(item) {
-    const names = titlesFor(item.id);
     const video = programmes.get(item.id);
+    const names = titlesFor(item.id);
+    const synced = video?.map(movie=>movie.title);
+    const partial = video && video.length<names.length;
+    const featured = synced?.[0] || names[0];
     const card = document.createElement('article');
     card.dataset.pack = item.id;
     card.dataset.group = item.kind==='upload' ? 'upload' : item.index!==undefined ? 'installed' : '';
@@ -145,7 +150,7 @@ export function theatre(connection,sync) {
     art.setAttribute('aria-hidden','true');
     art.innerHTML = '<use href="posters.svg#'+(video?.[0].file || 'reaction')+'"/>';
     const heading = document.createElement('h3');
-    heading.textContent = fromMovies ? names[0] : item.id;
+    heading.textContent = fromMovies ? featured : item.id;
     const detail = document.createElement('small');
     detail.textContent = fromMovies
       ? [item.status,item.id,Math.ceil(item.bytes/1000)+' kB'].filter(Boolean).join(' · ')
@@ -153,12 +158,17 @@ export function theatre(connection,sync) {
     const titles = document.createElement('p');
     const type = document.createElement('b');
     type.textContent = video ? 'With video' : 'Reactions only';
-    titles.append(type,' · '+names.slice(fromMovies?1:0).join(' · '));
+    titles.append(type,' · '+(synced || names).slice(fromMovies && !partial?1:0).join(' · '));
+    if (partial) {
+      const manual = document.createElement('b');
+      manual.textContent = 'Reactions only';
+      titles.append(document.createElement('br'),manual,' · '+names.filter(name=>!synced.includes(name)).join(' · '));
+    }
     card.append(art,heading,detail,titles);
     if (item.kind) {
       const action = document.createElement('button');
       action.textContent = item.kind==='upload' ? (fromMovies?'Send to Furby':'Download') : 'Activate';
-      action.setAttribute('aria-label',action.textContent+' '+(fromMovies?names[0]+' ':'')+item.id);
+      action.setAttribute('aria-label',action.textContent+' '+(fromMovies?featured+' ':'')+item.id);
       action.onclick = ()=>confirmPlan(item,action);
       card.append(action);
     } else if (item.status==='Active') {
