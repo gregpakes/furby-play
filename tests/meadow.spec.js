@@ -30,7 +30,7 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   const view=page.locator('#meadow');
   if (supported) {
     await expect(view).toHaveAttribute('data-ready','true',{timeout:12000});
-    await expect(view.locator('button:visible:not([data-cottage])')).toHaveCount(4);
+    await expect(view.locator('button:visible:not([data-cottage])')).toHaveCount(5);
     await expect(view.locator('[data-meadow=machine]')).toHaveText('0 Egglets');
     const picker=view.locator('.meadowPick');
     await expect(picker).toHaveText('Pip');
@@ -81,6 +81,44 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   await expect(enter).toBeVisible();
   if (supported) await expect(page.locator('#stars')).toContainText('1');
   expect(errors).toEqual([]);
+});
+
+test('World offers unread news on launch and again for a new entry on the same day',async({page})=>{
+  test.setTimeout(60000);
+  await page.addInitScript(()=>localStorage.setItem('furby.startScreen','world'));
+  await page.goto('/');
+  const view=page.locator('#meadow');
+  const shortcut=view.getByRole('button',{name:'What’s new'});
+  const news=page.getByRole('dialog',{name:'What’s new'});
+  await expect(shortcut).toBeInViewport({ratio:1});
+  await expect(news).toBeHidden();
+  await page.reload();
+  await page.setViewportSize({width:320,height:568});
+  await shortcut.tap();
+  await expect(news.getByRole('heading',{level:4}).first()).toBeInViewport({ratio:1});
+  await page.keyboard.press('Escape');
+  await expect(view.locator('canvas')).toBeFocused();
+  await expect(shortcut).toBeHidden();
+  await page.reload();
+  await expect(view).toBeVisible();
+  await expect(shortcut).toBeHidden();
+
+  await page.route('**/whats-new.js',async route=>{
+    const response=await route.fetch();
+    const entry='<section><div><h4>Later today</h4></div></section>';
+    const body=(await response.text()).replace('<section>',entry+'<section>');
+    await route.fulfill({response,body});
+  });
+  await page.reload();
+  await page.setViewportSize({width:1024,height:768});
+  await expect(shortcut).toBeInViewport({ratio:1});
+  await view.locator('#worldHome').tap();
+  await page.locator('header #whatsNewButton').tap();
+  await expect(news.getByRole('heading',{name:'Later today'})).toBeVisible();
+  await news.getByRole('button',{name:'Close what’s new'}).tap();
+  await page.locator('#home [data-launch=world]').tap();
+  await expect(view).toBeVisible();
+  await expect(shortcut).toBeHidden();
 });
 
 test('World keeps thought bubbles with each friend and updates them after care',async({page})=>{
@@ -156,7 +194,36 @@ test('a still World refreshes each friend on their own hourly boundary without s
   expect(await save()).toBe(before);
 });
 
-test('World leaves the lower right free and keeps Hug and Bounce in the Backpack',async({page})=>{
+test('World lines up news with Home and keeps Egglets clear of the play tips',async({page})=>{
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  const news=view.getByRole('button',{name:'What’s new'});
+  const balance=view.getByRole('button',{name:/Egg Machine · 0 Egglets/});
+  await expect(view.locator('.trailActions')).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  for (const [width,height] of [[1024,768],[540,390],[411,823],[390,844],[320,568]]) {
+    await page.setViewportSize({width,height});
+    await expect(news).toBeInViewport({ratio:1});
+    await expect(balance).toBeInViewport({ratio:1});
+    const home=await view.locator('#worldHome').boundingBox();
+    const button=await news.boundingBox();
+    expect(button.y).toBeCloseTo(home.y);
+    expect(button.x).toBeGreaterThan(home.x+home.width);
+    expect(button.x+button.width).toBeLessThan((await view.locator('#connect').boundingBox()).x);
+    const egg=await balance.boundingBox();
+    const tips=await view.locator('.trailActions').boundingBox();
+    expect(egg.height).toBeGreaterThanOrEqual(44);
+    expect(width-egg.x-egg.width).toBeLessThan(30);
+    expect(height-egg.y-egg.height).toBeLessThan(30);
+    expect(tips.x+tips.width<egg.x || tips.y+tips.height<egg.y).toBe(true);
+  }
+  await balance.tap();
+  await expect(view.locator('.hatchery')).toBeVisible();
+});
+
+test('World keeps Hug and Bounce in the Backpack and leaves room to swipe above Egglets',async({page})=>{
   test.setTimeout(90000);
   await page.goto('/#world');
   test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
@@ -166,7 +233,7 @@ test('World leaves the lower right free and keeps Hug and Bounce in the Backpack
   for (const [width,height] of [[1024,768],[320,568]]) {
     await page.setViewportSize({width,height});
     await expect(view.locator('[data-meadow=apple]:visible,[data-meadow=heart]:visible,[data-meadow=bounce]:visible')).toHaveCount(0);
-    expect(await page.evaluate(()=>document.elementFromPoint(innerWidth-40,innerHeight-40).matches('#meadow canvas'))).toBe(true);
+    expect(await page.evaluate(()=>document.elementFromPoint(innerWidth-40,innerHeight-96).matches('#meadow canvas'))).toBe(true);
   }
   await shortcut(page,'heart');
   expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).pets[0].hugs,worldKey)).toBe(1);
@@ -605,6 +672,27 @@ test('shake, tickle, change food and guest turns respect the shared Care save',a
   await expect(counter).toContainText('Poooot!');
   expect(await meal(page)).toMatchObject({pending:'melon',step:0,meal:'juice'});
   await expect(page.locator('#meadow output')).toHaveText('3');
+});
+
+test('Cloud Hoppers stays tappable before reading What’s new',async({page})=>{
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  const view=page.locator('#meadow');
+  await expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
+  const news=view.getByRole('button',{name:'What’s new'});
+  const sign=view.getByRole('button',{name:/Cloud Hoppers/});
+  const cottage=page.locator('.cottageDialog');
+  // The cottage must remain tappable on both landscape phone sizes.
+  for (const [width,height] of [[540,390],[480,320]]) {
+    await page.setViewportSize({width,height});
+    await expect(news).toBeInViewport({ratio:1});
+    await sign.tap();
+    await expect(cottage).toHaveAccessibleName(/Cloud Hoppers/);
+    await page.keyboard.press('Escape');
+    await expect(cottage).toBeHidden();
+  }
+  await news.tap();
+  await expect(page.getByRole('dialog',{name:'What’s new'})).toBeVisible();
 });
 
 test('cottage signs return after the Egg Machine and stay tappable below the controls',async({page})=>{

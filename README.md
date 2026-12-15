@@ -26,7 +26,7 @@ On the main menu, choose **Play & care** for **Play**, **Care**, **Trips** and *
 | [Entertainment](https://furby-play.com/#movies) | Visit [Movie Theatre](#movie-theatre). |
 | [Library](https://furby-play.com/#library) | Search the [Dictionary](#furbish-dictionary) or guess the meaning of a word in [Practice](#practice). |
 
-Tap **What’s new** on the main menu or in Settings to see recent changes. The gear opens [Settings](#settings) for connection help, **Save & restore** and **Inside Furby**. The last option appears when a toy is connected.
+In **World**, a yellow **What’s new** button appears beside **Home** until you open the latest news in this browser. You can always read it again from the main menu or Settings. The gear opens [Settings](#settings) for connection help, **Save & restore** and **Inside Furby**. The last option appears when a toy is connected.
 
 **Hatch your first Furbling in Preview.** Open **Games → Fishing** and tap **Reel!** when the float dips. Catch three fish to earn two stars plus one for your first win of the day. Tap **Hatch an egg!** to welcome Mochi, then open **Home → Entertainment** to see Pip and Mochi in the audience.
 
@@ -135,7 +135,7 @@ On a keyboard, use the left and right arrows to explore, N to switch Furblings, 
 
 ### Egg Machine
 
-Tap the pink **Egglets** counter at the top of **World** or go one stop right of **Food Cannon** and tap the **Egg Machine**.
+Tap the egg icon with your **Egglets** count at the bottom right of **World** or go one stop right of **Food Cannon** and tap the **Egg Machine**.
 
 For a first egg with Pip, choose **Food Cannon** at the machine. Load the chilli, pull down and choose **Pull tail**. On a fresh save the challenge and first snack earn six Egglets. Choose **Toilet → Help Furbling go → Flush** for four more from the flush and new surprise. Choose **Egg Machine** to return. You can also choose **Bounce +2** at the machine to ride the mushrooms into **Lily Pond** as often as you like. Guests play for fun, so these shortcuts use your own Furbling.
 
