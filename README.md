@@ -487,6 +487,20 @@ Create a branch from the latest `main` and open a pull request. [PR checks](.git
 
 [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) handles production releases from `main`. Check the build log in Cloudflare after merging, then open [furby-play.com](https://furby-play.com/). To roll back code, revert the change through a PR. Applied D1 migrations stay in place, so keep them compatible with the previous Worker.
 
+### What’s new entries
+
+Give each player-facing update its own file in `whats-new/`. Use the UTC date and time followed by a descriptive slug, for example `2026-12-15-0830-trail-walk.html`. Include one section with an illustration, a short heading and directions using the labels in the app.
+
+```html
+<section>${petArt(0)}
+  <div><h4>A little waddle</h4>
+    Tap the path in <b>World</b> to see your Furbling walk.
+  </div>
+</section>
+```
+
+Run `npm run build:news` and reload to preview. The files are trusted JavaScript template fragments with access to `petArt`, `residentArt`, `landmark` and `supplyIcon`. The build sorts filenames newest first and adds one heading per day. The `-0000-archive.html` files preserve earlier updates. Commit only your new entry for the announcement. Both `npm ci` and `npm run check` regenerate `public/whats-new.js`.
+
 ### Production setup
 
 In Cloudflare, open **Workers & Pages → furby-play → Settings → Builds**. Connect the existing Worker to `gregpakes/furby-play` on GitHub. Use the repository root and the following settings.

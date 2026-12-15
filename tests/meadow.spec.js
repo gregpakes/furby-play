@@ -119,7 +119,7 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   expect(errors).toEqual([]);
 });
 
-test('World offers unread news on launch and again for a new entry on the same day',async({page})=>{
+test('World offers unread news again when a same-day entry lands below the first one',async({page})=>{
   test.setTimeout(60000);
   await page.addInitScript(()=>localStorage.setItem('furby.startScreen','world'));
   await page.goto('/');
@@ -141,8 +141,10 @@ test('World offers unread news on launch and again for a new entry on the same d
 
   await page.route('**/whats-new.js',async route=>{
     const response=await route.fetch();
-    const entry='<section><div><h4>Later today</h4></div></section>';
-    const body=(await response.text()).replace('<section>',entry+'<section>');
+    const entry='<section><div><h4>Also today</h4></div></section>';
+    const body=(await response.text())
+      .replace(/export const revision = '[^']*'/, "export const revision = 'new-revision'")
+      .replace('</section>','</section>'+entry);
     await route.fulfill({response,body});
   });
   await page.reload();
@@ -150,7 +152,7 @@ test('World offers unread news on launch and again for a new entry on the same d
   await expect(shortcut).toBeInViewport({ratio:1});
   await view.locator('#worldHome').tap();
   await page.locator('header #whatsNewButton').tap();
-  await expect(news.getByRole('heading',{name:'Later today'})).toBeVisible();
+  await expect(news.getByRole('heading',{name:'Also today'})).toBeVisible();
   await news.getByRole('button',{name:'Close what’s new'}).tap();
   await page.locator('#home [data-launch=world]').tap();
   await expect(view).toBeVisible();
