@@ -40,7 +40,10 @@ export function thoughtBubbles(root) {
   chat.hidden=true;
   root.insertBefore(chat,bar);
   let size;
-  return (anchors,width,height,cast,speech)=>{
+  return (anchors,width,height,cast,speech,pair)=>{
+    // Only make room for a game when both friends are on screen, including
+    // the silent ball passes and the pauses between lines.
+    root.classList.toggle('pairInView',!!(pair && anchors[pair.a] && anchors[pair.b]));
     visible.length=0;
     for (let i=0;i<Math.max(anchors.length,bubbles.length);i++) {
       const point=anchors[i],pet=cast[i]?.pet;

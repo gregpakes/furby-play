@@ -11,7 +11,9 @@
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
 /* Keep the canvas sized for its first frame and leave Home and pairing available. */
 #meadow .meadowLoading ~ :not(.meadowBar,[role=status]) {visibility:hidden}
-#meadow .meadowLoading ~ [role=status]:not(:empty) {bottom:var(--gap);max-width:94%}
+#meadow .meadowLoading ~ [role=status]:not(:empty) {
+  left:50%;right:auto;transform:translateX(-50%);bottom:var(--gap);max-width:94%
+}
 #meadow .meadowLoading ~ .meadowBar > :not(#worldHome,#connect) {display:none}
 .meadowLoading {position:absolute;inset:0;display:grid;place-content:center;justify-items:center;
   background:url(menu/hills.svg) center bottom/100% min(42%,58vw) no-repeat,
@@ -607,6 +609,12 @@
 #meadow.meadowClear .trailActions,#meadow [role=status]:not(:empty) ~ .trailActions,
 #meadow .trailGuide:not([hidden]) ~ .trailPointer[hidden] ~ .trailActions {display:none}
 #meadow .trailGuide:not([hidden]) ~ .trailPointer:not([hidden]) ~ .trailActions {bottom:calc(68px + var(--gap))}
+/* The extra row of instructions sits over faces on short screens.
+   Keep the basket guide and its pointer in place throughout the game. */
+@media(max-height:600px) and (prefers-reduced-motion:no-preference) {
+  #meadow .trailActions {transition:opacity .2s}
+  #meadow.pairInView .trailGuide:not([hidden]) ~ .trailPointer:not([hidden]) ~ .trailActions {opacity:0}
+}
 #meadow .filmActions {display:none;left:50%;transform:translateX(-50%)}
 .meadowMovies:has(#cinema .bill:not([hidden])) #meadow .filmActions {
   display:grid!important;max-width:94%;font-size:14px;padding:4px 10px

@@ -5,7 +5,7 @@ export const updates = `
   <h3><time datetime="2026-12-15">15 December 2026</time></h3>
   <section>${petArt(0)}
     <div><h4>Furblings play together</h4>
-      Use <b>Call</b> in <b>World</b> to gather your Furblings, then watch them toss a ball, chat and copy each other’s dance moves. See who asks Pip to read aloud!
+      Use <b>Call</b> in <b>World</b> to gather your Furblings, then watch them toss a ball, chat and copy each other’s dance moves. On short screens, the extra tips fade so you can see who asks Pip to read aloud!
     </div>
   </section>
   <section>${petArt(17)}

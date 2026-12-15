@@ -800,7 +800,7 @@ export function start(canvas,cast,{signs,counts,openCottages,report,locationChan
       anchors[i]=point && point.x>=0 && point.x<=w && point.y>=0 && point.y<=h ? point : null;
     }
     anchors.length=members.length;
-    placeThoughts(anchors,w,h,cast,shared?.speech);
+    placeThoughts(anchors,w,h,cast,shared?.speech,group.pair);
     renderer.render(scene,camera);
   }
   const observer=new ResizeObserver(()=>{dirty=sizeDirty=true;});

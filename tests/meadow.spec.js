@@ -1542,7 +1542,6 @@ test('a resident Splash keeps the lifeguard spot after a rename',async({page})=>
 // Keep animation time deterministic even when software WebGL takes
 // longer than a frame. Hold the clock steady between assertions.
 async function openAnimatedWorld(page) {
-  await page.setViewportSize({width:960,height:600});
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.addInitScript(()=>{
     const raf=requestAnimationFrame;
@@ -1566,7 +1565,7 @@ async function advanceWorld(page,frames) {
   },frames);
 }
 
-test('Splash watches Pip read and stops chatting when motion is reduced',async({page})=>{
+test('Splash watches Pip read and plays catch without the hints covering their faces',async({page})=>{
   test.setTimeout(90000);
   const view=await openAnimatedWorld(page);
   await advanceWorld(page,20);
@@ -1574,8 +1573,14 @@ test('Splash watches Pip read and stops chatting when motion is reduced',async({
   await expect(speech).toBeVisible();
   await expect(speech).toHaveText('Read it aloud!');
   await expect(speech).toHaveAccessibleName('Splash says “Read it aloud!”');
-  await page.emulateMedia({reducedMotion:'reduce'});
+  const tips=view.locator('.trailActions');
+  await expect(tips).toHaveCSS('opacity','0');
+  await expect(view.locator('.trailGuide')).toBeVisible();
+  await advanceWorld(page,21);
   await expect(speech).toBeHidden();
+  await expect(tips).toHaveCSS('opacity','0');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(tips).toHaveCSS('opacity','1');
 });
 
 test('Skye carries the thought bubble and tap target through a leap',async({page})=>{
@@ -1585,6 +1590,7 @@ test('Skye carries the thought bubble and tap target through a leap',async({page
       play:{eggs:[4,4,4]},active:1,pets:[{kind:0},{kind:17,food:20}]
     }));
   },worldKey);
+  await page.setViewportSize({width:960,height:600});
   const view=await openAnimatedWorld(page);
   const thought=view.getByRole('img',{name:/Skye/});
   await expect(thought).toBeVisible();
