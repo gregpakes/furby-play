@@ -45,6 +45,12 @@ test('a quiet trip holds a still pose and yields to pickups and early finishes',
   group.step(1,true);
   pose();
   assert.deepEqual(props.children[0].position,position);
+  member.finishTrip('bloom',true);
+  pose();
+  assert.equal(props.visible,false);
+  assert.equal(member.p.delighted,0);
+  assert.equal(member.p.hop,0);
+  member.help('bloom',undefined,true);
   member.hold(member.p.x,2);
   pose();
   assert.equal(props.visible,false);

@@ -1020,7 +1020,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       }
     },
     ready(id,value){
-      if(value)for(const m of members)m.finishTrip(id);
+      if(value)for(const m of members)m.finishTrip(id,reduced.matches);
       destinations.ready(id,value);
       dirty=true;
     },

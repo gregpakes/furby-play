@@ -335,11 +335,13 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
       goal.task={id,item};
     }
   }
-  function finishTrip(id) {
-    // A restored trip can finish while its helper is still approaching.
+  function finishTrip(id,quiet) {
+    // The gift can be ready before the helper reaches the landmark.
     if(goal?.task?.id===id)goal.task=null;
     if(p.task?.id!==id)return;
     rest();
+    // A timed expression would keep the reduced-motion trail repainting.
+    if(quiet)return;
     p.delighted=1;
     p.hop=.46;
     p.look=1;
