@@ -80,6 +80,26 @@ test('a held friend stays put and a high-speed fling settles inside the world',(
   assert.ok(!events.includes('hug'));
 });
 
+test('friends wander at their own pace and keep a readable cadence on fast trips',()=>{
+  const {members}=company(2,assert.fail,()=>.5);
+  function stepsPerSecond(sim,kind){
+    const {p}=sim;
+    sim.settle(0,0);
+    const start=p.stride;
+    sim.walk(0,4.5,kind);
+    for(let i=0;i<60;i++)sim.step(1/120);
+    return 2*(p.stride-start)/Math.PI;
+  }
+  const [stroll,hurry]=members.map(m=>stepsPerSecond(m,'wander'));
+  assert.ok(Math.abs(stroll-2)<.01 && hurry>3);
+  assert.ok(members[1].p.d>members[0].p.d);
+  for(const m of members){
+    assert.ok(stepsPerSecond(m,'walk')>hurry);
+    assert.ok(Math.abs(m.p.d-3.35/2)<.001);
+    assert.ok(stepsPerSecond(m,'call')<4.01);
+  }
+});
+
 test('nearby friends cheer in response to a hug without triggering extra care',()=>{
   const events=[];
   const {members,step}=company(6,(kind,i)=>events.push([kind,i]),()=>.3);
