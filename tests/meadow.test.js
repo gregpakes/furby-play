@@ -252,17 +252,17 @@ test('changing the group keeps ongoing actions with their friends and resizes th
   assert.equal(members[1].p.action,'idle');
 });
 
-test('guests and returning friends get clear spots on a still trail',()=>{
+test('returning friends get clear spots on a still trail',()=>{
   const {members,regroup}=company(3,assert.fail);
   const mochi=members[1];
   const spaced=()=>members.forEach((m,i)=>{
     for (const other of members.slice(i+1)) assert.ok(Math.abs(m.p.x-other.p.x)>1.8);
   });
-  // Send Pip home, fill the gap with a guest, then call Pip back.
-  regroup([1,-1,2],undefined,true);
+  // Send Pip home and call Pip back while Mochi keeps the same spot.
+  regroup([1,2],undefined,true);
   assert.equal(members[0],mochi);
   spaced();
-  regroup([0,-1,2],undefined,true);
+  regroup([0,-1,1],undefined,true);
   assert.equal(members[0],mochi);
   spaced();
   // Two friends from the same cottage should also be separately tappable.

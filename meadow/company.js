@@ -26,7 +26,7 @@ export function company(size,emit,random=Math.random) {
   // Keep positions and unfinished actions attached to their original friends.
   // Snacks also hold this array, so replace its contents in place.
   function regroup(order,door,quiet,arrival) {
-    // A returning friend or a new guest may inherit an occupied starting slot.
+    // A returning friend may inherit an occupied starting slot.
     // Reserve all retained positions first, regardless of the new cast order.
     const next=order.map((old,i)=>i===0 && arrival!==undefined ? undefined : members[old]);
     for (let i=0;i<next.length;i++) {

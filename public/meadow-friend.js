@@ -26,7 +26,6 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
   function update() {
     if(!visitor)return;
     const p=visitor.pet;
-    if(!p)return hints();
     const {snack,item}=favouriteSnack(p);
     const count=state.village.bag[item];
     const full=!canUse(p,item);
@@ -43,11 +42,11 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
     hints(item);
   }
   function hints(item) {
-    const screen=item && !state.village.bag[item] ?
+    const screen=!state.village.bag[item] ?
       'Tap the '+(item==='juice'?'bottle':'basket')+' in Apple Orchard, then collect the gift.' :
       'Swipe fast to tickle, slowly to stroke or hold to cuddle.';
     showActions(get('.friendTip'),connection,screen,
-      'Pat the head, tickle the tummy or squeeze a side.'+(item && !feed.disabled?' Press the tongue to feed.':''));
+      'Pat the head, tickle the tummy or squeeze a side.'+(!feed.disabled?' Press the tongue to feed.':''));
   }
   function open(friend,i) {
     refresh(state);
@@ -58,10 +57,9 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
     root.classList.add('meeting');
     panel.hidden=false;
     get('h2').textContent=friend.name;
-    get('.friendLevel').hidden=get('.friendStats').hidden=get('.friendCare').hidden=!p;
-    get('.friendType').textContent=p?friends[p.kind][1]+(p.sick?' · Poorly':''):'Guest · Here to play';
+    get('.friendType').textContent=friends[p.kind][1]+(p.sick?' · Poorly':'');
     target.setAttribute('aria-label','Pet '+friend.name);
-    bubble.textContent=p?wish(p):'Let’s play!';
+    bubble.textContent=wish(p);
     update();
     scene().inspect(target);
     back.focus({preventScroll:true});
@@ -70,14 +68,13 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
     if(!visitor || paused)return;
     const p=visitor.pet;
     const {signal}=lifetime;
-    if(needsBreak(p??visitor,kind)){
+    if(needsBreak(p,kind)){
       bubble.textContent='A little break, please!';
       toy.respond('look',signal);
       return;
     }
     let message,cue,earned=0;
     if(kind==='feed') {
-      if(!p)return;
       const result=feedFavourite(state,visitor.slot);
       if(!result)return;
       earned=result.earned;
@@ -85,7 +82,6 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
       cue='apple';
       toy.play(result.snack,signal);
     } else if(kind==='nap') {
-      if(!p)return;
       earned=careFor(state,'energy',undefined,visitor.slot);
       message='Zzz…';
       cue='nap';
@@ -99,9 +95,10 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
         message='Shower please!';
       } else if(kind==='tickle')toy.play('tickle',signal);
       else toy.respond(reaction.voice,signal);
-      if(p)careFor(state,'joy',undefined,visitor.slot);
+      careFor(state,'joy',undefined,visitor.slot);
     }
-    if(p){store(kind);update();}
+    store(kind);
+    update();
     scene().pet(kind);
     sound.cue(cue,index);
     bubble.textContent=message+(earned?' +'+earned+' ★':'');
@@ -137,7 +134,7 @@ export function friendPanel(root,state,connection,store,sound,scene,signal) {
     touch(parts){
       const kind=petTouch(parts);
       if(kind)react(kind);
-      else if(parts.includes('mouth') && visitor.pet)react('feed');
+      else if(parts.includes('mouth'))react('feed');
     }
   };
 }

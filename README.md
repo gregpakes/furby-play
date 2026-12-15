@@ -60,9 +60,9 @@ These styles use existing recordings and lights. Some clips include a yawn or a 
 
 ### Explore World
 
-Open **World** and swipe sideways to explore eleven places from Windmill Hill to Rainbow Ridge. Up to six of your Furblings wander, turn to watch each other and cheer when a neighbour bounces. If you have fewer than three Furblings playing, Poppy or Splash can join as guests. Guests play without joining your collection or earning stars.
+Open **World** and swipe sideways to explore eleven places from Windmill Hill to Rainbow Ridge. You start with Pip. Earn 3 stars to hatch Mochi in **Backpack → Cottages → Star Furblings** or spend 10 Egglets at the **Egg Machine** to hatch a new friend. Up to six Furblings from your collection can play together on the trail. They wander, turn to watch each other and cheer when a neighbour bounces.
 
-![Pip, Poppy and Splash by the apple tree in World](docs/meadow-3d.webp)
+![Three Furblings by the apple tree in World](docs/meadow-3d.webp)
 
 ![Phone view with Home and Connect Furby above the trail and the backpack at the bottom left](docs/world-phone.webp)
 
@@ -76,7 +76,7 @@ Follow the family decorations along the trail. Look for the Wild Whiskers’ cat
 
 Only your chosen resident spends Energy on the trail, one point per minute. Games also use Energy. At 25% they get sleepy. At zero they curl up where they are. Either way, a 45-second sleep restores all their Energy, even if you leave. They keep their spot in the group and come back out on their own. Tap **Wake up** on their bed to play sooner.
 
-Open **Backpack → Inventory** to check all six supplies. Tap any supply to visit its collection spot, then tap the sign to send a helper. New worlds start with 4 Fruit, 2 Juice, 3 Soap and 3 Shampoo. All Furblings share these supplies, including guests you feed or shampoo.
+Open **Backpack → Inventory** to check all six supplies. Tap any supply to visit its collection spot, then tap the sign to send a helper. New worlds start with 4 Fruit, 2 Juice, 3 Soap and 3 Shampoo. All Furblings share these supplies.
 
 Drag an apple from the tree into the basket to send a Furbling for fruit. You can also tap the basket, dew flowers or crystals. Tap a bottle or jar beside them for juice, shampoo or balm. When the timer finishes, tap the wrapped gift.
 
@@ -84,7 +84,7 @@ Tap a boarded-up club or choose **Backpack → Trips & clubs**. The sign above t
 
 To try **Fishing**, choose **Backpack → Trips & clubs** and **Repair Fishing** for one Fruit. If you run out, follow the arrow to the basket in Apple Orchard. Tap the wrapped gift when it appears, then **Go to Fishing**. Hold a Furbling over the open hut or rod until the cast starts. You can also choose **Go fishing** or tap the rod at Lily Pond.
 
-Tap the green float to hook a fish. Tap again when the fish is inside the green ring. **Space** or a tail pull works for both actions. You get three passes, but tapping outside the ring loses the fish. Each fish swims faster than the last. Catch three to win. The first rod gives you three seconds to hook a fish and one fruit per win. Each upgrade adds a second to hook, a little more time inside the ring and one more fruit. Guests play for fun. Swipe away or press **Escape** to leave the pond.
+Tap the green float to hook a fish. Tap again when the fish is inside the green ring. **Space** or a tail pull works for both actions. You get three passes, but tapping outside the ring loses the fish. Each fish swims faster than the last. Catch three to win. The first rod gives you three seconds to hook a fish and one fruit per win. Each upgrade adds a second to hook, a little more time inside the ring and one more fruit. Swipe away or press **Escape** to leave the pond.
 
 Hold a Furbling over another open club to play, or tap the club and choose its play button. Each upgrade adds one extra supply per win. Choose **World** or press **Escape** to return to the trail.
 
@@ -110,13 +110,13 @@ Go one more stop left to **Movie Theatre** and tap the screen, or choose **TV** 
 
 ![Movie Theatre with the meadow Furblings watching the screen](docs/meadow-theatre.webp)
 
-Tap a Furbling or the name in the backpack on phones, or below **Home** on larger screens, to choose who plays next. Look for the golden ring at their feet. Tap the target (**Find**) to locate them or the horn (**Call**) to gather everyone.
+When two or more Furblings are out, tap one to choose who plays next. You can also tap the name in the **Backpack** on phones or below **Home** on larger screens. Look for the golden ring at their feet. Tap the target (**Find**) to locate them or the horn (**Call**) to gather everyone.
 
 Thought bubbles show what each Furbling needs most. Try an apple 🍎, a shower at the **Cleaning Station** 🫧 or **Backpack → Hug** 💕. Tap your Furbling for **Nap** 💤 or use the **Care bag** in **Home → Play & care** for medicine 💊. The bubble disappears when your Furbling has everything they need.
 
-With **Connect Furby**, tickle your toy’s tummy to make the selected Furbling giggle, squeeze a side for a snuggle or pull the tail for a toot. Try gently tilting, rocking, shaking or turning the toy upside down. The Furbling with the golden ring reacts, even if they’re a guest. With reduced motion, watch for their antenna to light up and their name to appear.
+With **Connect Furby**, tickle your toy’s tummy to make the selected Furbling giggle, squeeze a side for a snuggle or pull the tail for a toot. Try gently tilting, rocking, shaking or turning the toy upside down. The Furbling with the golden ring reacts. With reduced motion, watch for their antenna to light up and their name to appear.
 
-Tap a Furbling on the trail, or press **I** for the one you’ve selected. Their card shows **Fullness**, **Happiness**, **Cleanliness**, **Energy** and friendship level. Guests can play too, without earning care rewards.
+Tap a Furbling on the trail, or press **I** for the one you’ve selected. Their card shows **Fullness**, **Happiness**, **Cleanliness**, **Energy** and friendship level.
 
 On the card, **Feed apple** and other favourite snacks use one Fruit from your **Care bag**, except **Feed juice**, which uses one Juice. The button shows how much you have left and pauses when your Furbling is full or you run out. Tap the basket for Fruit or the bottle for Juice in **Apple Orchard**, then collect the wrapped gift. An apple straight from the tree also uses one Fruit. Dragging it into the basket to gather more works even when you have none left.
 
@@ -141,15 +141,15 @@ Apple is a quick snack. The other seven treats lead to games. Launching a game u
 | Hot soup | Wipe away the steam. |
 | Juice | Rub the tummy to make juice spray. |
 
-**Change food** abandons the current challenge. **World** leaves it saved for the next visit to the cannon in either World or Care. Guests can play without changing your saved turn. **Another treat** starts a new round. **Toilet** takes your Furbling up the hillside and straight to the bowl.
+**Change food** abandons the current challenge. **World** leaves it saved for the next visit to the cannon in either World or Care. **Another treat** starts a new round. **Toilet** takes your Furbling up the hillside and straight to the bowl.
 
-If the **Toilet** says “Hungry!”, tap **Food Cannon**, tap **Apple**, then tap the red handle. One apple is enough. For other treats, finish the game first. Tap **Toilet**, then tap the bowl to reveal a surprise. Guests remember their own meals until you leave World. They can flush without earning stars or Egglets or using a saved meal.
+If the **Toilet** says “Hungry!”, tap **Food Cannon**, tap **Apple**, then tap the red handle. One apple is enough. For other treats, finish the game first. Tap **Toilet**, then tap the bowl to reveal a surprise.
 
 With a connected toy, lift Furby away from the screen. The toy can report a pickup or grip but can’t tell where the bowl is. If the prompt stays on screen, tap **I’m holding Furby**. Then gently squeeze a side or tap the bowl. Swipe down in the bowl, tap **Flush** or wiggle the antenna to earn a star and two Egglets, plus two more for a new surprise. You can leave a surprise and come back to it in either World or Care.
 
 ![The Fireball surprise after a chilli snack in World](docs/meadow-toilet.webp)
 
-One stop past the **Egg Machine**, tap the flower shower at the **Cleaning Station**. Turn the dial, rub the head or tap the shampoo pump, then drag the toothbrush back and forth. After the gargle, tap the virtual hairdryer or drag it up. Choose **Buttons** for tap and keyboard alternatives. Keep the real Furby dry. Tap the name to switch Furblings without leaving the shower. When you leave, your Furbling stays by the station. Watch the mud wash off from head to toe. Finishing a bath brings **Cleanliness** to at least 95%. Bath progress and the daily wash star are shared with **Care**. Guests play without earning stars.
+One stop past the **Egg Machine**, tap the flower shower at the **Cleaning Station**. Turn the dial, rub the head or tap the shampoo pump, then drag the toothbrush back and forth. After the gargle, tap the virtual hairdryer or drag it up. Choose **Buttons** for tap and keyboard alternatives. Keep the real Furby dry. Tap the name to switch Furblings without leaving the shower. When you leave, your Furbling stays by the station. Watch the mud wash off from head to toe. Finishing a bath brings **Cleanliness** to at least 95%. Bath progress and the daily wash star are shared with **Care**.
 
 In Preview, tap **World** to start the background music. The tune changes at each stop. If you open a direct link, tap the meadow to start the sound. Tap the speaker at the bottom left to mute or restore the music and effects. It shares the **World sounds** setting in **Help** and remembers your choice. The sounds pause during movies, in the Library and at the piano. A connected toy supplies its own responses.
 
@@ -159,7 +159,7 @@ On a keyboard, use the left and right arrows to explore, N to switch Furblings, 
 
 Tap the egg icon with your **Egglets** count at the bottom right of **World** or go one stop right of **Food Cannon** and tap the **Egg Machine**.
 
-For a first egg with Pip, choose **Food Cannon** at the machine. Load the chilli, pull down and choose **Pull tail**. On a fresh save the challenge and first snack earn six Egglets. Choose **Toilet → Help Furbling go → Flush** for four more from the flush and new surprise. Choose **Egg Machine** to return. You can also choose **Bounce +2** at the machine to ride the mushrooms into **Lily Pond** as often as you like. Guests play for fun, so these shortcuts use your own Furbling.
+For a first egg with Pip, choose **Food Cannon** at the machine. Load the chilli, pull down and choose **Pull tail**. On a fresh save the challenge and first snack earn six Egglets. Choose **Toilet → Help Furbling go → Flush** for four more from the flush and new surprise. Choose **Egg Machine** to return. You can also choose **Bounce +2** at the machine to ride the mushrooms into **Lily Pond** as often as you like.
 
 Drag the red handle in a circle in either direction, or choose **Turn crank**. A full turn spends 10 Egglets. For example, if you start with 13, you keep three. Let go early to cancel.
 
