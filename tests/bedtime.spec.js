@@ -48,7 +48,8 @@ test('a tired friend walks home, a sibling walks in manually and both wake outsi
 
 test('an exhausted solo resident naps in place, sleeps through a call and wakes without help',async({page})=>{
   test.setTimeout(60000);
-  await start(page,{pets:[{energy:0}]});
+  // Skip the first fruit tutorial, which moves the starting group on narrow phones.
+  await start(page,{pets:[{energy:0}],village:{bag:{fruit:1}}});
   await expect(page.locator('.meadowPick')).toContainText('💤');
   const dreams=page.locator('[data-need=asleep]:visible');
   await expect(dreams).toHaveText('Zzz');
