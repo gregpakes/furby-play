@@ -119,6 +119,13 @@ export function meadowSound(enableSound,connection) {
       note(t,length*.84,2*f*pitch,2*g*pitch,.052);
     }
     switch(kind) {
+      case 'danceBeat': {
+        const f=[392,494,587,784,659,587,494,440,523,659,784,988][index%12];
+        note(0,.15,178,54,.21);
+        note(0,.32,f,f,.12,'triangle');
+        note(.08,.16,2*f,2*f,.052);
+        break;
+      }
       case 'open': bells([494,587,740],.086);break;
       case 'hairdryer':
         for(let i=0;i<6;i++)note(.21*i,.57,580+165*i,3200,.165,'noise');

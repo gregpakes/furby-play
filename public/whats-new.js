@@ -9,6 +9,18 @@ export const updates = `
     </div>
   </section>
   <h3><time datetime="2026-12-14">14 December 2026</time></h3>
+  <section><img src="menu/movies.webp" loading="lazy" alt="">
+    <div><h4>38 packs for your Furby</h4>
+      In <b>World → Movie Theatre → Furby packs</b>, you can browse all 38 packs even while Furby reconnects or if a storage check fails.
+      Once Furby is ready, tap <b>Send to Furby</b> to review a pack, then <b>Try reactions</b> or <b>Show clips</b> after activation.
+    </div>
+  </section>
+  <section>${petArt(2)}
+    <div><h4>News on the trail</h4>
+      In <b>World</b>, <b>What’s new</b> appears beside <b>Home</b> until you read the latest news.
+      Tap the little egg at the bottom right to check your <b>Egglets</b> and visit the <b>Egg Machine</b>.
+    </div>
+  </section>
   <section><img src="menu/music.webp" loading="lazy" alt="">
     <div><h4>Play the piano at Rainbow Ridge</h4>
       In <b>World</b>, tap the piano to the left of the rainbow at <b>Rainbow Ridge</b> or choose <b>Backpack → Piano</b>.
@@ -18,6 +30,11 @@ export const updates = `
   <section>${petArt(1)}
     <div><h4>Make a splash with a rubber duck</h4>
       In <b>World</b>, visit the <b>Cleaning Station</b> for a daisy shower. Rub your Furbling’s head to build up the bubbles and watch the duck bob in the ripples.
+    </div>
+  </section>
+  <section>${landmark('dance',2)}
+    <div><h4>Clearer cues in World</h4>
+      With reduced motion on, tap the side where the <b>Dance</b> star turns gold. In <b>World</b>, Fishing keeps your chosen guest, the hold ring names each supply and swiping away or switching Furblings clears a trip offer.
     </div>
   </section>
   <section>${petArt(1)}
@@ -42,6 +59,30 @@ export const updates = `
     <div><h4>Tap the scenery to head back</h4>
       Short on Egglets? Tap the scenery around the <b>Egg Machine</b> to return to <b>World</b>.
       It works at the <b>Food Cannon</b>, <b>Toilet</b> and <b>Cleaning Station</b> too, or while browsing the <b>Library</b> and <b>Movie Theatre</b>.
+    </div>
+  </section>
+  <section>${landmark('flying',3)}
+    <div><h4>Watch the clubs grow</h4>
+      In <b>World</b>, upgrade the harbour, airship, submarine and dance stage to see a turning lighthouse beacon, twin balloons, a pearl dome and a spinning mirror ball.
+      Stay for the finish to see your Furbling celebrate a win or get ready to try again.
+    </div>
+  </section>
+  <section>${landmark('dance',3)}
+    <div><h4>Fly, dive and dance in World</h4>
+      Hold a Furbling over an open club until the little ring fills, then steer through hoops, dodge jellyfish or tap to the beat.
+      Upgrade <b>Flying</b> for wider hoops, <b>Diving</b> by the <b>Lily Pond</b> jetty for more air and <b>Dance</b> for more time to hit each beat.
+    </div>
+  </section>
+  <section>${landmark('fishing',2)}
+    <div><h4>Catch fish at Lily Pond</h4>
+      In <b>World</b>, hold a Furbling over the open Fishing hut or the rod at Lily Pond to cast.
+      Tap the green float to hook a fish, then tap again as it swims through the green ring.
+    </div>
+  </section>
+  <section>${landmark('fishing',3)}
+    <div><h4>Reopen clubs in World</h4>
+      In <b>World</b>, drag an apple into the basket and tap the wrapped gift when it’s ready.
+      Tap a club on the trail to repair or upgrade it, then drop a Furbling there and confirm to send them on a trip.
     </div>
   </section>
   <section>${petArt(0)}
@@ -105,7 +146,7 @@ export const updates = `
   <section>${petArt(6)}
     <div><h4>Turn the Egg Machine crank</h4>
       In <b>World</b>, bounce into <b>Lily Pond</b> or try a <b>Food Cannon</b> challenge and flush at the <b>Toilet</b> to earn Egglets.
-      Tap the pink <b>Egglets</b> counter at the top of the trail to visit the <b>Egg Machine</b>, spend 10 Egglets and hatch a Furbling!
+      Tap the <b>Egglets</b> counter to visit the <b>Egg Machine</b>, spend 10 Egglets and hatch a Furbling!
     </div>
   </section>
   <section>${petArt(2)}
@@ -116,7 +157,7 @@ export const updates = `
   </section>
   <section>${petArt(3)}
     <div><h4>More room to explore</h4>
-      The bottom right of <b>World</b> is clear for swiping. Drag an apple from the tree in <b>Apple Orchard</b> to a Furbling, or open the <b>Backpack</b> for <b>Hug</b> and <b>Bounce</b>.
+      Drag an apple from the tree in <b>Apple Orchard</b> to a Furbling, or open the <b>Backpack</b> for <b>Hug</b> and <b>Bounce</b>.
     </div>
   </section>
   <section>${petArt(0)}

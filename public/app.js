@@ -181,14 +181,30 @@ settings.addEventListener('close', playArea.sync);
 const whatsNew = el('whatsNew');
 const notes = whatsNew.querySelector('.guide-body');
 notes.innerHTML = updates;
+// Several updates can share a date. Use the newest entry, not just the day.
+const latest = notes.querySelector('h4')?.textContent;
+const edition = latest && notes.querySelector('time').dateTime + '/' + latest;
+const newsKey = 'furby.whatsNew.seen';
+const newsButton = el('whatsNewButton');
+let seen;
+try { seen = localStorage.getItem(newsKey); } catch { /* This visit only. */ }
+newsButton.toggleAttribute('data-unread', !!edition && edition !== seen);
 for (const button of document.querySelectorAll('[aria-controls="whatsNew"]')) {
   button.onclick = () => {
     whatsNew.showModal();
     notes.scrollTop = 0;
+    if (newsButton.hasAttribute('data-unread')) {
+      newsButton.removeAttribute('data-unread');
+      try { localStorage.setItem(newsKey, edition); } catch { /* This visit only. */ }
+    }
     playArea.sync();
   };
 }
-whatsNew.addEventListener('close', playArea.sync);
+whatsNew.addEventListener('close', () => {
+  playArea.sync();
+  // The trail shortcut disappears once read, so return focus to the scene.
+  newsButton.closest('#meadow')?.querySelector('canvas').focus({preventScroll:true});
+});
 worldMenu(playArea);
 el('tripHelp').addEventListener('close', playArea.sync);
 dialog.addEventListener('close', playArea.sync);

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { trail, terrain, level, shore, pond, water, tree, caps, clamp, libraryX, libraryZ, theatreX, pathWidth,
+import { trail, terrain, clubDepth, clubSites, level, shore, pond, water, tree, caps, clamp, libraryX, libraryZ, theatreX, pathWidth,
   jetty, deck, millX, cannonX, bathX, ridgeX, treeDepth, cottages, doorstep, spur, toiletPath, toiletX, toiletZ } from './trail.js';
 import { pool } from './water.js';
 import { landscape, groundTexture } from './landscape.js';
@@ -48,8 +48,15 @@ export function scenery(world,shapes) {
   const wheat=new T.Color(0xf7bc35),mint=new T.Color(0x22cfb8);
   const sand=new T.Color(0xffc27e), bank=new T.Color(0xffea9b), peach=new T.Color(0xffaf91);
   const lilacTree=millX-10,peachTree=millX+12;
+  // Keep soft contact shadows under the foundations even when the
+  // animated extensions move outside the baked directional shadow map.
+  const foundations=['fishing','flying','diving','dance'].map(id=>{
+    const x=clubSites[id];
+    return [x,trail(x)-clubDepth(id)];
+  });
   // Keep the foreground canopies clear of the cottage windows and paths.
-  const trunks=[tree,lilacTree,peachTree,7.2,29,55.5,72,103.7];
+  const pinkTree=52.4;
+  const trunks=[tree,lilacTree,peachTree,7.2,29,pinkTree,72,103.7];
   const left=millX-11, width=ridgeX-millX+22;
   const randomX=()=>left+width*rand();
   function sideRoad(x,d) {
@@ -97,6 +104,9 @@ export function scenery(world,shapes) {
       for (const tx of trunks) {
         const radius=((x-tx-.28)*.82)**2+(z-trail(tx)+(tx===tree?3.7:9.8))**2;
         shade*=1-.58*Math.exp(-radius*.37);
+      }
+      for(const [cx,cz] of foundations){
+        if(Math.abs(x-cx)<5)shade*=1-.8*Math.exp(-.147*(x-cx)**2-.26*(z-cz-.93)**2);
       }
       for (const tx of caps) shade*=1-.61*Math.exp(-1.85*((x-tx)**2+(d+.35)**2));
       color.multiplyScalar((1+speckle*.042)*shade);
@@ -205,7 +215,7 @@ export function scenery(world,shapes) {
       responsive(tx,z,.068,()=>orchard(tx,base,z));
       continue;
     }
-    const colors=tx===peachTree || tx===55.5 ? [0xff639b,0xff94ab,0xffc869] :
+    const colors=tx===peachTree || tx===pinkTree ? [0xff639b,0xff94ab,0xffc869] :
       tx===29 || tx===lilacTree ? [0xb36ce1,0xff8ecb,0xffadcd] : [0x10be9a,0x82dd3b,0xd3ef49];
     const height=3.1+.46*Math.cos(tx*2.7);
     plant(art.wood,0xd28352,tx,base-.08,z,.46,height,.46,-.047);
@@ -334,7 +344,9 @@ export function scenery(world,shapes) {
   const fallsX=pond-.16;
   for(const side of [-1,1]) {
     for(let j=0;j<3;j++) {
-      const x=fallsX+side*(1.88+j*.81),y=3.55-j*1.29,z=-7.58+.6*j;
+      // Leave space on the west bank for the pier and the harbour stalls.
+      const x=fallsX+side*(1.88+j*(side<0?.28:.81));
+      const y=3.55-j*1.29,z=-7.58+(side<0?-.36:.6)*j;
       plant(art.bluff,0xcc88bb,x,-1.3,z,1.62,y+1.76,1.87);
       plant(art.crown,0x82dc36,x,y+.43,z,1.62,.61,1.9);
       for (const dir of [-1,0,1]) {
