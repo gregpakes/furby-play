@@ -536,7 +536,7 @@ Each UTC day, the browser remembers which counters it has already sent. The list
 
 The Worker uses the network country supplied by Cloudflare and groups the request’s user agent into broad browser and platform families. It uses the IP address for rate limiting. The `daily_usage` table holds separate counters by UTC day, category and label, including small counts until the daily cleanup. It has no event log, individual timestamps, identifiers, raw headers or links to other tables.
 
-At 03:17 UTC the Worker publishes yesterday’s totals to `furby_play_totals`, then deletes completed days from the counter table. **Only categories with at least five reports that day** are exported for country, referral, browser, platform or feature. Overall visitor, active and connected totals have no threshold. Grafana shows 14 complete UTC days. A blank breakdown can mean low traffic.
+At 03:17 UTC the Worker publishes yesterday’s totals to `furby_play_totals`, then deletes completed days from the counter table. Grafana shows 14 complete UTC days and includes categories with just one report. The breakdowns stay separate. With very few visitors, someone who knows one visitor’s details may be able to infer information about another.
 
 These are estimates. A browser can count again the next day, and clearing storage, shared devices, missed reports and privacy preferences affect coverage. No daily data can be reconstructed from earlier lifetime totals.
 

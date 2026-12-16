@@ -51,11 +51,11 @@ export async function recordUsage(request, env, data) {
 export async function publishUsage(env, scheduledTime) {
   const yesterday = new Date(scheduledTime - 86400000).toISOString().slice(0,10);
   const epoch = Date.parse(yesterday) / 1000;
-  // Suppress small groups before export. Reserve two of the 250 writes per
-  // invocation for the daily summary and existing lifetime totals.
+  // Reserve two of the 250 writes per invocation for the daily summary
+  // and existing lifetime totals.
   const {results} = await env.SAVES.prepare(`
     SELECT metric, label, total FROM daily_usage
-    WHERE day = ? AND (metric = 'total' OR total >= 5)
+    WHERE day = ?
     ORDER BY (metric = 'total') DESC, total DESC, metric, label LIMIT 248
   `).bind(yesterday).all();
   const summary = {};
