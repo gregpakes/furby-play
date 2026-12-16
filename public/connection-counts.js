@@ -1,3 +1,5 @@
+import { countingAllowed } from './usage.js';
+
 // Give each profile a private random seed. Never send that seed or a Bluetooth
 // ID. Even identical IDs in two browsers yield unrelated pairing keys.
 function profileSeed() {
@@ -21,7 +23,7 @@ function counted() {
 }
 
 export async function countConnection(deviceId) {
-  if (!deviceId || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  if (!deviceId || !countingAllowed()) return;
   // A second tab may be starting its first connection at the same time.
   const seed = navigator.locks
     ? await navigator.locks.request('furby.countSeed', profileSeed)

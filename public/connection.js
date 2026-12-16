@@ -1,4 +1,5 @@
 import { countConnection } from './connection-counts.js';
+import { countUsage } from './usage.js';
 import { Furby } from './furby.js';
 
 const savedKey = 'furby.device';
@@ -70,6 +71,7 @@ export class Connection {
       this.#device = device;
       save(savedKey, device.id);
       // Reporting must never delay play or change Bluetooth retry behaviour.
+      countUsage('connected');
       countConnection(device.id).catch(() => {});
       this.#retryMs = 1000;
     }

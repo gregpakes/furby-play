@@ -1978,13 +1978,73 @@ test('privacy preferences skip reporting without blocking Bluetooth play', async
   await page.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', {value:true}));
   const reports = [];
   page.on('request', request => {
-    if (request.url().endsWith('/api/connected')) reports.push(request.url());
+    if (/\/api\/(connected|usage)$/.test(request.url())) reports.push(request.url());
   });
   await mockBluetooth(page);
   await page.getByRole('button',{name:'Blue'}).tap();
   await expect.poll(() => page.evaluate(() => calls.writes.length)).toBeGreaterThan(0);
   expect(reports).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem('furby.countSeed'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('furby.dailyCounts'))).toBeNull();
+  await expect(page.locator('#shareCounts')).toBeDisabled();
+});
+
+test('daily counts separate preview, feature use and connection success across reloads', async ({page}) => {
+  const reports = [];
+  await page.route('**/api/usage', async route => {
+    const request = route.request();
+    reports.push(request.postDataJSON());
+    expect(request.headers().referer).toBeUndefined();
+    expect(request.headers().cookie).toBeUndefined();
+    await route.fulfill({status:204});
+  });
+  await installBluetooth(page);
+  await page.context().addCookies([{name:'private',value:'ignored',url:'http://127.0.0.1'}]);
+  await page.goto('/',{referer:'https://github.com/someone/private?secret=123'});
+  await expect.poll(()=>reports).toEqual([{visit:'GitHub'}]);
+  await page.locator('#explore').tap();
+  await page.locator('[data-launch=remote]').tap();
+  await expect.poll(()=>reports[1]).toEqual({active:true,feature:'play'});
+  await page.getByRole('button',{name:'Café'}).tap();
+  await page.getByRole('button',{name:'Reactions'}).tap();
+  await expect.poll(()=>reports[2]).toEqual({feature:'cafe'});
+  await page.evaluate(()=>{ window.asleep = true; });
+  await page.locator('#connect').tap();
+  await expect(page.locator('#notice')).toContainText('couldn’t connect');
+  expect(reports).toHaveLength(3);
+  await page.evaluate(()=>{ window.asleep = false; });
+  await page.locator('#connect').tap();
+  await expect.poll(()=>reports[3]).toEqual({connected:true});
+  await page.reload();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await page.getByRole('button',{name:'Routines'}).tap();
+  await expect.poll(()=>reports.slice(4)).toEqual([{feature:'care'}]);
+  await page.clock.setFixedTime(new Date(Date.now()+86400000));
+  await page.getByRole('button',{name:'Brush teeth'}).tap();
+  await expect.poll(()=>reports[5]).toEqual({visit:'Direct or unknown',active:true,feature:'care'});
+});
+
+test('switching off counts persists and stops both reports while play continues', async ({page}) => {
+  await installBluetooth(page);
+  const reports = [];
+  await page.route(/\/api\/(connected|usage)$/, async route => {
+    reports.push(route.request().postDataJSON());
+    await route.fulfill({status:204});
+  });
+  await page.goto('/#home');
+  await expect.poll(()=>reports.length).toBe(1);
+  await page.locator('#settingsButton').tap();
+  await page.getByLabel('Share anonymous counts').uncheck();
+  await page.goto('/#remote');
+  await page.reload();
+  await expect(page.locator('#shareCounts')).not.toBeChecked();
+  await page.locator('#connect').tap();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await page.locator('#startPlay').tap();
+  await page.getByRole('button',{name:'Café'}).tap();
+  await expect(page.locator('#apple')).toBeVisible();
+  expect(reports).toEqual([{visit:'Direct or unknown'}]);
+  expect(await page.evaluate(()=>localStorage.getItem('furby.countSeed'))).toBeNull();
 });
 
 // Give the real player a controllable media clock. No network or codec

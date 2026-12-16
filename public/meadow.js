@@ -1,4 +1,5 @@
 import { earn, eggCost } from './egglets.js';
+import { countUsage } from './usage.js';
 import { outfits } from './outfits.js';
 import { looks } from './looks.js';
 import { energyClock, fallAsleep, inBed, tired, wake } from './sleep.js';
@@ -346,6 +347,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   buttons.addEventListener('click',()=>toggleButtons(options.hidden),{signal});
   let bath;
   function openBath() {
+    countUsage('bath');
     bath?.stop();
     bath=null;
     if(station.hidden)toggleButtons(false);
