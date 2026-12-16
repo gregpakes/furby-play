@@ -1,5 +1,25 @@
 import { test, expect } from './fixtures.js';
 
+test('the footer, Settings and What’s new link to the project in a new tab',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/');
+  const checkLink = async container => {
+    const link = container.getByRole('link',{name:/GitHub/});
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href','https://github.com/gregpakes/furby-play');
+    await expect(link).toHaveAttribute('target','_blank');
+    await expect(link).toHaveAttribute('rel',/\bnoopener\b/);
+  };
+  await checkLink(page.getByRole('contentinfo'));
+  await page.getByRole('button',{name:'Explore without a Furby'}).tap();
+  await checkLink(page.getByRole('contentinfo'));
+  await page.getByRole('button',{name:'Settings'}).tap();
+  const settings = page.getByRole('dialog',{name:'Settings'});
+  await checkLink(settings);
+  await settings.getByRole('button',{name:'What’s new'}).tap();
+  await checkLink(page.getByRole('dialog',{name:'What’s new'}));
+});
+
 test('What’s new opens directly from the header and from Settings without leaving the current page',async({page})=>{
   await page.setViewportSize({width:320,height:568});
   await page.goto('/#remote');
