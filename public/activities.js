@@ -1,4 +1,5 @@
 import { cinema } from './cinema.js';
+import { countUsage } from './usage.js';
 import { dictionary } from './dictionary.js';
 import { personalities } from './personalities.js';
 import { songPlayer } from './songs.js';
@@ -344,12 +345,28 @@ export function activities(connection, light, tones, restoreLight) {
     }
   }
 
+  // A tab can stay open across midnight. Count the next interaction or
+  // return to the tab, never a timer firing in an idle game.
+  let lastDay;
+  function countMode() {
+    if (!mode || document.hidden) return;
+    lastDay = Math.floor(Date.now() / 86400000);
+    countUsage(mode);
+  }
+  function checkDay() {
+    if (lastDay !== Math.floor(Date.now() / 86400000)) countMode();
+  }
+  document.addEventListener('visibilitychange', countMode);
+  document.addEventListener('pointerdown', checkDay);
+  document.addEventListener('keydown', checkDay);
+
   function choose(next) {
     if (mode === next) return;
     stopMusic();
     silence();
     clearTimeout(advance);
     mode = next;
+    countMode();
     connection.setActivity(mode);
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
     words.textContent = greetings[mode] || '';

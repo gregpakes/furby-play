@@ -1,4 +1,5 @@
 import { backups } from './backup.js';
+import { countUsage } from './usage.js';
 import { games, worldKey, load, save, refresh,
   careFor, gardenFriends } from './progress.js';
 import { residentArt } from './art.js';
@@ -171,6 +172,7 @@ export function world(connection, light, meadowMovies, meadowLibrary, meadowPian
   }
 
   function play(id) {
+    countUsage(id);
     enableSound();
     show('games');
     game = startGame(island,id,friend(),light,connection,() => {

@@ -349,6 +349,16 @@
       <button id="saveButton" aria-controls="backups" aria-haspopup="dialog">Save &amp; restore</button>
       <button aria-haspopup="dialog" aria-controls="whatsNew">What’s new</button>
       <button id="inside" aria-haspopup="dialog" aria-controls="theatre" hidden>Inside Furby</button>
+      <div class="countSettings">
+        <label><input id="shareCounts" type="checkbox" autocomplete="off" aria-describedby="countInfo"> Share anonymous counts</label>
+        <p id="countInfo">Help us learn which activities people enjoy. You can turn this off and keep playing.</p>
+        <details>
+          <summary>What do we count?</summary>
+          <p>We count visits, activities opened and successful connections once a day per browser. We also count countries, types of browser and device, and how people found us. We keep these totals separate.</p>
+          <p>This browser remembers what it counted today. Daily reports leave out names, web addresses, toy IDs and saves. We also count lifetime connections separately using two random-looking codes.</p>
+          <p>Global Privacy Control and Do Not Track switch off both kinds of counting.</p>
+        </details>
+      </div>
     </div>
   </dialog>
   <dialog id="whatsNew" aria-labelledby="whatsNewTitle">
@@ -503,7 +513,7 @@
       </details>
       <details>
         <summary>How connections are counted</summary>
-        <p>After a successful connection, this browser sends two random-looking codes so we can count browsers and Furby pairings once. These reports leave out Bluetooth IDs, toy names and play history. We skip counting when Global Privacy Control or Do Not Track is on.</p>
+        <p>After a successful connection, this browser sends two random-looking codes so we can count browsers and Furby pairings once. These reports leave out Bluetooth IDs, toy names and play history. Turn off <b>Share anonymous counts</b> in <b>Settings</b> to stop both lifetime and daily counts. Global Privacy Control and Do Not Track also stop counting.</p>
       </details>
       <button id="forget">Forget this Furby</button>
     </div>

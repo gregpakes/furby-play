@@ -6,6 +6,7 @@ import { diagnostics } from './diagnostics.js';
 import { welcome } from './welcome.js';
 import { worldMenu } from './world-menu.js';
 import { updates, revision } from './whats-new.js';
+import { setupCounting } from './usage.js';
 
 const el = id => document.getElementById(id);
 const dialog = el('connectGuide');
@@ -170,6 +171,7 @@ const playArea = activities(connection, light, tones, ()=>connection.toy.colour(
 const syncWelcome = welcome(connection, playArea, help, () => light(palette.indexOf('Blue')));
 const syncTheatre = theatre(connection,playArea.sync);
 const settings = el('settings');
+setupCounting(el('shareCounts'));
 el('settingsButton').onclick = () => {
   settings.showModal();
   playArea.sync();

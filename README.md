@@ -524,6 +524,22 @@ To check persistence on real hardware, close the tab while connected, reopen the
 
 The piano keeps the last eight notes in memory until you clear them or reload the page. The page requests live sensor updates while it is visible and connected. No raw touch history is saved. See the [Bluetooth command inventory and testing notes](docs/bluetooth.md).
 
+### Anonymous daily counts
+
+**Settings → Share anonymous counts** controls daily and lifetime reporting for this browser. It starts on unless Global Privacy Control or Do Not Track is enabled. Turning it off stops future reports without affecting play or saves. Reporting requires local storage.
+
+Each UTC day, the browser remembers which counters it has already sent. The list in `furby.dailyCounts` gets replaced on the next reporting day. The browser sends only new flags and fixed categories to `/api/usage`, without cookies, URLs, toy information, save data or a tracking ID.
+
+- **Visitors** counts browsers that open or return to the app. The browser groups the first referral into a broad category such as Search or GitHub. Missing referrals and tabs carried over from yesterday count as Direct or unknown.
+- **Active players** counts browsers that open a play area (including previews) or connect a Furby. **Feature popularity** counts each supported activity once per browser per day, including World, Remote modes, Movie Theatre and club games.
+- **Connected to Furby** counts browsers that successfully connect at least once that day. The connection percentage divides the sum of daily connected browsers by the sum of daily visitors.
+
+The Worker uses the network country supplied by Cloudflare and groups the request’s user agent into broad browser and platform families. It uses the IP address for rate limiting. The `daily_usage` table holds separate counters by UTC day, category and label, including small counts until the daily cleanup. It has no event log, individual timestamps, identifiers, raw headers or links to other tables.
+
+At 03:17 UTC the Worker publishes yesterday’s totals to `furby_play_totals`, then deletes completed days from the counter table. **Only categories with at least five reports that day** are exported for country, referral, browser, platform or feature. Overall visitor, active and connected totals have no threshold. Grafana shows 14 complete UTC days. A blank breakdown can mean low traffic.
+
+These are estimates. A browser can count again the next day, and clearing storage, shared devices, missed reports and privacy preferences affect coverage. No daily data can be reconstructed from earlier lifetime totals.
+
 ### How connection counts work
 
 After a successful Bluetooth connection, the browser reports two opaque keys to `/api/connected`. A random seed stored only in this browser generates one key for the profile and a separate key for each Furby it connects to. The report excludes the seed, Bluetooth ID, toy name, touch reports and save data. The browser skips reporting if Global Privacy Control or Do Not Track is on, or if local storage is unavailable. A failed report can retry on the next connection.
@@ -533,7 +549,7 @@ The browser remembers the last eight successfully reported pairing keys to avoid
 - **Connected browser profiles** counts each reporting profile once, even if it connects several toys.
 - **Furby pairings** counts each distinct toy within a reporting profile once. Reconnecting, including after sleep, adds nothing while the ID and profile stay the same.
 
-These are estimates from the start of reporting. Shared profiles can represent several people. Another browser, clearing site data or a changed Bluetooth ID can count the same toy again. Previews, failed attempts and earlier connections have no reports. The server cannot independently verify a Bluetooth connection.
+These are estimates from the start of reporting. Shared profiles can represent several people. Another browser, clearing site data or a changed Bluetooth ID can count the same toy again. Previews, failed attempts and earlier connections add nothing to the lifetime totals. The server cannot independently verify a Bluetooth connection.
 
 The Worker uses the IP address for rate limiting. D1 keeps the two sets of keys separately from saves without recording a link between them or a history of connections. Only totals go to the `furby_play_totals` Analytics Engine dataset. The Worker publishes after each new registration and daily at 03:17 UTC, so the dashboard can show lifetime totals even after older samples expire. The dashboard uses `index1 = 'lifetime'`, `double1` for profiles and `double2` for pairings.
 

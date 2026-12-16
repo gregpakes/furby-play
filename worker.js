@@ -1,3 +1,5 @@
+import { publishUsage, recordUsage } from './usage.js';
+
 // Keep the controller on one secure origin for Web Bluetooth and saved permissions.
 export default {
   fetch(request, env) {
@@ -6,8 +8,8 @@ export default {
       url.protocol = 'https:';
       return Response.redirect(url.href, 308);
     }
-    if (url.pathname === '/api/connected') {
-      return registerConnection(request, env).catch(() => result(503));
+    if (url.pathname === '/api/connected' || url.pathname === '/api/usage') {
+      return count(request, env, url.pathname === '/api/usage').catch(() => result(503));
     }
     if (url.pathname === '/api/save') {
       return backup(request,env).catch(() => result(503));
@@ -15,8 +17,8 @@ export default {
     return env.ASSETS.fetch(request);
   },
   // Refresh even after long quiet periods. Analytics Engine has finite retention.
-  scheduled(_event, env) {
-    return publishTotals(env);
+  async scheduled(event, env) {
+    await Promise.all([publishTotals(env), publishUsage(env, event.scheduledTime)]);
   }
 };
 
@@ -24,15 +26,20 @@ function result(status, body = {}) {
   return Response.json(body, {status, headers:{'Cache-Control':'no-store'}});
 }
 
-async function registerConnection(request, env) {
+async function count(request, env, usage) {
   if (request.method !== 'POST') return result(405);
   if (request.headers.get('Origin') !== new URL(request.url).origin) return result(403);
   if (request.headers.get('Content-Type') !== 'application/json') return result(415);
   const length = Number(request.headers.get('Content-Length'));
-  if (!length || length > 200) return result(413);
+  if (!Number.isInteger(length) || length <= 0 || length > 200) return result(413);
+  if (request.headers.get('Sec-GPC') === '1' || request.headers.get('DNT') === '1') {
+    return new Response(null, {status:204});
+  }
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
-  if (!(await env.CONNECTION_LIMIT.limit({key:ip})).success) return result(429);
+  const limit = usage ? env.USAGE_LIMIT : env.CONNECTION_LIMIT;
+  if (!(await limit.limit({key:ip})).success) return result(429);
   const data = await request.json().catch(() => null);
+  if (usage) return recordUsage(request, env, data);
   const valid = key => typeof key === 'string' && /^[0-9a-f]{64}$/.test(key);
   if (!valid(data?.browser) || !valid(data?.pairing)) return result(400);
 
@@ -50,7 +57,7 @@ async function publishTotals(env) {
     SELECT (SELECT total FROM connection_totals WHERE kind = 'browser') AS browsers,
            (SELECT total FROM connection_totals WHERE kind = 'pairing') AS pairings
   `).first();
-  // Grafana sees only cumulative counts. No per-browser or per-toy series.
+  // No per-browser or per-toy series.
   env.CONNECTION_TOTALS.writeDataPoint({indexes: ['lifetime'], doubles: [browsers, pairings]});
 }
 
