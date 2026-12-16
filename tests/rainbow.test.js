@@ -99,6 +99,20 @@ test('idle friends take turns without interrupting play, leaving the ridge cance
   ridge.stop();
 });
 
+test('browsing Rainbow Ridge leaves a fishing helper at work and queues another rider',()=>{
+  const {members,run}=visit();
+  const [helper,friend]=members;
+  helper.help('fishing',undefined,false);
+  run(2,false);
+  const {task,x}=helper.p;
+  assert.equal(task.id,'fishing');
+  run(2);
+  assert.equal(helper.p.task,task);
+  assert.equal(friend.destination,'slide');
+  run(1,false);
+  assert.equal(helper.p.x,x);
+});
+
 test('a party gathers six dancers, plays sixteen beats and returns everyone to free play',()=>{
   const {members,ridge,cues,events,run}=visit();
   ridge.dance(false);
