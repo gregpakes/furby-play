@@ -77,19 +77,16 @@ test('referrals use fixed categories without URL, search or account details', ()
   ]) assert.equal(source(url, origin), category);
 });
 
-test('daily counters store independent categories and only export large groups after the UTC day ends', async t => {
+test('two browsers export separate daily categories including counts of one after the UTC day ends', async t => {
   const {env,points,db} = counters(t);
   const today = new Date().toISOString().slice(0,10);
   const epoch = Date.parse(today) / 1000;
   const usage = (data, country='GB', ua='Mozilla/5.0 (iPad) Private/2 Safari/605.1') =>
     report(env,data,{'User-Agent':ua, 'CF-Connecting-IP':'192.0.2.45'},'/api/usage',country);
-  for (let i=0; i<5; i++) {
-    assert.equal((await usage({visit:'Search',active:true,feature:'cinema'})).status,204);
-  }
-  for (let i=0; i<4; i++) {
-    assert.equal((await usage({visit:'Reddit'}, 'US', 'Android Chrome/97')).status,204);
-    assert.equal((await usage({connected:true,feature:'bath'})).status,204);
-  }
+  assert.equal((await usage({visit:'Search',active:true,feature:'cinema'})).status,204);
+  assert.equal((await usage({connected:true})).status,204);
+  assert.equal((await usage({visit:'Reddit',active:true,feature:'cinema'}, 'US', 'Android Chrome/97')).status,204);
+  assert.equal((await usage({feature:'bath'}, 'US', 'Android Chrome/97')).status,204);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM connection_keys').get().n,0);
   const rows = db.prepare('SELECT * FROM daily_usage').all();
   assert.equal(rows.length,13);
@@ -103,9 +100,11 @@ test('daily counters store independent categories and only export large groups a
   points.length = 0;
   await worker.scheduled({scheduledTime:Date.now()+86400000},env);
   assert.deepEqual(points.filter(p=>p.indexes[0]==='daily'),[
-    ...[['browser','Safari'],['country','GB'],['feature','Movie Theatre'],
-      ['platform','iOS or iPadOS'],['source','Search']].map(blobs=>({indexes:['daily'],blobs,doubles:[epoch,5]})),
-    {indexes:['daily'],blobs:['summary',today],doubles:[epoch,9,5,4]}
+    {indexes:['daily'],blobs:['feature','Movie Theatre'],doubles:[epoch,2]},
+    ...[['browser','Chrome family'],['browser','Safari'],['country','GB'],['country','US'],
+      ['feature','Bath'],['platform','Android'],['platform','iOS or iPadOS'],['source','Reddit'],['source','Search']]
+      .map(blobs=>({indexes:['daily'],blobs,doubles:[epoch,1]})),
+    {indexes:['daily'],blobs:['summary',today],doubles:[epoch,2,2,1]}
   ]);
   assert.deepEqual(db.prepare('SELECT * FROM daily_usage').all(),[]);
 });
