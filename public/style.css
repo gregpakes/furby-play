@@ -63,7 +63,11 @@ details[open] summary{padding-bottom:12px}
 #retry,#openSafari{background:var(--violet);color:white;min-height:48px;border-radius:24px;padding:0 22px}
 #openSafari{display:inline-flex;align-items:center;text-decoration:none}
 #forget{margin-top:18px;background:#fff2f1;color:#932e47;box-shadow:none;font-size:17px}
-footer{text-align:center;color:#766989;font-size:14px;font-weight:700;margin:30px 0 0}
+footer{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:12px;
+  text-align:center;text-wrap:balance;color:#766989;font-size:14px;font-weight:700;margin:30px 0 0}
+.githubLink{font-weight:900;text-underline-offset:3px;white-space:nowrap}
+footer .githubLink{font-size:14px;line-height:32px}
+#settings .githubLink{justify-self:center;line-height:44px}
 [hidden]{display:none!important}
 @media (hover:hover){button:hover{transform:translateY(-3px)}}
 @media(max-width:840px){
