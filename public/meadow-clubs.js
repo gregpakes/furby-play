@@ -1,4 +1,5 @@
 import { gardenFriends, refresh } from './progress.js';
+import { countUsage } from './usage.js';
 import { supplyIcon } from './landmarks.js';
 import { activities } from './club-games.js';
 import { meadowGames } from './meadow-games.js';
@@ -268,6 +269,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     refresh(state);
     if(!send({...state,active:slot},id,Date.now(),extra?places[id].extra:places[id].item))return explain(id,slot);
     commit(id,'send');
+    countUsage('trips');
     scene().dispatch(id,slot);
     if(id==='tree' && !extra)scene().pickFruit();
     show(id);
@@ -277,6 +279,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     sign.hidden=true;
     selected=followSign=goal=null;
     fishing.play(friend);
+    countUsage('fishing');
   }
   function startGame(id,friend=scene().player()){
     if(id==='fishing')return startFishing(friend);
@@ -286,6 +289,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     selected=followSign=goal=null;
     hint();
     games.play(id,friend);
+    countUsage(id);
   }
   function hover(friend,place){
     ring.hidden=true;

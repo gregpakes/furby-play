@@ -1,4 +1,5 @@
 import { eggCost, makeEgg, maxEggs, rates } from './egglets.js';
+import { countUsage } from './usage.js';
 import { hatchWait } from './sleep.js';
 import { careStep, nextEgg, starReady, homes, homeOf, familyCount, treasures } from './progress.js';
 import { showActions } from './action-hints.js';
@@ -88,6 +89,7 @@ export function meadowEggs(root,state,connection,store,sound,light,scene,welcome
     invite();
   }
   function open(preferStar=false) {
+    countUsage('eggs');
     panel.hidden=false;
     root.classList.add('atEggs');
     chooseEgg(preferStar);
