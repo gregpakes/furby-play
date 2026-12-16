@@ -56,8 +56,20 @@ export function clubStage(scene,kit){
     }};
 }
 
+export function flightWings(model,{group,part,leaf}){
+  const wings=group(model);
+  for(const side of [-1,1]){
+    for(let n=0;n<3;n++){
+      const feather=part(wings,leaf,[0x23bbde,0x8be9ff,0xfff2cd][n],
+        side*(.5+n*.12),.1+n*.12,0,.16,.54,.13);
+      feather.rotation.z=-side*(1.69-n*.35);
+    }
+  }
+  return wings;
+}
+
 function skyCourse(root,kit){
-  const {group,part,round,star,leaf}=kit;
+  const {group,part,round,star}=kit;
   const model=group(root);
   const gates=Array.from({length:2},()=>{
     const gate=group(model);
@@ -74,14 +86,7 @@ function skyCourse(root,kit){
     for(let j=-2;j<=2;j++)part(cloud,round,i%3?0xffffff:0xe6eeff,j*.67,.2*Math.cos(j),0,.91,.88-.23*Math.abs(j),.86);
     return cloud;
   });
-  const wings=group(model);
-  for(const side of [-1,1]){
-    for(let n=0;n<3;n++){
-      const feather=part(wings,leaf,[0x23bbde,0x8be9ff,0xfff2cd][n],
-        side*(.5+n*.12),.1+n*.12,0,.16,.54,.13);
-      feather.rotation.z=-side*(1.69-n*.35);
-    }
-  }
+  const wings=flightWings(model,kit);
   return {model,frame(s,quiet,t,settle){
     const age=s.ending?.time ?? 0;
     for(const [i,{x,y,result}] of s.gates.entries()){

@@ -89,7 +89,7 @@ export function rainbow(members,cue,random=Math.random) {
     // Take turns. Never steal a friend from a player-directed journey.
     for(let j=0;j<members.length;j++) {
       const i=(next+j)%members.length,m=members[i];
-      if(m.p.offer || m.p.look || !(m.p.action==='idle'||m.destination==='wander'))continue;
+      if(m.p.task || m.p.offer || m.p.look || !(m.p.action==='idle'||m.destination==='wander'))continue;
       next=(i+1)%members.length;
       m.walk(ridgeX,1.4,'slide');
       break;

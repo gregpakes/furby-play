@@ -6,6 +6,10 @@ import { meadowFishing, hookSeconds } from './meadow-fishing.js';
 import { places, sources, supplies, outing, assignment, specialty, rank, familiarPlaces, price, build, send, gather, clubPlan } from './village.js';
 
 const targets={tree:'basket',bloom:'flowers',gems:'crystals'};
+const activitiesInProgress={
+  fruit:'picking fruit',juice:'collecting juice',soap:'gathering soap',shampoo:'collecting shampoo',
+  medicine:'finding medicine',balm:'collecting balm',fishing:'fishing',flying:'flying',diving:'diving',dance:'dancing'
+};
 
 // The trail never stops for a trip. One sign follows the object being
 // inspected. The timers and physical gifts outlive that selection.
@@ -16,6 +20,8 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
   sign.className='trailSign';
   sign.hidden=true;
   root.querySelector('canvas').after(sign);
+  const bar=document.createElement('progress');
+  bar.max=100;
   const guide=root.querySelector('.trailGuide');
   const tip=guide.querySelector('p'),resume=guide.querySelector('button');
   const pointer=root.querySelector('.trailPointer');
@@ -120,7 +126,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
       root.querySelector('canvas').focus({preventScroll:true});
       scene().visitClub(id);
     } else scene().redraw();
-    if(v.trips[id])return tick();
+    if(v.trips[id])return tick(true);
     const {name,cost,action}=places[id];
     if(!cost){
       if(extraSelected){
@@ -169,31 +175,44 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     }
   }
 
-  // Wake for visible countdown seconds and for the next present, even
-  // after the player has swiped away or returned to a saved trip.
-  function tick(){
+  function tripSign(id,p,{item,amount}){
+    const reward='+'+amount+' '+supplyIcon(item)+' '+item+(places[id].cost?' +1 ★':'');
+    if(ready.has(id)){
+      label('Collect gifts',reward,()=>collect(id));
+      return hint('Tap the wrapped gift');
+    }
+    const title=p.name+' is '+activitiesInProgress[places[id].cost?id:item];
+    label(title,reward);
+    bar.setAttribute('aria-label',title);
+    sign.insertBefore(bar,sign.querySelector('small'));
+    if(places[id].cost)hint((activities[id]?.play || 'Go fishing')+' ›','Play while you wait',()=>startGame(id));
+    else hint('A gift will appear here','You can explore while you wait');
+  }
+  // Only the visible trip needs progress updates. Every gift still has
+  // a deadline, even after the player swipes away or reloads a save.
+  function tick(showSign=false){
     clearTimeout(alarm);
     const now=Date.now();
     let next=Infinity;
     for(const [id,trip] of Object.entries(v.trips)){
-      const left=Math.max(0,Math.ceil((trip.end-now)/1000));
-      if(!left && !ready.has(id)){
+      const left=trip.end-now;
+      if(left<=0 && !ready.has(id)){
         ready.add(id);
         scene().ready(id,true);
         if(!selected)nextStep();
-        else if(selected===id)hint('Tap the wrapped gift');
+        else if(selected===id)showSign=true;
       }
-      if(left)next=Math.min(next,trip.end-(id===selected?left-1:0)*1000);
+      if(left>0)next=Math.min(next,left);
       if(id!==selected)continue;
-      const p=pets[trip.helper],{item,amount}=outing(v,id,p);
-      label(left?p.name+' · '+left+'s':'Collect gifts','+'+amount+' '+supplyIcon(item)+' '+item+(places[id].cost?' +1 ★':''),left?null:()=>collect(id));
-      if(guide.hidden){
-        if(!left)hint('Tap the wrapped gift');
-        else if(places[id].cost)hint((activities[id]?.play || 'Go fishing')+' ›','Play while you wait',()=>startGame(id));
-        else hint('A gift will appear here','You can explore while you wait');
+      const p=pets[trip.helper],plan=outing(v,id,p);
+      if(showSign)tripSign(id,p,plan);
+      if(left>0){
+        const duration=plan.seconds*1000;
+        bar.value=Math.max(0,Math.floor(100*(duration-left)/duration));
+        next=Math.min(next,duration/100);
       }
     }
-    if(Number.isFinite(next))alarm=setTimeout(tick,Math.max(1,next-now));
+    if(Number.isFinite(next))alarm=setTimeout(tick,next);
   }
   function available(id){
     const can=i=>!pets[i].sleep && !assignment(v,i) && !(places[id].cost && pets[i].sick);
@@ -310,7 +329,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     offeringTrip=true;
   }
   // A scout can suggest their speciality. Other helpers remember a place
-  // after two gifts. Never replace a countdown or send a helper on a timer.
+  // after two gifts. Never replace trip progress or send a helper on a timer.
   const offered=new WeakSet();
   function suggest({pet,slot}){
     if(offeringTrip || selected || offered.has(pet) || pet.sick || Object.keys(v.trips).length)return;
@@ -361,7 +380,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
     get anchor(){return selected || (!pointer.hidden?'tree':null);},
     stop(){clearTimeout(alarm);games.stop();ring.hidden=true;fishing.stop();sign.hidden=true;hint();},
     restore(){
-      for(const [id,{helper}] of Object.entries(v.trips))scene().dispatch(id,helper);
+      for(const [id,{helper}] of Object.entries(v.trips))scene().dispatch(id,helper,true);
       tick();
       nextStep();
       scene().redraw();

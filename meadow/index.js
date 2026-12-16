@@ -1007,10 +1007,10 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       if(i>=0)members[i].walk(pond+2.95,.33,'errand');
     },
     rod(...args){rod.set(...args);dirty=true;},
-    dispatch(id,slot){
+    dispatch(id,slot,restored=false){
       const i=cast.findIndex(friend=>friend.slot===slot);
       if(i<0 || members[i].sleep)return;
-      members[i].walk(clubSites[id]+(id==='tree'?1.2:-1.14),-.85,'errand');
+      members[i].help(id,village.trips[id].item,restored || reduced.matches);
       dirty=true;
     },
     pickFruit(){
@@ -1019,7 +1019,11 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
         food.harvest(destinations.basket);
       }
     },
-    ready(id,value){destinations.ready(id,value);dirty=true;},
+    ready(id,value){
+      if(value)for(const m of members)m.finishTrip(id,reduced.matches);
+      destinations.ready(id,value);
+      dirty=true;
+    },
     rebuild(id){
       destinations.update(id,!reduced.matches);
       if(id==='fishing')rod.set('');

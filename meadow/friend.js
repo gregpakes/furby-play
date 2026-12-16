@@ -2,6 +2,7 @@ import * as T from 'three';
 import { clamp, trail, pathFloor, water, gripHeight, stepLength } from './trail.js';
 import { shadow } from './shapes.js';
 import { gait, routine } from './routines.js';
+import { tripAction } from './trip-actions.js';
 import { eye } from './eyes.js';
 import { pinna, plush } from './plumage.js';
 
@@ -149,6 +150,7 @@ export function friend(scene,shapes,look) {
     return ears[side===1?1:0].localToWorld(out.copy(grip));
   }
   const perform=routine(root,shapes,look.identity);
+  const work=tripAction(character,shapes);
   function pose(p,quiet,attention,active,reaction,member,shared) {
     const t=quiet?0:p.time, walk=!p.offer && p.action==='walking', held=p.action==='held';
     const flying=p.action==='flying' || p.action==='sliding';
@@ -164,12 +166,14 @@ export function friend(scene,shapes,look) {
     const lag=weight*.24*Math.sin(stride-1.25);
     // Only the outdoor pass supplies a trail member. Activities and direct
     // interactions always own the whole pose, even during a camera blend.
-    const free=member && !quiet && !p.offer && !reaction && !p.wet && !p.seated && !p.bathing;
+    const outside=member && !p.offer && !reaction && !p.wet && !p.seated && !p.bathing;
+    const task=work(outside && p.task,p,quiet);
+    const free=outside && !quiet && !task;
     const available=free && p.action==='idle';
-    const act=perform(available?member.routine:0) || (available && shared);
+    const act=perform(available?member.routine:0) || task || (available && shared);
     const strideStyle=free && walk && member.destination==='wander'?gait(look.identity,step):null;
     const motion=act || strideStyle;
-    const jump=quiet?0:.34*Math.sin(Math.PI*p.hop/.46)+(act?.bounce??0);
+    const jump=(quiet?0:.34*Math.sin(Math.PI*p.hop/.46))+(act?.bounce??0);
     const breath=.019*Math.sin(3.1*t);
     const asleep=p.action==='sleeping';
     const wind=p.wind||0, puff=p.puff||0;

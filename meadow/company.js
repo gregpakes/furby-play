@@ -179,6 +179,7 @@ export function company(size,emit,random=Math.random) {
     if(!quiet && !busy)playTogether(dt,cast,village);
     for (const m of members) {
       const p=m.p;
+      if(p.task)continue;
       if(!quiet)m.due-=dt;
       if (m.cheer && (m.cheer.delay-=dt)<=0) {
         const {source}=m.cheer;

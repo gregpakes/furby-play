@@ -51,7 +51,7 @@ test('drag fruit into the basket, unwrap gifts and repair Fishing on the full tr
   // while the trip keeps running and the gift appears on the building.
   await expect(page.locator('.trailGuide button')).toContainText('Go fishing');
   await canvas.press('Enter');
-  await expect(sign).toContainText('Pip');
+  await expect(sign.getByRole('progressbar',{name:'Pip is fishing'})).toBeVisible();
   await page.keyboard.press('ArrowLeft');
   await expect(sign).toBeHidden();
   await page.clock.fastForward(31000);
@@ -254,6 +254,42 @@ async function openCourse(page,number){
   await page.evaluate(()=>{Math.random=()=>.5;});
   return page.locator('.trailSign');
 }
+
+test('the soap sign shows Scout progress and returns to the same trip after browsing',async({page})=>{
+  test.setTimeout(75000);
+  await page.setViewportSize({width:320,height:568});
+  await page.clock.install();
+  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({pets:[{trips:8}],village:{bag:{}}})),worldKey);
+  await page.goto('/#world');
+  test.skip(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),'Requires WebGL 2');
+  await expect(page.locator('#meadow')).toHaveAttribute('data-ready','true',{timeout:25000});
+  await page.clock.pauseAt(new Date(Date.now()+120000));
+  await page.locator('#worldMenuButton').tap();
+  await page.locator('[data-supply=soap]').tap();
+  await page.locator('[data-restock=soap]').tap();
+  await page.clock.fastForward(100);
+  const sign=page.locator('.trailSign');
+  await sign.tap();
+  const bar=sign.getByRole('progressbar',{name:'Pip is gathering soap'});
+  await page.clock.fastForward(3000);
+  await expect(bar).toBeInViewport({ratio:1});
+  await expect(bar).toHaveJSProperty('value',50);
+  await expect(sign).not.toContainText(/\d+s/);
+  await expect(sign).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(bar).toBeHidden();
+  await page.clock.fastForward(1500);
+  await page.locator('.trailGuide button').tap();
+  await page.clock.fastForward(100);
+  await expect(bar).toBeVisible();
+  expect(await bar.evaluate(el=>el.value)).toBeGreaterThanOrEqual(75);
+  await page.clock.fastForward(1400);
+  await expect(bar).toHaveCount(0);
+  await expect(sign).toContainText('Collect gifts');
+  expect((await saved(page)).village.bag.soap).toBe(0);
+  await sign.tap();
+  expect((await saved(page)).village.bag.soap).toBe(1);
+});
 
 test('Go fishing keeps the selected guest without paying the saved Furbling',async({page})=>{
   test.setTimeout(75000);

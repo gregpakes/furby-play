@@ -35,7 +35,8 @@ function supplies(id,kit,add) {
 }
 
 // A small second object beside each source gathers the other supply.
-function bonus(id,kit,add) {
+export const bonusOffset=id=>id==='tree'?-1.41:1.91;
+export function bonus(id,kit,add) {
   const {stem,round,box}=kit;
   if(id==='gems'){
     add(stem,0x16ba94,0,.31,0,.48,.69,.48);
@@ -74,7 +75,7 @@ export function clubs(scene,kit,levels) {
     sites[id]={root,gift};
     if(!Object.hasOwn(levels,id)) {
       kit.assemble(root,add=>supplies(id,kit,add));
-      const extra=kit.group(root,id==='tree'?-1.41:1.91,0,1.02);
+      const extra=kit.group(root,bonusOffset(id),0,1.02);
       kit.assemble(extra,add=>bonus(id,kit,add));
       sites[id].extra=extra;
       continue;
