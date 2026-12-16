@@ -1550,6 +1550,9 @@ test('sing-along preview cuts tablet playback on mute and preserves the piano tu
   await page.locator('.key').nth(2).tap();
   await page.locator('.key').last().tap();
   await page.goto('/#entertainment');
+  // WebKit can resolve same-document navigation before the hashchange handler
+  // has switched activities and silenced the piano.
+  await expect(page.locator('#songs')).toBeVisible();
   expect(await page.evaluate(()=>players.every(player=>player.paused))).toBe(true);
   await expect(page.locator('#songNote')).toContainText('Preview');
   const active=()=>page.evaluate(()=>players.slice(2).filter(a=>!a.paused).length);
