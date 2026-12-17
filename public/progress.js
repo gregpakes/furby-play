@@ -1,7 +1,7 @@
 import { needsRoom, maxBuildTime } from './cottage-levels.js';
 import { restoreSleep, wake } from './sleep.js';
 import { earn, maxEggs } from './egglets.js';
-import { restoreVillage, places, specialty, supplies, foodSupply, spend } from './village.js';
+import { restoreVillage, places, specialty, supplies, foodSupply, spend, winSupplies } from './village.js';
 import { restoreStyle } from './styles.js';
 import { restoreWords } from './furbish.js';
 
@@ -314,7 +314,8 @@ function applyCare(state, action, taste, p=state.pets[state.active]) {
   let earned = 0;
   if (game) {
     const item=places[action].item;
-    state.village.bag[item]=Math.min(9999,state.village.bag[item]+1);
+    const {bag,levels}=state.village;
+    bag[item]=Math.min(9999,bag[item]+winSupplies(levels[action]));
     state.wins[action]++;
     earn(state.play,'win');
     earned = 2;

@@ -55,11 +55,11 @@ test('trips continue across reloads, with one helper per job and one payout',()=
   toggleVisit(s,0);
   const back=restore(s,now+9999);
   assert.equal(gather(back,'tree',now+9999),null);
-  assert.deepEqual(gather(back,'tree',now+10000),{item:'fruit',amount:2});
+  assert.deepEqual(gather(back,'tree',now+10000),{item:'fruit',amount:6});
   assert.equal(gather(back,'tree',now+10001),null);
   assert.equal(back.pets[0].trips,1);
   assert.equal(back.pets[1].trips,0);
-  assert.deepEqual(gather(back,'bloom',now+10000),{item:'soap',amount:2});
+  assert.deepEqual(gather(back,'bloom',now+10000),{item:'soap',amount:6});
   assert.equal(back.stars,3);
 });
 
@@ -67,24 +67,46 @@ test('club repairs spend exact supplies, improve rewards and leave games playabl
   const s=restore({village:{bag:{}}});
   const v=s.village;
   careFor(s,'fishing');
-  assert.equal(v.bag.fruit,1);
+  assert.equal(v.bag.fruit,5);
   assert.ok(!build(s,'dance'));
   assert.ok(build(s,'fishing'));
-  assert.ok(!build(s,'fishing'));
-  assert.equal(v.bag.fruit,0);
+  assert.equal(v.bag.fruit,4);
   assert.ok(send(s,'fishing'));
-  v.bag.fruit=10;
   assert.ok(!build(s,'fishing'));
-  assert.equal(gather(s,'fishing',v.trips.fishing.end).amount,4);
+  assert.equal(gather(s,'fishing',v.trips.fishing.end).amount,16);
   assert.equal(s.stars,4);
   assert.ok(build(s,'fishing'));
   assert.ok(build(s,'fishing'));
   assert.ok(!build(s,'fishing'));
-  assert.equal(v.bag.fruit,5);
-  assert.equal(outing(v,'fishing',s.pets[0]).amount,6);
+  assert.equal(v.bag.fruit,11);
+  assert.equal(outing(v,'fishing',s.pets[0]).amount,26);
   Object.assign(v.bag,{soap:1,medicine:1,juice:2,shampoo:3,balm:4});
   assert.ok(build(s,'dance'));
-  assert.deepEqual(v.bag,{fruit:4,soap:0,medicine:0,juice:2,shampoo:3,balm:4});
+  assert.deepEqual(v.bag,{fruit:10,soap:0,medicine:0,juice:2,shampoo:3,balm:4});
+});
+
+test('each club scales trip and win supplies without multiplying the Scout bonus',()=>{
+  for (const [id,item] of Object.entries({fishing:'fruit',flying:'medicine',diving:'soap',dance:'fruit'})) {
+    for (const [level,trip,win] of [[1,15,5],[2,20,10],[3,25,15]]) {
+      const s=restore({village:{levels:{[id]:level}}});
+      const amount=trip+Number(item==='fruit'); // Pip specialises in fruit.
+      assert.ok(send(s,id,100));
+      assert.equal(gather(s,id,30099),null);
+      assert.deepEqual(gather(s,id,30100),{item,amount});
+      careFor(s,id);
+      assert.equal(s.village.bag[item],amount+win);
+    }
+  }
+});
+
+test('trip signs, collections and wins respect the inventory limit',()=>{
+  const s=restore({village:{bag:{shampoo:9997,fruit:9998},levels:{fishing:3}}});
+  assert.ok(send(s,'bloom',100,'shampoo'));
+  assert.equal(outing(s.village,'bloom',s.pets[0]).amount,2);
+  assert.deepEqual(gather(s,'bloom',10100),{item:'shampoo',amount:2});
+  assert.equal(s.village.bag.shampoo,9999);
+  careFor(s,'fishing');
+  assert.equal(s.village.bag.fruit,9999);
 });
 
 test('a poorly scout can always find medicine, heal and improve',()=>{
@@ -102,7 +124,9 @@ test('a poorly scout can always find medicine, heal and improve',()=>{
   assert.ok(send(s,'gems',1000));
   assert.equal(v.trips.gems.end,9000);
   gather(s,'gems',9000);
+  assert.equal(v.bag.medicine,5);
   assert.ok(useSupply(s,'medicine'));
+  assert.equal(v.bag.medicine,4);
   assert.ok(!pip.sick);
   assert.ok(send(s,'flying'));
   v.bag.fruit=v.bag.soap=2;
@@ -189,9 +213,9 @@ test('alternative gifts survive reloads, pay once and cannot be substituted at a
     assert.equal(send(s,id,100,'unknown'),false);
     assert.ok(send(s,id,100,item));
     s=restore(JSON.parse(JSON.stringify(s)),101);
-    assert.deepEqual(gather(s,id,10100),{item,amount:1});
+    assert.deepEqual(gather(s,id,10100),{item,amount:5});
     assert.equal(gather(s,id,10100),null);
-    assert.equal(s.village.bag[item],1);
+    assert.equal(s.village.bag[item],5);
   }
   assert.ok(useSupply(s,'balm'));
   assert.equal(s.pets[0].sick,false);
@@ -199,7 +223,7 @@ test('alternative gifts survive reloads, pay once and cannot be substituted at a
   assert.deepEqual(s.today,[]);
   const old=restore({village:{bag:{juice:-5,shampoo:1e8,balm:'2'},trips:{tree:{helper:0,end:100,item:'balm'}}}});
   assert.equal(gather(old,'tree').item,'fruit');
-  assert.deepEqual(old.village.bag,{fruit:2,soap:0,medicine:0,juice:0,shampoo:9999,balm:0});
+  assert.deepEqual(old.village.bag,{fruit:6,soap:0,medicine:0,juice:0,shampoo:9999,balm:0});
 });
 
 test('substitutes fill the need once, share daily awards and preserve the current recipe',()=>{
@@ -227,5 +251,5 @@ test('substitutes fill the need once, share daily awards and preserve the curren
   assert.equal(useSupply(s,'fruit').earned,0);
   assert.equal(s.days,1);
   assert.equal(s.stars,7);
-  assert.deepEqual(s.village.bag,{fruit:1,soap:0,medicine:0,juice:1,shampoo:1,balm:2});
+  assert.deepEqual(s.village.bag,{fruit:5,soap:0,medicine:0,juice:1,shampoo:1,balm:2});
 });

@@ -177,12 +177,13 @@ export function world(connection, light, meadowMovies, meadowLibrary, meadowPian
     show('games');
     game = startGame(island,id,friend(),light,connection,() => {
       game = null;
+      const item=places[id].item, bag=state.village.bag, before=bag[item];
       const points = careFor(state,id);
       store();
       light(3);
       toy.respond({dance:'encore',fishing:'cheer',flying:'dance',diving:'treasure'}[id]);
       island.innerHTML = `<div class="victory" role="status">${residentArt(friend())}<h2>You did it! +${points} ★</h2>
-        <p>${state.wins[id]===1 ? 'New sticker! '+clubs[id][1] : 'Games won here · '+state.wins[id]} · +1 ${supplies[places[id].item].name}</p>
+        <p>${state.wins[id]===1 ? 'New sticker! '+clubs[id][1] : 'Games won here · '+state.wins[id]} · +${bag[item]-before} ${supplies[item].name}</p>
         <div><button data-club="${id}">Play again</button><button data-page="games">All games</button></div></div>`;
     });
     game.id = id;

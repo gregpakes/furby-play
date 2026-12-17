@@ -72,7 +72,6 @@ export function meadowFishing(state,scene,sound,hint,save){
       if(guest)return celebrate('3/3 fish with '+guest.name+'!');
       const bag=state.village.bag,before=bag.fruit;
       const stars=careFor(state,'fishing',undefined,slot);
-      bag.fruit=Math.min(9999,bag.fruit+level-1);
       save();
       celebrate('3/3 fish! +'+stars+' ★ · +'+(bag.fruit-before)+' fruit');
     }

@@ -76,11 +76,16 @@ export function specialty(p) {
 export const rank = p => 1 + Number(p.trips>=3) + Number(p.trips>=8);
 export const assignment = (v,i) => Object.keys(v.trips).find(k=>v.trips[k].helper===i);
 
+const bundleSize = 5;
+// The Games screen also allows wins before the club has been repaired.
+export const winSupplies = level => bundleSize * Math.max(1,level);
+
 export function outing(v,id,p,item=v.trips[id]?.item ?? places[id].item) {
   const {cost} = places[id];
   const seconds = (cost ? 30 : 10) - (rank(p)-1)*2;
-  const amount = (cost ? 2+v.levels[id] : 1) + Number(item===specialty(p));
-  return {seconds,item,amount};
+  const bundles = cost ? 2+v.levels[id] : 1;
+  const amount = bundleSize*bundles + Number(item===specialty(p));
+  return {seconds,item,amount:Math.min(amount,9999-v.bag[item])};
 }
 
 export function send(state,id,now=Date.now(),item=places[id].item) {
@@ -102,7 +107,7 @@ export function gather(state,id,now=Date.now()) {
   const {item,amount} = outing(v,id,p);
   delete v.trips[id];
   earn(state.play,places[id].cost?'club':'gather');
-  v.bag[item] = count(v.bag[item]+amount);
+  v.bag[item] += amount;
   p.trips = count(p.trips+1);
   if (places[id].cost) {
     p.clean = Math.max(0,p.clean-2);

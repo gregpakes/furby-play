@@ -1137,12 +1137,14 @@ test('Backpack shows six supplies and takes an empty bag to the right bottle',as
   await expect(sign).toContainText('Collect gifts');
   await sign.tap();
   await page.locator('#worldMenuButton').tap();
-  await expect(menu.locator('[data-supply=juice] b')).toHaveText('1');
+  await expect(menu.locator('[data-supply=juice] b')).toHaveText('5');
   await expect(menu.locator('[data-supply=fruit] b')).toHaveText('0');
 });
 
 test('Feed apple spends orchard fruit and the empty bag survives a reload',async({page})=>{
-  await emptyBag(page);
+  await page.addInitScript(key=>{
+    if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({village:{bag:{fruit:2}}}));
+  },worldKey);
   test.setTimeout(80000);
   await page.clock.install();
   await page.goto('/#world');
@@ -1151,13 +1153,6 @@ test('Feed apple spends orchard fruit and the empty bag survives a reload',async
   const feed=card.getByRole('button',{name:/Feed apple/});
   const ready=()=>expect(view).toHaveAttribute('data-ready','true',{timeout:25000});
   await ready();
-  await page.keyboard.press('i');
-  await expect(feed).toBeDisabled();
-  await expect(card).toContainText('basket in Apple Orchard');
-  await page.keyboard.press('Escape');
-  await view.locator('.trailPointer').tap();
-  await page.clock.fastForward(11000);
-  await view.locator('.trailSign').filter({hasText:'Collect gifts'}).tap();
   await page.keyboard.press('i');
   await expect(feed).toContainText('2 fruit left');
   await feed.tap();
@@ -1173,6 +1168,13 @@ test('Feed apple spends orchard fruit and the empty bag survives a reload',async
   await page.keyboard.press('i');
   await expect(feed).toContainText('0 fruit left');
   await expect(feed).toBeDisabled();
+  await expect(card).toContainText('basket in Apple Orchard');
+  await page.keyboard.press('Escape');
+  await view.locator('.trailPointer').tap();
+  await page.clock.fastForward(11000);
+  await view.locator('.trailSign').filter({hasText:'Collect gifts'}).tap();
+  await page.keyboard.press('i');
+  await expect(feed).toContainText('6 fruit left');
 });
 
 test('tap a trail friend to inspect and care for just that friend, including on a small phone',async({page})=>{

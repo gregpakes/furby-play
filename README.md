@@ -162,19 +162,19 @@ Each Furbling keeps their own **Cleanliness** across all activities. Small mud s
 
 Choose **Backpack → Inventory** and select a supply, then tap **Find more**. Tap the sign on the trail to send a helper. You can also drag a Furbling to a gathering spot. Each helper can take one trip at a time and still play with you.
 
-Drag an apple from the tree into the basket to send a Furbling for fruit. You can also tap the basket, dew flowers or crystals. Tap a bottle or jar beside them for juice, shampoo or balm. When the timer finishes, tap the wrapped gift.
+Drag an apple from the tree into the basket to send a Furbling for fruit. You can also tap the basket, dew flowers or crystals. Tap a bottle or jar beside them for juice, shampoo or balm. When the timer finishes, tap the wrapped gift to collect five of your chosen supply.
 
 After two visits to the same gathering spot, your helper may offer to return during a quiet moment on the trail. Choose the offer to start the trip or press Escape to dismiss it. With reduced motion enabled you can still send helpers yourself.
 
 - **Scout** shows a Furbling’s skill. The icon marks their speciality. They bring back one extra item on trips for that supply. Gathering takes 10 seconds and a club trip takes 30 seconds. At three and eight completed trips, that Furbling gets two seconds faster.
 - **Collect gifts** when you return. The trip finishes even if you close the app. Nothing goes into the bag until you collect it. Choose **Backpack → Trips & clubs** to jump to a finished trip.
-- Club trips make Furblings hungry and dirty. A Furbling who finishes a club trip with cleanliness at 25 or less feels poorly. They can still gather supplies. Visit **Crystals** and bring back medicine or balm. Give them either treatment from **Inventory** before their next club trip.
+- Club trips bring back 15, 20 or 25 supplies at levels 1, 2 and 3, plus one extra for a matching speciality. They make Furblings hungry and dirty. A Furbling who finishes a club trip with cleanliness at 25 or less feels poorly. They can still gather supplies. Visit **Crystals** and bring back medicine or balm. Give them either treatment from **Inventory** before their next club trip.
 
 #### Club games
 
 Tap a boarded-up club or choose **Backpack → Trips & clubs**. The sign above the roof shows what you have and what you need. Tap it to find missing supplies or pay for a repair or upgrade. Hold a Furbling over a club or supply spot for 1.5 seconds until the ring fills. Move away to cancel. A quick drop on an open club lets you choose whether to send a helper on a trip. Swipe away to keep exploring.
 
-Each club has three levels. Repairs cost one of each listed supply. The next two upgrades cost three and six of each. Each win with your own Furbling earns two stars and five Egglets. You also get one, two or three supplies to match the club’s level.
+Each club has three levels. Repairs cost one of each listed supply. The next two upgrades cost three and six of each. Each win with your own Furbling earns two stars and five Egglets. You also get 5, 10 or 15 supplies at levels 1, 2 and 3.
 
 | Club | Repair and upgrade with | Supply per win |
 | --- | --- | --- |
@@ -374,7 +374,7 @@ These styles use existing recordings and lights. Some clips include a yawn or a 
 
 For Fishing, Flying, Diving and Dance on the 3D trail, open **World → Backpack → Trips & clubs** and follow the [club game guide](#club-games).
 
-The [Games link](https://furby-play.com/#games) opens a separate set of games with the original toy controls. You can play them in Preview too. Wins count towards the same World progress, with two stars per win and a sticker for your first win in each game.
+The [Games link](https://furby-play.com/#games) opens a separate set of games with the original toy controls. You can play them in Preview too. Wins count towards the same World progress, with two stars per win and a sticker for your first win in each game. You earn the same supplies as in the [club games](#club-games), starting at five even before you repair the club.
 
 | Game | In Preview | With Furby connected |
 | --- | --- | --- |

@@ -552,7 +552,7 @@ test('an older save file keeps the original supplies and an unfinished trip',asy
   await enterWorld(page,'trips');
   await page.locator('.trailSign').tap();
   const saved=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
-  expect(saved.village.bag).toEqual({fruit:10,soap:4,medicine:2,juice:0,shampoo:0,balm:0});
+  expect(saved.village.bag).toEqual({fruit:14,soap:4,medicine:2,juice:0,shampoo:0,balm:0});
 });
 
 test('a v3 tab cannot overwrite newly earned Egglets or an unfinished shell',async({page,context})=>{
@@ -626,6 +626,6 @@ test('a v2 tab cannot strip new supplies or change an unfinished balm trip',asyn
   await page.clock.fastForward(11000);
   await backpack(page,'clubs');
   await page.locator('.trailSign').tap();
-  expect((await saved()).village.bag).toEqual({fruit:4,soap:3,medicine:2,juice:1,shampoo:1,balm:1});
+  expect((await saved()).village.bag).toEqual({fruit:4,soap:3,medicine:2,juice:5,shampoo:5,balm:5});
   await older.close();
 });

@@ -753,6 +753,7 @@ test('fishing by tail, stars, hatch and sticker persist together', async ({page}
     if (i<2) await expect(page.locator('#points')).toHaveText((i+1)+' / 3');
   }
   await expect(page.locator('.victory')).toBeVisible();
+  await expect(page.locator('.victory')).toContainText('+5 Fruit');
   const verbs = await page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
   expect(verbs).toEqual([[39,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],
     [24,1,0,0],[24,1,1,0],[14,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],[18,0,1,4]]);
