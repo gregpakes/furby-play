@@ -2966,6 +2966,8 @@ test('the shared Inventory cares for the selected resident and keeps sleeping fr
   await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2))))
     .toEqual([[72,10,6,0],[14,0,0,1]]);
   await page.keyboard.press('Escape');
+  // The Backpack's close handler removes Inventory and resumes trail shortcuts.
+  await expect(panel).toHaveCount(0);
   await expect(page).toHaveURL(/#world$/);
   expect(await canvas.evaluate(node=>node===document.querySelector('#meadow canvas'))).toBe(true);
   const saved=await getWorld(page);
@@ -2981,7 +2983,9 @@ test('the shared Inventory cares for the selected resident and keeps sleeping fr
   await expect(panel.locator('[data-restock=shampoo]')).toBeEnabled();
   expect(await getWorld(page)).toEqual({...saved,active:0});
   await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
   await page.keyboard.press('n');
+  await expect(view.locator('.meadowPick')).toHaveText('Mochi');
   await enterWorld(page,'care');
   await expect(page.locator('.inventory')).toHaveCount(1);
   await expect(page.locator('.journal [data-supply=fruit] b')).toHaveText('1');
