@@ -139,6 +139,8 @@
   background:#fff8df;color:#52306e;font-size:clamp(15px,2.3vmin,20px);padding:0 4px 0 12px;max-width:32%}
 #meadow .meadowPick span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #meadow .meadowPick svg {width:1.3em;height:1.3em;flex:none}
+#meadow :is(.meadowPick,[data-switch]):disabled,#worldMenu [data-shortcut=next]:disabled {cursor:default;padding-right:12px}
+#meadow :is(.meadowPick,[data-switch]):disabled svg,#worldMenu [data-shortcut=next]:disabled svg {display:none}
 
 .meadowHelp h2 {margin:0 0 8px}
 .meadowHelp fieldset {display:flex;gap:4px;border:none;padding:0;margin:0;min-width:0}

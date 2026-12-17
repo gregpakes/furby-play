@@ -23,6 +23,9 @@ async function gesture(page,selector,dx,dy,ms) {
 test('a star hatchling earns three hearts in their 3D close-up and only gets one welcome',async({page})=>{
   test.setTimeout(60000);
   await open(page,{stars:3,pets:[{kind:0}]});
+  const picker=page.locator('.meadowPick');
+  await expect(picker).toHaveText('Pip');
+  await expect(picker).toBeDisabled();
   await page.locator('[data-cottage="6"]').tap();
   await page.locator('[data-family]').tap();
   await expect(page.locator('.cottageDialog')).toHaveAccessibleName(/Star Buds.*1\/3/);
@@ -35,6 +38,8 @@ test('a star hatchling earns three hearts in their 3D close-up and only gets one
   for(let i=0;i<3;i++)await machine.locator('[data-shell]').tap();
   await expect(machine).toContainText('Welcome, Mochi!');
   await machine.getByRole('button',{name:'Play together'}).tap();
+  await expect(picker).toHaveText('Mochi');
+  await expect(picker).toBeEnabled();
   await page.keyboard.press('i');
   const hearts=page.locator('.welcomeHearts');
   await expect(hearts).toHaveText('♡♡♡');
@@ -52,6 +57,12 @@ test('a star hatchling earns three hearts in their 3D close-up and only gets one
   const state=await saved(page);
   expect(state.active).toBe(1);
   expect(state.pets[1].hugs).toBe(3);
+  expect(state.play).toMatchObject({egglets:0,ready:0,eggs:[0,0,0],starCracks:-1});
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('n');
+  await expect(picker).toHaveText('Pip');
+  await page.keyboard.press('n');
+  await expect(picker).toHaveText('Mochi');
 });
 
 test('a reunion keeps the name, milestones and existing gift without a second welcome',async({page})=>{

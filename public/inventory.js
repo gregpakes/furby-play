@@ -25,7 +25,7 @@ function hint(p,item) {
 }
 
 // The Backpack and the journal both show the resident selected on the trail.
-// A guest leaves state.active pointing at the previous resident.
+// Sleeping Furblings can browse but cannot use supplies.
 export function inventoryPanel(state,connection,view,sync) {
   refresh(state);
   const p=view.selectedPet, bag=state.village.bag;
@@ -82,13 +82,8 @@ export function inventoryPanel(state,connection,view,sync) {
     find.classList.toggle('requested',treating && use.disabled);
     const title=friend.querySelector('strong');
     const words=friend.querySelector('span');
-    if (p) {
-      title.textContent=reply?p.name:p.name+' '+preference(p,item).feeling+' '+item;
-      words.textContent=p.sleep?'Wake me first!':reply || hint(p,item);
-    } else {
-      title.textContent='Guest';
-      words.textContent='Switch to one of your Furblings to use supplies.';
-    }
+    title.textContent=reply?p.name:p.name+' '+preference(p,item).feeling+' '+item;
+    words.textContent=p.sleep?'Wake me first!':reply || hint(p,item);
   }
 
   let guard;

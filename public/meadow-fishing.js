@@ -6,7 +6,7 @@ export const hookSeconds=level=>level+2;
 // Landing is a second, shorter timing challenge. The model and the input
 // window use the same phase lengths, including on reduced-motion screens.
 export function meadowFishing(state,scene,sound,hint,save){
-  let phase='',count,level,slot,guest,passes,direction,timer,deadline,remaining,advance;
+  let phase='',count,level,slot,passes,direction,timer,deadline,remaining,advance;
   const score=()=>count+'/3 fish';
   function set(next,ms,fn){
     clearTimeout(timer);
@@ -69,7 +69,6 @@ export function meadowFishing(state,scene,sound,hint,save){
       sound.cue('shine');
       hint('Caught one!',score());
     } else {
-      if(guest)return celebrate('3/3 fish with '+guest.name+'!');
       const bag=state.village.bag,before=bag.fruit;
       const stars=careFor(state,'fishing',undefined,slot);
       save();
@@ -80,15 +79,14 @@ export function meadowFishing(state,scene,sound,hint,save){
     level=state.village.levels.fishing;
     if(!level)return;
     count=0;
-    // Guests can play for fun. A helper on a trip keeps their assignment.
-    scene().cast(assignment(state.village,slot)?null:slot,guest);
+    // A helper on a trip keeps their assignment.
+    scene().cast(assignment(state.village,slot)?null:slot);
     cast();
   }
   return {
     get active(){return !!phase;},
     play(friend){
       if(phase && (phase!=='won' || advance))return reel();
-      guest=friend && friend.slot===undefined?friend:null;
       slot=friend?.slot ?? state.active;
       start();
     },

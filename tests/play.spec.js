@@ -90,19 +90,21 @@ test('Daily goals reset at midnight and lead to care and Fishing on the trail',a
   await expect(page).toHaveURL(/#world$/);
 });
 
-test('a guest can browse the journal but cannot spend a resident’s supplies or start a daily goal',async({page})=>{
-  await open(page);
+test('a sleeping companion can browse the journal without spending supplies or starting a daily goal',async({page})=>{
+  const now=Date.now();
+  await page.clock.setFixedTime(now);
+  await open(page,{stars:3,pets:[{},{sleep:{until:now+40000}}]});
   await page.keyboard.press('n');
-  await expect(page.locator('.meadowPick')).toContainText('Poppy');
+  await expect(page.locator('.meadowPick')).toContainText('Mochi · 💤');
   const before=await saved(page);
   for(const [section,selector] of [['stickers','nav [data-section=care]'],['daily','.daily [data-section=care]'],['daily','.daily [data-source=fishing]']]) {
     await backpack(page,section);
     await page.locator(selector).first().tap();
     await expect(page.locator('.journal')).toHaveCount(0);
-    await expect(page.locator('#meadow [role=status]')).toContainText('Choose one of your own Furblings');
+    await expect(page.locator('#meadow [role=status]')).toContainText('Wake Mochi first');
   }
   await expect(page.locator('.trailSign')).toBeHidden();
-  await expect(page.locator('.meadowPick')).toContainText('Poppy');
+  await expect(page.locator('.meadowPick')).toContainText('Mochi · 💤');
   expect(await saved(page)).toEqual(before);
 });
 

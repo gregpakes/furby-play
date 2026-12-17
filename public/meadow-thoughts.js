@@ -54,7 +54,7 @@ export function thoughtBubbles(root,openCottages) {
         if (bubble && !bubble.hidden) bubble.hidden=true;
         continue;
       }
-      // A reunion can replace a guest or another resident mid-visit.
+      // A reunion can change the selected resident mid-visit.
       const home=request==='home';
       if (!bubble || home!==(bubble.tagName==='BUTTON')) {
         bubble?.remove();
