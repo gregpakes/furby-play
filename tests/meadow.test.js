@@ -282,18 +282,17 @@ test('changing the group keeps ongoing actions with their friends and resizes th
   assert.equal(members[1].p.action,'idle');
 });
 
-test('calling out Splash leaves a separate spot for the new guest Ripple',()=>{
+test('regrouping two new members reserves space at the cottage',()=>{
   for (const quiet of [false,true]) {
     const {members,regroup,step}=company(3,assert.fail,()=>.45);
     const door=cottages[5];
-    // Pip stays out. Both the resident Splash and the guest Ripple are
-    // new to the cast, replacing Poppy and the visiting Splash.
+    // Pip stays out. The two newcomers replace the other members.
     regroup([0,-1,-1],door,quiet);
-    const [,splash,ripple]=members;
+    const [,splash,other]=members;
     assert.equal(splash.destination,quiet?undefined:'arrive');
-    assert.equal(ripple.p.action,'idle');
+    assert.equal(other.p.action,'idle');
     for(let frame=0;frame<3*120;frame++){
-      const a=splash.p,b=ripple.p;
+      const a=splash.p,b=other.p;
       assert.ok(Math.hypot(a.x-b.x,trail(a.x)+a.d-trail(b.x)-b.d)>1.55);
       step(1/120,quiet);
     }
@@ -302,17 +301,17 @@ test('calling out Splash leaves a separate spot for the new guest Ripple',()=>{
   }
 });
 
-test('guests and returning friends get clear spots on a still trail',()=>{
+test('returning friends get clear spots on a still trail',()=>{
   const {members,regroup}=company(3,assert.fail);
   const mochi=members[1];
   const spaced=()=>members.forEach((m,i)=>{
     for (const other of members.slice(i+1)) assert.ok(Math.abs(m.p.x-other.p.x)>1.8);
   });
-  // Send Pip home, fill the gap with a guest, then call Pip back.
-  regroup([1,-1,2],undefined,true);
+  // Send Pip home, then call Pip back.
+  regroup([1,2],undefined,true);
   assert.equal(members[0],mochi);
   spaced();
-  regroup([0,-1,2],undefined,true);
+  regroup([0,-1,1],undefined,true);
   assert.equal(members[0],mochi);
   spaced();
   // Two friends from the same cottage should also be separately tappable.
@@ -372,4 +371,19 @@ test('interruptions and reduced motion end a routine immediately',()=>{
     interrupt(m);
     assert.equal(m.routine,0);
   }
+});
+
+test('a solo resident keeps its simulation through a hatch, departure and return',()=>{
+  const {members,regroup}=company(1,assert.fail,()=>.45);
+  const pip=members[0];
+  regroup([-1,0],undefined,true,0);
+  const baby=members[0];
+  assert.equal(members[1],pip);
+  assert.ok(Math.abs(baby.p.x-pip.p.x)>1.8);
+  regroup([1],cottages[0],true);
+  assert.deepEqual(members,[pip]);
+  regroup([0,-1],cottages[0],true);
+  assert.equal(members.length,2);
+  assert.equal(members[0],pip);
+  assert.ok(Math.abs(members[1].p.x-pip.p.x)>1.8);
 });

@@ -16,8 +16,8 @@ const flowers=[
 ];
 const choose=()=>Math.random()<.5?0:1;
 
-// A round owns the toy until World is pressed. It uses no meal, trip or care
-// inputs, even when the player found a secret with a visiting Furbling.
+// During a round, toy touches are guesses and musical responses. They
+// should never feed, move or care for the selected Furbling.
 export function meadowSecrets(root,play,connection,sound,save,scene,syncChat,signal){
   const sign=root.querySelector('.storySign');
   const panel=root.querySelector('.storyGame');

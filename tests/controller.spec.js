@@ -2932,14 +2932,15 @@ test('a conversation opens the right gift in World and never collects it for you
   expect((await spoken(page)).filter(a=>a.join()==='39,0,4,1')).toHaveLength(1);
 });
 
-test('the shared Inventory cares for the selected resident in World and keeps guests separate',async({page})=>{
+test('the shared Inventory cares for the selected resident and keeps sleeping friends safe',async({page})=>{
   test.setTimeout(90000);
   await page.setViewportSize({width:740,height:360});
   await page.emulateMedia({reducedMotion:'reduce'});
+  await page.clock.setFixedTime(Date.now());
   await mockBluetooth(page);
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   await page.evaluate(()=>{
-    localStorage.setItem('furby.world.v4',JSON.stringify({stars:3,pets:[{food:42},{sick:true,food:10}],
+    localStorage.setItem('furby.world.v4',JSON.stringify({stars:3,pets:[{food:42,sleep:{until:Date.now()+40000}},{sick:true,food:10}],
       village:{bag:{fruit:2,medicine:1,shampoo:1}}}));
     window.dispatchEvent(new StorageEvent('storage',{key:'furby.world.v4'}));
   });
@@ -2966,6 +2967,8 @@ test('the shared Inventory cares for the selected resident in World and keeps gu
   await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2))))
     .toEqual([[72,10,6,0],[14,0,0,1]]);
   await page.keyboard.press('Escape');
+  // The Backpack's close handler removes Inventory and resumes trail shortcuts.
+  await expect(panel).toHaveCount(0);
   await expect(page).toHaveURL(/#world$/);
   expect(await canvas.evaluate(node=>node===document.querySelector('#meadow canvas'))).toBe(true);
   const saved=await getWorld(page);
@@ -2974,12 +2977,16 @@ test('the shared Inventory cares for the selected resident in World and keeps gu
   expect(saved.today).toEqual(['food']);
   await page.keyboard.press('n');
   await page.locator('#worldMenuButton').tap();
-  await expect(panel).toContainText('Guest');
+  await expect(panel).toContainText('Pip');
+  await expect(panel).toContainText('Wake me first!');
   await panel.locator('[data-supply=shampoo]').tap();
   await expect(panel.locator('[data-use=shampoo]')).toBeDisabled();
   await expect(panel.locator('[data-restock=shampoo]')).toBeEnabled();
-  expect(await getWorld(page)).toEqual(saved);
+  expect(await getWorld(page)).toEqual({...saved,active:0});
   await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await page.keyboard.press('n');
+  await expect(view.locator('.meadowPick')).toHaveText('Mochi');
   await enterWorld(page,'care');
   await expect(page.locator('.inventory')).toHaveCount(1);
   await expect(page.locator('.journal [data-supply=fruit] b')).toHaveText('1');
@@ -3021,10 +3028,11 @@ test('a connected head pat gives the active friend a hug in World',async({page})
   await expect(page.locator('#meadow [role=status]')).toHaveText('Big hugs!');
 });
 
-test('World sensor reactions follow selection, including guests, without echoing motion',async({page})=>{
+test('World sensor reactions follow the selected Furbling without echoing motion',async({page})=>{
   test.setTimeout(60000);
   await page.setViewportSize({width:540,height:390});
   await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(()=>localStorage.setItem('furby.world.v4',JSON.stringify({stars:3,pets:[{},{}]})));
   await mockBluetooth(page);
   await page.locator('#primary [data-page=world]').tap();
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
@@ -3051,8 +3059,8 @@ test('World sensor reactions follow selection, including guests, without echoing
   expect(await status.evaluate(node=>{
     report([33,0,2]);
     return node.textContent;
-  })).toBe('Poppy giggles!');
-  expect(await getWorld(page)).toEqual(saved);
+  })).toBe('Mochi giggles!');
+  expect(await getWorld(page)).toMatchObject({active:1,pets:[saved.pets[0],{hugs:1}]});
   await page.keyboard.press('n');
   await page.locator('#worldMenuButton').tap();
   await page.locator('#worldMenu [data-shortcut=help]').tap();
@@ -3123,11 +3131,14 @@ test('a held tail only extends a pull accepted for the same friend on the trail'
   await page.setViewportSize({width:540,height:390});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install();
+  await page.addInitScript(()=>localStorage.setItem('furby.world.v4',JSON.stringify({stars:3,pets:[{},{}]})));
   await mockBluetooth(page);
   await page.locator('#primary [data-page=world]').tap();
   if (!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) return;
   const view=page.locator('#meadow');
   await expect(view).toHaveAttribute('data-ready','true',{timeout:20000});
+  // Keep the short-lived reaction visible even on slow WebGL frames.
+  await page.clock.pauseAt(new Date(Date.now()+120000));
   async function hold(before,after) {
     await view.evaluate((root,[before,after])=>{
       const click=id=>root.querySelector('[data-meadow='+id+']').click();
@@ -3143,7 +3154,8 @@ test('a held tail only extends a pull accepted for the same friend on the trail'
   }
   expect(await hold(null,'next')).toBe('');
   expect(await hold('help','close')).toBe('');
-  expect(await hold()).toBe('Poppy lets out a long toot!');
+  expect(await hold()).toBe('Mochi lets out a long toot!');
+  await page.clock.resume();
   await expect.poll(()=>page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b[2])))
     .toEqual([7,7,19]);
 });
