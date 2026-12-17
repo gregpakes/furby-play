@@ -127,14 +127,17 @@ test('a friend makes room for a snack and the eater gets care even after switchi
   assert.equal(state.stars,4);
 });
 
-test('calling six friends spaces them out even at the ends of the path',()=>{
+test('calling six friends brings everyone into line within 1.5 seconds even at the ends of the path',()=>{
   for(const x of [bounds(-Infinity),0,pond,bounds(Infinity)]) {
     const washed=[];
     const {members,step,gather}=company(6,(kind,i)=>{if(kind==='splash')washed.push(i);});
+    // Both the selected friend and a companion can be a whole trail away.
+    const far=x>0?bounds(-Infinity):bounds(Infinity);
+    members[0].settle(far,0);
+    members[1].settle(far,2);
     gather(x,1);
-    // Allow even the furthest walker to reach the extended trail end.
-    const distance=Math.max(...members.map(m=>Math.abs(m.p.x-x)));
-    for(let i=0;i<120*(distance/8+2);i++) step(1/120,true);
+    for(let i=0;i<120*1.5;i++) step(1/120,true);
+    assert.ok(members.every(m=>m.p.action==='idle'));
     assert.ok(Math.abs(members[1].p.x-x)<.03);
     const positions=members.map(m=>m.p.x).sort((a,b)=>a-b);
     assert.ok(positions.every((pos,i)=>bounds(pos)===pos && (!i || pos-positions[i-1]>1.75)));
