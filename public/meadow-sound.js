@@ -1,53 +1,42 @@
-// Stops can move along the trail when a new landmark is added.
-const tunes={
-  'Windmill Hill':[392,494,587,784],
-  'Movie Theatre':[440,523,659,523],
-  'Library':[523,392,494,587,523],
-  'Apple Orchard':[523,659,784,659,587],
-  'Mushroom Grove':[587,784,988,880],
-  'Lily Pond':[440,523,659,784,659],
-  'Toilet':[494,587,740,587],
-  'Food Cannon':[523,659,784,1046],
-  'Egg Machine':[587,740,880,1175],
-  'Cleaning Station':[523,698,880,698],
-  'Rainbow Ridge':[659,784,988,1175,784]
-};
-
-// Four beats per bar. Each stop supplies the pitches for the melody.
-const bars=[
-  [0,1,2,3],[-1,null,2,1],[0,2,1,3],[2,null,1,null],
-  [0,1,2,3],[-1,3,2,1],[2,1,0,1],[0,null,null,null]
-];
+import { meadowMusic } from './meadow-music.js';
 
 // Short synthesised voices and foley, all on the app's existing audio clock.
 // Disconnecting the meadow bus also silences notes scheduled ahead of time.
 export function meadowSound(enableSound,connection) {
-  let ctx,bus,noise,timer,place='Apple Orchard',phrase=0,enabled=true,paused=false;
-  let nextNote=0,nextBar=0;
+  const music=meadowMusic();
+  let ctx,bus,noise,timer,place='Apple Orchard',enabled=true,paused=false;
+  let nextNote=0,started=false,playing=false;
   const key='furby.meadow.sound';
   try {enabled=localStorage.getItem(key)!=='off';} catch { /* Session only. */ }
-  function silence() {
+  function stopEffects() {
     clearTimeout(timer);
-    timer=undefined;
     bus?.disconnect?.();
     bus=null;
     nextNote=0;
   }
+  function pauseSound() {
+    playing=false;
+    music.pause();
+    stopEffects();
+  }
   function preview() {
-    // A declined Bluetooth prompt still leaves the player in Preview.
-    return !connection.busy && connection.state!=='connected';
+    // A remembered toy can be out of reach and retrying indefinitely.
+    return connection.state!=='connected';
   }
   function start() {
-    if(preview() || ctx)startMusic();
+    if(preview() || started)startMusic();
   }
   function startMusic() {
     if(!enabled || paused || document.hidden)return;
+    started=true;
     const audio=enableSound();
-    // Rebuild on pairing as well as on a new clock so queued music stops.
-    const playing=timer!==undefined;
-    if(!audio || (bus && ctx===audio && playing===preview()))return;
-    silence();
+    const withMusic=preview();
+    if(playing!==withMusic || ctx!==audio)stopEffects();
     ctx=audio;
+    playing=withMusic;
+    if(playing)music.play(place,ctx);
+    else music.pause();
+    if(bus || !ctx)return;
     try {
       bus=ctx.createGain();
       bus.gain.value=.48;
@@ -55,11 +44,8 @@ export function meadowSound(enableSound,connection) {
       noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.62),ctx.sampleRate);
       const data=noise.getChannelData(0);
       for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
-      if(preview()){
-        nextBar=ctx.currentTime+.12;
-        background();
-      }
-    } catch {silence();}
+      if(playing)timer=setTimeout(ambience,5760);
+    } catch {stopEffects();}
   }
   function note(at,duration,from,to,volume,wave='sine') {
     const env=ctx.createGain(),t=ctx.currentTime+.008+at;
@@ -93,39 +79,18 @@ export function meadowSound(enableSound,connection) {
       note(gap*i,.19,2.01*f,2*f,level*.34);
     });
   }
-  function background() {
-    if(!bus || document.hidden || !preview())return;
-    // Schedule on the audio clock, ahead of the next render. A suspended
-    // clock holds the first bar until Safari resumes, without queuing more.
-    const now=ctx.currentTime;
-    if(nextBar<=now+.6) {
-      const beat=.48,at=Math.max(0,nextBar-now);
-      const melody=tunes[place]??tunes['Apple Orchard'];
-      const bar=bars[phrase%bars.length];
-      for(const [i,index] of bar.entries()) {
-        const time=at+i*beat;
-        if(i%2===0) {
-          const bass=melody[i]/2;
-          note(time,1.65,bass,bass,.059);
-        }
-        if(index===null)continue;
-        const f=melody.at(index);
-        note(time,1.1,f,f,.096);
-        note(time,.32,2.01*f,2*f,.032);
+  // Water and birdsong between phrases, once every four bars.
+  function ambience() {
+    if(!playing || document.hidden)return;
+    if(ctx.state==='running') {
+      if(place==='Lily Pond') {
+        note(.6,.62,660,1300,.065,'noise');
+        for(let i=0;i<5;i++)note(.6+.12*i,.14,310+Math.random()*300,1290,.043);
+      } else {
+        for(const i of [0,1,3])note(.6+.16*i,.19,1330+Math.random()*220,2410,.025);
       }
-      // Keep the water and birdsong between phrases, over the music.
-      if(phrase%4===3) {
-        if(place==='Lily Pond') {
-          note(at+.6,.62,660,1300,.065,'noise');
-          for(let i=0;i<5;i++)note(at+.6+.12*i,.14,310+Math.random()*300,1290,.043);
-        } else {
-          for(const i of [0,1,3])note(at+.6+.16*i,.19,1330+Math.random()*220,2410,.025);
-        }
-      }
-      phrase++;
-      nextBar=now+at+4*beat;
     }
-    timer=setTimeout(background,(nextBar-now-.55)*1000);
+    timer=setTimeout(ambience,7680);
   }
   function cue(kind,index=0) {
     // Unlock the instrument on the actual press, even when the arch is
@@ -256,18 +221,28 @@ export function meadowSound(enableSound,connection) {
       case 'place': note(0,.18,338,514,.068);break;
     }
   }
-  return {cue,start,silence,
+  return {cue,start,
+    silence(){
+      started=playing=false;
+      stopEffects();
+      music.stop();
+    },
     get enabled(){return enabled;},
     toggle(){
       enabled=!enabled;
       try {localStorage.setItem(key,enabled?'on':'off');} catch { /* Session only. */ }
-      if(!enabled)silence();
+      if(!enabled)pauseSound();
       // Help pauses the scene. Unlock on the toggle itself so closing Help
       // can start the tune even if this visit began muted.
-      else if(paused && preview())ctx=enableSound();
+      else if(paused && preview()){started=true;ctx=enableSound();}
       else start();
     },
-    location(title){if(title!==place)cue('place');place=title;},
-    pause(value){paused=value;if(value)silence();else if(ctx)start();}
+    location(title){
+      if(title===place)return;
+      cue('place');
+      place=title;
+      if(playing)music.play(place,ctx);
+    },
+    pause(value){paused=value;if(value)pauseSound();else if(started)start();}
   };
 }

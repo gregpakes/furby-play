@@ -20,11 +20,12 @@ test('closing Family keeps the music playing and returns to the same bedtime vis
   test.setTimeout(60000);
   await start(page,{pets:[{},{kind:6}],play:{eggs:[1,0,0]}});
   await page.evaluate(()=>{
-    window.notes=window.disconnects=0;
-    const create=AudioContext.prototype.createOscillator;
-    AudioContext.prototype.createOscillator=function(){
-      window.notes++;
-      return create.call(this);
+    window.music=[];
+    window.disconnects=0;
+    const play=HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play=function(){
+      if(this.loop)music.push(this);
+      return play.call(this);
     };
     const disconnect=AudioNode.prototype.disconnect;
     AudioNode.prototype.disconnect=function(...args){
@@ -36,7 +37,7 @@ test('closing Family keeps the music playing and returns to the same bedtime vis
   const family=room.getByRole('button',{name:'Family'});
   const tuck=room.getByRole('button',{name:/Pebble.*Tuck in/});
   await page.locator('[data-cottage="0"]').tap();
-  expect(await page.evaluate(()=>window.notes)).toBeGreaterThan(0);
+  await expect.poll(()=>page.evaluate(()=>music[0]?.currentTime||0)).toBeGreaterThan(0);
   await room.getByRole('button',{name:/Pebble.*Walk in/}).tap();
   await expect(tuck).toBeVisible();
   await family.tap();
@@ -50,7 +51,7 @@ test('closing Family keeps the music playing and returns to the same bedtime vis
   await dialog.locator('[data-house="1"]').tap();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
-  expect(await page.evaluate(()=>window.disconnects)).toBe(0);
+  expect(await page.evaluate(()=>[music.length,music[0].paused,window.disconnects])).toEqual([1,false,0]);
   await tuck.tap();
   await expect(room.getByRole('button',{name:/Pebble.*Wake up/})).toBeVisible();
   await room.locator('[data-outside]').tap();

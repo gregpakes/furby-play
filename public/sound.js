@@ -151,6 +151,12 @@ export function pianoWave(notes, spacing) {
     const wave = sample(n);
     for (let j=0;j<wave.length;j++) mix[offset+j] += wave[j];
   });
+  return wave(mix, rate);
+}
+
+// Mono 16-bit PCM for both the piano and the World soundtrack.
+export function wave(mix, rate) {
+  const size = mix.length;
   const buffer = new ArrayBuffer(44 + size*2);
   const view = new DataView(buffer);
   function label(at,text) {
