@@ -705,16 +705,21 @@ test('touches pause when hidden and work again on return and after reconnect', a
 });
 
 test('immersive home uses the toy, saves care and names, and returns to the same connection', async ({page}) => {
+  test.setTimeout(60000);
+  // Keep the walk to the tree inexpensive on software-rendered browsers.
+  await page.setViewportSize({width:540,height:390});
   await mockBluetooth(page);
   await enterWorld(page);
   await expect(page.locator('.meadowPick')).toContainText('Pip');
   await page.evaluate(()=>report([33,0,32]));
-  await expect(page.locator('#stars')).toContainText('1');
+  await expect(page.locator('#stars')).toContainText('1',{timeout:25000});
+  expect((await getWorld(page)).village.bag.fruit).toBe(3);
   await page.keyboard.press('i');
   await page.locator('[data-care-bag]').tap();
   await page.locator('[data-supply=soap]').tap();
   await page.locator('[data-use=soap]').tap();
   await expect(page.locator('#stars')).toContainText('2');
+  expect((await getWorld(page)).village.bag.soap).toBe(2);
   await page.keyboard.press('Escape');
   await page.locator('.friendPanel [data-return]').tap();
   await backpack(page,'cottages');
