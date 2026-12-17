@@ -133,7 +133,7 @@ export function cinema(connection,gardenFriends) {
   const shelf = find('.filmShelf select');
   let scan, checking, inventory, download, video, currentMovie, watchOnly, stopFollowing;
   let page=0, lastButton;
-  let browsing = false;
+  let chosenShelf;
   const shelves = new Map([['',movies],['new',newMovies],['video-only',videoOnly],...programmes]);
   shelf.add(new Option('All '+movies.length+' clips',''));
   const onFurby = new Option('On Furby','installed');
@@ -200,7 +200,21 @@ export function cinema(connection,gardenFriends) {
     }
   }
 
+  function focusPoster(file) {
+    if (room.hidden || document.hidden || bill.hidden) return;
+    const poster = posters.querySelector('[data-film="'+file+'"]');
+    (poster || shelf).focus({preventScroll:true});
+  }
+
+  // Opening setup pauses playback and hides the opener. Capture the film
+  // before then so closing the dialog can focus its replacement poster.
+  find('#installPack').addEventListener('click',()=>{
+    const file = lastButton.dataset.film;
+    document.getElementById('theatre').addEventListener('close',()=>focusPoster(file),{once:true});
+  },{capture:true});
+
   function showPage(number) {
+    const focused = posters.contains(document.activeElement) && document.activeElement.dataset.film;
     const list = shelves.get(shelf.value) || movies;
     const pages = Math.ceil(list.length/3);
     page = Math.min(number,pages-1);
@@ -223,10 +237,11 @@ export function cinema(connection,gardenFriends) {
       button.onclick = ()=>play(movie,button);
       posters.append(button);
     }
+    if (focused) focusPoster(focused);
   }
   function browse(number) {
     error.hidden = true;
-    browsing = true;
+    chosenShelf = shelf.value;
     showPage(number);
   }
   shelf.onchange = ()=>browse(0);
@@ -306,7 +321,7 @@ export function cinema(connection,gardenFriends) {
 
   async function play(movie,button) {
     stop();
-    browsing = true;
+    chosenShelf = shelf.value;
     lastButton = button;
     room.classList.add('showing');
     bill.hidden = true;
@@ -447,7 +462,11 @@ export function cinema(connection,gardenFriends) {
         item.status==='Available' ? 'Not installed' : item.status;
       option.textContent = [status,option.value,films[0].title].filter(Boolean).join(' · ');
     }
-    if (!browsing) shelf.value = programmes.has(result?.id) ? result.id : installed[0]?.id || '';
+    // Reattaching On Furby can restore its old selected state. Honour the
+    // latest choice, including All clips, even after a temporary disconnect.
+    const preferred = programmes.has(result?.id) ? result.id : installed[0]?.id;
+    const selection = chosenShelf ?? preferred;
+    shelf.value = shelves.has(selection) ? selection : '';
     updateMode();
     if (!room.hidden) showPage(page);
   }
@@ -462,7 +481,7 @@ export function cinema(connection,gardenFriends) {
     if (!visible) return pause();
     const present = gardenFriends();
     find('.audience').innerHTML = [2,1,0,3,5,4].map(i=>present[i]).filter(i=>i!==undefined).map(spectator).join('');
-    browsing = false;
+    chosenShelf = undefined;
     shelf.value = '';
     showPage(0);
     sync();

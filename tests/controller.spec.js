@@ -2449,6 +2449,41 @@ test('World can activate a renamed reactions-only pack and play it without a vid
   await expect(page.locator('#cinema video')).toHaveCount(0);
 });
 
+test('On Furby survives a rescan but never overrides Show clips or a newer shelf choice',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.goto('/#movies');
+  await movieInventory(page);
+  const shelf = page.locator('.filmShelf select');
+  const panel = page.locator('#theatre');
+  const packs = page.getByRole('button',{name:'Furby packs'});
+  const mode = page.locator('.movieMode');
+  await shelf.selectOption('installed');
+  await packs.tap();
+  await movieInventory(page);
+  await panel.locator('[data-close]').tap();
+  await expect(mode).toContainText('Checking');
+  await movieInventory(page);
+  await expect(shelf).toHaveValue('installed');
+
+  await packs.tap();
+  await movieInventory(page);
+  await panel.getByRole('button',{name:'Show clips'}).tap();
+  await expect(mode).toContainText('Checking');
+  await movieInventory(page);
+  await expect(shelf).toHaveValue('TU010950');
+  await expect(page.locator('.filmShelf span')).toHaveText('1 / 2');
+  await expect(page.locator('[data-film=dogsteals]')).toBeVisible();
+
+  await shelf.selectOption('installed');
+  await page.evaluate(()=>toy.gatt.disconnect());
+  await shelf.selectOption('video-only');
+  await page.clock.runFor(1200);
+  await movieInventory(page);
+  await expect(shelf.locator('[value=installed]')).toHaveCount(1);
+  await expect(shelf).toHaveValue('video-only');
+});
+
 test('Movie Theatre keeps shared tracks, then switches stored packs before the opening cue',async({page})=>{
   await page.clock.install();
   await mockBluetooth(page);
@@ -2724,6 +2759,33 @@ test('Install pack reviews the chosen shared track after a fresh scan, with no a
   await expect(panel.locator('[role=status]')).toContainText('wrong size');
   expect(downloads).toEqual([theatreMedia+'tu010950.dlc']);
   expect(await page.evaluate(()=>calls.writes.filter(b=>b[0]!==32))).toEqual([[114],[114]]);
+});
+
+test('closing Install pack restores keyboard focus across the rescan without stealing it back',async({page})=>{
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.goto('/#movies');
+  await movieInventory(page);
+  const shelf = page.locator('.filmShelf select');
+  await shelf.selectOption('TU011090');
+  const poster = page.locator('[data-film=wedonttalkanymore]');
+  const panel = page.locator('#theatre');
+  for (const action of ['dismiss','move focus','show clips']) {
+    await poster.press('Enter');
+    await page.locator('#installPack').press('Enter');
+    await movieInventory(page);
+    await expect(panel.locator('#cancelPlan')).toBeFocused();
+    if (action==='show clips') {
+      await panel.locator('#cancelPlan').press('Enter');
+      await panel.getByRole('button',{name:'Show clips'}).press('Enter');
+    } else await page.keyboard.press('Escape');
+    await expect(page.locator('.movieMode')).toContainText('Checking');
+    await expect(action==='show clips' ? shelf : poster).toBeFocused();
+    if (action==='move focus') await shelf.focus();
+    await movieInventory(page);
+    await expect(page.locator('.movieMode')).toContainText('TU010950 active');
+    await expect(action==='dismiss' ? poster : shelf).toBeFocused();
+  }
 });
 
 test('Movie Theatre rechecks capacity before setup and skips prompts for packs that cannot fit',async({page})=>{
