@@ -2,7 +2,7 @@
 body:not(.welcoming) :is(#welcome,#welcomeHelp),
 .welcoming header > :not(.brand,#welcomeHelp,#connect),
 .welcoming #welcomeHelp:not([hidden]) ~ #connect,
-.welcoming #primary,.welcoming main > :not(#welcome,#notice) {display:none}
+.welcoming #primary,.welcoming main > :not(#welcome,.connectionOptions) {display:none}
 .brand small {display:block;font-size:12px;color:#736087;white-space:nowrap}
 .welcoming {padding-bottom:22px}
 .welcoming header {justify-content:space-between;margin-bottom:clamp(18px,3vh,32px)}

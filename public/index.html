@@ -140,7 +140,10 @@
     </div>
   </dialog>
   <main>
-    <div id="notice" role="status" hidden></div>
+    <div class="connectionOptions">
+      <div id="notice" role="status" hidden></div>
+      <button id="chooseAnother" hidden>Choose another Furby</button>
+    </div>
     <div class="homeIntro">
       <h2>Bring your Furby&nbsp;Connect back to life!</h2>
       <p>Visit the <a href="#movies">Movie Theatre</a>, hatch Furblings and play games. <a href="#welcome">About Furby Play <span aria-hidden="true">›</span></a></p>
@@ -475,6 +478,10 @@
         </ol>
       </div>
       <div id="pairing" hidden>
+        <div id="changeToy" hidden>
+          <button>Choose another Furby</button>
+          <p>Both toys can appear as <b>Furby</b>. Keep just the one you want awake.</p>
+        </div>
         <ol class="steps" id="firstPair">
           <li><img loading="lazy" src="furby-connect.webp" alt=""><b>Find your 2016 Furby Connect</b>Look for the little light-up ball between the ears. Only this model connects.</li>
           <li><b>Wake Furby up</b>Remove the sleep mask and wiggle the antenna until the eyes light up. Keep Furby close and turn on Bluetooth.</li>
@@ -509,7 +516,7 @@
         <summary>Can’t find or connect to Furby?</summary>
         <p><b>No Furby in the list?</b> Remove the sleep mask and move the antenna. Close any other tab or app using Furby, including on other devices. If the eyes stay dark, check the batteries.</p>
         <p><b>Bluetooth permission denied?</b> On iPad, open Settings → Privacy &amp; Security → Bluetooth. Allow beacio if it’s listed. Return to Safari and try again.</p>
-        <p><b>Still reconnecting?</b> Keep this tab visible and give Furby a few seconds. <span id="changeToy">To choose a different toy, tap <b>Forget this Furby</b> below, then connect again.</span></p>
+        <p><b>Still reconnecting?</b> Keep this tab visible and give Furby a few seconds.</p>
       </details>
       <details id="homeHelp">
         <summary>Save to the iPad Home Screen</summary>

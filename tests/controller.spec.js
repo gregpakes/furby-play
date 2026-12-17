@@ -52,12 +52,12 @@ async function installBluetooth(page) {
       return device;
     }
     const toy = window.toy = makeDevice('our-toy');
-    const other = makeDevice('another-toy');
+    const other = window.other = makeDevice('another-toy');
     Object.defineProperty(navigator, 'bluetooth', { value: {
       async requestDevice(options) {
         calls.picks++;
         if (options.filters[0].name !== 'Furby') throw Error('Wrong filter');
-        return toy;
+        return window.pick ? window.pick() : toy;
       },
       async getDevices() {
         return localStorage.revoked ? [other] : [other, toy];
@@ -396,6 +396,73 @@ test('retries after sleep and handles a missed disconnect when returning', async
   });
   await expect.poll(() => page.evaluate(() => calls.connects.length)).toBe(4);
   expect(await page.evaluate(() => calls.picks)).toBe(1);
+});
+
+test('choose another Furby interrupts retries and remembers the new toy on reload', async ({page}) => {
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.locator('[data-page=home]').tap();
+  await page.evaluate(() => {
+    window.asleep = true;
+    toy.gatt.disconnect();
+    window.pick = () => new Promise(resolve => window.selectOther = () => resolve(other));
+  });
+  await page.clock.runFor(1100);
+  await expect(page.locator('#status')).toHaveText('Reconnecting…');
+  expect(await page.evaluate(() => calls.picks)).toBe(1);
+  const choose = page.getByRole('button', {name:'Choose another Furby'});
+  await expect(choose).toBeInViewport({ratio:1});
+  await choose.tap();
+  await expect(page.locator('#status')).toHaveText('Connecting…');
+  await expect(choose).toBeHidden();
+  await page.clock.runFor(3000);
+  expect(await page.evaluate(() => calls.connects)).toEqual(['our-toy','our-toy']);
+  await page.evaluate(() => { window.asleep = false; selectOther(); });
+  await expect(page.locator('#status')).toHaveText('Connected');
+  expect(await page.evaluate(() => [calls.picks, toy.gatt.connected, other.gatt.connected])).toEqual([2,false,true]);
+  await page.reload();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  expect(await page.evaluate(() => [calls.picks,calls.connects])).toEqual([0,['another-toy']]);
+});
+
+test('a late reconnect cannot replace the Furby chosen while it was pending', async ({page}) => {
+  await mockBluetooth(page);
+  await page.evaluate(() => {
+    window.pick = () => other;
+    const connect = toy.gatt.connect.bind(toy.gatt);
+    toy.gatt.connect = () => new Promise(resolve => window.finish = () => resolve(connect()));
+    toy.gatt.disconnect();
+  });
+  await page.waitForFunction(() => !!window.finish);
+  await page.getByRole('button', {name:'Choose another Furby'}).tap();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  await page.evaluate(() => finish());
+  expect(await page.evaluate(() => [toy.gatt.connected,other.gatt.connected,localStorage['furby.device']]))
+    .toEqual([false,true,'another-toy']);
+});
+
+test('a cancelled or failed switch keeps the previous Furby available for manual reconnect', async ({page}) => {
+  await page.clock.install();
+  await mockBluetooth(page);
+  await page.evaluate(() => {
+    window.pick = () => { throw new DOMException('Cancelled','NotFoundError'); };
+  });
+  await page.getByRole('button', {name:'Connected',exact:true}).tap();
+  const choose = page.getByRole('button', {name:'Choose another Furby'});
+  await choose.tap();
+  await expect(page.locator('#notice')).toContainText('No Furby selected');
+  await page.evaluate(() => {
+    window.pick = () => other;
+    window.asleep = true;
+  });
+  await choose.tap();
+  await expect(page.locator('#notice')).toContainText('couldn’t connect');
+  await page.evaluate(() => { window.asleep = false; window.dispatchEvent(new Event('pageshow')); });
+  await page.clock.runFor(14000);
+  expect(await page.evaluate(() => calls.connects)).toEqual(['our-toy','another-toy']);
+  await page.getByRole('button', {name:'Reconnect',exact:true}).tap();
+  await expect(page.locator('#status')).toHaveText('Connected');
+  expect(await page.evaluate(() => [calls.picks,toy.gatt.connected])).toEqual([3,true]);
 });
 
 test('manual disconnect persists, reconnect reuses permission, forget clears the saved choice', async ({page}) => {
