@@ -181,12 +181,6 @@
 }
 .meadowMovies #cinema .screen {inset:0;width:100%;pointer-events:auto}
 .meadowMovies #cinema [data-close] {pointer-events:auto;right:max(10px,env(safe-area-inset-right))}
-#moviePacks {display:none}
-.meadowMovies #cinema:not(.showing) #moviePacks {
-  display:flex;position:absolute;pointer-events:auto;right:max(9px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));
-  height:44px;gap:6px;padding:0 13px;font-size:16px;background:linear-gradient(#fff5bc,#ffbf46);
-  color:#55276d;border-radius:24px;border:3px solid white;box-shadow:0 4px #a53c61,0 6px 16px #25144766
-}
 .meadowMovies #cinema .movieMode {top:8px;max-width:calc(100% - 320px);background:#161244ea}
 .meadowMovies #cinema:not(.showing) .movieMode {pointer-events:auto}
 @media(min-width:490px) and (max-width:620px) and (aspect-ratio > 4/5) {

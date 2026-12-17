@@ -10,6 +10,7 @@ const searchable = value=>value.toLowerCase().replace(/[’']/g,'').trim();
 export function theatre(connection,sync) {
   const open = document.getElementById('inside');
   const moviePacks = document.getElementById('moviePacks');
+  const install = document.getElementById('installPack');
   const shelf = document.querySelector('#cinema .filmShelf select');
   const dialog = document.getElementById('theatre');
   const dismiss = dialog.querySelector('[data-close]');
@@ -57,9 +58,13 @@ export function theatre(connection,sync) {
     if (!show) {
       status.textContent = inventory.message || inventory.id+' is active. Tap a number to hear a reaction. Let Furby finish before trying another.';
     } else if (fromMovies) {
-      status.textContent = inventory.library.some(item=>item.kind==='upload')
-        ? 'Tap Send to Furby to review a pack. Choose With video to watch together.'
-        : 'There’s no room for another pack. You can still watch clips and use any packs already on Furby.';
+      const installed = inventory.library.filter(item=>item.index!==undefined).length;
+      const active = inventory.id ? inventory.id+' is active.' : 'No pack is active.';
+      const summary = installed ? installed+' pack'+(installed===1?'':'s')+' installed. '+active : 'No packs installed yet.';
+      const canSend = inventory.library.some(item=>item.kind==='upload');
+      status.textContent = summary+(!canSend ? ' There’s no room for another pack.' :
+        installed ? ' Choose On Furby to see installed packs or Send to Furby to add one.' :
+        ' Choose With video, then Send to Furby to add reactions.');
     } else {
       status.textContent = 'Every pack has numbered reactions. Packs marked With video also work with the movie posters.';
     }
@@ -132,7 +137,9 @@ export function theatre(connection,sync) {
     const active = items.find(item=>item.status==='Active');
     if (chosen) showCard(chosen);
     if (active && active!==chosen) showCard(active);
-    for (const item of items) if (item!==chosen && item!==active) showCard(item);
+    const rest = items.filter(item=>item!==chosen && item!==active);
+    if (fromMovies) rest.sort((a,b)=>Number(b.index!==undefined)-Number(a.index!==undefined));
+    for (const item of rest) showCard(item);
     filterCards();
   }
 
@@ -152,8 +159,9 @@ export function theatre(connection,sync) {
     const heading = document.createElement('h3');
     heading.textContent = fromMovies ? featured : item.id;
     const detail = document.createElement('small');
+    const status = item.kind==='activate' ? 'Installed' : item.status==='Available' ? 'Not installed' : item.status;
     detail.textContent = fromMovies
-      ? [item.status,item.id,Math.ceil(item.bytes/1000)+' kB'].filter(Boolean).join(' · ')
+      ? [status,item.id,Math.ceil(item.bytes/1000)+' kB'].filter(Boolean).join(' · ')
       : item.status+' · '+size(item.bytes)+' bytes';
     const titles = document.createElement('p');
     const type = document.createElement('b');
@@ -310,7 +318,7 @@ export function theatre(connection,sync) {
   }
   connect.onclick = ()=>document.getElementById('connect').click();
 
-  async function check() {
+  async function check(requested) {
     reset();
     lifetime = new AbortController();
     const {signal} = lifetime;
@@ -319,10 +327,10 @@ export function theatre(connection,sync) {
     const result = await connection.toy.checkPacks(signal);
     if (signal.aborted || !dialog.open) return;
     again.disabled = false;
-    display(result || {message:'Couldn’t finish the check. Try again.'});
+    display(result || {message:'Couldn’t finish the check. Try again.'},requested);
   }
 
-  function display(result) {
+  function display(result,requested) {
     inventory = result;
     list.replaceChildren();
     clips.replaceChildren();
@@ -332,12 +340,18 @@ export function theatre(connection,sync) {
     if (result.library) {
       const {large,medium,small} = capacity(result.slots);
       space.textContent = (large+medium+small)+' of 14 slots free · '+large+' large, '+medium+' medium, '+small+' small';
-      showCards(result.library,fromMovies && (selected?.id || shelf.value || result.id));
+      showCards(result.library,fromMovies && (requested || selected?.id || shelf.value || result.id));
     }
     if (result.restore) offer.textContent = result.restore.kind==='upload' ? 'Restore complete pack' : 'Activate saved pack';
     showLibrary(fromMovies && !!result.library);
     result.titles?.forEach(addClip);
-    if (fromMovies && result.library) return;
+    if (fromMovies && result.library) {
+      // Recheck the exact offer before opening setup. A changed inventory
+      // must never turn an install request into a different operation.
+      const item = result.library.find(item=>item.id===requested);
+      if (item?.kind==='upload') confirmPlan(item,cards.querySelector('[data-pack="'+item.id+'"] button'));
+      return;
+    }
     if (result.slots?.length) {
       details.hidden = false;
       result.slots.forEach(showPack);
@@ -424,18 +438,19 @@ export function theatre(connection,sync) {
     reset();
     dialog.close();
   }
-  function openDialog(movies) {
+  function openDialog(movies,requested) {
     fromMovies = movies;
     search.value = filter.value = '';
     dismiss.setAttribute('aria-label',fromMovies?'Close movie pack library':'Close Inside Furby');
     dialog.showModal();
     sync();
     if (fromMovies && connection.state!=='connected') preview();
-    else check();
+    else check(requested);
   }
   open.onclick = ()=>openDialog(false);
   moviePacks.onclick = ()=>openDialog(true);
-  again.onclick = check;
+  install.onclick = ()=>openDialog(true,install.value);
+  again.onclick = ()=>check();
   dismiss.onclick = close;
   dialog.oncancel = event=>{
     if (running) event.preventDefault();
