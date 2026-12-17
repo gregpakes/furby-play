@@ -3,6 +3,7 @@ import { shapes, glint } from './shapes.js';
 import { friend, seatPose } from './friend.js';
 import { scenery } from './scenery.js';
 import { clubs } from './clubs.js';
+import { trailSecrets } from './secrets.js';
 import { clubStage } from './club-stage.js';
 import { fishingSpot } from './fishing.js';
 import { clubSites, level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
@@ -23,7 +24,7 @@ import { bathWalk } from './bath-walk.js';
 import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,openBedroom,wakeFriend,report,locationChanged,travelChanged,selectionChanged,view,ridgeCue,stopRidge,startAtPiano,atPiano,openPiano,fitKeys,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery,village,visits,canFeedApple}) {
+export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,openBedroom,wakeFriend,report,locationChanged,travelChanged,selectionChanged,view,ridgeCue,stopRidge,startAtPiano,atPiano,openPiano,fitKeys,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery,village,visits,canFeedApple,secrets,discoveries,pip}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -69,8 +70,9 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
   const bather=bathWalk(members,bath.seat,bathReady);
   const profile=closeUp();
   const room=bedroom(scene,kit,project);
-  const inRoom=()=>room.busy || atPiano || reading || profile.busy || stage.busy || cannon.busy || loo.busy || machine.busy || bather.busy;
+  const inRoom=()=>story.active || room.busy || atPiano || reading || profile.busy || stage.busy || cannon.busy || loo.busy || machine.busy || bather.busy;
   const {animate,impact,places,apples,homes,outdoors}=scenery(scene,kit);
+  const story=trailSecrets(scene,kit,places,impact,destinations.basket,discoveries,()=>model({...pip,slot:0}));
   let departure;
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];
@@ -408,8 +410,19 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
   }
   // Wait for the completed click or its synthetic touch click can also
   // hit a poster or a care button that was just revealed.
-  let entrance,friendTap=false,placeTap;
-  canvas.addEventListener('click',()=>{
+  let entrance,friendTap=false,placeTap,storyTap;
+  canvas.addEventListener('click',e=>{
+    if(storyTap){
+      const open=storyTap;
+      storyTap=null;
+      if(!paused && !inRoom())open();
+      return;
+    }
+    if(story.active && !paused){
+      const choice=story.hit(point(e),project);
+      if(choice!==-1)secrets.act(String(choice));
+      return;
+    }
     if (placeTap && !inRoom() && !paused) visits.tap(placeTap);
     placeTap=null;
     if (entrance) action(entrance);
@@ -439,6 +452,8 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       return wakeFriend(sleeper);
     }
     pointRay(q);
+    const flower=story.hit(q,project);
+    if(flower>=0){storyTap=()=>secrets.flower(flower);return;}
     if (piano.hit(ray)) {entrance='piano';return;}
     if (stage.hit(ray)) {entrance='movies';return;}
     if (shelves.hit(ray.ray)) {entrance='library';return;}
@@ -460,9 +475,10 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     const cap=capAt(q,unit);
     if(cap!==undefined){rouse();walk(cap,-.35,'spring');follow=true;return;}
     const landmark=places.target(ray.ray);
+    if(landmark===millX){storyTap=()=>secrets.start('wind');return;}
     if(landmark!==undefined) return visit(landmark,()=>{
       places.activate(landmark,reduced.matches);
-      cue(landmark===millX?'spin':'shine');
+      cue('shine');
     });
     const target=places.groveTarget(ray.ray);
     if(target!==undefined){rouse();walk(target,-.35,'spring');follow=true;return;}
@@ -545,6 +561,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       return;
     }
     cancelReaction();
+    storyTap=null;
     entrance=null;
     friendTap=false;
     placeTap=null;
@@ -735,6 +752,15 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
         for(let left=dt;left>0 && m.headingHome;left-=1/120)m.step(Math.min(left,1/120),reduced.matches);
       }
     }
+    if(story.active){
+      if(reduced.matches && !dirty)return;
+      if(!prepareFrame(elapsed))return;
+      dirty=false;
+      story.draw(camera,dt,reduced.matches,h);
+      animate(reduced.matches?0:now/1000,camera.position.x,dt,0,reduced.matches);
+      renderer.render(scene,camera);
+      return;
+    }
     if(course.active){
       if(!prepareFrame(elapsed))return;
       const state=visits.games.update(Math.min(elapsed,.15));
@@ -914,6 +940,22 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
   // Its timestamp can precede performance.now() during a slow startup.
   render(0);
   return {action,regroup,
+    story(next){
+      dirty=true;
+      const stop=story.set(next,reduced.matches);
+      if(!next){
+        positionCamera();
+        return;
+      }
+      cancelReaction();
+      visits.dismiss();
+      browse(stop);
+      cam=aim;
+      group.separate();
+      playPair(null);
+      fx.visible=false;
+      for(const actor of actors)actor.visible=false;
+    },
     canJoin(i){return !members[i].sleep && !members[i].headingHome;},
     playTogether(kind,buddy){
       if(gesture || inRoom() || travelling() || food.busy || members[current].headingHome)return false;

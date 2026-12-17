@@ -9,6 +9,7 @@ import { meadowAppearance, residentArt } from './art.js';
 import { enableSound } from './sound.js';
 import { meadowSound } from './meadow-sound.js';
 import { meadowCannon, counterArt } from './meadow-cannon.js';
+import { meadowSecrets } from './meadow-secrets.js';
 import { meadowClubs } from './meadow-clubs.js';
 import { bathControls } from './bath.js';
 import { thoughtBubbles } from './meadow-thoughts.js';
@@ -21,7 +22,7 @@ import { rendererUrl } from './meadow-url.js';
 // Only advertise gestures the trail handles. Selecting a landmark opens
 // its own step-by-step instructions instead of reusing trail shortcuts.
 const trailActions={
-  'Windmill Hill':['Tap the sails','Pat the head to hug'],
+  'Windmill Hill':['Tap the sails to grow flowers','Pat the head to hug'],
   'Movie Theatre':['Tap the TV','Pat the head to hug'],
   'Library':['Tap the Library to read','Pat the head to hug'],
   'Apple Orchard':['Drag an apple to a Furbling · 1 Fruit','Press the tongue to feed'],
@@ -103,6 +104,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <button id="worldHome" data-page="home" aria-label="Home">${icon('home')}<span>Home</span></button>
       <div class="meadowRoute">${control('left','Previous place')}<strong></strong>${control('right','Next place')}</div>
       <button data-meadow="machine" disabled>${icon('egg')}<span><b></b><small></small></span></button>
+      <button class="storySign" hidden>${icon('library')}<span></span></button>
       <output>${icon('star')}<b>${state.stars}</b></output>
     </div>
     <button class="meadowPick" data-meadow="next"><span></span>${icon('right')}</button>
@@ -116,6 +118,13 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       ${control('catch','Play catch')}${control('dance','Dance')}${control('group','Group hug')}
       ${control('cottages','Cottages')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
     <p role="status"></p>
+    <section class="storyGame" hidden aria-label="Trail games">
+      <div class="storyBar"><button data-story="leave">‹ World</button><h2></h2><div class="storyExtra"></div></div>
+      <div class="storyDock">
+        <div aria-live="polite" aria-atomic="true"><p></p><small></small></div>
+        <div class="storyChoices"></div>
+      </div>
+    </section>
     <div class="trailInvite"></div>
     <div class="trailGuide" hidden>
       <p aria-live="polite"></p>
@@ -181,6 +190,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <p>Try tickling your toy’s tummy or tilting it gently. Watch the Furbling with the golden ring!</p>
       <p>Tap the tree in Apple Orchard or drag an apple from a branch to a Furbling. Each apple uses 1 Fruit. Open the Backpack for Hug and Bounce.</p>
       <p>Drag an apple into the basket, or tap the basket, dew flowers or crystals. Tap a bottle or jar for the other supply. Tap a wrapped gift to collect it.</p>
+      <p>In Apple Orchard, choose <b>Where’s Pip?</b> Pat Furby’s head or tap Clue. Wiggle the antenna for the branches or tickle the tummy for the basket. You can also tap a star. Find Pip to play in Mushroom Grove. Choose Hide Pip to play with a friend.</p>
+      <p>Tap the sails on <b>Windmill Hill</b>. Pat Furby’s head for a whistle and gently pull the tail for a toot. Both flowers unlock Play duet. Copy three sounds with Furby or the buttons. Try the pink flower next time Pip hides in the orchard!</p>
       <p>Choose Play catch, Dance or Group hug in the Backpack to build friendships. See favourite playmates, learned dances and traits in Cottages. Try each Furbling’s special move three times.</p>
       <p>Tap a club or use Trips &amp; clubs in the Backpack to find one. Tap its sign for supplies, repairs and upgrades. Hold a Furbling over a club until the ring fills to play. For a helper trip, let go early and choose Send.</p>
       <p>Hold a Furbling over the open Fishing hut or the rod at Lily Pond until they cast. Tap the green float to hook a fish. Tap again when the fish is inside the green ring. Space or a tail pull works too. Catch three to win. Swipe away to leave.</p>
@@ -191,7 +202,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <p>Tap the Egglet count to visit the Egg Machine. Star eggs are free when you earn enough stars. For a nest egg, bounce into Lily Pond to earn Egglets and spend ${eggCost} on a turn. Lay either egg and tap the shell three times.</p>
       <p>One stop left of Apple Orchard, tap the Library to look up Furbish words and try Practice.</p>
       <p>Past the Egg Machine, tap the shower at the Cleaning Station. Turn the dial, rub in shampoo, scrub with the toothbrush and aim the hairdryer. Keep the real Furby dry.</p>
-      <p>Tap the TV for Movie Theatre or try the windmill sails. Tap a mushroom or drop a Furbling on it to bounce!</p>
+      <p>Tap the TV for Movie Theatre. Tap a mushroom or drop a Furbling on it to bounce!</p>
       <p>At Rainbow Ridge, tap or swipe the colours to make music. Drop a Furbling on the rainbow to slide. Hold the golden star for a dance party!</p>
       <p>Tap the piano to the left of the rainbow or choose Piano in the Backpack. Play back repeats your last eight notes.</p>
       <p>Start with Pip. Hatch more Furblings at the Egg Machine or call them out from Cottages. When two or more are out, tap the name to switch. Use Find to locate them or Call to gather everyone.</p>
@@ -252,6 +263,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   const trailTip=root.querySelector('.trailActions');
   function trailHints(){
     const place=root.querySelector('strong').textContent;
+    secrets.sign(place,!scene || scene.travelling);
     const moves=trailActions[place],pet=cast[selected].pet;
     if(!scene || scene.travelling)trailTip.hidden=true;
     else if(place==='Egg Machine' && needsRoom(pet) && !pet.sleep)
@@ -315,6 +327,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   const counter=meadowCannon(root,state,connection,()=>{store();clubs.nextStep();},sound,light,()=>scene,signal);
   const loo=meadowToilet(root,state,connection,store,sound,(...args)=>scene.toilet(...args),signal);
   const clubs=meadowClubs(root,state,store,sound,()=>scene,say,signal);
+  const secrets=meadowSecrets(root,state.play,connection,sound,store,()=>scene,syncChat,signal);
   const station=root.querySelector('.meadowBath');
   const switcher=station.querySelector('[data-switch]');
   const cleanliness=station.querySelector('.bathClean');
@@ -821,7 +834,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     enter();
   }
   function onTrail() {
-    return !!scene && !paused && !watching && !reading && !atPiano && panel.hidden &&
+    return !!scene && !secrets.active && !paused && !watching && !reading && !atPiano && panel.hidden &&
       bedroom.hidden && !profile.active && station.hidden && !counter.active && !loo.active &&
       !hatchery.active && !clubs.games.active && !clubs.fishing.active && !clubs.target &&
       !scene.travelling && !cast[selected].pet.sleep;
@@ -937,6 +950,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   window.addEventListener('keydown',e=>{
     if (!scene && !reading && !atPiano)return;
     if (paused || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(secrets.active){
+      if(e.key==='Escape')secrets.close();
+      return;
+    }
     if(!bedroom.hidden){if(e.key==='Escape')closeBedroom();return;}
     if (atPiano) {
       if (e.key==='Escape') closePiano();
@@ -1037,6 +1054,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       village:state.village,visits:clubs,canFeedApple,
+      secrets,discoveries:state.play.secrets,pip:meadowAppearance(0),
       openFriend(){hint.textContent='';profile.open(cast[selected],selected);},
       openBath(){openBath();station.querySelector('[data-leave]').focus({preventScroll:true});},
       bathReady,bathAction:(phase,setting)=>bath?.gesture(phase,setting),
@@ -1137,9 +1155,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       selectionChanged(0);
       say(message,5000);
     },
-    get inActivity() { return atPiano || reading || !bedroom.hidden || clubs.games.active || clubs.fishing.active || profile.active || watching || counter.active || loo.active || hatchery.active || !station.hidden || !!scene?.travelling; },
+    get inActivity() { return secrets.active || atPiano || reading || !bedroom.hidden || clubs.games.active || clubs.fishing.active || profile.active || watching || counter.active || loo.active || hatchery.active || !station.hidden || !!scene?.travelling; },
     touch(parts,antenna,styled) {
       if(paused || atPiano || reading || !bedroom.hidden)return;
+      if(secrets.active)return secrets.touch(parts);
       // The machine receives gestures even when the selected Furbling is asleep.
       if(hatchery.active)return hatchery.touch(parts);
       if(cast[selected].pet.sleep)return;
@@ -1186,6 +1205,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       else bath?.pause(value);
       profile.pause(value);
       counter.pause(value);
+      secrets.pause(value);
       clubs.fishing.pause(value);
       if(value)clubs.games.release();
       hatchery.pause(value);

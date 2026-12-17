@@ -26,6 +26,7 @@ async function installBluetooth(page) {
           return {
             async getCharacteristic(uuid) {
               if (uuid === 'dab91382-b5a1-e29c-b041-bcd562613bde') {
+                if(window.writeOnly)throw Error('Notifications unavailable');
                 const listener = window.listener = new EventTarget();
                 listener.startNotifications = async () => {};
                 window.report = (data) => {
@@ -3675,4 +3676,127 @@ test('Rainbow Ridge plays a sweep, lights a connected antenna and reacts to a pa
   await expect.poll(writes,{timeout:15000}).toContainEqual([19,0,18,0,1,6]);
   await expect(view.locator('output')).toHaveText('0');
   await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
+});
+
+test('trail games keep spoken clues and usable screen instructions without touch reports',async({page})=>{
+  test.setTimeout(60000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(()=>window.writeOnly=true);
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  await worldReady(page);
+  const panel=page.locator('.storyGame');
+  await page.locator('.storySign').tap();
+  await expect(panel).toContainText('Tap Clue to hear Furby');
+  await expect(panel.locator('.storyChoices span')).toHaveCount(0);
+  await panel.getByRole('button',{name:'Clue',exact:true}).tap();
+  await page.waitForFunction(()=>calls.writes.some(w=>w[0]===19 && w[2]===55 && [17,18].includes(w[4])));
+  await panel.getByRole('button',{name:'Show clue'}).tap();
+  await expect(panel).toContainText('Tap the big star');
+  await page.keyboard.press('Escape');
+  for(let i=0;i<3;i++)await page.keyboard.press('ArrowLeft');
+  await page.locator('.storySign[data-place=wind]').tap();
+  await panel.getByRole('button',{name:'Whistle'}).tap();
+  await expect(panel).toContainText('Tap Toot');
+  await panel.getByRole('button',{name:'Toot'}).tap();
+  await expect(panel).toContainText('Tap Play duet');
+  await panel.getByRole('button',{name:'Play duet'}).tap();
+  await expect(panel).toContainText('tap the matching sound');
+  await expect(panel.locator('.storyChoices span')).toHaveCount(0);
+});
+
+test('physical clues, false guesses and a starry reveal stay in the hunt',async({page})=>{
+  test.setTimeout(75000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  await worldReady(page);
+  const panel=page.locator('.storyGame');
+  const press=mask=>page.evaluate(m=>{report([33,0,0]);report([33,0,m]);report([33,0,m]);},mask);
+  const heard=code=>page.waitForFunction(c=>calls.writes.some(row=>row.join()===c.join()),code);
+  await page.locator('.storySign').tap();
+  await expect(panel).toContainText('Pat Furby’s head');
+  await panel.locator('[data-story=hide]').tap();
+  await panel.locator('[data-story="0"]').tap();
+  await expect(panel).toContainText('Pass Furby to your friend');
+  await press(1);
+  await expect(panel).toContainText('Show clue');
+  await heard([20,0,255,35]);
+  await heard([19,0,55,2,17,0]);
+  await press(2);
+  await expect(panel).toContainText('glasses');
+  await heard([19,0,18,0,1,6]);
+  // A motor wobble during the laugh is not a second guess.
+  await press(64);
+  await expect(panel).toHaveAttribute('data-phase','seek');
+  await expect(panel).toContainText('Wiggle antenna');
+  await press(64);
+  await expect(panel).toHaveAttribute('data-phase','found');
+  await heard([19,0,55,2,15,0]);
+  await press(1);
+  await expect(panel).toHaveAttribute('data-phase','seek');
+  await page.evaluate(()=>toy.gatt.disconnect());
+  await expect(panel.locator('.storyChoices span')).toHaveCount(0);
+  await panel.locator('[data-story=ask]').tap();
+  await expect(panel).toContainText('Look');
+  await page.keyboard.press('Escape');
+  const save=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
+  expect(save.play.secrets).toEqual(['orchard']);
+  expect(save.pets[0].hugs).toBe(0);
+});
+
+test('physical winds invite a duet, ignore held contacts and cancel pending music on exit',async({page})=>{
+  test.setTimeout(75000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  await worldReady(page);
+  for(let i=0;i<3;i++)await page.keyboard.press('ArrowLeft');
+  await page.locator('.storySign[data-place=wind]').tap();
+  const panel=page.locator('.storyGame');
+  const press=mask=>page.evaluate(m=>{report([33,0,0]);report([33,0,m]);report([33,0,m]);},mask);
+  const heard=code=>page.waitForFunction(c=>calls.writes.some(row=>row.join()===c.join()),code);
+  await press(1);
+  await heard([19,0,56,1,1,2]);
+  await expect(panel).toContainText('Gently pull the tail');
+  await press(16);
+  await heard([19,0,7,0,0,0]);
+  await heard([19,0,24,1,4,1]);
+  await expect(panel).toContainText('Squeeze Furby’s side');
+  // Answer each new sound from the toy, without looking up the move in the UI.
+  await page.evaluate(()=>calls.writes.length=0);
+  await press(4);
+  await expect(panel).toHaveAttribute('data-phase','duet');
+  for(let i=0;i<3;i++){
+    await expect(panel).toContainText((i+1)+' of 3');
+    const cue=await page.waitForFunction(n=>calls.writes.filter(w=>w[0]===19)[n],i);
+    const bytes=await cue.jsonValue();
+    if(bytes[2]===7)expect(bytes.slice(0,5)).toEqual([19,0,7,0,0]);
+    else expect(bytes).toEqual([19,0,56,1,1,2]);
+    await press(bytes[2]===7?16:1);
+  }
+  await heard([19,0,55,2,2,3]);
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await page.waitForTimeout(2100);
+  const writes=await page.evaluate(()=>calls.writes.filter(w=>w[0]===19));
+  expect(writes).toHaveLength(4);
+  expect(writes.at(-1)).toEqual([19,0,55,2,2,3]);
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']).play.secrets)).toEqual(['whistle','toot','duet']);
+
+  // The orchard now has a third control beside the title. Keep Show clue
+  // clear on a square tablet and let the real tail give away Pip's spot.
+  await page.setViewportSize({width:900,height:880});
+  for(let i=0;i<3;i++)await page.keyboard.press('ArrowRight');
+  await page.locator('.storySign[data-place=orchard]').tap();
+  await page.evaluate(()=>calls.writes.length=0);
+  await press(1);
+  const title=await panel.locator('h2').boundingBox();
+  const show=await panel.getByRole('button',{name:'Show clue'}).boundingBox();
+  expect(title.x+title.width).toBeLessThan(show.x);
+  await press(16);
+  await expect(panel).toContainText('Look');
+  await heard([19,0,18,0,1,6]);
+  const sounds=await page.evaluate(()=>calls.writes.filter(w=>w[0]===19));
+  expect(sounds.at(-2).slice(0,5)).toEqual([19,0,7,0,0]);
 });

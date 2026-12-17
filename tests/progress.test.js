@@ -354,3 +354,13 @@ test('only participating Furblings learn dances, gain hugs and build bonds',()=>
   assert.equal(s.garden.learned[2],1);
   assert.deepEqual(s.garden.bonds,{'0-2':3});
 });
+
+test('only lasting trail discoveries survive a World save',()=>{
+  assert.deepEqual(restore().play.secrets,[]);
+  const data={play:{secrets:['wind','toot','whistle','toot','grove','orchard','duet',9],spot:1}};
+  const state=restore(data);
+  assert.deepEqual(state.play.secrets,['orchard','grove','whistle','toot','duet']);
+  assert.deepEqual(restore(JSON.parse(JSON.stringify(state))).play.secrets,state.play.secrets);
+  assert.equal('spot' in state.play,false);
+  assert.deepEqual(restore({play:{secrets:'whistle'}}).play.secrets,[]);
+});

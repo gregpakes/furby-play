@@ -119,6 +119,10 @@ export function meadowSound(enableSound,connection) {
       note(t,length*.84,2*f*pitch,2*g*pitch,.052);
     }
     switch(kind) {
+      case 'whistle':
+        note(0,.29,1140,2010,.13);
+        note(.21,.38,2010,1370,.12);
+        break;
       case 'danceBeat': {
         const f=[392,494,587,784,659,587,494,440,523,659,784,988][index%12];
         note(0,.15,178,54,.21);

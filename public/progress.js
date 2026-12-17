@@ -405,6 +405,10 @@ function restorePlay(data) {
   const ready = Math.min(maxEggs,integer(data?.ready));
   return {
     egglets:integer(data?.egglets),
+    // Keep only permanent discoveries. Hiding spots and duet turns are local
+    // to the current round, including when two people share the screen.
+    secrets:['orchard','grove','whistle','toot','duet'].filter(id=>
+      Array.isArray(data?.secrets) && data.secrets.includes(id)),
     pending, step:pending ? Math.min(integer(data.step),recipes[pending][2].length-1) : 0,
     meal, flush:!!meal && data?.flush === true,
     ready, cracks:ready ? shellMarks(data.cracks) : -1,
