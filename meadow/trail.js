@@ -580,7 +580,9 @@ export function playground(event,random=Math.random,{x=0,d=.55,yaw=-.42,phase=0,
         const distance=waypoint?Math.abs(goal.x-p.x):Math.abs(dx);
         let speed=distance>10?7:3.35;
         if (goal.kind==='wander') speed=wanderSpeed;
-        if (arriving || goal.kind==='rest' || goal.kind==='call' || goal.kind==='join') speed=8;
+        if (arriving || goal.kind==='rest') speed=8;
+        // Hurry across World on a call, easing back to the usual last few steps.
+        if (goal.kind==='call' || goal.kind==='join') speed=Math.max(8,5*distance,5*length);
         if (goal.kind==='bed') speed=Math.max(7.6,distance*3.6);
         if (goal.kind==='errand') speed=Math.max(5,distance*1.25);
         if (goal.kind==='dance'||goal.kind==='slide')speed=Math.max(6,distance*3.8);
