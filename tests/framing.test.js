@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Vector3} from 'three';
-import {cameraDepth,frameTrail,panScale,followAim} from '../meadow/framing.js';
+import {cameraDepth,frameTrail,panScale,panDistance,followAim} from '../meadow/framing.js';
 import {pathFloor,trail} from '../meadow/trail.js';
 
 function projection(aspect,view) {
@@ -35,7 +35,19 @@ test('camera distances stay distinct and the opening group fits in portrait',()=
   }
 });
 
-test('swipes still explore in stages and short hops leave the camera alone',()=>{
+test('long touch swipes cover more trail in either direction without speeding up small adjustments',()=>{
+  for(const [width,unit] of [[390,50],[840,30]]) {
+    const scale=panScale(width,unit);
+    const short=width*.2,long=width*.8;
+    assert.equal(panDistance(short,scale,width),short/scale);
+    assert.equal(panDistance(long,scale,0),long/scale);
+    const distance=panDistance(long,scale,width);
+    assert.ok(distance>3*long/scale);
+    assert.equal(panDistance(-long,scale,width),-distance);
+  }
+});
+
+test('wheel scrolling stays measured and short hops leave the camera alone',()=>{
   assert.equal(840/panScale(840,30),14);
   assert.equal(panScale(390,50),50);
   assert.equal(followAim(0,2,22),0);

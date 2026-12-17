@@ -588,6 +588,27 @@ test('drag an apple from the tree and use the separate Food Cannon',async({page}
   expect(await page.evaluate(()=>localStorage.getItem('furby.meadow.sound'))).toBe('off');
 });
 
+test('a long touch swipe can reach Lily Pond and retrace the trail without momentum',async({page})=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:390,height:844});
+  await enterWorld(page);
+  const canvas=page.locator('#meadow canvas');
+  const place=page.locator('.meadowRoute strong');
+  // Synthetic pointers have no native capture. Send every sample to the canvas.
+  await canvas.evaluate(el=>{el.setPointerCapture=()=>{};});
+  const touch=(type,x)=>canvas.dispatchEvent(type,{
+    pointerId:2,pointerType:'touch',isPrimary:true,clientX:x,clientY:230
+  });
+  await touch('pointerdown',365);
+  await touch('pointermove',155);
+  await expect(place).toHaveText('Mushroom Grove');
+  await touch('pointermove',25);
+  await expect(place).toHaveText('Lily Pond');
+  await touch('pointermove',365);
+  await touch('pointerup',365);
+  await expect(place).toHaveText('Apple Orchard');
+});
+
 test('the first horizontal scroll across World reuses the shaders prepared at startup',async({page})=>{
   test.setTimeout(60000);
   await enterWorld(page);

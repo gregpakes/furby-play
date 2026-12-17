@@ -7,7 +7,7 @@ import { clubStage } from './club-stage.js';
 import { fishingSpot } from './fishing.js';
 import { clubSites, level, trail, pathFloor, stops, clamp, bounds, caps, tree, pond, water, laneAt,
   ridgeX, pianoX, millX, libraryX, eggX, cannonX, toiletX, bathX, theatreX, gripHeight, treeDepth, cottages, doorstep, playground, orchardCap, pondSpring } from './trail.js';
-import { cameraDepth, frameTrail, followAim, panScale, pickTrail } from './framing.js';
+import { cameraDepth, frameTrail, followAim, panScale, panDistance, pickTrail } from './framing.js';
 import { rainbowPiano } from './piano.js';
 import { theatre } from './theatre.js';
 import { rainbow } from './rainbow.js';
@@ -563,7 +563,8 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     if (!place) visits.dismiss();
     if (target!==-1) choose(target);
     const snack=!place && target<0?food.pick(q,unit):null;
-    const g=gesture={id:e.pointerId,q,cam,place,pick:target!==-1,side,snack,unit,pan:panScale(w,unit),samples:[q]};
+    const g=gesture={id:e.pointerId,q,cam,place,pick:target!==-1,side,snack,unit,
+      pan:panScale(w,unit),touchWidth:e.pointerType==='touch'?w:0,samples:[q]};
     if(place || g.pick || snack)return;
     const stripe=stripeAt(q);
     if(!stripe && !places.starAt(ray.ray))return;
@@ -621,7 +622,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       for(let i=g.samples.length-3;i>=0 && q.t-g.samples[i].t<=55;i--)from=g.samples[i];
       const speed=(q.x-from.x)*1000/(g.unit*clamp(q.t-from.t,8,85));
       hold(x,projected.y-gripHeight,g.side,speed);
-    } else cam=aim=bounds(g.cam-dx/g.pan);
+    } else cam=aim=bounds(g.cam-panDistance(dx,g.pan,g.touchWidth));
   }
   function release(e) {
     if(bather.busy && bath.release(e.pointerId,e.type==='pointerup'?pointRay(point(e)):null)){

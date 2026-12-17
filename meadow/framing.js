@@ -68,10 +68,19 @@ export function pickTrail(ray,point) {
   return {x,d,kind:inPond(x,d)?'swim':'walk'};
 }
 
-// Limit how much of the trail one swipe can skip on wide displays.
+// Keep short drags and wheel scrolling precise even on wide displays.
 // Picking and throwing always use the actual size of a projected metre.
 export function panScale(width,pixelsPerMetre) {
   return Math.max(pixelsPerMetre,width/14);
+}
+
+// Use the whole drag so reversing course retraces the same ground. After
+// the first fifth of the screen, ease in up to 28 extra metres by full reach.
+export function panDistance(dx,scale,touchWidth) {
+  const drag=dx/scale;
+  if(!touchWidth)return drag;
+  const reach=near(touchWidth-Math.abs(dx),touchWidth*.8);
+  return drag+Math.sign(dx)*28*reach;
 }
 
 // Let a short hop play out inside the frame. Reserve room for the character
