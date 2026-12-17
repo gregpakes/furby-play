@@ -31,8 +31,8 @@ export function company(size,emit,random=Math.random) {
   // Snacks also hold this array, so replace its contents in place.
   function regroup(order,door,quiet,arrival) {
     separate();
-    // Residents come first in the cast. Only the one called out walks
-    // from the door. A new guest gets a clear spot beside the path.
+    // Only the friend called out walks from the door. Reserve a clear
+    // spot for each new arrival beside the path.
     const arriving=order.indexOf(-1);
     // Reserve retained positions first, regardless of the new cast order.
     const next=order.map((old,i)=>i===0 && arrival!==undefined ? undefined : members[old]);

@@ -50,10 +50,9 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
   });
   // Only build a plush model the first time this friend comes out.
   const models=new Map();
-  const key=m=>m.slot ?? m.name;
   function model(m) {
-    if (!models.has(key(m))) models.set(key(m),friend(scene,kit,m));
-    return models.get(key(m));
+    if (!models.has(m.slot)) models.set(m.slot,friend(scene,kit,m));
+    return models.get(m.slot);
   }
   const actors=cast.map(model);
   const piano=rainbowPiano(scene,kit,project,fitKeys);
@@ -207,7 +206,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
   function regroup(next,counts,{index,returning,hatch}) {
     cancelReaction();
     const door=cottages[index];
-    const order=next.map(m=>cast.findIndex(old=>key(old)===key(m)));
+    const order=next.map(m=>cast.findIndex(old=>old.slot===m.slot));
     // Rides use cast indices. Finish them before a cottage visit or hatch
     // can put another Furbling in the same slot.
     ridge.stop();
@@ -222,7 +221,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       focus(door);
       cam=aim;
       if (returning && !reduced.matches) {
-        const i=cast.findIndex((m,i)=>m.slot!==undefined && !order.includes(i));
+        const i=cast.findIndex((m,i)=>!order.includes(i));
         const from=members[i].p;
         // An off-screen friend arrives at the foot of the hill. This walk
         // is purely visual: the friend already rests in the saved world.
@@ -252,7 +251,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     dirty=true;
     homes.forEach((home,i)=>home.light(counts[i]));
     members.forEach((m,i)=>{
-      const sleep=cast[i].pet?.sleep;
+      const sleep=cast[i].pet.sleep;
       if(m.sleep===sleep)return;
       const previous=m.sleep;
       m.sleep=sleep;
@@ -901,7 +900,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
   const observer=new ResizeObserver(()=>{dirty=sizeDirty=true;});
   observer.observe(canvas);
   // Resume a hatch at the machine until the player starts construction.
-  const until=cast[0].pet?.buildUntil;
+  const until=cast[0].pet.buildUntil;
   const resumeHatch=(until===0 || until>Date.now()) && !cast[0].pet.sleep;
   if(!startAtLibrary && !startAtPiano && resumeHatch){
     cam=aim=until===0?eggX:cottages[cast[0].home];
@@ -1001,10 +1000,10 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     },
     gamePoint(q){return course.point(q,w,h);},
     endGame(){course.stop();positionCamera();dirty=true;},
-    cast(slot,guest){
+    cast(slot){
       cancelReaction();
       focus(pond);
-      const i=guest?cast.indexOf(guest):cast.findIndex(friend=>friend.slot===slot);
+      const i=cast.findIndex(friend=>friend.slot===slot);
       if(i>=0)members[i].walk(pond+2.95,.33,'errand');
     },
     rod(...args){rod.set(...args);dirty=true;},
@@ -1081,7 +1080,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
     },
     bath(phase,water,setting){
       dirty=true;
-      bath.set(phase,water,setting,cast[current].pet?.clean);
+      bath.set(phase,water,setting,cast[current].pet.clean);
     },
     bathExtra(kind,level){dirty=true;bath.extra(kind,level);},
     eggs(phase,data,next){

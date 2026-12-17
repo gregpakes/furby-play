@@ -68,7 +68,7 @@ export function journal(island,state,connection,view,sync,section) {
     const button=event.target.closest('button');
     if(!button || button.disabled)return;
     const {section:next,source}=button.dataset;
-    // Guests can browse goals and stickers, but only a resident can earn them.
+    // Sleeping Furblings can browse goals and stickers without starting an activity.
     if((next==='care' || source==='fishing') && !view.requireResident())return dialog.close();
     if(next)return render(next);
     if(source) {

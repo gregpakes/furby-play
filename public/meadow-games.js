@@ -57,12 +57,12 @@ export function meadowGames(root,state,scene,sound,save,signal,leave){
     s.ending={time:0,won:win};
     hud.dataset.result=win?'won':'lost';
     sound.cue(win?'prize':'dislike');
-    if(win && friend.slot!==undefined){
+    if(win){
       const item=places[s.id].item,bag=state.village.bag,old=bag[item];
       const stars=careFor(state,s.id,undefined,friend.slot);
       save();
       status.textContent='You won! +'+stars+' ★ · +'+(bag[item]-old)+' '+item;
-    } else status.textContent=win?'You won with '+friend.name+'!':
+    } else status.textContent=
       {dance:'Beat finished',diving:'Out of air',flying:'Three missed hoops'}[s.id];
     prompt.textContent=win?'':{
       dance:'Tap when the pad turns gold',
