@@ -363,4 +363,6 @@ test('only lasting trail discoveries survive a World save',()=>{
   assert.deepEqual(restore(JSON.parse(JSON.stringify(state))).play.secrets,state.play.secrets);
   assert.equal('spot' in state.play,false);
   assert.deepEqual(restore({play:{secrets:'whistle'}}).play.secrets,[]);
+  const badges=['sneaky','treeStar','echoStar','tootStar'];
+  assert.deepEqual(restore({play:{secrets:[...badges,'spot1','treeStar']}}).play.secrets,badges);
 });

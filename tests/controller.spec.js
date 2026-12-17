@@ -3687,12 +3687,11 @@ test('trail games keep spoken clues and usable screen instructions without touch
   await worldReady(page);
   const panel=page.locator('.storyGame');
   await page.locator('.storySign').tap();
-  await expect(panel).toContainText('Tap Clue to hear Furby');
+  await expect(panel).toContainText('Tap Floor, Colour and Picture');
   await expect(panel.locator('.storyChoices span')).toHaveCount(0);
-  await panel.getByRole('button',{name:'Clue',exact:true}).tap();
+  await panel.getByRole('button',{name:'Floor?',exact:true}).tap();
   await page.waitForFunction(()=>calls.writes.some(w=>w[0]===19 && w[2]===55 && [17,18].includes(w[4])));
-  await panel.getByRole('button',{name:'Show clue'}).tap();
-  await expect(panel).toContainText('Tap the big star');
+  await expect(panel.locator('[data-story=clue0]')).toHaveText(/Up!|Down!/);
   await page.keyboard.press('Escape');
   for(let i=0;i<3;i++)await page.keyboard.press('ArrowLeft');
   await page.locator('.storySign[data-place=wind]').tap();
@@ -3705,7 +3704,7 @@ test('trail games keep spoken clues and usable screen instructions without touch
   await expect(panel.locator('.storyChoices span')).toHaveCount(0);
 });
 
-test('physical clues, false guesses and a starry reveal stay in the hunt',async({page})=>{
+test('physical detective clues queue, a wiggle points and only the tongue spends a guess',async({page})=>{
   test.setTimeout(75000);
   await page.emulateMedia({reducedMotion:'reduce'});
   await mockBluetooth(page);
@@ -3715,34 +3714,102 @@ test('physical clues, false guesses and a starry reveal stay in the hunt',async(
   const press=mask=>page.evaluate(m=>{report([33,0,0]);report([33,0,m]);report([33,0,m]);},mask);
   const heard=code=>page.waitForFunction(c=>calls.writes.some(row=>row.join()===c.join()),code);
   await page.locator('.storySign').tap();
-  await expect(panel).toContainText('Pat Furby’s head');
+  await expect(panel).toContainText('Pat head');
   await panel.locator('[data-story=hide]').tap();
-  await panel.locator('[data-story="0"]').tap();
+  // Pick the blue apple upstairs to check all three cues against the artwork.
+  const target=panel.getByRole('button',{name:/Door .*up, blue, apple/});
+  const chosen=Number((await target.getAttribute('data-story')).slice(4));
+  await target.tap();
   await expect(panel).toContainText('Pass Furby to your friend');
+  await page.evaluate(()=>calls.writes.length=0);
   await press(1);
-  await expect(panel).toContainText('Show clue');
-  await heard([20,0,255,35]);
-  await heard([19,0,55,2,17,0]);
+  await press(4);
   await press(2);
-  await expect(panel).toContainText('glasses');
-  await heard([19,0,18,0,1,6]);
-  // A motor wobble during the laugh is not a second guess.
+  await heard([19,0,55,2,17,0]);
+  await heard([20,0,0,255]);
+  await heard([19,0,39,0,0,0]);
+  await heard([19,0,14,0,0,1]);
+  await expect(panel.locator('.answered')).toHaveCount(3);
   await press(64);
-  await expect(panel).toHaveAttribute('data-phase','seek');
-  await expect(panel).toContainText('Wiggle antenna');
-  await press(64);
+  await press(32);
+  await expect(panel.locator('.picked,.pipField button:disabled')).toHaveCount(0);
+  await page.waitForTimeout(1400);
+  for(let i=0;i<=chosen;i++)await press(64);
+  await expect(target).toHaveClass(/picked/);
+  await press(32);
   await expect(panel).toHaveAttribute('data-phase','found');
   await heard([19,0,55,2,15,0]);
+  await page.waitForFunction(()=>calls.writes.some(w=>w[0]===19 && w[2]===18 && w[4]===0));
+  await press(2);
+  await heard([19,0,55,2,2,3]);
   await press(1);
   await expect(panel).toHaveAttribute('data-phase','seek');
+  await press(1);
+  // Leave a gap. Furby should ask for the missing squeeze exactly once.
+  await heard([19,0,24,1,4,1]);
+  await press(4);
   await page.evaluate(()=>toy.gatt.disconnect());
   await expect(panel.locator('.storyChoices span')).toHaveCount(0);
-  await panel.locator('[data-story=ask]').tap();
-  await expect(panel).toContainText('Look');
+  await panel.locator('[data-story=clue0]').tap();
+  await expect(panel.locator('.answered')).toHaveCount(1);
   await page.keyboard.press('Escape');
   const save=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
-  expect(save.play.secrets).toEqual(['orchard']);
+  expect(save.play.secrets).toEqual(['orchard','treeStar']);
   expect(save.pets[0].hugs).toBe(0);
+});
+
+test('Echo Hill counts flashes and Sneaky toot keeps its joke with the right clue',async({page})=>{
+  test.setTimeout(75000);
+  await page.addInitScript(()=>localStorage['furby.world.v4']=JSON.stringify({play:{secrets:['orchard','grove']}}));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  await worldReady(page);
+  const panel=page.locator('.storyGame');
+  const tap=id=>panel.locator('[data-story="'+id+'"]').first().tap();
+  const press=mask=>page.evaluate(m=>{report([33,0,0]);report([33,0,m]);report([33,0,m]);},mask);
+  const lights=()=>page.evaluate(()=>calls.writes.filter(w=>w[0]===20));
+  async function finishHiding(){
+    // The hide animation sends its own purple light and secret before play.
+    await page.waitForFunction(()=>calls.writes.some(w=>w.join()==='19,0,41,0,2,0'));
+    await page.evaluate(()=>calls.writes.length=0);
+  }
+  await page.locator('.storySign').tap();
+  await tap('grove');
+  await tap('hide');
+  await tap('spot8');
+  await finishHiding();
+  await tap('spot0');
+  const flash=[[20,255,205,0],[20,0,0,0]];
+  await expect.poll(lights,{timeout:12000}).toEqual([[20,0,0,0],...flash,...flash,...flash,...flash]);
+  await expect(panel.locator('.pipLights i')).toHaveCount(4);
+  await press(1);
+  await expect.poll(async()=>(await lights()).length).toBeGreaterThan(9);
+  await expect(panel).toContainText('3 tries left');
+  await tap('sneaky');
+  await tap('hide');
+  await page.evaluate(()=>calls.writes.length=0);
+  await panel.getByRole('button',{name:/Door .*down, pink, music/}).tap();
+  await finishHiding();
+  for(const mask of [1,4,2])await press(mask);
+  await expect(panel.locator('.answered')).toHaveCount(3,{timeout:20000});
+  await page.waitForFunction(()=>calls.writes.filter(w=>w[0]===19).length>=4);
+  const responses=await page.evaluate(()=>calls.writes.filter(w=>w[0]===19));
+  expect(responses).toHaveLength(4);
+  const flip=Number((await panel.locator('.backwards').getAttribute('data-story')).slice(-1));
+  expect(responses.splice(flip+1,1)[0][2]).toBe(7);
+  expect(responses).toEqual([[19,0,55,2,flip===0?17:18,0],[19,0,39,0,0,0],
+    flip===2?[19,0,14,0,0,1]:[19,0,56,1,1,2]]);
+  expect(await lights()).toEqual([[20,255,205,0],flip===1?[20,0,0,255]:[20,255,0,90],[20,0,255,35]]);
+  await tap('spot0');
+  await expect(panel).toContainText('One guess left');
+  await page.waitForFunction(()=>calls.writes.some(w=>w.join()==='19,0,18,0,1,6'));
+  await press(1);
+  await press(4);
+  await tap('leave');
+  const before=await page.evaluate(()=>calls.writes.filter(w=>w[0]===19));
+  await page.waitForTimeout(2100);
+  expect(await page.evaluate(()=>calls.writes.filter(w=>w[0]===19))).toEqual(before);
 });
 
 test('physical winds invite a duet, ignore held contacts and cancel pending music on exit',async({page})=>{
@@ -3784,18 +3851,18 @@ test('physical winds invite a duet, ignore held contacts and cancel pending musi
   expect(writes.at(-1)).toEqual([19,0,55,2,2,3]);
   expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']).play.secrets)).toEqual(['whistle','toot','duet']);
 
-  // The orchard now has a third control beside the title. Keep Show clue
-  // clear on a square tablet and let the real tail give away Pip's spot.
+  // The flower still works on a square tablet, without revealing the answer.
   await page.setViewportSize({width:900,height:880});
   for(let i=0;i<3;i++)await page.keyboard.press('ArrowRight');
   await page.locator('.storySign[data-place=orchard]').tap();
   await page.evaluate(()=>calls.writes.length=0);
   await press(1);
+  await expect(panel.locator('[data-story=clue0]')).toHaveClass(/answered/);
   const title=await panel.locator('h2').boundingBox();
-  const show=await panel.getByRole('button',{name:'Show clue'}).boundingBox();
+  const show=await panel.getByRole('button',{name:'Hide Pip'}).boundingBox();
   expect(title.x+title.width).toBeLessThan(show.x);
   await press(16);
-  await expect(panel).toContainText('Look');
+  await expect(panel).toContainText('Pip heard that toot');
   await heard([19,0,18,0,1,6]);
   const sounds=await page.evaluate(()=>calls.writes.filter(w=>w[0]===19));
   expect(sounds.at(-2).slice(0,5)).toEqual([19,0,7,0,0]);
