@@ -3738,4 +3738,20 @@ test('physical winds invite a duet, ignore held contacts and cancel pending musi
   expect(writes).toHaveLength(4);
   expect(writes.at(-1)).toEqual([19,0,55,2,2,3]);
   expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']).play.secrets)).toEqual(['whistle','toot','duet']);
+
+  // The orchard now has a third control beside the title. Keep Show clue
+  // clear on a square tablet and let the real tail give away Pip's spot.
+  await page.setViewportSize({width:900,height:880});
+  for(let i=0;i<3;i++)await page.keyboard.press('ArrowRight');
+  await page.locator('.storySign[data-place=orchard]').tap();
+  await page.evaluate(()=>calls.writes.length=0);
+  await press(1);
+  const title=await panel.locator('h2').boundingBox();
+  const show=await panel.getByRole('button',{name:'Show clue'}).boundingBox();
+  expect(title.x+title.width).toBeLessThan(show.x);
+  await press(16);
+  await expect(panel).toContainText('Look');
+  await heard([19,0,18,0,1,6]);
+  const sounds=await page.evaluate(()=>calls.writes.filter(w=>w[0]===19));
+  expect(sounds.at(-2).slice(0,5)).toEqual([19,0,7,0,0]);
 });

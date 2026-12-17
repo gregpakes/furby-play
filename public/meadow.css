@@ -922,11 +922,14 @@ body:has(#piano:not([hidden])) #audioHelp {position:fixed;top:20%;left:50%;trans
 #meadow.playingStory > :not(canvas,.storyGame) {display:none}
 #meadow.playingStory canvas {cursor:pointer}
 .storyGame {position:absolute;inset:0;pointer-events:none;color:#452071;text-align:center}
-.storyBar,.storyExtra,.storyChoices {display:flex;align-items:center;justify-content:center;gap:8px}
+.storyExtra,.storyChoices {display:flex;align-items:center;justify-content:center;gap:8px}
 .storyBar {position:absolute;top:var(--bar-top);left:max(var(--gap),env(safe-area-inset-left));
-  right:max(var(--gap),env(safe-area-inset-right));justify-content:space-between}
+  right:max(var(--gap),env(safe-area-inset-right));display:grid;align-items:center;gap:8px;
+  grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}
+.storyBar > button {justify-self:start}
+.storyExtra {justify-self:end}
 .storyBar h2,.storyDock {margin:0;background:#fffae9f5;border:3px solid white;box-shadow:var(--shade)}
-.storyBar h2 {font:inherit;padding:6px 18px;border-radius:30px;position:absolute;left:50%;transform:translateX(-50%)}
+.storyBar h2 {font:inherit;padding:6px 18px;border-radius:30px}
 #meadow .storyBar button {font-size:clamp(14px,2.4vmin,20px);padding:0 14px}
 #meadow .storyExtra button {background:linear-gradient(#fff497,#ffbf45);color:#572477}
 .storyDock {
@@ -943,6 +946,7 @@ body:has(#piano:not([hidden])) #audioHelp {position:fixed;top:20%;left:50%;trans
 #meadow .storyGame[data-place=orchard] [data-story="1"] {background:linear-gradient(#de6718,#ac4106)}
 #meadow .storyGame[data-place=grove] [data-story="0"] {background:linear-gradient(#2775db,#1a4ab2)}
 @media(max-width:850px),(max-height:480px){
+  .storyBar {display:flex;align-items:flex-start;justify-content:space-between}
   .storyBar h2 {display:none}
   .storyExtra {gap:4px;flex-wrap:wrap;justify-content:flex-end}
   #meadow .storyBar button {padding-inline:9px;font-size:14px;white-space:nowrap}
