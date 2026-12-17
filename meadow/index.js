@@ -420,8 +420,8 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
       return;
     }
     if(story.active && !paused){
-      const side=story.hit(point(e),project);
-      if(side>=0)secrets.act(String(side));
+      const choice=story.hit(point(e),project);
+      if(choice!==-1)secrets.act(String(choice));
       return;
     }
     if (placeTap && !inRoom() && !paused) visits.tap(placeTap);

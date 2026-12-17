@@ -115,7 +115,7 @@ export function trailSecrets(scene,kit,places,impact,basket,discoveries,getPip){
     camera.position.z+=depth;
     camera.position.y+=depth*.17;
     camera.lookAt(target);
-    camera.rotateX(-Math.min(.107,36/h));
+    camera.rotateX(-Math.min(orchard?.061:.107,36/h));
     camera.updateMatrixWorld();
     scene.fog.near=depth+3;
     scene.fog.far=depth+58;
@@ -149,10 +149,10 @@ export function trailSecrets(scene,kit,places,impact,basket,discoveries,getPip){
     }
     const choices=spots[place];
     clues.forEach((m,i)=>{
-      m.visible=effect==='hint'?side===i:['ready','listen'].includes(effect);
+      m.visible=effect==='hint'?side===i:effect==='miss'?side!==i:effect!=='found';
       if(!m.visible)return;
       m.position.copy(choices[i]);
-      m.position.y+=.65+(quiet?0:.12*Math.sin(t*4));
+      m.position.y+=.88+(quiet?0:.12*Math.sin(t*4));
       m.rotation.z=quiet?0:.17*Math.sin(t*3);
       m.scale.setScalar(effect==='hint'?.55:.31);
     });
@@ -178,12 +178,14 @@ export function trailSecrets(scene,kit,places,impact,basket,discoveries,getPip){
     return Math.hypot(p.x-q.x,p.y-q.y)<Math.max(24,r);
   }
   function hit(q,project){
+    const onFlower=f=>f?.scale.x && near(q,target.copy(f.position).setY(f.position.y+1.4),project,.84);
     if(game && spots[game.place]){
+      if(game.place==='orchard' && onFlower(flowers[1]))return 'flower';
       const [a,b]=spots[game.place];
       if(near(q,target.copy(b).setY(b.y+.36),project,1.65))return 1;
       return near(q,target.copy(a).setY(a.y+.36),project,game.place==='orchard'?2.28:1.36)?0:-1;
     }
-    return flowers.findIndex(f=>f?.scale.x && near(q,target.copy(f.position).setY(f.position.y+1.4),project,.84));
+    return flowers.findIndex(onFlower);
   }
   return {draw,set,hit,get active(){return !!game;}};
 }

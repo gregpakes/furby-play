@@ -934,7 +934,7 @@ body:has(#piano:not([hidden])) #audioHelp {position:fixed;top:20%;left:50%;trans
 #meadow .storyExtra button {background:linear-gradient(#fff497,#ffbf45);color:#572477}
 .storyDock {
   position:absolute;left:50%;transform:translateX(-50%);bottom:max(var(--gap),env(safe-area-inset-bottom));
-  width:max-content;max-width:96%;padding:10px 16px 14px;border-radius:30px;font-size:clamp(17px,3vmin,25px)
+  width:min(96%,25em);padding:10px 16px 14px;border-radius:30px;font-size:clamp(17px,3vmin,25px)
 }
 .storyDock p {margin:0;line-height:1.15}
 .storyDock small {display:block;margin:4px 0 10px;font:750 clamp(14px,2.1vmin,18px)/1.2 Nunito,sans-serif}
@@ -952,7 +952,7 @@ body:has(#piano:not([hidden])) #audioHelp {position:fixed;top:20%;left:50%;trans
   #meadow .storyBar button {padding-inline:9px;font-size:14px;white-space:nowrap}
   .storyDock {padding:6px 6px 9px;border-radius:22px}
   .storyDock small {margin:2px 0 5px}
-  .storyChoices {gap:4px;min-width:min(350px,86vw)}
+  .storyChoices {gap:4px}
   #meadow .storyChoices button {padding:4px 6px;border-width:2px;font-size:16px}
 }
 @media(max-width:370px){

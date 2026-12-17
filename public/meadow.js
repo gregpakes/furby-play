@@ -24,7 +24,7 @@ import { rendererUrl } from './meadow-url.js';
 // Only advertise gestures the trail handles. Selecting a landmark opens
 // its own step-by-step instructions instead of reusing trail shortcuts.
 const trailActions={
-  'Windmill Hill':['Tap the sails','Pat the head to hug'],
+  'Windmill Hill':['Tap the sails to grow flowers','Pat the head to hug'],
   'Movie Theatre':['Tap the TV','Pat the head to hug'],
   'Library':['Tap the Library to read','Pat the head to hug'],
   'Apple Orchard':['Drag an apple to a Furbling · 1 Fruit','Press the tongue to feed'],
@@ -140,7 +140,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     <section class="storyGame" hidden aria-label="Trail games">
       <div class="storyBar"><button data-story="leave">‹ World</button><h2></h2><div class="storyExtra"></div></div>
       <div class="storyDock">
-        <p aria-live="polite"></p><small></small>
+        <div aria-live="polite" aria-atomic="true"><p></p><small></small></div>
         <div class="storyChoices"></div>
       </div>
     </section>
@@ -208,6 +208,8 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <p>Choose Go to bed for a walk home. Look for 💤 on the sign. At zero energy Furblings nap right on the trail. Everyone wakes up on their own.</p>
       <p>Try tickling your toy’s tummy or tilting it gently. Watch the Furbling with the golden ring!</p>
       <p>Tap the tree in Apple Orchard or drag an apple from a branch to a Furbling. Each apple uses 1 Fruit, even for guests. Open the Backpack for Hug and Bounce.</p>
+      <p>In Apple Orchard, choose <b>Where’s Pip?</b> Pat Furby’s head or tap Clue. Wiggle the antenna for the branches or tickle the tummy for the basket. You can also tap a star. Find Pip to play in Mushroom Grove. Choose Hide Pip to play with a friend.</p>
+      <p>Tap the sails on <b>Windmill Hill</b>. Pat Furby’s head for a whistle and gently pull the tail for a toot. Both flowers unlock Play duet. Copy three sounds with Furby or the buttons. Try the pink flower next time Pip hides in the orchard!</p>
       <p>Drag an apple into the basket, or tap the basket, dew flowers or crystals. Tap a bottle or jar for the other supply. Tap a wrapped gift to collect it.</p>
       <p>Choose Play catch, Dance or Group hug in the Backpack to build friendships. See favourite playmates, learned dances and traits in Cottages. Try each Furbling’s special move three times.</p>
       <p>Tap a club or use Trips &amp; clubs in the Backpack to find one. Tap its sign for supplies, repairs and upgrades. Hold a Furbling over a club until the ring fills to play. For a helper trip, let go early and choose Send.</p>
@@ -219,7 +221,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <p>Tap the Egglet count to visit the Egg Machine. Star eggs are free when you earn enough stars. For a nest egg, bounce into Lily Pond to earn Egglets and spend ${eggCost} on a turn. Lay either egg and tap the shell three times.</p>
       <p>One stop left of Apple Orchard, tap the Library to look up Furbish words and try Practice.</p>
       <p>Past the Egg Machine, tap the shower at the Cleaning Station. Turn the dial, rub in shampoo, scrub with the toothbrush and aim the hairdryer. Keep the real Furby dry.</p>
-      <p>Tap the TV for Movie Theatre or try the windmill sails. Tap a mushroom or drop a Furbling on it to bounce!</p>
+      <p>Tap the TV for Movie Theatre. Tap a mushroom or drop a Furbling on it to bounce!</p>
       <p>At Rainbow Ridge, tap or swipe the colours to make music. Drop a Furbling on the rainbow to slide. Hold the golden star for a dance party!</p>
       <p>Tap the piano to the left of the rainbow or choose Piano in the Backpack. Play back repeats your last eight notes.</p>
       <p>Tap the name to switch Furblings. Use Find to locate them or Call to gather everyone. Guests don’t earn stars or Egglets.</p>

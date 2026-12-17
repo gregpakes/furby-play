@@ -116,7 +116,9 @@ A connected Furby lights its antenna to match the colours, sings along when its 
 
 #### Where’s Pip?
 
-Choose **Where’s Pip?** in **Apple Orchard**. Pat Furby’s head for a clue. Listen for up or down and look at the antenna colour. Once Furby finishes moving, wiggle the antenna for **Branches** or tickle the tummy for **Basket**. You can also tap a star or a button. **Show clue** reveals the answer if you missed it. A wrong guess gets a giggle and another go.
+Choose **Where’s Pip?** in **Apple Orchard**. Pat Furby’s head or tap **Clue**. Listen for up or down and match the antenna colour to a button. Wiggle the antenna for **Branches** or tickle the tummy for **Basket**. If you see **Wait to wiggle**, let Furby finish moving first. You can always tap a star or a button to guess.
+
+In Preview, read the direction and pick a star. For more help, choose **Show spot** in Preview or **Show clue** with Furby. A wrong guess gets a giggle and another go.
 
 Find Pip to unlock **Mushroom Grove**. Wiggle the antenna to switch places or pat for another round. At the grove, listen for left or right. To play with a friend, choose **Hide Pip** and pick a spot while they look away. Pass them Furby to find Pip.
 
@@ -124,7 +126,7 @@ Find Pip to unlock **Mushroom Grove**. Wiggle the antenna to switch places or pa
 
 Tap the sails or choose **Blow a seed**. Pat Furby’s head for a whistle to grow a flower nearby. Gently pull the tail for a toot that blows the seed all the way to **Apple Orchard**. Try the pink flower there next time Pip hides!
 
-Grow both flowers, then squeeze a side or choose **Play duet**. Copy three sounds with head pats and tail pulls. Squeeze again to repeat a sound. After the dance, wiggle the antenna for an encore.
+Grow both flowers, then squeeze a side or choose **Play duet**. Copy three sounds, one at a time. Pat for a whistle or pull the tail for a toot. You can also tap the matching sound or the bigger flower. Squeeze a side or tap **Hear again** to repeat a sound. After the dance, wiggle the antenna for an encore.
 
 Both games have matching buttons in Preview. Choose **World** or press **Escape** to leave. Your discoveries stay in your World save.
 
