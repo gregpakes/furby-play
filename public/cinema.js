@@ -3,6 +3,20 @@ import { meadowAppearance, headArt, coatArt } from './art.js';
 import { theatreMedia } from './theatre-media.js';
 import { programmes, movies, newMovies, videoOnly } from './movie-library.js';
 
+// Only synced tracks count. Some packs also contain manual reactions for
+// the same title. Prefer any verified copy over offering a new transfer.
+export function moviePack(movie,inventory,preferred) {
+  if (!movie.tracks.size || !inventory?.library) return;
+  const matches = inventory.library.filter(item=>movie.tracks.has(item.id));
+  const active = matches.find(item=>item.id===inventory.id);
+  if (active) return active;
+  const chosen = matches.find(item=>item.id===preferred);
+  for (const kind of ['activate','upload']) {
+    const pack = chosen?.kind===kind ? chosen : matches.find(item=>item.kind===kind);
+    if (pack) return pack;
+  }
+}
+
 // Use media time so loading and buffering don't advance the performance.
 // Drop missed reactions rather than sending a burst after a seek or slow frame.
 export function followMovie(video, cues, react) {
@@ -117,13 +131,12 @@ export function cinema(connection,gardenFriends) {
   const error = find('.movieError');
   const mode = find('.movieMode');
   const shelf = find('.filmShelf select');
-  const inWorld = ()=>document.body.classList.contains('meadowMovies');
-  let scan, checking, activePack, download, video, currentMovie, stopFollowing;
-  const installed = new Set();
+  let scan, checking, inventory, download, video, currentMovie, watchOnly, stopFollowing;
   let page=0, lastButton;
   let browsing = false;
   const shelves = new Map([['',movies],['new',newMovies],['video-only',videoOnly],...programmes]);
   shelf.add(new Option('All '+movies.length+' clips',''));
+  const onFurby = new Option('On Furby','installed');
   shelf.add(new Option(newMovies.length+' new clips','new'));
   shelf.add(new Option('Video only · '+videoOnly.length+' clips','video-only'));
   for (const [id,films] of programmes)
@@ -135,6 +148,7 @@ export function cinema(connection,gardenFriends) {
     back.hidden = true;
     loading.hidden = true;
     bill.hidden = false;
+    updateMode();
     if (!room.hidden && lastButton?.isConnected) lastButton.focus({preventScroll:true});
   }
   function stop() {
@@ -155,18 +169,41 @@ export function cinema(connection,gardenFriends) {
     menu();
   }
 
-  // Keep the current track for shared clips. Otherwise prefer the shelf
-  // the player chose, then the first verified alternative in catalogue order.
-  function packFor(movie) {
-    if (movie.tracks.has(activePack)) return activePack;
-    if (installed.has(shelf.value) && movie.tracks.has(shelf.value)) return shelf.value;
-    return [...movie.tracks.keys()].find(id=>installed.has(id));
+  function reaction(movie) {
+    if (!movie.tracks.size) return ['only','Video only'];
+    if (checking) return ['checking','Checking…'];
+    if (!scan) return ['offline','Furby offline'];
+    if (!inventory?.library) return ['unknown','Unchecked'];
+    const pack = moviePack(movie,inventory,shelf.value);
+    if (!pack) return ['full','No space'];
+    if (pack.kind==='upload') return ['install','Install pack',pack.id];
+    if (pack.kind==='activate') return ['switch','Switch pack',pack.id];
+    return ['active','Furby reacts',pack.id];
+  }
+
+  function updateMode() {
+    const playing = video && !video.hidden;
+    const active = inventory?.id;
+    if (playing && (watchOnly || !currentMovie.tracks.size)) mode.textContent = 'Video only · No Furby reactions';
+    else if (checking) mode.textContent = 'Checking Furby’s packs…';
+    else if (!scan) mode.textContent = playing ? 'Video only · Furby disconnected' : 'Video only · Connect Furby for reactions';
+    else if (!inventory?.library) mode.textContent = 'Video only · Couldn’t check packs';
+    else if (playing) {
+      const [state,,id] = reaction(currentMovie);
+      mode.textContent = state==='active' ? 'Furby reacts · '+id :
+        state==='full' ? 'Video only · No space for a pack' :
+        state==='switch' ? 'Video only · '+id+' inactive' : 'Video only · '+id+' missing';
+    } else {
+      const count = inventory.library.filter(item=>item.index!==undefined).length;
+      const status = !active ? 'No active pack' : active+' active'+(programmes.has(active)?'':' (manual only)');
+      mode.textContent = count ? status+' · '+count+' pack'+(count===1?'':'s')+' installed' : 'No packs installed on Furby';
+    }
   }
 
   function showPage(number) {
     const list = shelves.get(shelf.value) || movies;
     const pages = Math.ceil(list.length/3);
-    page = number;
+    page = Math.min(number,pages-1);
     find('.prevFilm').disabled = page===0;
     find('.nextFilm').disabled = page===pages-1;
     find('.filmShelf span').textContent = (page+1)+' / '+pages;
@@ -174,23 +211,18 @@ export function cinema(connection,gardenFriends) {
     for (const movie of list.slice(page*3,page*3+3)) {
       const button = document.createElement('button');
       button.dataset.film = movie.file;
-      const target = packFor(movie);
-      const joins = !!target;
-      if (joins && target!==activePack) {
-        button.classList.add('switchPack');
-        button.title = 'Switch to '+target;
-      }
+      const [state,label,id] = reaction(movie);
+      button.dataset.reaction = state;
+      const joins = state==='active' || state==='switch';
       button.classList.toggle('withToy',joins);
-      button.setAttribute('aria-label','Play '+movie.title+(joins?' with Furby':!movie.tracks.size?' · video only':'')+
-        (joins && target!==activePack?' · switch to '+target:''));
-      button.innerHTML = `<span><svg aria-hidden="true"><use href="posters.svg#${movie.file}"/></svg><small>0:${movie.seconds}</small></span>${movie.title}`;
+      button.classList.toggle('switchPack',state==='switch');
+      const detail = label+(id?' · '+id:'');
+      button.title = detail;
+      button.setAttribute('aria-label','Play '+movie.title+(joins?' with Furby':'')+' · '+detail);
+      button.innerHTML = `<span><svg aria-hidden="true"><use href="posters.svg#${movie.file}"/></svg><small>0:${movie.seconds}</small><b>${label}</b></span>${movie.title}`;
       button.onclick = ()=>play(movie,button);
       posters.append(button);
     }
-    if (!installed.size) return;
-    if (posters.querySelector('.switchPack')) mode.textContent = '♪ Choose a clip to switch packs';
-    else if (posters.querySelector('.withToy')) mode.textContent = 'Furby is ready for clips marked ♪';
-    else mode.textContent = 'Video only · Choose '+preferredVideo()+' for ♪';
   }
   function browse(number) {
     error.hidden = true;
@@ -208,8 +240,8 @@ export function cinema(connection,gardenFriends) {
   }
 
   function joinMovie() {
-    if (!video || video.hidden || stopFollowing) return;
-    const track = currentMovie.tracks.get(activePack);
+    if (!video || video.hidden || watchOnly || stopFollowing) return;
+    const track = currentMovie.tracks.get(inventory?.id);
     if (!track) return;
     const {signal} = scan;
     stopFollowing = followMovie(video,track.cues,(part,pending)=>{
@@ -220,28 +252,56 @@ export function cinema(connection,gardenFriends) {
 
   // The toy may have a reactions-only pack active. Keep it until the
   // player confirms a switch, even if the video finished loading first.
-  function confirmSwitch(target,signal,cancel) {
+  function confirmPack(movie,pack,signal,cancel) {
+    const upload = pack.kind==='upload';
+    const active = inventory.id;
     loading.hidden = true;
     switchPanel.hidden = false;
-    switchPanel.querySelector('p').textContent = activePack
-      ? 'Switch Furby to '+target+'? '+activePack+' will stay stored but become inactive.'
-      : 'Activate the stored pack '+target+' so Furby can join in?';
-    const [no,yes] = switchPanel.querySelectorAll('button');
-    no.focus({preventScroll:true});
+    switchPanel.querySelector('p').textContent = upload
+      ? 'Furby needs pack '+pack.id+' to react to '+movie.title+'. Install it or watch without reactions?'
+      : 'Switch to installed pack '+pack.id+' so Furby can react?'+(active?' '+active+' will stay stored but become inactive.':'');
+    const [first,activate,install] = switchPanel.querySelectorAll('button');
+    first.textContent = upload ? 'Watch only' : 'Cancel';
+    activate.hidden = upload;
+    install.hidden = !upload;
+    install.value = pack.id;
+    first.focus({preventScroll:true});
     return new Promise(resolve=>{
       function finish(approved) {
         switchPanel.hidden = true;
-        no.onclick = yes.onclick = null;
+        first.onclick = activate.onclick = null;
         signal.removeEventListener('abort',decline);
         cancel.removeEventListener('abort',decline);
         resolve(approved);
       }
       const decline = ()=>finish(false);
-      no.onclick = decline;
-      yes.onclick = ()=>finish(true);
+      const proceed = ()=>finish(true);
+      first.onclick = upload ? proceed : decline;
+      activate.onclick = proceed;
       signal.addEventListener('abort',decline);
       cancel.addEventListener('abort',decline);
     });
+  }
+
+  async function loadMovie(movie,task) {
+    loading.textContent = 'Loading '+movie.title+'…';
+    loading.hidden = false;
+    const timeout = setTimeout(failed,60000);
+    task.signal.addEventListener('abort',()=>clearTimeout(timeout),{once:true});
+    try {
+      // Give Safari a verified MP4 blob.
+      const response = await fetch(theatreMedia+movie.file+'.mp4',{
+        signal:task.signal, credentials:'omit', redirect:'error', referrerPolicy:'no-referrer',
+        integrity:'sha256-'+movie.hash
+      });
+      if (!response.ok) throw Error();
+      return await response.arrayBuffer();
+    } catch {
+      if (!task.signal.aborted) failed();
+      return;
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 
   async function play(movie,button) {
@@ -250,29 +310,15 @@ export function cinema(connection,gardenFriends) {
     lastButton = button;
     room.classList.add('showing');
     bill.hidden = true;
-    loading.textContent = 'Loading '+movie.title+'…';
-    loading.hidden = false;
     back.hidden = false;
     back.focus({preventScroll:true});
     const task = download = new AbortController();
-    const timeout = setTimeout(failed,60000);
-    task.signal.addEventListener('abort',()=>clearTimeout(timeout),{once:true});
+    // Offer a known missing pack before spending data on the video.
     let bytes;
-    try {
-      // Give Safari a verified MP4 blob.
-      const response = await fetch(theatreMedia+movie.file+'.mp4',{
-        signal:task.signal, credentials:'omit', redirect:'error', referrerPolicy:'no-referrer',
-        integrity:'sha256-'+movie.hash
-      });
-      if (!response.ok) throw Error();
-      bytes = await response.arrayBuffer();
-    } catch {
-      if (!task.signal.aborted) failed();
-      return;
-    } finally {
-      clearTimeout(timeout);
+    if (moviePack(movie,inventory,shelf.value)?.kind!=='upload') {
+      bytes = await loadMovie(movie,task);
+      if (task.signal.aborted || room.hidden) return;
     }
-    if (task.signal.aborted || room.hidden) return;
     // The download can finish before the slot scan. Wait for its verdict
     // before choosing the track, including clips with a cue at time zero.
     if (checking && movie.tracks.size) {
@@ -282,18 +328,25 @@ export function cinema(connection,gardenFriends) {
     }
     // Switch only after a deliberate play and successful MP4 download.
     // Never upload a missing pack or activate one just for browsing.
-    const target = packFor(movie);
-    if (target && target!==activePack) {
+    const pack = moviePack(movie,inventory,shelf.value);
+    if (pack?.kind) {
       const {signal} = scan;
-      if (!await confirmSwitch(target,signal,task.signal)) {
+      if (!await confirmPack(movie,pack,signal,task.signal)) {
         if (!task.signal.aborted) stop();
         return;
       }
       if (signal.aborted || task.signal.aborted) return;
+    }
+    if (!bytes) {
+      bytes = await loadMovie(movie,task);
+      if (task.signal.aborted || room.hidden) return;
+    }
+    if (pack?.kind==='activate') {
+      const {signal} = scan;
       loading.hidden = false;
-      loading.textContent = 'Switching Furby to '+target+'…';
+      loading.textContent = 'Switching Furby to '+pack.id+'…';
       try {
-        const result = await connection.toy.changePack(target,'activate',signal,()=>{},task.signal);
+        const result = await connection.toy.changePack(pack.id,'activate',signal,()=>{},task.signal);
         if (signal.aborted) return;
         updatePacks(result);
       } catch {
@@ -303,7 +356,7 @@ export function cinema(connection,gardenFriends) {
         }
         if (!task.signal.aborted) {
           stop();
-          error.textContent = 'Couldn’t switch packs. Check '+(inWorld()?'Furby packs':'Inside Furby')+' and retry.';
+          error.textContent = 'Couldn’t switch packs. Check Furby packs and retry.';
           error.hidden = false;
         }
         return;
@@ -316,6 +369,10 @@ export function cinema(connection,gardenFriends) {
     player.onerror = failed;
     player.src = URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
     currentMovie = movie;
+    // Opening setup cancels this playback task. Reaching here after an
+    // install offer means “Watch only”, even if Furby reconnects mid-clip.
+    watchOnly = pack?.kind==='upload';
+    updateMode();
     joinMovie();
     const dance = ()=>room.classList.add('dancing');
     const rest = ()=>room.classList.remove('dancing');
@@ -339,15 +396,12 @@ export function cinema(connection,gardenFriends) {
   }
 
   function clearPacks() {
-    scan?.abort();
-    scan = checking = activePack = null;
+    if (!scan) return;
+    scan.abort();
+    scan = checking = null;
     stopFollowing?.();
     stopFollowing = null;
-    if (installed.size) {
-      installed.clear();
-      markPacks();
-      if (!room.hidden) showPage(page);
-    }
+    updatePacks();
   }
 
   function sync() {
@@ -355,13 +409,14 @@ export function cinema(connection,gardenFriends) {
     if (document.hidden || document.querySelector('dialog[open]')) return pause();
     if (connection.state!=='connected') {
       clearPacks();
-      mode.textContent = inWorld() ? 'Video only · Tap Furby packs to connect' : 'Video only · Connect Furby to join in.';
+      updateMode();
       return;
     }
     if (scan) return;
     const {signal} = scan = new AbortController();
-    mode.textContent = 'Checking Furby’s reactions…';
     checking = checkPack(signal);
+    updateMode();
+    showPage(page);
   }
   async function checkPack(signal) {
     const result = await connection.toy.checkPacks(signal);
@@ -370,26 +425,31 @@ export function cinema(connection,gardenFriends) {
     updatePacks(result);
     joinMovie();
   }
-  function markPacks() {
-    for (const option of shelf.options) {
-      const label = option.textContent.replace(/^♪ /,'');
-      option.textContent = installed.has(option.value) ? '♪ '+label : label;
-    }
-  }
-  function preferredVideo() {
-    return installed.has(activePack) ? activePack : installed.values().next().value;
-  }
   function updatePacks(result) {
-    activePack = result?.id;
-    installed.clear();
-    for (const item of result?.library || []) {
-      if (programmes.has(item.id) && (item.id===activePack || item.kind==='activate')) installed.add(item.id);
+    inventory = result;
+    const library = result?.library || [];
+    const installed = library.filter(item=>item.index!==undefined && programmes.has(item.id));
+    const clips = movies.filter(movie=>installed.some(item=>movie.tracks.has(item.id)));
+    if (clips.length) {
+      shelves.set('installed',clips);
+      onFurby.textContent = 'On Furby · '+clips.length+' clips';
+      if (!onFurby.parentElement) shelf.add(onFurby,1);
+    } else {
+      onFurby.remove();
+      shelves.delete('installed');
     }
-    markPacks();
-    if (!installed.size) mode.textContent = result?.id ? 'Video only · '+result.id+' has reactions only'
-      : inWorld() ? 'Video only · Open Furby packs for reactions' : 'Video only · See Inside Furby for packs.';
-    if (!browsing) shelf.value = preferredVideo() || '';
-    showPage(page);
+    for (const option of shelf.options) {
+      const films = programmes.get(option.value);
+      if (!films) continue;
+      const item = library.find(item=>item.id===option.value);
+      const status = !item ? '' : item.id===result.id ? 'Active' :
+        item.kind==='activate' ? 'Installed' : !item.kind ? 'No space' :
+        item.status==='Available' ? 'Not installed' : item.status;
+      option.textContent = [status,option.value,films[0].title].filter(Boolean).join(' · ');
+    }
+    if (!browsing) shelf.value = programmes.has(result?.id) ? result.id : installed[0]?.id || '';
+    updateMode();
+    if (!room.hidden) showPage(page);
   }
   function pause() {
     lastButton = null;

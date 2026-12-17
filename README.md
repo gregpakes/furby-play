@@ -37,15 +37,21 @@ Use the video controls to pause or rewind. If Safari waits for a second tap, pre
 | Choose | What you’ll find |
 | --- | --- |
 | **All 66 clips** | Each video once. You can watch every clip without a toy. |
+| **On Furby** | All clips that work with the packs installed on your connected Furby, including those that need a switch. |
 | **31 new clips** | The recovered videos, eight with timed reactions. |
 | **Video only · 23 clips** | Clips that play without a pack check or toy reactions. |
 | A pack ID | Clips from that pack. Try **TU010950** for The Sign, Grandma Drummer and Cake by the Ocean. |
 
-With Furby connected, **♪** marks installed packs and the clips Furby can join. Browsing only filters the videos. When you play a marked clip, the theatre keeps the current pack if it matches. If the clip needs a different stored pack, choose **Switch & play** to activate it or **Cancel** to keep the current one. The selected pack stays active afterwards. For shared clips, the theatre prefers the pack you’re browsing if the active one doesn’t match. An unmarked clip plays without reactions. Playing a clip never downloads a pack to the toy.
+With Furby connected, look above the posters for the active pack and the number installed. Browsing leaves Furby unchanged. Each poster tells you what to expect.
 
-In **World**, tap **Furby packs** above the posters to [add reactions](#movie-pack-library). The pack you’re browsing comes first. You can look through the titles before tapping **Connect Furby**. If the motions change but the sound stays the same after a switch, restart Furby and reconnect.
+- **Furby reacts** means the active pack works with this clip, even if you’re browsing a different pack.
+- **Switch pack** means Furby already has the reactions. Choose **Switch & play** to activate that pack or **Cancel** to keep the current one. The selected pack stays active afterwards.
+- **Install pack** means Furby needs a download to react. Tap the poster, then choose **Watch only** to play without reactions or **Install pack** to review the matching pack. The transfer starts only when you choose **Send & activate**.
+- **Video only** clips have no synced reactions. **No space** means a matching pack won’t fit. Both play without reactions.
 
-If Furby reconnects during a movie, the theatre checks the pack again and resumes at the next matching cue. If a clip fails to load, tap its poster to retry. Changing clips, leaving the theatre or switching apps stops playback and cancels pending downloads and reactions. A reaction that has already started on the toy may finish.
+Tap **Furby packs** in Movie Theatre to [see what’s installed or add reactions](#movie-pack-library). The pack you’re browsing comes first. You can look through the titles before tapping **Connect Furby**. If the motions change but the sound stays the same after a switch, restart Furby and reconnect.
+
+If Furby reconnects during a movie, the theatre checks the pack again and resumes at the next matching cue unless you chose **Watch only**. If a clip fails to load, tap its poster to retry. Changing clips, leaving the theatre or switching apps stops playback and cancels pending downloads and reactions. A reaction that has already started on the toy may finish.
 
 ## World guide
 
@@ -470,13 +476,13 @@ Checking is read-only. No pack information goes to cloud saves. See [how the che
 
 #### Movie pack library
 
-Open **World → Movie Theatre → Furby packs** or connect Furby and open **Settings → Inside Furby → Movie pack library**. Search the 38 English packs by title or ID. **With video** shows 15 packs covering 43 distinct clips. Three of those packs list some titles under **Reactions only** because their timings disagree across catalogues. The **Reactions only** filter shows the other 23 packs, where all reactions are manual. After connecting, **On Furby** shows verified copies and **Can send** shows packs that fit.
+Open **Movie Theatre → Furby packs** or connect Furby and open **Settings → Inside Furby → Movie pack library**. Search the 38 English packs by title or ID. **With video** shows 15 packs covering 43 distinct clips. Three of those packs list some titles under **Reactions only** because their timings disagree across catalogues. The **Reactions only** filter shows the other 23 packs, where all reactions are manual. After connecting, **On Furby** shows verified copies and **Can send** shows packs that fit.
 
 Furby chooses a free slot. There are two large slots (2 MB), six medium (1 MB) and six small (0.5 MB). TU002560 needs a large slot. Ten packs fit even the small slots. The rest need a medium or large slot. Incomplete copies and other files take up space too.
 
 1. Pick **Send to Furby** beside a pack (**Download** in Settings). Review the titles and the change to the active pack. Use fresh batteries and keep Furby close.
 2. Choose **Send & activate** (**Download & activate** in Settings). Leave Safari open and the iPad awake for several minutes. The app checks the file from `media.furby-play.com`, sends a new copy to Furby and verifies it before activation. Existing files stay on the toy.
-3. Once the pack is active, tap **Try reactions** in World and pick a number. For a pack with video, you can also tap **Show clips** and pick a **♪** poster. In Settings, the numbered buttons appear after activation. Use **Activate** to switch to a stored pack without downloading it again.
+3. Once the pack is active, tap **Try reactions** in Movie Theatre and pick a number. For a pack with video, you can also tap **Show clips** and pick a **Furby reacts** poster. In Settings, the numbered buttons appear after activation. Use **Activate** to switch to a stored pack without downloading it again.
 
 A cancelled transfer can leave a partial file. Check again before retrying. The app cannot erase packs or reclaim occupied slots. If Furby reports uncertain storage, reconnect and check again.
 

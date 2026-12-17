@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { followMovie } from '../public/cinema.js';
+import { followMovie, moviePack } from '../public/cinema.js';
 import { movies, newMovies, videoOnly, programmes } from '../public/movie-library.js';
 import { packs } from '../public/pack-index.js';
 import { readFileSync } from 'node:fs';
@@ -45,6 +45,23 @@ test('recovered clips use only the pack-specific schedules supported by the arch
   assert.deepEqual(track('jump','TU013390'),{index:2,cues:[1.39,19.9]});
   assert.equal(track('partyrock','TU011090'),undefined);
   assert.equal(track('starving','TU011100'),undefined);
+});
+
+test('shared clips use the active pack, then stored copies, then a download that fits',()=>{
+  const cake = movies.find(m=>m.file==='cakebytheocean');
+  const first = {id:'TU011010',kind:'activate'};
+  const second = {id:'TU010950',kind:'activate'};
+  const third = {id:'TU011920',kind:'upload'};
+  const library = [first,second,third];
+  assert.equal(moviePack(cake,{library,id:first.id},second.id),first);
+  assert.equal(moviePack(cake,{library},second.id),second);
+  assert.equal(moviePack(cake,{library},third.id),first);
+  first.kind = second.kind = 'upload';
+  assert.equal(moviePack(cake,{library},third.id),third);
+  third.kind = null;
+  assert.equal(moviePack(cake,{library},third.id),first);
+  assert.equal(moviePack(cake,{message:'Unclear'},first.id),undefined);
+  assert.equal(moviePack(videoOnly[0],{library}),undefined);
 });
 
 test('every pack uses its own reaction numbers, timings and single closing cue',t=>{
