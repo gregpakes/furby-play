@@ -42,16 +42,18 @@ test('drag fruit into the basket, unwrap gifts and repair Fishing on the full tr
   await expect(sign).toContainText('Collect gifts');
   await canvas.tap({position:{x:258,y:217}});
   await expect(sign).toContainText('Fishing');
-  expect((await saved(page)).village.bag.fruit).toBe(2);
+  await expect(sign).toContainText('+6 fruit collected');
+  expect((await saved(page)).village.bag.fruit).toBe(6);
   await sign.tap();
   await expect(sign).toContainText('Repair Fishing');
   await sign.tap();
-  expect((await saved(page)).village.bag.fruit).toBe(1);
+  expect((await saved(page)).village.bag.fruit).toBe(5);
   // Send Pip with the helper shortcut. Moving the camera hides the sign,
   // while the trip keeps running and the gift appears on the building.
   await expect(page.locator('.trailGuide button')).toContainText('Go fishing');
   await canvas.press('Enter');
   await expect(sign.getByRole('progressbar',{name:'Pip is fishing'})).toBeVisible();
+  await expect(sign).toContainText('+16');
   await page.keyboard.press('ArrowLeft');
   await expect(sign).toBeHidden();
   await page.clock.fastForward(31000);
@@ -59,7 +61,7 @@ test('drag fruit into the basket, unwrap gifts and repair Fishing on the full tr
   await expect(sign).toContainText('Collect gifts');
   await canvas.dblclick({position:{x:265,y:219}});
   await expect(page.locator('#meadow output')).toHaveText('1');
-  expect(await saved(page)).toMatchObject({stars:1,pets:[{trips:2}],village:{levels:{fishing:1},bag:{fruit:5}}});
+  expect(await saved(page)).toMatchObject({stars:1,pets:[{trips:2}],village:{levels:{fishing:1},bag:{fruit:21}}});
   expect((await saved(page)).village.trips).toEqual({});
   await expect(page).toHaveURL(/#world$/);
   expect(errors).toEqual([]);
@@ -84,6 +86,8 @@ test('double taps and reload preserve the repair, upgraded clubs and in-flight g
   await page.goto('/#world');
   const sign=await findClub(page);
   await expect(sign).toContainText('Collect gifts');
+  await expect(sign).toContainText('+5');
+  await expect(sign).toContainText('shampoo');
   await sign.tap();
   await page.keyboard.press('k');
   await expect(sign).toContainText('Repair Fishing');
@@ -91,7 +95,7 @@ test('double taps and reload preserve the repair, upgraded clubs and in-flight g
   await page.reload();
   const v=(await saved(page)).village;
   expect(v.levels).toMatchObject({fishing:1,diving:2,dance:3});
-  expect(v.bag).toMatchObject({fruit:10,shampoo:1});
+  expect(v.bag).toMatchObject({fruit:10,shampoo:5});
   expect(v.trips.dance).toEqual({helper:0,end});
   await findClub(page);
   await page.keyboard.press('k');
@@ -107,11 +111,11 @@ test('double taps and reload preserve the repair, upgraded clubs and in-flight g
   await findClub(page);
   await expect(sign).toContainText('Collect gifts');
   await sign.tap();
-  expect((await saved(page)).village.bag.fruit).toBe(13);
+  expect((await saved(page)).village.bag.fruit).toBe(33);
   await page.keyboard.press('Escape');
   await findClub(page);
   await sign.tap();
-  expect((await saved(page)).village.bag.fruit).toBe(17);
+  expect((await saved(page)).village.bag.fruit).toBe(53);
 });
 
 test('the orchard points out the basket on a narrow phone and remembers the next step',async({page})=>{
@@ -155,9 +159,9 @@ test('cast at Lily Pond, miss a bite and reel three fish for the upgraded reward
   const canvas=page.locator('#meadow canvas');
   await page.clock.pauseAt(new Date(Date.now()+120000));
   await expect(guide).toContainText('3s to hook');
-  await expect(sign).toContainText('4s to hook · 2 fruit per win');
+  await expect(sign).toContainText('4s to hook · 10 fruit per win');
   await sign.tap();
-  await expect(guide).toContainText('Lv 2');
+  await expect(guide).toContainText('Lv 2 · 4s to hook · 10 fruit');
   await expect(page.locator('#meadow [data-meadow=machine]')).toHaveText('5 Egglets');
   await canvas.tap({position:{x:264,y:182}});
   await expect(guide).toContainText('Wait for green');
@@ -182,14 +186,14 @@ test('cast at Lily Pond, miss a bite and reel three fish for the upgraded reward
     else await page.keyboard.press('Space');
     await expect(guide).toContainText((i+1)+'/3',{useInnerText:true});
   }
-  await expect(guide).toContainText('+2 fruit');
+  await expect(guide).toContainText('+10 fruit');
   await page.keyboard.press('Space');
   await expect(guide.locator('button')).toBeHidden();
   await page.clock.fastForward(1200);
   await expect(guide.locator('button')).toContainText('Fish again');
   await page.reload();
   expect(await saved(page)).toMatchObject({wins:{fishing:1},stars:3,village:{
-    levels:{fishing:2},bag:{fruit:2},trips:{}
+    levels:{fishing:2},bag:{fruit:10},trips:{}
   }});
 });
 
@@ -288,7 +292,7 @@ test('the soap sign shows Scout progress and returns to the same trip after brow
   await expect(sign).toContainText('Collect gifts');
   expect((await saved(page)).village.bag.soap).toBe(0);
   await sign.tap();
-  expect((await saved(page)).village.bag.soap).toBe(1);
+  expect((await saved(page)).village.bag.soap).toBe(5);
 });
 
 test('Go fishing keeps the selected guest without paying the saved Furbling',async({page})=>{
@@ -377,7 +381,7 @@ test('Diving and Dance pay the upgraded supply reward once per win on the trail'
     await advance(16);
     await expect(hud).toContainText((i+1)+'/5 pearls');
   }
-  await expect(hud).toContainText('+2 soap');
+  await expect(hud).toContainText('+10 soap');
   await hud.getByText('Play again').tap();
   await expect(hud).toContainText('0/5 pearls');
   await hud.getByText('World').tap();
@@ -398,11 +402,11 @@ test('Diving and Dance pay the upgraded supply reward once per win on the trail'
   }
   await advance(2);
   await expect(hud).toContainText('8/8 beats');
-  await expect(hud).toContainText('+2 fruit');
+  await expect(hud).toContainText('+10 fruit');
   await page.keyboard.press('Escape');
   await page.reload();
   expect(await saved(page)).toMatchObject({wins:{diving:1,dance:1},village:{
-    levels:{diving:2,dance:2},bag:{fruit:2,soap:2,medicine:0},trips:{}
+    levels:{diving:2,dance:2},bag:{fruit:10,soap:10,medicine:0},trips:{}
   }});
 });
 

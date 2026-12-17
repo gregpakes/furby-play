@@ -705,16 +705,21 @@ test('touches pause when hidden and work again on return and after reconnect', a
 });
 
 test('immersive home uses the toy, saves care and names, and returns to the same connection', async ({page}) => {
+  test.setTimeout(60000);
+  // Keep the walk to the tree inexpensive on software-rendered browsers.
+  await page.setViewportSize({width:540,height:390});
   await mockBluetooth(page);
   await enterWorld(page);
   await expect(page.locator('.meadowPick')).toContainText('Pip');
   await page.evaluate(()=>report([33,0,32]));
-  await expect(page.locator('#stars')).toContainText('1');
+  await expect(page.locator('#stars')).toContainText('1',{timeout:25000});
+  expect((await getWorld(page)).village.bag.fruit).toBe(3);
   await page.keyboard.press('i');
   await page.locator('[data-care-bag]').tap();
   await page.locator('[data-supply=soap]').tap();
   await page.locator('[data-use=soap]').tap();
   await expect(page.locator('#stars')).toContainText('2');
+  expect((await getWorld(page)).village.bag.soap).toBe(2);
   await page.keyboard.press('Escape');
   await page.locator('.friendPanel [data-return]').tap();
   await backpack(page,'cottages');
@@ -753,6 +758,7 @@ test('fishing by tail, stars, hatch and sticker persist together', async ({page}
     if (i<2) await expect(page.locator('#points')).toHaveText((i+1)+' / 3');
   }
   await expect(page.locator('.victory')).toBeVisible();
+  await expect(page.locator('.victory')).toContainText('+5 Fruit');
   const verbs = await page.evaluate(()=>calls.writes.filter(b=>b[0]===19).map(b=>b.slice(2)));
   expect(verbs).toEqual([[39,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],
     [24,1,0,0],[24,1,1,0],[14,0,0,0],[24,1,0,0],[24,1,1,0],[24,1,1,2],[18,0,1,4]]);

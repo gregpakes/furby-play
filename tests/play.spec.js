@@ -143,7 +143,7 @@ test('an empty Inventory can send a friend for their preferred treatment on a ph
   await page.locator('[data-use=balm]').tap();
   const s=await saved(page);
   expect(s.pets[1].sick).toBe(false);
-  expect(s.village.bag.balm).toBe(0);
+  expect(s.village.bag.balm).toBe(4);
   expect(s.today).toEqual([]);
 });
 

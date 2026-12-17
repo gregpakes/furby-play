@@ -60,7 +60,6 @@ export function meadowGames(root,state,scene,sound,save,signal,leave){
     if(win && friend.slot!==undefined){
       const item=places[s.id].item,bag=state.village.bag,old=bag[item];
       const stars=careFor(state,s.id,undefined,friend.slot);
-      bag[item]=Math.min(9999,bag[item]+s.level-1);
       save();
       status.textContent='You won! +'+stars+' ★ · +'+(bag[item]-old)+' '+item;
     } else status.textContent=win?'You won with '+friend.name+'!':

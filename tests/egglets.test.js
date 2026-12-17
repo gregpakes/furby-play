@@ -114,6 +114,7 @@ test('collecting, repairing and upgrading pay only on a successful transition',(
   gather(s,'tree',end);
   assert.equal(balance(s),2);
   assert.ok(build(s,'fishing'));
+  s.village.bag.fruit=2; // One short of the upgrade.
   assert.ok(!build(s,'fishing'));
   assert.equal(balance(s),7);
   assert.ok(send(s,'fishing'));

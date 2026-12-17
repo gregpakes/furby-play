@@ -31,7 +31,7 @@ test('upgraded rods extend the bite and award fruit only once per three catches'
     assert.equal(phase,'won');
     assert.equal(writes,1);
     assert.equal(state.wins.fishing,1);
-    assert.equal(state.village.bag.fruit,level);
+    assert.equal(state.village.bag.fruit,5*level);
     tick(1100);
     game.play();
     assert.equal(phase,'waiting');

@@ -4,7 +4,7 @@ import { supplyIcon } from './landmarks.js';
 import { activities } from './club-games.js';
 import { meadowGames } from './meadow-games.js';
 import { meadowFishing, hookSeconds } from './meadow-fishing.js';
-import { places, sources, supplies, outing, assignment, specialty, rank, familiarPlaces, price, build, send, gather, clubPlan } from './village.js';
+import { places, sources, supplies, outing, assignment, specialty, rank, familiarPlaces, price, build, send, gather, clubPlan, winSupplies } from './village.js';
 
 const targets={tree:'basket',bloom:'flowers',gems:'crystals'};
 const activitiesInProgress={
@@ -166,7 +166,7 @@ export function meadowClubs(root,state,store,sound,scene,say,signal) {
       const game=activities[id];
       const play=()=>startGame(id);
       const perk=n=>game?game.perk(n):hookSeconds(n)+'s to hook';
-      const reward=n=>n+' '+places[id].item;
+      const reward=n=>winSupplies(n)+' '+places[id].item;
       if(bill){
         const benefit=document.createElement('small');
         benefit.textContent=perk(level+1)+' · '+reward(level+1)+' per win';

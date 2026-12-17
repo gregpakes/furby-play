@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { friendTraits, watchTraits } from '../public/traits.js';
 import { send, gather } from '../public/village.js';
-import { favouritePal, playTogether, gardenFriends, toggleVisit, careFor, feedFavourite, launchFood, bathStep, restore, refresh, wish,
+import { favouritePal, playTogether, gardenFriends, toggleVisit, careFor, feedFavourite, launchFood, bathStep, comfyDrop, restore, refresh, wish,
   families, familyCount, nextFamily, careStep } from '../public/progress.js';
 
 test('nest hints follow all six trios and reunions leave every family complete',()=>{
@@ -43,6 +43,21 @@ test('quick care spends the starter supplies and an empty save stays empty',()=>
     assert.deepEqual(s,before);
   }
   assert.deepEqual(restore(s).village.bag,{fruit:0,juice:0,soap:0,shampoo:3,medicine:0,balm:0});
+});
+
+test('one fruit trip and one shampoo trip feed and wash five Furblings',()=>{
+  const s=restore({stars:24,pets:[{},{},{},{},{}],active:1,village:{bag:{}}});
+  for(const [id,item] of [['tree','fruit'],['bloom','shampoo']]){
+    assert.ok(send(s,id,100,item));
+    assert.deepEqual(gather(s,id,10100),{item,amount:5});
+  }
+  for(const [slot,p] of s.pets.entries()){
+    assert.notEqual(careFor(s,'food','apple',slot),false);
+    for(const step of [comfyDrop(p.kind),'head','mouth'])bathStep(s,step,p);
+    assert.ok(bathStep(s,'lift',p).done);
+    assert.equal(s.village.bag.fruit,4-slot);
+    assert.equal(s.village.bag.shampoo,4-slot);
+  }
 });
 
 test('launching a recipe and applying shampoo cost once across reloads',()=>{
