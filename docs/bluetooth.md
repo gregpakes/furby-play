@@ -14,6 +14,19 @@ To check on the toy, turn off **iPad music** and play **Twinkle Twinkle**. Liste
 
 For Dance Party and Fishing, input 24 supplies spoken prompts for the tail, tummy, sides and mouth. Connected Dance Party uses inputs 17 and 18 for its invitation, dance breaks and song. The specifics of the silent dance movements are uncertain. The game rules are original and use public command descriptions. Verify the actual phrases, movements and timing on the toy.
 
+## Where’s Pip? and Windmill Hill
+
+The [community action list](https://github.com/Jeija/bluefluff/blob/master/doc/actionlist.md) describes the following built-in actions. The four fields are decimal. These games use the speech timing from the piano and cancel pending replies when you leave. No movie pack is needed.
+
+| What to try on a 2016 Connect | What to check |
+| --- | --- |
+| In **Where’s Pip?**, choose **Hide Pip** and try each spot. Pat the head. | Listen for up, down, left and right (55, 2, 17 through 20, 0). Check for an ear lift on up. Check the antenna matches the answer button. |
+| Let the clue finish, then wiggle the antenna or tickle the tummy. Try both a miss and a find. | Check the clue itself never picks a spot. Listen for a laugh on a miss. Look for stars in the eyes on a find (55, 2, 15, 0). |
+| On **Windmill Hill**, pat once and give the tail a gentle tug. | Check for a whistle (56, 1, 1, 2), a musical toot (input 7) and an invitation to squeeze (24, 1, 4, 1). Holding the tail should plant just once. |
+| Squeeze a side and copy all three sounds. | Check for rainbow eyes (55, 2, 2, 3) and a dance. Wiggle for a beatbox encore. Try leaving before the dance and check it stays cancelled. |
+
+Browser tests simulate Bluetooth. Check the sound, motion, language and timing on the toy, especially the delay before an antenna wiggle counts after a motor movement.
+
 ## Inside Furby
 
 The [FurBLE reader](https://github.com/pdjstone/furby-web-bluetooth/blob/master/furble.js) describes the GeneralPlus slot reports. On demand, the app sends `0x72` and looks at the filled and active masks at byte offsets 3 and 7. It requests each reported slot with `0x73` and the slot number, one at a time. The matching reply gives an eight-byte file ID, a three-byte size and a four-byte Adler-32 checksum. These fields start at offsets 2, 10 and 13 respectively. Integers are big-endian.

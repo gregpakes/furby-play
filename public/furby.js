@@ -88,6 +88,12 @@ const responses = {
   cheer: [[18,0,1,4]],
   catchBall: [[39,4,6,3],[39,4,6,2],[39,4,6,5]],
   giggle: [[18,0,1,6]],
+  // World game directions and discoveries from the community action list.
+  // Use the specific variants so the voice agrees with the hiding spot.
+  up: [[55,2,17,0]], down: [[55,2,18,0]],
+  goLeft: [[55,2,19,0]], goRight: [[55,2,20,0]],
+  secret: [[41,0,2,0]], found: [[55,2,15,0]], rainbowEyes: [[55,2,2,3]],
+  toot: [[7,0,0,0],[7,0,0,1],[7,0,0,4]],
   encore: [[17,2,0,4]],
   plane: [[6,3,0,5]],
   look: [[39,0,0,0]],
@@ -437,6 +443,9 @@ export class Furby {
   musicBreak(move, signal, onSend) {
     if (move!=='danceMove' && move!=='beatbox') return;
     return this.#perform(start=>this.respond(move,signal,start),signal,onSend);
+  }
+  storyCue(name,signal,onSend) {
+    return this.#perform(start=>this.respond(name,signal,start),signal,onSend);
   }
   // Music and spoken lines share the same sequence notifications. A late
   // SequenceEnded from an earlier action must never shorten the minimum gap.

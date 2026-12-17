@@ -96,11 +96,11 @@ The trail runs from **Windmill Hill** on the left to **Rainbow Ridge** on the ri
 
 | Stop | What to try |
 | --- | --- |
-| Windmill Hill | Tap the sails to send petals flying. With reduced motion, the sails turn one step. |
+| Windmill Hill | Tap the sails or **Blow a seed** to [grow two musical flowers](#windmill-hill). |
 | Movie Theatre | Tap the TV to [watch a clip](#movie-theatre) with your Furblings. |
 | Library | Tap the building with the book on its roof to open the [Furbish dictionary](#furbish-dictionary). |
-| Apple Orchard | Drag an apple to a Furbling for a snack or into the basket to gather more Fruit. |
-| Mushroom Grove | Tap a giant cap or drop a Furbling on a mushroom for a bounce. |
+| Apple Orchard | Open [Where’s Pip?](#wheres-pip) or drag an apple to a Furbling for a snack or into the basket to gather more Fruit. |
+| Mushroom Grove | Look for Pip after finding him in the orchard. Tap a giant cap or drop a Furbling on a mushroom for a bounce. |
 | Lily Pond | Tap the water to swim or cross the jetty to [go fishing](#club-games). |
 | Toilet | Follow the pink path after a meal to [find a surprise](#toilet). |
 | Food Cannon | Launch a treat to start a [feeding game](#food-cannon). |
@@ -113,6 +113,20 @@ Lift a Furbling by either ear. Move slowly for a gentle sway or sweep sideways a
 At **Rainbow Ridge**, tap a stripe to light it up and play a note, or sweep across the colours to leave a sparkling tune. Drop a Furbling onto either side of the rainbow for a slide. Furblings also take turns sliding on their own. Tap the golden star for sparkles or hold it to gather everyone for a dance party.
 
 A connected Furby lights its antenna to match the colours, sings along when its voice is free, giggles on the slide and joins the dance. **World sounds** controls the on-screen music. With reduced motion enabled, Furblings skip straight to their landing or party poses and take no automatic rides.
+
+#### Where’s Pip?
+
+Choose **Where’s Pip?** in **Apple Orchard**. Pat Furby’s head for a clue. Listen for up or down and look at the antenna colour. Once Furby finishes moving, wiggle the antenna for **Branches** or tickle the tummy for **Basket**. You can also tap a star or a button. **Show clue** reveals the answer if you missed it. A wrong guess gets a giggle and another go.
+
+Find Pip to unlock **Mushroom Grove**. Wiggle the antenna to switch places or pat for another round. At the grove, listen for left or right. To play with a friend, choose **Hide Pip** and pick a spot while they look away. Pass them Furby to find Pip.
+
+#### Windmill Hill
+
+Tap the sails or choose **Blow a seed**. Pat Furby’s head for a whistle to grow a flower nearby. Gently pull the tail for a toot that blows the seed all the way to **Apple Orchard**. Try the pink flower there next time Pip hides!
+
+Grow both flowers, then squeeze a side or choose **Play duet**. Copy three sounds with head pats and tail pulls. Squeeze again to repeat a sound. After the dance, wiggle the antenna for an encore.
+
+Both games have matching buttons in Preview. Choose **World** or press **Escape** to leave. Your discoveries stay in your World save.
 
 #### Playing with Furby
 

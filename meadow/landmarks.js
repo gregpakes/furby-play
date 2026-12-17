@@ -272,10 +272,10 @@ export function landmarks(scene,kit,art) {
       return ridgeX;
     }
   }
-  function activate(x,still) {
+  function activate(x,still,strength=1) {
     if(x===millX) {
       if(still)wheel.rotation.z+=Math.PI/4;
-      else wind=1;
+      else wind=strength;
     } else {
       if(still)pendant.rotation.z+=Math.PI/5;
       else shine=1;

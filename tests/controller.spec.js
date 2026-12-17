@@ -3664,3 +3664,78 @@ test('Rainbow Ridge plays a sweep, lights a connected antenna and reacts to a pa
   await expect(view.locator('output')).toHaveText('0');
   await expect(view.locator('strong')).toHaveText('Rainbow Ridge');
 });
+
+test('physical clues, false guesses and a starry reveal stay in the hunt',async({page})=>{
+  test.setTimeout(75000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  await worldReady(page);
+  const panel=page.locator('.storyGame');
+  const press=mask=>page.evaluate(m=>{report([33,0,0]);report([33,0,m]);report([33,0,m]);},mask);
+  const heard=code=>page.waitForFunction(c=>calls.writes.some(row=>row.join()===c.join()),code);
+  await page.locator('.storySign').tap();
+  await panel.locator('[data-story=hide]').tap();
+  await panel.locator('[data-story="0"]').tap();
+  await press(1);
+  await expect(panel).toContainText('Show clue');
+  await heard([20,0,255,35]);
+  await heard([19,0,55,2,17,0]);
+  await press(2);
+  await expect(panel).toContainText('glasses');
+  await heard([19,0,18,0,1,6]);
+  // A motor wobble during the laugh is not a second guess.
+  await press(64);
+  await expect(panel).toHaveAttribute('data-phase','seek');
+  await page.waitForTimeout(1400);
+  await press(64);
+  await expect(panel).toHaveAttribute('data-phase','found');
+  await heard([19,0,55,2,15,0]);
+  await press(1);
+  await expect(panel).toHaveAttribute('data-phase','seek');
+  await page.evaluate(()=>toy.gatt.disconnect());
+  await panel.locator('[data-story=ask]').tap();
+  await expect(panel).toContainText('Look');
+  await page.keyboard.press('Escape');
+  const save=await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']));
+  expect(save.play.secrets).toEqual(['orchard']);
+  expect(save.pets[0].hugs).toBe(0);
+});
+
+test('physical winds invite a duet, ignore held contacts and cancel pending music on exit',async({page})=>{
+  test.setTimeout(75000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mockBluetooth(page);
+  await page.locator('#primary [data-page=world]').tap();
+  await worldReady(page);
+  for(let i=0;i<3;i++)await page.keyboard.press('ArrowLeft');
+  await page.locator('.storySign[data-place=wind]').tap();
+  const panel=page.locator('.storyGame');
+  const press=mask=>page.evaluate(m=>{report([33,0,0]);report([33,0,m]);report([33,0,m]);},mask);
+  const heard=code=>page.waitForFunction(c=>calls.writes.some(row=>row.join()===c.join()),code);
+  await press(1);
+  await heard([19,0,56,1,1,2]);
+  await press(16);
+  await heard([19,0,7,0,0,0]);
+  await heard([19,0,24,1,4,1]);
+  // Answer each new sound from the toy, without looking up the move in the UI.
+  await page.evaluate(()=>calls.writes.length=0);
+  await press(4);
+  await expect(panel).toHaveAttribute('data-phase','duet');
+  for(let i=0;i<3;i++){
+    await expect(panel).toContainText((i+1)+' of 3');
+    const cue=await page.waitForFunction(n=>calls.writes.filter(w=>w[0]===19)[n],i);
+    const bytes=await cue.jsonValue();
+    if(bytes[2]===7)expect(bytes.slice(0,5)).toEqual([19,0,7,0,0]);
+    else expect(bytes).toEqual([19,0,56,1,1,2]);
+    await press(bytes[2]===7?16:1);
+  }
+  await heard([19,0,55,2,2,3]);
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await page.waitForTimeout(2100);
+  const writes=await page.evaluate(()=>calls.writes.filter(w=>w[0]===19));
+  expect(writes).toHaveLength(4);
+  expect(writes.at(-1)).toEqual([19,0,55,2,2,3]);
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']).play.secrets)).toEqual(['whistle','toot','duet']);
+});

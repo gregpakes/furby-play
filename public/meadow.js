@@ -11,6 +11,7 @@ import { meadowAppearance, residentArt } from './art.js';
 import { enableSound } from './sound.js';
 import { meadowSound } from './meadow-sound.js';
 import { meadowCannon, counterArt } from './meadow-cannon.js';
+import { meadowSecrets } from './meadow-secrets.js';
 import { meadowClubs } from './meadow-clubs.js';
 import { bathControls } from './bath.js';
 import { thoughtBubbles } from './meadow-thoughts.js';
@@ -122,6 +123,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <button id="worldHome" data-page="home" aria-label="Home">${icon('home')}<span>Home</span></button>
       <div class="meadowRoute">${control('left','Previous place')}<strong></strong>${control('right','Next place')}</div>
       <button data-meadow="machine" disabled>${icon('egg')}<span><b></b><small></small></span></button>
+      <button class="storySign" hidden>${icon('library')}<span></span></button>
       <output>${icon('star')}<b>${state.stars}</b></output>
     </div>
     <button class="meadowPick" data-meadow="next"><span></span>${icon('right')}</button>
@@ -135,6 +137,13 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       ${control('catch','Play catch')}${control('dance','Dance')}${control('group','Group hug')}
       ${control('cottages','Cottages')}${control('bounce','Bounce on a mushroom')}${control('heart','Give a hug')}</div>
     <p role="status"></p>
+    <section class="storyGame" hidden aria-label="Trail games">
+      <div class="storyBar"><button data-story="leave">‹ World</button><h2></h2><div class="storyExtra"></div></div>
+      <div class="storyDock">
+        <p aria-live="polite"></p><small></small>
+        <div class="storyChoices"></div>
+      </div>
+    </section>
     <div class="trailInvite"></div>
     <div class="trailGuide" hidden>
       <p aria-live="polite"></p>
@@ -271,6 +280,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   const trailTip=root.querySelector('.trailActions');
   function trailHints(){
     const place=root.querySelector('strong').textContent;
+    secrets.sign(place,!scene || scene.travelling);
     const moves=trailActions[place],pet=cast[selected].pet;
     if(!scene || scene.travelling)trailTip.hidden=true;
     else if(place==='Egg Machine' && needsRoom(pet) && !pet.sleep)
@@ -334,6 +344,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   const counter=meadowCannon(root,state,connection,()=>{store();clubs.nextStep();},sound,light,()=>scene,signal);
   const loo=meadowToilet(root,state,connection,store,sound,(...args)=>scene.toilet(...args),signal);
   const clubs=meadowClubs(root,state,store,sound,()=>scene,say,signal);
+  const secrets=meadowSecrets(root,state.play,connection,sound,store,()=>scene,syncChat,signal);
   const station=root.querySelector('.meadowBath');
   const switcher=station.querySelector('[data-switch]');
   const cleanliness=station.querySelector('.bathClean');
@@ -843,7 +854,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     enter();
   }
   function onTrail() {
-    return !!scene && !paused && !watching && !reading && !atPiano && panel.hidden &&
+    return !!scene && !secrets.active && !paused && !watching && !reading && !atPiano && panel.hidden &&
       bedroom.hidden && !profile.active && station.hidden && !counter.active && !loo.active &&
       !hatchery.active && !clubs.games.active && !clubs.fishing.active && !clubs.target &&
       !scene.travelling && !!cast[selected].pet && !cast[selected].pet.sleep;
@@ -960,6 +971,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
   window.addEventListener('keydown',e=>{
     if (!scene && !reading && !atPiano)return;
     if (paused || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(secrets.active){
+      if(e.key==='Escape')secrets.close();
+      return;
+    }
     if(!bedroom.hidden){if(e.key==='Escape')closeBedroom();return;}
     if (atPiano) {
       if (e.key==='Escape') closePiano();
@@ -1060,6 +1075,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       village:state.village,visits:clubs,canFeedApple,
+      secrets,discoveries:state.play.secrets,pip:meadowAppearance(0),
       openFriend(){hint.textContent='';profile.open(cast[selected],selected);},
       openBath(){openBath();station.querySelector('[data-leave]').focus({preventScroll:true});},
       bathReady,bathAction:(phase,setting)=>bath?.gesture(phase,setting),
@@ -1171,9 +1187,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       selectionChanged(0);
       say(message,5000);
     },
-    get inActivity() { return atPiano || reading || !bedroom.hidden || clubs.games.active || clubs.fishing.active || profile.active || watching || counter.active || loo.active || hatchery.active || !station.hidden || !!scene?.travelling; },
+    get inActivity() { return secrets.active || atPiano || reading || !bedroom.hidden || clubs.games.active || clubs.fishing.active || profile.active || watching || counter.active || loo.active || hatchery.active || !station.hidden || !!scene?.travelling; },
     touch(parts,antenna,styled) {
       if(paused || atPiano || reading || !bedroom.hidden)return;
+      if(secrets.active)return secrets.touch(parts);
       // The machine receives gestures even when the selected Furbling is asleep.
       if(hatchery.active)return hatchery.touch(parts);
       if(cast[selected].pet?.sleep)return;
@@ -1220,6 +1237,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       else bath?.pause(value);
       profile.pause(value);
       counter.pause(value);
+      secrets.pause(value);
       clubs.fishing.pause(value);
       if(value)clubs.games.release();
       hatchery.pause(value);

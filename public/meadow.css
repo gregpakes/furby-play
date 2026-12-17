@@ -897,3 +897,62 @@ body:has(#piano:not([hidden])) #audioHelp {position:fixed;top:20%;left:50%;trans
   #worldMenu .packFriend [data-shortcut=machine] {padding:0 5px;font-size:14px}
   #worldMenu .packControls {gap:6px}
 }
+
+/* Trail games keep the landmarks in view between the two rows of controls. */
+#meadow .storySign {
+  position:absolute;left:50%;top:calc(100% + 9px);transform:translateX(-50%);gap:6px;
+  background:linear-gradient(#fff598,#ffbd35);color:#552575;padding:0 13px;
+  font-size:clamp(15px,2.3vmin,20px);white-space:nowrap
+}
+#meadow .storySign svg {width:26px;height:26px;stroke-width:2}
+#meadow .storySign[data-place=wind] svg {display:none}
+#meadow .storySign[data-place=wind]::before {content:'🌼'}
+@media (max-width:600px), (max-width:1000px) and (max-height:500px) {
+  /* The route buttons disappear here. Use their space to keep the cottage signs clear. */
+  #meadow .storySign {position:static;transform:none;margin-inline:auto}
+}
+@media (max-width:519px) {
+  #meadow .storySign {padding-inline:7px;font-size:14px}
+  #meadow .storySign svg,#meadow .storySign[data-place=wind]::before {display:none}
+}
+@media (max-width:459px) {
+  #meadow .storySign {position:absolute;transform:translateX(-50%);padding-inline:13px}
+  #meadow:has(.storySign:not([hidden])) {--sign-clearance:calc(var(--bar-top) + 104px)}
+}
+#meadow.playingStory > :not(canvas,.storyGame) {display:none}
+#meadow.playingStory canvas {cursor:pointer}
+.storyGame {position:absolute;inset:0;pointer-events:none;color:#452071;text-align:center}
+.storyBar,.storyExtra,.storyChoices {display:flex;align-items:center;justify-content:center;gap:8px}
+.storyBar {position:absolute;top:var(--bar-top);left:max(var(--gap),env(safe-area-inset-left));
+  right:max(var(--gap),env(safe-area-inset-right));justify-content:space-between}
+.storyBar h2,.storyDock {margin:0;background:#fffae9f5;border:3px solid white;box-shadow:var(--shade)}
+.storyBar h2 {font:inherit;padding:6px 18px;border-radius:30px;position:absolute;left:50%;transform:translateX(-50%)}
+#meadow .storyBar button {font-size:clamp(14px,2.4vmin,20px);padding:0 14px}
+#meadow .storyExtra button {background:linear-gradient(#fff497,#ffbf45);color:#572477}
+.storyDock {
+  position:absolute;left:50%;transform:translateX(-50%);bottom:max(var(--gap),env(safe-area-inset-bottom));
+  width:max-content;max-width:96%;padding:10px 16px 14px;border-radius:30px;font-size:clamp(17px,3vmin,25px)
+}
+.storyDock p {margin:0;line-height:1.15}
+.storyDock small {display:block;margin:4px 0 10px;font:750 clamp(14px,2.1vmin,18px)/1.2 Nunito,sans-serif}
+#meadow .storyChoices button {flex:1;flex-direction:column;padding:6px 12px;border-radius:22px;
+  font-size:clamp(17px,2.8vmin,24px);line-height:1.12;white-space:nowrap}
+#meadow .storyChoices button span {font:800 clamp(13px,2.1vmin,17px)/1.25 Nunito,sans-serif}
+#meadow .storyChoices [data-story="0"] {background:linear-gradient(#008973,#006660)}
+#meadow .storyChoices [data-story="1"] {background:linear-gradient(#de317c,#aa175d)}
+#meadow .storyGame[data-place=orchard] [data-story="1"] {background:linear-gradient(#de6718,#ac4106)}
+#meadow .storyGame[data-place=grove] [data-story="0"] {background:linear-gradient(#2775db,#1a4ab2)}
+@media(max-width:850px),(max-height:480px){
+  .storyBar h2 {display:none}
+  .storyExtra {gap:4px;flex-wrap:wrap;justify-content:flex-end}
+  #meadow .storyBar button {padding-inline:9px;font-size:14px;white-space:nowrap}
+  .storyDock {padding:6px 6px 9px;border-radius:22px}
+  .storyDock small {margin:2px 0 5px}
+  .storyChoices {gap:4px;min-width:min(350px,86vw)}
+  #meadow .storyChoices button {padding:4px 6px;border-width:2px;font-size:16px}
+}
+@media(max-width:370px){
+  #meadow .storyBar button {padding-inline:6px;font-size:13px}
+  #meadow .storyChoices button {padding-inline:3px;white-space:normal}
+  #meadow .storyChoices button span {font-size:12px}
+}

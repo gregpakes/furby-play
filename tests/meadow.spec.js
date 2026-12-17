@@ -1,6 +1,6 @@
 import { hash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import {test,expect,emptyBag,enterWorld} from './fixtures.js';
+import {test,expect,emptyBag,enterWorld,worldReady} from './fixtures.js';
 import {restore,worldKey} from '../public/progress.js';
 import {buildTime} from '../public/cottage-levels.js';
 
@@ -68,7 +68,8 @@ test('World loads 3D on demand, pans independently and shares care progress',asy
   const view=page.locator('#meadow');
   if (supported) {
     await expect(view).toHaveAttribute('data-ready','true',{timeout:12000});
-    await expect(view.locator('button:visible:not([data-cottage])')).toHaveCount(6);
+    await expect(view.locator('button:visible:not([data-cottage])')).toHaveCount(7);
+    await expect(view.locator('.storySign')).toHaveText('Where’s Pip?');
     await expect(view.locator('[data-meadow=machine]')).toHaveText('0 Egglets');
     const picker=view.locator('.meadowPick');
     await expect(picker).toHaveText('Pip');
@@ -2077,4 +2078,69 @@ test('Skye carries the thought bubble and tap target through a leap',async({page
   await page.touchscreen.tap(480,354);
   await expect(view.locator('.friendPanel h2')).toHaveText('Skye');
   await expect(view.locator('.friendPanel')).toBeVisible();
+});
+
+test('Pip hides for a second player, visits the grove and saves both discoveries',async({page})=>{
+  test.setTimeout(70000);
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.setViewportSize({width:350,height:674});
+  await enterWorld(page);
+  const panel=page.locator('.storyGame');
+  const tap=name=>panel.locator('[data-story="'+name+'"]').tap();
+  await page.locator('.storySign').tap();
+  await tap('hide');
+  await tap('1');
+  await expect(panel).not.toContainText('Look down');
+  await tap('ask');
+  await expect(panel).toContainText('Look down');
+  await tap('0');
+  await expect(panel).toContainText('glasses');
+  await tap('1');
+  await expect(panel).toHaveAttribute('data-phase','found');
+  await tap('swap');
+  await expect(panel).toHaveAttribute('data-place','grove');
+  await tap('hide');
+  await tap('0');
+  await tap('ask');
+  await expect(panel).toContainText('Look left');
+  await tap('0');
+  await expect(panel).toHaveAttribute('data-phase','found');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(page.locator('.meadowRoute strong')).toHaveText('Mushroom Grove');
+  await page.reload();
+  await worldReady(page);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.storySign[data-place=grove]')).toBeVisible();
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']).play.secrets)).toEqual(['orchard','grove']);
+  expect(errors).toEqual([]);
+});
+
+test('both windmill flowers persist, unlock the duet and give Pip a noisy clue',async({page})=>{
+  test.setTimeout(70000);
+  await enterWorld(page);
+  const panel=page.locator('.storyGame');
+  const tap=name=>panel.locator('[data-story="'+name+'"]').tap();
+  for(let i=0;i<3;i++)await page.keyboard.press('ArrowLeft');
+  await page.locator('.storySign[data-place=wind]').tap();
+  await tap('1');
+  await expect(panel).toContainText('Apple Orchard');
+  await expect(panel.locator('[data-story=duet]')).toHaveCount(0);
+  await tap('0');
+  await tap('duet');
+  const choice=async()=> (await panel.locator('p').innerText()).includes('Whistle')?'0':'1';
+  await tap((await choice())==='0'?'1':'0');
+  await expect(panel).toContainText('Oops');
+  for(let i=0;i<3;i++)await tap(await choice());
+  await expect(panel).toHaveAttribute('data-phase','finale');
+  await tap('encore');
+  await tap('leave');
+  await page.reload();
+  await worldReady(page);
+  await page.locator('.storySign').tap();
+  await tap('flower');
+  await expect(panel).toContainText('Look');
+  await tap('leave');
+  expect(await page.evaluate(()=>JSON.parse(localStorage['furby.world.v4']).play.secrets.sort())).toEqual(['duet','toot','whistle']);
 });
