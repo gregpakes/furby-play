@@ -49,6 +49,7 @@ export class Connection {
 
   get remembered() { return !!(this.#device || read(savedKey)); }
   get busy() { return ['restoring', 'choosing', 'connecting', 'retrying'].includes(this.state); }
+  get reconnecting() { return this.busy && this.remembered && !this.#paused; }
 
   setActivity(mode) {
     if (this.state==='connected') this.#report('Switching to '+mode);
@@ -70,6 +71,8 @@ export class Connection {
     if (state === 'connected') {
       this.#device = device;
       save(savedKey, device.id);
+      this.#paused = false;
+      save(pausedKey, null);
       // Reporting must never delay play or change Bluetooth retry behaviour.
       countUsage('connected');
       countConnection(device.id).catch(() => {});
@@ -118,9 +121,16 @@ export class Connection {
   }
 
   pair() {
+    if (!this.remembered || this.state === 'permission') return this.choose();
     this.#paused = false;
     save(pausedKey, null);
-    if (this.remembered && this.state !== 'permission') return this.resume();
+    return this.resume();
+  }
+
+  choose() {
+    // Stop any pending restore or retry, but keep the last successful choice.
+    // Cancelling the picker or failing to connect must leave retries paused.
+    if (this.remembered) this.pause();
     return this.toy.connect(bluetoothAPI());
   }
 

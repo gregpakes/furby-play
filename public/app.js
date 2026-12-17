@@ -25,22 +25,27 @@ deviceInfo.onclick = help;
 function render(state, remembered) {
   const live = state === 'connected';
   const waiting = connection.busy;
+  const reconnecting = connection.reconnecting;
+  const canReconnect = remembered && state !== 'permission';
+  const canChoose = canReconnect && (!waiting || reconnecting);
   el('status').classList.toggle('live', live);
   el('connect').classList.toggle('live', live);
   el('status').classList.toggle('busy', waiting);
   el('status').replaceChildren(live ? deviceInfo : waiting ?
-    (remembered ? 'Reconnecting…' : 'Connecting…') : 'Preview');
+    (reconnecting ? 'Reconnecting…' : 'Connecting…') : 'Preview');
   el('help').textContent = live ? 'Connection & conversations' : 'How to connect';
   if (live && dialog.open && !el('diagnostics').open) dialog.close();
   el('connect').querySelector('span').textContent = live ? 'Disconnect' : waiting ? 'Cancel' :
-    remembered && state !== 'permission' ? 'Reconnect' : 'Connect Furby';
+    canReconnect ? 'Reconnect' : 'Connect Furby';
+  el('chooseAnother').hidden = live || !canChoose;
+  el('changeToy').hidden = !canChoose;
   el('forget').hidden = !remembered;
-  const note = {
-    retrying: 'Wake Furby and keep it close. We’ll keep trying.',
+  const note = reconnecting ? 'Wake the Furby you last used.' : {
     permission: 'This browser needs permission again. Tap Connect Furby to choose your toy.',
     blocked: 'Bluetooth access was blocked. Open How to connect to check your permissions.',
     failed: 'We couldn’t connect. Wake Furby and close other apps using it. Tap How to connect for help.',
-    cancelled: 'No Furby selected. You can still try the buttons here.'
+    cancelled: remembered ? 'No Furby selected. Tap Reconnect to use your previous Furby.' :
+      'No Furby selected. You can still try the buttons here.'
   }[state];
   el('notice').hidden = !note;
   el('notice').textContent = note || '';
@@ -69,7 +74,6 @@ function updateHelp() {
   el('shortcut').hidden = !window.isSecureContext || !!api || !standalone;
   el('pairing').hidden = !ready;
   el('homeHelp').hidden = !el('shortcut').hidden;
-  el('changeToy').hidden = !connection.remembered;
   el('firstPair').hidden = live || connection.busy;
   el('liveHelp').hidden = !live;
   el('retry').hidden = !showSetup && (!ready || connection.busy || live);
@@ -124,6 +128,11 @@ el('connect').onclick = () => {
   if (connection.busy || connection.state === 'connected') connection.pause();
   else if (!bluetoothAPI()) help();
   else connection.pair();
+};
+el('chooseAnother').onclick = el('changeToy').querySelector('button').onclick = () => {
+  if (!bluetoothAPI()) return help();
+  dialog.close();
+  connection.choose();
 };
 el('retry').onclick = () => {
   if (!bluetoothAPI()) return location.reload();

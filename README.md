@@ -502,6 +502,12 @@ For a Home Screen shortcut, tap **Share → Add to Home Screen**. If you see **O
 
 The automated tests simulate Bluetooth. The [beacio developer documentation](https://beacio.com/docs) describes support for retrieving previously approved devices. Actual behaviour depends on the extension, permissions and toy firmware.
 
+### Switching between two Furbys
+
+Furby Play connects to one toy at a time. On **Home** or **Remote**, tap **Choose another Furby** while reconnecting or after tapping **Disconnect**. If you're already playing with a toy, tap **Connected → Choose another Furby**. Both toys can appear as **Furby** in the Bluetooth list, so keep just the one you want awake.
+
+Choosing another toy stops the current connection or retry. The app remembers the new toy once it connects. If you cancel or the connection fails, tap **Reconnect** to go back to the previous toy.
+
 ### If Furby goes quiet or disconnects
 
 Tap **Connected → Connection diagnostics**. While reconnecting, use **Settings → How to connect → Connection diagnostics**. The panel shows how long ago the browser last sent a command successfully and received a message from Furby. A successful write alone doesn't confirm that the toy played a reaction.

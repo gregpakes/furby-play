@@ -23,7 +23,11 @@ button svg{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:2
 #status.live:before{background:#13bb86}
 #status button{background:transparent;font:inherit;min-height:44px;padding:0;gap:7px;color:#286951}
 #status button::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
-#notice{margin:0 0 16px;text-align:center}
+.connectionOptions{display:flex;align-items:center;justify-content:center;gap:8px 16px;flex-wrap:wrap;text-align:center}
+.connectionOptions:has(> :not([hidden])){margin-bottom:16px}
+#chooseAnother,#changeToy button{background:white;color:#5425ac;border:2px solid #8353dc;border-radius:24px;padding:0 18px;min-height:44px;font-size:18px}
+#changeToy p{color:#625478;font-size:15px;margin:8px 0 18px}
+.inMeadow #chooseAnother{display:none}
 .petArt{position:absolute}
 .bulb,.glow{fill:var(--led)}
 .glow{opacity:.45;filter:blur(6px)}
