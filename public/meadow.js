@@ -10,6 +10,7 @@ import { enableSound } from './sound.js';
 import { meadowSound } from './meadow-sound.js';
 import { meadowCannon, counterArt } from './meadow-cannon.js';
 import { meadowSecrets } from './meadow-secrets.js';
+import { pipBoard } from './pip-board.js';
 import { meadowClubs } from './meadow-clubs.js';
 import { bathControls } from './bath.js';
 import { thoughtBubbles } from './meadow-thoughts.js';
@@ -120,8 +121,10 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
     <p role="status"></p>
     <section class="storyGame" hidden aria-label="Trail games">
       <div class="storyBar"><button data-story="leave">‹ World</button><h2></h2><div class="storyExtra"></div></div>
+      ${pipBoard}
       <div class="storyDock">
         <div aria-live="polite" aria-atomic="true"><p></p><small></small></div>
+        <div class="pipLights" aria-hidden="true"></div>
         <div class="storyChoices"></div>
       </div>
     </section>
@@ -190,7 +193,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       <p>Try tickling your toy’s tummy or tilting it gently. Watch the Furbling with the golden ring!</p>
       <p>Tap the tree in Apple Orchard or drag an apple from a branch to a Furbling. Each apple uses 1 Fruit. Open the Backpack for Hug and Bounce.</p>
       <p>Drag an apple into the basket, or tap the basket, dew flowers or crystals. Tap a bottle or jar for the other supply. Tap a wrapped gift to collect it.</p>
-      <p>In Apple Orchard, choose <b>Where’s Pip?</b> Pat Furby’s head or tap Clue. Wiggle the antenna for the branches or tickle the tummy for the basket. You can also tap a star. Find Pip to play in Mushroom Grove. Choose Hide Pip to play with a friend.</p>
+      <p>In Apple Orchard, choose <b>Where’s Pip?</b> Pat Furby’s head, squeeze a side and tickle the tummy for three clues, or tap the clue buttons. Pick the door that fits. Find Pip to unlock <b>Echo Hill</b>, then <b>Sneaky toot</b>. Choose <b>Hide Pip</b> to play with a friend.</p>
       <p>Tap the sails on <b>Windmill Hill</b>. Pat Furby’s head for a whistle and gently pull the tail for a toot. Both flowers unlock Play duet. Copy three sounds with Furby or the buttons. Try the pink flower next time Pip hides in the orchard!</p>
       <p>Choose Play catch, Dance or Group hug in the Backpack to build friendships. See favourite playmates, learned dances and traits in Cottages. Try each Furbling’s special move three times.</p>
       <p>Tap a club or use Trips &amp; clubs in the Backpack to find one. Tap its sign for supplies, repairs and upgrades. Hold a Furbling over a club until the ring fills to play. For a helper trip, let go early and choose Send.</p>
@@ -1054,7 +1057,7 @@ export function meadow(island,state,connection,persist,showMovies,light,{openCot
       openMovies:()=>movies(true),openCannon:()=>{hint.textContent='';counter.open(cast[selected]);},
       served:counter.served,leverPosition:counter.leverPosition,
       village:state.village,visits:clubs,canFeedApple,
-      secrets,discoveries:state.play.secrets,pip:meadowAppearance(0),
+      secrets,discoveries:state.play.secrets,
       openFriend(){hint.textContent='';profile.open(cast[selected],selected);},
       openBath(){openBath();station.querySelector('[data-leave]').focus({preventScroll:true});},
       bathReady,bathAction:(phase,setting)=>bath?.gesture(phase,setting),

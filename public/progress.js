@@ -407,7 +407,7 @@ function restorePlay(data) {
     egglets:integer(data?.egglets),
     // Keep only permanent discoveries. Hiding spots and duet turns are local
     // to the current round, including when two people share the screen.
-    secrets:['orchard','grove','whistle','toot','duet'].filter(id=>
+    secrets:['orchard','grove','whistle','toot','duet','sneaky','treeStar','echoStar','tootStar'].filter(id=>
       Array.isArray(data?.secrets) && data.secrets.includes(id)),
     pending, step:pending ? Math.min(integer(data.step),recipes[pending][2].length-1) : 0,
     meal, flush:!!meal && data?.flush === true,

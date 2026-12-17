@@ -24,7 +24,7 @@ import { bathWalk } from './bath-walk.js';
 import { cleaningStation } from './bath.js';
 import { toilet } from './toilet.js';
 
-export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,openBedroom,wakeFriend,report,locationChanged,travelChanged,selectionChanged,view,ridgeCue,stopRidge,startAtPiano,atPiano,openPiano,fitKeys,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery,village,visits,canFeedApple,secrets,discoveries,pip}) {
+export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,openBedroom,wakeFriend,report,locationChanged,travelChanged,selectionChanged,view,ridgeCue,stopRidge,startAtPiano,atPiano,openPiano,fitKeys,startAtLibrary,reading,openLibrary,openMovies,fitMovies,cue,openCannon,served,leverPosition,openToilet,settled,openBath,bathReady,bathAction,openFriend,hatchery,village,visits,canFeedApple,secrets,discoveries}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if (!gl) return null;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
@@ -72,7 +72,7 @@ export function start(canvas,cast,{signs,updateCottage,placeThoughts,counts,open
   const room=bedroom(scene,kit,project);
   const inRoom=()=>story.active || room.busy || atPiano || reading || profile.busy || stage.busy || cannon.busy || loo.busy || machine.busy || bather.busy;
   const {animate,impact,places,apples,homes,outdoors}=scenery(scene,kit);
-  const story=trailSecrets(scene,kit,places,impact,destinations.basket,discoveries,()=>model({...pip,slot:0}));
+  const story=trailSecrets(scene,kit,places,discoveries);
   let departure;
   const food=snacks(scene,kit,apples,members,project,cue);
   let current=0, {p,walk,greet,hold,launch}=members[0];

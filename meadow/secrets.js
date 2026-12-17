@@ -26,19 +26,7 @@ function flower(kit,parent,position,colour){
 }
 
 function props(scene,kit){
-  const {ring,leaf,round,stem,group}=kit;
-  const apple=group(scene);
-  kit.assemble(apple,add=>{
-    for(const s of [-1,1]){
-      add(round,0xff2c48,.24*s,0,0,.53,.67,.62);
-      add(ring,0x2d2361,s*.35,.04,.62,.33,.33,.36);
-      add(round,0xffffff,s*.35,.04,.6,.31,.31,.05);
-      add(round,0x362056,s*.35,.04,.67,.128,.17,.05);
-      add(round,0xffffff,s*.35-.04,.09,.72,.046);
-    }
-    add(stem,0x723433,0,.73,0,.065,.44,.064,-.28);
-    add(leaf,0x75dc20,.27,.85,0,.14,.32,.11,-1);
-  });
+  const {leaf,round,stem,group}=kit;
   const seed=group(scene);
   kit.assemble(seed,add=>{
     add(round,0xc06029,0,0,0,.148,.25,.146);
@@ -48,20 +36,15 @@ function props(scene,kit){
       add(leaf,0xfffdf2,Math.sin(a)*.27,.71+.16*Math.sin(3*a),.22*Math.cos(a),.09,.32,.1,-Math.sin(a)*1.16);
     }
   });
-  const clues=[0,1].map(()=>kit.part(scene,kit.star,0xffdf23,0,0,0,.32));
-  return {apple,seed,clues,stars:starShower(scene,kit)};
+  return {seed,stars:starShower(scene,kit)};
 }
 
-export function trailSecrets(scene,kit,places,impact,basket,discoveries,getPip){
+export function trailSecrets(scene,kit,places,discoveries){
   const z=trail(tree)+treeDepth;
-  const spots={
-    orchard:[new T.Vector3(tree+.65,terrain(tree,z)+3.39,z+2.6),basket.clone().add(new T.Vector3(-.15,.08,3.4))],
-    grove:[15.6,19.9].map(x=>ground(x,trail(x)-.35).add(new T.Vector3(0,1.18,0)))
-  };
   const hub=ground(millX,millZ).add(new T.Vector3(0,3.91,2.8));
   const beds=[ground(millX-2.54,millZ+4.3),ground(tree+2.78,z+1.78)];
   const flowers=[],target=new T.Vector3();
-  let game,art,pip,time=0;
+  let game,art,time=0;
   function refresh(){
     for(const [i,id] of flowerId.entries()){
       if(!flowers[i] && discoveries.includes(id))flowers[i]=flower(kit,scene,beds[i],i?pink:green);
@@ -74,10 +57,8 @@ export function trailSecrets(scene,kit,places,impact,basket,discoveries,getPip){
   }
   refresh();
   function set(next,quiet){
-    if(pip)pip.visible=false;
     art??=props(scene,kit);
-    art.apple.visible=art.seed.visible=false;
-    art.clues.forEach(m=>m.visible=false);
+    art.seed.visible=false;
     art.stars(0);
     refresh();
     game=next;
@@ -89,18 +70,12 @@ export function trailSecrets(scene,kit,places,impact,basket,discoveries,getPip){
         places.activate(millX,quiet,effect==='plant' && !side ? .66 : 1);
       if(effect==='echo' || effect==='finale' || effect==='miss')
         flowers[1].position.copy(beds[0]).setX(millX+2.54);
-    }else{
-      if(!quiet){
-        if(place==='orchard')impact(tree);
-        else for(const cap of spots.grove)impact(cap.x);
-      }
-      if(effect==='found')pip=getPip();
     }
     return stops[place];
   }
   function draw(camera,dt,quiet,h){
     const {effect,place,side}=game;
-    const {apple,seed,clues,stars}=art;
+    const {seed,stars}=art;
     time+=dt;
     const t=quiet?3:time;
     const landing=effect==='plant' && side===1 && t>=1;
@@ -145,31 +120,8 @@ export function trailSecrets(scene,kit,places,impact,basket,discoveries,getPip){
         }
       }
       if(effect==='finale')stars(quiet?0:t,hub.x,hub.y,hub.z);
-      return;
-    }
-    const choices=spots[place];
-    clues.forEach((m,i)=>{
-      m.visible=effect==='hint'?side===i:effect==='miss'?side!==i:effect!=='found';
-      if(!m.visible)return;
-      m.position.copy(choices[i]);
-      m.position.y+=.88+(quiet?0:.12*Math.sin(t*4));
-      m.rotation.z=quiet?0:.17*Math.sin(t*3);
-      m.scale.setScalar(effect==='hint'?.55:.31);
-    });
-    if(effect!=='miss' && effect!=='found')return;
-    const pos=choices[side],jump=1-(1-Math.min(t/.62,1))**2;
-    const lift=Math.max(0,1-((t-.31)/.31)**2);
-    if(effect==='miss'){
-      apple.visible=true;
-      apple.position.copy(pos);
-      apple.position.y+=.63+lift*.96;
-      apple.rotation.z=quiet?0:Math.sin(t*6)*.23;
-      apple.scale.setScalar(jump);
-    }else{
-      pip.visible=true;
-      pip.pose({x:pos.x,d:pos.z-trail(pos.x),y:pos.y+lift,time:t,action:'idle',yaw:0,
-        roll:lift*.31,hop:0,squash:0,blink:0,delighted:1,seated:true,seatHeight:pos.y,size:jump},quiet,0,false);
-      stars(quiet?0:t,pos.x,pos.y+.72,pos.z);
+    }else if(effect==='found' || effect==='dance'){
+      stars(quiet?0:t,target.x,target.y+1,target.z+2);
     }
   }
   function near(p,point,project,radius){
@@ -179,12 +131,7 @@ export function trailSecrets(scene,kit,places,impact,basket,discoveries,getPip){
   }
   function hit(q,project){
     const onFlower=f=>f?.scale.x && near(q,target.copy(f.position).setY(f.position.y+1.4),project,.84);
-    if(game && spots[game.place]){
-      if(game.place==='orchard' && onFlower(flowers[1]))return 'flower';
-      const [a,b]=spots[game.place];
-      if(near(q,target.copy(b).setY(b.y+.36),project,1.65))return 1;
-      return near(q,target.copy(a).setY(a.y+.36),project,game.place==='orchard'?2.28:1.36)?0:-1;
-    }
+    if(game && game.place!=='wind')return game.place==='orchard' && onFlower(flowers[1])?'flower':-1;
     return flowers.findIndex(onFlower);
   }
   return {draw,set,hit,get active(){return !!game;}};

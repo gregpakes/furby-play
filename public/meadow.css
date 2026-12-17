@@ -945,8 +945,6 @@ body:has(#piano:not([hidden])) #audioHelp {position:fixed;top:20%;left:50%;trans
 #meadow .storyChoices button span {font:800 clamp(13px,2.1vmin,17px)/1.25 Nunito,sans-serif}
 #meadow .storyChoices [data-story="0"] {background:linear-gradient(#008973,#006660)}
 #meadow .storyChoices [data-story="1"] {background:linear-gradient(#de317c,#aa175d)}
-#meadow .storyGame[data-place=orchard] [data-story="1"] {background:linear-gradient(#de6718,#ac4106)}
-#meadow .storyGame[data-place=grove] [data-story="0"] {background:linear-gradient(#2775db,#1a4ab2)}
 @media(max-width:850px),(max-height:480px){
   .storyBar {display:flex;align-items:flex-start;justify-content:space-between}
   .storyBar h2 {display:none}
@@ -961,4 +959,106 @@ body:has(#piano:not([hidden])) #audioHelp {position:fixed;top:20%;left:50%;trans
   #meadow .storyBar button {padding-inline:6px;font-size:13px}
   #meadow .storyChoices button {padding-inline:3px;white-space:normal}
   #meadow .storyChoices button span {font-size:12px}
+}
+
+/* Keep every hiding place available while clues arrive, even on a short phone. */
+.storyGame:not([data-place=wind]) {
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:var(--gap);
+  background:linear-gradient(#46247543,#40207260);
+  padding:var(--bar-top) max(var(--gap),env(safe-area-inset-right))
+          max(var(--gap),env(safe-area-inset-bottom)) max(var(--gap),env(safe-area-inset-left))
+}
+.storyGame:not([data-place=wind]) :is(.storyBar,.storyDock) {
+  position:static;transform:none;width:min(100%,760px)
+}
+.storyGame:not([data-place=wind]) .storyBar {display:flex;justify-content:space-between}
+.pipGame {
+  width:min(100%,760px);min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);
+  justify-items:center;gap:6px;container-type:size
+}
+.pipGame>svg {position:absolute}
+.pipModes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
+#meadow .pipModes button {
+  padding:1px 2px;background:#fff4d8;color:#542571;font-size:clamp(13px,3.8cqw,21px);line-height:1.03
+}
+#meadow .pipModes [aria-pressed=true] {background:var(--purple);color:white}
+#meadow .pipModes button:disabled {background:#ebe4ff;color:#675582;cursor:default}
+#meadow .pipModes [aria-pressed=true]:disabled {background:#7441b8;color:white}
+.pipField {
+  position:relative;isolation:isolate;display:grid;grid-template:repeat(2,1fr)/repeat(4,1fr);
+  min-height:0;width:min(97%,calc((100cqh - 50px)*2.1));max-height:65cqw;
+  align-self:center;height:100%
+}
+.pipField:not(.caps)::before,.pipField:not(.caps)::after {
+  content:'';position:absolute;width:101%;left:-.5%;bottom:1%;height:clamp(6px,2.2cqh,14px);
+  border-radius:12px;background:linear-gradient(#ffdb91 30%,#dd8f3a 35%);
+  border:2px solid #853f2d;box-shadow:0 5px #59322366;z-index:-1
+}
+.pipField:not(.caps)::before {bottom:51%}
+#meadow .pipField button {
+  position:relative;min-width:0;min-height:0;isolation:isolate;background:none;border:0;
+  border-radius:15px;box-shadow:none;align-items:flex-end;--door:url(#pip-azure)
+}
+#meadow .pipField [data-tone=pink] {--door:url(#pip-berry)}
+#meadow .pipField button svg {
+  position:absolute;bottom:6%;left:1%;width:98%;height:91%;overflow:visible;
+  stroke:none;stroke-width:1;z-index:-1;filter:drop-shadow(0 3px 2px #56203357)
+}
+.pipField b {
+  font-size:clamp(12px,min(4cqw,5cqh),21px);font-weight:600;line-height:1.1;
+  margin-bottom:clamp(9px,3.6cqh,20px);color:#542348;background:#fff5d7;
+  min-width:1.6em;padding:1px 4px;border-radius:14px;box-shadow:0 2px #632c3e65
+}
+#meadow .pipField button:disabled {cursor:default}
+#meadow .pipField :disabled:not(.pipHere) svg {filter:grayscale(.9) brightness(.78)}
+#meadow .pipField :is(.pipHere,.picked) {background:radial-gradient(#fff998,#ffdb2b99 48%,transparent 74%)}
+#meadow .pipField .picked {box-shadow:inset 0 0 0 5px #fff280}
+#meadow .pipField .picked b {background:#ffe14e}
+#meadow .pipField .pipHere svg {height:93%;bottom:4%;filter:drop-shadow(0 2px 4px #fff689)}
+.pipField.caps {
+  grid-template:repeat(3,1fr)/repeat(3,1fr);width:min(100%,calc((100cqh - 50px)*1.5));max-height:86cqw
+}
+.pipField.caps::before {
+  content:'';position:absolute;inset:16.66%;z-index:-1;border:6px solid #fff7d7;border-radius:12px;
+  background:linear-gradient(to right,transparent calc(50% - 3px),#fff7d7 0 calc(50% + 3px),transparent 0),
+    linear-gradient(transparent calc(50% - 3px),#fff7d7 0 calc(50% + 3px),transparent 0);
+  filter:drop-shadow(0 3px 1px #46215285)
+}
+#meadow .caps button {align-items:center}
+.pipField.caps b {margin:0 0 4%}
+.pipField .measured b {background:#432063;color:white}
+.pipLights {display:none}
+.storyGame[data-place=grove][data-phase=seek] .pipLights {
+  display:flex;align-items:center;justify-content:center;gap:9px;min-height:16px
+}
+.pipLights i {
+  width:16px;height:16px;background:#ffec5d;border-radius:50%;box-shadow:0 0 0 2px #c3731c,0 0 12px #ffca39
+}
+.storyGame[data-place=grove] .storyChoices:not(:empty) {margin-top:9px}
+#meadow .storyChoices [data-story=clue1] {background:linear-gradient(#008878,#006258)}
+#meadow .storyChoices [data-story=clue2] {background:linear-gradient(#dc387e,#a81257)}
+#meadow .storyChoices [data-light=Blue] {background:linear-gradient(#2676dc,#1a47b1)}
+#meadow .storyChoices [data-light=Pink] {background:linear-gradient(#e82e86,#a7125d)}
+#meadow .storyChoices .answered {border-color:#ffec8a}
+#meadow .storyChoices .backwards {background:#ffea78;color:#5e284c;border-color:#fff}
+#meadow .storyGame:not([data-place=wind]) .storyChoices button {white-space:normal;padding-inline:2px}
+@media(prefers-reduced-motion:no-preference){
+  .pipHere svg {animation:pipLeap .66s ease-out}
+  .pipLights i {animation:echoGlow .33s ease-out}
+  @keyframes pipLeap {
+    0% {transform:scale(.3)}
+    42% {transform:translateY(-12%) rotate(-12deg)}
+    74% {transform:rotate(9deg)}
+  }
+  @keyframes echoGlow {from {transform:scale(1.6);background:#fff}}
+}
+@media(max-height:520px) and (min-aspect-ratio:6/5){
+  .storyGame:not([data-place=wind]) {grid-template:44px minmax(0,1fr)/minmax(0,1.6fr) minmax(190px,1fr)}
+  .storyGame:not([data-place=wind]) .storyBar {grid-column:1/-1;width:100%}
+  .storyGame:not([data-place=wind]) .storyDock {align-self:center;padding:6px}
+  .storyGame:not([data-place=wind]) .storyChoices {flex-direction:column;gap:6px}
+  #meadow .storyGame:not([data-place=wind]) .storyChoices button {
+    flex:auto;width:100%;flex-direction:row;gap:6px;min-height:42px;padding-block:1px;font-size:15px
+  }
+  #meadow .storyGame:not([data-place=wind]) .storyChoices button span {font-size:12px}
 }

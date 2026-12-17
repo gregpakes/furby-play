@@ -116,11 +116,13 @@ A connected Furby lights its antenna to match the colours, sings along when its 
 
 #### Where’s Pip?
 
-Choose **Where’s Pip?** in **Apple Orchard**. Pat Furby’s head or tap **Clue**. Listen for up or down and match the antenna colour to a button. Wiggle the antenna for **Branches** or tickle the tummy for **Basket**. If you see **Wait to wiggle**, let Furby finish moving first. You can always tap a star or a button to guess.
+Choose **Where’s Pip?** in **Apple Orchard**. Find Pip to unlock the next mystery. A first-guess find earns a detective star beside that mystery. Choose **Dance!** or tickle Furby’s tummy for another celebration.
 
-In Preview, read the direction and pick a star. For more help, choose **Show spot** in Preview or **Show clue** with Furby. A wrong guess gets a giggle and another go.
+- **Treehouse** has eight doors and two guesses. Pat Furby’s head for the floor, squeeze a side for the antenna colour and tickle the tummy for the picture. A crunch means apple and a whistle means music. Get all three clues, then choose the door that fits. In Preview, tap **Floor?**, **Colour?** and **Picture?**. You can repeat a clue with the same touch or button.
+- **Echo Hill** in **Mushroom Grove** gives you four tries. Pick a mushroom. On a miss, Furby flashes once for each hop to Pip. Count along the paths, with no diagonal hops. Pat the head or tap **Count again** to repeat the last echo without using a guess.
+- **Sneaky toot** uses the Treehouse doors. Listen for a toot after one clue, marked **Pffft!** on screen. Reverse just that clue. If Furby says up and toots, look downstairs!
 
-Find Pip to unlock **Mushroom Grove**. Wiggle the antenna to switch places or pat for another round. At the grove, listen for left or right. To play with a friend, choose **Hide Pip** and pick a spot while they look away. Pass them Furby to find Pip.
+Tap a spot to guess, or wait for Furby to finish moving, wiggle the antenna to highlight a spot and press the tongue to choose it. For two players, choose **Hide Pip**, pick a spot while your friend looks away and pass them Furby. After planting the pink flower on Windmill Hill, pull the tail in Treehouse for a toot and a giggle.
 
 #### Windmill Hill
 

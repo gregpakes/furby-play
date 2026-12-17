@@ -89,9 +89,9 @@ const responses = {
   catchBall: [[39,4,6,3],[39,4,6,2],[39,4,6,5]],
   giggle: [[18,0,1,6]],
   // World game directions and discoveries from the community action list.
-  // Use the specific variants so the voice agrees with the hiding spot.
+  // Use the specific variants so the voice agrees with the clue.
   up: [[55,2,17,0]], down: [[55,2,18,0]],
-  goLeft: [[55,2,19,0]], goRight: [[55,2,20,0]],
+  crunch: [cafe.apple.code],
   secret: [[41,0,2,0]], found: [[55,2,15,0]], rainbowEyes: [[55,2,2,3]],
   toot: [[7,0,0,0],[7,0,0,1],[7,0,0,4]],
   encore: [[17,2,0,4]],
@@ -400,6 +400,7 @@ export class Furby {
   }
 
   colour(name, signal) { return this.#write([0x14, ...colours[name]], signal); }
+  lightOff(signal) { return this.#write([0x14, 0, 0, 0], signal); }
   play(name, signal) { return this.#write([0x13, 0, ...reactions[name].code], signal); }
   personality(id,cue,signal) {
     const style = findStyle(id);

@@ -20,8 +20,11 @@ The [community action list](https://github.com/Jeija/bluefluff/blob/master/doc/a
 
 | What to try on a 2016 Connect | What to check |
 | --- | --- |
-| In **Where’s Pip?**, choose **Hide Pip** and try each spot. Pat the head. | Listen for up, down, left and right (55, 2, 17 through 20, 0). Check for an ear lift on up. Check the antenna matches the answer button. |
-| Let the clue finish, then wiggle the antenna or tickle the tummy. Try both a miss and a find. | Check the clue itself never picks a spot. Listen for a laugh on a miss. Look for stars in the eyes on a find (55, 2, 15, 0). |
+| In **Treehouse**, use **Hide Pip** to pick a door. Pat the head, squeeze a side, then tickle the tummy. Try quick touches too. | Listen for up or down (55, 2, 17 or 18, 0). Check the antenna glows blue or pink on the squeeze. Listen for an apple crunch (14, 0, 0, 1) or whistle (56, 1, 1, 2). The clues should play in order. |
+| Pause after the first pat. Then squeeze and pause again. | Listen for a request to squeeze (24, 1, 4, 1) and then a tummy rub (24, 0, 0, 4). Asking for all three clues quickly should skip the requests. |
+| Wiggle the antenna after the motor settles. Press the tongue to confirm. Try a miss and a first-guess win. | A wiggle moves the highlight without using a guess. Listen for a giggle on a miss and look for stars in the eyes on a find (55, 2, 15, 0). A first-guess find adds a dance. Tickle for rainbow eyes and another dance. |
+| In **Echo Hill**, hide Pip under mushroom 9 and try 1, 5 and 8. Pat the head to repeat. | Count four, two and one yellow flashes, with dark gaps, matching the dots. Listen for a giggle one hop away. A repeat costs no guesses. |
+| In **Sneaky toot**, ask for all three clues. Repeat the one marked **Pffft!**. | Exactly one clue should be reversed and followed by a toot (input 7), including on replay. Leave during a clue and check no queued reply follows. |
 | On **Windmill Hill**, pat once and give the tail a gentle tug. | Check for a whistle (56, 1, 1, 2), a musical toot (input 7) and an invitation to squeeze (24, 1, 4, 1). Holding the tail should plant just once. |
 | Squeeze a side and copy all three sounds. | Check for rainbow eyes (55, 2, 2, 3) and a dance. Wiggle for a beatbox encore. Try leaving before the dance and check it stays cancelled. |
 
